@@ -6,7 +6,7 @@ import {
   Trophy, ChevronDown, Trash2, Building2,
   FileCode, Archive, LogOut, Timer, FileSpreadsheet, Home, Bot, Swords, ShieldAlert,
   ArchiveRestore, FileCheck, CalendarClock,
-  Search, Stethoscope, BarChart3, Sun, Moon, Layers, HardDrive, Wrench,
+  Search, Stethoscope, BarChart3, Sun, Moon, Layers, Wrench,
   CreditCard, Wallet, Crown
 } from "lucide-react";
 import { Subject, Chapter, Topic, UserQuestionsStore, UserProfile } from "../types";
@@ -57,20 +57,10 @@ const AdminDashboardSection = adminSafeLazy<any>(() => import("./admin/AdminDash
 const AdminAnalyticsDashboard = adminSafeLazy<any>(() => import("./admin/AdminAnalyticsDashboard"), "AdminAnalyticsDashboard");
 const AdminSyllabusSection = adminSafeLazy<any>(() => import("./admin/AdminSyllabusSection"), "AdminSyllabusSection");
 const AdminNewsSection = adminSafeLazy<any>(() => import("./admin/AdminNewsSectionV2"), "AdminNewsSection");
-const AdminCurrentAffairsSection = adminSafeLazy<any>(
-  () => import("./admin/AdminCurrentAffairsSection").then((m) => ({ default: m.AdminCurrentAffairsSection })),
-  "AdminCurrentAffairsSection"
-);
 const AdminBannerManagementSection = adminSafeLazy<any>(() => import("./admin/AdminBannerManagementSection"), "AdminBannerManagementSection");
-const AdminUserManagementSection = adminSafeLazy<any>(() => import("./admin/AdminUserManagementSection"), "AdminUserManagementSection");
 const AdminMessagesSection = adminSafeLazy<any>(() => import("./admin/AdminMessagesSection"), "AdminMessagesSection");
 const AdminNotificationBroadcastSection = adminSafeLazy<any>(() => import("./admin/AdminNotificationBroadcastSection"), "AdminNotificationBroadcastSection");
 const SmartNotificationHub = adminSafeLazy<any>(() => import("./admin/notifications/SmartNotificationHub"), "SmartNotificationHub");
-const SupabaseDataExplorer = adminSafeLazy<any>(() => import("./admin/SupabaseDataExplorer"), "SupabaseDataExplorer");
-const SupabaseAuditConsole = adminSafeLazy<any>(() => import("./admin/SupabaseAuditConsole"), "SupabaseAuditConsole");
-const ProductionStabilityPanel = adminSafeLazy<any>(() => import("./admin/ProductionStabilityPanel"), "ProductionStabilityPanel");
-const SupabaseHealthPanel = adminSafeLazy<any>(() => import("./admin/SupabaseHealthPanel"), "SupabaseHealthPanel");
-const SyncHealthMonitorPanel = adminSafeLazy<any>(() => import("./admin/SyncHealthMonitorPanel"), "SyncHealthMonitorPanel");
 const CrashReportsSection = adminSafeLazy<any>(() => import("./admin/CrashReportsSection"), "CrashReportsSection");
 const DishaAIDashboard = adminSafeLazy<any>(() => import("./admin/DishaAIDashboard"), "DishaAIDashboard");
 const AIApiManagementSection = adminSafeLazy<any>(() => import("./admin/AIApiManagementSection"), "AIApiManagementSection");
@@ -81,7 +71,6 @@ const AdminAdMobControlSection = adminSafeLazy<any>(() => import("./admin/AdminA
 const AdminPDFControlSection = adminSafeLazy<any>(() => import("./admin/AdminPDFControlSection"), "AdminPDFControlSection");
 const SyncProgressModal = adminSafeLazy<any>(() => import("./admin/SyncProgressModal"), "SyncProgressModal");
 const SyncConfirmationModal = adminSafeLazy<any>(() => import("./admin/SyncConfirmationModal"), "SyncConfirmationModal");
-const QATestRunnerModal = adminSafeLazy<any>(() => import("./QATestRunnerModal"), "QATestRunnerModal");
 const ManageCoachingHierarchyModal = adminSafeLazy<any>(() => import("./admin/ManageCoachingHierarchyModal"), "ManageCoachingHierarchyModal");
 const ExcelCsvQuestionImporter = adminSafeLazy<any>(() => import("./admin/ExcelCsvQuestionImporter"), "ExcelCsvQuestionImporter");
 const BulkQuestionDeleteModal = adminSafeLazy<any>(() => import("./admin/BulkQuestionDeleteModal"), "BulkQuestionDeleteModal");
@@ -191,7 +180,7 @@ function resolvePillarAndSubTab(input: string | null): { pillar: AdminPillar; su
       return { pillar: "system", subTab: "staff" };
     case "supabase":
     case "database":
-      return { pillar: "system", subTab: "database" };
+      return { pillar: "system", subTab: "features" };
     case "diagnostics":
     case "crashes":
       return { pillar: "system", subTab: "crashes" };
@@ -231,7 +220,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       const p = window.location.pathname;
       const h = window.location.hash;
       if (p.includes("/admin/database") || h.includes("#admin/database") || p.includes("/admin/supabase") || h.includes("#admin/supabase")) {
-        return { pillar: "system" as AdminPillar, subTab: "database" };
+        return { pillar: "system" as AdminPillar, subTab: "features" };
       }
       if (p.includes("/admin/news") || h.includes("#admin/news")) {
         return { pillar: "editorial" as AdminPillar, subTab: "news" };
@@ -262,19 +251,17 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabTests, setSubTabTests] = React.useState<"mock" | "battle">(
     initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "mock"
   );
-  const [subTabEditorial, setSubTabEditorial] = React.useState<"news" | "current_affairs" | "banners" | "directory" | "doubts" | "notifications" | "messages">(
+  const [subTabEditorial, setSubTabEditorial] = React.useState<"news" | "banners" | "directory" | "doubts" | "notifications" | "messages">(
     initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as any) : "news"
   );
   const [notifWorkspaceMode, setNotifWorkspaceMode] = React.useState<"smart" | "broadcast">("smart");
-  const [directoryWorkspaceMode, setDirectoryWorkspaceMode] = React.useState<"crm" | "legacy">("crm");
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">(
     initialNav.pillar === "ai" && initialNav.subTab ? (initialNav.subTab as any) : "tokens"
   );
   const [subTabRevenue, setSubTabRevenue] = React.useState<"hub" | "plans">("hub");
-  const [subTabSystem, setSubTabSystem] = React.useState<"database" | "features" | "staff" | "crashes" | "backups">(
-    initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as any) : "database"
+  const [subTabSystem, setSubTabSystem] = React.useState<"features" | "staff" | "crashes" | "backups">(
+    initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as any) : "features"
   );
-  const [dbToolView, setDbToolView] = React.useState<"overview" | "explorer" | "sync">("overview");
   const [staffOrLeaderboard, setStaffOrLeaderboard] = React.useState<"staff" | "leaderboard">("staff");
   const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "pdf" | "config" | "config_center">("config_center");
 
@@ -300,8 +287,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   };
 
   // Modals
-  const [selectedUserForDetails, setSelectedUserForDetails] = React.useState<UserProfile | null>(null);
-  const [showQATestRunner, setShowQATestRunner] = React.useState(false);
   const [showCoachingHierarchyModal, setShowCoachingHierarchyModal] = React.useState(false);
   const [showExcelCsvImporter, setShowExcelCsvImporter] = React.useState(false);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = React.useState(false);
@@ -386,6 +371,20 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     return combinedChaptersList.reduce((acc, ch) => {
       return acc + (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questions || []).length, 0);
     }, 0);
+  }, [combinedChaptersList]);
+
+  const subjectStatsMap = React.useMemo(() => {
+    const map = new Map<string, { chapterCount: number; questionCount: number }>();
+    combinedChaptersList.forEach((ch) => {
+      const subId = ch.subjectId || "";
+      const qCount = (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questions || []).length, 0);
+      const prev = map.get(subId) || { chapterCount: 0, questionCount: 0 };
+      map.set(subId, {
+        chapterCount: prev.chapterCount + 1,
+        questionCount: prev.questionCount + qCount,
+      });
+    });
+    return map;
   }, [combinedChaptersList]);
 
   const testsStats = React.useMemo(() => {
@@ -940,17 +939,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     )}
 
-                    <button
-                      onClick={() => {
-                        setIsAdminMenuOpen(false);
-                        setShowQATestRunner(true);
-                      }}
-                      className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl flex items-center gap-2 cursor-pointer"
-                    >
-                      <Terminal className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Automated QA Runner</span>
-                    </button>
-
                     <div className="h-px bg-slate-100 dark:bg-[#31275E] my-1" />
 
                     <button
@@ -1004,8 +992,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   {subTabDashboard === "overview" && (
                     <AdminDashboardSection
                       questionsStore={props.questionsStore}
-                      onSelectUser={(user: UserProfile) => {
-                        setSelectedUserForDetails(user);
+                      onSelectUser={() => {
                         handleSelectPillar("editorial", "directory");
                       }}
                       onNavigateSection={(section: string) => {
@@ -1058,7 +1045,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setSubTabAcademic(tab.id as any)}
+                        onClick={() => React.startTransition(() => setSubTabAcademic(tab.id as any))}
                         className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
                           isActive
                             ? "bg-[#7045D8] text-white shadow-xs"
@@ -1152,11 +1139,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     {/* Subject Distribution */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                       {combinedSubjectsList.map((subj) => {
-                        const subjChapters = combinedChaptersList.filter((c) => c.subjectId === subj.id);
-                        const subjQCount = subjChapters.reduce(
-                          (acc, ch) => acc + (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questions || []).length, 0),
-                          0
-                        );
+                        const stats = subjectStatsMap.get(subj.id) || { chapterCount: 0, questionCount: 0 };
                         return (
                           <div
                             key={subj.id}
@@ -1167,7 +1150,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                                 {subj.hindiName || subj.name}
                               </p>
                               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {subjChapters.length} chapters · {subjQCount.toLocaleString()} MCQs
+                                {stats.chapterCount} chapters · {stats.questionCount.toLocaleString()} MCQs
                               </p>
                             </div>
                             <button
@@ -1503,7 +1486,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-x-auto no-scrollbar">
                   {[
                     { id: "news", label: "Articles CMS" },
-                    { id: "current_affairs", label: "Current Affairs" },
                     { id: "banners", label: "App Banners" },
                     { id: "directory", label: "Students" },
                     { id: "doubts", label: "Doubt Desk" },
@@ -1526,44 +1508,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..." />}>
                   {subTabEditorial === "news" && <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />}
-                  {subTabEditorial === "current_affairs" && <AdminCurrentAffairsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />}
                   {subTabEditorial === "banners" && <AdminBannerManagementSection />}
                   {subTabEditorial === "directory" && (
-                    <div className="space-y-3">
-                      <div className="inline-flex p-1 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E]">
-                        <button
-                          onClick={() => setDirectoryWorkspaceMode("crm")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                            directoryWorkspaceMode === "crm"
-                              ? "bg-[#7045D8] text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          Student CRM
-                        </button>
-                        <button
-                          onClick={() => setDirectoryWorkspaceMode("legacy")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                            directoryWorkspaceMode === "legacy"
-                              ? "bg-[#7045D8] text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          Legacy View
-                        </button>
-                      </div>
-                      {directoryWorkspaceMode === "crm" ? (
-                        <StudentCrmHub
-                          userProfile={props.userProfile}
-                          adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                        />
-                      ) : (
-                        <AdminUserManagementSection
-                          initialSelectedUser={selectedUserForDetails}
-                          onClearInitialUser={() => setSelectedUserForDetails(null)}
-                        />
-                      )}
-                    </div>
+                    <StudentCrmHub
+                      userProfile={props.userProfile}
+                      adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                    />
                   )}
                   {subTabEditorial === "doubts" && (
                     <QuestionReportDesk
@@ -1622,29 +1572,31 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* PILLAR 5: DISHA AI ENGINE                                      */}
             {/* ============================================================== */}
             {activePillar === "ai" && (
-              <div className="space-y-5">
-                <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs self-start w-fit">
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] max-w-sm">
                   <button
+                    type="button"
                     onClick={() => setSubTabAI("tokens")}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       subTabAI === "tokens"
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
                     }`}
                   >
-                    <BarChart3 className="w-3.5 h-3.5" />
-                    <span>Token Analytics</span>
+                    <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Analytics</span>
                   </button>
                   <button
+                    type="button"
                     onClick={() => setSubTabAI("keys")}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       subTabAI === "keys"
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
                     }`}
                   >
-                    <Cpu className="w-3.5 h-3.5" />
-                    <span>API Key Rotation</span>
+                    <Cpu className="w-3.5 h-3.5 shrink-0" />
+                    <span>API Keys</span>
                   </button>
                 </div>
 
@@ -1705,13 +1657,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "system" && (
               <div className="space-y-4">
-                {/* 5-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
-                <div className="grid grid-cols-5 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                {/* 4-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
+                <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   {[
-                    { id: "database", label: "Cloud", icon: HardDrive },
                     { id: "features", label: "App", icon: Wrench },
                     { id: "staff", label: "Staff", icon: ShieldCheck },
-                    { id: "crashes", label: "QA", icon: Terminal },
+                    { id: "crashes", label: "Crashes", icon: Terminal },
                     { id: "backups", label: "Backup", icon: Archive },
                   ].map((tab) => {
                     const Icon = tab.icon;
@@ -1735,51 +1686,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </div>
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..." />}>
-                  {/* 1. Cloud & Sync */}
-                  {subTabSystem === "database" && (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] max-w-md">
-                        {[
-                          { id: "overview", label: "Health" },
-                          { id: "explorer", label: "Tables" },
-                          { id: "sync", label: "Sync & Audit" },
-                        ].map((t) => (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setDbToolView(t.id as any)}
-                            className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
-                              dbToolView === t.id
-                                ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
-                                : "text-slate-600 dark:text-slate-400"
-                            }`}
-                          >
-                            {t.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {dbToolView === "overview" && (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                          <ProductionStabilityPanel />
-                          <SupabaseHealthPanel onBulkSync={handleSyncInit} />
-                        </div>
-                      )}
-                      {dbToolView === "explorer" && <SupabaseDataExplorer userProfile={props.userProfile} />}
-                      {dbToolView === "sync" && (
-                        <div className="space-y-4">
-                          <SyncHealthMonitorPanel
-                            questionsStore={props.questionsStore}
-                            onStoreUpdated={props.onStoreUpdated}
-                            userProfile={props.userProfile}
-                          />
-                          <SupabaseAuditConsole userProfile={props.userProfile} />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* 2. App & Features */}
+                  {/* 1. App & Features */}
                   {subTabSystem === "features" && (
                     <div className="space-y-4">
                       <div className="flex flex-wrap gap-1.5 p-1.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
@@ -1860,24 +1767,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     </div>
                   )}
 
-                  {/* 4. Crashes & QA */}
+                  {/* 3. Crashes */}
                   {subTabSystem === "crashes" && (
                     <div className="space-y-5">
-                      <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Automated QA Suite</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Verify parser schemas, question integrity, and runtime stability.
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => setShowQATestRunner(true)}
-                          className="px-4 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all min-h-[40px]"
-                        >
-                          <Terminal className="w-4 h-4" />
-                          <span>Launch QA Runner</span>
-                        </button>
-                      </div>
                       <CrashReportsSection />
                     </div>
                   )}
@@ -1900,12 +1792,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* ===================================================================== */}
       {/* 4. MODALS & DIALOGS                                                   */}
       {/* ===================================================================== */}
-      {showQATestRunner && (
-        <React.Suspense fallback={null}>
-          <QATestRunnerModal isOpen={showQATestRunner} onClose={() => setShowQATestRunner(false)} />
-        </React.Suspense>
-      )}
-
       {showCoachingHierarchyModal && (
         <React.Suspense fallback={null}>
           <ManageCoachingHierarchyModal

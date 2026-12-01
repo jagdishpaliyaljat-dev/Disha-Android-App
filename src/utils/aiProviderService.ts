@@ -859,7 +859,13 @@ export async function executeAICompletion({
             },
           });
 
-          const config: any = { temperature, maxOutputTokens: 4096 };
+          const config: any = {
+            temperature,
+            maxOutputTokens: 4096,
+          };
+          if (!jsonMode) {
+            config.thinkingConfig = { thinkingBudget: 0 };
+          }
           if (systemPrompt) config.systemInstruction = systemPrompt;
           if (jsonMode) config.responseMimeType = "application/json";
 
@@ -870,12 +876,10 @@ export async function executeAICompletion({
           const modelsToTry = Array.from(new Set([
             rawTarget,
             "gemini-flash-lite-latest",
-            "gemini-3.5-flash-lite",
             "gemini-flash-latest",
-            "gemini-3.8-flash"
           ])).filter(Boolean);
 
-          const perModelTimeout = timeoutMs || 7000;
+          const perModelTimeout = timeoutMs || 5500;
           let lastErr: any = null;
 
           for (let i = 0; i < modelsToTry.length; i++) {

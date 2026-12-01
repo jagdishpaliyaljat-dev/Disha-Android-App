@@ -61,7 +61,6 @@ import {
   Scan,
   Crown,
   Sparkles,
-  Search,
   Play,
 } from "lucide-react";
 import { BannerSlides } from "./BannerSlides";
@@ -125,7 +124,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   isAuthenticated = false,
   onOpenLogin,
   onOpenNotifications,
-  onOpenSearch,
   onOpenPremium,
   onStartSession,
   onSelectSubject,
@@ -268,19 +266,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <AppLogo size="sm" variant="horizontal" showIcon={false} showTagline={false} />
           </div>
 
-          {/* Right Action Icons: Search, Notification, Theme, Compact Sign In / Avatar */}
+          {/* Right Action Icons: Notification, Theme, Compact Sign In / Avatar */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {onOpenSearch && (
-              <button
-                type="button"
-                onClick={onOpenSearch}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                aria-label="Search PYQs and topics"
-              >
-                <Search className="w-5 h-5" />
-              </button>
-            )}
-
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}

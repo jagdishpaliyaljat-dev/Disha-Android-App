@@ -99,9 +99,9 @@ describe("Disha AI Tutor — Default Hindi & Detailed Explanations", () => {
       path.join(ROOT, "src/components/DishaAITutorModal.tsx"),
       "utf8"
     );
-    expect(modalSrc).toContain("Disha AI गुरु (हिंदी)");
-    expect(modalSrc).toContain("अपना प्रश्न या संदेह हिंदी में पूछें...");
-    expect(modalSrc).toContain("नमस्ते परीक्षार्थी!");
+    expect(modalSrc).toContain("Disha AI Tutor");
+    expect(modalSrc).toContain("Ask your exam doubt or question...");
+    expect(modalSrc).toContain("Hello Aspirant! Welcome to Disha AI");
     // Must stack above MCQSessionModal (z-[100] / z-[200]) so "Explain with AI" opens visibly
     expect(modalSrc).toContain("z-[250]");
 

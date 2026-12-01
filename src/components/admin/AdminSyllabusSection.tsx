@@ -35,10 +35,6 @@ import {
 } from "../../utils/curriculumUtils";
 import {
   saveUserQuestionsStore,
-  getSubjectQuestionsCount,
-  getChapterDisplayCount,
-  getTopicQuestionsCount,
-  getTotalDisplayCount,
   editSubject,
   editChapter,
   editTopic,
@@ -90,20 +86,16 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     setSyllabusViewTab,
   } = props;
 
-  // Search filter query
+  // Search filter query (deferred so typing never lags on mobile)
   const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredSearchQuery = React.useDeferredValue(searchQuery);
 
-  // Tree expansion state: Map of subjectId -> boolean, chapterId -> boolean
-  const [expandedSubjects, setExpandedSubjects] = React.useState<Record<string, boolean>>(() => {
-    // Expand first subject by default for immediate convenience
-    const initial: Record<string, boolean> = {};
-    if (subjects.length > 0 && subjects[0]?.id) {
-      initial[subjects[0].id] = true;
-    }
-    return initial;
-  });
+  // Tree expansion state: collapsed by default for instant mount on large syllabi
+  const [expandedSubjects, setExpandedSubjects] = React.useState<Record<string, boolean>>({});
 
   const [expandedChapters, setExpandedChapters] = React.useState<Record<string, boolean>>({});
+  const [visibleChaptersLimit, setVisibleChaptersLimit] = React.useState(40);
+  const [visibleTopicsLimit, setVisibleTopicsLimit] = React.useState(40);
 
   // Inline Quick Edit state
   const [editingItem, setEditingItem] = React.useState<{
@@ -142,13 +134,54 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return list;
   }, [chapters]);
 
-  // Overall syllabus totals
+  // Single-pass O(N) memoized question counts & subject lookup (eliminates 600+ per-render store scans)
+  const { topicCountMap, chapterCountMap, subjectCountMap, subjectByIdMap } = React.useMemo(() => {
+    const tMap = new Map<string, number>();
+    const cMap = new Map<string, number>();
+    const sMap = new Map<string, number>();
+    const sById = new Map<string, Subject>();
+    subjects.forEach((s) => sById.set(s.id, s));
+
+    const deletedSet = new Set(questionsStore?.deletedQuestionIds || []);
+
+    chapters.forEach((ch) => {
+      let chapCount = 0;
+      (ch.topics || []).forEach((top) => {
+        let topCount = 0;
+        if (Array.isArray(top.questions) && top.questions.length > 0) {
+          for (let i = 0; i < top.questions.length; i++) {
+            const q = top.questions[i] as any;
+            if (q && !deletedSet.has(q.id)) {
+              topCount++;
+            }
+          }
+        } else {
+          topCount = top.questionCount || 0;
+        }
+        tMap.set(top.id, topCount);
+        chapCount += topCount;
+      });
+      cMap.set(ch.id, chapCount);
+      const subId = ch.subjectId || "unlinked";
+      sMap.set(subId, (sMap.get(subId) || 0) + chapCount);
+    });
+
+    return {
+      topicCountMap: tMap,
+      chapterCountMap: cMap,
+      subjectCountMap: sMap,
+      subjectByIdMap: sById,
+    };
+  }, [subjects, chapters, questionsStore?.deletedQuestionIds]);
+
+  // Overall syllabus totals (computed from single-pass subjectCountMap)
   const totalQuestions = React.useMemo(() => {
-    if (questionsStore) {
-      return getTotalDisplayCount(questionsStore);
-    }
-    return allTopics.reduce((acc, t) => acc + (t.questionCount || t.questions?.length || 0), 0);
-  }, [questionsStore, allTopics]);
+    let sum = 0;
+    subjectCountMap.forEach((v) => {
+      sum += v;
+    });
+    return sum;
+  }, [subjectCountMap]);
 
   // Toggle Subject expansion
   const toggleSubject = (subjectId: string) => {
@@ -314,9 +347,9 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     setEditingItem(null);
   };
 
-  // Filtered dataset when searching
-  const query = searchQuery.trim().toLowerCase();
-  const isFiltering = Boolean(query);
+  // Filtered dataset when searching (only auto-expand tree when query >= 2 chars to avoid mounting 1000+ nodes on 1st keystroke)
+  const query = deferredSearchQuery.trim().toLowerCase();
+  const isFiltering = query.length >= 2;
 
   const filteredSubjects = React.useMemo(() => {
     if (!isFiltering) return subjects;
@@ -583,12 +616,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 {filteredSubjects.map((subj, sIdx) => {
                   const subjectChapters = chaptersBySubject.get(subj.id) || [];
                   const isExpanded = Boolean(expandedSubjects[subj.id] || isFiltering);
-                  const subQuestionsCount = questionsStore
-                    ? getSubjectQuestionsCount(subj.id, questionsStore)
-                    : subjectChapters.reduce(
-                        (acc, ch) => acc + (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questionCount || 0), 0),
-                        0
-                      );
+                  const subQuestionsCount = subjectCountMap.get(subj.id) || 0;
 
                   return (
                     <div
@@ -725,9 +753,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                             subjectChapters.map((ch, cIdx) => {
                               const isChapExpanded = Boolean(expandedChapters[ch.id] || isFiltering);
                               const topicsList = ch.topics || [];
-                              const chapQuestionsCount = questionsStore
-                                ? getChapterDisplayCount(ch.id, questionsStore)
-                                : topicsList.reduce((acc, t) => acc + (t.questionCount || 0), 0);
+                              const chapQuestionsCount = chapterCountMap.get(ch.id) || 0;
 
                               return (
                                 <div
@@ -850,9 +876,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                                         </div>
                                       ) : (
                                         topicsList.map((top, tIdx) => {
-                                          const topQuestionsCount = questionsStore
-                                            ? getTopicQuestionsCount(top.id, questionsStore)
-                                            : top.questionCount || top.questions?.length || 0;
+                                          const topQuestionsCount = topicCountMap.get(top.id) || 0;
 
                                           return (
                                             <div
@@ -1002,9 +1026,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {subjects.map((subj, idx) => {
                   const subjectChapters = chaptersBySubject.get(subj.id) || [];
-                  const subQuestionsCount = questionsStore
-                    ? getSubjectQuestionsCount(subj.id, questionsStore)
-                    : 0;
+                  const subQuestionsCount = subjectCountMap.get(subj.id) || 0;
 
                   return (
                     <div
@@ -1104,11 +1126,9 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               </div>
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {chapters.map((ch, idx) => {
-                  const parentSub = subjects.find((s) => s.id === ch.subjectId);
-                  const chapQuestionsCount = questionsStore
-                    ? getChapterDisplayCount(ch.id, questionsStore)
-                    : 0;
+                {chapters.slice(0, visibleChaptersLimit).map((ch, idx) => {
+                  const parentSub = subjectByIdMap.get(ch.subjectId || "");
+                  const chapQuestionsCount = chapterCountMap.get(ch.id) || 0;
 
                   return (
                     <div
@@ -1171,6 +1191,17 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     </div>
                   );
                 })}
+                {chapters.length > visibleChaptersLimit && (
+                  <div className="pt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleChaptersLimit((prev) => prev + 40)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      Show more ({chapters.length - visibleChaptersLimit} remaining)
+                    </button>
+                  </div>
+                )}
               </div>
             )
           ) : (
@@ -1190,10 +1221,8 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               </div>
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {allTopics.map((top, idx) => {
-                  const topQuestionsCount = questionsStore
-                    ? getTopicQuestionsCount(top.id, questionsStore)
-                    : top.questionCount || top.questions?.length || 0;
+                {allTopics.slice(0, visibleTopicsLimit).map((top, idx) => {
+                  const topQuestionsCount = topicCountMap.get(top.id) || 0;
 
                   return (
                     <div
@@ -1262,6 +1291,17 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     </div>
                   );
                 })}
+                {allTopics.length > visibleTopicsLimit && (
+                  <div className="pt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleTopicsLimit((prev) => prev + 40)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      Show more ({allTopics.length - visibleTopicsLimit} remaining)
+                    </button>
+                  </div>
+                )}
               </div>
             )
           )}

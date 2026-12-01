@@ -172,90 +172,81 @@ export const DishaAIDashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      {/* 1. TOP HEADER & TIMEFRAME SWITCHER */}
-      <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#800020] to-[#F47B20] text-white flex items-center justify-center font-black shadow-md shadow-[#800020]/20 shrink-0">
-            <Bot className="w-6 h-6" />
+    <div className="space-y-4">
+      {/* 1. Minimalist Header & Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <Bot className="w-5 h-5" />
           </div>
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 mb-1">
-              <Sparkles className="w-3 h-3" />
-              <span>Disha AI Tutor Telemetry Engine</span>
-            </div>
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-              Disha AI Messages, Token Usage & Analytics
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              Disha AI
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Monitor total student queries, AI responses, token consumption, cost estimate and latency
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Usage, tokens, cost &amp; latency telemetry
             </p>
           </div>
         </div>
 
-        {/* Timeframe Selector & Actions */}
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-          {/* Timeframe Chips */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            {[
-              { id: "today", label: "Today" },
-              { id: "7days", label: "7 Days" },
-              { id: "30days", label: "30 Days" },
-              { id: "all", label: "All Time" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  setTimeframe(t.id as any);
-                }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  timeframe === t.id
-                    ? "bg-[#800020] text-white shadow-2xs"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Refresh */}
+        <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               refreshData();
             }}
-            className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs"
-            title="Refresh Telemetry"
+            aria-label="Refresh Telemetry"
+            className="h-9 w-9 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#800020]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
           </button>
 
-          {/* Export CSV */}
           <button
             type="button"
             onClick={handleExportCsv}
-            className="h-9 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
-            title="Download CSV"
+            className="h-9 px-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span>CSV</span>
           </button>
 
-          {/* Test Live Ping */}
           <button
             type="button"
             onClick={handleLiveTestInference}
             disabled={isTestingLive}
-            className="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#800020] to-[#5E0017] hover:brightness-110 text-white font-black text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-50"
+            className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
           >
-            <Zap className={`w-3.5 h-3.5 ${isTestingLive ? "animate-spin text-amber-300" : "text-[#F47B20]"}`} />
-            <span>{isTestingLive ? "Testing..." : "Ping Live AI"}</span>
+            <Zap className={`w-3.5 h-3.5 ${isTestingLive ? "animate-spin" : ""}`} />
+            <span>{isTestingLive ? "Testing..." : "Ping AI"}</span>
           </button>
         </div>
+      </div>
+
+      {/* Responsive Timeframe Pills */}
+      <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] max-w-md">
+        {[
+          { id: "today", label: "Today" },
+          { id: "7days", label: "7D" },
+          { id: "30days", label: "30D" },
+          { id: "all", label: "All" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              triggerHaptic("light");
+              setTimeframe(t.id as any);
+            }}
+            className={`py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              timeframe === t.id
+                ? "bg-[#7045D8] text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
       {/* Live Test Feedback Banner (If run) */}

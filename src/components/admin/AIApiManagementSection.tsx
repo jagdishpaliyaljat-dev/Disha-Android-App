@@ -466,74 +466,68 @@ export const AIApiManagementSection: React.FC = () => {
         </div>
       )}
 
-      {/* 1. Refined Header */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Intelligence Infrastructure</span>
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">AI Rotation Pool</h1>
-            <p className="text-sm text-slate-500 font-medium max-w-lg leading-relaxed">
-              Automated failover and key rotation for Gemini, OpenAI, and Claude models.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <button
-                onClick={async () => {
-                  await Promise.all([fetchConfigs(), fetchTelemetry()]);
-                  setToastMessage({ type: "success", text: "AI Pool synchronized." });
-                  setTimeout(() => setToastMessage(null), 3000);
-                }}
-                disabled={loading}
-                className="h-9 px-4 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-bold flex items-center gap-2 transition-all active:scale-[0.98] shadow-sm disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-indigo-600" : ""}`} />
-                <span>Sync Node</span>
-              </button>
-              <button
-                onClick={() => {
-                  setEditingConfig(null);
-                  setShowModal(true);
-                }}
-                className="h-9 px-4 bg-[#7045D8] text-white rounded-lg text-xs font-bold shadow-sm shadow-indigo-100 flex items-center gap-2 transition-all active:scale-[0.98]"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Key</span>
-              </button>
-            </div>
+      {/* 1. Minimalist Header */}
+      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div className="space-y-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+              AI Rotation Pool
+            </h2>
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 text-[10px] font-black">
+              {configs.length} Keys
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">
+              {configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length} Healthy
+            </span>
           </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Automated failover &amp; key rotation across AI providers
+          </p>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3 w-full sm:w-auto sm:min-w-[260px]">
-            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Keys</p>
-              <p className="text-2xl font-bold text-slate-900 tabular-nums leading-none">{configs.length}</p>
-            </div>
-            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Healthy Nodes</p>
-              <p className="text-2xl font-bold text-emerald-600 tabular-nums leading-none">
-                {configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length}
-              </p>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={async () => {
+              await Promise.all([fetchConfigs(), fetchTelemetry()]);
+              setToastMessage({ type: "success", text: "AI Pool synchronized." });
+              setTimeout(() => setToastMessage(null), 3000);
+            }}
+            disabled={loading}
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <span>Sync</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingConfig(null);
+              setShowModal(true);
+            }}
+            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Key</span>
+          </button>
         </div>
       </div>
 
       {/* Rotation Policy Selector */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-            <Layers className="w-4.5 h-4.5 text-indigo-600" />
+          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <Layers className="w-4.5 h-4.5" />
           </div>
           <div>
-            <h4 className="text-[13px] font-bold text-slate-900">Routing Policy</h4>
-            <p className="text-[11px] text-slate-500 font-medium">
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Routing Policy</h4>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {rotationPolicy === "priority_failover" ? "Priority-based sequential routing" : "Even distribution across pool"}
             </p>
           </div>
         </div>
 
-        <div className="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200">
+        <div className="grid grid-cols-2 sm:inline-flex p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
           {[
             { id: "priority_failover", label: "Failover" },
             { id: "round_robin", label: "Round Robin" }

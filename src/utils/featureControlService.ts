@@ -165,47 +165,66 @@ function saveFeaturesLocally(features: Record<FeatureKey, AppFeatureItem>): void
   }
 }
 
+let inFlightCloudFetch: Promise<Record<FeatureKey, AppFeatureItem>> | null = null;
+let lastCloudFetchAt = 0;
+const CLOUD_FETCH_TTL_MS = 15_000;
+
 /**
- * Fetch latest features from Supabase app_settings table
+ * Fetch latest features from Supabase app_settings table (deduplicated)
  */
-export async function fetchAppFeaturesFromCloud(): Promise<Record<FeatureKey, AppFeatureItem>> {
+export async function fetchAppFeaturesFromCloud(force = false): Promise<Record<FeatureKey, AppFeatureItem>> {
   if (!isSupabaseConfigured()) {
     return getLocalAppFeatures();
   }
 
-  try {
-    const { data, error } = await supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", "feature_flags")
-      .maybeSingle();
-
-    if (error) {
-      console.warn("[featureControl] Cloud fetch warning:", error.message);
-      return getLocalAppFeatures();
-    }
-
-    if (data && data.value && typeof data.value === "object") {
-      const cloudValues = data.value as Record<string, Partial<AppFeatureItem>>;
-      const merged: Record<FeatureKey, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
-
-      for (const k of Object.keys(DEFAULT_APP_FEATURES) as FeatureKey[]) {
-        if (cloudValues[k]) {
-          merged[k] = {
-            ...DEFAULT_APP_FEATURES[k],
-            ...cloudValues[k],
-          };
-        }
-      }
-
-      saveFeaturesLocally(merged);
-      return merged;
-    }
-  } catch (err) {
-    console.warn("[featureControl] Cloud fetch exception:", err);
+  if (!force && lastCloudFetchAt > 0 && Date.now() - lastCloudFetchAt < CLOUD_FETCH_TTL_MS) {
+    return getLocalAppFeatures();
   }
 
-  return getLocalAppFeatures();
+  if (inFlightCloudFetch) {
+    return inFlightCloudFetch;
+  }
+
+  inFlightCloudFetch = (async () => {
+    try {
+      const { data, error } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", "feature_flags")
+        .maybeSingle();
+
+      if (error) {
+        console.warn("[featureControl] Cloud fetch warning:", error.message);
+        return getLocalAppFeatures();
+      }
+
+      lastCloudFetchAt = Date.now();
+      if (data && data.value && typeof data.value === "object") {
+        const cloudValues = data.value as Record<string, Partial<AppFeatureItem>>;
+        const merged: Record<FeatureKey, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
+
+        for (const k of Object.keys(DEFAULT_APP_FEATURES) as FeatureKey[]) {
+          if (cloudValues[k]) {
+            merged[k] = {
+              ...DEFAULT_APP_FEATURES[k],
+              ...cloudValues[k],
+            };
+          }
+        }
+
+        saveFeaturesLocally(merged);
+        return merged;
+      }
+    } catch (err) {
+      console.warn("[featureControl] Cloud fetch exception:", err);
+    } finally {
+      inFlightCloudFetch = null;
+    }
+
+    return getLocalAppFeatures();
+  })();
+
+  return inFlightCloudFetch;
 }
 
 /**
