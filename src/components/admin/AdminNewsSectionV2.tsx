@@ -544,229 +544,193 @@ export function AdminNewsSection({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-24 px-3.5 sm:px-4">
-      {/* 1. Page Header — Phase 1 Redesign */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-sm">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              <Newspaper className="w-3.5 h-3.5" />
-              <span>Editorial Registry</span>
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">News & Content Management</h2>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-xl">
-                Maintain exam updates, study guides, and educational insights using the block editor and AI-assisted drafting.
-              </p>
-            </div>
+    <div className="space-y-4 max-w-7xl mx-auto pb-20">
+      {/* 1. Minimalist Header & Quick Actions */}
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <Newspaper className="w-5 h-5" />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button 
-              onClick={() => setIsManageCategoriesOpen(true)}
-              className="px-4 py-2 bg-white border border-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl text-[11px] font-bold uppercase tracking-tight transition-all"
-            >
-              Categories
-            </button>
-            <div className="w-px h-6 bg-slate-100 mx-1 hidden sm:block" />
-            <button 
-              onClick={() => setIsSmartImportOpen(true)}
-              className="px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[11px] font-bold uppercase tracking-tight transition-all flex items-center gap-2"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Import</span>
-            </button>
-            <button 
-              onClick={() => setIsAiModalOpen(true)}
-              className="px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[11px] font-bold uppercase tracking-tight transition-all flex items-center gap-2"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>AI Write</span>
-            </button>
-            <button 
-              onClick={handleOpenCreate}
-              className="px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[11px] font-bold uppercase tracking-tight transition-all flex items-center gap-2"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>New Article</span>
-            </button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                Articles CMS
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black shrink-0">
+                {articles.length} Total
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Manage exam updates, guides &amp; SEO articles
+            </p>
           </div>
         </div>
-      </div>
 
-      {/* 2. Quick Actions — Phase 1 Redesign */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Import Banner */}
-        <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-900 shrink-0">
-              <Upload className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">Document Importer</h4>
-              <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-0.5">
-                Bulk import .docx or .html with automated table parsing and schema mapping.
-              </p>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
-            onClick={() => setIsSmartImportOpen(true)}
-            className="px-4 py-2 bg-white border border-slate-200 text-slate-900 rounded-xl text-[11px] font-bold uppercase tracking-tight hover:bg-slate-50 transition-colors shrink-0"
+            type="button"
+            onClick={() => setIsManageCategoriesOpen(true)}
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
-            Launch Importer
+            Categories
           </button>
-        </div>
-
-        {/* Freshness Banner */}
-        <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-900 shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">SEO Freshness Sync</h4>
-              <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-0.5">
-                Update publication dates to today to maintain high SEO relevance and signals.
-              </p>
-            </div>
-          </div>
           <button
+            type="button"
             onClick={handleInitiateRefreshAll}
             disabled={actionLoading === "refresh-all-dates"}
-            className="px-4 py-2 bg-white border border-slate-200 text-slate-900 rounded-xl text-[11px] font-bold uppercase tracking-tight hover:bg-slate-50 transition-colors shrink-0 disabled:opacity-50"
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            {actionLoading === "refresh-all-dates" ? "Syncing..." : "Sync All Dates"}
+            <Clock className="w-3.5 h-3.5" />
+            <span>{actionLoading === "refresh-all-dates" ? "Syncing..." : "Sync Dates"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsSmartImportOpen(true)}
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Import</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAiModalOpen(true)}
+            className="h-9 px-3 bg-slate-900 dark:bg-[#241D48] text-white hover:opacity-90 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>AI Write</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Article</span>
           </button>
         </div>
       </div>
 
-      {/* 3. Directory Controls — Phase 2 Redesign */}
-      <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-        <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 text-slate-900 flex items-center justify-center">
-              <Layers className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-tight">Article Repository</h3>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Master Content Registry</p>
-            </div>
+      {/* 2. Search & Filter Bar */}
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+        <div className="flex flex-col md:flex-row gap-2.5">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by title, slug or ID..."
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+            />
           </div>
-          <button 
-            onClick={loadData}
-            className="p-2 text-slate-400 hover:text-slate-900 transition-colors"
-            title="Reload Registry"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="grid grid-cols-3 md:flex items-center gap-2">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filter by category"
+              className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by status"
+              className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Drafts</option>
+            </select>
+            <button
+              type="button"
+              onClick={loadData}
+              aria-label="Reload articles"
+              className="h-9 px-3 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
         </div>
 
-        <div className="p-6 space-y-4">
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by title, slug or ID..."
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-slate-900 transition-colors placeholder:text-slate-400"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={categoryFilter}
-                onChange={e => setCategoryFilter(e.target.value)}
-                className="px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-[11px] font-bold uppercase tracking-tight text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer appearance-none"
-              >
-                <option value="all">All Categories</option>
-                {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-              </select>
-              <select
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-                className="px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-[11px] font-bold uppercase tracking-tight text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer appearance-none"
-              >
-                <option value="all">All Status</option>
-                <option value="published">Published</option>
-                <option value="draft">Drafts</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Bulk Selection (Minimal Inline) */}
-          <AnimatePresence>
-            {selectedIds.length > 0 && (
-              <motion.div 
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="flex items-center justify-between p-3 bg-slate-900 rounded-xl">
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-bold text-white uppercase tracking-widest ml-2">
-                      {selectedIds.length} Nodes Selected
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleBulkStatus("published")}
-                      className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[10px] font-bold uppercase tracking-tight"
-                    >
-                      Publish
-                    </button>
-                    <button
-                      onClick={handleBulkDelete}
-                      className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-tight"
-                    >
-                      Delete
-                    </button>
-                    <button
-                      onClick={() => setSelectedIds([])}
-                      className="p-1.5 text-white/50 hover:text-white"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
+        {/* Bulk Selection */}
+        <AnimatePresence>
+          {selectedIds.length > 0 && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="flex items-center justify-between p-2.5 bg-slate-900 dark:bg-[#130E26] rounded-xl">
+                <span className="text-xs font-bold text-white ml-2">
+                  {selectedIds.length} selected
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleBulkStatus("published")}
+                    className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-[11px] font-bold cursor-pointer"
+                  >
+                    Publish
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBulkDelete}
+                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    aria-label="Clear selection"
+                    className="p-1.5 text-white/60 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* 4. Article Directory Content */}
+      {/* 3. Article Directory Content */}
       <div className="space-y-4">
         {loading ? (
-          <div className="py-24 text-center bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <RefreshCw className="w-10 h-10 text-[#1E5BF0] animate-spin mx-auto opacity-50" />
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Synchronizing Repository...</p>
+          <div className="py-16 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+            <RefreshCw className="w-8 h-8 text-[#7045D8] animate-spin mx-auto opacity-60" />
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading articles...</p>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="py-24 text-center bg-white dark:bg-[#111A2E] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl space-y-4">
-            <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center mx-auto">
-              <Search className="w-10 h-10 text-slate-200 dark:text-slate-700" />
-            </div>
+          <div className="py-16 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-2xl space-y-3">
+            <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
             <div className="space-y-1">
-              <p className="text-lg font-black text-slate-900 dark:text-white">No articles matching filters</p>
-              <p className="text-xs text-slate-500 font-medium">Try resetting filters or use the "Force Refresh All" utility.</p>
+              <p className="text-sm font-black text-slate-900 dark:text-white">No articles found</p>
+              <p className="text-xs text-slate-500">Try clearing filters or create a new article.</p>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            {/* MOBILE CARDS VIEW (< sm) — Phase 3 Redesign */}
-            <div className="block sm:hidden space-y-3">
+            {/* MOBILE CARDS VIEW (< sm) */}
+            <div className="block sm:hidden space-y-2.5">
               {filteredArticles.map(article => {
                 const isSelected = selectedIds.includes(article.id);
-                const statusColor = article.status === "published" ? "text-emerald-600" : "text-amber-600";
+                const statusColor = article.status === "published" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400";
                 const statusDot = article.status === "published" ? "bg-emerald-500" : "bg-amber-500";
                 
                 return (
                   <div
                     key={article.id}
-                    className={`p-4 rounded-xl bg-white border transition-all ${
-                      isSelected ? "border-slate-900 shadow-sm" : "border-slate-100"
-                    } space-y-4`}
+                    className={`p-4 rounded-2xl bg-white dark:bg-[#1B1536] border transition-all ${
+                      isSelected ? "border-[#7045D8] shadow-sm" : "border-slate-200 dark:border-[#31275E]"
+                    } space-y-3`}
                   >
                     <div className="flex items-start gap-4">
                       <div className="pt-1">

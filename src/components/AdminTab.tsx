@@ -97,7 +97,6 @@ const AppConfigMaintenanceSection = adminSafeLazy<any>(() => import("./admin/App
 const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCenter/AppConfigurationHub"), "AppConfigurationHub");
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
 const SubjectTopicAccuracyHeatmap = adminSafeLazy<any>(() => import("./admin/SubjectTopicAccuracyHeatmap"), "SubjectTopicAccuracyHeatmap");
-const AdminPremiumPlansSection = adminSafeLazy<any>(() => import("./admin/AdminPremiumPlansSection"), "AdminPremiumPlansSection");
 const AdminFeatureAccessSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureAccessSection").then(m => ({ default: m.AdminFeatureAccessSection })), "AdminFeatureAccessSection");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
@@ -271,7 +270,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">(
     initialNav.pillar === "ai" && initialNav.subTab ? (initialNav.subTab as any) : "tokens"
   );
-  const [subTabRevenue, setSubTabRevenue] = React.useState<"hub" | "plans" | "gateway">("hub");
+  const [subTabRevenue, setSubTabRevenue] = React.useState<"hub" | "plans">("hub");
   const [subTabSystem, setSubTabSystem] = React.useState<"database" | "features" | "staff" | "crashes" | "backups">(
     initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as any) : "database"
   );
@@ -978,18 +977,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* PILLAR 1: DASHBOARD & METRICS                                  */}
             {/* ============================================================== */}
             {activePillar === "dashboard" && (
-              <div className="space-y-5">
-                {/* Clean Single-Row Subtab Bar */}
-                <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-x-auto no-scrollbar">
+              <div className="space-y-4">
+                {/* 3-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
+                <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   {[
-                    { id: "overview", label: "KPI Summary" },
+                    { id: "overview", label: "Overview" },
                     { id: "analytics", label: "Analytics" },
-                    { id: "heatmap", label: "Accuracy Heatmap" }
+                    { id: "heatmap", label: "Accuracy" }
                   ].map((tab) => (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => setSubTabDashboard(tab.id as any)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer truncate ${
                         subTabDashboard === tab.id
                           ? "bg-[#7045D8] text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
@@ -1003,17 +1003,27 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Dashboard..." />}>
                   {subTabDashboard === "overview" && (
                     <AdminDashboardSection
-                      userProfile={props.userProfile}
-                      subjects={combinedSubjectsList}
-                      chapters={combinedChaptersList}
                       questionsStore={props.questionsStore}
-                      onStoreUpdated={props.onStoreUpdated}
-                      onShowAddQuestions={props.onShowAddQuestions}
-                      onShowManageQuestions={props.onShowManageQuestions}
-                      onShowManageSyllabus={props.onShowManageSyllabus}
-                      onNavigateToGroup={(group: any) => {
-                        const resolved = resolvePillarAndSubTab(group);
-                        handleSelectPillar(resolved.pillar, resolved.subTab);
+                      onSelectUser={(user: UserProfile) => {
+                        setSelectedUserForDetails(user);
+                        handleSelectPillar("editorial", "directory");
+                      }}
+                      onNavigateSection={(section: string) => {
+                        const map: Record<string, [any, string?]> = {
+                          dashboard: ["dashboard", "overview"],
+                          analytics: ["dashboard", "analytics"],
+                          curriculum: ["academic", "syllabus"],
+                          health: ["academic", "qa"],
+                          users: ["editorial", "directory"],
+                          banners: ["editorial", "banners"],
+                          news: ["editorial", "news"],
+                          messages: ["editorial", "messages"],
+                          tests: ["tests", "mock"],
+                          battle: ["tests", "battle"],
+                          "ai-api": ["ai", "usage"],
+                        };
+                        const target = map[section] || ["dashboard", "overview"];
+                        handleSelectPillar(target[0], target[1]);
                       }}
                     />
                   )}
@@ -1649,7 +1659,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "revenue" && (
               <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   <button
                     onClick={() => setSubTabRevenue("hub")}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1672,17 +1682,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <Crown className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">VIP &amp; Plans</span>
                   </button>
-                  <button
-                    onClick={() => setSubTabRevenue("gateway")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      subTabRevenue === "gateway"
-                        ? "bg-[#7045D8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-                    }`}
-                  >
-                    <Wallet className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Cashfree</span>
-                  </button>
                 </div>
 
                 {subTabRevenue === "hub" ? (
@@ -1691,15 +1690,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
                     />
                   </React.Suspense>
-                ) : subTabRevenue === "plans" ? (
+                ) : (
                   <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Plan Management..." />}>
                     <PlanManagementDashboard
-                      adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                    />
-                  </React.Suspense>
-                ) : (
-                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Payments Command Center..." />}>
-                    <AdminPremiumPlansSection
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
                     />
                   </React.Suspense>
@@ -1711,30 +1704,31 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* PILLAR 6: CLOUD & SYSTEM SETTINGS                              */}
             {/* ============================================================== */}
             {activePillar === "system" && (
-              <div className="space-y-5">
-                {/* Flattened 5-tab bar (no crowded 8-tab overflow!) */}
-                <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-x-auto no-scrollbar">
+              <div className="space-y-4">
+                {/* 5-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
+                <div className="grid grid-cols-5 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   {[
-                    { id: "database", label: "Cloud & Sync", icon: HardDrive },
-                    { id: "features", label: "App & Features", icon: Wrench },
-                    { id: "staff", label: "Staff & Ranks", icon: ShieldCheck },
-                    { id: "crashes", label: "Crashes & QA", icon: Terminal },
-                    { id: "backups", label: "Backups", icon: Archive },
+                    { id: "database", label: "Cloud", icon: HardDrive },
+                    { id: "features", label: "App", icon: Wrench },
+                    { id: "staff", label: "Staff", icon: ShieldCheck },
+                    { id: "crashes", label: "QA", icon: Terminal },
+                    { id: "backups", label: "Backup", icon: Archive },
                   ].map((tab) => {
                     const Icon = tab.icon;
                     const isActive = subTabSystem === tab.id;
                     return (
                       <button
                         key={tab.id}
+                        type="button"
                         onClick={() => setSubTabSystem(tab.id as any)}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                        className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
                           isActive
                             ? "bg-[#7045D8] text-white shadow-xs"
                             : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{tab.label}</span>
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
                       </button>
                     );
                   })}
@@ -1743,20 +1737,21 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..." />}>
                   {/* 1. Cloud & Sync */}
                   {subTabSystem === "database" && (
-                    <div className="space-y-5">
-                      <div className="flex flex-wrap gap-2">
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] max-w-md">
                         {[
-                          { id: "overview", label: "Cloud Health" },
-                          { id: "explorer", label: "Tables Explorer" },
+                          { id: "overview", label: "Health" },
+                          { id: "explorer", label: "Tables" },
                           { id: "sync", label: "Sync & Audit" },
                         ].map((t) => (
                           <button
                             key={t.id}
+                            type="button"
                             onClick={() => setDbToolView(t.id as any)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
                               dbToolView === t.id
-                                ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                                : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                                ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
+                                : "text-slate-600 dark:text-slate-400"
                             }`}
                           >
                             {t.label}
@@ -1765,14 +1760,14 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </div>
 
                       {dbToolView === "overview" && (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                           <ProductionStabilityPanel />
                           <SupabaseHealthPanel onBulkSync={handleSyncInit} />
                         </div>
                       )}
                       {dbToolView === "explorer" && <SupabaseDataExplorer userProfile={props.userProfile} />}
                       {dbToolView === "sync" && (
-                        <div className="space-y-5">
+                        <div className="space-y-4">
                           <SyncHealthMonitorPanel
                             questionsStore={props.questionsStore}
                             onStoreUpdated={props.onStoreUpdated}
@@ -1784,60 +1779,30 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     </div>
                   )}
 
-                  {/* 2. App & Features (Feature Toggles + Maintenance Config) */}
+                  {/* 2. App & Features */}
                   {subTabSystem === "features" && (
-                    <div className="space-y-5">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => setFeatureOrConfig("features")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            featureOrConfig === "features"
-                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
-                          }`}
-                        >
-                          Feature Toggles
-                        </button>
-                        <button
-                          onClick={() => setFeatureOrConfig("ads")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            featureOrConfig === "ads"
-                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
-                          }`}
-                        >
-                          Google AdMob Ads
-                        </button>
-                        <button
-                          onClick={() => setFeatureOrConfig("pdf")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            featureOrConfig === "pdf"
-                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
-                          }`}
-                        >
-                          PDF Controls
-                        </button>
-                        <button
-                          onClick={() => setFeatureOrConfig("config_center")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
-                            featureOrConfig === "config_center"
-                              ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
-                          }`}
-                        >
-                          App Config Center
-                        </button>
-                        <button
-                          onClick={() => setFeatureOrConfig("config")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            featureOrConfig === "config"
-                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
-                          }`}
-                        >
-                          Version &amp; Legacy Maintenance
-                        </button>
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                        {[
+                          { id: "config_center", label: "Config Center" },
+                          { id: "features", label: "Features" },
+                          { id: "ads", label: "AdMob" },
+                          { id: "pdf", label: "PDF" },
+                          { id: "config", label: "Version" },
+                        ].map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setFeatureOrConfig(item.id as any)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              featureOrConfig === item.id
+                                ? "bg-[#7045D8] text-white shadow-xs"
+                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        ))}
                       </div>
 
                       {featureOrConfig === "config_center" && (
@@ -1861,27 +1826,29 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
                   {/* 3. Staff & Ranks */}
                   {subTabSystem === "staff" && (
-                    <div className="space-y-5">
-                      <div className="flex flex-wrap gap-2">
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] max-w-xs">
                         <button
+                          type="button"
                           onClick={() => setStaffOrLeaderboard("staff")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             staffOrLeaderboard === "staff"
-                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
+                              : "text-slate-600 dark:text-slate-400"
                           }`}
                         >
-                          Staff &amp; RBAC Roles
+                          Staff &amp; RBAC
                         </button>
                         <button
+                          type="button"
                           onClick={() => setStaffOrLeaderboard("leaderboard")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             staffOrLeaderboard === "leaderboard"
-                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                              : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
+                              : "text-slate-600 dark:text-slate-400"
                           }`}
                         >
-                          Leaderboard Manager
+                          Leaderboard
                         </button>
                       </div>
 

@@ -364,107 +364,100 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 border border-amber-500/20 rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                Student Objection & Question Correction Desk
-              </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white">
-                {pendingCount} लंबित (Pending)
-              </span>
-              {underReviewCount > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-500 text-white">
-                  {underReviewCount} समीक्षाधीन
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
-              छात्रों द्वारा रिपोर्ट की गई आपत्तियों की समीक्षा करें, वास्तविक प्रश्न बैंक में सीधे सुधार करें और छात्र को समाधान की सूचना भेजें।
-            </p>
-          </div>
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+            Doubt Desk
+          </h3>
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            {pendingCount} Pending
+          </span>
+          {underReviewCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              {underReviewCount} Review
+            </span>
+          )}
         </div>
 
         <button
+          type="button"
           onClick={fetchReports}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 self-start sm:self-auto cursor-pointer transition-colors shadow-xs"
+          aria-label="Refresh reports"
+          className="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>रिफ्रेश आपत्तियां</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+          <span className="hidden sm:inline">Refresh</span>
         </button>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="प्रश्न, आईडी, छात्र का नाम या टिप्पणी खोजें..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
-          />
-        </div>
+      {/* Arranged Filter & Search Toolbar */}
+      <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-2.5">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search question, ID, student..."
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+            />
+          </div>
 
-        {/* Issue type filter */}
-        <div className="flex items-center gap-2">
           <select
             value={filterIssueType}
             onChange={(e) => setFilterIssueType(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500 cursor-pointer"
+            aria-label="Filter by issue type"
+            className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
           >
-            <option value="all">सभी समस्या प्रकार</option>
+            <option value="all">All Issues</option>
             {Object.entries(ISSUE_TYPE_LABELS).map(([key, val]) => (
               <option key={key} value={key}>
-                {val.hi} ({val.en})
+                {val.en}
               </option>
             ))}
           </select>
+        </div>
 
-          {/* Status tabs */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
-            {(["all", "pending", "under_review", "resolved", "rejected"] as const).map((st) => (
-              <button
-                key={st}
-                onClick={() => setFilterStatus(st)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
-                  filterStatus === st
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                {st === "all"
-                  ? "सभी"
-                  : st === "pending"
-                  ? "लंबित"
-                  : st === "under_review"
-                  ? "रिव्यू"
-                  : st === "resolved"
-                  ? "समाधान"
-                  : "अस्वीकार"}
-              </button>
-            ))}
-          </div>
+        {/* 5-Column Segmented Status Filter */}
+        <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+          {(
+            [
+              { id: "all", label: "All" },
+              { id: "pending", label: "Pending" },
+              { id: "under_review", label: "Review" },
+              { id: "resolved", label: "Solved" },
+              { id: "rejected", label: "Rejected" },
+            ] as const
+          ).map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setFilterStatus(st.id)}
+              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                filterStatus === st.id
+                  ? "bg-[#7045D8] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* List of Reports */}
+      {/* Reports List */}
       {filteredReports.length === 0 ? (
-        <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-12 text-center text-slate-400">
-          <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-500 mb-2 opacity-60" />
-          <h4 className="text-base font-bold text-slate-700 dark:text-slate-300">
-            कोई आपत्ति नहीं मिली
+        <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-10 text-center text-slate-400">
+          <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-500 mb-2 opacity-70" />
+          <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">
+            No objections found
           </h4>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+          <p className="text-xs text-slate-400 mt-1">
             {filterStatus === "pending"
-              ? "बहुत बढ़िया! वर्तमान में सभी छात्र आपत्तियां सुलझाई जा चुकी हैं।"
-              : "वर्तमान फ़िल्टर के अनुसार कोई आपत्ति रिकॉर्ड मौजूद नहीं है।"}
+              ? "All pending student objections have been resolved."
+              : "No records match your current filter."}
           </p>
         </div>
       ) : (
@@ -478,161 +471,130 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             return (
               <div
                 key={report.id}
-                className={`bg-white dark:bg-[#111A2E] rounded-2xl border p-4 sm:p-5 transition-all shadow-xs ${
+                className={`bg-white dark:bg-[#1B1536] rounded-2xl border p-4 transition-all space-y-3 ${
                   isPending
-                    ? "border-amber-300 dark:border-amber-900/60 hover:border-amber-500"
-                    : isUnderReview
-                    ? "border-blue-300 dark:border-blue-900/60"
-                    : "border-slate-200/80 dark:border-slate-800"
+                    ? "border-amber-300 dark:border-amber-800/70"
+                    : "border-slate-200 dark:border-[#31275E]"
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                      #{report.questionId}
+                {/* Card Top Meta */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-[#31275E]/60">
+                  <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300">
+                      #{report.questionId.slice(0, 8)}
                     </span>
 
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
-                        report.issueType === "wrong_answer"
-                          ? "bg-rose-500/10 text-rose-600 border border-rose-500/20"
-                          : report.issueType === "typo"
-                          ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                          : report.issueType === "incomplete_options"
-                          ? "bg-purple-500/10 text-purple-600 border border-purple-500/20"
-                          : report.issueType === "wrong_explanation"
-                          ? "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20"
-                          : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
-                      }`}
-                    >
-                      {ISSUE_TYPE_LABELS[report.issueType]?.hi || report.issueType.replace("_", " ")}
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                      {ISSUE_TYPE_LABELS[report.issueType]?.en || report.issueType.replace("_", " ")}
                     </span>
 
                     <span
                       className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                         isPending
-                          ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                          ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                           : isUnderReview
-                          ? "bg-blue-500/20 text-blue-600 dark:text-blue-400"
+                          ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
                           : isResolved
-                          ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                          : "bg-rose-500/20 text-rose-600 dark:text-rose-400"
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                       }`}
                     >
                       {isPending
-                        ? "लंबित (Pending)"
+                        ? "Pending"
                         : isUnderReview
-                        ? "समीक्षाधीन (Under Review)"
+                        ? "Review"
                         : isResolved
-                        ? "समाधान हो गया (Resolved)"
-                        : "अस्वीकार (Rejected)"}
-                    </span>
-
-                    {report.subjectName && (
-                      <span className="text-slate-500 font-bold flex items-center gap-1">
-                        <BookOpen className="w-3 h-3" /> {report.subjectName}
-                      </span>
-                    )}
-
-                    <span className="text-slate-400 flex items-center gap-1 text-[11px]">
-                      <Clock className="w-3 h-3" />{" "}
-                      {new Date(report.reportedAt).toLocaleDateString("hi-IN", {
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                        ? "Solved"
+                        : "Rejected"}
                     </span>
                   </div>
 
-                  {/* Actions Bar */}
-                  <div className="flex items-center gap-2 self-end sm:self-auto">
-                    {/* Full Question Editor Button */}
-                    <button
-                      onClick={() => handleOpenEditor(report)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>पूर्ण संपादक व सुधार (Edit Question)</span>
-                    </button>
+                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {new Date(report.reportedAt).toLocaleDateString()}
+                  </span>
+                </div>
 
-                    {/* Quick status actions */}
+                {/* Question Preview */}
+                <p className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
+                  {report.questionText}
+                </p>
+
+                {/* Student Comment */}
+                <div className="bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] rounded-xl p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-700 dark:text-slate-200 truncate">
+                      {report.studentName || "Student"}
+                    </span>
+                    {report.subjectName && (
+                      <span className="text-[10px] text-slate-400 truncate">
+                        {report.subjectName}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300">
+                    "{report.studentComment}"
+                  </p>
+                  {report.adminNotes && (
+                    <p className="pt-1.5 border-t border-slate-200/70 dark:border-[#31275E] text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                      Note: {report.adminNotes}
+                    </p>
+                  )}
+                </div>
+
+                {/* Card Footer Actions */}
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditor(report)}
+                    className="h-8 px-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit &amp; Fix</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
                     {isPending && (
                       <button
+                        type="button"
                         onClick={() =>
                           setQuickActionReport({
                             report,
                             action: "under_review",
                           })
                         }
-                        className="px-2.5 py-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 rounded-xl text-xs font-semibold cursor-pointer"
-                        title="समीक्षाधीन मार्क करें"
+                        className="h-8 px-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl text-[11px] font-bold cursor-pointer"
                       >
-                        रिव्यू मार्क करें
+                        Review
                       </button>
                     )}
 
                     {!isResolved && !isRejected && (
                       <button
+                        type="button"
                         onClick={() =>
                           setQuickActionReport({
                             report,
                             action: "rejected",
                           })
                         }
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-                        title="आपत्ति अस्वीकार करें"
+                        aria-label="Reject objection"
+                        title="Reject"
+                        className="h-8 w-8 flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-xl hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
                         <XCircle className="w-4 h-4" />
                       </button>
                     )}
 
                     <button
+                      type="button"
                       onClick={() => handleDeleteReport(report.id)}
-                      className="p-1.5 text-slate-300 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-                      title="आपत्ति रिकॉर्ड हटाएं"
+                      aria-label="Delete objection"
+                      title="Delete"
+                      className="h-8 w-8 flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-xl hover:bg-rose-500/10 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
-                  </div>
-                </div>
-
-                {/* Question Text */}
-                <div className="mt-3">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
-                    प्रश्न: {report.questionText}
-                  </p>
-                </div>
-
-                {/* Student Comment Box */}
-                <div className="mt-3 bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2.5">
-                  <MessageSquare className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <div className="text-xs flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-900 dark:text-amber-200">
-                        {report.studentName || "छात्र"} की टिप्पणी:
-                      </span>
-                      {report.studentEmail && (
-                        <span className="text-[11px] text-slate-500">
-                          {report.studentEmail}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-slate-700 dark:text-slate-300 mt-0.5 font-medium">
-                      "{report.studentComment}"
-                    </p>
-
-                    {/* Admin resolution notes preview */}
-                    {report.adminNotes && (
-                      <div className="mt-2 pt-2 border-t border-amber-500/20 text-xs">
-                        <span className="font-bold text-slate-600 dark:text-slate-400">
-                          एडमिन टिप्पणी / समाधान विवरण:
-                        </span>
-                        <p className="text-emerald-700 dark:text-emerald-400 mt-0.5">
-                          {report.adminNotes}
-                        </p>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
