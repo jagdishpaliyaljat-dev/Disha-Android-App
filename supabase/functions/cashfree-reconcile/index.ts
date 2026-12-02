@@ -6,10 +6,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
  * be invoked by a scheduler without any student credentials.
  */
 const API_VERSION = "2025-01-01";
-const DEFAULT_ORIGIN = Deno.env.get("APP_URL") || "https://disha-2020.vercel.app";
+const DEFAULT_ORIGIN = Deno.env.get("APP_URL") || "https://dishapyq.online";
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [DEFAULT_ORIGIN, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [DEFAULT_ORIGIN, "https://dishapyq.online", "https://www.dishapyq.online", "https://localhost", "http://localhost", "capacitor://localhost"];
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,

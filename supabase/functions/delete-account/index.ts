@@ -9,12 +9,14 @@ const DEFAULT_ORIGIN = (() => {
       if (u.protocol === "https:") return u.origin;
     }
   } catch {}
-  return "https://disha2020.in";
+  return "https://dishapyq.online";
 })();
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const allowed = [
     DEFAULT_ORIGIN,
+    "https://dishapyq.online",
+    "https://www.dishapyq.online",
     "https://disha2020.in",
     "https://www.disha2020.in",
     "https://disha-2020.vercel.app",

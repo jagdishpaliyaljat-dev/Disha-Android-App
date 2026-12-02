@@ -14,7 +14,7 @@ const DEFAULT_ORIGIN = (() => {
       }
     }
   } catch {}
-  return "https://disha-2020.vercel.app";
+  return "https://dishapyq.online";
 })();
 
 function corsHeaders(origin: string | null): Record<string, string> {

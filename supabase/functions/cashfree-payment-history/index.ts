@@ -2,10 +2,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 /** Paginated, ownership-scoped payment history for the signed-in student. */
-const DEFAULT_ORIGIN = Deno.env.get("APP_URL") || "https://disha-2020.vercel.app";
+const DEFAULT_ORIGIN = Deno.env.get("APP_URL") || "https://dishapyq.online";
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [DEFAULT_ORIGIN, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [DEFAULT_ORIGIN, "https://dishapyq.online", "https://www.dishapyq.online", "https://localhost", "http://localhost", "capacitor://localhost"];
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,

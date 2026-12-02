@@ -23,7 +23,7 @@ const AUTOPAY_PLANS: Record<string, { trialDays: number; recurringPlanId: string
 // Public HTTPS origin registered/whitelisted with Cashfree. Configure with
 // APP_URL (or NEXT_PUBLIC_APP_URL / SITE_URL) in Supabase Edge Function secrets.
 // localhost/capacitor origins are NEVER accepted as return URLs.
-const FALLBACK_RETURN_ORIGIN = "https://disha-2020.vercel.app";
+const FALLBACK_RETURN_ORIGIN = "https://dishapyq.online";
 
 function normalizeHttpsOrigin(raw: string | undefined | null): string {
   if (!raw || !raw.trim()) return "";

@@ -68,11 +68,11 @@ const DEFAULT_ORIGIN = (() => {
       }
     }
   } catch {}
-  return "https://disha-2020.vercel.app";
+  return "https://dishapyq.online";
 })();
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [DEFAULT_ORIGIN, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [DEFAULT_ORIGIN, "https://dishapyq.online", "https://www.dishapyq.online", "https://localhost", "http://localhost", "capacitor://localhost"];
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,

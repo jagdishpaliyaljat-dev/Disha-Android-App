@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
-const FALLBACK_ORIGIN = "https://disha-2020.vercel.app";
+const FALLBACK_ORIGIN = "https://dishapyq.online";
 
 function normalizeOrigin(raw: string | undefined | null): string {
   if (!raw || !raw.trim()) return FALLBACK_ORIGIN;

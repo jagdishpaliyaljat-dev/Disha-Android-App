@@ -30,7 +30,7 @@ const nodeEnv: Record<string, string | undefined> =
   typeof process !== "undefined" && process.env ? (process.env as Record<string, string | undefined>) : {};
 
 /** The live public app origin. Registered/whitelisted with Cashfree. */
-export const DEFAULT_PUBLIC_APP_URL = "https://disha-2020.vercel.app";
+export const DEFAULT_PUBLIC_APP_URL = "https://dishapyq.online";
 
 function pick(...values: Array<string | undefined>): string {
   for (const value of values) {

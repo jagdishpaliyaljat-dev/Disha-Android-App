@@ -49,7 +49,6 @@ import { PWAUpdateToast } from './components/PWAUpdateToast';
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
 );
-import { MobileAppReturnBanner } from './components/MobileAppReturnBanner';
 import { BrandSplashAndOnboarding } from './components/BrandSplashAndOnboarding';
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
@@ -2790,7 +2789,6 @@ function AppContent({
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <PWAUpdateToast />
         <OfflineIndicator />
-        <MobileAppReturnBanner userName={userProfile?.name} />
         <Analytics />
       </OverlayErrorBoundary>
 

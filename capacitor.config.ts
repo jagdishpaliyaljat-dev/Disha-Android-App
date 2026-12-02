@@ -9,6 +9,8 @@ const config: CapacitorConfig = {
     allowNavigation: [
       '*.cashfree.com',
       'cashfree.com',
+      'dishapyq.online',
+      'www.dishapyq.online',
       'disha-2020.vercel.app',
       'disha2020.in',
       'www.disha2020.in'

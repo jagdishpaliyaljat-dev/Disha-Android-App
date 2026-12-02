@@ -57,12 +57,16 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/auth-callback" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/auth-callback" />
                 <data android:scheme="https" android:host="disha-2020.vercel.app" android:pathPrefix="/auth-callback" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dishapyq.online" />
+                <data android:scheme="https" android:host="www.dishapyq.online" />
                 <data android:scheme="https" android:host="disha2020.in" />
                 <data android:scheme="https" android:host="www.disha2020.in" />
             </intent-filter>

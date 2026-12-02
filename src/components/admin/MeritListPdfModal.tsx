@@ -71,11 +71,11 @@ export const MeritListPdfModal: React.FC<MeritListPdfModalProps> = ({
   // Telegram / WhatsApp post text
   const sharePostText = React.useMemo(() => {
     if (candidates.length === 0) {
-      return `📢 *DISHA PYQ — LIVE TEST MERIT LIST NOTICE* 📢\n\n📝 *Exam:* ${testTitle}\n📅 *Date:* ${new Date().toLocaleDateString("en-US")}\n\nNo verified candidate submissions recorded yet. Merit ranking will update automatically when submissions are recorded.\n\n👉 Attempt test: https://disha-2020.vercel.app/tests`;
+      return `📢 *DISHA PYQ — LIVE TEST MERIT LIST NOTICE* 📢\n\n📝 *Exam:* ${testTitle}\n📅 *Date:* ${new Date().toLocaleDateString("en-US")}\n\nNo verified candidate submissions recorded yet. Merit ranking will update automatically when submissions are recorded.\n\n👉 Attempt test: https://dishapyq.online/tests`;
     }
     return `🏆 *DISHA PYQ — LIVE TEST RESULT DECLARED!* 🏆\n\n📝 *Exam:* ${testTitle}\n📅 *Date:* ${new Date().toLocaleDateString("en-US")}\n👥 *Total Candidates:* ${candidates.length}\n\n` +
       candidates.slice(0, 5).map((c) => `🏅 *Rank ${c.rank}:* ${c.name} — ${c.score}/${c.totalMarks} (${c.percentile}%ile)`).join("\n") +
-      `\n\n📊 *View your personal scorecard & state rank:*\n👉 https://disha-2020.vercel.app/tests\n\n🎯 *Disha PYQ — Previous Year Questions & Precision Learning*`;
+      `\n\n📊 *View your personal scorecard & state rank:*\n👉 https://dishapyq.online/tests\n\n🎯 *Disha PYQ — Previous Year Questions & Precision Learning*`;
   }, [testTitle, candidates]);
 
   const handleCopyPost = () => {
@@ -167,7 +167,7 @@ export const MeritListPdfModal: React.FC<MeritListPdfModalProps> = ({
 
       doc.setFontSize(8);
       doc.setTextColor(148, 163, 184);
-      doc.text("Disha PYQ Examination Engine — https://disha-2020.vercel.app", 105, footerY, { align: "center" });
+      doc.text("Disha PYQ Examination Engine — https://dishapyq.online", 105, footerY, { align: "center" });
 
       doc.save(`Disha_PYQ_Merit_List_${Date.now()}.pdf`);
     } catch (err: any) {

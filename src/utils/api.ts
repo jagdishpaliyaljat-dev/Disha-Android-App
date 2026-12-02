@@ -6,7 +6,7 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
   if (typeof window === "undefined" && url.startsWith("/")) {
     // Server/SSR side: resolve relative URLs against the configured public
     // origin instead of a hardcoded localhost (which cannot be whitelisted).
-    const base = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://disha-2020.vercel.app").replace(/\/$/, "");
+    const base = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://dishapyq.online").replace(/\/$/, "");
     finalUrl = `${base}${url}`;
   }
 

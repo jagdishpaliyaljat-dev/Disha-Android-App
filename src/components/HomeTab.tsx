@@ -420,57 +420,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </button>
         )}
 
-        {/* 2.5 ACTION-FIRST QUICK START CARD */}
-        <section
-          aria-label="Today's Practice"
-          className="rounded-2xl p-3.5 sm:p-4 bg-white dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] text-xs font-extrabold">
-                <Flame className="w-3.5 h-3.5" />
-                <span>{currentUserProfile?.streakDays || 0} Day Streak</span>
-              </span>
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
-                {currentUserProfile?.targetExam || "Competitive Exam Prep"}
-              </span>
-            </div>
-            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 leading-snug">
-              Start Today&apos;s 20-20 PYQ Practice
-            </h2>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigateTab?.("topics")}
-              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Start Practice</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const caSub = (propSubjects || []).find(
-                  (s) =>
-                    s.id === "sub_current_affairs" ||
-                    (s.slug || "").toLowerCase() === "current-affairs" ||
-                    (s.name || "").trim().toLowerCase() === "current affairs"
-                );
-                if (onSelectSubject) {
-                  onSelectSubject(caSub?.id || "sub_current_affairs");
-                } else {
-                  onNavigateTab?.("current_affairs");
-                }
-              }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              <Newspaper className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
-              <span>Current Affairs</span>
-            </button>
-          </div>
-        </section>
-
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
           {/* Performance Summary Card */}

@@ -698,7 +698,7 @@ export async function testAIKeyConnection({
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${cleanKey}`,
-                "HTTP-Referer": "https://disha-2020.vercel.app",
+                "HTTP-Referer": "https://dishapyq.online",
                 "X-Title": "Disha PYQ",
               },
               body: JSON.stringify({
@@ -1087,7 +1087,7 @@ export async function executeAICompletion({
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${currentKey}`,
-                "HTTP-Referer": "https://disha-2020.vercel.app",
+                "HTTP-Referer": "https://dishapyq.online",
                 "X-Title": "Disha PYQ",
               },
               body: JSON.stringify(body),

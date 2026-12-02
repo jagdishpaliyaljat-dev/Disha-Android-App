@@ -112,7 +112,7 @@ export const DEFAULT_APP_CONFIGURATION: AppConfigurationPayload = {
       updateTitle: 'New Web Release Available',
       updateMessage: 'Refresh the app to load the latest exam updates.',
       releaseNotes: 'PWA & desktop responsive enhancements',
-      downloadUrl: 'https://disha-2020.vercel.app',
+      downloadUrl: 'https://dishapyq.online',
     },
   },
   killSwitches: {
