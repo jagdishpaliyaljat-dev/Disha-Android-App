@@ -9,37 +9,21 @@
     <script>
       (function() {
         if (typeof window === 'undefined') return;
+        var host = window.location && window.location.hostname;
+        var isDevLocal = host === 'localhost' || host === '127.0.0.1';
+        if (!isDevLocal) return;
+
         window.addEventListener('unhandledrejection', function(event) {
           var reason = event.reason;
           var msg = reason instanceof Error ? reason.message : String(reason || '');
-          if (
-            msg.includes('WebSocket closed without opened') || 
-            msg.includes('vite:ws:disconnect') ||
-            msg.includes('INTERNAL ASSERTION FAILED') ||
-            msg.includes('Unexpected state') ||
-            msg.includes('c050') ||
-            msg.includes('b815') ||
-            msg.includes('QuotaExceededError') ||
-            msg.includes('Exceeded the quota')
-          ) {
+          if (msg.includes('WebSocket closed without opened') || msg.includes('vite:ws:disconnect')) {
             event.preventDefault();
             if (event.stopImmediatePropagation) event.stopImmediatePropagation();
           }
         });
         window.addEventListener('error', function(event) {
           var msg = event && (event.message || (event.error instanceof Error ? event.error.message : String(event.error || '')));
-          if (
-            msg && (
-              msg.includes('WebSocket closed without opened') || 
-              msg.includes('[vite]') ||
-              msg.includes('INTERNAL ASSERTION FAILED') ||
-              msg.includes('Unexpected state') ||
-              msg.includes('c050') ||
-              msg.includes('b815') ||
-              msg.includes('QuotaExceededError') ||
-              msg.includes('Exceeded the quota')
-            )
-          ) {
+          if (msg && (msg.includes('WebSocket closed without opened') || msg.includes('[vite]'))) {
             event.preventDefault();
             if (event.stopImmediatePropagation) event.stopImmediatePropagation();
           }
@@ -47,9 +31,9 @@
         if (window.WebSocket) {
           const NativeWebSocket = window.WebSocket;
           function ViteSafeWebSocket(url, protocols) {
-            const isViteHmr = (Array.isArray(protocols) 
-              ? (protocols.includes('vite-hmr') || protocols.includes('vite-ping')) 
-              : (protocols === 'vite-hmr' || protocols === 'vite-ping')) || 
+            const isViteHmr = (Array.isArray(protocols)
+              ? (protocols.includes('vite-hmr') || protocols.includes('vite-ping'))
+              : (protocols === 'vite-hmr' || protocols === 'vite-ping')) ||
               (typeof url === 'string' && (url.includes('vite-hmr') || url.includes('/@vite/')));
 
             if (isViteHmr) {
@@ -82,9 +66,8 @@
         }
       })();
     </script>
-    <title>DishaPYQ — Bilingual PYQ &amp; MCQ Practice App</title>
+    <title>DishaPYQ — RPSC, REET, CET &amp; SSC PYQ App</title>
     <meta name="description" content="DishaPYQ — Practice RPSC, RSSB, CET, REET &amp; SSC Previous Year Questions (PYQs), topic-wise MCQ quizzes &amp; exam mock tests in Hindi &amp; English." />
-    <meta name="keywords" content="DishaPYQ MCQ, DishaPYQ, PYQ MCQ, Previous Year Questions, MCQ Quiz, Exam Preparation, Practice Test, Hindi English MCQ, RPSC PYQ, RSMSSB RSSB PYQ, REET CET Mock Test, Rajasthan GK MCQ" />
     <meta name="author" content="DishaPYQ Team" />
     <meta name="theme-color" content="#7045D8" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -98,6 +81,8 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="canonical" href="https://dishapyq.online/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="preconnect" href="https://eaidivceejkdqsshlraj.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="preconnect" href="https://eaidivceejkdqsshlraj.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -314,11 +299,12 @@
           "operatingSystem": "All",
           "browserRequirements": "Requires JavaScript. Works offline via PWA.",
           "inLanguage": ["hi", "en"],
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "INR"
-          }
+          "offers": [
+            { "@type": "Offer", "name": "Free Plan", "price": "0", "priceCurrency": "INR", "availability": "https://schema.org/InStock" },
+            { "@type": "Offer", "name": "1 Week Trial Auto-Pay", "price": "1", "priceCurrency": "INR", "availability": "https://schema.org/InStock" },
+            { "@type": "Offer", "name": "Monthly Pass", "price": "10", "priceCurrency": "INR", "availability": "https://schema.org/InStock" },
+            { "@type": "Offer", "name": "Yearly Pass", "price": "149", "priceCurrency": "INR", "availability": "https://schema.org/InStock" }
+          ]
         },
         {
           "@type": "BreadcrumbList",

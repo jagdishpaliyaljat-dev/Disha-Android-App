@@ -1,8 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { createRequire } from 'module';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+const require = createRequire(import.meta.url);
 
 export default defineConfig(({ command }) => {
   return {
@@ -235,7 +238,7 @@ export default defineConfig(({ command }) => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
           navigateFallback: 'index.html',
         },
@@ -245,7 +248,7 @@ export default defineConfig(({ command }) => {
       dedupe: ['react', 'react-dom', 'lucide-react', 'motion'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
-        'workbox-window': path.resolve(import.meta.dirname, 'node_modules/.pnpm/workbox-window@7.4.1/node_modules/workbox-window'),
+        'workbox-window': path.dirname(require.resolve('workbox-window/package.json')),
       },
     },
     optimizeDeps: {
@@ -305,6 +308,9 @@ export default defineConfig(({ command }) => {
             }
             if (id.includes('node_modules/d3/') || id.includes('node_modules/d3-')) {
               return 'vendor-d3';
+            }
+            if (id.includes('node_modules/mammoth/')) {
+              return 'vendor-mammoth';
             }
           },
         },

@@ -53,12 +53,16 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
     if (!containerRef.current) return;
     const root = containerRef.current;
 
-    // 1. Ensure headings have anchor IDs matching Table of Contents navigation
+    // 1. Ensure headings have anchor IDs and images use native lazy-loading + async decoding
     const headings = root.querySelectorAll("h2, h3");
     headings.forEach((h, idx) => {
       if (!h.id) {
         h.id = `heading-anchor-${idx}`;
       }
+    });
+    root.querySelectorAll("img").forEach((img) => {
+      if (!img.getAttribute("loading")) img.setAttribute("loading", "lazy");
+      if (!img.getAttribute("decoding")) img.setAttribute("decoding", "async");
     });
 
 

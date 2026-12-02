@@ -274,7 +274,7 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
                   {/* Avatar */}
                   <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 overflow-hidden">
                     {entry.userPhoto ? (
-                      <img src={entry.userPhoto} alt={entry.userName} className="w-full h-full object-cover" />
+                      <img src={entry.userPhoto} alt={entry.userName} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase">
                         {entry.userName.charAt(0)}
