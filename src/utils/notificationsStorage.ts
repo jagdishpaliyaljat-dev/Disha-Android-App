@@ -31,6 +31,39 @@ export const defaultNotificationSettings: NotificationSettings = {
 
 export const defaultNotifications: AppNotification[] = [];
 
+/**
+ * Identifies leftover test, demo, or sample notifications so they never appear
+ * in the student notification feed or local cache.
+ */
+export function isDemoOrTestNotification(n: {
+  id?: string;
+  title?: string;
+  hindiTitle?: string;
+  message?: string;
+  hindiMessage?: string;
+}): boolean {
+  if (!n) return true;
+  const id = String(n.id || "").trim();
+  const title = String(n.title || "").trim();
+  const hindiTitle = String(n.hindiTitle || "").trim();
+  const message = String(n.message || "").trim();
+
+  if (/^(?:notif_obj_rep_|demo_|sample_|test_)/i.test(id)) return true;
+  if (
+    id === "bcast_1795901566519_hgauc" ||
+    id === "bcast_1795900350810_e1ngo" ||
+    id === "bcast_1795903949642_8ihd1" ||
+    id === "bcast_1795901512271_xmk7c" ||
+    id === "bcast_1795901455123_8j9si"
+  ) {
+    return true;
+  }
+  if (/^(?:⚠️\s*⚠️|🔴\s*📢)$/i.test(title) || /^(?:yy|x)$/i.test(message)) return true;
+  if (/demo|sample/i.test(title) && /demo|sample/i.test(message)) return true;
+
+  return false;
+}
+
 export function loadNotifications(): AppNotification[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -39,7 +72,11 @@ export function loadNotifications(): AppNotification[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed;
+      const cleaned = parsed.filter((item) => !isDemoOrTestNotification(item));
+      if (cleaned.length !== parsed.length) {
+        saveNotifications(cleaned);
+      }
+      return cleaned;
     }
     return [];
   } catch (e) {

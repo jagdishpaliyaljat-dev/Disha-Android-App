@@ -1,6 +1,12 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { AppNotification } from "../types";
-import { addNotification, loadNotifications, saveNotifications, NOTIFICATIONS_UPDATED_EVENT } from "./notificationsStorage";
+import {
+  addNotification,
+  isDemoOrTestNotification,
+  loadNotifications,
+  saveNotifications,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from "./notificationsStorage";
 
 export interface BroadcastNotification {
   id: string;
@@ -177,28 +183,30 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
         .limit(50);
 
       if (!error && Array.isArray(data)) {
-        const mapped: BroadcastNotification[] = data.map((row: any) => {
-          const hindiTitle = row.hindi_title || row.title || "";
-          const title = row.title || hindiTitle;
-          const hindiMessage = row.hindi_message || row.message || "";
-          const message = row.message || hindiMessage;
-          return {
-            id: row.id,
-            title,
-            hindiTitle,
-            message,
-            hindiMessage,
-            category: row.category || "general",
-            priority: row.priority || "normal",
-            targetExam: row.target_exam || "all",
-            actionType: row.action_type || "none",
-            actionUrl: row.action_url || undefined,
-            actionPayload: row.action_payload || undefined,
-            sentBy: row.sent_by || "Admin",
-            createdAt: row.created_at || new Date().toISOString(),
-            isActive: row.is_active ?? true,
-          };
-        });
+        const mapped: BroadcastNotification[] = data
+          .map((row: any) => {
+            const hindiTitle = row.hindi_title || row.title || "";
+            const title = row.title || hindiTitle;
+            const hindiMessage = row.hindi_message || row.message || "";
+            const message = row.message || hindiMessage;
+            return {
+              id: row.id,
+              title,
+              hindiTitle,
+              message,
+              hindiMessage,
+              category: row.category || "general",
+              priority: row.priority || "normal",
+              targetExam: row.target_exam || "all",
+              actionType: row.action_type || "none",
+              actionUrl: row.action_url || undefined,
+              actionPayload: row.action_payload || undefined,
+              sentBy: row.sent_by || "Admin",
+              createdAt: row.created_at || new Date().toISOString(),
+              isActive: row.is_active ?? true,
+            };
+          })
+          .filter((b) => !isDemoOrTestNotification(b));
 
         try {
           localStorage.setItem(LOCAL_BROADCASTS_KEY, JSON.stringify(mapped));
@@ -215,7 +223,8 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
   try {
     const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const cached = JSON.parse(raw);
+      return Array.isArray(cached) ? cached.filter((b) => !isDemoOrTestNotification(b)) : [];
     }
   } catch {}
 
@@ -282,6 +291,7 @@ export function mergeBroadcastsIntoUserNotifications(
 
   const eligibleBroadcasts = broadcasts.filter((b) => {
     if (!b.isActive) return false;
+    if (isDemoOrTestNotification(b)) return false;
     // Target exam match: 'all' or matches student's target exam (fuzzy)
     if (b.targetExam && b.targetExam.trim().toLowerCase() !== "all") {
       if (userTargetExam && userTargetExam.trim().toLowerCase() !== "all") {
@@ -387,7 +397,9 @@ export function subscribeToBroadcastAnnouncements(
               createdAt: row.created_at || new Date().toISOString(),
               isActive: row.is_active ?? true,
             };
-            onBroadcastReceived(b);
+            if (!isDemoOrTestNotification(b)) {
+              onBroadcastReceived(b);
+            }
           } else if (payload.eventType === "UPDATE" && payload.new && payload.new.is_active === false) {
             if (onBroadcastDeleted) {
               onBroadcastDeleted(payload.new.id);
