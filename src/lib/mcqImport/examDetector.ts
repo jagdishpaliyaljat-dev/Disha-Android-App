@@ -25,6 +25,7 @@ export interface ExamDetectionResult {
   questionClassification: QuestionClassification;
   isPYQ: boolean;
   cleanText: string;
+  cleanExplanation?: string;
 }
 
 /**
@@ -137,6 +138,105 @@ export function parseSingleExamString(str: string): ExamHistoryEntry | null {
  *
  * परीक्षा: ग्राम विकास अधिकारी (VDO) 2021
  */
+/**
+ * Splits a string by comma/semicolon/pipe delimiters only at parenthesis/bracket depth 0,
+ * so nested parenthetical tags like "CET (Graduation) 2023" stay intact.
+ */
+function splitTopLevelExamSegments(input: string): string[] {
+  const segments: string[] = [];
+  let current = "";
+  let parenDepth = 0;
+  let bracketDepth = 0;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === "(") parenDepth++;
+    else if (ch === ")" && parenDepth > 0) parenDepth--;
+    else if (ch === "[") bracketDepth++;
+    else if (ch === "]" && bracketDepth > 0) bracketDepth--;
+
+    if (parenDepth === 0 && bracketDepth === 0 && (ch === "," || ch === ";" || ch === "|")) {
+      if (current.trim()) segments.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) segments.push(current.trim());
+  return segments;
+}
+
+/**
+ * Parses a bracketed or inline multi-exam string such as:
+ * "RAS Pre 2018, Patwar 2021, CET (Graduation) 2023, RSMSSB JE 2024"
+ * Returns [] if the content does not look like genuine exam+year provenance.
+ */
+export function parseExamBracketContent(content: string): ExamHistoryEntry[] {
+  const trimmed = (content || "").trim();
+  if (!trimmed) return [];
+
+  const asciiAll = trimmed.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
+  const hasExplicitExamPrefix = /^(?:EXAM|EXAMINATION|PAPER|परीक्षा|प्रतियोगी\s*परीक्षा)\s*[:.\-–]/i.test(trimmed);
+  const hasFourDigitYear = /\b(?:19\d{2}|20\d{2})\b/.test(asciiAll);
+
+  // Guard against normal parenthetical text inside questions (e.g. "(अ) ... (ब) ...", "(x + y)", "(only I)")
+  if (!hasFourDigitYear && !hasExplicitExamPrefix) {
+    return [];
+  }
+  if (/^[A-Ea-e1-5क-ङ][.)]/.test(trimmed)) {
+    return [];
+  }
+
+  const segments = splitTopLevelExamSegments(trimmed);
+  const parsedEntries: ExamHistoryEntry[] = [];
+
+  for (const seg of segments) {
+    const segAscii = seg.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
+    // Skip pure-number/option-like fragments
+    if (/^[A-Ea-e1-5क-ङ][.)]?$/.test(seg)) continue;
+    if (/^(?:19\d{2}|20\d{2})$/.test(segAscii) && parsedEntries.length > 0 && !parsedEntries[parsedEntries.length - 1].year) {
+      parsedEntries[parsedEntries.length - 1].year = parseInt(segAscii, 10);
+      continue;
+    }
+    const parsed = parseSingleExamString(seg);
+    if (parsed && parsed.examName && (parsed.year || hasExplicitExamPrefix)) {
+      parsedEntries.push(parsed);
+    }
+  }
+
+  return normalizeExamHistory(parsedEntries);
+}
+
+/**
+ * Extracts a balanced trailing (...) or [...] group at the end of a line,
+ * supporting nested parentheses such as "Question? (RAS Pre 2018, CET (Graduation) 2023)".
+ */
+function extractTrailingBalancedBracket(line: string): {
+  prefix: string;
+  inner: string;
+} | null {
+  const trimmedRight = line.trimEnd();
+  if (!trimmedRight) return null;
+  const closeChar = trimmedRight[trimmedRight.length - 1];
+  if (closeChar !== ")" && closeChar !== "]") return null;
+  const openChar = closeChar === ")" ? "(" : "[";
+
+  let depth = 0;
+  for (let i = trimmedRight.length - 1; i >= 0; i--) {
+    const ch = trimmedRight[i];
+    if (ch === closeChar) depth++;
+    else if (ch === openChar) {
+      depth--;
+      if (depth === 0) {
+        const inner = trimmedRight.slice(i + 1, trimmedRight.length - 1).trim();
+        const prefix = trimmedRight.slice(0, i).trimEnd();
+        return { prefix, inner };
+      }
+    }
+  }
+  return null;
+}
+
 export function extractExamsFromText(text: string): {
   exams: ExamHistoryEntry[];
   cleanText: string;
@@ -148,7 +248,6 @@ export function extractExamsFromText(text: string): {
   const extracted: ExamHistoryEntry[] = [];
 
   let pendingExamName: string | null = null;
-  let pendingExamLineIdx: number | null = null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -164,12 +263,18 @@ export function extractExamsFromText(text: string): {
         extracted.push({ examName: pendingExamName, verified: true });
       }
       const rawVal = examMatch[1].trim();
-      const inlineParsed = parseSingleExamString(rawVal);
-      if (inlineParsed && inlineParsed.year) {
-        extracted.push(inlineParsed);
+      const multiParsed = parseExamBracketContent(rawVal);
+      if (multiParsed.length > 0) {
+        extracted.push(...multiParsed);
         pendingExamName = null;
       } else {
-        pendingExamName = cleanExamName(rawVal);
+        const inlineParsed = parseSingleExamString(rawVal);
+        if (inlineParsed && inlineParsed.year) {
+          extracted.push(inlineParsed);
+          pendingExamName = null;
+        } else {
+          pendingExamName = cleanExamName(rawVal);
+        }
       }
       continue; // Skip line from remaining text
     }
@@ -186,25 +291,15 @@ export function extractExamsFromText(text: string): {
       continue; // Skip line from remaining text
     }
 
-    // Bracketed exam line e.g. "[CET 12th Level - 2023]" or "(RAS Pre 2021)" or "(पटवार २०२१)"
-    const bracketMatch = trimmed.match(/^[\[(]([A-Za-z\u0900-\u097F0-9\s.,–\-]+?(?:\b(?:19\d{2}|20\d{2})\b|[१२][०-९]{3})[^\])]*)[\])]$/);
-    if (bracketMatch && !/^[A-Ea-e1-5क-ङ][.)]/.test(trimmed)) {
-      const parsed = parseSingleExamString(bracketMatch[1]);
-      if (parsed) {
-        extracted.push(parsed);
-        continue;
-      }
-    }
-
-    // Trailing bracketed exam at end of question line e.g. "Question text? [RAS Pre 2021]"
-    const trailingBracketMatch = line.match(/(?:[\s\u00A0]*)[\[(]([A-Za-z\u0900-\u097F0-9\s.,–\-\/]+?(?:\b(?:19\d{2}|20\d{2})\b|[१२][०-९]{3})[^\])]*)[\])]\s*$/);
-    if (trailingBracketMatch && !/^[A-Ea-e1-5क-ङ][.)]/.test(trimmed)) {
-      const parsed = parseSingleExamString(trailingBracketMatch[1]);
-      if (parsed) {
-        extracted.push(parsed);
-        const cleanedLine = line.slice(0, trailingBracketMatch.index).trimEnd();
-        if (cleanedLine) {
-          remainingLines.push(cleanedLine);
+    // Standalone or trailing balanced bracketed exam(s), e.g.:
+    // "(RAS Pre 2018, Patwar 2021, CET (Graduation) 2023)" or "Question? [RAS Pre 2021]"
+    const trailing = extractTrailingBalancedBracket(line);
+    if (trailing && !/^[A-Ea-e1-5क-ङ][.)]/.test(trimmed)) {
+      const parsedList = parseExamBracketContent(trailing.inner);
+      if (parsedList.length > 0) {
+        extracted.push(...parsedList);
+        if (trailing.prefix.trim()) {
+          remainingLines.push(trailing.prefix);
         }
         continue;
       }
@@ -262,8 +357,15 @@ export function detectQuestionExams(
     });
   }
 
-  // 3. Extract any embedded Exam: / Year: lines from question text or rawInput
-  const textToScan = typeof raw?.question === "string" ? raw.question : (typeof raw?.text === "string" ? raw.text : "");
+  // 3. Extract any embedded Exam: / Year: lines or bracketed tags from question text
+  const textToScan =
+    typeof raw?.question === "string"
+      ? raw.question
+      : typeof raw?.text === "string"
+      ? raw.text
+      : typeof raw?.questionText === "string"
+      ? raw.questionText
+      : "";
   const { exams: textExams, cleanText } = extractExamsFromText(textToScan);
   if (textExams.length > 0) {
     combinedEntries.push(...textExams);
@@ -297,6 +399,7 @@ export function detectQuestionExams(
     questionClassification,
     isPYQ,
     cleanText: cleanText || textToScan,
+    ...(typeof raw?.explanation === "string" ? { cleanExplanation } : {}),
   };
 }
 

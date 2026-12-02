@@ -14,7 +14,8 @@ import {
   Layers,
   Plus
 } from "lucide-react";
-import { Subject, Chapter, Topic, Question } from "../../types";
+import { Subject, Chapter, Topic, Question, ExamHistoryEntry, QuestionClassification } from "../../types";
+import { detectQuestionExams } from "../../lib/mcqImport/examDetector";
 
 interface ExcelCsvQuestionImporterProps {
   subjects: Subject[];
@@ -34,6 +35,11 @@ interface ParsedRow {
   explanation: string;
   difficulty?: "easy" | "medium" | "hard";
   rowTopic?: string;
+  examHistory?: ExamHistoryEntry[];
+  questionClassification?: QuestionClassification;
+  isPYQ?: boolean;
+  exam?: string;
+  year?: string;
   status: "valid" | "warning" | "error";
   errorMsg?: string;
   selected: boolean;
@@ -192,6 +198,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
     const expIdx = findIndex(["explanation", "solution", "व्याख्या", "हल"]);
     const diffIdx = findIndex(["difficulty", "कठिनाई", "level"]);
     const topicIdx = findIndex(["topic", "टॉपिक", "प्रकरण"]);
+    const examIdx = findIndex(["exam", "परीक्षा", "examhistory"]);
+    const yearIdx = findIndex(["year", "वर्ष"]);
 
     const rows: ParsedRow[] = [];
 
@@ -205,6 +213,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
       let explanation = "";
       let difficulty: "easy" | "medium" | "hard" = "medium";
       let rowTopic = "";
+      let rowExam = "";
+      let rowYear = "";
 
       // If recognized headers
       if (qIdx !== -1 && optAIdx !== -1) {
@@ -232,6 +242,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
           else if (dStr.includes("hard") || dStr.includes("कठिन")) difficulty = "hard";
         }
         if (topicIdx !== -1) rowTopic = rawCells[topicIdx] || "";
+        if (examIdx !== -1) rowExam = rawCells[examIdx] || "";
+        if (yearIdx !== -1) rowYear = rawCells[yearIdx] || "";
       } else {
         // Fallback positional:
         // 8 cols: col0=Q, col1=A, col2=B, col3=C, col4=D, col5=E, col6=Ans, col7=Exp
@@ -282,14 +294,26 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         errorMsg = "No explanation provided";
       }
 
+      const examDetection = detectQuestionExams({
+        text: qText,
+        explanation,
+        exam: rowExam || undefined,
+        year: rowYear || undefined,
+      });
+
       rows.push({
         id: `row-${i}-${Date.now()}`,
-        questionText: qText,
+        questionText: (examDetection.cleanText || qText).trim(),
         options: opts,
         correctIndex: correct >= 0 ? correct : 0,
-        explanation: explanation || "Explanation not available.",
+        explanation: (examDetection.cleanExplanation !== undefined ? examDetection.cleanExplanation : explanation) || "Explanation not available.",
         difficulty,
         rowTopic,
+        examHistory: examDetection.examHistory,
+        questionClassification: examDetection.questionClassification,
+        isPYQ: examDetection.isPYQ,
+        exam: examDetection.examHistory[0]?.examName || (rowExam ? rowExam.trim() : undefined),
+        year: examDetection.examHistory[0]?.year !== undefined ? String(examDetection.examHistory[0].year) : (rowYear ? rowYear.trim() : undefined),
         status,
         errorMsg,
         selected: status !== "error"
@@ -400,6 +424,11 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
       correctIndex: row.correctIndex,
       explanation: row.explanation,
       difficulty: row.difficulty || "medium",
+      examHistory: row.examHistory,
+      questionClassification: row.questionClassification,
+      isPYQ: row.isPYQ,
+      exam: row.exam,
+      year: row.year,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       isUserAdded: true,

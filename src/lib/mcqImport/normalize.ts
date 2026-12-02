@@ -643,10 +643,12 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
 
   // 6. Metadata fields - preserve ONLY if present in input (Never fabricate subject/chapter/topic)
   // 6. Metadata fields & Multi-Exam Detection
-  const examDetection = detectQuestionExams(raw);
+  const examDetection = detectQuestionExams({ ...raw, question, explanation });
   const examHistory = examDetection.examHistory;
   const questionClassification = examDetection.questionClassification;
   const isPYQ = examDetection.isPYQ;
+  const cleanExplanation =
+    examDetection.cleanExplanation !== undefined ? examDetection.cleanExplanation : explanation;
   const rawExamClean =
     raw.exam !== undefined && raw.exam !== null && String(raw.exam).trim() !== ""
       ? String(raw.exam).trim()
@@ -843,7 +845,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     }
   }
 
-  let finalQuestion = question;
+  let finalQuestion = (examDetection.cleanText || question).trim();
   if (imageObj) {
     finalQuestion = finalQuestion.replace(/\n*\s*\[(?:diagram|image|चित्र)\s*[:：][^\]]+\]/gi, "").trim();
   }
@@ -924,7 +926,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     options,
     answer,
     correctIndex,
-    explanation,
+    explanation: cleanExplanation,
     subject,
     chapter,
     topic,

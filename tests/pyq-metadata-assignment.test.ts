@@ -325,4 +325,72 @@ Year: 2022
       supabase.from = origFrom;
     }
   });
+
+  it("Multi-exam & single-exam PYQ brackets are auto-detected into examHistory and stripped from question text across importers", () => {
+    // 1. Multi-exam bracket with nested parentheses in JSON import
+    const multiBracketJson = JSON.stringify({
+      schemaVersion: 1,
+      questions: [
+        {
+          type: "single_correct",
+          question:
+            "पश्चिमी राजस्थान अथवा मरुस्थलीय क्षेत्र की सबसे लंबी नदी कौन-सी है? (RAS Pre 2018, Patwar 2021, CET (Graduation) 2023, RSMSSB JE 2024)",
+          options: ["चंबल", "बनास", "माही", "लूनी"],
+          answer: "D",
+        },
+        {
+          type: "single_correct",
+          question: "राजस्थान की सबसे बड़ी खारे पानी की झील कौन-सी है? (RSMSSB Lab Assistant 2019)",
+          options: ["सांभर", "डीडवाना", "पचपदरा", "लूणकरणसर"],
+          answer: "A",
+        },
+      ],
+    });
+
+    const parsed = processJSONImport(multiBracketJson);
+    expect(parsed.success).toBe(true);
+    expect(parsed.results).toHaveLength(2);
+
+    const [multiQ, singleQ] = parsed.results;
+    expect(multiQ.question).toBe("पश्चिमी राजस्थान अथवा मरुस्थलीय क्षेत्र की सबसे लंबी नदी कौन-सी है?");
+    expect(multiQ.isPYQ).toBe(true);
+    expect(multiQ.examHistory).toHaveLength(4);
+    expect(multiQ.examHistory?.map((e) => `${e.examName} ${e.year}`)).toEqual([
+      "RAS Pre 2018",
+      "Patwar 2021",
+      "CET (Graduation) 2023",
+      "RSMSSB JE 2024",
+    ]);
+
+    expect(singleQ.question).toBe("राजस्थान की सबसे बड़ी खारे पानी की झील कौन-सी है?");
+    expect(singleQ.isPYQ).toBe(true);
+    expect(singleQ.examHistory).toEqual([
+      { examName: "RSMSSB Lab Assistant", year: 2019, verified: true },
+    ]);
+
+    // 2. HTML / Excel-CSV shape (questionText field)
+    const htmlCsvDetection = detectQuestionExams({
+      questionText: "राजस्थान का राज्य पक्षी कौन-सा है? [REET 2021, Constable 2022]",
+    });
+    expect(htmlCsvDetection.cleanText).toBe("राजस्थान का राज्य पक्षी कौन-सा है?");
+    expect(htmlCsvDetection.isPYQ).toBe(true);
+    expect(htmlCsvDetection.examHistory).toHaveLength(2);
+
+    // 3. Text Paste Parser (parseRawMcqText) strips trailing multi-exam bracket
+    const rawText = `
+Q1. पश्चिमी राजस्थान की सबसे लंबी नदी कौन-सी है? (RAS Pre 2018, Patwar 2021)
+A. चंबल
+B. बनास
+C. माही
+D. लूनी
+Answer: D
+`;
+    const { questions } = parseRawMcqText(rawText);
+    expect(questions).toHaveLength(1);
+    expect(questions[0].question).toBe("पश्चिमी राजस्थान की सबसे लंबी नदी कौन-सी है?");
+    expect(questions[0].isPYQ).toBe(true);
+    expect(questions[0].examHistory).toHaveLength(2);
+    expect(questions[0].examHistory?.[0]).toMatchObject({ examName: "RAS Pre", year: 2018 });
+    expect(questions[0].examHistory?.[1]).toMatchObject({ examName: "Patwar", year: 2021 });
+  });
 });

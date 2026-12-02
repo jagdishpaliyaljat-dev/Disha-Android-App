@@ -2,7 +2,9 @@ import { Question, ExamHistoryEntry, QuestionClassification } from "../types";
 import { formatMathAndChemistryLatex } from "./questionsParser";
 import {
   cleanExamName,
+  extractExamsFromText,
   normalizeExamHistory,
+  parseExamBracketContent,
   parseSingleExamString,
   toAsciiYear,
 } from "../lib/mcqImport/examDetector";
@@ -1088,12 +1090,18 @@ export function parseRawMcqText(
           blockExams.push({ examName: pendingExam, verified: true });
         }
         const val = l.replace(/^(?:EXAM|EXAMINATION|PAPER|परीक्षा|प्रतियोगी\s*परीक्षा)\s*[:.\-–]\s*/i, '').trim();
-        const single = parseSingleExamString(val);
-        if (single && single.year) {
-          blockExams.push(single);
+        const multi = parseExamBracketContent(val);
+        if (multi.length > 0) {
+          blockExams.push(...multi);
           pendingExam = null;
         } else {
-          pendingExam = cleanExamName(val);
+          const single = parseSingleExamString(val);
+          if (single && single.year) {
+            blockExams.push(single);
+            pendingExam = null;
+          } else {
+            pendingExam = cleanExamName(val);
+          }
         }
       } else if (/^(?:YEAR|EXAM_YEAR|SESSION|वर्ष|सत्र)\s*[:.\-–]/i.test(l)) {
         const val = l.replace(/^(?:YEAR|EXAM_YEAR|SESSION|वर्ष|सत्र)\s*[:.\-–]\s*/i, '').trim();
@@ -1300,6 +1308,16 @@ export function parseRawMcqText(
     const timestamp = Date.now();
     const ansLetter = ci >= 0 ? ["A", "B", "C", "D", "E"][ci] || "" : "";
 
+    const stemExamRes = extractExamsFromText(finalCleanStem);
+    const expExamRes = extractExamsFromText(explanation);
+    const cleanedStemText = (stemExamRes.cleanText || finalCleanStem).trim();
+    const cleanedExpText = explanation ? (expExamRes.cleanText || explanation).trim() : "";
+    const resolvedHistory = normalizeExamHistory([
+      ...blockExams,
+      ...stemExamRes.exams,
+      ...expExamRes.exams,
+    ]);
+
     const questionItem: ParsedQuestionItem = {
       id: `parsed-q-${timestamp}-${qNo}-${Math.random().toString(36).substring(2, 6)}`,
       tempId: `draft-text-${timestamp}-${qNo}-${Math.random().toString(36).substring(2, 8)}`,
@@ -1307,8 +1325,8 @@ export function parseRawMcqText(
       questionType: type,
       assertion: assertionReason?.assertion,
       reason: assertionReason?.reason,
-      question: finalCleanStem,
-      text: finalCleanStem,
+      question: cleanedStemText,
+      text: cleanedStemText,
       statements: extractedStatements,
       askLine: finalAskLine,
       instruction: finalAskLine,
@@ -1317,13 +1335,12 @@ export function parseRawMcqText(
       options: cleanOpts,
       correctIndex: ci >= 0 ? ci : -1,
       answer: ansLetter,
-      explanation,
-      examHistory: normalizeExamHistory(blockExams),
-      questionClassification: blockExams.length > 0 ? "pyq" : "practice",
-      isPYQ: blockExams.length > 0,
+      explanation: cleanedExpText,
+      examHistory: resolvedHistory,
+      questionClassification: resolvedHistory.length > 0 ? "pyq" : "practice",
+      isPYQ: resolvedHistory.length > 0,
       meta: (() => {
-        const mathMeta = detectMathMeta(finalCleanStem, cleanOpts, explanation, matchTable);
-        const resolvedHistory = normalizeExamHistory(blockExams);
+        const mathMeta = detectMathMeta(cleanedStemText, cleanOpts, cleanedExpText, matchTable);
         return {
           ...(blocks.meta || {}),
           ...(blockSubject ? { subject: blockSubject } : {}),
