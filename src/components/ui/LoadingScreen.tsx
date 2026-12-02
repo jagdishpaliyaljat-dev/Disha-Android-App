@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "motion/react";
 import { Sparkles } from "lucide-react";
 
 export interface FullScreenLoaderProps {
@@ -28,99 +27,48 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 transition-colors duration-300 overflow-hidden"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50"
     >
-      {/* 1. Subtle Ambient Background Glow (Minimalist & Non-intrusive) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {/* Soft Purple Radial Halo */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#7045D8]/10 dark:bg-[#7045D8]/15 blur-3xl pointer-events-none animate-pulse"
-          style={{ animationDuration: "4s" }}
-        />
-        {/* Subtle Warm Secondary Purple Micro-Aura */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 sm:w-64 h-48 sm:h-64 rounded-full bg-[#A78BFA]/10 dark:bg-[#A78BFA]/10 blur-2xl pointer-events-none"
-        />
-      </div>
-
-      {/* 2. Main Central Loading Artifact */}
-      <div className="relative z-10 flex flex-col items-center text-center max-w-xs sm:max-w-sm">
-        {/* Dual-Ring Precision Spinner with Center Emblem */}
-        <div className="relative mb-6 flex items-center justify-center">
-          {/* Outer Purple Orbit Ring */}
-          <motion.div
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-[#7045D8]/20 dark:border-[#7045D8]/30"
-            style={{ borderTopColor: "#7045D8", borderRightColor: "#A78BFA" }}
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "linear" }}
+      <div className="flex flex-col items-center text-center max-w-xs">
+        <div className="relative mb-5 flex items-center justify-center w-16 h-16">
+          <div
+            className="w-16 h-16 rounded-full border-2 border-[#7045D8]/20 dark:border-[#A78BFA]/20 border-t-[#7045D8] dark:border-t-[#A78BFA] animate-spin"
           />
-
-          {/* Inner Counter-Orbit Subtle Ring */}
-          <motion.div
-            className="absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[#A78BFA]/20 dark:border-[#A78BFA]/25"
-            style={{ borderBottomColor: "#7045D8", borderLeftColor: "transparent" }}
-            animate={{ rotate: -360 }}
-            transition={{ repeat: Infinity, duration: 2.6, ease: "linear" }}
-          />
-
-          {/* Center Brand Emblem or Icon */}
           <div className="absolute inset-0 flex items-center justify-center">
             {showLogo ? (
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/90 dark:bg-[#1B1536]/90 backdrop-blur-md border border-[#7045D8]/30 shadow-[0_4px_16px_rgba(112,69,216,0.15)] flex items-center justify-center p-2">
-                <img
-                  src="/brand-logo.png"
-                  alt="DishaPYQ"
-                  className="w-full h-full object-contain filter drop-shadow-xs"
-                />
-              </div>
+              <img
+                src="/brand-logo.png"
+                alt="DishaPYQ"
+                width={32}
+                height={32}
+                decoding="async"
+                className="w-8 h-8 object-contain rounded-lg"
+              />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/40 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-[#A78BFA]" />
-              </div>
+              <Sparkles className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
             )}
           </div>
         </div>
 
-        {/* Brand Kicker / Status */}
-        <div className="flex items-center gap-2 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#7045D8] animate-ping" />
-          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#7045D8] dark:text-[#A78BFA]">
-            DishaPYQ
-          </span>
-          <span className="text-[#A78BFA]/50 text-[11px]">✦</span>
-          <span className="text-[11px] font-bold text-[#8A8F9E] dark:text-[#A4ABC0] tracking-wider uppercase">
-            LIVE SYNC
-          </span>
-        </div>
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7045D8] dark:text-[#A78BFA] mb-1">
+          DishaPYQ
+        </span>
 
-        {/* Primary Message */}
-        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug tracking-tight">
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug">
           {message}
         </h3>
 
-        {/* Submessage / Tagline */}
         {submessage && (
-          <p className="text-xs text-[#6F768A] dark:text-[#9AA2B8] mt-1.5 font-medium tracking-wide">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
             {submessage}
           </p>
         )}
 
-        {/* Minimal Progress Micro-Bar */}
-        <div className="w-36 sm:w-44 h-1 bg-[#E8E2D8] dark:bg-[#1E2536] rounded-full overflow-hidden mt-6 relative shadow-inner">
-          <motion.div
-            className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#A78BFA] via-[#7045D8] to-[#A78BFA]"
-            initial={{ left: "-40%", width: "40%" }}
-            animate={{ left: "100%", width: "40%" }}
-            transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
-          />
-        </div>
-
-        {/* Optional Back / Cancel Action Button (Kesariya used with elegance & restraint) */}
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="mt-6 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white/60 dark:bg-[#171E2D]/80 hover:bg-white dark:hover:bg-[#1D2538] border border-slate-200 dark:border-[#31275E] shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] active:scale-95 transition-transform cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -166,18 +114,10 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
       role="status"
       className={`flex flex-col items-center justify-center p-6 text-center ${minHeight} ${className}`}
     >
-      <div className="relative mb-3.5 flex items-center justify-center">
-        {/* Rotating Dual-Color Ring */}
-        <motion.div
-          className={`${ringSizes} rounded-full border-[#A78BFA]/20 dark:border-[#A78BFA]/30`}
-          style={{ borderTopColor: "#7045D8", borderRightColor: "#A78BFA" }}
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
+      <div className="relative mb-3 flex items-center justify-center">
+        <div
+          className={`${ringSizes} rounded-full border-[#7045D8]/20 dark:border-[#A78BFA]/20 border-t-[#7045D8] dark:border-t-[#A78BFA] animate-spin`}
         />
-        {/* Subtle Sparkle Dot in Center */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#7045D8] animate-pulse" />
-        </div>
       </div>
 
       <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -264,15 +204,8 @@ export const PremiumSkeleton: React.FC<{
 }> = ({ className = "h-4 w-full", rounded = "rounded-xl" }) => {
   return (
     <div
-      className={`relative overflow-hidden bg-slate-200/80 dark:bg-[#1E173D] ${rounded} ${className}`}
-    >
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/70 dark:via-[#7045D8]/20 to-transparent"
-        initial={{ x: "-100%" }}
-        animate={{ x: "100%" }}
-        transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-      />
-    </div>
+      className={`animate-pulse bg-slate-200/80 dark:bg-[#1E173D] ${rounded} ${className}`}
+    />
   );
 };
 
