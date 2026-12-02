@@ -47,7 +47,7 @@ import {
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildTopicShareData } from "../utils/shareService";
 import { sortSubjectsByTargetExam, isSubjectRecommendedForExam } from "../utils/examPersonalization";
-import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
+import { loadUserProfile, isUserAdmin, isProfileAuthenticated } from "../utils/userProfileStorage";
 import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { showAppToast } from "../utils/adminToast";
@@ -465,7 +465,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           {(() => {
             const q = (searchQuery || "").trim().toLowerCase();
             const activeUser = loadUserProfile();
-            const targetExam = activeUser?.targetExam;
+            const isAuthenticated = isProfileAuthenticated(activeUser);
+            const targetExam = isAuthenticated ? activeUser?.targetExam : undefined;
             const matchingSubjects = subjects
               .filter(s => {
                 if (!s) return false;
@@ -533,7 +534,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                               </span>
                             )}
                           </h4>
-                          {isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
+                          {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
                             <span className="shrink-0 px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/20 dark:text-[#A78BFA] text-xs font-black uppercase tracking-wider">
                               Target
                             </span>
