@@ -95,75 +95,18 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
   const rawSvg = question?.image?.svg || question?.image?.content || question?.svgContent;
   const altText = question?.image?.alt || question?.image?.description || "Diagram";
 
-  const visibleExams = isExpandedExams ? verifiedHistory : verifiedHistory.slice(0, 2);
-  const hiddenCount = verifiedHistory.length - 2;
+  const visibleExams = isExpandedExams ? verifiedHistory : verifiedHistory.slice(0, 3);
+  const hiddenCount = verifiedHistory.length - 3;
+
+  const formatExamEntry = (entry: any) => {
+    const parts = [entry.examName];
+    if (entry.year) parts.push(String(entry.year));
+    if (entry.shift) parts.push(`(${entry.shift})`);
+    return parts.filter(Boolean).join(" ");
+  };
 
   return (
     <div className="space-y-3 sm:space-y-4 font-hindi w-full select-none break-words [overflow-wrap:anywhere] text-left">
-      {/* Official Exam Provenance & Year Authenticity Strip */}
-      {verifiedHistory.length > 0 ? (
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pb-1.5 pt-0.5">
-          {/* Certified PYQ Stamp Badge */}
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/15 to-[#A78BFA]/25 dark:from-amber-400/20 dark:to-[#A78BFA]/30 text-[#7045D8] dark:text-amber-300 border border-amber-500/30 text-[11px] font-black uppercase tracking-wider shrink-0 shadow-2xs">
-            <BadgeCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>PYQ Verified</span>
-          </span>
-
-          {/* Repeat Frequency Indicator (if asked multiple times) */}
-          {verifiedHistory.length > 1 && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[11px] font-black shrink-0">
-              <Flame className="w-3.5 h-3.5 text-rose-500" />
-              <span>{verifiedHistory.length} बार पूछा गया</span>
-            </span>
-          )}
-
-          {/* Individual Exam & Year Badges */}
-          {visibleExams.map((entry: any, eIdx: number) => (
-            <span
-              key={eIdx}
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg bg-white dark:bg-[#1B1536] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] shadow-2xs text-[11px] font-bold shrink-0 max-w-[260px] sm:max-w-none truncate group hover:border-[#7045D8] dark:hover:border-amber-400/50 transition-colors"
-            >
-              <Landmark className="w-3.5 h-3.5 text-[#7045D8] dark:text-amber-400 shrink-0" />
-              <span className="truncate">{entry.examName}</span>
-              {entry.year && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[#A78BFA]/15 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-amber-300 font-mono font-extrabold text-[11px]">
-                  <Calendar className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
-                  <span>{entry.year}</span>
-                </span>
-              )}
-              {entry.shift && (
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  ({entry.shift})
-                </span>
-              )}
-            </span>
-          ))}
-
-          {/* Expand / Collapse Button (+N) */}
-          {verifiedHistory.length > 2 && (
-            <button
-              type="button"
-              onClick={() => setIsExpandedExams(!isExpandedExams)}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[11px] font-black cursor-pointer transition-colors shrink-0"
-              title={isExpandedExams ? "Collapse exam list" : "Show all exams"}
-            >
-              <span>{isExpandedExams ? "Show Less" : `+${hiddenCount}`}</span>
-              {isExpandedExams ? (
-                <ChevronUp className="w-3 h-3" />
-              ) : (
-                <ChevronDown className="w-3 h-3" />
-              )}
-            </button>
-          )}
-        </div>
-      ) : isPYQ ? (
-        <div className="flex items-center gap-1.5 pb-1 pt-0.5">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/15 to-[#A78BFA]/25 dark:from-amber-400/20 dark:to-[#A78BFA]/30 text-[#7045D8] dark:text-amber-300 border border-amber-500/30 text-[11px] font-black uppercase tracking-wider shrink-0 shadow-2xs">
-            <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>प्रमाणित पूर्व वर्ष प्रश्न (Official PYQ)</span>
-          </span>
-        </div>
-      ) : null}
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
         {(question?.imageUrl || rawSvg) && (
@@ -255,6 +198,29 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
               );
             }
           })()}
+
+          {/* Classic Book-Style Exam Source Bracket directly below the question */}
+          {verifiedHistory.length > 0 ? (
+            <div className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-[#C4B5FD]/90 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                ({visibleExams.map(formatExamEntry).join(", ")}
+                {verifiedHistory.length > 3 && !isExpandedExams ? ", ..." : ""})
+              </span>
+              {verifiedHistory.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setIsExpandedExams(!isExpandedExams)}
+                  className="text-[11px] font-bold text-[#7045D8] dark:text-amber-300 hover:underline cursor-pointer"
+                >
+                  {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
+                </button>
+              )}
+            </div>
+          ) : isPYQ ? (
+            <div className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-[#C4B5FD]/90">
+              (Official PYQ)
+            </div>
+          ) : null}
         </div>
       </div>
       {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
