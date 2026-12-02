@@ -82,6 +82,121 @@ export function dispatchStoreUpdated(detail: any): void {
   }
 }
 
+const REMOTE_SNAPSHOT_URL = "https://dishapyq.online/api/snapshots/v1/content.json";
+const REMOTE_SNAPSHOT_ETAG_KEY = "disha_remote_snapshot_etag_v1";
+const REMOTE_SNAPSHOT_CHECK_KEY = "disha_remote_snapshot_checked_at_v1";
+const REMOTE_SNAPSHOT_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+function applySnapshotPayload(
+  snap: any,
+  current: UserQuestionsStore,
+  mergeExistingQuestions: boolean = false
+): number {
+  if (!snap || !Array.isArray(snap.mcqs) || snap.mcqs.length < 1000) return 0;
+
+  const deletedSet = new Set(current.deletedQuestionIds || []);
+  const unwrappedMcqs = snap.mcqs
+    .map((raw: any) => {
+      const d = raw && raw.data && typeof raw.data === "object" ? raw.data : raw;
+      const qId = (raw && raw.id) || (d && d.id);
+      if (!d || !qId) return null;
+      return {
+        ...d,
+        id: qId,
+        text: d.text || d.question || "",
+        options: Array.isArray(d.options) ? d.options : [],
+        correctIndex:
+          typeof d.correctIndex === "number"
+            ? d.correctIndex
+            : parseInt(d.correctIndex, 10) || 0,
+        explanation: d.explanation || "",
+        topicId: d.topicId || d.topic || "",
+        chapterId: d.chapterId || "",
+        subjectId: d.subjectId || "",
+      };
+    })
+    .filter((q: any) => q && q.id && !deletedSet.has(q.id));
+
+  let mergedPool = unwrappedMcqs;
+  if (mergeExistingQuestions && Array.isArray(current.cloudCacheQuestions) && current.cloudCacheQuestions.length > 0) {
+    const snapIds = new Set(unwrappedMcqs.map((q: any) => q.id));
+    const extraFromCloud = current.cloudCacheQuestions.filter(
+      (q) => q && q.id && !snapIds.has(q.id) && !deletedSet.has(q.id)
+    );
+    mergedPool = [...unwrappedMcqs, ...extraFromCloud];
+  }
+
+  const { reconciledQuestions } = resolveCanonicalForeignKeys(
+    mergedPool,
+    snap.subjects || current.customSubjects,
+    snap.chapters || current.customChapters,
+    snap.topics || current.customTopics
+  );
+
+  inMemoryQuestionsStore = {
+    ...current,
+    customSubjects: snap.subjects || current.customSubjects,
+    customChapters: snap.chapters || current.customChapters,
+    customTopics: snap.topics || current.customTopics,
+    cloudCacheQuestions: reconciledQuestions,
+  };
+  isMemoryStoreHydrated = true;
+  dispatchStoreUpdated(inMemoryQuestionsStore);
+  return reconciledQuestions.length;
+}
+
+let isRemoteSnapshotSyncRunning = false;
+
+/**
+ * Background hybrid sync: pulls updated bulk question snapshots from Vercel CDN
+ * using ETag / If-None-Match + 12h cooldown so native Play Store apps receive
+ * bulk question updates without Play Store re-uploads or Supabase egress spikes.
+ */
+export async function syncRemoteVercelSnapshotIfUpdated(force: boolean = false): Promise<boolean> {
+  if (isRemoteSnapshotSyncRunning) return false;
+  if (typeof window === "undefined" || typeof fetch === "undefined") return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+  if (typeof process !== "undefined" && process.env?.NODE_ENV === "test") return false;
+
+  try {
+    const lastChecked = Number(safeGetLocalStorageItem(REMOTE_SNAPSHOT_CHECK_KEY) || "0");
+    if (!force && lastChecked > 0 && Date.now() - lastChecked < REMOTE_SNAPSHOT_COOLDOWN_MS) {
+      return false;
+    }
+
+    isRemoteSnapshotSyncRunning = true;
+    const savedEtag = safeGetLocalStorageItem(REMOTE_SNAPSHOT_ETAG_KEY) || "";
+    const headers: Record<string, string> = {};
+    if (savedEtag && !force) {
+      headers["If-None-Match"] = savedEtag;
+    }
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    const resp = await fetch(REMOTE_SNAPSHOT_URL, {
+      headers,
+      signal: controller ? controller.signal : undefined,
+    });
+    if (timeoutId) clearTimeout(timeoutId);
+
+    safeSetLocalStorageItem(REMOTE_SNAPSHOT_CHECK_KEY, String(Date.now()));
+    if (resp.status === 304 || !resp.ok) return false;
+
+    const newEtag = resp.headers?.get?.("etag") || "";
+    const snap = await resp.json();
+    const count = applySnapshotPayload(snap, inMemoryQuestionsStore, true);
+    if (count > 0 && newEtag) {
+      safeSetLocalStorageItem(REMOTE_SNAPSHOT_ETAG_KEY, newEtag);
+      return true;
+    }
+  } catch {
+    // Non-blocking background sync; keep existing local/Supabase cache intact
+  } finally {
+    isRemoteSnapshotSyncRunning = false;
+  }
+  return false;
+}
+
 /**
  * Restores full curriculum and question bank from IndexedDB if localStorage was empty or exceeded 5MB quota.
  * Never silently reports restoration success when IndexedDB is empty or corrupted.
@@ -230,53 +345,19 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         if (timeoutId) clearTimeout(timeoutId);
         if (snapResp.ok) {
           const snap = await snapResp.json();
-
-
-          if (Array.isArray(snap.mcqs) && snap.mcqs.length >= 1000) {
-            const current = inMemoryQuestionsStore;
-            const deletedSet = new Set(current.deletedQuestionIds || []);
-            const unwrappedMcqs = snap.mcqs.map((raw: any) => {
-              const d = (raw && raw.data && typeof raw.data === "object") ? raw.data : raw;
-              const qId = (raw && raw.id) || (d && d.id);
-              if (!d || !qId) return null;
-              return {
-                ...d,
-                id: qId,
-                text: d.text || d.question || "",
-                options: Array.isArray(d.options) ? d.options : [],
-                correctIndex: typeof d.correctIndex === "number" ? d.correctIndex : (parseInt(d.correctIndex, 10) || 0),
-                explanation: d.explanation || "",
-                topicId: d.topicId || d.topic || "",
-                chapterId: d.chapterId || "",
-                subjectId: d.subjectId || "",
-              };
-            }).filter((q: any) => q && q.id && !deletedSet.has(q.id));
-
-            const { reconciledQuestions } = resolveCanonicalForeignKeys(
-              unwrappedMcqs,
-              snap.subjects || current.customSubjects,
-              snap.chapters || current.customChapters,
-              snap.topics || current.customTopics
-            );
-
-            inMemoryQuestionsStore = {
-              ...current,
-              customSubjects: snap.subjects || current.customSubjects,
-              customChapters: snap.chapters || current.customChapters,
-              customTopics: snap.topics || current.customTopics,
-              cloudCacheQuestions: reconciledQuestions,
-            };
-            isMemoryStoreHydrated = true;
+          const count = applySnapshotPayload(snap, inMemoryQuestionsStore, false);
+          if (count > 0) {
             restored = true;
-            restoredCount = reconciledQuestions.length;
-
-            dispatchStoreUpdated(inMemoryQuestionsStore);
+            restoredCount = count;
           }
         }
       } catch (fetchErr) {
         console.warn("[QuestionsStorage] Snapshot fetch notice:", fetchErr);
       }
     }
+
+    // Trigger non-blocking Vercel CDN snapshot ETag check in background for Play Store & Web hybrid sync
+    void syncRemoteVercelSnapshotIfUpdated(false);
   } catch (err) {
     console.warn("[QuestionsStorage] IndexedDB restoration failed or corrupted:", err);
   }
