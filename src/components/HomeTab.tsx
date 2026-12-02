@@ -476,30 +476,19 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           {/* 4-Card Core Practice Grid */}
           <section className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3">
             {/* Live Mock Tests */}
+            {isEnabled("live_tests") && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                if (!isEnabled("live_tests")) {
-                  showAppToast(features.live_tests?.maintenanceMessage || "Live test feature is temporarily disabled by admin.", "info", "Temporarily Closed");
-                  return;
-                }
-                onNavigateTab?.("live_tests");
-              }}
-              className={`bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                isEnabled("live_tests")
-                  ? "border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA]"
-                  : "border-slate-300 dark:border-slate-800 opacity-60"
-              }`}
+              onClick={() => onNavigateTab?.("live_tests")}
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                   <Flame className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className={`text-xs font-extrabold tracking-wide ${
-                  isEnabled("live_tests") ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"
-                }`}>
-                  {isEnabled("live_tests") ? "LIVE" : "PAUSED"}
+                <span className="text-xs font-extrabold tracking-wide text-emerald-600 dark:text-emerald-400">
+                  LIVE
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
@@ -507,12 +496,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   Live Tests
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
-                  {isEnabled("live_tests") ? "Real-time tests & rankings" : "Temporarily Closed"}
+                  Real-time tests &amp; rankings
                 </p>
               </div>
             </motion.button>
+            )}
 
             {/* Current Affairs */}
+            {isEnabled("news_articles") && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
@@ -548,16 +539,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </p>
               </div>
             </motion.button>
+            )}
 
             {/* Custom 20-20 Test */}
+            {isEnabled("custom_test") && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => {
-                if (!isEnabled("custom_test")) {
-                  showAppToast(features.custom_test?.maintenanceMessage || "Custom test feature is temporarily disabled by admin.", "info", "Temporarily Closed");
-                  return;
-                }
                 if (!isAdmin) {
                   const access = canAccess("custom_test", currentUserProfile);
                   if (!access.allowed) {
@@ -567,20 +556,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 setShowCreateTestModal(true);
               }}
-              className={`bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                isEnabled("custom_test")
-                  ? "border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA]"
-                  : "border-slate-300 dark:border-slate-800 opacity-60"
-              }`}
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                   <Compass className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className={`text-xs font-extrabold tracking-wide ${
-                  isEnabled("custom_test") ? "text-[#7045D8] dark:text-[#A78BFA]" : "text-slate-400"
-                }`}>
-                  {isEnabled("custom_test") ? "20-20" : "PAUSED"}
+                <span className="text-xs font-extrabold tracking-wide text-[#7045D8] dark:text-[#A78BFA]">
+                  20-20
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
@@ -588,10 +571,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   Custom Test
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
-                  {isEnabled("custom_test") ? "Select subjects & count" : "Temporarily Closed"}
+                  Select subjects &amp; count
                 </p>
               </div>
             </motion.button>
+            )}
 
             {/* Weak Areas / Mistake Bank */}
             <motion.button
@@ -634,28 +618,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {/* 1v1 Live Battle */}
+            {isEnabled("live_battle") && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                if (!isEnabled("live_battle")) {
-                  showAppToast(features.live_battle?.maintenanceMessage || "1v1 Live Quiz Battle feature is temporarily disabled by admin.", "info", "Temporarily Closed");
-                  return;
-                }
-                onOpenLiveBattle?.();
-              }}
-              className={`w-full min-h-[56px] bg-white dark:bg-[#1B1536] border rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                isEnabled("live_battle")
-                  ? "border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA]"
-                  : "border-slate-300 dark:border-slate-800 opacity-60"
-              }`}
+              onClick={() => onOpenLiveBattle?.()}
+              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                  isEnabled("live_battle")
-                    ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20"
-                    : "bg-slate-200 dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700"
-                }`}>
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20">
                   <Swords className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -663,23 +634,20 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate">
                       1v1 Live Quiz Battle
                     </h3>
-                    {!isEnabled("live_battle") ? (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-600 font-bold">
-                        Closed
-                      </span>
-                    ) : vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
+                    {vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed && (
                       <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold">
                         VIP
                       </span>
-                    ) : null}
+                    )}
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    {isEnabled("live_battle") ? "Real-time match with peers" : (features.live_battle?.maintenanceMessage || "Closed for Maintenance")}
+                    Real-time match with peers
                   </p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0" />
             </motion.button>
+            )}
 
             {/* AI Weakness Radar */}
             <motion.button
@@ -705,14 +673,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </motion.button>
 
             {/* Paper Scanner & OMR Analyzer */}
+            {isEnabled("omr_scanner") && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => {
-                if (!isEnabled("omr_scanner")) {
-                  showAppToast(features.omr_scanner?.maintenanceMessage || "Paper & OMR Scanner feature is temporarily disabled by admin.", "info", "Temporarily Closed");
-                  return;
-                }
                 if (!isAdmin) {
                   const access = canAccess("omr_scanner", currentUserProfile);
                   if (!access.allowed) {
@@ -722,18 +687,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 onOpenExamAnalyzer?.();
               }}
-              className={`w-full min-h-[56px] bg-white dark:bg-[#1B1536] border rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                isEnabled("omr_scanner")
-                  ? "border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA]"
-                  : "border-slate-300 dark:border-slate-800 opacity-60"
-              }`}
+              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                  isEnabled("omr_scanner")
-                    ? "bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25"
-                    : "bg-slate-200 dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700"
-                }`}>
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25">
                   <Scan className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -741,19 +698,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate">
                       Paper &amp; OMR Scanner
                     </h3>
-                    {!isEnabled("omr_scanner") && (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-600 font-bold">
-                        Closed
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    {isEnabled("omr_scanner") ? "Scan question paper or OMR sheet" : (features.omr_scanner?.maintenanceMessage || "Closed for Maintenance")}
+                    Scan question paper or OMR sheet
                   </p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0" />
             </motion.button>
+            )}
           </div>
         </section>
       </main>
