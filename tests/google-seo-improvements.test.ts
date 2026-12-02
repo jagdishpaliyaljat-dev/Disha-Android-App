@@ -59,7 +59,7 @@ describe("Google Search Master SEO Improvements Suite", () => {
       const htmlPath = path.resolve(__dirname, "../index.html");
       const htmlContent = fs.readFileSync(htmlPath, "utf-8");
 
-      expect(htmlContent).toMatch(/<title>.*दिशा 20-20.*Disha.*<\/title>/);
+      expect(htmlContent).toMatch(/<title>.*DishaPYQ.*<\/title>/);
       expect(htmlContent).toContain("REET");
       expect(htmlContent).toContain("RAS");
       expect(htmlContent).toContain("CET");
@@ -84,10 +84,10 @@ describe("Google Search Master SEO Improvements Suite", () => {
       const sitemapPath = path.resolve(__dirname, "../public/sitemap.xml");
       const sitemapContent = fs.readFileSync(sitemapPath, "utf-8");
 
-      expect(sitemapContent).toContain("https://disha2020.in/exam/reet");
-      expect(sitemapContent).toContain("https://disha2020.in/exam/ras");
-      expect(sitemapContent).toContain("https://disha2020.in/exam/cet");
-      expect(sitemapContent).toContain("https://disha2020.in/topics/rajasthan-history");
+      expect(sitemapContent).toContain("https://dishapyq.online/exam/reet");
+      expect(sitemapContent).toContain("https://dishapyq.online/exam/ras");
+      expect(sitemapContent).toContain("https://dishapyq.online/exam/cet");
+      expect(sitemapContent).toContain("https://dishapyq.online/topics/rajasthan-history");
     });
   });
 

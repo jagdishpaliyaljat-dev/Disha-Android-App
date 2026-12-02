@@ -16,15 +16,15 @@ describe('DishaAIIcon & Mobile Header Polish', () => {
     expect(html).toContain('viewBox="0 0 24 24"');
     expect(html).toContain('test-icon');
 
-    // Gradients and paths
-    expect(html).toContain('id="dishaAiCoreGrad"');
-    expect(html).toContain('id="dishaAiSatGrad"');
-    expect(html).toContain('id="dishaAiCenterAura"');
+    // Unique gradients (useId) and paths
+    expect(html).toMatch(/id="dishaFemaleHairGrad-[^"]+"/);
+    expect(html).toMatch(/id="dishaFemaleVisorGrad-[^"]+"/);
+    expect(html).toMatch(/id="dishaFemaleSparkGrad-[^"]+"/);
 
-    // Primary AI Star & Satellite paths
+    // Primary paths
     expect(html).toContain('<path');
-    expect(html).toContain('url(#dishaAiCoreGrad)');
-    expect(html).toContain('url(#dishaAiSatGrad)');
+    expect(html).toMatch(/url\(#dishaFemaleHairGrad-[^"]+\)/);
+    expect(html).toMatch(/url\(#dishaFemaleSparkGrad-[^"]+\)/);
   });
 
   it('renders FloatingAIAssistant with DishaAIIcon and proper accessibility attributes', () => {
@@ -35,8 +35,8 @@ describe('DishaAIIcon & Mobile Header Polish', () => {
     expect(html).toContain('Disha AI');
 
     // Verify SVG icon exists inside
-    expect(html).toContain('id="dishaAiCoreGrad"');
-    expect(html).toContain('url(#dishaAiCoreGrad)');
+    expect(html).toMatch(/id="dishaFemaleHairGrad-[^"]+"/);
+    expect(html).toMatch(/url\(#dishaFemaleHairGrad-[^"]+\)/);
   });
 
   it('hides FloatingAIAssistant when isHidden is true', () => {
@@ -67,7 +67,7 @@ describe('DishaAIIcon & Mobile Header Polish', () => {
 
     // Drawer button and Sign In button must be present in header
     expect(homeTabContent).toContain('aria-label="Open menu drawer"');
-    expect(homeTabContent).toContain('aria-label="Login to Disha PYQ"');
+    expect(homeTabContent).toContain('aria-label="Login to DishaPYQ"');
     expect(homeTabContent).toContain('<span>Sign In</span>');
 
     // View AI Diagnostic Report must be removed from HomeTab per user request

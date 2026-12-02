@@ -17,15 +17,15 @@ describe("Website & Web App SEO Audit Fixes", () => {
   });
 
   describe("Static index.html, robots.txt, sitemap.xml & og-preview.png", () => {
-    it("unifies canonical, OG, Twitter, and JSON-LD URLs to https://disha2020.in without vercel.app leaks", () => {
+    it("unifies canonical, OG, Twitter, and JSON-LD URLs to https://dishapyq.online without vercel.app leaks", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).not.toContain("disha-2020.vercel.app");
-      expect(html).toContain('<link rel="canonical" href="https://disha2020.in/"');
-      expect(html).toContain('property="og:url" content="https://disha2020.in/"');
-      expect(html).toContain('property="og:image" content="https://disha2020.in/og-preview.png"');
+      expect(html).toContain('<link rel="canonical" href="https://dishapyq.online/"');
+      expect(html).toContain('property="og:url" content="https://dishapyq.online/"');
+      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.png"');
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
-      expect(html).toContain('https://disha2020.in/pwa-512x512.png');
+      expect(html).toContain('https://dishapyq.online/pwa-512x512.png');
       expect(html).toContain('https://t.me/disha2020_official');
       expect(html).not.toContain('<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>');
     });
@@ -45,7 +45,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).toContain('"@type": "WebSite"');
       expect(html).toContain('"@type": "SearchAction"');
-      expect(html).toContain('https://disha2020.in/?q={search_term_string}');
+      expect(html).toContain('https://dishapyq.online/?q={search_term_string}');
       expect(html).toContain('<link rel="preconnect" href="https://eaidivceejkdqsshlraj.supabase.co" crossorigin />');
     });
 
@@ -62,21 +62,21 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(robots).toContain("Disallow: /profile");
       expect(robots).toContain("Disallow: /wrong");
       expect(robots).toContain("Disallow: /analytics");
-      expect(robots).toContain("Sitemap: https://disha2020.in/sitemap.xml");
+      expect(robots).toContain("Sitemap: https://dishapyq.online/sitemap.xml");
     });
 
     it("uses canonical kebab-case URLs in public/sitemap.xml and sitemapGenerator", () => {
       const xml = fs.readFileSync(path.join(ROOT, "public/sitemap.xml"), "utf8");
-      expect(xml).toContain("https://disha2020.in/pyq-vault");
-      expect(xml).toContain("https://disha2020.in/live-tests");
-      expect(xml).toContain("https://disha2020.in/test-series");
+      expect(xml).toContain("https://dishapyq.online/pyq-vault");
+      expect(xml).toContain("https://dishapyq.online/live-tests");
+      expect(xml).toContain("https://dishapyq.online/test-series");
       expect(xml).not.toContain("pyq_vault");
       expect(xml).not.toContain("live_tests");
 
       const coreLocs = getCoreStaticEntries().map((e) => e.loc);
-      expect(coreLocs).toContain("https://disha2020.in/pyq-vault");
-      expect(coreLocs).toContain("https://disha2020.in/live-tests");
-      expect(coreLocs).not.toContain("https://disha2020.in/pyq_vault");
+      expect(coreLocs).toContain("https://dishapyq.online/pyq-vault");
+      expect(coreLocs).toContain("https://dishapyq.online/live-tests");
+      expect(coreLocs).not.toContain("https://dishapyq.online/pyq_vault");
     });
   });
 
@@ -103,7 +103,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
     it("ensures HomeTab.tsx has a prominent keyword-rich <h1>", () => {
       const homeTabContent = fs.readFileSync(path.join(ROOT, "src/components/HomeTab.tsx"), "utf8");
       expect(homeTabContent).toContain("<h1");
-      expect(homeTabContent).toContain("दिशा 20-20 — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास");
+      expect(homeTabContent).toContain("DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास");
     });
   });
 
@@ -189,7 +189,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
   });
 
   describe("Dynamic Route SEO Metadata & DOM Injection", () => {
-    it("updates document.title, canonical, robots, lang attribute, and enforces https://disha2020.in", () => {
+    it("updates document.title, canonical, robots, lang attribute, and enforces https://dishapyq.online", () => {
       expect(getCanonicalOrigin()).toBe("http://localhost:3000");
 
       const origLocation = window.location;
@@ -199,14 +199,14 @@ describe("Website & Web App SEO Audit Fixes", () => {
       });
 
       try {
-        expect(getCanonicalOrigin()).toBe("https://disha2020.in");
+        expect(getCanonicalOrigin()).toBe("https://dishapyq.online");
 
         updateSEOHead(getSEOForRoute("pyq_vault"));
         expect(document.title).toContain("Official PYQ Vault");
         expect(document.documentElement.getAttribute("lang")).toBe("hi");
         expect(document.documentElement.getAttribute("xml:lang")).toBe("hi");
         expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
-          "https://disha2020.in/pyq-vault"
+          "https://dishapyq.online/pyq-vault"
         );
         expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("index, follow");
 

@@ -94,8 +94,7 @@ describe("formatFriendlyAIError", () => {
       '{"error":{"code":404,"message":"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.","status":"NOT_FOUND"}}'
     );
     const result = formatFriendlyAIError(rawError);
-    expect(result.message).toContain("The selected AI model was upgraded for ultra-fast response times");
-    expect(result.message).toContain("gemini-flash-lite-latest");
+    expect(result.message).toContain("AI मॉडल को स्वतः अपडेट किया गया है");
     expect(result.message).not.toContain('{"error":{"code":404');
   });
 
@@ -104,8 +103,7 @@ describe("formatFriendlyAIError", () => {
       "This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-flash-lite-latest for the latest features and improvements."
     );
     const result = formatFriendlyAIError(rawError);
-    expect(result.message).toContain("The selected AI model was upgraded for ultra-fast response times");
-    expect(result.message).toContain("gemini-flash-lite-latest");
+    expect(result.message).toContain("AI मॉडल को स्वतः अपडेट किया गया है");
     expect(result.message).not.toContain("This model");
   });
 
@@ -113,21 +111,21 @@ describe("formatFriendlyAIError", () => {
     const rawError = new Error("API_KEY_INVALID: User api key is invalid or revoked.");
     const result = formatFriendlyAIError(rawError);
     expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("The entered API Key is invalid or lacks permission");
+    expect(result.message).toContain("API कुंजी अमान्य है");
   });
 
   it("handles quota exceeded / 429 gracefully", () => {
     const rawError = new Error("RESOURCE_EXHAUSTED: Rate limit exceeded (429)");
     const result = formatFriendlyAIError(rawError);
     expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("rate limit or daily quota has been reached");
+    expect(result.message).toContain("दैनिक सीमा (Quota) पूरी हो चुकी है");
   });
 
   it("handles NO_API_KEY clearly", () => {
     const rawError = new Error("NO_API_KEY");
     const result = formatFriendlyAIError(rawError);
     expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("please add your Google Gemini or OpenRouter API Key in Settings");
+    expect(result.message).toContain("API कुंजी जोड़ें");
   });
 });
 
