@@ -2393,6 +2393,7 @@ function AppContent({
         title: `${localMatch.text.slice(0, 75)} | Disha PYQ`,
         description: `${localMatch.text} — Practice with answer & explanation on Disha PYQ.`,
         canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(localMatch.id)}`,
+        ogType: 'article',
       });
       return;
     }
@@ -2427,6 +2428,7 @@ function AppContent({
             title: `${mapped.text.slice(0, 75)} | Disha PYQ`,
             description: `${mapped.text} — Practice with answer & explanation on Disha PYQ.`,
             canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(mapped.id)}`,
+            ogType: 'article',
           });
         }
       } catch (err) {

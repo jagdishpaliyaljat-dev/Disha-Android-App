@@ -163,8 +163,11 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   <meta property="og:title" content="${safeTitle}" />
   <meta property="og:description" content="${safeDesc}" />
   <meta property="og:image" content="${safeImage}" />
+  <meta property="og:image:secure_url" content="${safeImage}" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${safeTitle}" />
   <meta property="og:site_name" content="Disha PYQ" />
   <meta property="og:locale" content="hi_IN" />
   <meta property="og:locale:alternate" content="en_IN" />

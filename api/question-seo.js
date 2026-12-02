@@ -182,13 +182,21 @@ export default async function handler(req, res) {
   <meta property="og:title" content="${escapeHtml(pageTitle)}" />
   <meta property="og:description" content="${escapeHtml(metaDesc)}" />
   <meta property="og:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
+  <meta property="og:image:secure_url" content="${escapeHtml(DEFAULT_IMAGE)}" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />
   <meta property="og:site_name" content="Disha PYQ" />
   <meta property="og:locale" content="hi_IN" />
+  <meta property="og:locale:alternate" content="en_IN" />
 
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="${escapeHtml(canonicalUrl)}" />
   <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(metaDesc)}" />
   <meta name="twitter:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
+  <meta name="twitter:image:alt" content="${escapeHtml(pageTitle)}" />
 
   <script type="application/ld+json">${JSON.stringify(qaSchema)}</script>
   <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
