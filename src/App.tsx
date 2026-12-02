@@ -1486,7 +1486,7 @@ function AppContent({
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Initialize DISHA 20-20 Local-First Engine (Migration + Strict 24h Sync Coordinator)
+  // Initialize DishaPYQ Local-First Engine (Migration + Strict 24h Sync Coordinator)
   React.useEffect(() => {
     Promise.all([
       import('./utils/localDatabaseEngine').then(({ migrateLegacyLocalStorageToIndexedDB }) => {
@@ -1966,7 +1966,7 @@ function AppContent({
         onExitApp: () => {},
       };
     }, (msg) => {
-      addToast('info', 'दिशा 2020', msg);
+      addToast('info', 'DishaPYQ', msg);
     });
   }, [
     activeSession,

@@ -25,7 +25,7 @@ export const AuditLogWidget: React.FC = () => {
           const mapped: AuditLogItem[] = parsed.map((p: any) => ({
             id: p.id,
             action: `${p.operation} ${p.table}: ${p.details || ""}`,
-            adminEmail: p.user || "admin@disha2020.in",
+            adminEmail: p.user || "admin@dishapyq.online",
             timestamp: p.timestamp || new Date().toISOString()
           }));
           setLogs(mapped);
@@ -39,7 +39,7 @@ export const AuditLogWidget: React.FC = () => {
         {
           id: "aud_init",
           action: "Supabase PostgreSQL Database Connected",
-          adminEmail: "admin@disha2020.in",
+          adminEmail: "admin@dishapyq.online",
           timestamp: new Date().toISOString()
         }
       ]);

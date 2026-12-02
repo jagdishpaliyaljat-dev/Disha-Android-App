@@ -1,12 +1,12 @@
 /**
- * Centralized site configuration for DISHA 20-20.
+ * Centralized site configuration for DishaPYQ.
  * Single source of truth for site domain, metadata, and search console verification.
  */
 
 export const SITE_CONFIG = {
   domain: "https://dishapyq.online",
-  siteName: "Disha PYQ",
-  hindiName: "दिशा PYQ",
+  siteName: "DishaPYQ",
+  hindiName: "DishaPYQ",
   tagline: "Previous Year Questions & Precision Learning",
   englishTagline: "Previous Year Questions & Precision Learning",
   googleSiteVerification: process.env.VITE_GOOGLE_SITE_VERIFICATION || "",

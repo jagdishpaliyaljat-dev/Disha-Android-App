@@ -41,7 +41,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
     downloadUrl: 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
     releaseNotes: '• Fixed English vocabulary audio pronunciation in MCQs\n• High performance native Speech Synthesis engine\n• Offline stability and crash safeguards',
     title: 'New Update Available!',
-    message: 'A newer, faster version of Disha 20-20 is available with new exam features and bug fixes.',
+    message: 'A newer, faster version of DishaPYQ is available with new exam features and bug fixes.',
   };
 
   const updateVersionControl = (partial: Partial<VersionControlConfig>) => {
@@ -225,7 +225,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
               type="text"
               value={vc.message}
               onChange={(e) => updateVersionControl({ message: e.target.value })}
-              placeholder="e.g. A newer, faster version of Disha 20-20 is available with new exam features."
+              placeholder="e.g. A newer, faster version of DishaPYQ is available with new exam features."
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:border-amber-400 outline-none"
             />
           </div>

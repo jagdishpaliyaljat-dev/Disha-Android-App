@@ -57,7 +57,7 @@ const HELP_CATEGORIES: {
   {
     title: "General Inquiries",
     subject: "General Inquiry",
-    desc: "Have questions about Disha PYQ or its available features? Send us your message.",
+    desc: "Have questions about DishaPYQ or its available features? Send us your message.",
     icon: HelpCircle,
     iconColor: "text-[#7045D8] dark:text-[#A78BFA]",
     bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/15",
@@ -81,7 +81,7 @@ const HELP_CATEGORIES: {
   {
     title: "Suggestions and Feedback",
     subject: "Feedback and Suggestions",
-    desc: "Have an idea that could improve Disha PYQ? We welcome constructive feedback and suggestions.",
+    desc: "Have an idea that could improve DishaPYQ? We welcome constructive feedback and suggestions.",
     icon: Sparkles,
     iconColor: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
@@ -254,7 +254,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             }}
             role="button"
             tabIndex={0}
-            aria-label="Disha PYQ Home"
+            aria-label="DishaPYQ Home"
           >
             <AppLogo size="sm" />
             <div className="flex flex-col">
@@ -289,14 +289,14 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 
           <div className="max-w-xl mx-auto space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
             <p>
-              Have a question, suggestion, or issue while using Disha PYQ? We'd love to hear from you.
+              Have a question, suggestion, or issue while using DishaPYQ? We'd love to hear from you.
             </p>
             <p>
               Whether you need technical assistance, want to report an incorrect question, or have
               suggestions to improve our platform, please contact us using the form below.
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1">
-              Our goal is to provide a smooth and helpful learning experience for every Disha PYQ user.
+              Our goal is to provide a smooth and helpful learning experience for every DishaPYQ user.
             </p>
           </div>
         </div>
@@ -387,7 +387,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     Message Submitted Successfully
                   </h3>
                   <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-200 leading-relaxed">
-                    Thank you for contacting Disha PYQ. Your message has been received.
+                    Thank you for contacting DishaPYQ. Your message has been received.
                   </p>
                 </div>
               </div>
@@ -652,12 +652,12 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               id="contact-info-heading"
               className="text-base font-black text-slate-900 dark:text-white"
             >
-              Disha PYQ Contact Information
+              DishaPYQ Contact Information
             </h2>
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-            You can also connect with Disha PYQ through our official website and verified support channel:
+            You can also connect with DishaPYQ through our official website and verified support channel:
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
@@ -705,7 +705,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 
             {/* Verified Support Email */}
             <a
-              href="mailto:contact@disha2020.in"
+              href="mailto:contact@dishapyq.online"
               className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors flex items-center gap-3 group"
             >
               <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -716,7 +716,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   Support Email
                 </span>
                 <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
-                  contact@disha2020.in
+                  contact@dishapyq.online
                 </span>
               </div>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
@@ -725,7 +725,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 
           <div className="pt-2 text-[11px] text-slate-400 dark:text-slate-500 leading-normal">
             <p>
-              Note: Disha PYQ is an independent online learning and MCQ practice platform. All technical and question queries submitted through the form or official support email are reviewed by our team.
+              Note: DishaPYQ is an independent online learning and MCQ practice platform. All technical and question queries submitted through the form or official support email are reviewed by our team.
             </p>
           </div>
         </section>
@@ -798,7 +798,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
           </div>
 
           <p className="text-[11px] text-slate-400 dark:text-slate-500">
-            © 2026 Disha PYQ. All rights reserved. Online MCQ Practice Platform.
+            © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>
       </main>

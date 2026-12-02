@@ -1,5 +1,5 @@
 /**
- * Version Utilities & Semantic Version Comparison for DISHA 20-20
+ * Version Utilities & Semantic Version Comparison for DishaPYQ
  */
 
 import { GlobalAppConfig } from './appConfigService';
@@ -60,7 +60,7 @@ export function checkAppUpdateStatus(
   const forceUpdateGlobal = vc?.forceUpdate ?? false;
   const downloadUrl = vc?.downloadUrl || config?.forceUpdateUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
   const title = vc?.updateTitle || vc?.title || 'New Update Available!';
-  const message = vc?.updateMessage || vc?.message || 'A newer version of Disha 20-20 is available with new exam features and bug fixes.';
+  const message = vc?.updateMessage || vc?.message || 'A newer version of DishaPYQ is available with new exam features and bug fixes.';
   
   // Format release notes into array
   const rawNotes = vc?.releaseNotes || '';

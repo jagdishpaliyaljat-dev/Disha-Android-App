@@ -52,9 +52,9 @@ export default async function handler(req, res) {
   }
 
   if (!row) {
-    const fallbackTitle = "Practice Previous Year Questions (PYQ) | Disha PYQ";
+    const fallbackTitle = "Practice Previous Year Questions (PYQ) | DishaPYQ";
     const fallbackDesc =
-      "Solve bilingual RPSC, RSSB, REET, CET, Patwar & SSC MCQs with detailed explanations on Disha PYQ.";
+      "Solve bilingual RPSC, RSSB, REET, CET, Patwar & SSC MCQs with detailed explanations on DishaPYQ.";
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=3600");
     return res.status(404).send(`<!doctype html>
@@ -78,8 +78,8 @@ export default async function handler(req, res) {
 
   const shortQuestion = qText.length > 78 ? `${qText.slice(0, 75).trim()}...` : qText;
   const pageTitle = examTag
-    ? `[${examTag}] ${shortQuestion} | Disha PYQ`
-    : `${shortQuestion} | Disha PYQ MCQ`;
+    ? `[${examTag}] ${shortQuestion} | DishaPYQ`
+    : `${shortQuestion} | DishaPYQ MCQ`;
 
   const optionsSummary = options
     .slice(0, 4)
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
       },
       publisher: {
         "@type": "EducationalOrganization",
-        name: "Disha PYQ",
+        name: "DishaPYQ",
         url: SITE_URL,
       },
     },
@@ -187,7 +187,7 @@ export default async function handler(req, res) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />
-  <meta property="og:site_name" content="Disha PYQ" />
+  <meta property="og:site_name" content="DishaPYQ" />
   <meta property="og:locale" content="hi_IN" />
   <meta property="og:locale:alternate" content="en_IN" />
 
@@ -225,7 +225,7 @@ export default async function handler(req, res) {
       }
     </section>
     <p style="margin-top: 20px;">
-      <a href="${escapeHtml(canonicalUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; background: #7045d8; color: #ffffff; text-decoration: none; font-weight: 700;">Disha 20-20 पर इस प्रश्न का अभ्यास करें &rarr;</a>
+      <a href="${escapeHtml(canonicalUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; background: #7045d8; color: #ffffff; text-decoration: none; font-weight: 700;">DishaPYQ पर इस प्रश्न का अभ्यास करें &rarr;</a>
     </p>
     ${relatedHtml}
     <p style="margin-top: 16px; font-size: 13px;"><a href="${SITE_URL}/topics" style="color: #475569;">सभी विषय और MCQs देखें</a> • <a href="${SITE_URL}/pyq-vault" style="color: #475569;">Official PYQ Vault</a></p>

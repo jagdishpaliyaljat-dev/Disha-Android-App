@@ -63,7 +63,7 @@ export const EnterpriseAdminCategoryGrid: React.FC<EnterpriseAdminCategoryGridPr
               <span>Enterprise Educational Portal • 21 Unified Categories</span>
             </div>
             <h1 className="text-xl md:text-2xl font-black text-white tracking-tight">
-              Disha 20-20 Institutional Administration Console
+              DishaPYQ Institutional Administration Console
             </h1>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-medium">
               Comprehensive institutional management platform governing all 21 academic, examination,

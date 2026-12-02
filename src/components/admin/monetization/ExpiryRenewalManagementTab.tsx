@@ -48,7 +48,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
 
   // Template State
   const [customTemplate, setCustomTemplate] = useState(
-    "प्रिय अभ्यर्थी, आपका DISHA 20-20 VIP पास 3 दिनों में समाप्त हो रहा है। अपनी नियमित प्रैक्टिस जारी रखने के लिए 20% छूट के साथ रिन्यू करें। कोड: RENEW20"
+    "प्रिय अभ्यर्थी, आपका DishaPYQ VIP पास 3 दिनों में समाप्त हो रहा है। अपनी नियमित प्रैक्टिस जारी रखने के लिए 20% छूट के साथ रिन्यू करें। कोड: RENEW20"
   );
 
   const { expiringSoonList, renewalQueue, expiredUsersList } = computeExpiryRenewalData(subscriptions);

@@ -119,11 +119,19 @@ function applySnapshotPayload(
 
   let mergedPool = unwrappedMcqs;
   if (mergeExistingQuestions && Array.isArray(current.cloudCacheQuestions) && current.cloudCacheQuestions.length > 0) {
-    const snapIds = new Set(unwrappedMcqs.map((q: any) => q.id));
-    const extraFromCloud = current.cloudCacheQuestions.filter(
-      (q) => q && q.id && !snapIds.has(q.id) && !deletedSet.has(q.id)
+    const cloudById = new Map(
+      current.cloudCacheQuestions
+        .filter((q) => q && q.id && !deletedSet.has(q.id))
+        .map((q) => [q.id, q])
     );
-    mergedPool = [...unwrappedMcqs, ...extraFromCloud];
+    const snapIds = new Set<string>();
+    // Prefer live Supabase/local edited question over older snapshot copy on ID match
+    const mergedFromSnap = unwrappedMcqs.map((q: any) => {
+      snapIds.add(q.id);
+      return cloudById.get(q.id) || q;
+    });
+    const extraFromCloud = Array.from(cloudById.values()).filter((q) => !snapIds.has(q.id));
+    mergedPool = [...mergedFromSnap, ...extraFromCloud];
   }
 
   const { reconciledQuestions } = resolveCanonicalForeignKeys(

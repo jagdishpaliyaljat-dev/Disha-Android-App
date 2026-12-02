@@ -59,44 +59,44 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
   if (PRIVATE_NOINDEX_TABS.has(tab)) {
     const labelMap: Partial<Record<ActiveTab, { title: string; path: string; desc: string }>> = {
       admin: {
-        title: "Admin Control Panel — Disha PYQ",
+        title: "Admin Control Panel — DishaPYQ",
         path: "/admin",
-        desc: "Administrative dashboard for Disha PYQ question bank and platform operations.",
+        desc: "Administrative dashboard for DishaPYQ question bank and platform operations.",
       },
       admin_news: {
-        title: "Editorial News Manager — Disha PYQ",
+        title: "Editorial News Manager — DishaPYQ",
         path: "/admin/news",
-        desc: "Editorial publishing and SEO management console for Disha PYQ.",
+        desc: "Editorial publishing and SEO management console for DishaPYQ.",
       },
       profile: {
-        title: "Student Profile & Settings — Disha PYQ",
+        title: "Student Profile & Settings — DishaPYQ",
         path: "/profile",
-        desc: "Manage your Disha PYQ account, exam preferences, and cloud sync.",
+        desc: "Manage your DishaPYQ account, exam preferences, and cloud sync.",
       },
       wrong: {
-        title: "Mistake Bank & Smart Bookmarks — Disha PYQ",
+        title: "Mistake Bank & Smart Bookmarks — DishaPYQ",
         path: "/wrong",
         desc: "Review bookmarked MCQs and practice your incorrect questions.",
       },
       analytics: {
-        title: "Performance Analytics & AI Weakness Report — Disha PYQ",
+        title: "Performance Analytics & AI Weakness Report — DishaPYQ",
         path: "/analytics",
         desc: "Detailed exam readiness score, accuracy trends, and AI weakness diagnosis.",
       },
       notifications: {
-        title: "Notifications & Alerts — Disha PYQ",
+        title: "Notifications & Alerts — DishaPYQ",
         path: "/notifications",
         desc: "Latest exam reminders and platform notifications.",
       },
       analyzer: {
-        title: "Exam Paper Analyzer — Disha PYQ",
+        title: "Exam Paper Analyzer — DishaPYQ",
         path: "/analyzer",
         desc: "Analyze question papers and extract practice MCQs.",
       },
       not_found: {
-        title: "404 Page Not Found — Disha PYQ",
+        title: "404 Page Not Found — DishaPYQ",
         path: "/404",
-        desc: "The requested page could not be found on Disha PYQ.",
+        desc: "The requested page could not be found on DishaPYQ.",
       },
     };
 
@@ -114,11 +114,11 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
       const scope = context.chapterTitle || context.subjectName;
       return {
         title: scope
-          ? `${scope} — Topic-wise MCQ Practice | Disha PYQ`
-          : "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | Disha PYQ",
+          ? `${scope} — Topic-wise MCQ Practice | DishaPYQ`
+          : "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | DishaPYQ",
         description: scope
-          ? `Practice ${scope} bilingual MCQs and previous year questions with detailed explanations and 1/3rd negative marking simulation on Disha PYQ.`
-          : "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on Disha PYQ.",
+          ? `Practice ${scope} bilingual MCQs and previous year questions with detailed explanations and 1/3rd negative marking simulation on DishaPYQ.`
+          : "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on DishaPYQ.",
         canonicalUrl: `${domain}/topics`,
         keywords: [
           "Topic-wise MCQ practice",
@@ -126,7 +126,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
           "Rajasthan GK MCQ",
           "RPSC syllabus quiz",
           "REET CET practice questions",
-          scope || "Disha PYQ syllabus",
+          scope || "DishaPYQ syllabus",
         ],
         jsonLdSchemas: [
           {
@@ -143,7 +143,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "pyq_vault":
       return {
-        title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | Disha PYQ",
+        title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | DishaPYQ",
         description:
           "Attempt authentic official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar, and Police exams with official answer keys and explanations.",
         canonicalUrl: `${domain}/pyq-vault`,
@@ -168,15 +168,15 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "live_tests":
       return {
-        title: "Live Mock Tests & All-Rajasthan Merit Rank | Disha PYQ",
+        title: "Live Mock Tests & All-Rajasthan Merit Rank | DishaPYQ",
         description:
-          "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on Disha PYQ.",
+          "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on DishaPYQ.",
         canonicalUrl: `${domain}/live-tests`,
         keywords: [
           "Live mock test RPSC",
           "Rajasthan online test series",
           "5th option OMR mock test",
-          "Disha PYQ live tests",
+          "DishaPYQ live tests",
         ],
         jsonLdSchemas: [
           {
@@ -192,27 +192,27 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "test_series":
       return {
-        title: "Structured Competitive Exam Test Series — Disha PYQ",
+        title: "Structured Competitive Exam Test Series — DishaPYQ",
         description:
-          "Practice curated coaching and exam-specific MCQ test series for RAS, CET, REET, Patwar, and SSC on Disha PYQ.",
+          "Practice curated coaching and exam-specific MCQ test series for RAS, CET, REET, Patwar, and SSC on DishaPYQ.",
         canonicalUrl: `${domain}/test-series`,
-        keywords: ["Exam Test Series", "RAS Test Series", "REET Mock Series", "Disha PYQ"],
+        keywords: ["Exam Test Series", "RAS Test Series", "REET Mock Series", "DishaPYQ"],
       };
 
     case "news":
       return {
-        title: "Exam News, Economic Survey 2024-25 & Study Guides — Disha PYQ",
+        title: "Exam News, Economic Survey 2024-25 & Study Guides — DishaPYQ",
         description:
           "Latest Rajasthan & Indian competitive exam updates, Economic Survey 2024-25 notes, admit card alerts, and topper study strategies.",
         canonicalUrl: `${domain}/news`,
-        keywords: ["RPSC exam news", "Rajasthan CET 2026", "Economic Survey notes", "Disha PYQ news"],
+        keywords: ["RPSC exam news", "Rajasthan CET 2026", "Economic Survey notes", "DishaPYQ news"],
       };
 
     case "about":
       return {
-        title: "About Disha PYQ — Mission, Exam Coverage & Features",
+        title: "About DishaPYQ — Mission, Exam Coverage & Features",
         description:
-          "Learn how Disha PYQ empowers competitive exam aspirants with authentic Previous Year Questions, AI weakness diagnosis, and spaced repetition.",
+          "Learn how DishaPYQ empowers competitive exam aspirants with authentic Previous Year Questions, AI weakness diagnosis, and spaced repetition.",
         canonicalUrl: `${domain}/about`,
         jsonLdSchemas: [
           {
@@ -225,12 +225,12 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
           },
           buildFAQSchema([
             {
-              question: "दिशा 20-20 का मुख्य उद्देश्य क्या है?",
+              question: "DishaPYQ का मुख्य उद्देश्य क्या है?",
               answer: "हमारा उद्देश्य प्रत्येक प्रतियोगी छात्र को पिछले 20 वर्षों के प्रामाणिक प्रश्नों का विषयवार और टॉपिकवार अभ्यास उपलब्ध कराना है।",
             },
             {
               question: "क्या यह ऐप ऑफलाइन काम करती है?",
-              answer: "हाँ, दिशा 20-20 एक प्रोग्रेसिव वेब ऐप (PWA) है जो IndexedDB ऑफलाइन कैशे के साथ बिना इंटरनेट भी अभ्यास करने की सुविधा देती है।",
+              answer: "हाँ, DishaPYQ एक प्रोग्रेसिव वेब ऐप (PWA) है जो IndexedDB ऑफलाइन कैशे के साथ बिना इंटरनेट भी अभ्यास करने की सुविधा देती है।",
             },
           ]),
         ],
@@ -238,46 +238,46 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "contact":
       return {
-        title: "Contact Us & Support — Disha PYQ",
+        title: "Contact Us & Support — DishaPYQ",
         description:
-          "Reach the Disha PYQ support team for exam content feedback, account help, or partnership inquiries.",
+          "Reach the DishaPYQ support team for exam content feedback, account help, or partnership inquiries.",
         canonicalUrl: `${domain}/contact`,
       };
 
     case "privacy-policy":
       return {
-        title: "Privacy Policy — Disha PYQ",
+        title: "Privacy Policy — DishaPYQ",
         description:
-          "Read Disha PYQ's Privacy Policy covering Google authentication, encrypted cloud progress sync, and student data protection.",
+          "Read DishaPYQ's Privacy Policy covering Google authentication, encrypted cloud progress sync, and student data protection.",
         canonicalUrl: `${domain}/privacy-policy`,
       };
 
     case "terms-of-service":
       return {
-        title: "Terms of Service — Disha PYQ",
+        title: "Terms of Service — DishaPYQ",
         description:
-          "Review the Terms of Service for using Disha PYQ practice tests, PYQ vault, and premium study features.",
+          "Review the Terms of Service for using DishaPYQ practice tests, PYQ vault, and premium study features.",
         canonicalUrl: `${domain}/terms-of-service`,
       };
 
     case "disclaimer":
       return {
-        title: "Disclaimer & Official Answer Key Notice — Disha PYQ",
+        title: "Disclaimer & Official Answer Key Notice — DishaPYQ",
         description:
-          "Important educational disclaimer regarding competitive exam notifications and official board answer keys on Disha PYQ.",
+          "Important educational disclaimer regarding competitive exam notifications and official board answer keys on DishaPYQ.",
         canonicalUrl: `${domain}/disclaimer`,
       };
 
     case "home":
     default:
       return {
-        title: "Disha PYQ — Previous Year Questions & Competitive Exam Preparation",
+        title: "DishaPYQ — Previous Year Questions & Competitive Exam Preparation",
         description:
-          "Disha PYQ is a premier competitive-exam MCQ practice platform for Official Previous Year Questions (PYQs), Live Mock Tests, 5th Option OMR simulation, and AI analytics.",
+          "DishaPYQ is a premier competitive-exam MCQ practice platform for Official Previous Year Questions (PYQs), Live Mock Tests, 5th Option OMR simulation, and AI analytics.",
         canonicalUrl: `${domain}/`,
         keywords: [
-          "Disha PYQ",
-          "Disha 20-20",
+          "DishaPYQ",
+          "DishaPYQ",
           "Previous Year Questions",
           "Rajasthan competitive exams",
           "RAS PYQ",
@@ -290,8 +290,8 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             "@type": "WebSite",
             "@id": `${domain}/#website`,
             url: `${domain}/`,
-            name: "Disha PYQ",
-            alternateName: "दिशा PYQ",
+            name: "DishaPYQ",
+            alternateName: "DishaPYQ",
             inLanguage: "hi-IN",
             potentialAction: {
               "@type": "SearchAction",
@@ -304,12 +304,12 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
           },
           buildFAQSchema([
             {
-              question: "दिशा 20-20 (Disha PYQ) क्या है?",
-              answer: "दिशा 20-20 राजस्थान की सभी प्रतियोगी परीक्षाओं जैसे RPSC RAS, REET, CET, Patwar, Police SI के पिछले वर्षों के प्रश्नों (PYQs) और लाइव टेस्ट का डिजिटल अभ्यास मंच है।",
+              question: "DishaPYQ क्या है?",
+              answer: "DishaPYQ राजस्थान की सभी प्रतियोगी परीक्षाओं जैसे RPSC RAS, REET, CET, Patwar, Police SI के पिछले वर्षों के प्रश्नों (PYQs) और लाइव टेस्ट का डिजिटल अभ्यास मंच है।",
             },
             {
-              question: "क्या दिशा 20-20 पर PYQs का अभ्यास निशुल्क है?",
-              answer: "हाँ, दिशा 20-20 पर हजारों पूर्व परीक्षा प्रश्न, विषयवार टेस्ट और विस्तृत हिंदी व्याख्या निशुल्क उपलब्ध हैं।",
+              question: "क्या DishaPYQ पर PYQs का अभ्यास निशुल्क है?",
+              answer: "हाँ, DishaPYQ पर हजारों पूर्व परीक्षा प्रश्न, विषयवार टेस्ट और विस्तृत हिंदी व्याख्या निशुल्क उपलब्ध हैं।",
             },
             {
               question: "क्या प्रश्नों के साथ 5वां विकल्प (अनुत्तरित प्रश्न) OMR नियम लागू है?",

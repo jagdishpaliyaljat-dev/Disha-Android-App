@@ -133,7 +133,7 @@ export async function recordStaffAuditLog(entry: {
   const logRecord: StaffAuditLog = {
     id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     actorId: currentAdmin?.id || "admin_system",
-    actorEmail: currentAdmin?.email || "admin@disha2020.in",
+    actorEmail: currentAdmin?.email || "admin@dishapyq.online",
     actorRole,
     action: entry.action,
     resourceType: entry.resourceType,
@@ -605,7 +605,7 @@ export async function fetchStaffAuditLogs(filters?: {
     const mapped: StaffAuditLog[] = data.map((row: any) => ({
       id: row.id,
       actorId: row.actor_id || "system",
-      actorEmail: row.actor_email || "system@disha2020.in",
+      actorEmail: row.actor_email || "system@dishapyq.online",
       actorRole: (row.actor_role as StaffRole) || "admin",
       action: row.action,
       resourceType: row.resource_type,

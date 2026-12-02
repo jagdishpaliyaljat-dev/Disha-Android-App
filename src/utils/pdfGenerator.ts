@@ -725,7 +725,7 @@ export function chunkQuestionsIntoPages(
 }
 
 /**
- * Generate Complete Printable HTML matching DISHA 20-20 brand guidelines & A4 page boundaries
+ * Generate Complete Printable HTML matching DishaPYQ brand guidelines & A4 page boundaries
  */
 export function generateDisha2020PDFHTML(
   questions: Question[],
@@ -758,7 +758,7 @@ export function generateDisha2020PDFHTML(
 ): string {
   const subjectHeaderName = meta.subjectTitle || "GENERAL STUDIES";
   const topicOrSubName = meta.topicTitle || meta.chapterTitle || "Practice Question Paper";
-  const documentHeaderTitle = meta.customTitle || meta.testTitle || "Disha PYQ • PRACTICE PAPER";
+  const documentHeaderTitle = meta.customTitle || meta.testTitle || "DishaPYQ • PRACTICE PAPER";
   const totalMarks = meta.maxMarks || (questions.length * 2);
   const durationMins = meta.durationMinutes || 60;
   const optionLetters = ["A", "B", "C", "D"];
@@ -834,7 +834,7 @@ export function generateDisha2020PDFHTML(
           <div class="cover-top-stack">
             <span>Previous Year Questions</span>
             <span>Precision Learning</span>
-            <span>Disha PYQ</span>
+            <span>DishaPYQ</span>
           </div>
         </div>
 
@@ -908,7 +908,7 @@ export function generateDisha2020PDFHTML(
             <path d="M0,110 L500,110 L500,85 C300,105 180,60 0,95 Z" fill="${primaryAccent}" />
           </svg>
           <div class="cover-footer-content-row">
-            <div class="cover-foot-tag">${escapeHTML(meta.instructionsText || "Disha PYQ • Previous Year Questions & Precision Learning")}</div>
+            <div class="cover-foot-tag">${escapeHTML(meta.instructionsText || "DishaPYQ • Previous Year Questions & Precision Learning")}</div>
             <div class="cover-foot-num">${coverPageNumberStr}</div>
           </div>
         </div>
@@ -1042,7 +1042,7 @@ export function generateDisha2020PDFHTML(
           </main>
 
           <footer class="paper-footer">
-            <span>${escapeHTML(meta.instructionsText || "Disha PYQ • Previous Year Questions & Precision Learning")}</span>
+            <span>${escapeHTML(meta.instructionsText || "DishaPYQ • Previous Year Questions & Precision Learning")}</span>
             <span class="footer-page-num">${pageNumberStr}</span>
           </footer>
         </section>
@@ -1130,7 +1130,7 @@ export function generateDisha2020PDFHTML(
         </div>
 
         <footer class="paper-footer">
-          <span>Disha PYQ • Official Response Sheet</span>
+          <span>DishaPYQ • Official Response Sheet</span>
           <span class="footer-page-num">${pageNumberStr}</span>
         </footer>
       </section>
@@ -1208,7 +1208,7 @@ export function generateDisha2020PDFHTML(
           </main>
 
           <footer class="paper-footer">
-            <span>Disha PYQ • Verified Answer Key</span>
+            <span>DishaPYQ • Verified Answer Key</span>
             <span class="footer-page-num">${pageNumberStr}</span>
           </footer>
         </section>
@@ -1220,7 +1220,7 @@ export function generateDisha2020PDFHTML(
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${escapeHTML(documentHeaderTitle)} - Disha PYQ PDF</title>
+  <title>${escapeHTML(documentHeaderTitle)} - DishaPYQ PDF</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2153,7 +2153,7 @@ export async function exportQuestionsToPDF(config: {
   }));
 
   const html = generateDisha2020PDFHTML(safeQuestions, {
-    subjectTitle: config.title || "Disha PYQ Practice Paper",
+    subjectTitle: config.title || "DishaPYQ Practice Paper",
     chapterTitle: config.subtitle || "",
     filterType: config.filterType || "all",
     format: config.includeExplanations ? "detailed_solutions" : "question_paper",

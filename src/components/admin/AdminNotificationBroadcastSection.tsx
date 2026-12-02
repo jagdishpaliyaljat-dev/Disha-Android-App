@@ -106,8 +106,8 @@ const PRESET_TEMPLATES: PresetTemplate[] = [
   },
   {
     name: "App Update",
-    hindiTitle: "⚡ दिशा 20-20 ऐप का नया अपडेट उपलब्ध है",
-    title: "Disha 20-20 New Feature Update Available",
+    hindiTitle: "⚡ DishaPYQ ऐप का नया अपडेट उपलब्ध है",
+    title: "DishaPYQ New Feature Update Available",
     hindiMessage:
       "बेहतर स्पीड, नए प्रश्न बैंक और नए टूल्स के साथ नया अपडेट आ चुका है। नवीनतम सुविधाओं के लिए ऐप अपडेट रखें।",
     message:

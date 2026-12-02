@@ -1,4 +1,4 @@
-# Disha PYQ (दिशा 20-20)
+# DishaPYQ
 
 > Bilingual (Hindi & English) Previous Year Questions (PYQ), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan & Indian competitive exams.
 
@@ -33,7 +33,7 @@
 - [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
 
 ## Organization & Policies
-- [About Disha PYQ](https://dishapyq.online/about)
+- [About DishaPYQ](https://dishapyq.online/about)
 - [Contact & Support](https://dishapyq.online/contact)
 - [Privacy Policy](https://dishapyq.online/privacy-policy)
 - [Terms of Service](https://dishapyq.online/terms-of-service)

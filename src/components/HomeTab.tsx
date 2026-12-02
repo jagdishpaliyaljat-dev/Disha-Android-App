@@ -301,7 +301,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 type="button"
                 onClick={onOpenLogin}
                 className="flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                aria-label="Login to Disha PYQ"
+                aria-label="Login to DishaPYQ"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span>Sign In</span>
@@ -335,7 +335,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* Screen-reader and search crawler semantic H1 (visually hidden from app UI) */}
         <div className="sr-only">
           <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 tracking-tight font-hindi flex items-center gap-2">
-            <span>दिशा 20-20 — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास</span>
+            <span>DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास</span>
           </h1>
           <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-hindi mt-0.5">
             RPSC RAS, REET, CET, Patwar, Police SI पिछले वर्षों के प्रश्न (PYQs), व्याख्यात्मक हल एवं लाइव टेस्ट सीरीज़।

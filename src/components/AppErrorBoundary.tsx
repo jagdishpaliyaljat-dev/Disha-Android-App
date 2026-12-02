@@ -25,7 +25,7 @@ interface AppErrorBoundaryState {
 }
 
 /**
- * Root Application Error Boundary for DISHA 20-20
+ * Root Application Error Boundary for DishaPYQ
  * Prevents full-screen crashes with instant auto-healing recovery,
  * stale service-worker cache purging, and webview resilience.
  */
@@ -54,7 +54,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
       entryId = entry.id;
     } catch (_) {}
     this.setState({ errorEventId: entryId });
-    console.error("[DISHA 20-20 Root Error Boundary]", error, errorInfo);
+    console.error("[DishaPYQ Root Error Boundary]", error, errorInfo);
 
     try {
       captureSentryError(error, {
@@ -197,11 +197,11 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 tracking-tight">
                 {isChunk
                   ? "App Update Ready"
-                  : this.props.fallbackTitle || "Disha PYQ — System Auto-Repair"}
+                  : this.props.fallbackTitle || "DishaPYQ — System Auto-Repair"}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isChunk
-                  ? "A newer, faster version of Disha PYQ is live. Tap the 1-Tap Auto-Repair button below to reload immediately."
+                  ? "A newer, faster version of DishaPYQ is live. Tap the 1-Tap Auto-Repair button below to reload immediately."
                   : "A temporary view rendering error was caught. Your practice progress, bookmarks, and profile data are 100% safe."}
               </p>
               {this.state.errorEventId && (

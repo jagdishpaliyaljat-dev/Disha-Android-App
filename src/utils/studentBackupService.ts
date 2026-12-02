@@ -98,7 +98,7 @@ export function restoreStudentBackupFromJSON(jsonString: string): {
         success: false,
         restoredBookmarks: 0,
         restoredProgressCount: 0,
-        message: 'अमान्य बैकअप फाइल। कृपया मान्य Disha 20-20 बैकअप JSON चुनें।',
+        message: 'अमान्य बैकअप फाइल। कृपया मान्य DishaPYQ बैकअप JSON चुनें।',
       };
     }
 

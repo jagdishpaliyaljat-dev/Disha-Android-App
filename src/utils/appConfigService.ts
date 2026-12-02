@@ -81,7 +81,7 @@ export const DEFAULT_APP_CONFIG: GlobalAppConfig = {
     id: 'broadcast-welcome',
     enabled: false,
     type: 'info',
-    message: 'Welcome to Disha 20-20 Exam Prep!',
+    message: 'Welcome to DishaPYQ!',
     updatedAt: new Date().toISOString(),
   },
   features: {

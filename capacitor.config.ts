@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.rajexam.prep',
-  appName: 'Disha PYQ',
+  appName: 'DishaPYQ',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -11,9 +11,9 @@ const config: CapacitorConfig = {
       'cashfree.com',
       'dishapyq.online',
       'www.dishapyq.online',
-      'disha-2020.vercel.app',
-      'disha2020.in',
-      'www.disha2020.in'
+      'dishapyq.online',
+      'dishapyq.online',
+      'www.dishapyq.online'
     ]
   },
   android: {

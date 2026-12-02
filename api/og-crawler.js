@@ -1,5 +1,5 @@
 const SITE_URL = "https://dishapyq.online";
-const DEFAULT_TITLE = "Disha PYQ — Previous Year Questions & Competitive Exam Preparation";
+const DEFAULT_TITLE = "DishaPYQ — Previous Year Questions & Competitive Exam Preparation";
 const DEFAULT_DESC = "Master Rajasthan & Indian competitive exams with authentic Previous Year Questions, Live Mock Tests, and smart analytics.";
 const DEFAULT_IMAGE = `${SITE_URL}/og-preview.png`;
 
@@ -14,115 +14,115 @@ function escapeHtml(str) {
 
 const STATIC_ROUTE_SEO = {
   "/topics": {
-    title: "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | Disha PYQ",
+    title: "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | DishaPYQ",
     description:
-      "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on Disha PYQ.",
+      "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on DishaPYQ.",
   },
   "/pyq-vault": {
-    title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | Disha PYQ",
+    title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | DishaPYQ",
     description:
       "Attempt authentic official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar, and Police exams with official answer keys and explanations.",
   },
   "/live-tests": {
-    title: "Live Mock Tests & All-Rajasthan Merit Rank | Disha PYQ",
+    title: "Live Mock Tests & All-Rajasthan Merit Rank | DishaPYQ",
     description:
-      "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on Disha PYQ.",
+      "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on DishaPYQ.",
   },
   "/test-series": {
-    title: "Exam Test Series & Full-Length Mock Papers | Disha PYQ",
+    title: "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
     description:
-      "Practice structured test series, full-length mock papers, and subject-wise quizzes for RPSC, RSSB, REET, CET, and SSC on Disha PYQ.",
+      "Practice structured test series, full-length mock papers, and subject-wise quizzes for RPSC, RSSB, REET, CET, and SSC on DishaPYQ.",
   },
   "/news": {
-    title: "Exam Alerts, Rajasthan GK & Current Affairs | Disha PYQ",
+    title: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
     description:
-      "Read daily exam notifications, syllabus updates, Rajasthan Current Affairs, and preparation guides on Disha PYQ.",
+      "Read daily exam notifications, syllabus updates, Rajasthan Current Affairs, and preparation guides on DishaPYQ.",
   },
   "/about": {
-    title: "About Disha PYQ — Rajasthan & National Exam Prep Platform",
+    title: "About DishaPYQ — Rajasthan & National Exam Prep Platform",
     description:
-      "Learn about Disha PYQ (दिशा 20-20), India's bilingual PYQ, live mock test, and AI tutor platform for RPSC, RSSB, CET, REET, SSC & UPSC.",
+      "Learn about DishaPYQ, India's bilingual PYQ, live mock test, and AI tutor platform for RPSC, RSSB, CET, REET, SSC & UPSC.",
   },
   "/contact": {
-    title: "Contact & Support — Disha PYQ",
-    description: "Get in touch with Disha PYQ support for exam queries, feedback, and partnerships.",
+    title: "Contact & Support — DishaPYQ",
+    description: "Get in touch with DishaPYQ support for exam queries, feedback, and partnerships.",
   },
   "/privacy-policy": {
-    title: "Privacy Policy — Disha PYQ",
-    description: "Read the privacy policy and data protection practices of Disha PYQ.",
+    title: "Privacy Policy — DishaPYQ",
+    description: "Read the privacy policy and data protection practices of DishaPYQ.",
   },
   "/terms-of-service": {
-    title: "Terms of Service — Disha PYQ",
-    description: "Read the terms of service for using Disha PYQ.",
+    title: "Terms of Service — DishaPYQ",
+    description: "Read the terms of service for using DishaPYQ.",
   },
   "/disclaimer": {
-    title: "Disclaimer — Disha PYQ",
-    description: "Read the official educational disclaimer for Disha PYQ.",
+    title: "Disclaimer — DishaPYQ",
+    description: "Read the official educational disclaimer for DishaPYQ.",
   },
   "/exam/reet": {
-    title: "REET Previous Year Questions (PYQ) & Mock Tests — Level 1 & 2 | Disha PYQ",
+    title: "REET Previous Year Questions (PYQ) & Mock Tests — Level 1 & 2 | DishaPYQ",
     description:
-      "Practice authentic REET Level 1 & Level 2 Previous Year Question Papers, Rajasthan GK, Psychology & Hindi/English bilingual MCQs on Disha PYQ.",
+      "Practice authentic REET Level 1 & Level 2 Previous Year Question Papers, Rajasthan GK, Psychology & Hindi/English bilingual MCQs on DishaPYQ.",
   },
   "/exam/ras": {
-    title: "RPSC RAS Prelims & Mains PYQ Papers & Mock Tests | Disha PYQ",
+    title: "RPSC RAS Prelims & Mains PYQ Papers & Mock Tests | DishaPYQ",
     description:
-      "Prepare for RPSC RAS with official previous year questions, 5th Option (E) OMR tests, Rajasthan History, Polity, Economy & Current Affairs on Disha PYQ.",
+      "Prepare for RPSC RAS with official previous year questions, 5th Option (E) OMR tests, Rajasthan History, Polity, Economy & Current Affairs on DishaPYQ.",
   },
   "/exam/cet": {
-    title: "Rajasthan CET (Graduate & 12th Level) PYQ & Mock Tests | Disha PYQ",
+    title: "Rajasthan CET (Graduate & 12th Level) PYQ & Mock Tests | DishaPYQ",
     description:
-      "Attempt RSSB Rajasthan CET previous year papers, topic-wise bilingual MCQs, and timed mock tests with state rank on Disha PYQ.",
+      "Attempt RSSB Rajasthan CET previous year papers, topic-wise bilingual MCQs, and timed mock tests with state rank on DishaPYQ.",
   },
   "/exam/patwar": {
-    title: "Rajasthan Patwar Previous Year Papers (PYQ) & Practice MCQs | Disha PYQ",
+    title: "Rajasthan Patwar Previous Year Papers (PYQ) & Practice MCQs | DishaPYQ",
     description:
-      "Solve official Rajasthan Patwar previous year question papers and topic-wise quizzes in Hindi & English on Disha PYQ.",
+      "Solve official Rajasthan Patwar previous year question papers and topic-wise quizzes in Hindi & English on DishaPYQ.",
   },
   "/exam/rajasthan-police": {
-    title: "Rajasthan Police Constable & SI PYQ Papers & Mock Tests | Disha PYQ",
+    title: "Rajasthan Police Constable & SI PYQ Papers & Mock Tests | DishaPYQ",
     description:
-      "Practice Rajasthan Police Constable & SI previous year questions, reasoning, GK & mock tests on Disha PYQ.",
+      "Practice Rajasthan Police Constable & SI previous year questions, reasoning, GK & mock tests on DishaPYQ.",
   },
   "/topics/rajasthan-history": {
-    title: "Rajasthan History MCQs & PYQ Questions (राजस्थान का इतिहास) | Disha PYQ",
+    title: "Rajasthan History MCQs & PYQ Questions (राजस्थान का इतिहास) | DishaPYQ",
     description:
-      "Practice topic-wise Rajasthan History MCQs and RPSC/RSSB previous year questions with Hindi & English explanations on Disha PYQ.",
+      "Practice topic-wise Rajasthan History MCQs and RPSC/RSSB previous year questions with Hindi & English explanations on DishaPYQ.",
   },
   "/topics/rajasthan-geography": {
-    title: "Rajasthan Geography MCQs & PYQ Questions (राजस्थान का भूगोल) | Disha PYQ",
+    title: "Rajasthan Geography MCQs & PYQ Questions (राजस्थान का भूगोल) | DishaPYQ",
     description:
-      "Solve Rajasthan Geography bilingual MCQs, rivers, climate, districts & previous year questions for RAS, REET, CET & Patwar on Disha PYQ.",
+      "Solve Rajasthan Geography bilingual MCQs, rivers, climate, districts & previous year questions for RAS, REET, CET & Patwar on DishaPYQ.",
   },
   "/topics/rajasthan-art-culture": {
-    title: "Rajasthan Art & Culture MCQs & PYQs (कला एवं संस्कृति) | Disha PYQ",
+    title: "Rajasthan Art & Culture MCQs & PYQs (कला एवं संस्कृति) | DishaPYQ",
     description:
-      "Practice Rajasthan Art & Culture MCQs, folk dances, forts, temples & fairs from official RPSC & RSSB papers on Disha PYQ.",
+      "Practice Rajasthan Art & Culture MCQs, folk dances, forts, temples & fairs from official RPSC & RSSB papers on DishaPYQ.",
   },
   "/topics/rajasthan-polity": {
-    title: "Rajasthan Polity & Governance MCQs & PYQs (राजव्यवस्था) | Disha PYQ",
+    title: "Rajasthan Polity & Governance MCQs & PYQs (राजव्यवस्था) | DishaPYQ",
     description:
-      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs and previous year questions on Disha PYQ.",
+      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs and previous year questions on DishaPYQ.",
   },
   "/topics/rajasthan-economy": {
-    title: "Rajasthan Economy & Budget MCQs & PYQs (अर्थव्यवस्था) | Disha PYQ",
+    title: "Rajasthan Economy & Budget MCQs & PYQs (अर्थव्यवस्था) | DishaPYQ",
     description:
-      "Practice Rajasthan Economy, Economic Survey, schemes & previous year questions for RPSC RAS and CET on Disha PYQ.",
+      "Practice Rajasthan Economy, Economic Survey, schemes & previous year questions for RPSC RAS and CET on DishaPYQ.",
   },
   "/topics/general-science": {
-    title: "General Science MCQs & PYQs (सामान्य विज्ञान) | Disha PYQ",
+    title: "General Science MCQs & PYQs (सामान्य विज्ञान) | DishaPYQ",
     description:
-      "Solve bilingual Physics, Chemistry & Biology MCQs and previous year questions for CET, REET, Patwar & SSC on Disha PYQ.",
+      "Solve bilingual Physics, Chemistry & Biology MCQs and previous year questions for CET, REET, Patwar & SSC on DishaPYQ.",
   },
   "/topics/hindi-grammar": {
-    title: "Hindi Grammar MCQs & PYQs (हिन्दी व्याकरण) | Disha PYQ",
+    title: "Hindi Grammar MCQs & PYQs (हिन्दी व्याकरण) | DishaPYQ",
     description:
-      "Practice Sandhi, Samas, Muhavare, Vilom & Paryayvachi MCQs from RPSC, REET, Patwar & SI previous papers on Disha PYQ.",
+      "Practice Sandhi, Samas, Muhavare, Vilom & Paryayvachi MCQs from RPSC, REET, Patwar & SI previous papers on DishaPYQ.",
   },
   "/topics/current-affairs": {
-    title: "Rajasthan & National Current Affairs MCQs (करंट अफेयर्स) | Disha PYQ",
+    title: "Rajasthan & National Current Affairs MCQs (करंट अफेयर्स) | DishaPYQ",
     description:
-      "Practice daily & monthly Rajasthan and India Current Affairs MCQs with detailed Hindi & English explanations on Disha PYQ.",
+      "Practice daily & monthly Rajasthan and India Current Affairs MCQs with detailed Hindi & English explanations on DishaPYQ.",
   },
 };
 
@@ -136,8 +136,8 @@ function getTopicFallbackSeo(cleanRoute) {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
   return {
-    title: `${formatted} — Topic-wise MCQ & PYQ Practice | Disha PYQ`,
-    description: `Practice ${formatted} bilingual MCQs and previous year questions with detailed explanations on Disha PYQ.`,
+    title: `${formatted} — Topic-wise MCQ & PYQ Practice | DishaPYQ`,
+    description: `Practice ${formatted} bilingual MCQs and previous year questions with detailed explanations on DishaPYQ.`,
   };
 }
 
@@ -168,7 +168,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${safeTitle}" />
-  <meta property="og:site_name" content="Disha PYQ" />
+  <meta property="og:site_name" content="DishaPYQ" />
   <meta property="og:locale" content="hi_IN" />
   <meta property="og:locale:alternate" content="en_IN" />
 
@@ -186,7 +186,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
     description,
     url: canonicalUrl,
     inLanguage: "hi-IN",
-    publisher: { "@type": "EducationalOrganization", name: "Disha PYQ", url: SITE_URL },
+    publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
   })}</script>
   ${redirectScript || ""}
 </head>
@@ -263,7 +263,7 @@ export default async function handler(req, res) {
       canonicalUrl,
       ogType: "website",
       bodyLinkHref: cleanRoute,
-      bodyLinkLabel: "दिशा 20-20 (Disha PYQ) खोलें",
+      bodyLinkLabel: "DishaPYQ खोलें",
       extraBodyHtml,
     });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -302,7 +302,7 @@ export default async function handler(req, res) {
     // Graceful fallback to default metadata
   }
 
-  const title = article?.title ? `${article.title} — Disha PYQ` : DEFAULT_TITLE;
+  const title = article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE;
   const description = article?.summary || DEFAULT_DESC;
   const image = article?.featured_image || DEFAULT_IMAGE;
   const targetPath = `/news/${encodeURIComponent(cleanSlug)}`;
@@ -321,7 +321,7 @@ export default async function handler(req, res) {
     canonicalUrl,
     ogType: "article",
     bodyLinkHref: targetPath,
-    bodyLinkLabel: "दिशा 20-20 पर पूरा आर्टिकल पढ़ें",
+    bodyLinkLabel: "DishaPYQ पर पूरा आर्टिकल पढ़ें",
     redirectScript,
   });
 

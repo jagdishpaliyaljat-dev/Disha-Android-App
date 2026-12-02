@@ -1,6 +1,6 @@
-# Disha PYQ (दिशा 20-20) — Full Reference for AI & Search Crawlers
+# DishaPYQ — Full Reference for AI & Search Crawlers
 
-> Disha PYQ (https://dishapyq.online) is a bilingual (Hindi & English) competitive exam preparation platform specializing in Previous Year Questions (PYQs), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan and national Indian government examinations.
+> DishaPYQ (https://dishapyq.online) is a bilingual (Hindi & English) competitive exam preparation platform specializing in Previous Year Questions (PYQs), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan and national Indian government examinations.
 
 ## Platform Overview
 - **Canonical Domain:** https://dishapyq.online
@@ -41,7 +41,7 @@
 - [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
 
 ## Legal & Organization Pages
-- [About Disha PYQ](https://dishapyq.online/about)
+- [About DishaPYQ](https://dishapyq.online/about)
 - [Contact & Support](https://dishapyq.online/contact)
 - [Privacy Policy](https://dishapyq.online/privacy-policy)
 - [Terms of Service](https://dishapyq.online/terms-of-service)

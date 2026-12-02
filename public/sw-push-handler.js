@@ -1,4 +1,4 @@
-// DISHA 20-20 — Service Worker Web Push Handler
+// DishaPYQ — Service Worker Web Push Handler
 // Handles background push events, system notification rendering, and click actions
 
 self.addEventListener('push', function (event) {
@@ -8,18 +8,18 @@ self.addEventListener('push', function (event) {
       payload = event.data.json();
     } catch {
       payload = {
-        title: 'DISHA 20-20 — अभ्यास अलर्ट',
+        title: 'DishaPYQ — अभ्यास अलर्ट',
         body: event.data.text() || 'नया अध्ययन अपडेट उपलब्ध है।'
       };
     }
   } else {
     payload = {
-      title: 'DISHA 20-20 (दिशा 20-20)',
+      title: 'DishaPYQ',
       body: 'आज का दैनिक अभ्यास और आरपीएससी मॉक टेस्ट उपलब्ध है।'
     };
   }
 
-  const title = payload.title || 'DISHA 20-20 — दिशा 20-20';
+  const title = payload.title || 'DishaPYQ — DishaPYQ';
   const options = {
     body: payload.body || 'नया परीक्षा अपडेट या अध्ययन सामग्री तैयार है।',
     icon: payload.icon || '/pwa-192x192.png',

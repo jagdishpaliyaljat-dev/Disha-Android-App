@@ -11,7 +11,7 @@ export interface FullScreenLoaderProps {
 }
 
 /**
- * Premium Minimalist Full-Screen Loader for DISHA 20-20
+ * Premium Minimalist Full-Screen Loader for DishaPYQ
  * Color Theory:
  * - 60% Dominant: Deep Obsidian Slate (#0D111A) in Dark Mode / Warm Alabaster Ivory (#FAF7F2) in Light Mode
  * - 30% Structural: Royal Antique Gold (#C99A45) for refined rings, subtle borders, and delicate glows
@@ -19,7 +19,7 @@ export interface FullScreenLoaderProps {
  */
 export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
   message = "Loading chapter content...",
-  submessage = "Disha PYQ • Previous Year Questions & Precision Learning",
+  submessage = "DishaPYQ • Previous Year Questions & Precision Learning",
   showLogo = true,
   onCancel,
   cancelLabel = "Go Back",
@@ -69,7 +69,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/90 dark:bg-[#1B1536]/90 backdrop-blur-md border border-[#7045D8]/30 shadow-[0_4px_16px_rgba(112,69,216,0.15)] flex items-center justify-center p-2">
                 <img
                   src="/brand-logo.png"
-                  alt="Disha PYQ"
+                  alt="DishaPYQ"
                   className="w-full h-full object-contain filter drop-shadow-xs"
                 />
               </div>
@@ -85,7 +85,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
         <div className="flex items-center gap-2 mb-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[#7045D8] animate-ping" />
           <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#7045D8] dark:text-[#A78BFA]">
-            Disha PYQ
+            DishaPYQ
           </span>
           <span className="text-[#A78BFA]/50 text-[11px]">✦</span>
           <span className="text-[11px] font-bold text-[#8A8F9E] dark:text-[#A4ABC0] tracking-wider uppercase">

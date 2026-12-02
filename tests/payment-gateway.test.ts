@@ -65,7 +65,7 @@ describe("payment config — public HTTPS origin rules", () => {
 
   it("falls back to the registered public domain", () => {
     expect(getAppOrigin()).toBeTruthy();
-    expect(DEFAULT_PUBLIC_APP_URL).toBe("https://disha-2020.vercel.app");
+    expect(DEFAULT_PUBLIC_APP_URL).toBe("https://dishapyq.online");
   });
 });
 
@@ -157,7 +157,7 @@ describe("Edge Function contract — create-cashfree-order", () => {
   it("keeps localhost out of return URLs sent to Cashfree", () => {
     expect(src).toContain("function safeReturnUrl");
     expect(src).toContain("if (!allowed.includes(url.origin)) return fallback;");
-    expect(src).toContain('FALLBACK_RETURN_ORIGIN = "https://disha-2020.vercel.app"');
+    expect(src).toContain('FALLBACK_RETURN_ORIGIN = "https://dishapyq.online"');
   });
 
   it("retains the inactive-AutoPay-profile fallback (PG-01)", () => {
