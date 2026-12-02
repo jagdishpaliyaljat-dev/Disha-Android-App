@@ -59,14 +59,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/auth-callback" />
                 <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/auth-callback" />
-                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/auth-callback" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dishapyq.online" />
-                <data android:scheme="https" android:host="www.dishapyq.online" />
                 <data android:scheme="https" android:host="dishapyq.online" />
                 <data android:scheme="https" android:host="www.dishapyq.online" />
             </intent-filter>
@@ -86,7 +83,7 @@
         <!-- Google Mobile Ads (AdMob) Integration -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-8710848389757066~5967246078" />
         <meta-data
             android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
             android:value="true" />
