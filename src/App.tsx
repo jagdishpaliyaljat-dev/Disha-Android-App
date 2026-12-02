@@ -78,6 +78,7 @@ import {
   isAdFreeEntitled,
 } from './services/payment/featureAccessService';
 import { fetchFreePlanConfig, fetchSubscriptionPlans } from './services/payment/planManagementService';
+import { showAppToast } from './utils/adminToast';
 import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
@@ -1033,7 +1034,14 @@ function AppContent({
     const handleTierUpdated = () => setUserProfile(loadUserProfile());
 
     const handleOpenPremium = (e: any) => {
-      if (!isVipProgramEnabled()) return;
+      if (!isVipProgramEnabled()) {
+        showAppToast(
+          e?.detail?.message || "यह सुविधा वर्तमान में उपलब्ध नहीं है।",
+          "info",
+          e?.detail?.title || "Notice"
+        );
+        return;
+      }
       setPremiumFeatureTrigger(e?.detail?.trigger || "general");
       setIsPremiumModalOpen(true);
     };
@@ -3018,8 +3026,7 @@ function AppContent({
             onOpenLiveBattle={() => {
               const access = canAccess('live_battle', userProfile);
               if (!access.allowed) {
-                setPremiumFeatureTrigger('live_battle');
-                setIsPremiumModalOpen(true);
+                window.dispatchEvent(new CustomEvent('disha_open_premium_modal', { detail: { trigger: 'live_battle', message: access.message } }));
                 return;
               }
               setBattleInitialRoomCode('');

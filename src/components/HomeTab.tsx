@@ -474,7 +474,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </section>
 
           {/* 4-Card Core Practice Grid */}
-          <section className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3">
+          <section className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
             {/* Live Mock Tests */}
             {isEnabled("live_tests") && (
             <motion.button
@@ -616,7 +616,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
             {/* 1v1 Live Battle */}
             {isEnabled("live_battle") && (
             <motion.button
