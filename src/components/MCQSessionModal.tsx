@@ -1887,14 +1887,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 24, filter: "blur(8px)" }}
-        animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, scale: 0.96, y: -20, filter: "blur(8px)" }}
-        transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, scale: 0.98, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.98, y: -12 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
         id="session-summary-screen"
         className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full"
       >
-        <header className="sticky top-0 z-[110] bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+        <header className="sticky top-0 z-[110] bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-4 py-2.5 flex items-center justify-between">
           <button
             type="button"
@@ -2684,7 +2684,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full"
         id="mcq-setup-screen"
       >
-        <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
+        <header className="sticky top-0 z-20 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
           <div className="px-4 py-2.5 flex items-center justify-between">
           <button
             type="button"
@@ -2926,7 +2926,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           id="mcq-screen-container"
         >
       <div className="w-full max-w-3xl mx-auto flex flex-col h-full relative overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26]">
-        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+        <header className="sticky top-0 z-50 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2.5 sm:px-3 py-2 min-h-[60px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1 mr-1">
             <button
@@ -3897,7 +3897,7 @@ function RedesignedLiveAndPYQTestView({
       className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-[100dvh] overflow-hidden select-none"
       id="live-pyq-test-viewport"
     >
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shrink-0 shadow-2xs pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 shadow-2xs pt-[env(safe-area-inset-top,0px)]">
         <div className="px-3 sm:px-4 py-2 min-h-[60px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button

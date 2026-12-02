@@ -760,7 +760,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         id="full-exam-active-viewport"
         className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-[100dvh] overflow-hidden select-none font-sans"
       >
-        <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shrink-0 shadow-sm sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+        <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 shadow-sm sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="min-h-[3.5rem] sm:min-h-[4rem] px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
           {/* Left: Progress Info */}
           <div className="flex items-center gap-2 min-w-0">
@@ -1253,10 +1253,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   return (
     <>
       <motion.div
-      initial={{ opacity: 0, scale: 0.96, y: 24, filter: "blur(8px)" }}
-      animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, scale: 0.96, y: -20, filter: "blur(8px)" }}
-      transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, scale: 0.98, y: 16 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98, y: -12 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       id="full-exam-result-viewport"
       className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-[100dvh] overflow-y-auto"
     >
@@ -1273,7 +1273,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         />
       )}
 
-      <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shrink-0 sticky top-0 z-20 shadow-xs pt-[env(safe-area-inset-top,0px)]">
+      <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 sticky top-0 z-20 shadow-xs pt-[env(safe-area-inset-top,0px)]">
         <div className="min-h-[3.5rem] sm:min-h-[4rem] px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center font-bold text-xs shadow-xs">
