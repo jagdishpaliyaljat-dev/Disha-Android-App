@@ -180,7 +180,7 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     tagForUnderAgeOfConsent: false,
     maxAdContentRating: 'PG',
     nonPersonalizedAdsOnly: false,
-    privacyPolicyUrl: 'https://disha2020.in/privacy',
+    privacyPolicyUrl: 'https://dishapyq.online/privacy',
   },
   // Legacy aliases
   banner: {
@@ -794,7 +794,8 @@ export async function showBannerAd(
       adId: adUnitId,
       adSize: BannerAdSize.ADAPTIVE_BANNER,
       position: position,
-      margin: 0,
+      // Keep bottom banner above the app's bottom navigation bar so tabs stay clickable
+      margin: position === BannerAdPosition.BOTTOM_CENTER ? 68 : 0,
       isTesting: currentConfig.testMode,
     });
 

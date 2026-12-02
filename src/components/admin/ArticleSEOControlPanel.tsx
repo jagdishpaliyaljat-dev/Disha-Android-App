@@ -219,7 +219,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
 
   const handleCopySlug = () => {
     if (!slug) return;
-    navigator.clipboard.writeText(`https://disha2020.in/news/${slug}`);
+    navigator.clipboard.writeText(`https://dishapyq.online/news/${slug}`);
     setCopiedSlug(true);
     setTimeout(() => setCopiedSlug(false), 2000);
   };
@@ -658,7 +658,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 <div className="truncate min-w-0">
                   <span className="font-bold text-slate-800 dark:text-slate-200">Disha PYQ Exam Prep</span>
                   <span className="text-slate-400 font-mono text-[10px] ml-1">
-                    https://disha2020.in › news › {slug || "article-url-slug"}
+                    https://dishapyq.online › news › {slug || "article-url-slug"}
                   </span>
                 </div>
               </div>

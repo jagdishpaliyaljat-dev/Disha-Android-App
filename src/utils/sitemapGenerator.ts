@@ -21,7 +21,7 @@ export interface SitemapGenerationResult {
   error?: string;
 }
 
-export const CANONICAL_SITE_URL = "https://disha2020.in";
+export const CANONICAL_SITE_URL = "https://dishapyq.online";
 
 /**
  * Escapes characters for strict XML compliance.

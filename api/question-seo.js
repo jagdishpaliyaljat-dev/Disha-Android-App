@@ -1,0 +1,196 @@
+const SITE_URL = "https://dishapyq.online";
+const DEFAULT_IMAGE = `${SITE_URL}/og-preview.png`;
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function stripTags(str) {
+  return String(str || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export default async function handler(req, res) {
+  const rawId = typeof req.query.id === "string" ? req.query.id.trim() : "";
+  if (!rawId) {
+    return res.redirect(302, "/topics");
+  }
+
+  const cleanId = rawId.split("?")[0].trim();
+  const canonicalUrl = `${SITE_URL}/question/${encodeURIComponent(cleanId)}`;
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
+  const supabaseKey =
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
+
+  let row = null;
+  try {
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id&id=eq.${encodeURIComponent(
+        cleanId
+      )}&limit=1`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+      }
+    );
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data) && data.length > 0) {
+        row = data[0];
+      }
+    }
+  } catch {
+    // Graceful fallback
+  }
+
+  if (!row) {
+    const fallbackTitle = "Practice Previous Year Questions (PYQ) | Disha PYQ";
+    const fallbackDesc =
+      "Solve bilingual RPSC, RSSB, REET, CET, Patwar & SSC MCQs with detailed explanations on Disha PYQ.";
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=3600");
+    return res.status(404).send(`<!doctype html>
+<html lang="hi"><head><meta charset="UTF-8" /><title>${escapeHtml(fallbackTitle)}</title>
+<meta name="description" content="${escapeHtml(fallbackDesc)}" />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="${SITE_URL}/topics" /></head>
+<body><h1>${escapeHtml(fallbackTitle)}</h1><p>${escapeHtml(fallbackDesc)}</p>
+<p><a href="${SITE_URL}/topics">सभी MCQ टॉपिक्स देखें &rarr;</a></p></body></html>`);
+  }
+
+  const qText = stripTags(row.question);
+  const options = Array.isArray(row.options) ? row.options.map(stripTags) : [];
+  const correctIdx =
+    typeof row.correct_answer === "number"
+      ? row.correct_answer
+      : parseInt(String(row.correct_answer ?? "0"), 10) || 0;
+  const correctText = options[correctIdx] || options[0] || "";
+  const explanation = stripTags(row.explanation);
+  const examTag = [row.exam, row.year].filter(Boolean).join(" ").trim();
+
+  const shortQuestion = qText.length > 78 ? `${qText.slice(0, 75).trim()}...` : qText;
+  const pageTitle = examTag
+    ? `[${examTag}] ${shortQuestion} | Disha PYQ`
+    : `${shortQuestion} | Disha PYQ MCQ`;
+
+  const optionsSummary = options
+    .slice(0, 4)
+    .map((opt, idx) => `${String.fromCharCode(65 + idx)}) ${opt}`)
+    .join(" ");
+  const metaDesc = `${qText} ${optionsSummary}`.slice(0, 158).trim();
+
+  const answerText = explanation
+    ? `सही उत्तर: ${correctText}. व्याख्या: ${explanation}`
+    : `सही उत्तर: ${correctText}`;
+
+  const qaSchema = {
+    "@context": "https://schema.org",
+    "@type": "QAPage",
+    mainEntity: {
+      "@type": "Question",
+      name: shortQuestion,
+      text: qText,
+      answerCount: 1,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answerText,
+        url: canonicalUrl,
+      },
+      publisher: {
+        "@type": "EducationalOrganization",
+        name: "Disha PYQ",
+        url: SITE_URL,
+      },
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Topics & MCQs", item: `${SITE_URL}/topics` },
+      { "@type": "ListItem", position: 3, name: shortQuestion, item: canonicalUrl },
+    ],
+  };
+
+  const optionsHtml = options
+    .map((opt, idx) => {
+      const letter = String.fromCharCode(65 + idx);
+      const isCorrect = idx === correctIdx;
+      return `<li style="margin: 8px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid ${
+        isCorrect ? "#16a34a" : "#e2e8f0"
+      }; background: ${isCorrect ? "#f0fdf4" : "#ffffff"};"><strong>${letter}.</strong> ${escapeHtml(
+        opt
+      )}${isCorrect ? " <strong>(सही उत्तर)</strong>" : ""}</li>`;
+    })
+    .join("\n      ");
+
+  const html = `<!doctype html>
+<html lang="hi" xml:lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(metaDesc)}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+  <meta property="og:title" content="${escapeHtml(pageTitle)}" />
+  <meta property="og:description" content="${escapeHtml(metaDesc)}" />
+  <meta property="og:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
+  <meta property="og:site_name" content="Disha PYQ" />
+  <meta property="og:locale" content="hi_IN" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
+  <meta name="twitter:description" content="${escapeHtml(metaDesc)}" />
+  <meta name="twitter:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
+
+  <script type="application/ld+json">${JSON.stringify(qaSchema)}</script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 760px; margin: 32px auto; color: #0f172a; background: #f8fafc;">
+  <main style="background: #ffffff; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0;">
+    ${
+      examTag
+        ? `<p style="font-size: 12px; font-weight: 700; color: #7045d8; text-transform: uppercase; margin: 0 0 10px;">${escapeHtml(
+            examTag
+          )}</p>`
+        : ""
+    }
+    <h1 style="font-size: 20px; line-height: 1.5; margin: 0 0 16px;">${escapeHtml(qText)}</h1>
+    <ol style="list-style: none; padding: 0; margin: 0 0 20px;">
+      ${optionsHtml}
+    </ol>
+    <section style="padding: 14px 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <h2 style="font-size: 15px; margin: 0 0 6px; color: #15803d;">सही उत्तर: ${escapeHtml(correctText)}</h2>
+      ${
+        explanation
+          ? `<p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 6px 0 0;"><strong>व्याख्या:</strong> ${escapeHtml(
+              explanation
+            )}</p>`
+          : ""
+      }
+    </section>
+    <p style="margin-top: 20px;">
+      <a href="${escapeHtml(canonicalUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; background: #7045d8; color: #ffffff; text-decoration: none; font-weight: 700;">Disha 20-20 पर इस प्रश्न का अभ्यास करें &rarr;</a>
+    </p>
+  </main>
+</body>
+</html>`;
+
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
+  return res.status(200).send(html);
+}

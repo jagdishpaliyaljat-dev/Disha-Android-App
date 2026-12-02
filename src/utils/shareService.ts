@@ -33,7 +33,7 @@ export function getShareUrl(type: ShareContentType, id: string): string {
   const origin =
     typeof window !== "undefined" && window.location?.origin
       ? window.location.origin
-      : "https://disha2020.in";
+      : "https://dishapyq.online";
   return `${origin}/share/${type}/${encodeURIComponent(id)}`;
 }
 

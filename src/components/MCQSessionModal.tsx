@@ -4742,7 +4742,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
     setShareData({
       title,
       text,
-      url: typeof window !== "undefined" ? window.location.origin : "https://disha2020.in",
+      url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
       category: "Quiz Scorecard",
     });
   };

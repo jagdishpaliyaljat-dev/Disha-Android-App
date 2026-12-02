@@ -132,14 +132,14 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
               Terms of Service
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
-              Official URL: https://disha2020.in/terms-of-service
+              Official URL: https://dishapyq.online/terms-of-service
             </p>
           </div>
 
           <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed space-y-2.5">
             <p>
               <strong>Welcome to Disha PYQ.</strong> These Terms of Service (&quot;Terms&quot;) govern your access to and use of the Disha PYQ website, available at{" "}
-              <a href="https://disha2020.in" className="text-[#7045D8] dark:text-[#A78BFA] underline font-semibold">https://disha2020.in</a>, and the educational services, multiple-choice questions, and mock test features provided through the platform.
+              <a href="https://dishapyq.online" className="text-[#7045D8] dark:text-[#A78BFA] underline font-semibold">https://dishapyq.online</a>, and the educational services, multiple-choice questions, and mock test features provided through the platform.
             </p>
             <p className="font-medium text-slate-900 dark:text-slate-100">
               By accessing or using Disha PYQ, you agree to these Terms. If you do not agree, please discontinue using the platform.
@@ -647,12 +647,12 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Website</span>
                 <div>
                   <a
-                    href="https://disha2020.in"
+                    href="https://dishapyq.online"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline inline-flex items-center gap-1"
                   >
-                    <span>https://disha2020.in</span>
+                    <span>https://dishapyq.online</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -716,12 +716,12 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           <div className="pt-2 text-[11px] text-slate-300 font-mono flex items-center justify-center gap-1.5">
             <span>Website:</span>
             <a
-              href="https://disha2020.in"
+              href="https://dishapyq.online"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white underline font-semibold hover:text-amber-300 inline-flex items-center gap-1"
             >
-              <span>https://disha2020.in</span>
+              <span>https://dishapyq.online</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>

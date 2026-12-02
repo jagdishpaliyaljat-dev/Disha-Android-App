@@ -127,12 +127,12 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
             <p>
               Welcome to Disha PYQ. The information and educational materials available on{" "}
               <a
-                href="https://disha2020.in"
+                href="https://dishapyq.online"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#7045D8] hover:underline font-bold"
               >
-                https://disha2020.in
+                https://dishapyq.online
               </a>{" "}
               are provided for general educational and informational purposes.
             </p>
@@ -644,7 +644,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <a
-                  href="https://disha2020.in"
+                  href="https://dishapyq.online"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] transition-colors flex items-center gap-3 group"
@@ -657,7 +657,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                       Website
                     </span>
                     <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] transition-colors">
-                      https://disha2020.in
+                      https://dishapyq.online
                     </span>
                   </div>
                 </a>
@@ -674,7 +674,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                       Official Contact Page
                     </span>
                     <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] transition-colors">
-                      https://disha2020.in/contact
+                      https://dishapyq.online/contact
                     </span>
                   </div>
                 </button>

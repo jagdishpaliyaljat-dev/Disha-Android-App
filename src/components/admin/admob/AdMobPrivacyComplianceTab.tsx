@@ -27,7 +27,7 @@ export const AdMobPrivacyComplianceTab: React.FC<AdMobPrivacyComplianceTabProps>
     tagForUnderAgeOfConsent: false,
     maxAdContentRating: 'PG',
     nonPersonalizedAdsOnly: false,
-    privacyPolicyUrl: 'https://disha2020.in/privacy',
+    privacyPolicyUrl: 'https://dishapyq.online/privacy',
   };
 
   const handleUpdate = (field: keyof PrivacyComplianceConfig, val: any) => {
@@ -213,7 +213,7 @@ export const AdMobPrivacyComplianceTab: React.FC<AdMobPrivacyComplianceTabProps>
             type="url"
             value={privacy.privacyPolicyUrl}
             onChange={(e) => handleUpdate('privacyPolicyUrl', e.target.value.trim())}
-            placeholder="https://disha2020.in/privacy"
+            placeholder="https://dishapyq.online/privacy"
             className="flex-1 px-4 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
           />
           <a

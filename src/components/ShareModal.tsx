@@ -26,7 +26,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const shareUrl = data.url || (typeof window !== "undefined" ? window.location.href : "https://disha2020.in");
+  const shareUrl = data.url || (typeof window !== "undefined" ? window.location.href : "https://dishapyq.online");
   const shareTitle = data.title || "Disha PYQ Exam Prep";
   const shareText = data.text ? `${data.text}\n\n` : "";
   const fullShareMessage = `${shareTitle}\n${shareText}Check it out here: ${shareUrl}`;

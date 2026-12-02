@@ -456,7 +456,7 @@ ${weakText}
 Avoid guessing, take the 1-click weakness booster test, and stop negative marking!
 
 📱 Check your weakness radar and start booster test:
-https://disha2020.in
+https://dishapyq.online
 ━━━━━━━━━━━━━━━━━━`;
 
     if (navigator.share) {

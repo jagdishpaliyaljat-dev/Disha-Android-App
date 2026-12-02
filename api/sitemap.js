@@ -1,4 +1,4 @@
-const SITE_URL = "https://disha2020.in";
+const SITE_URL = "https://dishapyq.online";
 
 const CORE_ROUTES = [
   { path: "/", changefreq: "daily", priority: "1.0" },
@@ -7,8 +7,16 @@ const CORE_ROUTES = [
   { path: "/pyq-vault", changefreq: "weekly", priority: "0.9" },
   { path: "/live-tests", changefreq: "weekly", priority: "0.8" },
   { path: "/test-series", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/reet", changefreq: "daily", priority: "0.9" },
+  { path: "/exam/ras", changefreq: "daily", priority: "0.9" },
+  { path: "/exam/cet", changefreq: "daily", priority: "0.9" },
+  { path: "/exam/patwar", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/rajasthan-police", changefreq: "weekly", priority: "0.8" },
   { path: "/about", changefreq: "monthly", priority: "0.6" },
   { path: "/contact", changefreq: "monthly", priority: "0.5" },
+  { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
+  { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
+  { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
 ];
 
 const FALLBACK_ARTICLE_SLUGS = [
@@ -99,6 +107,40 @@ export default async function handler(req, res) {
         priority: "0.8",
       });
     }
+  }
+
+  // Include uploaded MCQs so search engines can index individual /question/:id pages
+  try {
+    const qResp = await fetch(
+      `${supabaseUrl}/rest/v1/questions?select=id,created_at&deleted_at=is.null&order=created_at.desc&limit=5000`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+      }
+    );
+    if (qResp.ok) {
+      const qRows = await qResp.json();
+      if (Array.isArray(qRows)) {
+        for (const q of qRows) {
+          const id = typeof q.id === "string" ? q.id.trim() : "";
+          if (!id) continue;
+          const loc = `${SITE_URL}/question/${encodeURIComponent(id)}`;
+          if (seenUrls.has(loc)) continue;
+          seenUrls.add(loc);
+          entries.push({
+            loc,
+            lastmod: formatDate(q.created_at),
+            changefreq: "monthly",
+            priority: "0.7",
+          });
+        }
+      }
+    }
+  } catch {
+    // Graceful fallback if questions query fails
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

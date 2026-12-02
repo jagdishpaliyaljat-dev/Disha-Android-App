@@ -607,7 +607,7 @@ export function findInternalLinkingSuggestions(
  * Generates Google-compliant JSON-LD structured data (Article, FAQPage, BreadcrumbList)
  */
 export function generateArticleJsonLd(article: Partial<NewsArticle>): Record<string, any> {
-  const siteUrl = window.location.origin || "https://disha2020.in";
+  const siteUrl = window.location.origin || "https://dishapyq.online";
   const articleUrl = `${siteUrl}/news/${article.slug || "article"}`;
   const nowIso = new Date().toISOString();
 

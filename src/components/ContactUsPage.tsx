@@ -684,7 +684,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 
             {/* Website Link */}
             <a
-              href="https://disha2020.in"
+              href="https://dishapyq.online"
               target="_blank"
               rel="noopener noreferrer"
               className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors flex items-center gap-3 group"
@@ -697,7 +697,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   Official Website
                 </span>
                 <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
-                  https://disha2020.in
+                  https://dishapyq.online
                 </span>
               </div>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />

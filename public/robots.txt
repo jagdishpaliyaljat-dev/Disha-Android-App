@@ -9,4 +9,4 @@ Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout.html
 
-Sitemap: https://disha2020.in/sitemap.xml
+Sitemap: https://dishapyq.online/sitemap.xml

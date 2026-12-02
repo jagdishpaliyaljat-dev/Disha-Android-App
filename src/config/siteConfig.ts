@@ -4,7 +4,7 @@
  */
 
 export const SITE_CONFIG = {
-  domain: "https://disha2020.in",
+  domain: "https://dishapyq.online",
   siteName: "Disha PYQ",
   hindiName: "दिशा PYQ",
   tagline: "Previous Year Questions & Precision Learning",
@@ -21,5 +21,5 @@ export function getSiteDomain(_req?: { protocol?: string; get?: (header: string)
   if (typeof window !== "undefined" && window.location && (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"))) {
     return window.location.origin;
   }
-  return "https://disha2020.in";
+  return "https://dishapyq.online";
 }

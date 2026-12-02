@@ -165,6 +165,10 @@ export function resolvePathToNavigationState(
   } else if (cleanPath === "/disclaimer") {
     tab = "disclaimer";
   }
+  // 13b. Individual Question SEO Deep-Link (/question/:id)
+  else if (cleanPath.startsWith("/question/")) {
+    tab = "topics";
+  }
   // 14. Checkout & Payment return
   else if (cleanPath === "/checkout" || cleanPath === "/checkout.html") {
     tab = "checkout";

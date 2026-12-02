@@ -204,7 +204,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     setShareData({
       title: "Disha PYQ — Exam Preparation Platform",
       text: `Hello! I am preparing for ${activeProfile.targetExam || "Rajasthan Competitive Exams"} on Disha PYQ with authentic previous year questions and live mock tests. Join me:`,
-      url: typeof window !== "undefined" ? window.location.origin : "https://disha2020.in",
+      url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
       category: "Study Group Invite",
     });
   };

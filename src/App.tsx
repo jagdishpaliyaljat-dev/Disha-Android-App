@@ -46,6 +46,9 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { crossTabSync } from './utils/crossTabSync';
 import { ToastNotificationContainer, ToastMessage } from './components/ToastNotification';
 import { PWAUpdateToast } from './components/PWAUpdateToast';
+const QuestionLandingModal = React.lazy(() =>
+  import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
+);
 import { MobileAppReturnBanner } from './components/MobileAppReturnBanner';
 import { BrandSplashAndOnboarding } from './components/BrandSplashAndOnboarding';
 import { AppLogo } from './components/AppLogo';
@@ -958,6 +961,7 @@ function AppContent({
   const [isStudentDrawerOpen, setIsStudentDrawerOpen] = React.useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = React.useState(false);
   const [isPremiumModalOpen, setIsPremiumModalOpen] = React.useState(false);
+  const [seoLandingQuestion, setSeoLandingQuestion] = React.useState<Question | null>(null);
   const [premiumFeatureTrigger, setPremiumFeatureTrigger] = React.useState<"ai_tutor" | "mock_tests" | "profile" | "general" | "pdf_export" | "live_battle" | "mistake_bank" | "state_merit_rank">("general");
   const [viewCount, setViewCount] = React.useState<number>(1240);
 
@@ -969,7 +973,8 @@ function AppContent({
       !activeSession &&
       !isFullExamOpen &&
       !isLiveBattleOpen &&
-      !isCustomTestOpen;
+      !isCustomTestOpen &&
+      !isPremiumModalOpen;
 
     if (shouldShowBanner) {
       import('./utils/admobService').then(({ showBannerAd }) => {
@@ -980,7 +985,7 @@ function AppContent({
         hideBannerAd().catch(() => {});
       });
     }
-  }, [activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, premium.isPremium]);
+  }, [activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
 
   // Check for direct battle invite link (?battle=CODE or ?room=CODE)
   React.useEffect(() => {
@@ -2371,6 +2376,69 @@ function AppContent({
       return [];
     }
   }, [combinedChapters, questionsStore]);
+
+  // Resolve /question/:id deep-link for Testbook-style Google Search landing
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const path = window.location.pathname || '';
+    const match = path.match(/^\/question\/([^/]+)\/?$/i);
+    const paramQ = new URLSearchParams(window.location.search).get('question');
+    const rawId = match?.[1] ? decodeURIComponent(match[1]) : paramQ ? paramQ.trim() : '';
+    if (!rawId) return;
+
+    let cancelled = false;
+    const localMatch = combinedQuestions.find((q) => q.id === rawId);
+    if (localMatch) {
+      setSeoLandingQuestion(localMatch);
+      updateSEOHead({
+        title: `${localMatch.text.slice(0, 75)} | Disha PYQ`,
+        description: `${localMatch.text} — Practice with answer & explanation on Disha PYQ.`,
+        canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(localMatch.id)}`,
+      });
+      return;
+    }
+
+    (async () => {
+      try {
+        const { supabase } = await import('./lib/supabase');
+        const { data } = await supabase
+          .from('questions')
+          .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year')
+          .eq('id', rawId)
+          .limit(1);
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          const row: any = data[0];
+          const mapped: Question = {
+            id: row.id,
+            text: row.question || '',
+            options: Array.isArray(row.options) ? row.options : [],
+            correctIndex:
+              typeof row.correct_answer === 'number'
+                ? row.correct_answer
+                : parseInt(String(row.correct_answer ?? '0'), 10) || 0,
+            explanation: row.explanation || '',
+            subjectId: row.subject_id || '',
+            chapterId: row.chapter_id || '',
+            topicId: row.topic_id || '',
+            exam: row.exam || undefined,
+            year: row.year || undefined,
+          };
+          setSeoLandingQuestion(mapped);
+          updateSEOHead({
+            title: `${mapped.text.slice(0, 75)} | Disha PYQ`,
+            description: `${mapped.text} — Practice with answer & explanation on Disha PYQ.`,
+            canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(mapped.id)}`,
+          });
+        }
+      } catch (err) {
+        console.warn('[SEO Question Landing] Failed to fetch question:', err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [combinedQuestions]);
 
   const chaptersMap = React.useMemo(() => {
     try {
@@ -3895,6 +3963,33 @@ function AppContent({
           );
         }}
       />
+
+      {/* Testbook-style Single Question SEO Deep-Link Landing */}
+      {seoLandingQuestion && (
+        <QuestionLandingModal
+          question={seoLandingQuestion}
+          onClose={() => {
+            setSeoLandingQuestion(null);
+            if (typeof window !== "undefined" && window.location.pathname.startsWith("/question/")) {
+              window.history.replaceState({}, document.title, "/topics");
+            }
+          }}
+          onExplainWithAI={(q) => {
+            setAiTutorContextQuestion(q);
+            setIsAITutorOpen(true);
+          }}
+          onPracticeTopic={(topicId, chapterId, subjectId) => {
+            setSeoLandingQuestion(null);
+            if (subjectId) setSelectedSubjectId(subjectId);
+            if (chapterId) setSelectedChapterId(chapterId);
+            if (topicId) setSelectedTopicId(topicId);
+            setActiveTab("topics");
+            if (typeof window !== "undefined") {
+              window.history.replaceState({}, document.title, "/topics");
+            }
+          }}
+        />
+      )}
 
       </React.Suspense>
     </div>

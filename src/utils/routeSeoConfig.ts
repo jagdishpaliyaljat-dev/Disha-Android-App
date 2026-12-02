@@ -22,7 +22,6 @@ export const PUBLIC_WEB_SEO_TABS: ReadonlySet<ActiveTab> = new Set([
   "terms-of-service",
   "contact",
   "disclaimer",
-  "not_found",
 ]);
 
 export const PRIVATE_NOINDEX_TABS: ReadonlySet<ActiveTab> = new Set([
@@ -116,13 +115,14 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
       return {
         title: scope
           ? `${scope} — Topic-wise MCQ Practice | Disha PYQ`
-          : "Topic-wise MCQ Practice & Syllabus — RPSC, REET, CET, Patwar | Disha PYQ",
+          : "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | Disha PYQ",
         description: scope
           ? `Practice ${scope} bilingual MCQs and previous year questions with detailed explanations and 1/3rd negative marking simulation on Disha PYQ.`
-          : "Explore subject-wise and chapter-wise bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on Disha PYQ.",
+          : "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on Disha PYQ.",
         canonicalUrl: `${domain}/topics`,
         keywords: [
           "Topic-wise MCQ practice",
+          "Rajasthan Current Affairs MCQ",
           "Rajasthan GK MCQ",
           "RPSC syllabus quiz",
           "REET CET practice questions",

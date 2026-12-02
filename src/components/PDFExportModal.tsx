@@ -351,9 +351,12 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
 
     try {
       const { triggerPdfDownloadRewardedAd } = await import("../utils/admobService");
-      await triggerPdfDownloadRewardedAd(() => {
+      const adStarted = await triggerPdfDownloadRewardedAd(() => {
         startGeneration();
       }, false);
+      if (!adStarted) {
+        await startGeneration();
+      }
     } catch {
       await startGeneration();
     }

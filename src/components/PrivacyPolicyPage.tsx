@@ -119,7 +119,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 pb-1">
             <span>Last Updated: October 26, 2026</span>
             <span aria-hidden="true">·</span>
-            <span>https://disha2020.in/privacy-policy</span>
+            <span>https://dishapyq.online/privacy-policy</span>
             <span aria-hidden="true">·</span>
             <span>Online MCQ Practice & Exam Prep</span>
           </div>
@@ -658,12 +658,12 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
               <span className="text-slate-400 w-24 shrink-0 font-medium">Website:</span>
               <a
-                href="https://disha2020.in"
+                href="https://dishapyq.online"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#7045D8] dark:text-[#A78BFA] underline font-semibold hover:text-[#5B32BF]"
               >
-                https://disha2020.in
+                https://dishapyq.online
               </a>
             </div>
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">

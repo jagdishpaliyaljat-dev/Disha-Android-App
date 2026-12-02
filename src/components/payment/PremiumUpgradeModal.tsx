@@ -336,14 +336,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
   // Reset state on open and hide bottom banner ads so checkout is 100% clean
   useEffect(() => {
-    if (!isOpen) {
-      if (!premium.isPremium) {
-        import("../../utils/admobService")
-          .then(({ showBannerAd }) => showBannerAd(false).catch(() => {}))
-          .catch(() => {});
-      }
-      return;
-    }
+    if (!isOpen) return;
     // Paywall is open: hide intrusive banner ad immediately
     import("../../utils/admobService")
       .then(({ hideBannerAd }) => hideBannerAd().catch(() => {}))
