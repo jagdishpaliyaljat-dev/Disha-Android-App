@@ -622,6 +622,12 @@ export async function saveArticleAdmin(
     updateSitemapFileOnServer().catch(() => {});
   }
 
+  if (fullArticle.status === "published" && fullArticle.slug) {
+    import("./indexNowService")
+      .then(({ notifyIndexNow }) => notifyIndexNow([`/news/${fullArticle.slug}`, "/news"]))
+      .catch(() => {});
+  }
+
   return fullArticle;
 }
 

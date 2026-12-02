@@ -731,19 +731,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           })}
         </nav>
 
-        {/* Bottom Student App Switcher */}
-        {props.onExitAdmin && (
-          <div className="p-3 border-t border-slate-200/80 dark:border-[#31275E]">
-            <button
-              onClick={props.onExitAdmin}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-[#7045D8]/10 hover:text-[#7045D8] dark:hover:text-[#A78BFA] text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer min-h-[40px]"
-              title="Return to Student App"
-            >
-              <Home className="w-4 h-4 shrink-0" />
-              {!isSidebarCollapsed && <span>Student App</span>}
-            </button>
-          </div>
-        )}
       </aside>
 
       {/* ===================================================================== */}
@@ -860,9 +847,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   <h1 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate">
                     {currentPillarMeta.title}
                   </h1>
-                  <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/15 dark:text-[#A78BFA] border border-[#7045D8]/20">
-                    v1.0.78
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden md:block">
                   {currentPillarMeta.subtitle}
@@ -925,21 +909,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         {props.userProfile?.email || "admin@dishapyq.com"}
                       </p>
                     </div>
-
-                    {props.onExitAdmin && (
-                      <button
-                        onClick={() => {
-                          setIsAdminMenuOpen(false);
-                          props.onExitAdmin?.();
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl flex items-center gap-2 cursor-pointer"
-                      >
-                        <Home className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
-                        <span>Return to Student App</span>
-                      </button>
-                    )}
-
-                    <div className="h-px bg-slate-100 dark:bg-[#31275E] my-1" />
 
                     <button
                       onClick={handleAdminSignOut}

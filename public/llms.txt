@@ -1,0 +1,40 @@
+# Disha PYQ (दिशा 20-20)
+
+> Bilingual (Hindi & English) Previous Year Questions (PYQ), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan & Indian competitive exams.
+
+- **Website:** https://dishapyq.online
+- **Languages:** Hindi (हिन्दी), English
+- **Sitemap:** https://dishapyq.online/sitemap.xml
+- **Robots:** https://dishapyq.online/robots.txt
+- **Full AI Reference:** https://dishapyq.online/llms-full.txt
+
+## Core Exam Categories
+- RPSC RAS (Prelims & Mains PYQs)
+- REET (Level 1 & Level 2)
+- RSSB / RSMSSB Rajasthan CET (Graduate & 12th Level)
+- Rajasthan Patwar, VDO & LDC
+- Rajasthan Police Constable & Sub-Inspector (SI)
+- SSC & UPSC Prelims GK/GS & Current Affairs
+
+## Key Public URLs
+- [Home](https://dishapyq.online/): Main exam preparation dashboard and quick practice entry points.
+- [Topics & Syllabus](https://dishapyq.online/topics): Subject-wise, chapter-wise, and Current Affairs bilingual MCQ practice.
+- [Official PYQ Vault](https://dishapyq.online/pyq-vault): Official previous year question papers with answer keys and explanations.
+- [Live Mock Tests](https://dishapyq.online/live-tests): Timed mock exams with 1/3rd negative marking, 5th Option (E) OMR, and state-wide rank.
+- [Test Series](https://dishapyq.online/test-series): Full-length structured test series for Rajasthan & national exams.
+- [Exam News & Current Affairs](https://dishapyq.online/news): Daily exam alerts, notifications, and current affairs updates.
+- [Individual Question Pages](https://dishapyq.online/question/): Direct question pages (`/question/{id}`) with options, verified answer, explanation, and `schema.org/QAPage` markup.
+
+## Exam Landing Pages
+- [REET PYQs & Mock Tests](https://dishapyq.online/exam/reet)
+- [RPSC RAS PYQs & Mock Tests](https://dishapyq.online/exam/ras)
+- [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
+- [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
+- [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
+
+## Organization & Policies
+- [About Disha PYQ](https://dishapyq.online/about)
+- [Contact & Support](https://dishapyq.online/contact)
+- [Privacy Policy](https://dishapyq.online/privacy-policy)
+- [Terms of Service](https://dishapyq.online/terms-of-service)
+- [Disclaimer](https://dishapyq.online/disclaimer)

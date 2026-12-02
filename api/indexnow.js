@@ -1,0 +1,51 @@
+const HOST = "dishapyq.online";
+const SITE_URL = `https://${HOST}`;
+const INDEXNOW_KEY = "dishapyq-indexnow-2026";
+const KEY_LOCATION = `${SITE_URL}/${INDEXNOW_KEY}.txt`;
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    const rawList = Array.isArray(body.urls)
+      ? body.urls
+      : typeof body.url === "string"
+        ? [body.url]
+        : [];
+
+    const urlList = rawList
+      .map((u) => String(u || "").trim())
+      .filter((u) => u.startsWith(SITE_URL))
+      .slice(0, 100);
+
+    if (urlList.length === 0) {
+      return res.status(400).json({ ok: false, error: "No valid dishapyq.online URLs provided" });
+    }
+
+    const resp = await fetch("https://api.indexnow.org/indexnow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({
+        host: HOST,
+        key: INDEXNOW_KEY,
+        keyLocation: KEY_LOCATION,
+        urlList,
+      }),
+    });
+
+    return res.status(200).json({
+      ok: resp.ok,
+      status: resp.status,
+      submittedCount: urlList.length,
+    });
+  } catch (err) {
+    return res.status(200).json({
+      ok: false,
+      error: err instanceof Error ? err.message : "IndexNow request failed",
+    });
+  }
+}

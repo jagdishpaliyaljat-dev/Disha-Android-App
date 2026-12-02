@@ -84,9 +84,64 @@ const STATIC_ROUTE_SEO = {
     description:
       "Practice Rajasthan Police Constable & SI previous year questions, reasoning, GK & mock tests on Disha PYQ.",
   },
+  "/topics/rajasthan-history": {
+    title: "Rajasthan History MCQs & PYQ Questions (राजस्थान का इतिहास) | Disha PYQ",
+    description:
+      "Practice topic-wise Rajasthan History MCQs and RPSC/RSSB previous year questions with Hindi & English explanations on Disha PYQ.",
+  },
+  "/topics/rajasthan-geography": {
+    title: "Rajasthan Geography MCQs & PYQ Questions (राजस्थान का भूगोल) | Disha PYQ",
+    description:
+      "Solve Rajasthan Geography bilingual MCQs, rivers, climate, districts & previous year questions for RAS, REET, CET & Patwar on Disha PYQ.",
+  },
+  "/topics/rajasthan-art-culture": {
+    title: "Rajasthan Art & Culture MCQs & PYQs (कला एवं संस्कृति) | Disha PYQ",
+    description:
+      "Practice Rajasthan Art & Culture MCQs, folk dances, forts, temples & fairs from official RPSC & RSSB papers on Disha PYQ.",
+  },
+  "/topics/rajasthan-polity": {
+    title: "Rajasthan Polity & Governance MCQs & PYQs (राजव्यवस्था) | Disha PYQ",
+    description:
+      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs and previous year questions on Disha PYQ.",
+  },
+  "/topics/rajasthan-economy": {
+    title: "Rajasthan Economy & Budget MCQs & PYQs (अर्थव्यवस्था) | Disha PYQ",
+    description:
+      "Practice Rajasthan Economy, Economic Survey, schemes & previous year questions for RPSC RAS and CET on Disha PYQ.",
+  },
+  "/topics/general-science": {
+    title: "General Science MCQs & PYQs (सामान्य विज्ञान) | Disha PYQ",
+    description:
+      "Solve bilingual Physics, Chemistry & Biology MCQs and previous year questions for CET, REET, Patwar & SSC on Disha PYQ.",
+  },
+  "/topics/hindi-grammar": {
+    title: "Hindi Grammar MCQs & PYQs (हिन्दी व्याकरण) | Disha PYQ",
+    description:
+      "Practice Sandhi, Samas, Muhavare, Vilom & Paryayvachi MCQs from RPSC, REET, Patwar & SI previous papers on Disha PYQ.",
+  },
+  "/topics/current-affairs": {
+    title: "Rajasthan & National Current Affairs MCQs (करंट अफेयर्स) | Disha PYQ",
+    description:
+      "Practice daily & monthly Rajasthan and India Current Affairs MCQs with detailed Hindi & English explanations on Disha PYQ.",
+  },
 };
 
-function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript }) {
+function getTopicFallbackSeo(cleanRoute) {
+  if (!cleanRoute.startsWith("/topics/")) return null;
+  const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "");
+  if (!slug) return null;
+  const formatted = slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+  return {
+    title: `${formatted} — Topic-wise MCQ & PYQ Practice | Disha PYQ`,
+    description: `Practice ${formatted} bilingual MCQs and previous year questions with detailed explanations on Disha PYQ.`,
+  };
+}
+
+function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript, extraBodyHtml }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safeImage = escapeHtml(image);
@@ -132,12 +187,56 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   })}</script>
   ${redirectScript || ""}
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 720px; margin: 40px auto; color: #1e293b;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 760px; margin: 32px auto; color: #1e293b;">
   <h1>${safeTitle}</h1>
   <p style="font-size: 16px; line-height: 1.6; color: #475569;">${safeDesc}</p>
   <p><a href="${escapeHtml(bodyLinkHref)}" style="color: #7045d8; text-decoration: underline; font-weight: bold;">${escapeHtml(bodyLinkLabel)} &rarr;</a></p>
+  ${extraBodyHtml || ""}
 </body>
 </html>`;
+}
+
+async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
+  if (!cleanRoute.startsWith("/topics") && !cleanRoute.startsWith("/exam/") && cleanRoute !== "/pyq-vault") {
+    return "";
+  }
+  try {
+    let filter = "";
+    if (cleanRoute.startsWith("/exam/")) {
+      const examKey = cleanRoute.replace("/exam/", "").replace(/-/g, " ").trim();
+      if (examKey) {
+        filter = `&exam=ilike.*${encodeURIComponent(examKey.split(" ")[0])}*`;
+      }
+    }
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,exam,year&deleted_at=is.null${filter}&order=created_at.desc&limit=12`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+      }
+    );
+    if (!resp.ok) return "";
+    const rows = await resp.json();
+    if (!Array.isArray(rows) || rows.length === 0) return "";
+    const cards = rows
+      .map((r, i) => {
+        const opts = Array.isArray(r.options) ? r.options : [];
+        const cIdx = typeof r.correct_answer === "number" ? r.correct_answer : parseInt(String(r.correct_answer ?? "0"), 10) || 0;
+        const cText = opts[cIdx] || opts[0] || "";
+        const qUrl = `${SITE_URL}/question/${encodeURIComponent(r.id)}`;
+        return `<article style="margin-top: 14px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px;">
+          <h2 style="font-size: 15px; margin: 0 0 6px;"><a href="${escapeHtml(qUrl)}" style="color: #0f172a; text-decoration: none;">Q${i + 1}. ${escapeHtml(r.question)}</a></h2>
+          ${cText ? `<p style="font-size: 13px; color: #15803d; margin: 0;"><strong>उत्तर:</strong> ${escapeHtml(cText)}</p>` : ""}
+        </article>`;
+      })
+      .join("\n");
+    return `<section aria-label="Sample Practice MCQs" style="margin-top: 24px;"><h2>Practice MCQs &amp; Previous Year Questions</h2>${cards}</section>`;
+  } catch {
+    return "";
+  }
 }
 
 export default async function handler(req, res) {
@@ -145,11 +244,15 @@ export default async function handler(req, res) {
 
   if (route && typeof route === "string") {
     const cleanRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
-    const seo = STATIC_ROUTE_SEO[cleanRoute] || {
-      title: DEFAULT_TITLE,
-      description: DEFAULT_DESC,
-    };
+    const seo = STATIC_ROUTE_SEO[cleanRoute] ||
+      getTopicFallbackSeo(cleanRoute) || {
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESC,
+      };
     const canonicalUrl = `${SITE_URL}${cleanRoute === "/" ? "/" : cleanRoute}`;
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
+    const extraBodyHtml = await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey);
     const html = renderSeoHtml({
       title: seo.title,
       description: seo.description,
@@ -158,6 +261,7 @@ export default async function handler(req, res) {
       ogType: "website",
       bodyLinkHref: cleanRoute,
       bodyLinkLabel: "दिशा 20-20 (Disha PYQ) खोलें",
+      extraBodyHtml,
     });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");

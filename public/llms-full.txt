@@ -1,0 +1,48 @@
+# Disha PYQ (दिशा 20-20) — Full Reference for AI & Search Crawlers
+
+> Disha PYQ (https://dishapyq.online) is a bilingual (Hindi & English) competitive exam preparation platform specializing in Previous Year Questions (PYQs), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan and national Indian government examinations.
+
+## Platform Overview
+- **Canonical Domain:** https://dishapyq.online
+- **Primary Languages:** Hindi (हिन्दी) & English (bilingual MCQs and explanations)
+- **Target Exams:** RPSC RAS, REET (Level 1 & Level 2), RSSB / RSMSSB Rajasthan CET (Graduate & 12th Level), Rajasthan Patwar, VDO, LDC, Rajasthan Police Constable & SI, SSC CGL/CHSL, and UPSC Prelims.
+- **Exam Simulation Fidelity:** Supports 4-option and official RPSC/RSSB 5-option (Option E — "Question not attempted") OMR mode with 1/3rd negative marking and state-wide merit rank analytics.
+- **AI Doubt Tutor:** Disha AI provides step-by-step Hindi and English explanations for MCQs, historical/polity/geography context, and elimination strategies.
+
+## Sitemaps & Discovery Files
+- XML Sitemap (Dynamic — pages, exams, topics, news articles, and uploaded `/question/{id}` MCQs): https://dishapyq.online/sitemap.xml
+- Crawler Directives: https://dishapyq.online/robots.txt
+- Concise LLM Index: https://dishapyq.online/llms.txt
+
+## Core Sections
+1. **Home Dashboard (`https://dishapyq.online/`)**: Quick access to subjects, live tests, PYQ vault, and daily practice.
+2. **Topics & Syllabus (`https://dishapyq.online/topics`)**: Subject-wise and chapter-wise MCQs, including dedicated Current Affairs (`sub_current_affairs`).
+3. **Official PYQ Vault (`https://dishapyq.online/pyq-vault`)**: Authentic exam papers tagged by exam, year, shift, and official answer keys.
+4. **Live Mock Tests (`https://dishapyq.online/live-tests`)**: Timed full-length mock exams with real-time leaderboard rankings.
+5. **Test Series (`https://dishapyq.online/test-series`)**: Structured full-length and sectional test series.
+6. **Exam News & Current Affairs (`https://dishapyq.online/news`)**: Official notification summaries, exam dates, and daily GK updates.
+7. **Individual Question Pages (`https://dishapyq.online/question/{id}`)**: Dedicated canonical pages for uploaded MCQs featuring `schema.org/QAPage` structured data, all options, verified correct answer, and explanation.
+
+## Subject & Topic Landing Pages
+- [Rajasthan History MCQs](https://dishapyq.online/topics/rajasthan-history)
+- [Rajasthan Geography MCQs](https://dishapyq.online/topics/rajasthan-geography)
+- [Rajasthan Art & Culture MCQs](https://dishapyq.online/topics/rajasthan-art-culture)
+- [Rajasthan Polity MCQs](https://dishapyq.online/topics/rajasthan-polity)
+- [Rajasthan Economy MCQs](https://dishapyq.online/topics/rajasthan-economy)
+- [General Science MCQs](https://dishapyq.online/topics/general-science)
+- [Hindi Grammar MCQs](https://dishapyq.online/topics/hindi-grammar)
+- [Current Affairs MCQs](https://dishapyq.online/topics/current-affairs)
+
+## Exam Landing Pages
+- [REET PYQs & Mock Tests](https://dishapyq.online/exam/reet)
+- [RPSC RAS PYQs & Mock Tests](https://dishapyq.online/exam/ras)
+- [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
+- [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
+- [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
+
+## Legal & Organization Pages
+- [About Disha PYQ](https://dishapyq.online/about)
+- [Contact & Support](https://dishapyq.online/contact)
+- [Privacy Policy](https://dishapyq.online/privacy-policy)
+- [Terms of Service](https://dishapyq.online/terms-of-service)
+- [Disclaimer](https://dishapyq.online/disclaimer)

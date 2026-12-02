@@ -134,6 +134,39 @@ export default async function handler(req, res) {
     })
     .join("\n      ");
 
+  let relatedHtml = "";
+  try {
+    const relFilter = row.topic_id
+      ? `&topic_id=eq.${encodeURIComponent(row.topic_id)}`
+      : row.subject_id
+        ? `&subject_id=eq.${encodeURIComponent(row.subject_id)}`
+        : "";
+    const relResp = await fetch(
+      `${supabaseUrl}/rest/v1/questions?select=id,question&deleted_at=is.null&id=neq.${encodeURIComponent(cleanId)}${relFilter}&limit=5`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+      }
+    );
+    if (relResp.ok) {
+      const relRows = await relResp.json();
+      if (Array.isArray(relRows) && relRows.length > 0) {
+        const links = relRows
+          .map((r) => {
+            const qUrl = `${SITE_URL}/question/${encodeURIComponent(r.id)}`;
+            return `<li style="margin: 6px 0;"><a href="${escapeHtml(qUrl)}" style="color: #7045d8; text-decoration: none;">${escapeHtml(stripTags(r.question).slice(0, 110))}</a></li>`;
+          })
+          .join("\n");
+        relatedHtml = `<section aria-label="Related Questions" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;"><h2 style="font-size: 15px; margin: 0 0 8px;">अन्य महत्वपूर्ण प्रश्न (Related MCQs)</h2><ul style="padding-left: 18px; margin: 0;">${links}</ul></section>`;
+      }
+    }
+  } catch {
+    // Optional internal links
+  }
+
   const html = `<!doctype html>
 <html lang="hi" xml:lang="hi">
 <head>
@@ -186,6 +219,8 @@ export default async function handler(req, res) {
     <p style="margin-top: 20px;">
       <a href="${escapeHtml(canonicalUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; background: #7045d8; color: #ffffff; text-decoration: none; font-weight: 700;">Disha 20-20 पर इस प्रश्न का अभ्यास करें &rarr;</a>
     </p>
+    ${relatedHtml}
+    <p style="margin-top: 16px; font-size: 13px;"><a href="${SITE_URL}/topics" style="color: #475569;">सभी विषय और MCQs देखें</a> • <a href="${SITE_URL}/pyq-vault" style="color: #475569;">Official PYQ Vault</a></p>
   </main>
 </body>
 </html>`;

@@ -10,6 +10,20 @@
       ]
     },
     {
+      "source": "/llms-full.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/dishapyq-indexnow-2026.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
       "source": "/.well-known/assetlinks.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json" },
@@ -68,6 +82,17 @@
         }
       ],
       "destination": "/api/question-seo?id=:id"
+    },
+    {
+      "source": "/topics/:subjectSlug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
+        }
+      ],
+      "destination": "/api/og-crawler?route=/topics/:subjectSlug"
     },
     {
       "source": "/exam/:examSlug",
