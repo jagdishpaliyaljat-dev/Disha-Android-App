@@ -180,7 +180,7 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     tagForUnderAgeOfConsent: false,
     maxAdContentRating: 'PG',
     nonPersonalizedAdsOnly: false,
-    privacyPolicyUrl: 'https://dishapyq.online/privacy',
+    privacyPolicyUrl: 'https://dishapyq.online/privacy-policy',
   },
   // Legacy aliases
   banner: {

@@ -246,7 +246,7 @@ describe('DISHA PYQ – Google AdMob Complete Monetization & Ad Management', () 
       const config = loadAdMobConfig();
       expect(config.privacyCompliance.tagForChildDirectedTreatment).toBe(false);
       expect(config.privacyCompliance.maxAdContentRating).toBe('PG');
-      expect(config.privacyCompliance.privacyPolicyUrl).toContain('disha2020.in');
+      expect(config.privacyCompliance.privacyPolicyUrl).toContain('dishapyq.online/privacy-policy');
     });
   });
 
