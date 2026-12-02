@@ -284,7 +284,7 @@ export default async function handler(req, res) {
 
   try {
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/news_articles?select=title,summary,featured_image,author_name,published_at,category&slug=eq.${encodeURIComponent(cleanSlug)}&limit=1`,
+      `${supabaseUrl}/rest/v1/news_articles?select=title,seo_title,excerpt,seo_description,cover_image_url,og_image_url,author_name,published_at,category&slug=eq.${encodeURIComponent(cleanSlug)}&status=eq.published&limit=1`,
       {
         headers: {
           apikey: supabaseKey,
@@ -302,9 +302,9 @@ export default async function handler(req, res) {
     // Graceful fallback to default metadata
   }
 
-  const title = article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE;
-  const description = article?.summary || DEFAULT_DESC;
-  const image = article?.featured_image || DEFAULT_IMAGE;
+  const title = article?.seo_title || (article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE);
+  const description = article?.seo_description || article?.excerpt || DEFAULT_DESC;
+  const image = article?.og_image_url || article?.cover_image_url || DEFAULT_IMAGE;
   const targetPath = `/news/${encodeURIComponent(cleanSlug)}`;
   const redirectScript = `
   <script>
