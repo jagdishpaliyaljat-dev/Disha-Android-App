@@ -12,6 +12,7 @@ import {
   RotateCw,
   Plus,
   Sparkles,
+  Power,
 } from "lucide-react";
 import {
   SubscriptionPlan,
@@ -43,6 +44,12 @@ import { SubscriptionAnalyticsTab } from "./SubscriptionAnalyticsTab";
 import { PlanChangeHistoryTab } from "./PlanChangeHistoryTab";
 import { PreviewStudentExperienceTab } from "./PreviewStudentExperienceTab";
 import { triggerHaptic, playClickSound } from "../../../utils/audioFeedback";
+import { triggerAdminToast } from "../../../utils/adminToast";
+import {
+  getLocalMonetizationConfig,
+  fetchMonetizationConfigFromCloud,
+  saveMonetizationConfigToCloud,
+} from "../../../services/payment/premiumConfigService";
 
 export type PlanManagementTab =
   | "overview"
@@ -65,6 +72,8 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
   const [plans, setPlans] = useState<SubscriptionPlan[]>(() => getLocalSubscriptionPlans());
   const [freeConfig, setFreeConfig] = useState<FreePlanConfig>(() => getLocalFreePlanConfig());
   const [matrix, setMatrix] = useState<FeatureMatrixRule[]>(() => getLocalFeatureMatrix());
+  const [vipProgramOn, setVipProgramOn] = useState<boolean>(() => getLocalMonetizationConfig().vip_enabled);
+  const [togglingVip, setTogglingVip] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Modal State
@@ -75,14 +84,16 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
   const loadAll = async () => {
     setIsLoading(true);
     try {
-      const [loadedPlans, loadedFree, loadedMatrix] = await Promise.all([
+      const [loadedPlans, loadedFree, loadedMatrix, monCfg] = await Promise.all([
         fetchSubscriptionPlans(),
         fetchFreePlanConfig(),
         fetchFeatureMatrix(),
+        fetchMonetizationConfigFromCloud(),
       ]);
       setPlans(loadedPlans);
       setFreeConfig(loadedFree);
       setMatrix(loadedMatrix);
+      setVipProgramOn(monCfg.vip_enabled === true);
     } finally {
       setIsLoading(false);
     }
@@ -100,17 +111,47 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
     const handleFeaturesUpdated = (e: any) => {
       if (e.detail && Array.isArray(e.detail)) setMatrix(e.detail);
     };
+    const handleMonetizationUpdated = (e: any) => {
+      if (e.detail && typeof e.detail.vip_enabled === "boolean") {
+        setVipProgramOn(e.detail.vip_enabled);
+      }
+    };
 
     window.addEventListener("disha_plans_updated", handlePlansUpdated);
     window.addEventListener("disha_free_config_updated", handleFreeUpdated);
     window.addEventListener("disha_features_updated", handleFeaturesUpdated);
+    window.addEventListener("disha_monetization_updated", handleMonetizationUpdated);
 
     return () => {
       window.removeEventListener("disha_plans_updated", handlePlansUpdated);
       window.removeEventListener("disha_free_config_updated", handleFreeUpdated);
       window.removeEventListener("disha_features_updated", handleFeaturesUpdated);
+      window.removeEventListener("disha_monetization_updated", handleMonetizationUpdated);
     };
   }, []);
+
+  const handleToggleGlobalVip = async () => {
+    setTogglingVip(true);
+    triggerHaptic("medium");
+    const nextEnabled = !vipProgramOn;
+    const current = getLocalMonetizationConfig();
+    const res = await saveMonetizationConfigToCloud(
+      { ...current, vip_enabled: nextEnabled },
+      adminEmail
+    );
+    setTogglingVip(false);
+    if (res.success) {
+      setVipProgramOn(nextEnabled);
+      triggerAdminToast(
+        nextEnabled
+          ? "Premium Plans are now ON across the User App."
+          : "Premium Plans are now OFF (completely hidden) across the User App.",
+        nextEnabled ? "success" : "warning"
+      );
+    } else {
+      triggerAdminToast(res.error || "Failed to update Premium Plans switch", "error");
+    }
+  };
 
   // Plan Handlers
   const handleOpenCreate = () => {
@@ -199,6 +240,21 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={togglingVip}
+            onClick={handleToggleGlobalVip}
+            className={`h-9 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-all cursor-pointer disabled:opacity-50 ${
+              vipProgramOn
+                ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                : "bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300"
+            }`}
+            title="Master switch to show or hide all Premium Plans across the entire User App"
+          >
+            <Power className="w-3.5 h-3.5" />
+            <span>Plans: {vipProgramOn ? "ON" : "OFF"}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {

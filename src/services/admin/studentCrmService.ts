@@ -969,6 +969,49 @@ export async function triggerCrmEngagementReminder(params: {
   return { delivered: true };
 }
 
+export async function sendDirectStudentNotification(params: {
+  studentId: string;
+  title: string;
+  message: string;
+  type?: 'info' | 'warning' | 'reminder' | 'promo';
+  actorEmail?: string;
+  actorRole?: CrmAdminRole;
+}): Promise<{ success: boolean; error?: string }> {
+  const title = params.title.trim();
+  const message = params.message.trim();
+  if (!params.studentId) return { success: false, error: 'Student ID is required.' };
+  if (!title || !message) return { success: false, error: 'Notification title and message are required.' };
+
+  const notifType = params.type || 'info';
+  if (!isTestEnv() && isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from('user_direct_notifications').insert({
+        user_id: params.studentId,
+        title,
+        message,
+        type: notifType,
+      });
+      if (error) return { success: false, error: error.message };
+
+      try {
+        await supabase.from('admin_audit_logs').insert({
+          module: 'notifications',
+          action: 'send_direct_notification',
+          actor_email: params.actorEmail || 'admin',
+          actor_role: params.actorRole || 'super_admin',
+          target_user_id: params.studentId,
+          reason: `Direct notification: ${title}`,
+          details: { type: notifType },
+        });
+      } catch {}
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to send notification' };
+    }
+  }
+
+  return { success: true };
+}
+
 export async function fetchUnifiedAdminAuditLogs(limit = 60): Promise<StudentAuditEntry[]> {
   if (!isTestEnv() && isSupabaseConfigured()) {
     try {

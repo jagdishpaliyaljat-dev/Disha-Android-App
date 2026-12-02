@@ -62,6 +62,7 @@ import { useCurriculumManager } from './hooks/useCurriculumManager';
 import { useAppFeatures } from './utils/featureControlService';
 import {
   isFeatureVipLocked,
+  isVipProgramEnabled,
   fetchPremiumConfigFromCloud,
   fetchMonetizationConfigFromCloud,
 } from './services/payment/premiumConfigService';
@@ -3438,7 +3439,7 @@ function AppContent({
         </OverlayErrorBoundary>
       )}
 
-      {isPremiumModalOpen && (
+      {isPremiumModalOpen && isVipProgramEnabled() && (
         <OverlayErrorBoundary
           viewName="Disha VIP Premium Upgrade"
           onClose={() => setIsPremiumModalOpen(false)}

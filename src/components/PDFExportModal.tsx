@@ -2,30 +2,20 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Chapter, ProgressStore, Subject, PYQPaper, LiveTest } from "../types";
 import {
   X,
-  Printer,
   Eye,
   Layers,
-  ArrowLeft,
   Sliders,
-  Check,
   FileText,
   FileCheck,
   FileCode,
   FileQuestion,
-  CheckCircle2,
   Download,
   Loader2,
   AlertTriangle,
-  ZoomIn,
-  ZoomOut,
-  Hash,
-  Lock,
-  Sparkles,
-  ChevronDown,
-  ChevronUp,
   BookOpen,
   Bookmark,
   XCircle,
+  CheckCircle2,
 } from "lucide-react";
 import {
   PDFFormatCard,
@@ -36,8 +26,6 @@ import {
   chunkQuestionsIntoPages,
   generateDisha2020PDFHTML,
   generateAndDownloadPDF,
-  openQuestionBankInNewTab,
-  downloadJSON,
 } from "../utils/pdfGenerator";
 import { loadLocalPYQPapers, fetchPYQPapers, INITIAL_PYQ_PAPERS } from "../utils/pyqStorage";
 import { loadLocalLiveTests, fetchLiveTests, INITIAL_LIVE_TESTS } from "../utils/liveTestStorage";
@@ -101,7 +89,6 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     loadData();
   }, []);
 
-  // 1. Clean 5-mode Content Source
   const initialSource: ContentSourceType =
     initialFilterType === "wrong"
       ? "wrong_review"
@@ -120,7 +107,6 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   const [selectedPYQId, setSelectedPYQId] = useState<string>(pyqPapers[0]?.id || "");
   const [selectedTestId, setSelectedTestId] = useState<string>(liveTests[0]?.id || "");
 
-  // Derive filterType automatically from contentType
   const filterType: "all" | "wrong" | "bookmarked" =
     contentType === "wrong_practice" || contentType === "wrong_review"
       ? "wrong"
@@ -128,54 +114,34 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       ? "bookmarked"
       : "all";
 
-  // 2. Question Limit & Range (respecting Admin maxQuestionsFree)
   const [questionLimit, setQuestionLimit] = useState<number | "all">("all");
-  const [useCustomRange, setUseCustomRange] = useState(false);
-  const [customRangeStart, setCustomRangeStart] = useState<number>(1);
-  const [customRangeEnd, setCustomRangeEnd] = useState<number>(25);
-
   const effectiveMaxQuestions =
     !isVipOrAdmin && pdfConfig.maxQuestionsFree > 0 ? pdfConfig.maxQuestionsFree : 0;
 
-  // 3. PDF Format (auto-pick first enabled format from Admin config)
   const enabledFormats = useMemo(() => {
     const list: PDFFormatCard[] = [];
     if (pdfConfig.allowedFormats.question_paper) list.push("question_paper");
     if (pdfConfig.allowedFormats.question_paper_omr) list.push("question_paper_omr");
     if (pdfConfig.allowedFormats.answer_key) list.push("answer_key");
     if (pdfConfig.allowedFormats.detailed_solutions) list.push("detailed_solutions");
-    if (pdfConfig.allowJsonExport) list.push("json");
     return list.length > 0 ? list : (["question_paper"] as PDFFormatCard[]);
   }, [pdfConfig]);
 
   const [formatCard, setFormatCard] = useState<PDFFormatCard>(enabledFormats[0]);
-
   useEffect(() => {
-    if (!enabledFormats.includes(formatCard)) {
-      setFormatCard(enabledFormats[0]);
-    }
+    if (!enabledFormats.includes(formatCard)) setFormatCard(enabledFormats[0]);
   }, [enabledFormats, formatCard]);
 
-  // 4. Document Settings (default to Book 2-Column layout & Admin default Color Mode)
   const [layout, setLayout] = useState<"single" | "compact">("compact");
-  const [fontSize, setFontSize] = useState<"normal" | "large">("normal");
   const [colorMode, setColorMode] = useState<"color" | "bw">(() => pdfConfig.defaultColorMode || "color");
-  const [includeCoverPage, setIncludeCoverPage] = useState(false);
-  const [showPageNumbers, setShowPageNumbers] = useState(true);
-  const [includeTestInstructions, setIncludeTestInstructions] = useState(true);
-  const [showPersonalize, setShowPersonalize] = useState(false);
-  const [studentName, setStudentName] = useState(userProfile?.name && userProfile?.email ? userProfile.name : "");
-  const [rollNumber, setRollNumber] = useState("");
-  const [customTitle, setCustomTitle] = useState("");
 
-  // Preview & Generation States (Mobile-friendly Fit-to-Screen scaling)
-  const [previewZoom, setPreviewZoom] = useState<number>(100);
+  // Fit-to-screen preview scaling
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const previewIframeRef = useRef<HTMLIFrameElement>(null);
   const [previewContainerWidth, setPreviewContainerWidth] = useState<number>(
     typeof window !== "undefined" ? Math.min(window.innerWidth, 768) : 360
   );
-  const [previewDocHeight, setPreviewDocHeight] = useState<number>(1120);
+  const [previewDocHeight, setPreviewDocHeight] = useState<number>(1050);
 
   useEffect(() => {
     if (activeTab !== "preview") return;
@@ -193,23 +159,19 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   }, [activeTab]);
 
   const fitScale = useMemo(() => {
-    const naturalPagePx = 740;
-    return Math.min(1, Math.max(0.32, (previewContainerWidth - 16) / naturalPagePx));
+    return Math.min(1, Math.max(0.32, (previewContainerWidth - 16) / 740));
   }, [previewContainerWidth]);
 
-  const effectiveScale = useMemo(() => {
-    return (fitScale * previewZoom) / 100;
-  }, [fitScale, previewZoom]);
-
-  const handlePreviewIframeLoad = () => {
+  const handleIframeLoad = () => {
     try {
       const doc = previewIframeRef.current?.contentDocument;
       if (doc?.documentElement) {
-        const h = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 1050);
+        const h = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 1000);
         setPreviewDocHeight(h + 24);
       }
     } catch {}
   };
+
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<PDFGenerationProgress | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
@@ -226,7 +188,6 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     return ch ? ch.topics : [];
   }, [chapters, selectedChapterId]);
 
-  // Apply Admin Free-tier question cap cleanly
   const resolvedLimit = useMemo(() => {
     if (effectiveMaxQuestions <= 0) return questionLimit;
     if (questionLimit === "all") return effectiveMaxQuestions;
@@ -244,31 +205,19 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       filterType,
       format: formatCard,
       layout,
-      fontSize,
+      fontSize: "normal",
       colorMode,
       questionLimit: resolvedLimit,
-      customRangeStart: useCustomRange ? customRangeStart : undefined,
-      customRangeEnd: useCustomRange
-        ? effectiveMaxQuestions > 0
-          ? Math.min(customRangeEnd, customRangeStart + effectiveMaxQuestions - 1)
-          : customRangeEnd
-        : undefined,
       shuffle: false,
-      includeCoverPage,
-      showPageNumbers,
-      showHeaderFooter: pdfConfig.forceBranding ? true : true,
-      includeTestInstructions,
+      includeCoverPage: false,
+      showPageNumbers: true,
+      showHeaderFooter: true,
+      includeTestInstructions: true,
       includeSubjectTopicNames: true,
       includeBlankAnswerSheet: formatCard === "question_paper_omr",
-      customTitle:
-        customTitle.trim() ||
-        (pdfConfig.forceBranding && pdfConfig.brandTitle ? pdfConfig.brandTitle : undefined),
-      studentName: studentName.trim() || undefined,
-      rollNumber: rollNumber.trim() || undefined,
+      customTitle: pdfConfig.forceBranding && pdfConfig.brandTitle ? pdfConfig.brandTitle : undefined,
       instructionsText:
-        pdfConfig.forceBranding && pdfConfig.watermarkText
-          ? pdfConfig.watermarkText
-          : undefined,
+        pdfConfig.forceBranding && pdfConfig.watermarkText ? pdfConfig.watermarkText : undefined,
     }),
     [
       contentType,
@@ -280,31 +229,14 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       filterType,
       formatCard,
       layout,
-      fontSize,
+      colorMode,
       resolvedLimit,
-      useCustomRange,
-      customRangeStart,
-      customRangeEnd,
-      effectiveMaxQuestions,
-      includeCoverPage,
-      showPageNumbers,
-      includeTestInstructions,
-      customTitle,
-      studentName,
-      rollNumber,
       pdfConfig,
     ]
   );
 
   const filteredResult = useMemo(() => {
-    return filterQuestionsForExport(
-      subjects,
-      chapters,
-      progressStore,
-      exportOptions,
-      pyqPapers,
-      liveTests
-    );
+    return filterQuestionsForExport(subjects, chapters, progressStore, exportOptions, pyqPapers, liveTests);
   }, [subjects, chapters, progressStore, exportOptions, pyqPapers, liveTests]);
 
   const generatedHTML = useMemo(() => {
@@ -319,79 +251,50 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       filterType,
       format: formatCard,
       layout,
-      fontSize,
+      fontSize: "normal",
       colorMode,
-      includeCoverPage,
-      showPageNumbers,
+      includeCoverPage: false,
+      showPageNumbers: true,
       showHeaderFooter: true,
-      includeTestInstructions,
+      includeTestInstructions: true,
       includeSubjectTopicNames: true,
       includeBlankAnswerSheet: formatCard === "question_paper_omr",
-      customTitle:
-        customTitle.trim() ||
-        (pdfConfig.forceBranding && pdfConfig.brandTitle ? pdfConfig.brandTitle : undefined),
-      studentName: studentName.trim() || undefined,
-      rollNumber: rollNumber.trim() || undefined,
+      customTitle: pdfConfig.forceBranding && pdfConfig.brandTitle ? pdfConfig.brandTitle : undefined,
       maxMarks: filteredResult.maxMarks,
       durationMinutes: filteredResult.durationMinutes,
       instructionsText: filteredResult.instructionsText,
       progressStore,
     });
-  }, [
-    filteredResult,
-    filterType,
-    formatCard,
-    layout,
-    fontSize,
-    colorMode,
-    includeCoverPage,
-    showPageNumbers,
-    includeTestInstructions,
-    customTitle,
-    studentName,
-    rollNumber,
-    progressStore,
-    pdfConfig,
-  ]);
+  }, [filteredResult, filterType, formatCard, layout, colorMode, progressStore, pdfConfig]);
 
-  // Dynamic estimated print page calculation for paper saving transparency
   const estimatedPages = useMemo(() => {
     if (filteredResult.count === 0) return 0;
-    if (formatCard === "json") return 1;
-    const isSolutionsMode = formatCard === "detailed_solutions";
-    const isCompact = layout === "compact";
-    const hasCover = includeCoverPage;
-    const hasOMR = formatCard === "question_paper_omr";
-    const hasAnswerKey = formatCard === "answer_key";
-    if (hasAnswerKey) {
-      return (hasCover ? 1 : 0) + Math.ceil(filteredResult.count / 100);
-    }
+    if (formatCard === "answer_key") return Math.ceil(filteredResult.count / 100);
     const qBuckets = chunkQuestionsIntoPages(
       filteredResult.questions,
-      isSolutionsMode,
-      isCompact,
-      fontSize
+      formatCard === "detailed_solutions",
+      layout === "compact",
+      "normal"
     );
-    return (hasCover ? 1 : 0) + qBuckets.length + (hasOMR ? 1 : 0);
-  }, [filteredResult, formatCard, layout, includeCoverPage, fontSize]);
+    return qBuckets.length + (formatCard === "question_paper_omr" ? 1 : 0);
+  }, [filteredResult, formatCard, layout]);
 
-  // Access Guard Checks from Admin Policy
   const accessBlockReason = useMemo(() => {
     const access = canAccess("pdf_export", userProfile);
     if (!access.allowed && !isUserAdmin(userProfile)) {
-      return access.message || "PDF एक्सपोर्ट केवल VIP पास धारकों के लिए उपलब्ध है।";
+      return access.message || "PDF export requires VIP Pass.";
     }
     if (!pdfConfig.enabled) {
-      return pdfConfig.disabledMessage || "PDF Downloads are currently paused by Admin.";
+      return pdfConfig.disabledMessage || "PDF downloads are currently paused by Admin.";
     }
     if (pdfConfig.accessTier === "vip_only" && !isVipOrAdmin) {
-      return "PDF Downloads are currently enabled for Disha VIP members only.";
+      return "PDF downloads are enabled for Disha VIP members only.";
     }
     if (pdfConfig.accessTier === "login_required" && !isLoggedIn && !isVipOrAdmin) {
-      return "Please sign in with your account to download PDFs.";
+      return "Please sign in to download PDFs.";
     }
     if (!isVipOrAdmin && pdfConfig.dailyQuotaFree > 0 && dailyDownloadsUsed >= pdfConfig.dailyQuotaFree) {
-      return `Daily free limit reached (${dailyDownloadsUsed}/${pdfConfig.dailyQuotaFree} PDFs today). Upgrade to VIP for unlimited downloads.`;
+      return `Daily free limit reached (${dailyDownloadsUsed}/${pdfConfig.dailyQuotaFree}).`;
     }
     return null;
   }, [pdfConfig, userProfile, isVipOrAdmin, isLoggedIn, dailyDownloadsUsed]);
@@ -400,7 +303,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     const accessCheck = canAccess("pdf_export", userProfile);
     if (!accessCheck.allowed && !isUserAdmin(userProfile)) {
       setToastMessage({
-        text: accessCheck.message || "PDF एक्सपोर्ट केवल VIP पास धारकों के लिए उपलब्ध है।",
+        text: accessCheck.message || "PDF export requires VIP Pass.",
         type: "error",
       });
       window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export" } }));
@@ -412,31 +315,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       return;
     }
 
-    if (formatCard === "json") {
-      const cleanTitle = (filteredResult.testTitle || filteredResult.subjectTitle || "Disha_PYQ")
-        .replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "_");
-      downloadJSON(filteredResult.questions, `Disha_PYQ_${cleanTitle}.json`);
-      setDailyDownloadsUsed(incrementTodayPDFDownloadCount());
-      setToastMessage({ text: "JSON exported successfully!", type: "success" });
-      setTimeout(() => setToastMessage(null), 4000);
-      return;
-    }
-
     if (!generatedHTML || isGeneratingPDF) return;
-
-    // Check central feature access gate for pdf_export
-    const access = canAccess("pdf_export", userProfile);
-    if (!access.allowed && !isVipOrAdmin) {
-      setToastMessage({
-        text: access.reason === "daily_limit_exceeded"
-          ? `आज की मुफ़्त PDF डाउनलोड सीमा (${access.freeDailyLimit}) समाप्त। VIP पास अनलॉक करें।`
-          : "PDF एक्सपोर्ट केवल VIP पास धारकों के लिए उपलब्ध है।",
-        type: "error",
-      });
-      window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export" } }));
-      return;
-    }
-
     if (!isVipOrAdmin) {
       trackFeatureUsage("pdf_export", userProfile?.id || (userProfile as any)?.uid);
     }
@@ -444,8 +323,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     const startGeneration = async () => {
       setIsGeneratingPDF(true);
       setToastMessage(null);
-
-      const cleanTitle = (filteredResult.testTitle || filteredResult.subjectTitle || "Disha_PYQ_Paper")
+      const cleanTitle = (filteredResult.testTitle || filteredResult.subjectTitle || "Disha_PYQ")
         .replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "_");
       const filename = `Disha_PYQ_${cleanTitle}_${formatCard}.pdf`;
 
@@ -453,26 +331,24 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
         const success = await generateAndDownloadPDF(generatedHTML, filename, (p) => setPdfProgress(p));
         if (success) {
           setDailyDownloadsUsed(incrementTodayPDFDownloadCount());
-          setToastMessage({ text: `${filename} downloaded successfully!`, type: "success" });
+          setToastMessage({ text: `${filename} downloaded!`, type: "success" });
           setTimeout(() => setToastMessage(null), 4000);
         } else {
-          setToastMessage({ text: "Could not save binary PDF. Use 'Print / Save' button.", type: "error" });
+          setToastMessage({ text: "Could not save PDF. Please try again.", type: "error" });
         }
       } catch {
-        setToastMessage({ text: "PDF export error. Try 'Print / Save' instead.", type: "error" });
+        setToastMessage({ text: "PDF export failed. Please try again.", type: "error" });
       } finally {
         setIsGeneratingPDF(false);
         setPdfProgress(null);
       }
     };
 
-    // If VIP / Pro subscriber or Admin, download immediately with 0 ads
     if (isVipOrAdmin) {
       await startGeneration();
       return;
     }
 
-    // Free users: Trigger AdMob Rewarded Ad to unlock PDF download
     try {
       const { triggerPdfDownloadRewardedAd } = await import("../utils/admobService");
       await triggerPdfDownloadRewardedAd(() => {
@@ -483,129 +359,82 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     }
   };
 
-  const handleOpenNewTab = () => {
-    if (!generatedHTML || accessBlockReason) return;
-    openQuestionBankInNewTab(generatedHTML);
-  };
-
   const sourceCards = [
-    { id: "subject", label: "Syllabus", sub: "Subject / Topic", icon: BookOpen },
-    { id: "pyq", label: "PYQ Papers", sub: "Official Exams", icon: FileText },
-    { id: "mock_test", label: "Mock Tests", sub: "Test Series", icon: Layers },
-    { id: "wrong_review", label: "Mistakes", sub: "Wrong Qs", icon: XCircle },
-    { id: "bookmarked", label: "Bookmarks", sub: "Saved Qs", icon: Bookmark },
+    { id: "subject", label: "Syllabus", icon: BookOpen },
+    { id: "pyq", label: "PYQ", icon: FileText },
+    { id: "mock_test", label: "Mock Test", icon: Layers },
+    { id: "wrong_review", label: "Mistakes", icon: XCircle },
+    { id: "bookmarked", label: "Saved", icon: Bookmark },
   ];
 
   const formatCards = [
-    {
-      id: "question_paper" as PDFFormatCard,
-      title: "Question Paper",
-      badge: "Practice",
-      desc: "Clean questions & options for offline solving",
-      icon: FileQuestion,
-    },
-    {
-      id: "question_paper_omr" as PDFFormatCard,
-      title: "Paper + OMR",
-      badge: "Exam Mode",
-      desc: "Questions with printable 5-option OMR sheet",
-      icon: FileCode,
-    },
-    {
-      id: "answer_key" as PDFFormatCard,
-      title: "Answer Key",
-      badge: "Quick Check",
-      desc: "Questions with compact answer key grid",
-      icon: FileCheck,
-    },
-    {
-      id: "detailed_solutions" as PDFFormatCard,
-      title: "With Solutions",
-      badge: "Complete",
-      desc: "Questions, answers & detailed explanations",
-      icon: Sparkles,
-    },
+    { id: "question_paper" as PDFFormatCard, title: "Question Paper", desc: "Clean practice sheet", icon: FileQuestion },
+    { id: "question_paper_omr" as PDFFormatCard, title: "Paper + OMR", desc: "With 5-option OMR", icon: FileCode },
+    { id: "answer_key" as PDFFormatCard, title: "Answer Key", desc: "Compact answer grid", icon: FileCheck },
+    { id: "detailed_solutions" as PDFFormatCard, title: "With Solutions", desc: "Answers & explanations", icon: FileText },
   ].filter((f) => enabledFormats.includes(f.id));
 
   return (
-    <div
-      id="pdf-export-modal-backdrop"
-      className="fixed inset-0 z-60 bg-[#130E26]/80 backdrop-blur-xs flex flex-col sm:items-center sm:justify-center animate-in fade-in duration-200"
-    >
-      <div
-        id="pdf-export-modal-dialog"
-        className="w-full h-full sm:h-[92vh] sm:max-w-3xl bg-[#F8FAFC] dark:bg-[#130E26] sm:rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl flex flex-col overflow-hidden"
-      >
-        {/* TOP HEADER */}
-        <header className="px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#1B1536] text-white shrink-0 flex flex-col gap-3 border-b border-white/10">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                id="btn-close-pdf-export"
-                onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 border border-white/15"
-                aria-label="Close"
-              >
-                <ArrowLeft className="w-4.5 h-4.5 sm:hidden" />
-                <X className="w-4.5 h-4.5 hidden sm:block" />
-              </button>
-
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-black tracking-tight text-white truncate">
-                  Download Study PDF
-                </h2>
-                <p className="text-[11px] text-white/80 truncate">
-                  {pdfConfig.brandTitle || "Disha PYQ"} • Printable Exam Sheet
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-extrabold tabular-nums text-white bg-white/15 border border-white/20 px-2.5 py-1 rounded-xl">
-                {filteredResult.count} Qs
-              </span>
-            </div>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs sm:p-4">
+      <div className="w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[90vh] bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+              Download PDF
+            </h2>
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {filteredResult.count} Questions • ~{estimatedPages} {estimatedPages === 1 ? "Page" : "Pages"}
+            </p>
           </div>
 
-          {/* 2-Tab Switcher */}
-          <div className="flex bg-black/25 p-1 rounded-xl border border-white/10">
-            <button
-              id="tab-btn-config"
-              onClick={() => setActiveTab("config")}
-              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === "config"
-                  ? "bg-white text-[#7045D8] shadow-xs font-black"
-                  : "text-white/80 hover:text-white"
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Customize PDF</span>
-            </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="grid grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setActiveTab("config")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer ${
+                  activeTab === "config"
+                    ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                    : "text-slate-500"
+                }`}
+              >
+                <Sliders className="w-3.5 h-3.5" /> Setup
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("preview")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer ${
+                  activeTab === "preview"
+                    ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                    : "text-slate-500"
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" /> Preview
+              </button>
+            </div>
 
             <button
-              id="tab-btn-preview"
-              onClick={() => setActiveTab("preview")}
-              disabled={filteredResult.count === 0}
-              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === "preview"
-                  ? "bg-white text-[#7045D8] shadow-xs font-black"
-                  : "text-white/80 hover:text-white disabled:opacity-40"
-              }`}
+              type="button"
+              onClick={onClose}
+              aria-label="Close PDF Export"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Live Preview</span>
+              <X className="w-4 h-4" />
             </button>
           </div>
         </header>
 
-        {/* Toast Alert */}
-        {toastMessage && (
-          <div
-            className={`py-2 px-4 text-xs font-bold flex items-center justify-between shrink-0 ${
-              toastMessage.type === "success" ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
-            }`}
-          >
-            <div className="flex items-center gap-2">
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {toastMessage && (
+            <div
+              className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                toastMessage.type === "success"
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+              }`}
+            >
               {toastMessage.type === "success" ? (
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
               ) : (
@@ -613,103 +442,48 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               )}
               <span>{toastMessage.text}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setToastMessage(null)}
-              aria-label="Close notification"
-              className="min-w-[36px] min-h-[36px] p-2 rounded-lg flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+          )}
 
-        {/* Admin Restriction / Quota Notice */}
-        {accessBlockReason && (
-          <div className="m-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-3">
-            <Lock className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs font-extrabold text-rose-900 dark:text-rose-200">
-                PDF Download Restricted
-              </p>
-              <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">{accessBlockReason}</p>
-            </div>
-          </div>
-        )}
+          {activeTab === "config" ? (
+            <>
+              {/* 1. Source Picker */}
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+                <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                  1. Content Source
+                </p>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {sourceCards.map((sc) => {
+                    const Icon = sc.icon;
+                    const active = contentType === sc.id;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => setContentType(sc.id as ContentSourceType)}
+                        className={`py-2 px-1 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 cursor-pointer transition-colors ${
+                          active
+                            ? "bg-[#7045D8] text-white"
+                            : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span className="truncate w-full text-center">{sc.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-        {/* BODY */}
-        {activeTab === "config" ? (
-          <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-5">
-            {/* Free Tier Limits Pill (only if Admin set limits) */}
-            {!isVipOrAdmin && (effectiveMaxQuestions > 0 || pdfConfig.dailyQuotaFree > 0) && (
-              <div className="px-3.5 py-2 rounded-xl bg-[#7045D8]/10 border border-[#7045D8]/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
-                <span>
-                  {effectiveMaxQuestions > 0 && `Max ${effectiveMaxQuestions} Qs/PDF`}
-                  {effectiveMaxQuestions > 0 && pdfConfig.dailyQuotaFree > 0 && " · "}
-                  {pdfConfig.dailyQuotaFree > 0 &&
-                    `Daily Quota: ${dailyDownloadsUsed}/${pdfConfig.dailyQuotaFree}`}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider">Free Plan</span>
-              </div>
-            )}
-
-            {/* STEP 1: CONTENT SOURCE */}
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5" />
-                  1. Select Content
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                {sourceCards.map((item) => {
-                  const Icon = item.icon;
-                  const isSelected =
-                    item.id === "subject"
-                      ? contentType === "subject" || contentType === "chapter" || contentType === "topic" || contentType === "question_bank"
-                      : contentType === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setContentType(item.id as ContentSourceType);
-                        setSelectedSubjectId("all");
-                        setSelectedChapterId("all");
-                        setSelectedTopicId("all");
-                      }}
-                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer active:scale-95 flex flex-col gap-1 ${
-                        isSelected
-                          ? "bg-[#7045D8] text-white border-[#7045D8] shadow-sm"
-                          : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 hover:border-[#7045D8]"
-                      }`}
-                    >
-                      <Icon className={`w-4 h-4 ${isSelected ? "text-white" : "text-[#7045D8] dark:text-[#A78BFA]"}`} />
-                      <span className="text-xs font-bold truncate">{item.label}</span>
-                      <span className={`text-[10px] truncate ${isSelected ? "text-white/80" : "text-slate-500 dark:text-slate-400"}`}>
-                        {item.sub}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Cascading Selectors */}
-              {(contentType === "subject" || contentType === "chapter" || contentType === "topic" || contentType === "question_bank") && (
-                <div className="p-3.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Subject</label>
+                {(contentType === "subject" || contentType === "chapter" || contentType === "topic") && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <select
                       value={selectedSubjectId}
                       onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedSubjectId(val);
+                        setSelectedSubjectId(e.target.value);
                         setSelectedChapterId("all");
                         setSelectedTopicId("all");
-                        setContentType(val === "all" ? "question_bank" : "subject");
+                        setContentType(e.target.value === "all" ? "subject" : "subject");
                       }}
-                      className="w-full h-10 px-3 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
                     >
                       <option value="all">All Subjects</option>
                       {subjects.map((s) => (
@@ -718,468 +492,239 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         </option>
                       ))}
                     </select>
-                  </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Chapter</label>
                     <select
                       value={selectedChapterId}
                       onChange={(e) => {
                         const val = e.target.value;
                         setSelectedChapterId(val);
                         setSelectedTopicId("all");
-                        if (val !== "all") setContentType("chapter");
+                        setContentType(val === "all" ? "subject" : "chapter");
                       }}
-                      className="w-full h-10 px-3 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
                     >
                       <option value="all">All Chapters</option>
-                      {availableChapters.map((ch) => (
-                        <option key={ch.id} value={ch.id}>
-                          Ch {ch.number}: {getChapterDisplayName(ch)}
+                      {availableChapters.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {getChapterDisplayName(c)}
                         </option>
                       ))}
                     </select>
-                  </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Topic</label>
                     <select
                       value={selectedTopicId}
-                      disabled={selectedChapterId === "all" || availableTopics.length === 0}
+                      disabled={selectedChapterId === "all"}
                       onChange={(e) => {
                         const val = e.target.value;
                         setSelectedTopicId(val);
-                        if (val !== "all") setContentType("topic");
+                        setContentType(val === "all" ? "chapter" : "topic");
                       }}
-                      className="w-full h-10 px-3 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8] disabled:opacity-50"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold disabled:opacity-40"
                     >
                       <option value="all">All Topics</option>
-                      {availableTopics.map((top, idx) => (
-                        <option key={`${top.id}-${idx}`} value={top.id}>
-                          {getTopicDisplayName(top)} ({top.questions.length})
+                      {availableTopics.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {getTopicDisplayName(t)}
                         </option>
                       ))}
                     </select>
                   </div>
-                </div>
-              )}
+                )}
 
-              {contentType === "pyq" && (
-                <div className="p-3.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Select Exam Paper</label>
+                {contentType === "pyq" && (
                   <select
                     value={selectedPYQId}
                     onChange={(e) => setSelectedPYQId(e.target.value)}
-                    className="w-full h-10 px-3 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
                   >
-                    {pyqPapers.map((paper) => (
-                      <option key={paper.id} value={paper.id}>
-                        {paper.hindiTitle || paper.title} ({paper.paperYear})
+                    {pyqPapers.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title} ({p.paperYear})
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
+                )}
 
-              {(contentType === "practice_test" || contentType === "mock_test" || contentType === "live_test") && (
-                <div className="p-3.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Select Mock Test</label>
+                {contentType === "mock_test" && (
                   <select
                     value={selectedTestId}
                     onChange={(e) => setSelectedTestId(e.target.value)}
-                    className="w-full h-10 px-3 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
                   >
                     {liveTests.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.hindiTitle || t.title} ({t.examCategory})
+                        {t.title}
                       </option>
                     ))}
                   </select>
+                )}
+              </section>
+
+              {/* 2. Format */}
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-2.5">
+                <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                  2. PDF Format
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {formatCards.map((fc) => {
+                    const Icon = fc.icon;
+                    const active = formatCard === fc.id;
+                    return (
+                      <button
+                        key={fc.id}
+                        type="button"
+                        onClick={() => setFormatCard(fc.id)}
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#7045D8]/10 border-[#7045D8] text-[#7045D8] dark:text-white"
+                            : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 font-black text-xs">
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{fc.title}</span>
+                        </div>
+                        <p className="text-[10px] opacity-75 mt-0.5">{fc.desc}</p>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-            </section>
+              </section>
 
-            {/* STEP 2: PDF FORMAT */}
-            <section className="space-y-2.5">
-              <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5" />
-                2. Choose PDF Format
-              </span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {formatCards.map((card) => {
-                  const Icon = card.icon;
-                  const isSelected = formatCard === card.id;
-                  return (
-                    <button
-                      key={card.id}
-                      type="button"
-                      onClick={() => setFormatCard(card.id)}
-                      className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex items-start justify-between gap-2 ${
-                        isSelected
-                          ? "bg-white dark:bg-[#1B1536] border-[#7045D8] dark:border-[#A78BFA] shadow-sm ring-2 ring-[#7045D8]/15"
-                          : "bg-white/80 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] hover:border-[#A78BFA]"
-                      }`}
+              {/* 3. Simple Layout & Limit */}
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+                <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                  3. Layout &amp; Limit
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                    <span className="font-bold text-slate-500">Limit</span>
+                    <select
+                      value={String(questionLimit)}
+                      onChange={(e) =>
+                        setQuestionLimit(e.target.value === "all" ? "all" : Number(e.target.value))
+                      }
+                      className="bg-transparent font-black text-right focus:outline-none"
                     >
-                      <div className="flex items-start gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                          <Icon className="w-4.5 h-4.5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs font-black text-slate-900 dark:text-white">{card.title}</h4>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
-                              {card.badge}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{card.desc}</p>
-                        </div>
-                      </div>
-                      {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* STEP 3: QUESTION COUNT & PRINT OPTIONS */}
-            <section className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider flex items-center gap-1.5">
-                  <Hash className="w-3.5 h-3.5" />
-                  3. Count &amp; Layout
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                    🌿 प्रिंट सेवर: ~{estimatedPages} पेज
-                  </span>
-                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                    ({filteredResult.count} Qs)
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-5 gap-1.5">
-                {[
-                  { val: "all", label: "All" },
-                  { val: 25, label: "25" },
-                  { val: 50, label: "50" },
-                  { val: 100, label: "100" },
-                  { val: "custom", label: "Range" },
-                ].map((lim) => {
-                  const isCustomBtn = lim.val === "custom";
-                  const isSelected = isCustomBtn ? useCustomRange : !useCustomRange && questionLimit === lim.val;
-                  const isBlockedByAdmin =
-                    effectiveMaxQuestions > 0 && typeof lim.val === "number" && lim.val > effectiveMaxQuestions;
-                  return (
-                    <button
-                      key={String(lim.val)}
-                      type="button"
-                      disabled={isBlockedByAdmin}
-                      onClick={() => {
-                        if (isCustomBtn) {
-                          setUseCustomRange(true);
-                        } else {
-                          setUseCustomRange(false);
-                          setQuestionLimit(lim.val as any);
-                        }
-                      }}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 ${
-                        isSelected
-                          ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
-                          : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200"
-                      }`}
-                    >
-                      {lim.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {useCustomRange && (
-                <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E]">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500">From Q#</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={customRangeStart}
-                      onChange={(e) => setCustomRangeStart(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-full h-9 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold"
-                    />
+                      <option value="all">All</option>
+                      <option value="25">25 Qs</option>
+                      <option value="50">50 Qs</option>
+                      <option value="100">100 Qs</option>
+                    </select>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500">To Q#</label>
-                    <input
-                      type="number"
-                      min={customRangeStart}
-                      value={customRangeEnd}
-                      onChange={(e) => setCustomRangeEnd(Math.max(customRangeStart, Number(e.target.value) || customRangeStart))}
-                      className="w-full h-9 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold"
-                    />
+
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                    {(["compact", "single"] as const).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        onClick={() => setLayout(l)}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          layout === l ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs" : "text-slate-500"
+                        }`}
+                      >
+                        {l === "compact" ? "2-Col Book" : "1-Col"}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                    {(["color", "bw"] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setColorMode(c)}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          colorMode === c ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs" : "text-slate-500"
+                        }`}
+                      >
+                        {c === "color" ? "Color" : "B&W Print"}
+                      </button>
+                    ))}
                   </div>
                 </div>
-              )}
-
-              {/* Compact Layout, Font & Color Mode Pills */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div className="flex p-1 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "compact", label: "Book 2-Col (सघन)" },
-                    { id: "single", label: "1-Column" },
-                  ].map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => setLayout(l.id as any)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        layout === l.id
-                          ? "bg-[#7045D8] text-white"
-                          : "text-slate-600 dark:text-slate-300"
-                      }`}
-                    >
-                      {l.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex p-1 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "normal", label: "Normal Text" },
-                    { id: "large", label: "Large Text" },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setFontSize(f.id as any)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        fontSize === f.id
-                          ? "bg-[#7045D8] text-white"
-                          : "text-slate-600 dark:text-slate-300"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex p-1 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "color", label: "Color" },
-                    { id: "bw", label: "Black & White" },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setColorMode(m.id as "color" | "bw")}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        colorMode === m.id
-                          ? m.id === "bw"
-                            ? "bg-slate-900 text-white"
-                            : "bg-[#7045D8] text-white"
-                          : "text-slate-600 dark:text-slate-300"
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Compact Toggle Chips */}
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Cover Page", val: includeCoverPage, set: setIncludeCoverPage },
-                  { label: "Instructions", val: includeTestInstructions, set: setIncludeTestInstructions },
-                  { label: "Page Numbers", val: showPageNumbers, set: setShowPageNumbers },
-                ].map((tog) => (
-                  <button
-                    key={tog.label}
-                    type="button"
-                    onClick={() => tog.set(!tog.val)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                      tog.val
-                        ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/30"
-                        : "bg-white dark:bg-[#1B1536] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-[#31275E]"
-                    }`}
-                  >
-                    <Check className={`w-3.5 h-3.5 ${tog.val ? "opacity-100" : "opacity-30"}`} />
-                    <span>{tog.label}</span>
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setShowPersonalize(!showPersonalize)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold border bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Personalize</span>
-                  {showPersonalize ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-
-              {showPersonalize && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E]">
-                  <input
-                    type="text"
-                    placeholder="Paper Title (Optional)"
-                    value={customTitle}
-                    onChange={(e) => setCustomTitle(e.target.value)}
-                    className="px-3 py-2 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Candidate Name"
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    className="px-3 py-2 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Roll Number"
-                    value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value)}
-                    className="px-3 py-2 bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
-                  />
-                </div>
-              )}
-            </section>
-          </div>
-        ) : (
-          /* TAB 2: LIVE PDF PREVIEW */
-          <div className="flex-1 flex flex-col bg-slate-100 dark:bg-[#130E26] overflow-hidden">
-            <div className="px-4 py-2.5 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-50">
-                <Eye className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
-                <span>Preview ({filteredResult.count} Questions)</span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.max(60, z - 20))}
-                  className="w-7 h-7 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center cursor-pointer"
-                  title="Zoom Out"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setPreviewZoom(100)}
-                  className="px-2 h-7 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[11px] font-bold tabular-nums cursor-pointer"
-                  title="Fit to Screen"
-                >
-                  {previewZoom === 100 ? "Fit" : `${previewZoom}%`}
-                </button>
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.min(200, z + 20))}
-                  className="w-7 h-7 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center cursor-pointer"
-                  title="Zoom In"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
+              </section>
+            </>
+          ) : (
             <div
               ref={previewContainerRef}
-              className="flex-1 overflow-auto p-2 sm:p-4 flex justify-center items-start"
+              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-2 overflow-hidden min-h-[360px]"
             >
-              <div
-                className="relative shrink-0"
-                style={{
-                  width: `${Math.round(740 * effectiveScale)}px`,
-                  height: `${Math.round(previewDocHeight * effectiveScale)}px`,
-                }}
-              >
+              {!generatedHTML ? (
+                <div className="py-16 text-center text-xs text-slate-400">
+                  No questions match the selected filter.
+                </div>
+              ) : (
                 <div
-                  className="bg-white shadow-xl rounded-md overflow-hidden border border-slate-200 origin-top-left"
                   style={{
-                    width: "740px",
-                    height: `${previewDocHeight}px`,
-                    transform: `scale(${effectiveScale})`,
+                    width: `${740 * fitScale}px`,
+                    height: `${previewDocHeight * fitScale}px`,
+                    margin: "0 auto",
+                    overflow: "hidden",
                   }}
                 >
                   <iframe
                     ref={previewIframeRef}
-                    onLoad={handlePreviewIframeLoad}
-                    title="Disha PYQ Live PDF Preview"
+                    title="PDF Preview"
                     srcDoc={generatedHTML}
-                    className="w-full h-full border-none"
+                    onLoad={handleIframeLoad}
+                    style={{
+                      width: "740px",
+                      height: `${previewDocHeight}px`,
+                      transform: `scale(${fitScale})`,
+                      transformOrigin: "top left",
+                      border: "none",
+                      background: "#fff",
+                    }}
                   />
                 </div>
-              </div>
+              )}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* STICKY FOOTER */}
-        <footer className="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0 flex flex-col gap-2">
+        {/* Sticky Footer */}
+        <footer className="bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] p-3.5 space-y-2 shrink-0">
+          {accessBlockReason && (
+            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-bold flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>{accessBlockReason}</span>
+            </div>
+          )}
+
           {isGeneratingPDF && pdfProgress && (
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold tabular-nums text-[#7045D8] dark:text-[#A78BFA]">
-                <span>{pdfProgress.message}</span>
+              <div className="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>{pdfProgress.stage}</span>
                 <span>{pdfProgress.percent}%</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 dark:bg-[#241D48] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-[#130E26] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#7045D8] transition-all duration-200"
                   style={{ width: `${pdfProgress.percent}%` }}
+                  className="h-full bg-[#7045D8] transition-all"
                 />
               </div>
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <button
-              id="btn-generate-pdf-primary"
-              type="button"
-              disabled={filteredResult.count === 0 || isGeneratingPDF || Boolean(accessBlockReason)}
-              onClick={handleExport}
-              className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40"
-            >
-              {isGeneratingPDF ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generating...</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4" />
-                  <span>
-                    Download {formatCard === "json" ? "JSON" : "PDF"} ({filteredResult.count} Qs)
-                  </span>
-                </>
-              )}
-            </button>
-
-            <button
-              id="btn-preview-pdf-secondary"
-              type="button"
-              disabled={filteredResult.count === 0}
-              onClick={() => setActiveTab(activeTab === "config" ? "preview" : "config")}
-              className="py-3 px-3.5 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] font-bold text-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
-            >
-              <Eye className="w-4 h-4" />
-              <span className="hidden sm:inline">{activeTab === "config" ? "Preview" : "Edit"}</span>
-            </button>
-
-            {pdfConfig.allowPrint && (
-              <button
-                id="btn-open-new-tab"
-                type="button"
-                disabled={filteredResult.count === 0 || Boolean(accessBlockReason)}
-                onClick={handleOpenNewTab}
-                className="py-3 px-3.5 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100 font-bold text-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
-                title="Print / Open in New Tab"
-              >
-                <Printer className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
-                <span className="hidden sm:inline">Print</span>
-              </button>
+          <button
+            type="button"
+            disabled={isGeneratingPDF || filteredResult.count === 0}
+            onClick={handleExport}
+            className="w-full py-3 rounded-xl bg-[#7045D8] hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          >
+            {isGeneratingPDF ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Generating PDF...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                <span>Download PDF ({filteredResult.count} Qs)</span>
+              </>
             )}
-          </div>
+          </button>
         </footer>
       </div>
     </div>

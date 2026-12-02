@@ -60,55 +60,6 @@ interface SmartArticleImportModalProps {
   onSaveArticle: (article: Partial<NewsArticle>, onProgress?: (p: SaveProgress) => void) => Promise<void>;
 }
 
-const SAMPLE_DEMO_ARTICLE = `# RPSC RAS 2025: Complete Exam Pattern, Syllabus & Preparation Strategy
-The Rajasthan Public Service Commission (RPSC) RAS examination is the premier administrative service in the state. This comprehensive guide details the syllabus, examination pattern, cut-off trends, and preparation strategies.
-
-**Key Points:**
-* The RAS Preliminary exam consists of 150 multiple choice questions (MCQ) for 200 marks.
-* 1/3 (0.33) negative marking applies to every incorrect answer.
-* 25-30% of questions come directly from the Rajasthan Economic Survey and Current Affairs.
-* Regular mock tests and previous year solved papers (PYQ) are key to exam success.
-
-## 1. Exam Pattern & Marking Scheme
-The RAS Preliminary exam is screening in nature, and marks scored do not count towards the final merit list.
-
-| Exam Stage | Questions | Total Marks | Duration | Negative Marking |
-| Pre Exam (Prelims) | 150 | 200 Marks | 3 Hours | 1/3 (0.33) |
-| Mains Exam (Written) | 4 Descriptive Papers | 800 Marks | 3 Hours each | None |
-| Personality Test (Interview) | Viva Voce | 100 Marks | Board Panel | None |
-
-## 2. High-Yield Topics for Rajasthan Economy
-The Rajasthan Economy section is one of the highest scoring and decisive segments of the RAS Preliminary examination.
-
-### 2.1 Key Statistical Targets & Indicators
-Pay special attention to the latest Economic Survey indicators such as Gross State Domestic Product (GSDP) and agricultural growth rates.
-
-#### 2.1.1 Sectoral Contribution Breakdown
-Mastering the exact sectoral contribution ratio of agriculture, industry, and service sectors yields direct marks in the exam.
-
-> Important: Maintain dedicated notes for state budget allocations, notification dates, and nodal departments for all flagship schemes.
-
-* Rajasthan Agriculture & Allied Sectors: Cropping patterns, micro-irrigation, and agri-infra funds
-* Industrial Landscape: RIICO industrial areas, SEZ policies, and MSME initiatives
-* Renewable Energy: National achievements of Rajasthan in solar and wind power
-* Social Welfare Schemes: Anuprati, Annapurna, and Palanhar schemes
-
-## Conclusion & Action Strategy
-Consistent practice, thorough revision of official Economic Survey data, and time-bound mock tests will ensure you clear the prelims cutoff with a high margin.
-
-## Frequently Asked Questions (FAQ)
-
-Q1: Is the RAS examination bilingual?
-A1: Yes, the question paper is bilingual (English and Hindi). Candidates can attempt questions in either language.
-
-Q2: What is considered a safe score in the Preliminary exam?
-A2: A score between 85 to 95 marks for the General category is considered safe, depending on paper difficulty.
-
-Q3: What study materials are available on Disha PYQ?
-A3: Disha PYQ offers chapter-wise MCQs, authentic previous year solved question papers, and topic-wise live test series.
-
-Attempt Disha PYQ Full Mock Test and evaluate your state rank today!`;
-
 export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = ({
   isOpen,
   onClose,
@@ -206,11 +157,6 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
     if (file) {
       setUploadedFile(file);
     }
-  };
-
-  const handleLoadSample = () => {
-    setActiveInputTab("paste");
-    setPastedText(SAMPLE_DEMO_ARTICLE);
   };
 
   const handleClear = () => {
@@ -478,30 +424,6 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
         {/* ───────────── STAGE 1: INPUT INGESTION ───────────── */}
         {currentStage === "input" && (
           <div className="flex-1 p-4 sm:p-8 overflow-y-auto space-y-5 bg-white dark:bg-[#111A2E]">
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-xs">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                  <BookOpen className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                    Need a sample article to test auto-import?
-                  </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    Click to load a complete sample RPSC RAS exam article with H1-H4 headings, Tables, Key Points, Conclusion, and FAQs.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="min-h-[44px] px-4 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-md shadow-[#7045D8]/20 transition-all active:scale-95 shrink-0 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Load Sample Article</span>
-              </button>
-            </div>
-
             {/* Input Method Selector Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 pb-3">
               <button
