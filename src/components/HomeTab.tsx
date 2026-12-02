@@ -310,14 +310,20 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab?.("profile")}
-                className="w-11 h-11 rounded-full ring-2 ring-[#7045D8]/40 hover:ring-[#7045D8] flex items-center justify-center overflow-hidden active:scale-95 transition-all cursor-pointer bg-slate-100 dark:bg-[#241D48] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  isVipActive
+                    ? "p-[2px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 ring-2 ring-amber-400/45 shadow-sm shadow-amber-500/25"
+                    : "ring-2 ring-[#7045D8]/40 hover:ring-[#7045D8] bg-slate-100 dark:bg-[#241D48] overflow-hidden"
+                }`}
                 aria-label="User Profile"
               >
-                <UserAvatar
-                  name={userName}
-                  photoURL={currentUserProfile?.photoURL}
-                  sizeClassName="w-full h-full"
-                />
+                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-[#241D48] flex items-center justify-center">
+                  <UserAvatar
+                    name={userName}
+                    photoURL={currentUserProfile?.photoURL}
+                    sizeClassName="w-full h-full"
+                  />
+                </div>
               </button>
             )}
           </div>

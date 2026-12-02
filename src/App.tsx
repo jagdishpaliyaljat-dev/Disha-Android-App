@@ -1460,6 +1460,27 @@ function AppContent({
     };
   }, []);
 
+  // Pre-warm primary student tab & MCQ session chunks during idle time for instant tab switching
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const warmChunks = () => {
+      void import('./components/TopicsTab');
+      void import('./components/PYQVaultTab');
+      void import('./components/LiveTestsTab');
+      void import('./components/WrongTab');
+      void import('./components/AnalyticsTab');
+      void import('./components/ProfileTab');
+      void import('./components/MCQSessionModal');
+    };
+    const ric = (window as any).requestIdleCallback;
+    if (typeof ric === 'function') {
+      const handle = ric(warmChunks, { timeout: 2500 });
+      return () => (window as any).cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(warmChunks, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Initialize DISHA 20-20 Local-First Engine (Migration + Strict 24h Sync Coordinator)
   React.useEffect(() => {
     Promise.all([

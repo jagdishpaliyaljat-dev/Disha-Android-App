@@ -330,10 +330,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
         >
           <div className="flex items-start gap-3.5">
-            {/* Avatar with Disha Royal Ring */}
+            {/* Circular Avatar with Premium Gold Ring for VIP */}
             <div className="relative shrink-0">
-              <div className="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-tr from-[#7045D8] via-[#5B32BF] to-[#A78BFA] shadow-xs">
-                <div className="w-full h-full rounded-[14px] overflow-hidden bg-slate-100 dark:bg-[#130E26] flex items-center justify-center">
+              <div
+                className={`w-14 h-14 rounded-full transition-all ${
+                  isVipActive
+                    ? "p-[2.5px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 ring-2 ring-amber-400/40 shadow-md shadow-amber-500/20"
+                    : "p-0.5 bg-gradient-to-tr from-[#7045D8] via-[#5B32BF] to-[#A78BFA] shadow-xs"
+                }`}
+              >
+                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-[#130E26] flex items-center justify-center">
                   <UserAvatar
                     name={userName}
                     photoURL={activeProfile?.photoURL}
@@ -341,6 +347,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   />
                 </div>
               </div>
+              {isVipActive && (
+                <span
+                  title="VIP Member"
+                  className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-[#1B1536]"
+                >
+                  <Crown size={10} />
+                </span>
+              )}
             </div>
 
             {/* Profile Info */}
@@ -1287,12 +1301,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     setIsDeletingAccount(true);
                     triggerHaptic("medium");
                     try {
+                      try {
+                        const { supabase } = await import("../lib/supabase");
+                        const { data: sessionData } = await supabase.auth.getSession();
+                        if (sessionData?.session?.access_token) {
+                          await supabase.functions.invoke("delete-account", {
+                            body: { confirm: "DELETE" },
+                          });
+                        }
+                      } catch {}
+                      if (onLogout) await Promise.resolve(onLogout());
                       safeClearLocalStorage();
                       safeClearSessionStorage();
                       await clearIndexedDB().catch(() => {});
                       setToastMessage("Account & data purged");
                       setShowDeleteAccountModal(false);
-                      if (onLogout) onLogout();
                       setTimeout(() => {
                         window.location.reload();
                       }, 800);

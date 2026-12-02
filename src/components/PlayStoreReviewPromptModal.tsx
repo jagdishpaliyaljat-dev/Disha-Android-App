@@ -20,12 +20,14 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
   const [rating, setRating] = useState<number>(5);
   const [feedbackText, setFeedbackText] = useState<string>("");
   const [feedbackSent, setFeedbackSent] = useState<boolean>(false);
+  const [showFeedbackForm, setShowFeedbackForm] = useState<boolean>(false);
 
   useEffect(() => {
     if (isOpen) {
       setRating(5);
       setFeedbackText("");
       setFeedbackSent(false);
+      setShowFeedbackForm(false);
     }
   }, [isOpen]);
 
@@ -66,8 +68,6 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
 
   if (!isOpen) return null;
 
-  const isHighRating = rating >= 4;
-
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[160] flex items-center justify-center p-4">
@@ -98,26 +98,26 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
 
           {/* Icon Badge */}
           <div className="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-500/30">
-            {isHighRating ? (
-              <Sparkles size={32} className="animate-pulse" />
-            ) : (
+            {showFeedbackForm ? (
               <MessageSquareHeart size={30} />
+            ) : (
+              <Sparkles size={32} className="animate-pulse" />
             )}
           </div>
 
           {/* Heading */}
           <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1.5">
-            {isHighRating
-              ? userScorePercent
-                ? `शानदार प्रदर्शन (${userScorePercent}%)!`
-                : "Enjoying Disha PYQ?"
-              : "हमें बेहतर बनाने में मदद करें"}
+            {showFeedbackForm
+              ? "Send Direct Feedback"
+              : userScorePercent
+                ? `Great Performance (${userScorePercent}%)!`
+                : "Enjoying Disha PYQ?"}
           </h3>
 
           <p className="text-xs text-slate-600 dark:text-slate-300 mb-5 leading-relaxed font-medium">
-            {isHighRating
-              ? "आपकी 5-स्टार रेटिंग राजस्थान के लाखों विद्यार्थियों तक यह फ्री PYQ व मॉक टेस्ट प्लेटफॉर्म पहुँचाने में मदद करती है!"
-              : "हमें खेद है कि आपका अनुभव मनपसंद नहीं रहा। कृपया बताएं हम क्या सुधार कर सकते हैं ताकि अगली बार आपको सर्वश्रेष्ठ अनुभव मिले:"}
+            {showFeedbackForm
+              ? "Spotted a question issue, bug, or have a suggestion? Let our team know directly:"
+              : "Your honest rating and review on Google Play help aspirants discover reliable PYQs and mock tests."}
           </p>
 
           {/* Interactive 5-Star Rating Row */}
@@ -145,38 +145,18 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
             ))}
           </div>
 
-          {/* Smart Sentiment Branching */}
-          {isHighRating ? (
-            /* High Rating (4-5 Stars) -> Direct to Play Store */
-            <div className="space-y-3">
-              <button
-                onClick={handleOpenPlayStore}
-                className="w-full py-4 px-4 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
-              >
-                <span>Rate 5-Stars on Play Store</span>
-                <ExternalLink size={16} />
-              </button>
-
-              <button
-                onClick={handleRemindLater}
-                className="w-full py-2 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 font-bold transition-colors cursor-pointer"
-              >
-                बाद में याद दिलाएं (Remind Later)
-              </button>
-            </div>
-          ) : feedbackSent ? (
-            /* Low Rating Feedback Acknowledged */
+          {/* Policy-Compliant Actions: All ratings can rate on Play Store or optionally send feedback */}
+          {feedbackSent ? (
             <div className="py-4 space-y-2 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="w-6 h-6 mx-auto text-emerald-500" />
-              <p className="text-xs font-bold">धन्यवाद! आपका सुझाव प्राप्त हो गया है।</p>
+              <p className="text-xs font-bold">Thank you! Your feedback has been received.</p>
             </div>
-          ) : (
-            /* Low Rating (1-3 Stars) -> Internal Feedback to Protect Play Store Score */
+          ) : showFeedbackForm ? (
             <div className="space-y-3 text-left">
               <textarea
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="उदा. प्रश्न में त्रुटि, ऐप स्लो होना, या कोई अन्य सुझाव..."
+                placeholder="Share a question correction, bug report, or feature idea..."
                 rows={3}
                 className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#7045D8]"
               />
@@ -185,13 +165,40 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                 className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
               >
                 <Send size={14} />
-                <span>सुझाव सबमिट करें (Submit Feedback)</span>
+                <span>Submit Feedback</span>
               </button>
               <button
-                onClick={handleRemindLater}
+                onClick={() => setShowFeedbackForm(false)}
                 className="w-full text-center py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold cursor-pointer"
               >
-                रद्द करें (Cancel)
+                Back to Google Play Rating
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <button
+                onClick={handleOpenPlayStore}
+                className="w-full py-4 px-4 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+              >
+                <span>Rate on Google Play</span>
+                <ExternalLink size={16} />
+              </button>
+
+              <button
+                onClick={() => {
+                  triggerHaptic();
+                  setShowFeedbackForm(true);
+                }}
+                className="w-full py-2 text-xs text-[#7045D8] dark:text-[#A78BFA] hover:underline font-bold transition-colors cursor-pointer"
+              >
+                Send Feedback to Team
+              </button>
+
+              <button
+                onClick={handleRemindLater}
+                className="w-full py-1.5 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 font-bold transition-colors cursor-pointer"
+              >
+                Remind Later
               </button>
             </div>
           )}

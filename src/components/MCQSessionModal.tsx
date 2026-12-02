@@ -3155,20 +3155,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 );
               })()}
             </AnimatePresence>
-
-            <button
-              type="button"
-              onClick={handleToggleHindiTTS}
-              className={`p-1 px-2 rounded-lg border text-xs font-bold flex items-center gap-1 transition-all ${
-                isSpeakingHindi
-                  ? "bg-amber-500 text-white border-amber-600 animate-pulse"
-                  : "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
-              }`}
-              title={isSpeakingHindi ? "बोलना रोकें" : "प्रश्न सुनें"}
-            >
-              {isSpeakingHindi ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span className="text-[10px] hidden sm:inline">{isSpeakingHindi ? "Stop" : "सुनें"}</span>
-            </button>
             <div className="h-[2px] flex-1 min-w-[20px] bg-slate-200 dark:bg-[#31275E]" />
           </div>
 
@@ -3389,21 +3375,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             ) : (
               <>
                 {/* Ergonomic Mobile Thumb Zone Quick Actions */}
-                <button
-                  type="button"
-                  onClick={handleToggleHindiTTS}
-                  className={`h-12 sm:h-14 px-3 sm:px-3.5 rounded-2xl border flex items-center justify-center gap-1.5 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 ${
-                    isSpeakingHindi
-                      ? "bg-amber-500 text-white border-amber-600 shadow-md shadow-amber-500/30"
-                      : "bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-200 dark:hover:bg-[#31275E]"
-                  }`}
-                  title={isSpeakingHindi ? "बोलना रोकें" : "प्रश्न सुनें"}
-                  aria-label="Hindi Audio Reader"
-                >
-                  {isSpeakingHindi ? <VolumeX className="w-5 h-5 animate-pulse text-white" /> : <Volume2 className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />}
-                  <span className="hidden sm:inline font-hindi text-xs">{isSpeakingHindi ? "रोकें" : "सुनें"}</span>
-                </button>
-
                 {currentQuestion && (
                   <div className="shrink-0 flex items-center">
                     <SmartBookmarkButton
@@ -4060,19 +4031,6 @@ function RedesignedLiveAndPYQTestView({
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] font-mono tabular-nums">Question {currentIndex + 1} / {totalQuestions}</span>
-                <button
-                  type="button"
-                  onClick={handleToggleHindiTTS}
-                  className={`p-1 px-2 rounded-lg border text-xs font-bold flex items-center gap-1 transition-all ${
-                    isSpeakingHindi
-                      ? "bg-amber-500 text-white border-amber-600 animate-pulse"
-                      : "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
-                  }`}
-                  title={isSpeakingHindi ? "बोलना रोकें" : "प्रश्न सुनें"}
-                >
-                  {isSpeakingHindi ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  <span className="text-[10px] hidden sm:inline">{isSpeakingHindi ? "Stop" : "सुनें"}</span>
-                </button>
               </div>
               <div className="flex items-center gap-2">
                 <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md text-[11px] font-black font-mono tabular-nums">+{session.marksPerQuestion || (isLive ? 2 : 1)}.0</span>

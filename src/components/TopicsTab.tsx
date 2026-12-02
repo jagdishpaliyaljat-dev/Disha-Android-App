@@ -48,7 +48,6 @@ import { buildTopicShareData } from "../utils/shareService";
 import { sortSubjectsByTargetExam, isSubjectRecommendedForExam } from "../utils/examPersonalization";
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
-import { getSubjectQuestionsCount } from "../utils/questionsStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { showAppToast } from "../utils/adminToast";
 import {
@@ -173,30 +172,57 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     return (activeChapter.topics || []).find((t) => t.id === currentTopicId) || null;
   }, [currentTopicId, activeChapter]);
 
-  const getSubjectStats = (subjectId: string) => {
-    const sNorm = subjectId.toLowerCase().replace(/[-_]/g, "").trim();
-    const targetSubject = subjects.find(
-      (s) => s.id.toLowerCase().replace(/[-_]/g, "").trim() === sNorm ||
-             (s.slug && s.slug.toLowerCase().replace(/[-_]/g, "").trim() === sNorm)
-    );
-    const sSlugNorm = targetSubject?.slug ? targetSubject.slug.toLowerCase().replace(/[-_]/g, "").trim() : "";
-
-    const chs = chapters.filter((c) => {
-      const cSubNorm = (c.subjectId || "").toLowerCase().replace(/[-_]/g, "").trim();
-      return cSubNorm === sNorm || (sSlugNorm && cSubNorm === sSlugNorm);
+  // Single-pass O(N) memoized stats for all subjects (avoids N full store scans per render)
+  const subjectStatsMap = React.useMemo(() => {
+    const map = new Map<string, { chaptersCount: number; questionsCount: number; progressPct: number }>();
+    const deletedSet = new Set(questionsStore?.deletedQuestionIds || []);
+    const slugToId = new Map<string, string>();
+    subjects.forEach((s) => {
+      const idNorm = (s.id || "").toLowerCase().replace(/[-_]/g, "").trim();
+      slugToId.set(idNorm, s.id);
+      if (s.slug) {
+        slugToId.set(s.slug.toLowerCase().replace(/[-_]/g, "").trim(), s.id);
+      }
     });
 
-    const questionsCount = getSubjectQuestionsCount(subjectId, questionsStore);
-    const allQuestions = chs.flatMap((c) => (c.topics || []).flatMap((t) => t.questions || []));
-    const correct = allQuestions.filter(
-      (q) => progressStore[q.id]?.status === "correct"
-    );
-    return {
-      chaptersCount: chs.length,
-      questionsCount,
-      progressPct: questionsCount > 0 ? Math.round((correct.length / questionsCount) * 100) : 0,
-    };
-  };
+    const accMap = new Map<string, { chaptersCount: number; questionsCount: number; correctCount: number }>();
+    chapters.forEach((ch) => {
+      const cSubNorm = (ch.subjectId || "").toLowerCase().replace(/[-_]/g, "").trim();
+      const resolvedSubjectId = slugToId.get(cSubNorm) || ch.subjectId || "";
+      const prev = accMap.get(resolvedSubjectId) || { chaptersCount: 0, questionsCount: 0, correctCount: 0 };
+      let qCount = 0;
+      let cCount = 0;
+      (ch.topics || []).forEach((t) => {
+        if (Array.isArray(t.questions) && t.questions.length > 0) {
+          for (let i = 0; i < t.questions.length; i++) {
+            const q = t.questions[i] as any;
+            if (q && !deletedSet.has(q.id)) {
+              qCount++;
+              if (progressStore[q.id]?.status === "correct") {
+                cCount++;
+              }
+            }
+          }
+        } else {
+          qCount += t.questionCount || 0;
+        }
+      });
+      accMap.set(resolvedSubjectId, {
+        chaptersCount: prev.chaptersCount + 1,
+        questionsCount: prev.questionsCount + qCount,
+        correctCount: prev.correctCount + cCount,
+      });
+    });
+
+    accMap.forEach((v, k) => {
+      map.set(k, {
+        chaptersCount: v.chaptersCount,
+        questionsCount: v.questionsCount,
+        progressPct: v.questionsCount > 0 ? Math.round((v.correctCount / v.questionsCount) * 100) : 0,
+      });
+    });
+    return map;
+  }, [subjects, chapters, progressStore, questionsStore?.deletedQuestionIds]);
 
   // ─────────────────────────────────────────────────────────────
   // LEVEL 4: SPECIFIC TOPIC VIEW (Detailed Topic Explorer)
@@ -465,7 +491,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             }
 
             return filteredSubjects.map((subject, idx) => {
-              const stats = getSubjectStats(subject.id);
+              const stats = subjectStatsMap.get(subject.id) || { chaptersCount: 0, questionsCount: 0, progressPct: 0 };
               return (
                 <React.Fragment key={`${subject.id || 'sub'}-${idx}`}>
                   <motion.button
