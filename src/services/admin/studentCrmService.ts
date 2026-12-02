@@ -141,6 +141,7 @@ export async function searchStudentDirectory(
   page: number;
   pageSize: number;
   piiMasked: boolean;
+  error?: string;
 }> {
   const canViewPii = hasCrmPermission(role, 'view_pii');
   if (!hasCrmPermission(role, 'view_student_data')) {
@@ -148,6 +149,7 @@ export async function searchStudentDirectory(
   }
 
   if (!isTestEnv() && isSupabaseConfigured()) {
+    let rpcErrorMsg: string | undefined;
     try {
       const { data, error } = await supabase.rpc('crm_search_students', {
         p_search: query.search || '',
@@ -188,17 +190,20 @@ export async function searchStudentDirectory(
           piiMasked: !canViewPii || Boolean((data as any).pii_masked),
         };
       }
-    } catch {}
+      if (error) {
+        rpcErrorMsg = error.message;
+        console.warn('[CRM] crm_search_students RPC fallback:', error.message);
+      }
+    } catch (err: any) {
+      rpcErrorMsg = err?.message;
+    }
 
-    // Direct profiles fallback when migration RPC is not yet deployed
+    // Direct profiles fallback when migration RPC is not yet deployed or fails
     try {
       const offset = (Math.max(1, query.page) - 1) * query.pageSize;
       let q = supabase
         .from('profiles')
-        .select(
-          'id, display_name, email, phone, target_exam, status, blocked, is_premium, premium_plan, premium_plan_id, premium_until, vip_expiry, created_at, updated_at, last_active_at, role, staff_role, streak_days',
-          { count: 'exact' }
-        )
+        .select('*', { count: 'exact' })
         .order('created_at', { ascending: query.sortDir === 'asc' })
         .range(offset, offset + query.pageSize - 1);
 
@@ -209,13 +214,27 @@ export async function searchStudentDirectory(
       if (query.exam && query.exam !== 'all') {
         q = q.eq('target_exam', query.exam);
       }
+      if (query.status === 'blocked') {
+        q = q.eq('blocked', true);
+      }
       if (query.membership === 'premium') {
         q = q.eq('is_premium', true);
       } else if (query.membership === 'free') {
         q = q.eq('is_premium', false);
       }
 
-      const { data, count } = await q;
+      const { data, count, error } = await q;
+      if (error) {
+        console.warn('[CRM] profiles fallback error:', error.message);
+        return {
+          students: [],
+          total: 0,
+          page: query.page,
+          pageSize: query.pageSize,
+          piiMasked: !canViewPii,
+          error: error.message || rpcErrorMsg,
+        };
+      }
       if (Array.isArray(data)) {
         const mapped: StudentDirectoryRow[] = data.map((r: any) => ({
           id: r.id,
@@ -244,7 +263,16 @@ export async function searchStudentDirectory(
           piiMasked: !canViewPii,
         };
       }
-    } catch {}
+    } catch (err: any) {
+      return {
+        students: [],
+        total: 0,
+        page: query.page,
+        pageSize: query.pageSize,
+        piiMasked: !canViewPii,
+        error: err?.message || rpcErrorMsg,
+      };
+    }
   }
 
   return { students: [], total: 0, page: query.page, pageSize: query.pageSize, piiMasked: !canViewPii };
@@ -832,7 +860,7 @@ export async function computeCrmSegments(
 
     const { data: profiles } = await supabase
       .from('profiles')
-      .select('id, display_name, email, phone, target_exam, status, blocked, is_premium, premium_plan, premium_until, vip_expiry, created_at, updated_at, last_active_at, streak_days, role, staff_role')
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(500);
 

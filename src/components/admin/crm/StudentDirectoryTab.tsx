@@ -53,14 +53,17 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
   const [piiMasked, setPiiMasked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadDirectory = async (q: StudentDirectoryQuery) => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await searchStudentDirectory(q, role);
       setRows(res.students);
       setTotal(res.total);
       setPiiMasked(res.piiMasked);
+      if (res.error) setLoadError(res.error);
     } finally {
       setLoading(false);
     }
@@ -221,6 +224,19 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
           </div>
         )}
       </div>
+
+      {loadError && (
+        <div className="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+          <span>Error loading users: {loadError}</span>
+          <button
+            type="button"
+            onClick={() => loadDirectory(query)}
+            className="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 font-bold cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Minimalist Meta Strip */}
       <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
