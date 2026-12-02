@@ -208,6 +208,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   // Hindi TTS and touch swipe navigation states
   const [isSpeakingHindi, setIsSpeakingHindi] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const explanationRef = useRef<HTMLDivElement | null>(null);
 
   // Consecutive correct streak multiplier and max streak tracking
   const [consecutiveStreak, setConsecutiveStreak] = useState<number>(0);
@@ -856,15 +857,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     }
   }, [currentIndex]);
 
-  // In Practice Mode: auto-scroll to explanation smoothly after submitting an answer
+  // In Practice Mode: gently bring explanation into view without overshooting into empty bottom space
   useEffect(() => {
     if (isSubmitted && !isTestMode) {
       const timer = setTimeout(() => {
-        const scrollEl = document.getElementById("mcq-content-scroll");
-        if (scrollEl) {
-          scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: "smooth" });
+        if (explanationRef.current && typeof explanationRef.current.scrollIntoView === "function") {
+          explanationRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
-      }, 100);
+      }, 60);
       return () => clearTimeout(timer);
     }
   }, [isSubmitted, isTestMode]);
@@ -1095,15 +1095,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           // Route ALL test/exam auto-advance completions through handleConfirmSubmitTest
           // so PYQ/Smart records are saved cleanly without triggering window.history.back().
           handleConfirmSubmitTest(nextResultsSnapshot);
-          try {
-            confetti({
-              particleCount: 45,
-              spread: 60,
-              origin: { y: 0.7 },
-            });
-          } catch (e) {
-            // Safe fail
-          }
         }
       }
     }, 260);
@@ -1477,15 +1468,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     } else if (isCorrect) {
       playCorrectSound(settings.soundEffects !== false);
       triggerHaptic("success", settings.hapticFeedback !== false);
-      try {
-        confetti({
-          particleCount: hasStreakCelebration ? 50 : 25,
-          spread: hasStreakCelebration ? 70 : 45,
-          origin: { y: 0.8 },
-        });
-      } catch (e) {
-        // Safe fail
-      }
     } else {
       playWrongSound(settings.soundEffects !== false);
       triggerHaptic("warning", settings.hapticFeedback !== false);
@@ -3121,13 +3103,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           />
         </div>
 
-        {/* Question Canvas with smooth scrolling & ample bottom clearance above action footer */}
+        {/* Question Canvas with smooth scrolling */}
         <div 
           id="mcq-content-scroll"
           ref={scrollRef}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 pt-4 pb-36 sm:pb-44 space-y-4 touch-pan-y [overflow-scrolling:touch]"
+          className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 pt-4 pb-8 sm:pb-10 space-y-4 touch-pan-y [overflow-scrolling:touch]"
         >
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 rounded-lg bg-[#7045D8] text-white text-[11px] font-black font-mono tabular-nums uppercase tracking-widest shadow-2xs">
@@ -3180,19 +3162,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 isUnattemptedOption,
               });
 
-              const feedbackAnimation = (!isTestMode && isSubmitted)
-                ? isCorrectOption
-                  ? { scale: [1, 1.05, 1], transition: { duration: 0.3 } }
-                  : isSelected
-                  ? { x: [0, -8, 8, -6, 6, 0], transition: { duration: 0.35 } }
-                  : {}
-                : isSelected
-                ? { scale: 1.02 }
-                : { scale: 1 };
-
               return (
-                <motion.button
+                <button
                   key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
+                  type="button"
                   disabled={!isTestMode && isSubmitted}
                   onClick={() => {
                     if (isTestMode) {
@@ -3201,17 +3174,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       handleSelectOptionPractice(opt.originalIndex);
                     }
                   }}
-                  animate={feedbackAnimation}
-                  whileTap={isTestMode || !isSubmitted ? { scale: 0.96 } : undefined}
-                  className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 transition-all duration-200 cursor-pointer relative overflow-hidden ${optDelight.cardClass}`}
+                  className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 transition-all duration-150 active:scale-[0.98] cursor-pointer relative ${optDelight.cardClass}`}
                 >
-                  {/* Subtle emerald glowing ripple effect on correct option in practice */}
-                  {optDelight.hasRippleGlow && (
-                    <span className="absolute inset-0 bg-emerald-500/10 pointer-events-none animate-pulse rounded-[15px]" />
-                  )}
-
                   <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-all ${optDelight.labelClass}`}>
+                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
                       {optionLabels[idx]}
                     </span>
                     <div className={`flex-1 pt-0.5 font-hindi leading-snug font-bold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
@@ -3221,39 +3187,23 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
                   {/* Feedback Badge Icon only in Practice Mode */}
                   {!isTestMode && isSubmitted && isCorrectOption && (
-                    <motion.div
-                      initial={{ scale: 0, rotate: -45 }}
-                      animate={{ scale: [1, 1.25, 1], rotate: 0 }}
-                      transition={{ type: "spring", stiffness: 450, damping: 15 }}
-                      className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/40 z-10"
-                    >
-                      <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-35 pointer-events-none" />
+                    <div className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 z-10">
                       <CheckCircle2 size={18} className="relative z-10" />
-                    </motion.div>
+                    </div>
                   )}
                   {!isTestMode && isSubmitted && isSelected && !isCorrectOption && (
-                    <motion.div
-                      initial={{ scale: 0, rotate: 45 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/30 z-10"
-                    >
+                    <div className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 z-10">
                       <XCircle size={18} />
-                    </motion.div>
+                    </div>
                   )}
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
           {/* Explanation Section only in Practice Mode */}
-          <AnimatePresence>
-            {!isTestMode && isSubmitted && (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                className="space-y-4 pt-4"
-              >
+          {!isTestMode && isSubmitted && (
+            <div ref={explanationRef} className="space-y-4 pt-3">
                 <div className="bg-slate-900 dark:bg-slate-800 rounded-[28px] p-5 sm:p-7 shadow-xl shadow-slate-900/10">
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-white border border-white/10">
@@ -3280,21 +3230,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       </div>
                     )}
                   </div>
-                  <div className="pt-3.5 mt-3.5 border-t border-white/10 flex items-center justify-between flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (currentQuestion) {
-                          playClickSound();
-                          window.dispatchEvent(new CustomEvent("disha2020_open_ai_tutor", { detail: { question: currentQuestion } }));
-                        }
-                      }}
-                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-purple-600 to-pink-500 hover:from-[#5B32BF] hover:to-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-violet-500/20 active:scale-95 transition-all cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Explain with AI</span>
-                    </button>
-
+                  <div className="pt-3.5 mt-3.5 border-t border-white/10 flex items-center justify-end flex-wrap gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -3311,9 +3247,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     </button>
                   </div>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
         </div>
 
             {/* Floating Action Footer */}
@@ -5436,23 +5371,11 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
                           <RichText text={q.explanation} enablePronunciation={true} />
                         ) : (
                           <p className="text-xs text-slate-300 font-medium">
-                            इस प्रश्न की व्याख्या देखने के लिए नीचे &quot;Explain with AI&quot; बटन दबाएँ।
+                            Explanation not available for this question.
                           </p>
                         )}
                       </div>
-                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between flex-wrap gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playClickSound();
-                            window.dispatchEvent(new CustomEvent("disha2020_open_ai_tutor", { detail: { question: q } }));
-                          }}
-                          className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-purple-600 to-pink-500 hover:from-[#5B32BF] hover:to-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-violet-500/20 active:scale-95 transition-all cursor-pointer"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                          <span>Explain with AI</span>
-                        </button>
-
+                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-end flex-wrap gap-2.5">
                         <button
                           type="button"
                           onClick={() => {
