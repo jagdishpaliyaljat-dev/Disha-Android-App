@@ -505,6 +505,7 @@ export async function fetchPremiumConfigFromCloud(): Promise<{
         vipProgramEnabled = merged.vip_enabled;
         if (typeof window !== "undefined") {
           localStorage.setItem(STORAGE_KEY_MONETIZATION, JSON.stringify(merged));
+          window.dispatchEvent(new CustomEvent("disha_monetization_updated", { detail: merged }));
         }
       }
     }

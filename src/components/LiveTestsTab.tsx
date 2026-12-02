@@ -34,7 +34,7 @@ import {
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildLiveTestShareData } from "../utils/shareService";
 import { CoachingHierarchySection } from "./CoachingHierarchySection";
-import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
+import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { canAccess, consumeFeatureQuota, applyTestHistoryRetentionFilter, isUserActivePremium } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
 
@@ -69,6 +69,13 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   });
   const [fetchingTestId, setFetchingTestId] = React.useState<string | null>(null);
   const [leaderboardFilterTestId, setLeaderboardFilterTestId] = React.useState<string>("all");
+  const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
+
+  React.useEffect(() => {
+    const sync = () => setVipEnabled(isVipProgramEnabled());
+    window.addEventListener("disha_monetization_updated", sync);
+    return () => window.removeEventListener("disha_monetization_updated", sync);
+  }, []);
 
   // Sync subtab from URL on popstate
   React.useEffect(() => {
@@ -617,7 +624,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                             Re-attempt
                           </button>
                         </div>
-                      ) : isTestLocked ? (
+                      ) : isTestLocked && vipEnabled ? (
                         <button
                           onClick={() => {
                             triggerHaptic("medium");
@@ -938,27 +945,29 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           Your exact state-level rank and percentile among thousands of aspirants is available with VIP Pass.
                         </p>
                       </div>
-                      <button
-                        onClick={() => {
-                          triggerHaptic("medium");
-                          if (typeof window !== "undefined") {
-                            window.dispatchEvent(
-                              new CustomEvent("disha_open_premium_modal", {
-                                detail: {
-                                  trigger: "state_merit_rank",
-                                  title: "Unlock Rajasthan Merit Rank",
-                                  message: "See your exact position, percentile and performance breakdown with Disha VIP Pass!",
-                                },
-                              })
-                            );
-                          }
-                        }}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white font-black text-xs shadow-md shadow-amber-600/25 active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Lock size={13} />
-                        <span>Unlock Complete Merit Standings</span>
-                        <Crown size={13} className="text-amber-200" />
-                      </button>
+                      {vipEnabled && (
+                        <button
+                          onClick={() => {
+                            triggerHaptic("medium");
+                            if (typeof window !== "undefined") {
+                              window.dispatchEvent(
+                                new CustomEvent("disha_open_premium_modal", {
+                                  detail: {
+                                    trigger: "state_merit_rank",
+                                    title: "Unlock Rajasthan Merit Rank",
+                                    message: "See your exact position, percentile and performance breakdown with Disha VIP Pass!",
+                                  },
+                                })
+                              );
+                            }
+                          }}
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white font-black text-xs shadow-md shadow-amber-600/25 active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Lock size={13} />
+                          <span>Unlock Complete Merit Standings</span>
+                          <Crown size={13} className="text-amber-200" />
+                        </button>
+                      )}
                     </div>
                   ) : (
                     leaderboardEntries.map((entry) => (

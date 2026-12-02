@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
+import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import {
   Chapter,
   ProgressStore,
@@ -132,6 +133,13 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   const [searchQuery, setSearchQuery] = React.useState("");
   const [shareData, setShareData] = React.useState<ShareData | null>(null);
   const [internalSelectedTopicId, setInternalSelectedTopicId] = React.useState<string | null>(null);
+  const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
+
+  React.useEffect(() => {
+    const sync = () => setVipEnabled(isVipProgramEnabled());
+    window.addEventListener("disha_monetization_updated", sync);
+    return () => window.removeEventListener("disha_monetization_updated", sync);
+  }, []);
 
 
 
@@ -282,8 +290,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   key={`${topic.id || 'topic'}-${idx}`}
                   topic={topic}
                   idx={idx}
-                  isLocked={Boolean(topic.isPremium) && !isPremiumUser && !isAdmin}
-                  onOpenPremium={onOpenPremium}
+                  isLocked={vipEnabled && Boolean(topic.isPremium) && !isPremiumUser && !isAdmin}
+                  onOpenPremium={vipEnabled ? onOpenPremium : undefined}
                   onClickTopic={() => handleSelectTopic(topic.id)}
                 />
               ))}
@@ -353,14 +361,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     type="button"
                     whileTap={{ scale: 0.99 }}
                     onClick={() => {
-                      if (chapter.isPremium && !isPremiumUser && !isAdmin) {
+                      if (vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin) {
                         onOpenPremium?.();
                         return;
                       }
                       onSelectChapter(chapter.id);
                     }}
                     className={`w-full min-h-[64px] bg-white dark:bg-[#1B1536] border rounded-xl p-3.5 flex items-center gap-3.5 group transition-all text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                      chapter.isPremium && !isPremiumUser && !isAdmin
+                      vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
                         : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
                     }`}
@@ -370,9 +378,9 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors font-hindi truncate flex items-center gap-1.5">
-                        {chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                        {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                         {getChapterDisplayName(chapter)}
-                        {chapter.isPremium && !isPremiumUser && !isAdmin && (
+                        {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && (
                           <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
                             Premium
                           </span>
@@ -498,14 +506,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
-                      if (subject.isPremium && !isPremiumUser && !isAdmin) {
+                      if (vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin) {
                         onOpenPremium?.();
                         return;
                       }
                       onSelectSubject(subject.id);
                     }}
                     className={`bg-white dark:bg-[#1B1536] border rounded-2xl py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                      subject.isPremium && !isPremiumUser && !isAdmin
+                      vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
                         : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
                     }`}
@@ -517,9 +525,9 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       <div className="text-left min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h4 className="text-[14.5px] sm:text-base font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug flex items-center gap-1.5">
-                            {subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-500 shrink-0" />}
+                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-500 shrink-0" />}
                             {getSubjectDisplayName(subject)}
-                            {subject.isPremium && !isPremiumUser && !isAdmin && (
+                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
                               <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
                                 Premium
                               </span>

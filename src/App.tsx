@@ -960,6 +960,7 @@ function AppContent({
   const [isStudentDrawerOpen, setIsStudentDrawerOpen] = React.useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = React.useState(false);
   const [isPremiumModalOpen, setIsPremiumModalOpen] = React.useState(false);
+  const [vipProgramOn, setVipProgramOn] = React.useState<boolean>(() => isVipProgramEnabled());
   const [seoLandingQuestion, setSeoLandingQuestion] = React.useState<Question | null>(null);
   const [premiumFeatureTrigger, setPremiumFeatureTrigger] = React.useState<"ai_tutor" | "mock_tests" | "profile" | "general" | "pdf_export" | "live_battle" | "mistake_bank" | "state_merit_rank">("general");
   const [viewCount, setViewCount] = React.useState<number>(1240);
@@ -1032,8 +1033,17 @@ function AppContent({
     const handleTierUpdated = () => setUserProfile(loadUserProfile());
 
     const handleOpenPremium = (e: any) => {
+      if (!isVipProgramEnabled()) return;
       setPremiumFeatureTrigger(e?.detail?.trigger || "general");
       setIsPremiumModalOpen(true);
+    };
+
+    const handleMonetizationSync = () => {
+      const enabled = isVipProgramEnabled();
+      setVipProgramOn(enabled);
+      if (!enabled) {
+        setIsPremiumModalOpen(false);
+      }
     };
 
     const handleSubscriptionUpdated = async () => {
@@ -1058,6 +1068,7 @@ function AppContent({
     window.addEventListener('disha_open_premium_modal', handleOpenPremium);
     window.addEventListener('open_premium_modal', handleOpenPremium);
     window.addEventListener('disha_subscription_updated', handleSubscriptionUpdated);
+    window.addEventListener('disha_monetization_updated', handleMonetizationSync);
 
     const cleanupRealtime = setupFeatureAccessRealtimeSubscription();
 
@@ -1067,6 +1078,7 @@ function AppContent({
       window.removeEventListener('disha_open_premium_modal', handleOpenPremium);
       window.removeEventListener('open_premium_modal', handleOpenPremium);
       window.removeEventListener('disha_subscription_updated', handleSubscriptionUpdated);
+      window.removeEventListener('disha_monetization_updated', handleMonetizationSync);
       if (typeof cleanupRealtime === 'function') cleanupRealtime();
     };
   }, [userProfile?.id]);
@@ -3507,7 +3519,7 @@ function AppContent({
         </OverlayErrorBoundary>
       )}
 
-      {isPremiumModalOpen && isVipProgramEnabled() && (
+      {isPremiumModalOpen && vipProgramOn && (
         <OverlayErrorBoundary
           viewName="Disha VIP Premium Upgrade"
           onClose={() => setIsPremiumModalOpen(false)}

@@ -667,7 +667,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       <span className="text-xs px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-600 font-bold">
                         Closed
                       </span>
-                    ) : !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
+                    ) : vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
                       <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold">
                         VIP
                       </span>

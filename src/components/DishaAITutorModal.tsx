@@ -33,7 +33,7 @@ import {
 import { AIMessageRenderer } from "./AIMessageRenderer";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { InlineSpinner } from "./ui/LoadingScreen";
-import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
+import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { showAppToast } from "../utils/adminToast";
@@ -273,10 +273,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
             ? `⚠️ **आज की मुफ़्त AI डाउट सीमा समाप्त (${access.usedToday}/${access.freeDailyLimit})**\n\nआप आज के अपने मुफ़्त डाउट्स पूछ चुके हैं। असीमित 24x7 AI डाउट सॉल्विंग के लिए **Disha VIP Pass** प्राप्त करें।`
             : `🔒 **Disha AI Tutor केवल VIP पास धारकों के लिए उपलब्ध है।**\n\nअनलिमिटेड AI डाउट सॉल्यूशन और व्यक्तिगत मेंटरशिप के लिए VIP पास अनलॉक करें।`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          suggestedAction: {
-            label: "👑 Unlock VIP Pass (₹10 से)",
-            action: "open_premium_modal",
-          },
+          suggestedAction: isVipProgramEnabled()
+            ? {
+                label: "👑 Unlock VIP Pass (₹10 से)",
+                action: "open_premium_modal",
+              }
+            : undefined,
         },
       ]);
       return;

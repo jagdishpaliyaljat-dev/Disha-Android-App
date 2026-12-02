@@ -1,6 +1,7 @@
 import React from "react";
 import { Lock, Crown, Clock } from "lucide-react";
 import type { AccessCheckResult } from "../../services/payment/featureAccessService";
+import { isVipProgramEnabled } from "../../services/payment/premiumConfigService";
 
 interface FeatureAccessDeniedCardProps {
   title: string;
@@ -71,7 +72,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
           </div>
         )}
 
-      {!isGlobalDisabled && (
+      {!isGlobalDisabled && isVipProgramEnabled() && (
         <button
           type="button"
           onClick={handleUpgrade}
