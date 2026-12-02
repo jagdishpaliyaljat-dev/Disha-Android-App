@@ -3,6 +3,13 @@
   "outputDirectory": "dist",
   "headers": [
     {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
       "source": "/.well-known/assetlinks.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json" },
@@ -27,7 +34,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/.well-known/(.*)", "destination": "/.well-known/$1" },
+    { "source": "/.well-known/:path*", "destination": "/.well-known/:path*" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     {
       "source": "/news/:slug",
@@ -41,7 +48,7 @@
       "destination": "/api/og-crawler?slug=:slug"
     },
     {
-      "source": "/(topics|pyq-vault|live-tests|test-series|news|about|contact|privacy-policy|terms-of-service|disclaimer)",
+      "source": "/:route(topics|pyq-vault|live-tests|test-series|news|about|contact|privacy-policy|terms-of-service|disclaimer)",
       "has": [
         {
           "type": "header",
@@ -49,7 +56,7 @@
           "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
         }
       ],
-      "destination": "/api/og-crawler?route=/:1"
+      "destination": "/api/og-crawler?route=/:route"
     },
     {
       "source": "/question/:id",
@@ -73,7 +80,7 @@
       ],
       "destination": "/api/og-crawler?route=/exam/:examSlug"
     },
-    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/api/:path*", "destination": "/api/:path*" },
     { "source": "/auth-callback", "destination": "/auth-callback.html" },
     { "source": "/delete-account", "destination": "/delete-account.html" },
     { "source": "/checkout.html", "destination": "/checkout.html" },
