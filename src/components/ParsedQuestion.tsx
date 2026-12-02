@@ -13,14 +13,7 @@ import {
   Calendar,
   Flame,
   Award,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
-import { 
-  speakEnglishText, 
-  stopPronunciation, 
-  subscribePronunciation 
-} from "../services/britishPronunciationService";
 
 export interface ParsedQuestionData {
   type: string;
@@ -68,7 +61,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
   question 
 }) => {
   const [isExpandedExams, setIsExpandedExams] = useState(false);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const rawText = (question?.text || question?.question || text || "").trim();
 
   // Dynamically extract all verified exam history or legacy exam/year from question metadata or text
@@ -82,13 +74,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
     question?.questionClassification === "pyq_practice"
   );
   const fullText = detection.cleanText || rawText;
-  const hasEnglishWords = /[a-zA-Z]{2,}/.test(fullText);
-
-  React.useEffect(() => {
-    return subscribePronunciation((current) => {
-      setIsPlayingAudio(current === '__full_question_speech__');
-    });
-  }, []);
 
   const tableData = question?.table || question?.tableData;
   const matchTable = question?.matchTable || question?.matchData;
@@ -119,30 +104,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
           </div>
         )}
         <div className="flex-1 min-w-0">
-          {hasEnglishWords && (
-            <div className="flex justify-end mb-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isPlayingAudio) {
-                    stopPronunciation();
-                  } else {
-                    speakEnglishText(fullText);
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold transition-all shadow-2xs ${
-                  isPlayingAudio
-                    ? "bg-[#7045D8] text-white shadow-md animate-pulse"
-                    : "bg-[#7045D8]/10 hover:bg-[#7045D8]/20 dark:bg-[#7045D8]/20 dark:hover:bg-[#7045D8]/30 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20 dark:border-[#A78BFA]/30"
-                }`}
-                title={isPlayingAudio ? "Stop pronunciation" : "Listen question in English"}
-              >
-                {isPlayingAudio ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                <span>{isPlayingAudio ? "Stop Audio" : "Listen (English)"}</span>
-              </button>
-            </div>
-          )}
           {(() => {
             try {
               const structured = formatStructuredQuestion(fullText);

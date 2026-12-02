@@ -36,9 +36,9 @@ function extractOutro(text: string): { body: string; outro: string } {
 }
 
 function formatSubItemsInline(text: string): string {
-  // Put inline sub-markers like (a), (b), (c), (d) or A., B., C., D. or 1., 2., 3., 4. on separate lines
+  // Put inline sub-markers like (a), (b), (c), (d) or A., B., C., D. or a., b., c., d. or 1., 2., 3., 4. on separate lines
   return text
-    .replace(/\s+(\([a-dA-D1-4]\)|[A-D]\.|[1-4]\.)\s+/g, "\n$1 ")
+    .replace(/([^\n])\s+(\([a-dA-D1-4]\)|[a-dA-D]\.|[1-4]\.)\s+/g, "$1\n$2 ")
     .trim();
 }
 
@@ -78,30 +78,49 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   }
 
   // 2. Check Match-the-Following: सूची-I ... सूची-II ... (or List-I ... List-II ...)
-  const listMatch = clean.match(
-    /^([\s\S]*?)((?:सूची|List)\s*[-–]?\s*(?:I|1)\b[\s\S]*?)((?:सूची|List)\s*[-–]?\s*(?:II|2)\b[\s\S]*)$/i
-  );
-  if (listMatch) {
-    const intro = listMatch[1].trim();
-    const list1Raw = listMatch[2]
-      .replace(/^(?:सूची|List)\s*[-–]?\s*(?:I|1)\b\s*[:\-–]?\s*/i, "")
-      .trim();
-    const { body: list2Body, outro } = extractOutro(
-      listMatch[3]
-        .replace(/^(?:सूची|List)\s*[-–]?\s*(?:II|2)\b\s*[:\-–]?\s*/i, "")
-        .trim()
-    );
+  // First extract any leading instruction sentence such as "सूची-I को सूची-II से सुमेलित कीजिए:"
+  // so that "सूची-I को" is never mistaken for the List-I heading itself.
+  const matchIntroRegex = /^([^\n]*?(?:सुमेलित\s+कीजिए|मिलाइए|match\s+(?:the\s+)?following|match\s+list)[^\n]*[:।.?]?\s*(?:\n|$))/i;
+  const introMatch = clean.match(matchIntroRegex);
+  const leadingIntro = introMatch ? introMatch[1].trim() : "";
+  const bodyAfterIntro = introMatch ? clean.slice(introMatch[0].length).trim() : clean;
 
-    if (list1Raw && list2Body) {
-      return {
-        isStructured: true,
-        intro,
-        items: [
-          { label: "सूची-I", text: formatSubItemsInline(list1Raw) },
-          { label: "सूची-II", text: formatSubItemsInline(list2Body) },
-        ],
-        outro,
-      };
+  const listHeading1 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*[:\-–]?)/i;
+  const listHeading2 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:II|2)\b(?:\s*\([^)]+\))?\s*[:\-–]?)/i;
+  const m1 = bodyAfterIntro.match(listHeading1);
+  if (m1 && m1.index !== undefined) {
+    const preList1 = bodyAfterIntro.slice(0, m1.index).trim();
+    const afterList1Start = m1.index + m1[0].length;
+    const remainderAfter1 = bodyAfterIntro.slice(afterList1Start);
+    const m2 = remainderAfter1.match(listHeading2);
+    if (m2 && m2.index !== undefined) {
+      const list1ItemsRaw = remainderAfter1.slice(0, m2.index).trim();
+      const list2ItemsAndOutro = remainderAfter1.slice(m2.index + m2[0].length).trim();
+
+      // Extract optional parenthetical subtitle like "(समाचार पत्र)" from the heading token
+      const h1SubMatch = m1[1].match(/\(([^)]+)\)/);
+      const h2SubMatch = m2[1].match(/\(([^)]+)\)/);
+      const list1Text = [h1SubMatch ? `(${h1SubMatch[1]})` : "", formatSubItemsInline(list1ItemsRaw)]
+        .filter(Boolean)
+        .join("\n");
+
+      const { body: list2Body, outro } = extractOutro(list2ItemsAndOutro);
+      const list2Text = [h2SubMatch ? `(${h2SubMatch[1]})` : "", formatSubItemsInline(list2Body)]
+        .filter(Boolean)
+        .join("\n");
+
+      const combinedIntro = [leadingIntro, preList1].filter(Boolean).join(" ").trim();
+      if (list1ItemsRaw && list2Body) {
+        return {
+          isStructured: true,
+          intro: combinedIntro,
+          items: [
+            { label: "सूची-I", text: list1Text },
+            { label: "सूची-II", text: list2Text },
+          ],
+          outro,
+        };
+      }
     }
   }
 
