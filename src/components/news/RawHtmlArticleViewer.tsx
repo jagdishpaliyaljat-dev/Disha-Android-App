@@ -379,7 +379,123 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           color: #a00028;
         }
         .dark .blogger-raw-html-content a {
-          color: #f47b20;
+          color: #A78BFA;
+        }
+        /* Minimal, Premium Mobile & Website Typography for Standard HTML Articles */
+        .blogger-raw-html-content {
+          font-family: "Noto Sans Devanagari", "Inter", system-ui, -apple-system, sans-serif;
+          font-size: 15.5px;
+          line-height: 1.82;
+          color: #1e293b;
+        }
+        @media (min-width: 640px) {
+          .blogger-raw-html-content {
+            font-size: 16.5px;
+            line-height: 1.85;
+          }
+        }
+        .dark .blogger-raw-html-content {
+          color: #e2e8f0;
+        }
+        .blogger-raw-html-content p {
+          margin: 0 0 1.15em;
+        }
+        .blogger-raw-html-content h2 {
+          font-size: 1.22em;
+          font-weight: 800;
+          color: #0f172a;
+          margin: 1.9em 0 0.7em;
+          padding-bottom: 0.4em;
+          border-bottom: 1px solid #e2e8f0;
+          line-height: 1.35;
+          scroll-margin-top: 72px;
+        }
+        .dark .blogger-raw-html-content h2 {
+          color: #f8fafc;
+          border-bottom-color: #2c2252;
+        }
+        .blogger-raw-html-content h3 {
+          font-size: 1.08em;
+          font-weight: 700;
+          color: #1e293b;
+          margin: 1.4em 0 0.5em;
+          line-height: 1.4;
+          scroll-margin-top: 72px;
+        }
+        .dark .blogger-raw-html-content h3 {
+          color: #f1f5f9;
+        }
+        .blogger-raw-html-content ul,
+        .blogger-raw-html-content ol {
+          padding-left: 1.35em;
+          margin: 0.75em 0 1.25em;
+        }
+        .blogger-raw-html-content ul {
+          list-style-type: disc;
+        }
+        .blogger-raw-html-content ol {
+          list-style-type: decimal;
+        }
+        .blogger-raw-html-content li {
+          margin-bottom: 0.5em;
+          padding-left: 0.2em;
+        }
+        .blogger-raw-html-content li::marker {
+          color: #7045D8;
+          font-weight: 700;
+        }
+        .dark .blogger-raw-html-content li::marker {
+          color: #A78BFA;
+        }
+        .blogger-raw-html-content strong {
+          color: #0f172a;
+          font-weight: 700;
+        }
+        .dark .blogger-raw-html-content strong {
+          color: #ffffff;
+        }
+        /* Clean Responsive Table Styling for ALL HTML Articles */
+        .blogger-raw-html-content table {
+          border-collapse: collapse;
+          width: 100%;
+          min-width: 500px;
+          margin: 0;
+          display: table;
+          font-size: 13.5px;
+          line-height: 1.55;
+        }
+        .blogger-raw-html-content th {
+          background: #f8fafc;
+          color: #0f172a;
+          text-align: left;
+          padding: 11px 14px;
+          font-weight: 700;
+          border-bottom: 2px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        .blogger-raw-html-content td {
+          padding: 11px 14px;
+          border-top: 1px solid #f1f5f9;
+          vertical-align: top;
+          color: #334155;
+        }
+        .blogger-raw-html-content tr:nth-child(even) td {
+          background: #fafbfc;
+        }
+        .dark .blogger-raw-html-content table {
+          background: #17122e;
+        }
+        .dark .blogger-raw-html-content th {
+          background: #1f183d;
+          color: #f8fafc;
+          border-bottom-color: #31275e;
+        }
+        .dark .blogger-raw-html-content td {
+          border-top-color: #261e47;
+          color: #cbd5e1;
+        }
+        .dark .blogger-raw-html-content tr:nth-child(even) td {
+          background: #1b1536;
         }
 
         /* ───────────── FULL-FIDELITY .rx ARTICLE SYSTEM ───────────── */
