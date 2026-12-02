@@ -10,9 +10,6 @@ const config: CapacitorConfig = {
       '*.cashfree.com',
       'cashfree.com',
       'dishapyq.online',
-      'www.dishapyq.online',
-      'dishapyq.online',
-      'dishapyq.online',
       'www.dishapyq.online'
     ]
   },
@@ -24,7 +21,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 0,
       launchAutoHide: true,
-      backgroundColor: "#171329",
+      backgroundColor: "#130E26",
       androidScaleType: "CENTER_CROP",
       showSpinner: false
     },
