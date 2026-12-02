@@ -19,6 +19,10 @@ opencode-antigravity-auth
 apk-build/
 playstore-release*/
 release-*/
+.archive/
+dev-dist/
+reports/
+pilots/
 
 # Android signing material is supplied via CI secrets, never committed.
 android/app/release.keystore
