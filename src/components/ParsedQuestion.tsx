@@ -199,26 +199,51 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
             }
           })()}
 
-          {/* Classic Book-Style Exam Source Bracket directly below the question */}
+          {/* Highlighted Disha-Themed PYQ Exam & Year Provenance */}
           {verifiedHistory.length > 0 ? (
-            <div className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-[#C4B5FD]/90 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>
-                ({visibleExams.map(formatExamEntry).join(", ")}
-                {verifiedHistory.length > 3 && !isExpandedExams ? ", ..." : ""})
-              </span>
-              {verifiedHistory.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => setIsExpandedExams(!isExpandedExams)}
-                  className="text-[11px] font-bold text-[#7045D8] dark:text-amber-300 hover:underline cursor-pointer"
-                >
-                  {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
-                </button>
-              )}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8]/12 via-[#A78BFA]/15 to-[#7045D8]/10 dark:from-[#241D48] dark:via-[#2D235C] dark:to-[#241D48] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 shadow-2xs">
+                <Award className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#E5B869] shrink-0" />
+                <span className="text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E9D5FF] leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  <span>(</span>
+                  {visibleExams.map((entry: any, idx: number) => (
+                    <span key={`${entry.examName}-${entry.year || idx}`} className="inline-flex items-center gap-1">
+                      <span>{entry.examName}</span>
+                      {entry.year && (
+                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-[#7045D8] dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[11px] font-black tracking-tight shadow-2xs">
+                          {entry.year}
+                        </span>
+                      )}
+                      {entry.shift && (
+                        <span className="text-[11px] font-semibold text-[#7045D8] dark:text-[#C4B5FD]">
+                          ({entry.shift})
+                        </span>
+                      )}
+                      {(idx < visibleExams.length - 1 || (verifiedHistory.length > 3 && !isExpandedExams)) && (
+                        <span>,</span>
+                      )}
+                    </span>
+                  ))}
+                  {verifiedHistory.length > 3 && !isExpandedExams && <span>...</span>}
+                  <span>)</span>
+                </span>
+                {verifiedHistory.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsExpandedExams(!isExpandedExams)}
+                    className="ml-0.5 px-2 py-0.5 rounded-full bg-[#7045D8]/15 hover:bg-[#7045D8]/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[11px] font-black text-[#7045D8] dark:text-[#E5B869] cursor-pointer transition-colors"
+                  >
+                    {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
+                  </button>
+                )}
+              </div>
             </div>
           ) : isPYQ ? (
-            <div className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-[#C4B5FD]/90">
-              (Official PYQ)
+            <div className="mt-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#7045D8]/12 to-[#A78BFA]/15 dark:from-[#241D48] dark:to-[#2D235C] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E5B869]">
+                <Award className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#E5B869] shrink-0" />
+                <span>(Official PYQ)</span>
+              </span>
             </div>
           ) : null}
         </div>
