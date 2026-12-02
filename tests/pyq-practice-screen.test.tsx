@@ -48,7 +48,7 @@ describe("PyqPracticeScreen", () => {
     expect(container.querySelector('[data-testid="pyq-option-A"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="pyq-option-D"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="pyq-option-E"]')?.textContent).toContain(
-      "अनुत्तरित प्रश्न (Option E)"
+      "अनुत्तरित प्रश्न"
     );
   });
 
@@ -98,7 +98,7 @@ describe("PyqPracticeScreen", () => {
       "Which is the longest river in Western Rajasthan or the desert region?"
     );
     expect(container.querySelector('[data-testid="pyq-option-E"]')?.textContent).toContain(
-      "Question not attempted (Option E)"
+      "Question not attempted"
     );
   });
 });

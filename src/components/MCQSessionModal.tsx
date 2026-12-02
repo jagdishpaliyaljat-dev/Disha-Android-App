@@ -896,7 +896,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     // RPSC 5th Option standard: append Option E if question has 4 options
     if (baseOptions.length === 4) {
-      baseOptions.push("Question not attempted (Option E)");
+      baseOptions.push("Question not attempted");
     }
 
     // Map to objects with original index

@@ -161,8 +161,8 @@ export const PyqPracticeScreen: React.FC<PyqPracticeScreenProps> = ({
     const primary = language === "hi" ? currentQuestion.optionsHi : currentQuestion.optionsEn;
     const optionE =
       language === "hi"
-        ? "अनुत्तरित प्रश्न (Option E)"
-        : "Question not attempted (Option E)";
+        ? "अनुत्तरित प्रश्न"
+        : "Question not attempted";
     return [...primary, optionE];
   }, [currentQuestion, language]);
 
