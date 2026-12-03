@@ -51,7 +51,6 @@ export function getActiveAICredentials(): {
   model: string;
 } {
   const settings = loadSettingsFromStorage();
-  const envGemini = (typeof import.meta !== "undefined" && import.meta.env?.VITE_GEMINI_API_KEY) || "";
 
   // 1. If user explicitly enabled personal keys mode, use their personal key
   if (settings.aiMode === "personal_keys" || settings.useCustomApiKey) {
@@ -84,17 +83,7 @@ export function getActiveAICredentials(): {
     }
   }
 
-  // 2. Global / Platform default fallback (built-in Vercel/Vite environment key)
-  if (envGemini.trim()) {
-    return {
-      configured: true,
-      provider: "gemini",
-      apiKey: envGemini.trim(),
-      model: "gemini-flash-lite-latest",
-    };
-  }
-
-  // 3. Secondary fallback: check if user has custom keys even if aiMode was not explicitly switched
+  // 2. Secondary check: user custom keys even if aiMode was not explicitly switched
   const keys = Array.isArray(settings.personalAiKeys) ? settings.personalAiKeys : [];
   let activeKey = keys.find((k: any) => k.id === settings.activePersonalKeyId && k.enabled && k.apiKey?.trim())
     || keys.find((k: any) => k.enabled && k.apiKey?.trim());
@@ -123,17 +112,7 @@ export function getActiveAICredentials(): {
     };
   }
 
-  const envOpenRouter = (typeof import.meta !== "undefined" && import.meta.env?.VITE_OPENROUTER_API_KEY) || "";
-  if (envOpenRouter.trim()) {
-    return {
-      configured: true,
-      provider: "openrouter",
-      apiKey: envOpenRouter.trim(),
-      model: "deepseek/deepseek-chat",
-    };
-  }
-
-  // Antigravity Pro Local Proxy auto-detection (if actively configured)
+  // 3. Antigravity Pro Local Proxy auto-detection (local dev only)
   const envProxyUrl = (typeof import.meta !== "undefined" && import.meta.env?.VITE_AI_PROXY_URL) || "";
   const envProxyKey = (typeof import.meta !== "undefined" && import.meta.env?.VITE_AI_PROXY_KEY) || "";
   if (envProxyUrl && envProxyKey && envProxyKey !== "cliproxy-local") {
@@ -145,11 +124,12 @@ export function getActiveAICredentials(): {
     };
   }
 
+  // 4. Platform default: route via server-side /api/ai-proxy (never embeds secret API keys in client bundle)
   return {
-    configured: false,
+    configured: true,
     provider: "gemini",
-    apiKey: "",
-    model: "gemini-flash-latest",
+    apiKey: "__SERVER_PROXY__",
+    model: "gemini-flash-lite-latest",
   };
 }
 

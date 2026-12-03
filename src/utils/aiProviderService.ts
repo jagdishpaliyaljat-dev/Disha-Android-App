@@ -850,6 +850,50 @@ export async function executeAICompletion({
         }
 
         case "gemini": {
+          if (currentKey === "__SERVER_PROXY__") {
+            const isNativeOrLocal =
+              typeof window !== "undefined" &&
+              (window.location.protocol === "capacitor:" ||
+                window.location.hostname === "localhost" ||
+                window.location.hostname === "127.0.0.1");
+            const proxyEndpoint = isNativeOrLocal
+              ? "https://dishapyq.online/api/ai-proxy"
+              : "/api/ai-proxy";
+
+            const proxyRes = await withTimeout(
+              fetch(proxyEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  prompt,
+                  systemPrompt,
+                  model: currentModel,
+                  temperature,
+                  jsonMode,
+                }),
+              }),
+              timeoutMs || DEFAULT_TIMEOUT,
+              "Server AI proxy request timed out."
+            );
+
+            const proxyData = await proxyRes.json().catch(() => ({}));
+            if (!proxyRes.ok) {
+              if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
+                throw new Error("NO_API_KEY");
+              }
+              throw new Error(proxyData?.error || `AI proxy error (${proxyRes.status})`);
+            }
+
+            const text = String(proxyData?.text || "");
+            if (onChunk && text) {
+              onChunk(text, text);
+            }
+            if (text.trim()) {
+              return text;
+            }
+            throw new Error("Empty response from AI proxy");
+          }
+
           const client = new GoogleGenAI({
             apiKey: currentKey,
             httpOptions: {

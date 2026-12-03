@@ -23,9 +23,7 @@
  * must use a public HTTPS tunnel URL via VITE_APP_URL — never localhost.
  */
 
-const metaEnv: Record<string, string | undefined> =
-  (typeof import.meta !== "undefined" && (import.meta as any).env) || {};
-
+// Static property access only: avoids dynamic (import.meta as any).env inlining unrelated Vite secrets.
 const nodeEnv: Record<string, string | undefined> =
   typeof process !== "undefined" && process.env ? (process.env as Record<string, string | undefined>) : {};
 
@@ -70,9 +68,9 @@ export function normalizePublicHttpsOrigin(raw: string | undefined | null): stri
 /** Public HTTPS origin used for Cashfree return URLs and the checkout bridge. */
 export function getAppOrigin(): string {
   const configured = pick(
-    metaEnv.VITE_APP_URL,
-    metaEnv.NEXT_PUBLIC_APP_URL,
-    metaEnv.VITE_NEXT_PUBLIC_APP_URL,
+    typeof import.meta !== "undefined" ? import.meta.env?.VITE_APP_URL : undefined,
+    typeof import.meta !== "undefined" ? import.meta.env?.NEXT_PUBLIC_APP_URL : undefined,
+    typeof import.meta !== "undefined" ? import.meta.env?.VITE_NEXT_PUBLIC_APP_URL : undefined,
     nodeEnv.NEXT_PUBLIC_APP_URL,
     nodeEnv.APP_URL,
     nodeEnv.SITE_URL
@@ -82,7 +80,12 @@ export function getAppOrigin(): string {
 
 /** Cashfree environment: PRODUCTION (default) or SANDBOX/TEST. */
 export function getConfiguredCashfreeEnv(): string {
-  return (pick(metaEnv.VITE_CASHFREE_ENV, metaEnv.CASHFREE_ENV, nodeEnv.CASHFREE_ENV) || "PRODUCTION").toUpperCase();
+  return (
+    pick(
+      typeof import.meta !== "undefined" ? import.meta.env?.VITE_CASHFREE_ENV : undefined,
+      nodeEnv.CASHFREE_ENV
+    ) || "PRODUCTION"
+  ).toUpperCase();
 }
 
 /**
