@@ -294,12 +294,12 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-[#130E26] pb-32 overflow-y-auto text-slate-900 dark:text-slate-50 select-none"
+      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-[#130E26] pb-28 md:pb-12 text-slate-900 dark:text-slate-50 select-none"
       id="pyq-vault-view"
     >
-      <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="px-3 sm:px-4 py-2.5 sm:py-3 min-h-[56px] sm:min-h-[64px] flex items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {onNavigateTab && (
               <button
                 type="button"
@@ -307,17 +307,17 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   triggerHaptic("light");
                   onNavigateTab("home");
                 }}
-                className="md:hidden w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Back to home"
               >
                 <ArrowLeft size={18} />
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
+              <h1 className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
                 PYQ Vault
               </h1>
-              <p className="text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold leading-none mt-0.5 truncate">
+              <p className="text-[#7045D8] dark:text-[#A78BFA] text-[11px] sm:text-xs font-semibold leading-snug mt-0.5 truncate">
                 Official Previous Year Papers (2013–2026)
               </p>
             </div>
@@ -330,7 +330,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 triggerHaptic("light");
                 onOpenAdminManage();
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold text-xs shadow-sm active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>+ Upload PYQ</span>
             </button>
@@ -339,7 +339,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       </header>
 
       {/* MAIN CONTENT CONTAINER */}
-      <main className="p-4 space-y-4 max-w-4xl mx-auto w-full">
+      <main className="p-3 sm:p-4 space-y-3 sm:space-y-4 max-w-4xl mx-auto w-full">
         {/* 2. YEAR FILTER SECTION */}
         <section aria-label="Year Filters">
           <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
