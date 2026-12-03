@@ -379,6 +379,7 @@ function AppContent({
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(() => isProfileAuthenticated(userProfile));
   const [settings, setSettings] = React.useState<AppSettings>(() => loadSettingsFromStorage());
   const [isAuthReady, setIsAuthReady] = React.useState(false);
+  const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const { isEnabled: isFeatureEnabled } = useAppFeatures();
 
   // Guard disabled features: redirect to home if current tab is disabled by admin
@@ -689,9 +690,15 @@ function AppContent({
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
         const isPro = Boolean(premium.isPremium);
-        import("./utils/admobService").then(({ showAppOpenAd }) => {
-          showAppOpenAd(isPro).catch(() => {});
-        });
+        const hasSessionAccess =
+          Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+          userProfile?.id === "guest" ||
+          safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+        if (isAuthReady && hasSessionAccess && !isLoginOpen) {
+          import("./utils/admobService").then(({ showAppOpenAd }) => {
+            showAppOpenAd(isPro).catch(() => {});
+          });
+        }
       }
     };
     document.addEventListener("visibilitychange", handleForeground);
@@ -700,10 +707,16 @@ function AppContent({
       document.removeEventListener("visibilitychange", handleForeground);
       window.removeEventListener("focus", handleForeground);
     };
-  }, [syncAllNotifications, premium.isPremium]);
+  }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
 
-  // Google AdMob App Open Ad on Cold Start
+  // Google AdMob App Open Ad on Cold Start (only after login/guest access, never on login screen)
   React.useEffect(() => {
+    const hasSessionAccess =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === "guest" ||
+      safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+    if (!isAuthReady || !hasSessionAccess || isLoginOpen) return;
+
     const timer = setTimeout(() => {
       const isPro = Boolean(premium.isPremium);
       import("./utils/admobService").then(({ showAppOpenAd }) => {
@@ -711,7 +724,7 @@ function AppContent({
       });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [premium.isPremium]);
+  }, [premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
 
   // Real-Time Online Presence Tracking via Supabase
   React.useEffect(() => {
@@ -952,7 +965,6 @@ function AppContent({
       setLocalBookmark(questionId, nextBookmarked, uid, nextTag).catch(() => {});
     }).catch(() => {});
   };
-  const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
   const [isApiSettingsOpen, setIsApiSettingsOpen] = React.useState(false);
   const [isPDFOpen, setIsPDFOpen] = React.useState(false);
@@ -974,7 +986,14 @@ function AppContent({
   // Google AdMob Banner Lifecycle Control
   React.useEffect(() => {
     const isPro = Boolean(premium.isPremium);
+    const hasSessionAccess =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === 'guest' ||
+      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
     const shouldShowBanner =
+      isAuthReady &&
+      hasSessionAccess &&
+      !isLoginOpen &&
       activeTab === 'home' &&
       !activeSession &&
       !isFullExamOpen &&
@@ -991,7 +1010,7 @@ function AppContent({
         hideBannerAd().catch(() => {});
       });
     }
-  }, [activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
+  }, [isAuthReady, userProfile, isLoginOpen, activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
 
   // Check for direct battle invite link (?battle=CODE or ?room=CODE)
   React.useEffect(() => {

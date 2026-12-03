@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BookOpen,
   Trophy,
@@ -31,6 +31,13 @@ interface LoginPageProps {
 
 export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: LoginPageProps) {
   const [isLoading, setIsLoading] = useState(false);
+
+  // Never show banner ads on the login screen
+  useEffect(() => {
+    import("../utils/admobService")
+      .then(({ hideBannerAd }) => hideBannerAd().catch(() => {}))
+      .catch(() => {});
+  }, []);
   const [configNotice, setConfigNotice] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
@@ -156,10 +163,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
   return (
     <div className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden selection:bg-[#7045D8] selection:text-white pt-[env(safe-area-inset-top,0px)]">
       {/* Top Bar */}
-      <div className="w-full max-w-md mx-auto pt-4 px-5 flex justify-between items-center shrink-0 z-20">
-        <span className="text-[11px] font-extrabold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider">
-          Disha PYQ Account
-        </span>
+      <div className="w-full max-w-md mx-auto pt-4 px-5 flex justify-end items-center shrink-0 z-20">
         {!isMandatory && onClose && (
           <button
             type="button"
