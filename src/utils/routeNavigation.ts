@@ -292,3 +292,30 @@ export function buildCanonicalPath(
   const qs = params.toString();
   return `/${canonicalName}${qs ? `?${qs}` : ""}`;
 }
+
+/**
+ * Intercepts internal <a href="/..."> clicks for instant SPA navigation via popstate
+ * while keeping real href attributes intact for Googlebot and keyboard/new-tab users.
+ */
+export function navigateInApp(
+  path: string,
+  event?: { preventDefault?: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean }
+): boolean {
+  if (
+    event &&
+    (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+  ) {
+    return false;
+  }
+  event?.preventDefault?.();
+  if (typeof window === "undefined") return false;
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  if (window.location.pathname + window.location.search !== cleanPath) {
+    window.history.pushState({}, "", cleanPath);
+  }
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  if (typeof window.scrollTo === "function") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  return true;
+}

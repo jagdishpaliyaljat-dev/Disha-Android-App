@@ -208,6 +208,13 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
     return aggregatedSources.reduce((acc, [, v]) => acc + v, 0) || 1;
   }, [aggregatedSources]);
 
+  const platformSplit = React.useMemo(() => {
+    const appVisits = aggregatedSources.find(([src]) => src === "android_app")?.[1] ?? 0;
+    const total = siteTraffic?.total_visits ?? aggregatedSources.reduce((acc, [, v]) => acc + v, 0);
+    const webVisits = Math.max(0, total - appVisits);
+    return { appVisits, webVisits };
+  }, [aggregatedSources, siteTraffic?.total_visits]);
+
   // Aggregate top pages from site traffic history
   const aggregatedPages = React.useMemo(() => {
     const map: Record<string, number> = {};
@@ -465,7 +472,9 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
                 {loading ? "..." : (siteTraffic?.total_visits ?? 0).toLocaleString()}
               </div>
-              <p className="text-[10px] font-bold text-slate-400">पिछले {trafficDays} दिनों में</p>
+              <p className="text-[10px] font-bold text-slate-400">
+                {platformSplit.appVisits.toLocaleString()} App • {platformSplit.webVisits.toLocaleString()} Webapp ({trafficDays}D)
+              </p>
             </AdminCard>
 
             <AdminCard className="p-4 space-y-2 border-[rgba(112,69,216,0.18)] dark:border-[#31374A]">

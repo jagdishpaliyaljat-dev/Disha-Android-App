@@ -1,0 +1,240 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+
+const ALLOWED_ORIGINS = [
+  "https://dishapyq.online",
+  "https://www.dishapyq.online",
+  "https://localhost",
+  "http://localhost",
+  "capacitor://localhost",
+];
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  let allow = ALLOWED_ORIGINS[0];
+  if (origin) {
+    if (ALLOWED_ORIGINS.includes(origin)) {
+      allow = origin;
+    } else {
+      try {
+        const u = new URL(origin);
+        const host = u.hostname.toLowerCase();
+        if (
+          ((u.protocol === "http:" || u.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
+          (u.protocol === "https:" && (host.endsWith(".vercel.app") || host.endsWith(".dishapyq.online")))
+        ) {
+          allow = origin;
+        }
+      } catch {}
+    }
+  }
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+
+function base64UrlEncode(input: Uint8Array | string): string {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function pemToArrayBuffer(pem: string): ArrayBuffer {
+  const b64 = pem
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\s+/g, "");
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function getGoogleAccessToken(serviceAccount: {
+  client_email: string;
+  private_key: string;
+  token_uri?: string;
+}): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      iss: serviceAccount.client_email,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: serviceAccount.token_uri || "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    })
+  );
+
+  const signingInput = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(serviceAccount.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
+  const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
+
+  const tokenResp = await fetch(serviceAccount.token_uri || "https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+  const tokenData = await tokenResp.json();
+  if (!tokenResp.ok || !tokenData.access_token) {
+    throw new Error(tokenData.error_description || tokenData.error || "Failed to mint Google OAuth access token");
+  }
+  return tokenData.access_token;
+}
+
+Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const rawSa = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
+
+    const authHeader = req.headers.get("Authorization") || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!token || token === supabaseAnonKey) {
+      return json({ success: false, error: "Authentication required" }, 401);
+    }
+
+    const authClient = createClient(supabaseUrl, supabaseAnonKey);
+    const { data: { user }, error: authErr } = await authClient.auth.getUser(token);
+    if (authErr || !user) {
+      return json({ success: false, error: "Session expired" }, 401);
+    }
+
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: actor } = await supabaseAdmin
+      .from("profiles")
+      .select("role, staff_role, staff_status")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const isAllowed =
+      actor?.role === "admin" ||
+      user.app_metadata?.role === "admin" ||
+      user.app_metadata?.role === "super_admin" ||
+      (actor?.staff_status === "active" && ["super_admin", "admin", "student_support", "content_manager"].includes(String(actor?.staff_role || "")));
+
+    if (!isAllowed) {
+      return json({ success: false, error: "Admin authorization required" }, 403);
+    }
+
+    if (!rawSa.trim()) {
+      return json({
+        success: false,
+        configured: false,
+        error: "FIREBASE_SERVICE_ACCOUNT_JSON secret is not configured in Supabase",
+      });
+    }
+
+    const serviceAccount = JSON.parse(rawSa);
+    const body = await req.json().catch(() => ({}));
+    const mode = String(body?.mode || "direct"); // "direct" | "broadcast"
+    const targetUserId = body?.targetUserId ? String(body.targetUserId).trim() : null;
+    const title = String(body?.title || "Disha PYQ").trim().slice(0, 160);
+    const message = String(body?.message || "").trim().slice(0, 1000);
+    const actionUrl = typeof body?.actionUrl === "string" && /^https?:\/\//i.test(body.actionUrl.trim())
+      ? body.actionUrl.trim().slice(0, 500)
+      : "";
+
+    if (!title || !message) {
+      return json({ success: false, error: "title and message are required" }, 400);
+    }
+
+    let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
+    if (mode === "direct" && targetUserId) {
+      query = query.eq("user_id", targetUserId);
+    }
+
+    const { data: tokenRows, error: tokErr } = await query.limit(500);
+    if (tokErr) {
+      return json({ success: false, error: tokErr.message }, 500);
+    }
+    if (!tokenRows || tokenRows.length === 0) {
+      return json({ success: true, sent: 0, failed: 0, message: "No active device tokens found" });
+    }
+
+    const accessToken = await getGoogleAccessToken(serviceAccount);
+    const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
+
+    let sent = 0;
+    let failed = 0;
+    const staleIds: string[] = [];
+
+    for (const row of tokenRows) {
+      const resp = await fetch(fcmEndpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: {
+            token: row.token,
+            notification: {
+              title,
+              body: message,
+            },
+            data: {
+              ...(actionUrl ? { actionUrl } : {}),
+              mode,
+            },
+            android: {
+              priority: "high",
+              notification: {
+                sound: "default",
+                channel_id: "disha_default_channel",
+              },
+            },
+          },
+        }),
+      });
+
+      if (resp.ok) {
+        sent++;
+      } else {
+        failed++;
+        const errBody = await resp.text().catch(() => "");
+        if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
+          staleIds.push(row.id);
+        }
+      }
+    }
+
+    if (staleIds.length > 0) {
+      await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
+    }
+
+    return json({ success: true, sent, failed, deactivatedStale: staleIds.length });
+  } catch (err: any) {
+    console.error("[send-fcm-push] Error:", err?.message || err);
+    return json({ success: false, error: err?.message || "Internal server error" }, 500);
+  }
+});

@@ -440,7 +440,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 overflow-hidden">
                           {member.photoURL ? (
-                            <img src={member.photoURL} alt={member.name} className="w-full h-full object-cover" />
+                            <img src={member.photoURL} alt={member.name} width={48} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                           ) : (
                             member.name.charAt(0).toUpperCase()
                           )}

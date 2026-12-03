@@ -4,6 +4,7 @@ import {
   Crown,
   CreditCard,
   ShieldAlert,
+  ShieldCheck,
   Download,
   RefreshCw,
   LogOut,
@@ -31,6 +32,7 @@ import {
   exportStudentDataBundle,
   sendDirectStudentNotification,
   permanentlyDeleteStudent,
+  changeStudentRole,
   hasCrmPermission,
 } from '../../../services/admin/studentCrmService';
 import { fetchFeatureControlList } from '../../../services/admin/appConfigCenterService';
@@ -80,6 +82,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   // Direct Notification state
   const [notifTitle, setNotifTitle] = useState('');
   const [notifMessage, setNotifMessage] = useState('');
+  const [notifActionUrl, setNotifActionUrl] = useState('');
   const [notifType, setNotifType] = useState<'info' | 'warning' | 'reminder' | 'promo'>('reminder');
 
   // Override state
@@ -153,6 +156,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       title: notifTitle,
       message: notifMessage,
       type: notifType,
+      actionUrl: notifActionUrl.trim() || undefined,
       actorEmail: adminEmail,
       actorRole: role,
     });
@@ -160,6 +164,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
     if (res.success) {
       setNotifTitle('');
       setNotifMessage('');
+      setNotifActionUrl('');
       await load360();
       triggerAdminToast('Notification sent to student inbox.', 'success');
     } else {
@@ -168,17 +173,14 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   };
 
   const handleMembershipAction = async (operation: 'grant' | 'extend' | 'revoke') => {
-    if (!memberReason.trim()) {
-      triggerAdminToast('Please enter an audit reason before modifying membership.', 'error');
-      return;
-    }
+    const effectiveReason = memberReason.trim() || `Admin manual membership ${operation}`;
     setBusy(true);
     const res = await manageStudentMembership({
       operation,
       targetUserId: studentId,
       planId,
       days,
-      reason: memberReason,
+      reason: effectiveReason,
       role,
     });
     setBusy(false);
@@ -201,15 +203,12 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       | 'force_logout'
       | 'mark_deletion_requested'
   ) => {
-    if (!controlReason.trim()) {
-      triggerAdminToast('Enter an audit reason for account controls.', 'error');
-      return;
-    }
+    const effectiveReason = controlReason.trim() || `Admin account control: ${operation}`;
     setBusy(true);
     const res = await executeStudentAccountControl({
       operation,
       targetUserId: studentId,
-      reason: controlReason,
+      reason: effectiveReason,
       hours: tempHours,
       role,
     });
@@ -223,18 +222,38 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
     }
   };
 
+  const handleRoleUpdate = async (
+    targetRole: 'student' | 'admin' | 'super_admin' | 'support_agent' | 'content_manager' | 'finance_manager'
+  ) => {
+    setBusy(true);
+    const res = await changeStudentRole({
+      targetUserId: studentId,
+      targetRole,
+      reason: controlReason.trim() || `Role updated to ${targetRole}`,
+      role,
+    });
+    setBusy(false);
+    if (res.success) {
+      await load360();
+      triggerAdminToast(`User role updated to ${targetRole.toUpperCase()}`, 'success');
+    } else {
+      triggerAdminToast(res.error || 'Failed to update user role', 'error');
+    }
+  };
+
   const handleOverride = async () => {
     const feat = features.find((f) => f.featureKey === overrideFeatureKey);
-    if (!feat || !overrideReason.trim()) {
-      triggerAdminToast('Select feature and enter override reason.', 'error');
+    if (!feat) {
+      triggerAdminToast('Select a feature first.', 'error');
       return;
     }
+    const effectiveReason = overrideReason.trim() || 'Admin entitlement override';
     setBusy(true);
     const res = await saveStudentEntitlementOverride({
       targetUserId: studentId,
       feature: feat,
       overrideType,
-      reason: overrideReason,
+      reason: effectiveReason,
       role,
     });
     setBusy(false);
@@ -611,6 +630,14 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
             />
 
+            <input
+              type="url"
+              value={notifActionUrl}
+              onChange={(e) => setNotifActionUrl(e.target.value)}
+              placeholder="Social media / External link (Optional, e.g. https://t.me/... or https://youtube.com/...)"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+            />
+
             <button
               type="button"
               disabled={busy || !notifTitle.trim() || !notifMessage.trim()}
@@ -912,6 +939,64 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 </button>
               )}
             </div>
+
+            {/* Role & Admin Access Promotion */}
+            {(isSuperAdminRole || role === 'admin') && (
+              <div className="pt-3 border-t border-slate-100 dark:border-[#31275E] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#7045D8]" /> Role & Admin Access
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] uppercase">
+                    Current: {p.role || 'student'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleRoleUpdate('admin')}
+                    className="px-3 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold cursor-pointer disabled:opacity-40 transition-colors"
+                  >
+                    Promote to Admin
+                  </button>
+                  {isSuperAdminRole && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleRoleUpdate('super_admin')}
+                      className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer disabled:opacity-40 transition-colors"
+                    >
+                      Make Super Admin
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleRoleUpdate('support_agent')}
+                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    Support Agent
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleRoleUpdate('content_manager')}
+                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    Content Manager
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleRoleUpdate('student')}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    Set as Student
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

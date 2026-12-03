@@ -75,25 +75,28 @@ let isGA4Injected = false;
  */
 export function initGA4(): void {
   if (typeof window === "undefined" || isGA4Injected) return;
-  
+
   const measurementId = SITE_CONFIG.gaMeasurementId;
   if (!measurementId) return;
 
   try {
-    // Inject script tag asynchronously
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-    document.head.appendChild(script);
+    const existingScript = document.querySelector(`script[src*="googletagmanager.com/gtag/js"]`);
+    if (!existingScript) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+      document.head.appendChild(script);
+    }
 
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () {
-      window.dataLayer.push(arguments);
-    };
-
-    window.gtag("js", new Date());
+    if (typeof window.gtag !== "function") {
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag("js", new Date());
+    }
     window.gtag("config", measurementId, {
-      send_page_view: false, // We manually send page_view on SPA route change
+      send_page_view: false, // Tracked cleanly per SPA route in trackPageView()
       anonymize_ip: true,
     });
 
@@ -109,6 +112,7 @@ export function initGA4(): void {
 export function getTrafficSource(): string {
   if (typeof window === "undefined") return "direct";
   try {
+    if (isNativePlatform()) return "android_app";
     const params = new URLSearchParams(window.location.search);
     const utmSource = params.get("utm_source")?.toLowerCase();
 
@@ -116,6 +120,11 @@ export function getTrafficSource(): string {
       if (utmSource.includes("telegram") || utmSource === "tg") return "telegram";
       if (utmSource.includes("whatsapp") || utmSource === "wa") return "whatsapp";
       if (utmSource.includes("google")) return "google";
+      if (utmSource.includes("bing")) return "bing";
+      if (utmSource.includes("chatgpt") || utmSource.includes("openai")) return "chatgpt";
+      if (utmSource.includes("perplexity")) return "perplexity";
+      if (utmSource.includes("linkedin")) return "linkedin";
+      if (utmSource.includes("twitter") || utmSource === "x") return "twitter";
       if (utmSource.includes("youtube")) return "youtube";
       return utmSource;
     }
@@ -123,7 +132,12 @@ export function getTrafficSource(): string {
     const ref = document.referrer?.toLowerCase() || "";
     if (ref.includes("t.me") || ref.includes("telegram")) return "telegram";
     if (ref.includes("whatsapp") || ref.includes("api.whatsapp")) return "whatsapp";
-    if (ref.includes("google.com") || ref.includes("google.co.in")) return "google";
+    if (ref.includes("google.")) return "google";
+    if (ref.includes("bing.com")) return "bing";
+    if (ref.includes("chatgpt.com") || ref.includes("openai.com")) return "chatgpt";
+    if (ref.includes("perplexity.ai")) return "perplexity";
+    if (ref.includes("linkedin.com") || ref.includes("lnkd.in")) return "linkedin";
+    if (ref.includes("t.co") || ref.includes("twitter.com") || ref.includes("x.com")) return "twitter";
     if (ref.includes("youtube.com")) return "youtube";
     if (ref && !ref.includes(window.location.hostname)) return "other";
 
@@ -229,17 +243,20 @@ export async function trackPageView(
   }
 
   try {
-    // 1. Fire GA4 page_view event
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", "page_view", {
-        page_path: pagePath,
-        page_title: pageTitle,
-        page_location: window.location.href,
-        platform: getAppPlatform(),
-        district: getVisitorDistrict(),
-        traffic_source: getTrafficSource(),
-        device: getDeviceCategory(),
-      });
+    // 1. Fire GA4 page_view event (ensure gtag is initialized on both app & webapp)
+    if (typeof window !== "undefined") {
+      if (!window.gtag) initGA4();
+      if (window.gtag) {
+        window.gtag("event", "page_view", {
+          page_path: pagePath,
+          page_title: pageTitle,
+          page_location: window.location.href,
+          platform: getAppPlatform(),
+          district: getVisitorDistrict(),
+          traffic_source: getTrafficSource(),
+          device: getDeviceCategory(),
+        });
+      }
     }
 
     // 2. Log throttled aggregated counter in Firestore

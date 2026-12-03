@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { NewsArticle } from "../../types";
 import { autoInjectLinksToArticleBlocks } from "../../utils/smartArticleImporter";
+import { compressImageToWebP } from "../../utils/imageOptimizer";
 import { InlineSpinner } from "../ui/LoadingScreen";
 
 interface ArticleSEOControlPanelProps {
@@ -574,9 +575,17 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={e => {
+                    onChange={async e => {
                       const file = e.target.files?.[0];
-                      if (file) {
+                      if (!file) return;
+                      try {
+                        const webpDataUrl = await compressImageToWebP(file, {
+                          maxWidth: 1200,
+                          maxHeight: 675,
+                          quality: 0.82,
+                        });
+                        onChange({ ...article, coverImageUrl: webpDataUrl });
+                      } catch {
                         const reader = new FileReader();
                         reader.onload = ev => {
                           if (ev.target?.result) {
@@ -594,7 +603,10 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 <div className="relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
                   <img
                     src={coverImageUrl}
-                    alt="Cover preview"
+                    alt={article.title ? `${article.title} cover preview` : "Article cover preview"}
+                    width={400}
+                    height={128}
+                    decoding="async"
                     className="w-full h-full object-cover"
                     onError={e => {
                       (e.target as any).style.display = "none";

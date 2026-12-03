@@ -511,13 +511,10 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "days must be a valid finite number between 1 and 36500" }, 400);
       }
       const days = Math.trunc(rawDays);
-      const reason = String(body?.reason || "").trim();
+      const reason = String(body?.reason || "Admin membership action").trim() || "Admin membership action";
 
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
         return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
-      }
-      if (!reason || reason.length < 3) {
-        return json({ success: false, error: "Audit reason (min 3 chars) is mandatory for membership changes" }, 400);
       }
 
       const { data: targetProfile, error: profErr } = await supabaseAdmin
@@ -763,10 +760,10 @@ Deno.serve(async (req: Request) => {
 
       const targetUserId = String(body?.targetUserId || "");
       const operation = String(body?.operation || "");
-      const reason = String(body?.reason || "").trim();
+      const reason = String(body?.reason || `Admin account control: ${operation}`).trim() || `Admin account control: ${operation}`;
 
-      if (!targetUserId || !reason) {
-        return json({ success: false, error: "targetUserId and audit reason are required" }, 400);
+      if (!targetUserId) {
+        return json({ success: false, error: "targetUserId is required" }, 400);
       }
       if (targetUserId === user.id) {
         return json({ success: false, error: "Admins cannot restrict or revoke their own account" }, 400);
@@ -880,6 +877,8 @@ Deno.serve(async (req: Request) => {
       const message = String(body?.message || "").trim().slice(0, 1000);
       const rawType = String(body?.type || "info").trim();
       const notifType = ["info", "warning", "reminder", "promo"].includes(rawType) ? rawType : "info";
+      const rawActionUrl = String(body?.actionUrl || "").trim().slice(0, 500);
+      const actionUrl = rawActionUrl && /^https?:\/\//i.test(rawActionUrl) ? rawActionUrl : null;
 
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
         return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
@@ -894,6 +893,7 @@ Deno.serve(async (req: Request) => {
         title,
         message,
         type: notifType,
+        action_url: actionUrl,
       });
       if (insErr) {
         return json({ success: false, error: insErr.message || "Failed to deliver notification" }, 500);
@@ -910,6 +910,84 @@ Deno.serve(async (req: Request) => {
       });
 
       return json({ success: true });
+    }
+
+    if (action === "update_user_role") {
+      if (callerRole !== "super_admin" && callerRole !== "admin") {
+        return json({ success: false, error: "Only Super Admin or Admin can update user roles" }, 403);
+      }
+      if (!checkRateLimit(user.id, "update_user_role", 20)) {
+        return json({ success: false, error: "Rate limit exceeded for role updates" }, 429);
+      }
+
+      const targetUserId = String(body?.targetUserId || "").trim();
+      const targetRole = String(body?.targetRole || "").trim().toLowerCase();
+      const reason = String(body?.reason || `Role updated to ${targetRole}`).trim();
+      const allowedRoles = ["student", "admin", "super_admin", "support_agent", "student_support", "content_manager", "content_reviewer", "finance_manager", "sme_teacher", "readonly_analyst"];
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
+      }
+      if (!allowedRoles.includes(targetRole)) {
+        return json({ success: false, error: `Unsupported targetRole: ${targetRole}` }, 400);
+      }
+      if (targetRole === "super_admin" && callerRole !== "super_admin") {
+        return json({ success: false, error: "Only Super Admin can promote another user to Super Admin" }, 403);
+      }
+      if (targetUserId === user.id && targetRole !== "admin" && targetRole !== "super_admin") {
+        return json({ success: false, error: "Administrators cannot demote their own active account" }, 400);
+      }
+
+      const { data: targetProfile } = await supabaseAdmin
+        .from("profiles")
+        .select("id, email, role")
+        .eq("id", targetUserId)
+        .maybeSingle();
+
+      if (!targetProfile) {
+        return json({ success: false, error: "User profile not found" }, 404);
+      }
+
+      const targetEmailLower = String(targetProfile.email || "").toLowerCase();
+      if (FALLBACK_SUPER_ADMINS.has(targetEmailLower) && targetRole !== "admin" && targetRole !== "super_admin") {
+        return json({ success: false, error: "Primary Super Admin cannot be demoted" }, 403);
+      }
+
+      const profileRole = targetRole === "admin" || targetRole === "super_admin" ? "admin" : "student";
+      const staffRole = targetRole === "student" ? null : targetRole;
+      const staffStatus = targetRole === "student" ? null : "active";
+
+      const { error: profErr } = await supabaseAdmin
+        .from("profiles")
+        .update({
+          role: profileRole,
+          staff_role: staffRole,
+          staff_status: staffStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", targetUserId);
+
+      if (profErr) {
+        return json({ success: false, error: profErr.message || "Failed to update user role" }, 500);
+      }
+
+      try {
+        await supabaseAdmin.auth.admin.updateUserById(targetUserId, {
+          app_metadata: { role: profileRole, staff_role: staffRole },
+        });
+      } catch {}
+
+      await writeAudit({
+        module: "security",
+        action: `UPDATE_ROLE_${targetRole.toUpperCase()}`,
+        target_type: "student_account",
+        target_id: targetUserId,
+        target_user_id: targetUserId,
+        reason,
+        details: { targetRole, profileRole },
+      });
+
+      return json({ success: true, targetUserId, role: profileRole, staffRole });
     }
 
     if (action === "delete_user_permanently") {

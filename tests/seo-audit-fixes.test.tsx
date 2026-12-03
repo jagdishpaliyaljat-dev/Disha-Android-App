@@ -598,4 +598,378 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(descMatch![1].length).toBeLessThanOrEqual(156);
     });
   });
+
+  describe("Image Optimization (AVIF/WebP, Dimensions & Alt Text)", () => {
+    it("ships compressed AVIF & WebP brand logo assets smaller than PNG fallback", () => {
+      const pngStat = fs.statSync(path.join(ROOT, "public/brand-logo.png"));
+      const webpStat = fs.statSync(path.join(ROOT, "public/brand-logo.webp"));
+      const avifStat = fs.statSync(path.join(ROOT, "public/brand-logo.avif"));
+
+      expect(webpStat.size).toBeGreaterThan(1_000);
+      expect(avifStat.size).toBeGreaterThan(1_000);
+      expect(webpStat.size).toBeLessThan(pngStat.size);
+      expect(avifStat.size).toBeLessThan(pngStat.size);
+      expect(webpStat.size).toBeLessThan(20_000);
+      expect(avifStat.size).toBeLessThan(20_000);
+    });
+
+    it("uses <picture> AVIF/WebP sources with PNG fallback in index.html and AppLogo.tsx", () => {
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      expect(html).toContain('type="image/avif"');
+      expect(html).toContain('type="image/webp"');
+      expect(html).toContain("/brand-logo.avif");
+      expect(html).toContain("/brand-logo.webp");
+
+      const appLogo = fs.readFileSync(path.join(ROOT, "src/components/AppLogo.tsx"), "utf8");
+      expect(appLogo).toContain('srcSet="/brand-logo.avif"');
+      expect(appLogo).toContain('srcSet="/brand-logo.webp"');
+      expect(appLogo).toContain("width={64}");
+      expect(appLogo).toContain("height={64}");
+    });
+
+    it("ensures every <img> in public & student components has explicit width, height, and non-empty alt", () => {
+      const componentFiles = [
+        "src/components/AppLogo.tsx",
+        "src/components/BannerSlides.tsx",
+        "src/components/MCQQuestionBlocks.tsx",
+        "src/components/RichText.tsx",
+        "src/components/SessionLeaderboard.tsx",
+        "src/components/ui/LoadingScreen.tsx",
+        "src/components/ui/UserAvatar.tsx",
+        "src/components/battle/BattleAvatar.tsx",
+        "src/components/payment/PremiumUpgradeModal.tsx",
+        "src/components/news/GfmMarkdown.tsx",
+        "src/components/news/NewsPage.tsx",
+      ];
+
+      for (const relPath of componentFiles) {
+        const src = fs.readFileSync(path.join(ROOT, relPath), "utf8");
+        const imgTags = src.match(/<img[\s\S]*?\/>/g) || [];
+        expect(imgTags.length).toBeGreaterThan(0);
+        for (const tag of imgTags) {
+          expect(tag, `${relPath} missing width`).toMatch(/\bwidth=/);
+          expect(tag, `${relPath} missing height`).toMatch(/\bheight=/);
+          expect(tag, `${relPath} missing alt`).toMatch(/\balt=/);
+          expect(tag, `${relPath} has empty alt=""`).not.toMatch(/\balt=""/);
+        }
+      }
+    });
+
+    it("provides shared client-side WebP compression utility for uploaded assets", async () => {
+      const { compressImageToWebP } = await import("../src/utils/imageOptimizer");
+      expect(typeof compressImageToWebP).toBe("function");
+    });
+  });
+
+  describe("Direct Answer (80-120 words) & Semantic HTML <table>", () => {
+    it("renders Direct Answer lead (75-130 words) + semantic <table> & Q&A in index.html", () => {
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      const shellMatch = html.match(/id="crawler-fallback-shell"[\s\S]*?<header>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
+      expect(shellMatch).toBeTruthy();
+      const plainWords = shellMatch![1].replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
+      expect(plainWords.length).toBeGreaterThanOrEqual(75);
+      expect(plainWords.length).toBeLessThanOrEqual(130);
+
+      expect(html).toContain("<table");
+      expect(html).toContain("<caption>");
+      expect(html).toContain('<th scope="col"');
+      expect(html).toContain('<th scope="row"');
+    });
+
+    it("emits Direct Answer, semantic <table>, and FAQ in api/og-crawler across / and sub-routes", async () => {
+      const mod = await import("../api/og-crawler.js");
+      const handler = mod.default;
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+
+      const createMockRes = () => {
+        let statusCode = 200;
+        let body = "";
+        return {
+          setHeader: () => {},
+          status: (code: number) => {
+            statusCode = code;
+            return {
+              send: (html: string) => {
+                body = html;
+                return { statusCode, body };
+              },
+            };
+          },
+          getResult: () => ({ statusCode, body }),
+        };
+      };
+
+      try {
+        for (const route of ["/", "/live-tests", "/exam/ras"]) {
+          const mockRes = createMockRes();
+          await handler({ query: { route } } as any, mockRes);
+          const result = mockRes.getResult();
+          expect(result.statusCode).toBe(200);
+          expect(result.body).toContain("<table");
+          expect(result.body).toContain("<caption>");
+          expect(result.body).toContain('<th scope="col"');
+          expect(result.body).toContain("Frequently Asked Questions");
+        }
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+
+    it("includes semantic responsive HTML <table> in HomeTab, AboutPage, LiveTestsTab & PYQVaultTab", () => {
+      for (const file of [
+        "src/components/HomeTab.tsx",
+        "src/components/AboutPage.tsx",
+        "src/components/LiveTestsTab.tsx",
+        "src/components/PYQVaultTab.tsx",
+      ]) {
+        const src = fs.readFileSync(path.join(ROOT, file), "utf8");
+        expect(src, `${file} missing overflow-x-auto`).toContain("overflow-x-auto");
+        expect(src, `${file} missing <table>`).toContain("<table");
+        expect(src, `${file} missing <thead>`).toContain("<thead>");
+        expect(src, `${file} missing <th scope="col"`).toContain('<th scope="col"');
+        expect(src, `${file} missing <th scope="row"`).toContain('<th scope="row"');
+      }
+    });
+  });
+
+  describe("Internal Linking & Clean Navigation", () => {
+    it("keeps <nav> focused strictly on core public routes in App.tsx and index.html", () => {
+      const appSrc = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+      const navMatch = appSrc.match(/<nav aria-label="Desktop Navigation"[\s\S]*?<\/nav>/);
+      expect(navMatch).toBeTruthy();
+      const desktopNav = navMatch![0];
+      expect(desktopNav).toContain("href: '/'");
+      expect(desktopNav).toContain("href: '/topics'");
+      expect(desktopNav).toContain("href: '/pyq-vault'");
+      expect(desktopNav).toContain("href: '/live-tests'");
+      expect(desktopNav).toContain("href: '/test-series'");
+      expect(desktopNav).toContain("href: '/news'");
+      expect(desktopNav).not.toContain("href: '/wrong'");
+      expect(desktopNav).not.toContain("href: '/analytics'");
+      expect(desktopNav).not.toContain("href: '/profile'");
+      expect(desktopNav).not.toContain("href: '/admin'");
+
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      const navBlocks = html.match(/<nav aria-label="मुख्य नेविगेशन">[\s\S]*?<\/nav>/g) || [];
+      expect(navBlocks.length).toBeGreaterThanOrEqual(2);
+      for (const navBlock of navBlocks) {
+        expect(navBlock).toContain('href="/pyq-vault"');
+        expect(navBlock).toContain('href="/news"');
+        expect(navBlock).not.toContain('href="/privacy-policy"');
+        expect(navBlock).not.toContain('href="/terms-of-service"');
+      }
+      expect(html).toContain('<footer aria-label="Footer Links"');
+    });
+
+    it("provides contextual internal <a href> links across NewsPage, HomeTab, AboutPage, PYQVaultTab, LiveTestsTab & og-crawler", async () => {
+      for (const file of [
+        "src/components/news/NewsPage.tsx",
+        "src/components/HomeTab.tsx",
+        "src/components/AboutPage.tsx",
+        "src/components/LiveTestsTab.tsx",
+      ]) {
+        const src = fs.readFileSync(path.join(ROOT, file), "utf8");
+        expect(src, `${file} should link to /pyq-vault`).toContain('"/pyq-vault"');
+      }
+
+      const pyqSrc = fs.readFileSync(path.join(ROOT, "src/components/PYQVaultTab.tsx"), "utf8");
+      expect(pyqSrc).toContain('"/exam/ras"');
+      expect(pyqSrc).toContain('"/live-tests"');
+      expect(pyqSrc).toContain('"/topics"');
+
+      const newsSrc = fs.readFileSync(path.join(ROOT, "src/components/news/NewsPage.tsx"), "utf8");
+      expect(newsSrc).toContain('href={`/news/${encodeURIComponent(relArt.slug)}`}');
+      expect(newsSrc).toContain('"/exam/ras"');
+
+      const mod = await import("../api/og-crawler.js");
+      const handler = mod.default;
+      const createMockRes = () => {
+        let statusCode = 200;
+        let body = "";
+        return {
+          setHeader: () => {},
+          status: (code: number) => {
+            statusCode = code;
+            return { send: (html: string) => { body = html; return { statusCode, body }; } };
+          },
+          getResult: () => ({ statusCode, body }),
+        };
+      };
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      try {
+        const res = createMockRes();
+        await handler({ query: { slug: "rajasthan-cet-2026-exam-date-syllabus-admit-card" } } as any, res);
+        const out = res.getResult();
+        expect(out.statusCode).toBe(200);
+        expect(out.body).toContain('<nav aria-label="Primary Navigation"');
+        expect(out.body).toContain("Related Practice Hubs &amp; Exam Guides");
+        expect(out.body).toContain("https://dishapyq.online/pyq-vault");
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+  });
+
+  describe("Google Search Console & Bing Webmaster Tools Integration", () => {
+    it("emits google-site-verification and msvalidate.01 meta tags when env vars are configured", async () => {
+      const prevGsc = process.env.VITE_GOOGLE_SITE_VERIFICATION;
+      const prevBing = process.env.VITE_BING_SITE_VERIFICATION;
+      process.env.VITE_GOOGLE_SITE_VERIFICATION = "gsc-test-token-123";
+      process.env.VITE_BING_SITE_VERIFICATION = "bing-test-token-456";
+
+      const mod = await import("../api/og-crawler.js");
+      const handler = mod.default;
+      let body = "";
+      let statusCode = 200;
+      const res = {
+        setHeader: () => {},
+        status: (code: number) => {
+          statusCode = code;
+          return { send: (html: string) => { body = html; } };
+        },
+      };
+
+      try {
+        await handler({ query: { route: "/" } } as any, res);
+        expect(statusCode).toBe(200);
+        expect(body).toContain('<meta name="google-site-verification" content="gsc-test-token-123" />');
+        expect(body).toContain('<meta name="msvalidate.01" content="bing-test-token-456" />');
+      } finally {
+        if (prevGsc === undefined) delete process.env.VITE_GOOGLE_SITE_VERIFICATION;
+        else process.env.VITE_GOOGLE_SITE_VERIFICATION = prevGsc;
+        if (prevBing === undefined) delete process.env.VITE_BING_SITE_VERIFICATION;
+        else process.env.VITE_BING_SITE_VERIFICATION = prevBing;
+      }
+    });
+
+    it("serves valid XML from api/sitemap.js and matches IndexNow key file", async () => {
+      const keyTxt = fs.readFileSync(path.join(ROOT, "public/dishapyq-indexnow-2026.txt"), "utf8").trim();
+      expect(keyTxt).toBe("dishapyq-indexnow-2026");
+
+      const sitemapMod = await import("../api/sitemap.js");
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      let xml = "";
+      let statusCode = 200;
+      const headers: Record<string, string> = {};
+      const res = {
+        setHeader: (k: string, v: string) => {
+          headers[k] = v;
+        },
+        status: (code: number) => {
+          statusCode = code;
+          return { send: (payload: string) => { xml = payload; } };
+        },
+      };
+
+      try {
+        await sitemapMod.default({} as any, res);
+        expect(statusCode).toBe(200);
+        expect(headers["Content-Type"]).toContain("application/xml");
+        expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+        expect(xml).toContain("https://dishapyq.online/pyq-vault");
+        expect(xml).toContain("https://dishapyq.online/exam/ras");
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+  });
+
+  describe("Search & AI Crawler Permissions (robots.txt + vercel.json)", () => {
+    it("explicitly allows Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User & ClaudeBot", () => {
+      const robots = fs.readFileSync(path.join(ROOT, "public/robots.txt"), "utf8");
+      for (const bot of [
+        "Googlebot",
+        "Google-Extended",
+        "Bingbot",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "GPTBot",
+        "PerplexityBot",
+        "Perplexity-User",
+        "ClaudeBot",
+        "Claude-SearchBot",
+        "Claude-User",
+        "Applebot",
+        "DuckDuckBot",
+      ]) {
+        expect(robots).toContain(`User-agent: ${bot}`);
+      }
+      expect(robots).toContain("Allow: /");
+      expect(robots).toContain("Allow: /llms.txt");
+      expect(robots).toContain("Allow: /llms-full.txt");
+
+      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+      const rootRewrite = vercel.rewrites.find((r: any) => r.source === "/");
+      expect(rootRewrite.has[0].value).toContain("OAI-SearchBot");
+      expect(rootRewrite.has[0].value).toContain("ChatGPT-User");
+      expect(rootRewrite.has[0].value).toContain("PerplexityBot");
+      expect(rootRewrite.has[0].value).toContain("Perplexity-User");
+      expect(rootRewrite.has[0].value).toContain("Bingbot");
+      expect(rootRewrite.has[0].value).toContain("Claude-SearchBot");
+    });
+  });
+
+  describe("Google Analytics (GA4) & Open Graph Social Sharing", () => {
+    it("loads real gtag/js for GA4 in index.html and allows GA4/GTM domains in vercel.json CSP", () => {
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      expect(html).toContain("https://www.googletagmanager.com/gtag/js?id=G-4FG18C4EE5");
+      expect(html).toContain("send_page_view: false");
+      expect(html).toContain('property="og:title"');
+      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.png"');
+      expect(html).toContain('name="twitter:image" content="https://dishapyq.online/og-preview.png"');
+
+      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+      const globalHeader = vercel.headers.find((h: any) => h.source === "/(.*)");
+      const csp = globalHeader.headers.find((h: any) => h.key === "Content-Security-Policy")?.value || "";
+      expect(csp).toContain("https://www.googletagmanager.com");
+      expect(csp).toContain("https://www.google-analytics.com");
+      expect(csp).toContain("https://*.google-analytics.com");
+    });
+
+    it("guards og:image against base64 data: URIs in resolvePublicOgImageUrl and api/og-crawler", async () => {
+      const { resolvePublicOgImageUrl } = await import("../src/config/siteConfig");
+      expect(resolvePublicOgImageUrl("data:image/webp;base64,AAA", "https://dishapyq.online")).toBe(
+        "https://dishapyq.online/og-preview.png"
+      );
+      expect(resolvePublicOgImageUrl("/custom-card.png", "https://dishapyq.online")).toBe(
+        "https://dishapyq.online/custom-card.png"
+      );
+
+      const ogMod = await import("../api/og-crawler.js");
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = async () =>
+        ({
+          ok: true,
+          json: async () => [
+            {
+              title: "CET Exam Date 2026",
+              excerpt: "Official update",
+              cover_image_url: "data:image/webp;base64,AAAA",
+              category: "CET",
+            },
+          ],
+        }) as Response;
+
+      let body = "";
+      let statusCode = 200;
+      const res = {
+        setHeader: () => {},
+        status: (code: number) => {
+          statusCode = code;
+          return { send: (html: string) => { body = html; } };
+        },
+      };
+      try {
+        await ogMod.default({ query: { slug: "cet-exam-date-2026" } } as any, res);
+        expect(statusCode).toBe(200);
+        expect(body).toContain('<meta property="og:image" content="https://dishapyq.online/og-preview.png" />');
+        expect(body).toContain('<meta name="twitter:image:alt"');
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+  });
 });

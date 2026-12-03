@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from "../config/siteConfig";
+import { SITE_CONFIG, resolvePublicOgImageUrl } from "../config/siteConfig";
 
 /**
  * Dynamic SEO, Open Graph & Schema.org JSON-LD manager for DishaPYQ.
@@ -71,9 +71,12 @@ export function updateDocumentHead(meta: SEOMetadata): void {
     meta.robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
   );
 
-  // 3. Google Site Verification
+  // 3. Google & Bing Site Verification
   if (SITE_CONFIG.googleSiteVerification) {
     setMeta("name", "google-site-verification", SITE_CONFIG.googleSiteVerification);
+  }
+  if (SITE_CONFIG.bingSiteVerification) {
+    setMeta("name", "msvalidate.01", SITE_CONFIG.bingSiteVerification);
   }
 
   // 4. Canonical URL & clean hreflang (avoid duplicate ?lang=hi query URLs)
@@ -95,7 +98,7 @@ export function updateDocumentHead(meta: SEOMetadata): void {
   // 5. OpenGraph Social Sharing Card Tags
   const isLocal = typeof window !== "undefined" && (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"));
   const origin = isLocal && typeof window !== "undefined" ? window.location.origin : SITE_CONFIG.domain;
-  const ogImg = meta.ogImage || `${origin}/og-preview.png`;
+  const ogImg = resolvePublicOgImageUrl(meta.ogImage, origin);
 
   setMeta("property", "og:title", meta.title);
   setMeta("property", "og:description", meta.description);

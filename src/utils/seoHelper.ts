@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from "../config/siteConfig";
+import { SITE_CONFIG, resolvePublicOgImageUrl } from "../config/siteConfig";
 
 export interface SEOOptions {
   title: string;
@@ -110,6 +110,9 @@ export function updateSEOHead(options: SEOOptions) {
   if (SITE_CONFIG.googleSiteVerification) {
     setMeta("name", "google-site-verification", SITE_CONFIG.googleSiteVerification);
   }
+  if (SITE_CONFIG.bingSiteVerification) {
+    setMeta("name", "msvalidate.01", SITE_CONFIG.bingSiteVerification);
+  }
 
   // Robots Tag (plus googlebot/bingbot alignment)
   const robotsValue = options.noindex
@@ -125,9 +128,9 @@ export function updateSEOHead(options: SEOOptions) {
   setLink("alternate", null, { hreflang: "en" });
   setLink("alternate", options.noindex ? null : fullUrl, { hreflang: "x-default" });
 
-  // 4. OpenGraph Tags (defaulting to 1200x630 PNG social card)
-  const isDefaultImg = !options.ogImage;
-  const effectiveImage = options.ogImage || `${origin}/og-preview.png`;
+  // 4. OpenGraph Tags (defaulting to 1200x630 PNG social card; ignore data: URIs)
+  const effectiveImage = resolvePublicOgImageUrl(options.ogImage, origin);
+  const isDefaultImg = effectiveImage === `${origin}/og-preview.png`;
   setMeta("property", "og:title", options.title);
   setMeta("property", "og:description", options.description);
   setMeta("property", "og:type", options.ogType || "website");

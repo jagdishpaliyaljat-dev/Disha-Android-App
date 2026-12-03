@@ -10,6 +10,7 @@ export const SITE_CONFIG = {
   tagline: "Previous Year Questions & Precision Learning",
   englishTagline: "Previous Year Questions & Precision Learning",
   googleSiteVerification: process.env.VITE_GOOGLE_SITE_VERIFICATION || "",
+  bingSiteVerification: process.env.VITE_BING_SITE_VERIFICATION || "",
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || "G-4FG18C4EE5",
   telegramChannelUrl: process.env.VITE_TELEGRAM_CHANNEL_URL || "https://t.me/disha2020_official",
 };
@@ -22,4 +23,23 @@ export function getSiteDomain(_req?: { protocol?: string; get?: (header: string)
     return window.location.origin;
   }
   return "https://dishapyq.online";
+}
+
+/**
+ * Ensures Open Graph / Twitter share images are always valid public HTTPS/HTTP URLs
+ * (rejecting base64 data: URIs which WhatsApp, X, and LinkedIn scrapers drop).
+ */
+export function resolvePublicOgImageUrl(rawImage?: string | null, origin: string = SITE_CONFIG.domain): string {
+  const defaultImg = `${origin}/og-preview.png`;
+  const trimmed = typeof rawImage === "string" ? rawImage.trim() : "";
+  if (!trimmed || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
+    return defaultImg;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/")) {
+    return `${origin}${trimmed}`;
+  }
+  return defaultImg;
 }

@@ -160,6 +160,16 @@ export async function sendBroadcastNotification(
         console.warn("[Broadcast] Supabase insert warning:", error.message);
         return { success: false, id, error: `क्लाउड सिंक विफल: ${error.message}` };
       }
+
+      // Best-effort background FCM push for Android devices
+      supabase.functions.invoke("send-fcm-push", {
+        body: {
+          mode: "broadcast",
+          title: record.hindiTitle || record.title,
+          message: record.hindiMessage || record.message,
+          actionUrl: record.actionUrl || undefined,
+        },
+      }).catch(() => {});
     } catch (err: any) {
       console.warn("[Broadcast] Supabase network error:", err?.message);
       return { success: false, id, error: `नेटवर्क त्रुटि: ${err?.message || "क्लाउड से संपर्क नहीं हो सका"}` };

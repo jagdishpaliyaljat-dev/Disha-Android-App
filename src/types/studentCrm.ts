@@ -203,6 +203,7 @@ export interface Student360Profile {
     daily_goal_questions: number;
     streak_days: number;
     status: string;
+    role?: string;
     blocked: boolean;
     account_restricted_until: string | null;
     restriction_reason: string | null;

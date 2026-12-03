@@ -19,6 +19,7 @@ import { HomeBroadcastBanner } from "./notifications/HomeBroadcastBanner";
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { navigateInApp } from "../utils/routeNavigation";
 import {
   CHAPTERS_DATA,
   ALL_QUESTIONS,
@@ -705,6 +706,121 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </motion.button>
             )}
           </div>
+        </section>
+
+        {/* 4. DIRECT ANSWER SUMMARY, PLANS TABLE & FAQ (SEO & Quick Clarity) */}
+        <section
+          aria-label="Exam Overview, Plans Table and FAQ"
+          className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4 select-text"
+        >
+          <div className="space-y-1.5">
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50">
+              DishaPYQ क्या है? (Direct Answer &amp; Exam Overview)
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
+              <strong>DishaPYQ</strong> राजस्थान व राष्ट्रीय प्रतियोगी परीक्षाओं (<strong>RPSC RAS, REET Level 1 &amp; 2, RSSB CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC और SSC</strong>) के पिछले वर्षों के प्रश्नों (PYQs) व लाइव मॉक टेस्ट के अभ्यास का द्विभाषी ऐप है। यहाँ आधिकारिक उत्तर कुंजी, हिंदी व अंग्रेजी व्याख्या, Mistake Bank रिविज़न और RPSC के <strong>5th Option (E) OMR नियम व 1/3rd नेगेटिव मार्किंग</strong> के साथ ऑफलाइन अभ्यास मिलता है। फ्री प्लान ₹0 में है, और Disha VIP ₹1 (7-दिन ट्रायल), ₹10/माह व ₹149/वर्ष में उपलब्ध है।
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#31275E]">
+            <table className="w-full text-left border-collapse text-xs">
+              <caption className="sr-only">DishaPYQ Plans and Features Comparison Table</caption>
+              <thead>
+                <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                  <th scope="col" className="py-2 px-3 font-black">Plan</th>
+                  <th scope="col" className="py-2 px-3 font-black">Price</th>
+                  <th scope="col" className="py-2 px-3 font-black">Key Benefits</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Free Plan</th>
+                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹0</td>
+                  <td className="py-2 px-3">Bilingual PYQs, Topic Quizzes &amp; Demo Live Tests</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">7-Day Trial</th>
+                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹1</td>
+                  <td className="py-2 px-3">Ad-Free VIP Practice, Full Series &amp; AI Doubt Tutor</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Monthly VIP</th>
+                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹10 / mo</td>
+                  <td className="py-2 px-3">Unlimited Mock Tests, OMR Tests &amp; AI Solutions</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Yearly VIP</th>
+                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹149 / yr</td>
+                  <td className="py-2 px-3">Full 1-Year VIP Access, State Merit Rank &amp; PDFs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-2.5 pt-1">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
+              अक्सर पूछे जाने वाले प्रश्न (FAQ)
+            </h2>
+            <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300 font-hindi">
+              <div>
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">क्या प्रश्न हिंदी और अंग्रेजी दोनों भाषाओं में हैं?</h3>
+                <p>हाँ, प्रश्न, विकल्प और व्याख्या हिंदी तथा अंग्रेजी दोनों में उपलब्ध हैं।</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">क्या इसमें RPSC का 5वां विकल्प (E) OMR नियम शामिल है?</h3>
+                <p>हाँ, लाइव मॉक टेस्ट व फुल एग्जाम मोड में 5th Option (E) और 1/3rd नेगेटिव मार्किंग नियम लागू रहता है।</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] space-y-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Quick Exam &amp; Topic Practice Links
+            </h2>
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              {[
+                { href: "/pyq-vault", label: "Official PYQ Vault" },
+                { href: "/topics", label: "Topic-Wise MCQs" },
+                { href: "/live-tests", label: "Live Mock Tests" },
+                { href: "/test-series", label: "Test Series" },
+                { href: "/news", label: "Exam News" },
+                { href: "/exam/ras", label: "RPSC RAS" },
+                { href: "/exam/reet", label: "REET Level 1 & 2" },
+                { href: "/exam/cet", label: "Rajasthan CET" },
+                { href: "/exam/patwar", label: "Patwar PYQ" },
+                { href: "/exam/high-court-ldc", label: "High Court LDC" },
+                { href: "/topics/rajasthan-history", label: "Rajasthan History" },
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => navigateInApp(link.href, e)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <footer aria-label="Platform Information" className="pt-2 border-t border-slate-100 dark:border-[#31275E] flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            {[
+              { href: "/about", label: "About Us" },
+              { href: "/contact", label: "Contact" },
+              { href: "/privacy-policy", label: "Privacy Policy" },
+              { href: "/terms-of-service", label: "Terms" },
+              { href: "/disclaimer", label: "Disclaimer" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => navigateInApp(item.href, e)}
+                className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </footer>
         </section>
       </main>
 

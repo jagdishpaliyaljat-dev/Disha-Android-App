@@ -600,7 +600,11 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                     <div className="w-full h-24 rounded-lg overflow-hidden bg-slate-100 dark:bg-[#130E26] relative">
                       <img
                         src={file.previewUrl}
-                        alt={`Page ${file.pageNumber}`}
+                        alt={`Uploaded question paper page ${file.pageNumber}`}
+                        width={160}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                       <span className="absolute bottom-1 left-1 bg-[#7045D8]/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md tabular-nums shadow-xs">

@@ -8,7 +8,8 @@ export interface DirectNotificationRecord {
   sent_by: string | null;
   title: string;
   message: string;
-  type: "info" | "reminder" | "reward" | "warning";
+  type: "info" | "reminder" | "reward" | "warning" | "promo";
+  action_url?: string | null;
   is_read: boolean;
   read_at: string | null;
   created_at: string;
@@ -25,10 +26,11 @@ export function mapDirectNotificationToAppNotification(row: DirectNotificationRe
     message: row.message,
     hindiMessage: row.message,
     category: (row.type === "reward" ? "study" : row.type === "warning" ? "exam" : "study") as any,
-    priority: (row.type === "warning" ? "urgent" : row.type === "reward" ? "high" : "normal") as any,
+    priority: (row.type === "warning" ? "urgent" : row.type === "reward" || row.type === "promo" ? "high" : "normal") as any,
     timestamp: row.created_at || new Date().toISOString(),
     read: Boolean(row.is_read),
-    actionType: "none",
+    actionType: row.action_url && /^https?:\/\//i.test(row.action_url) ? "open_link" : "none",
+    actionData: row.action_url && /^https?:\/\//i.test(row.action_url) ? { url: row.action_url } : undefined,
   };
 }
 
@@ -55,7 +57,7 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
   try {
     const { data, error } = await supabase
       .from("user_direct_notifications")
-      .select("id, user_id, sent_by, title, message, type, is_read, read_at, created_at")
+      .select("id, user_id, sent_by, title, message, type, action_url, is_read, read_at, created_at")
       .eq("user_id", targetId)
       .order("created_at", { ascending: false })
       .limit(50);

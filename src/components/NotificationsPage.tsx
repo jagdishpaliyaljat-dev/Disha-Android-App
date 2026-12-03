@@ -26,7 +26,8 @@ import {
 import {
   NotificationSettings,
   loadNotificationSettings,
-  saveNotificationSettings
+  saveNotificationSettings,
+  openExternalNotificationLink
 } from "../utils/notificationsStorage";
 import {
   getNotificationPermission,
@@ -228,10 +229,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     }
 
     if (notif.actionType === "open_link" && notif.actionData?.url) {
-      const url = notif.actionData.url;
-      if (/^https?:\/\//i.test(url)) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
+      openExternalNotificationLink(notif.actionData.url);
       return;
     }
 

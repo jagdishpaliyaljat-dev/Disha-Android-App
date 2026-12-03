@@ -25,6 +25,8 @@ export default defineConfig(({ command }) => {
           'pwa-512x512.png',
           'pwa-maskable-192x192.png',
           'pwa-maskable-512x512.png',
+          'brand-logo.avif',
+          'brand-logo.webp',
           'og-preview.png',
           'icon.svg'
         ],
@@ -243,6 +245,20 @@ export default defineConfig(({ command }) => {
           navigateFallback: 'index.html',
         },
       }),
+      {
+        name: 'search-engine-verification-meta',
+        transformIndexHtml(html) {
+          const gsc = (process.env.VITE_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+          const bing = (process.env.VITE_BING_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION || '').trim();
+          const escapeAttr = (v: string) =>
+            v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const tags: string[] = [];
+          if (gsc) tags.push(`    <meta name="google-site-verification" content="${escapeAttr(gsc)}" />`);
+          if (bing) tags.push(`    <meta name="msvalidate.01" content="${escapeAttr(bing)}" />`);
+          if (tags.length === 0) return html;
+          return html.replace('</head>', `${tags.join('\n')}\n  </head>`);
+        },
+      },
     ],
     resolve: {
       dedupe: ['react', 'react-dom', 'lucide-react', 'motion'],

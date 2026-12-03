@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { triggerAdminToast } from "../../utils/adminToast";
+import { compressImageToWebP } from "../../utils/imageOptimizer";
 import {
   FileText,
   Upload,
@@ -1125,7 +1126,11 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                                 <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
                                   <img
                                     src={block.imageUrl}
-                                    alt={block.imageAlt || "Preview"}
+                                    alt={block.imageAlt || "Article block image preview"}
+                                    width={400}
+                                    height={144}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-full object-cover"
                                     onError={e => {
                                       (e.target as any).style.display = "none";
@@ -1312,9 +1317,17 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={e => {
+                            onChange={async e => {
                               const file = e.target.files?.[0];
-                              if (file) {
+                              if (!file) return;
+                              try {
+                                const webpDataUrl = await compressImageToWebP(file, {
+                                  maxWidth: 1200,
+                                  maxHeight: 675,
+                                  quality: 0.82,
+                                });
+                                handleUpdateArticleField("coverImageUrl", webpDataUrl);
+                              } catch {
                                 const reader = new FileReader();
                                 reader.onload = ev => {
                                   if (ev.target?.result) {
@@ -1331,7 +1344,10 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         <div className="relative w-full h-40 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
                           <img
                             src={editingArticleData.coverImageUrl}
-                            alt="Cover preview"
+                            alt={editingArticleData.title ? `${editingArticleData.title} cover preview` : "Article cover preview"}
+                            width={400}
+                            height={160}
+                            decoding="async"
                             className="w-full h-full object-cover"
                             onError={e => {
                               (e.target as any).style.display = "none";

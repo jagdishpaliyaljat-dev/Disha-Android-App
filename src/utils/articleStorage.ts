@@ -228,7 +228,7 @@ export function normalizeArticle(raw: any): NewsArticle {
           }
           case "image":
             return b.imageUrl
-              ? `<figure><img src="${b.imageUrl}" alt="${b.imageAlt || ""}" />${b.imageCaption ? `<figcaption>${b.imageCaption}</figcaption>` : ""}</figure>`
+              ? `<figure><img src="${b.imageUrl}" alt="${b.imageAlt || "DishaPYQ Exam Guide Illustration"}" width="1200" height="675" loading="lazy" decoding="async" />${b.imageCaption ? `<figcaption>${b.imageCaption}</figcaption>` : ""}</figure>`
               : "";
           case "divider":
             return "<hr />";

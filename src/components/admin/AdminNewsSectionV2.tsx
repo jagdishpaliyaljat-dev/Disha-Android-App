@@ -775,7 +775,11 @@ export function AdminNewsSection({
                       {article.coverImageUrl && (
                         <img
                           src={article.coverImageUrl}
-                          alt=""
+                          alt={article.title || "Article thumbnail"}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
                           className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-50"
                         />
                       )}
@@ -861,7 +865,7 @@ export function AdminNewsSection({
                             <div className="flex items-center gap-4">
                               <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0">
                                 {article.coverImageUrl ? (
-                                  <img src={article.coverImageUrl} alt="" className="w-full h-full object-cover" />
+                                  <img src={article.coverImageUrl} alt={article.title || "Article thumbnail"} width={48} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center text-slate-300">
                                     <Newspaper className="w-6 h-6" />

@@ -18,6 +18,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { AppLogo } from "./AppLogo";
+import { navigateInApp } from "../utils/routeNavigation";
 
 interface AboutPageProps {
   onNavigateHome: () => void;
@@ -144,11 +145,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Disha PYQ is a dedicated competitive-exam learning and previous year question practice platform designed to help Rajasthan and national exam aspirants master RPSC, RSMSSB, REET, CET, RAS, and other competitive examinations.
-          </p>
-
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Our goal is to make exam preparation structured, accessible, and highly effective through authentic topic-wise PYQs, simulated mock tests, and instant AI analytics.
+            <strong>DishaPYQ</strong> is an independent competitive-exam preparation platform for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice authentic{" "}
+            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Previous Year Questions (PYQs)</a>{" "}
+            and{" "}
+            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">topic-wise bilingual MCQs</a>{" "}
+            with verified board answer keys, Hindi &amp; English explanations, Mistake Bank spaced repetition, offline PWA caching, and{" "}
+            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">5th Option (E) OMR mock tests</a>. Core PYQ practice is free at <strong>₹0</strong>, while <strong>Disha VIP</strong> (ad-free mock tests &amp; AI Doubt Tutor) offers a <strong>₹1 7-day trial</strong>, <strong>₹10/month</strong>, and <strong>₹149/year</strong>.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
@@ -195,6 +197,36 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </p>
           </div>
 
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] shadow-2xs">
+            <table className="w-full text-left border-collapse text-xs">
+              <caption className="sr-only">DishaPYQ Free Plan vs Disha VIP Feature Comparison</caption>
+              <thead>
+                <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                  <th scope="col" className="py-2.5 px-3 font-black">Feature / Rule</th>
+                  <th scope="col" className="py-2.5 px-3 font-black">Free Plan (₹0)</th>
+                  <th scope="col" className="py-2.5 px-3 font-black">Disha VIP (₹1 / ₹10 / ₹149)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Official PYQ Vault &amp; Topic MCQs</th>
+                  <td className="py-2.5 px-3">Daily Bilingual Practice</td>
+                  <td className="py-2.5 px-3">Unlimited Papers &amp; Keys</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">5th Option (E) OMR &amp; -1/3rd Marking</th>
+                  <td className="py-2.5 px-3">Free Demo Live Tests</td>
+                  <td className="py-2.5 px-3">All Full-Length Mock Series</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">AI Doubt Tutor &amp; Experience</th>
+                  <td className="py-2.5 px-3">Standard (Ad-supported)</td>
+                  <td className="py-2.5 px-3">Unlimited AI Tutor &amp; Ad-Free</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {offerings.map((item) => {
               const Icon = item.icon;
@@ -233,16 +265,43 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </p>
         </section>
 
-        {/* 5. Why Choose Disha PYQ? */}
+        {/* 5. Why Choose Disha PYQ? — Q&A */}
         <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-3.5">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
-              Why Choose Disha PYQ?
+              Frequently Asked Questions (Why Choose DishaPYQ?)
             </h2>
           </div>
 
-          <ul className="space-y-2.5 pt-1">
+          <div className="space-y-3 pt-1">
+            <div>
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                Which exams are supported on DishaPYQ?
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                DishaPYQ covers RPSC RAS, REET (Level 1 &amp; 2), Rajasthan CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC, SSC, and UPSC Prelims.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                Does DishaPYQ work offline and support bilingual Hindi &amp; English?
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                Yes. Questions, options, and solutions support Hindi and English, and IndexedDB caching enables offline revision across mobile and web devices.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                What are Disha VIP pricing plans?
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                Core PYQs cost ₹0 forever. Optional Disha VIP plans are ₹1 for a 7-day trial, ₹10 monthly, and ₹149 yearly.
+              </p>
+            </div>
+          </div>
+
+          <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
             {whyChoosePoints.map((point) => (
               <li key={point} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <span className="p-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
@@ -311,49 +370,73 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </div>
         </section>
 
-        {/* 9. Trust & Legal Navigation Links */}
-        <section className="pt-4 border-t border-slate-200 dark:border-[#31275E] text-center space-y-3">
+        {/* 9. Trust & Legal Navigation Links (Semantic Footer <a> Links) */}
+        <footer aria-label="Legal and Info Footer" className="pt-4 border-t border-slate-200 dark:border-[#31275E] text-center space-y-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <button
-              onClick={onNavigateHome}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigateHome();
+              }}
               className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
             >
               Home
-            </button>
+            </a>
             <span>•</span>
-            <button
-              onClick={onOpenPrivacyPolicy}
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenPrivacyPolicy) onOpenPrivacyPolicy();
+                else navigateInApp("/privacy-policy", e);
+              }}
               className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
             >
               Privacy Policy
-            </button>
+            </a>
             <span>•</span>
-            <button
-              onClick={onOpenTerms}
+            <a
+              href="/terms-of-service"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenTerms) onOpenTerms();
+                else navigateInApp("/terms-of-service", e);
+              }}
               className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
             >
-              Terms & Conditions
-            </button>
+              Terms &amp; Conditions
+            </a>
             <span>•</span>
-            <button
-              onClick={onOpenContact}
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenContact) onOpenContact();
+                else navigateInApp("/contact", e);
+              }}
               className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
             >
               Contact Us
-            </button>
+            </a>
             <span>•</span>
-            <button
-              onClick={onOpenDisclaimer}
+            <a
+              href="/disclaimer"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenDisclaimer) onOpenDisclaimer();
+                else navigateInApp("/disclaimer", e);
+              }}
               className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
             >
               Disclaimer
-            </button>
+            </a>
           </div>
 
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             © 2026 Disha PYQ. All rights reserved. Competitive Exam Preparation Platform.
           </p>
-        </section>
+        </footer>
       </main>
     </div>
   );

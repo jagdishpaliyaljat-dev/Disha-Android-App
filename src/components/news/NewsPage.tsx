@@ -953,10 +953,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <figure key={blk.id || idx} className="my-7 space-y-2">
             <div className="relative group overflow-hidden rounded-3xl border border-slate-200 dark:border-[#31275E] bg-slate-100 dark:bg-[#1B1536] aspect-[16/9] max-h-96 shadow-sm">
-              <img
-                src={blk.imageUrl}
-                alt={blk.imageAlt || "Article Image"}
-                width={1200}
+                <img
+                  src={blk.imageUrl}
+                  alt={blk.imageAlt || activeArticle?.title || "DishaPYQ Article Image"}
+                  width={1200}
                 height={675}
                 decoding="async"
                 referrerPolicy="no-referrer"
@@ -1286,6 +1286,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <img
                     src={imageUrl}
                     alt={title}
+                    width={224}
+                    height={240}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="max-h-48 md:max-h-60 w-auto object-contain rounded-xl shadow-md transition-transform hover:scale-105 duration-300"
                     loading="lazy"
@@ -1426,13 +1429,29 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             Practice topic-wise previous year solved questions (PYQs) and live mock tests for competitive examinations for free.
           </p>
         </div>
-        <button
-          onClick={onNavigateHome}
-          className="w-full sm:w-auto px-6 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-semibold rounded-xl text-xs sm:text-sm transition-all duration-180 border border-[#A78BFA]/50 shadow-md active:scale-95 cursor-pointer shrink-0 flex items-center justify-center gap-2 whitespace-nowrap group"
-        >
-          <span>Start Practice</span>
-          <span className="text-amber-500 group-hover:translate-x-1 transition-transform">→</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+          <a
+            href="/pyq-vault"
+            onClick={(e) => {
+              e.preventDefault();
+              handleInternalLinkClick("/pyq-vault");
+            }}
+            className="flex-1 sm:flex-none px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-semibold rounded-xl text-xs sm:text-sm transition-all duration-180 border border-[#A78BFA]/50 shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap group"
+          >
+            <span>Practice PYQs</span>
+            <span className="text-amber-400 group-hover:translate-x-1 transition-transform">→</span>
+          </a>
+          <a
+            href="/live-tests"
+            onClick={(e) => {
+              e.preventDefault();
+              handleInternalLinkClick("/live-tests");
+            }}
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl text-xs sm:text-sm transition-all border border-white/25 flex items-center justify-center whitespace-nowrap"
+          >
+            Live Tests
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -1633,7 +1652,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 {activeArticle.authorPhotoUrl ? (
                   <img
                     src={activeArticle.authorPhotoUrl}
-                    alt=""
+                    alt={activeArticle.authorName || "DishaPYQ Author"}
                     width={40}
                     height={40}
                     decoding="async"
@@ -1682,6 +1701,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     alt={activeArticle.title}
                     width={1200}
                     height={675}
+                    loading="eager"
+                    fetchPriority="high"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover cursor-zoom-in"
@@ -1829,6 +1850,41 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 );
               })()}
 
+              {/* Contextual Internal Links to Core Practice & Exam Hubs */}
+              <section
+                aria-label="Related Exam Practice Links"
+                className="mt-8 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3"
+              >
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50">
+                  Related PYQ Papers &amp; Exam Practice Hubs
+                </h3>
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  {[
+                    { href: "/pyq-vault", label: "Official PYQ Vault" },
+                    { href: "/topics", label: "Topic-Wise MCQs" },
+                    { href: "/live-tests", label: "Live OMR Tests" },
+                    { href: "/test-series", label: "Exam Test Series" },
+                    { href: "/exam/ras", label: "RPSC RAS PYQs" },
+                    { href: "/exam/reet", label: "REET Level 1 & 2" },
+                    { href: "/exam/cet", label: "Rajasthan CET" },
+                    { href: "/exam/patwar", label: "Patwar Old Papers" },
+                    { href: "/exam/high-court-ldc", label: "High Court LDC" },
+                  ].map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleInternalLinkClick(item.href);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </section>
+
               {/* Related Articles / Related Section */}
               {relatedArticles.length > 0 && (
                 <section className="mt-10 pt-8 border-t border-slate-200 dark:border-[#31275E] space-y-5">
@@ -1864,6 +1920,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                               <img
                                 src={relArt.coverImageUrl}
                                 alt={relArt.title}
+                                width={640}
+                                height={360}
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                                 loading="lazy"
@@ -1878,7 +1937,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                           </div>
 
                           <h4 className="text-sm font-black text-slate-900 dark:text-slate-50 line-clamp-2 leading-snug group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors">
-                            {relArt.title}
+                            <a
+                              href={`/news/${encodeURIComponent(relArt.slug)}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleSelectArticle(relArt.slug);
+                              }}
+                              className="hover:underline"
+                            >
+                              {relArt.title}
+                            </a>
                           </h4>
 
                           <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
@@ -1893,9 +1962,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                               day: "numeric",
                             })}
                           </span>
-                          <span className="font-extrabold text-[#7045D8] dark:text-[#A78BFA] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                          <a
+                            href={`/news/${encodeURIComponent(relArt.slug)}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleSelectArticle(relArt.slug);
+                            }}
+                            className="font-extrabold text-[#7045D8] dark:text-[#A78BFA] flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                          >
                             Read →
-                          </span>
+                          </a>
                         </div>
                       </div>
                     ))}
@@ -1908,9 +1985,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 {activeArticle.authorPhotoUrl ? (
                   <img
                     src={activeArticle.authorPhotoUrl}
-                    alt=""
+                    alt={activeArticle.authorName || "DishaPYQ Author"}
                     width={48}
                     height={48}
+                    loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-[#7045D8]/20 dark:ring-[#A78BFA]/25"
@@ -2036,6 +2114,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <img
                 src={zoomedImage.url}
                 alt={zoomedImage.alt}
+                width={1200}
+                height={675}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="max-w-full max-h-[85vh] object-contain rounded-2xl"
               />
@@ -2201,6 +2282,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   alt={heroArticle.title}
                   width={1200}
                   height={675}
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
@@ -2304,7 +2387,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   </div>
 
                   <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 leading-snug line-clamp-2 font-hindi group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors">
-                    {getDisplayArticleTitle(article)}
+                    <a
+                      href={`/news/${encodeURIComponent(article.slug)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleSelectArticle(article.slug);
+                      }}
+                      className="hover:underline"
+                    >
+                      {getDisplayArticleTitle(article)}
+                    </a>
                   </h3>
 
                   <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-hindi">
@@ -2323,9 +2416,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     })}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[#7045D8] dark:text-[#A78BFA] text-xs font-semibold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <a
+                      href={`/news/${encodeURIComponent(article.slug)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleSelectArticle(article.slug);
+                      }}
+                      className="text-[#7045D8] dark:text-[#A78BFA] text-xs font-semibold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
+                    >
                       Read More <ArrowRight className="w-3 h-3 text-amber-500" />
-                    </span>
+                    </a>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -2344,6 +2445,40 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             ))}
           </div>
         )}
+
+        {/* News Hub Contextual Internal Links */}
+        <section
+          aria-label="Exam Practice Hubs"
+          className="mt-8 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 space-y-2.5 shadow-xs"
+        >
+          <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
+            Explore Related PYQ Papers &amp; Mock Tests
+          </h2>
+          <div className="flex flex-wrap gap-2 text-xs font-bold">
+            {[
+              { href: "/pyq-vault", label: "Official PYQ Vault" },
+              { href: "/topics", label: "Topics & Syllabus MCQs" },
+              { href: "/live-tests", label: "Live OMR Tests" },
+              { href: "/test-series", label: "Test Series" },
+              { href: "/exam/ras", label: "RPSC RAS PYQs" },
+              { href: "/exam/reet", label: "REET Level 1 & 2" },
+              { href: "/exam/cet", label: "Rajasthan CET" },
+              { href: "/exam/patwar", label: "Patwar PYQs" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleInternalLinkClick(item.href);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
 
       {shareData && (

@@ -110,6 +110,34 @@ export function clearNotificationsStorage(): void {
   }
 }
 
+/**
+ * Safely opens an external/social media HTTPS link from a notification
+ * on both Android Capacitor (system browser / app deep link) and Webapp.
+ */
+export async function openExternalNotificationLink(rawUrl?: string | null): Promise<boolean> {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+
+  try {
+    const cap = typeof window !== "undefined" ? (window as any).Capacitor : null;
+    if (cap?.isNativePlatform?.()) {
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.open({ url: trimmed });
+      return true;
+    }
+  } catch {}
+
+  try {
+    if (typeof window !== "undefined") {
+      window.open(trimmed, "_blank", "noopener,noreferrer");
+      return true;
+    }
+  } catch {}
+
+  return false;
+}
+
 export const NOTIFICATIONS_UPDATED_EVENT = "disha_notifications_updated";
 
 /**

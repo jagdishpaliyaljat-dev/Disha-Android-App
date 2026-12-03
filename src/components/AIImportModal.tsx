@@ -2261,7 +2261,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                         <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden">
-                              <img src={manualUploadedImage.dataUrl} alt="Preview" className="max-w-full max-h-full object-contain" />
+                              <img src={manualUploadedImage.dataUrl} alt={manualUploadedImage.fileName || "Uploaded question diagram preview"} width={40} height={40} decoding="async" className="max-w-full max-h-full object-contain" />
                             </div>
                             <div>
                               <p className="text-[10px] font-black text-slate-900 dark:text-white truncate max-w-[150px]">{manualUploadedImage.fileName}</p>

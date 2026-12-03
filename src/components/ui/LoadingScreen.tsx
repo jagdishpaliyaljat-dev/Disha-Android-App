@@ -36,14 +36,18 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           />
           <div className="absolute inset-0 flex items-center justify-center">
             {showLogo ? (
-              <img
-                src="/brand-logo.png"
-                alt="DishaPYQ"
-                width={32}
-                height={32}
-                decoding="async"
-                className="w-8 h-8 object-contain rounded-lg"
-              />
+              <picture className="w-8 h-8 flex items-center justify-center">
+                <source srcSet="/brand-logo.avif" type="image/avif" />
+                <source srcSet="/brand-logo.webp" type="image/webp" />
+                <img
+                  src="/brand-logo.png"
+                  alt="DishaPYQ App Logo"
+                  width={32}
+                  height={32}
+                  decoding="async"
+                  className="w-8 h-8 object-contain rounded-lg"
+                />
+              </picture>
             ) : (
               <Sparkles className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
             )}

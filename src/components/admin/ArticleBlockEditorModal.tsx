@@ -779,7 +779,10 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                       <div className="mt-2 rounded-xl overflow-hidden border border-[#E8D9C0] dark:border-[#31374A] max-h-32">
                         <img
                           src={article.coverImageUrl}
-                          alt="Thumbnail preview"
+                          alt={article.title ? `${article.title} thumbnail preview` : "Article thumbnail preview"}
+                          width={400}
+                          height={128}
+                          decoding="async"
                           className="w-full h-auto object-cover"
                           onError={(e) => {
                             (e.target as HTMLElement).style.display = "none";

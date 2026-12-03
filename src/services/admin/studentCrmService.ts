@@ -456,6 +456,7 @@ export async function fetchStudent360Profile(
           daily_goal_questions: Number(prof.daily_goal_questions || 30),
           streak_days: Number(prof.streak_days || 0),
           status: prof.status || 'active',
+          role: prof.role || 'student',
           blocked: Boolean(prof.blocked),
           account_restricted_until: prof.account_restricted_until || null,
           restriction_reason: prof.restriction_reason || null,
@@ -607,7 +608,18 @@ export async function executeStudentAccountControl(params: {
           deletionStatus: params.deletionStatus,
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        supabase.functions.invoke('send-fcm-push', {
+          body: {
+            mode: 'direct',
+            targetUserId: params.studentId,
+            title,
+            message,
+            actionUrl,
+          },
+        }).catch(() => {});
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Account control failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Account control request failed' };
@@ -652,7 +664,18 @@ export async function saveStudentEntitlementOverride(params: {
           overrideId: params.overrideId,
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        supabase.functions.invoke('send-fcm-push', {
+          body: {
+            mode: 'direct',
+            targetUserId: params.studentId,
+            title,
+            message,
+            actionUrl,
+          },
+        }).catch(() => {});
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Override update failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Override error' };
@@ -925,7 +948,18 @@ export async function replyToSupportTicket(params: {
           status: params.nextStatus || null,
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        supabase.functions.invoke('send-fcm-push', {
+          body: {
+            mode: 'direct',
+            targetUserId: params.studentId,
+            title,
+            message,
+            actionUrl,
+          },
+        }).catch(() => {});
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Reply failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Reply failed' };
@@ -1129,6 +1163,7 @@ export async function sendDirectStudentNotification(params: {
   title: string;
   message: string;
   type?: 'info' | 'warning' | 'reminder' | 'promo';
+  actionUrl?: string;
   actorEmail?: string;
   actorRole?: CrmAdminRole;
 }): Promise<{ success: boolean; error?: string }> {
@@ -1138,6 +1173,8 @@ export async function sendDirectStudentNotification(params: {
   }
   const title = params.title.trim();
   const message = params.message.trim();
+  const rawUrl = (params.actionUrl || '').trim();
+  const actionUrl = rawUrl ? ( /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}` ) : undefined;
   if (!params.studentId) return { success: false, error: 'Student ID is required.' };
   if (!title || !message) return { success: false, error: 'Notification title and message are required.' };
 
@@ -1151,9 +1188,21 @@ export async function sendDirectStudentNotification(params: {
           title,
           message,
           type: notifType,
+          actionUrl,
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        supabase.functions.invoke('send-fcm-push', {
+          body: {
+            mode: 'direct',
+            targetUserId: params.studentId,
+            title,
+            message,
+            actionUrl,
+          },
+        }).catch(() => {});
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Failed to send notification' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Failed to send notification' };
@@ -1161,6 +1210,68 @@ export async function sendDirectStudentNotification(params: {
   }
 
   return { success: true };
+}
+
+export async function changeStudentRole(params: {
+  targetUserId: string;
+  targetRole:
+    | 'student'
+    | 'admin'
+    | 'super_admin'
+    | 'support_agent'
+    | 'student_support'
+    | 'content_manager'
+    | 'content_reviewer'
+    | 'finance_manager'
+    | 'sme_teacher'
+    | 'readonly_analyst';
+  reason?: string;
+  role: CrmAdminRole;
+}): Promise<{ success: boolean; role?: string; staffRole?: string | null; error?: string }> {
+  if (params.role !== 'super_admin' && params.role !== 'admin') {
+    return { success: false, error: 'Unauthorized: Only Admin or Super Admin can update user roles.' };
+  }
+  if (!params.targetUserId) {
+    return { success: false, error: 'Target user ID is required.' };
+  }
+  const reason = params.reason?.trim() || `Role updated to ${params.targetRole}`;
+
+  if (!isTestEnv() && isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-crm-config', {
+        body: {
+          action: 'update_user_role',
+          targetUserId: params.targetUserId,
+          targetRole: params.targetRole,
+          reason,
+        },
+      });
+      if (!error && data?.success) {
+        return { success: true, role: data.role, staffRole: data.staffRole };
+      }
+      if (data?.error) return { success: false, error: data.error };
+    } catch {}
+
+    // Fallback to promote_user_to_admin RPC for admin / student roles
+    if (params.targetRole === 'admin' || params.targetRole === 'super_admin' || params.targetRole === 'student') {
+      try {
+        const rpcRole = params.targetRole === 'student' ? 'student' : 'admin';
+        const { data: rpcData, error: rpcErr } = await supabase.rpc('promote_user_to_admin', {
+          target_user_id: params.targetUserId,
+          target_role: rpcRole,
+        });
+        if (!rpcErr && rpcData?.success) {
+          return { success: true, role: rpcRole, staffRole: params.targetRole === 'student' ? null : params.targetRole };
+        }
+        return { success: false, error: rpcErr?.message || 'Failed to update user role' };
+      } catch (err: any) {
+        return { success: false, error: err?.message || 'Role update failed' };
+      }
+    }
+    return { success: false, error: 'Failed to update user role' };
+  }
+
+  return { success: true, role: params.targetRole === 'student' ? 'student' : 'admin', staffRole: params.targetRole === 'student' ? null : params.targetRole };
 }
 
 export async function permanentlyDeleteStudent(params: {
@@ -1183,7 +1294,18 @@ export async function permanentlyDeleteStudent(params: {
           reason: params.reason.trim() || 'Permanent deletion by Super Admin',
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        supabase.functions.invoke('send-fcm-push', {
+          body: {
+            mode: 'direct',
+            targetUserId: params.studentId,
+            title,
+            message,
+            actionUrl,
+          },
+        }).catch(() => {});
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Permanent deletion failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Permanent deletion failed' };

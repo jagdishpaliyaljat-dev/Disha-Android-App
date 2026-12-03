@@ -1374,9 +1374,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 <div className="flex flex-col items-center my-auto">
                   <img
                     src={generateUpiQrUrl(upiLink, 180)}
-                    alt="UPI QR Code"
+                    alt="DishaPYQ VIP UPI Payment QR Code"
+                    width={180}
+                    height={180}
                     className="w-44 h-44 rounded-2xl bg-white p-2 shadow-lg mb-3 border border-purple-100 dark:border-transparent"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div className="flex items-center gap-2 bg-purple-50 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/40 px-3 py-1.5 rounded-xl mb-1">
                     <span className="text-xs font-mono text-slate-800 dark:text-white/90">

@@ -10,6 +10,7 @@ import {
 } from "../utils/pyqStorage";
 import { exportQuestionsToPDF } from "../utils/pdfGenerator";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
+import { navigateInApp } from "../utils/routeNavigation";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { RichText } from "./RichText";
@@ -554,6 +555,77 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             })}
           </div>
         )}
+
+        {/* Official PYQ Vault Direct Answer, Exam Coverage Table & Q&A */}
+        <section
+          aria-label="Official PYQ Vault Overview and Exam Comparison"
+          className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 shadow-xs space-y-3.5 select-text"
+        >
+          <div className="space-y-1">
+            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50">
+              Official PYQ Vault: Exams, Answer Keys &amp; Practice Format
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              The DishaPYQ Official Vault compiles Previous Year Question Papers (2013–2026) from RPSC, RSSB (RSMSSB), Rajasthan High Court, SSC, and teaching recruitment exams with verified board answer keys, bilingual Hindi &amp; English explanations, PDF downloads, and timed OMR exam simulation.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#31275E]">
+            <table className="w-full text-left border-collapse text-xs">
+              <caption className="sr-only">Official PYQ Vault Supported Exams and Formats</caption>
+              <thead>
+                <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                  <th scope="col" className="py-2 px-3 font-black">Exam Category</th>
+                  <th scope="col" className="py-2 px-3 font-black">Languages</th>
+                  <th scope="col" className="py-2 px-3 font-black">Included Modes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">RPSC RAS &amp; 1st/2nd Grade</th>
+                  <td className="py-2 px-3">Hindi &amp; English</td>
+                  <td className="py-2 px-3">5th Option (E) Exam Mode, Official Key &amp; PDF</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">REET Level 1 &amp; 2</th>
+                  <td className="py-2 px-3">Hindi &amp; English</td>
+                  <td className="py-2 px-3">Subject PYQs, CDP Solutions &amp; Mock Mode</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">RSSB CET, Patwar &amp; HC LDC</th>
+                  <td className="py-2 px-3">Hindi &amp; English</td>
+                  <td className="py-2 px-3">Timed Test, -1/3rd Negative Marking &amp; Explanations</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">Rajasthan Police &amp; SSC</th>
+                  <td className="py-2 px-3">Hindi &amp; English</td>
+                  <td className="py-2 px-3">Shift-wise PYQs, Reasoning &amp; GK Key Viewer</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+
+          <div className="pt-2 flex flex-wrap gap-2 text-xs font-bold">
+            {[
+              { href: "/exam/ras", label: "RPSC RAS Papers" },
+              { href: "/exam/reet", label: "REET Level 1 & 2" },
+              { href: "/exam/cet", label: "Rajasthan CET" },
+              { href: "/exam/patwar", label: "Patwar PYQ" },
+              { href: "/exam/high-court-ldc", label: "High Court LDC" },
+              { href: "/live-tests", label: "Live OMR Tests" },
+              { href: "/topics", label: "Topic-Wise MCQs" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => navigateInApp(item.href, e)}
+                className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </section>
       </main>
 
       {/* Answer Key / Solution Viewer Modal */}

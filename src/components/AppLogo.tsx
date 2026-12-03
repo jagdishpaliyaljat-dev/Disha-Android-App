@@ -62,14 +62,18 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 
   const renderMark = () => {
     return (
-      <img
-        src="/brand-logo.png"
-        alt="Disha PYQ Logo"
-        width={64}
-        height={64}
-        decoding="async"
-        className="w-full h-full object-contain filter drop-shadow-xs"
-      />
+      <picture className="w-full h-full flex items-center justify-center">
+        <source srcSet="/brand-logo.avif" type="image/avif" />
+        <source srcSet="/brand-logo.webp" type="image/webp" />
+        <img
+          src="/brand-logo.png"
+          alt="DishaPYQ — RPSC &amp; Rajasthan Exam PYQ Practice App Logo"
+          width={64}
+          height={64}
+          decoding="async"
+          className="w-full h-full object-contain filter drop-shadow-xs"
+        />
+      </picture>
     );
   };
 

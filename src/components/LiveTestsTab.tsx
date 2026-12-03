@@ -9,6 +9,7 @@ import {
   deleteLiveTest,
 } from "../utils/liveTestStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
+import { navigateInApp } from "../utils/routeNavigation";
 import {
   Play,
   Clock,
@@ -693,6 +694,72 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 );
               })
             )}
+
+            {/* Official RPSC / RSSB Marking & 5th Option (E) Rules Table */}
+            <section
+              aria-label="Live Test Marking & 5th Option Rules"
+              className="md:col-span-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-3 select-text"
+            >
+              <div className="space-y-1">
+                <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
+                  Live Mock Test &amp; RPSC 5th Option (E) Rules — Quick Guide
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  DishaPYQ Live Mock Tests follow official RPSC &amp; RSSB OMR/CBT exam guidelines with timed sessions, 1/3rd negative marking, All-Rajasthan merit ranking, and the mandatory 5th Option (E) rule for skipped questions so students build real exam accuracy before test day.
+                </p>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#31275E]">
+                <table className="w-full text-left border-collapse text-xs">
+                  <caption className="sr-only">RPSC 5th Option E and Negative Marking Rules</caption>
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                      <th scope="col" className="py-2 px-3 font-black">Response Type</th>
+                      <th scope="col" className="py-2 px-3 font-black">Marks Impact</th>
+                      <th scope="col" className="py-2 px-3 font-black">Exam Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+                    <tr>
+                      <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">Correct Answer</th>
+                      <td className="py-2 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">+Full Marks</td>
+                      <td className="py-2 px-3">Verified against official board key</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">Wrong / Blank Answer</th>
+                      <td className="py-2 px-3 text-rose-600 dark:text-rose-400 font-semibold">-1/3rd Deduction</td>
+                      <td className="py-2 px-3">Applied when option is wrong or left empty</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">5th Option (E)</th>
+                      <td className="py-2 px-3 font-semibold">0 Marks</td>
+                      <td className="py-2 px-3">Required to safely skip a question</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white">&gt;10% Unmarked</th>
+                      <td className="py-2 px-3 text-rose-600 dark:text-rose-400 font-semibold">Disqualified</td>
+                      <td className="py-2 px-3">Strict RPSC OMR compliance check</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="pt-1 flex flex-wrap gap-2 text-xs font-bold">
+                {[
+                  { href: "/pyq-vault", label: "Official PYQ Papers" },
+                  { href: "/test-series", label: "Coaching Test Series" },
+                  { href: "/topics", label: "Subject-Wise Practice" },
+                  { href: "/news", label: "Exam Notifications" },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => navigateInApp(item.href, e)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </section>
           </div>
         )}
 

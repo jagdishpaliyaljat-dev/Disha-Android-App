@@ -38,6 +38,8 @@ import {
   Sparkles,
   FileText,
   RotateCcw,
+  Layers,
+  Newspaper,
 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { StudentNavigationDrawer } from './components/StudentNavigationDrawer';
@@ -437,7 +439,34 @@ function AppContent({
     } else {
       setNotifications(loadNotifications());
     }
+    import("./utils/nativePushService")
+      .then(({ syncFcmTokenUser }) => syncFcmTokenUser(isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null))
+      .catch(() => {});
   }, [isAuthenticated, userProfile?.id]);
+
+  // Register Android FCM background push notifications once on native boot
+  React.useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    import("./utils/nativePushService")
+      .then(({ initNativePushNotifications }) =>
+        initNativePushNotifications({
+          userId: isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null,
+          onForegroundNotification: () => {
+            syncAllNotifications().catch(() => {});
+          },
+          onNotificationTap: () => {
+            setActiveTab("notifications");
+          },
+        })
+      )
+      .then((fn) => {
+        cleanup = fn;
+      })
+      .catch(() => {});
+    return () => {
+      cleanup?.();
+    };
+  }, []);
 
   // React to live notifications from student objection resolutions & broadcasts
   React.useEffect(() => {
@@ -2904,26 +2933,18 @@ function AppContent({
               <AppLogo size="sm" variant="horizontal" showTagline={false} />
             </button>
 
-            {/* Desktop Navigation Bar */}
+            {/* Desktop Navigation Bar — Core Public Pages Only for Strong Site Focus */}
             <nav aria-label="Desktop Navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1 overflow-x-auto no-scrollbar">
               {[
                 { id: 'home' as ActiveTab, href: '/', label: 'Home', icon: Home },
                 { id: 'topics' as ActiveTab, href: '/topics', label: 'Subjects', icon: BookOpen },
-                { id: 'live_tests' as ActiveTab, href: '/live-tests', label: 'Tests', icon: Trophy },
-                { id: 'pyq_vault' as ActiveTab, href: '/pyq-vault', label: 'PYQ', icon: FileText },
-                { id: 'wrong' as ActiveTab, href: '/wrong', label: 'Mistakes', icon: RotateCcw },
-                { id: 'analyzer' as ActiveTab, href: '/analyzer', label: 'Scan', icon: Scan },
-                { id: 'analytics' as ActiveTab, href: '/analytics', label: 'Analytics', icon: BarChart2 },
-                { id: 'profile' as ActiveTab, href: '/profile', label: 'Profile', icon: User },
-                ...(isAdmin ? [{ id: 'admin' as ActiveTab, href: '/admin', label: 'Admin', icon: ShieldCheck }] : []),
+                { id: 'pyq_vault' as ActiveTab, href: '/pyq-vault', label: 'PYQ Vault', icon: FileText },
+                { id: 'live_tests' as ActiveTab, href: '/live-tests', label: 'Live Tests', icon: Trophy },
+                { id: 'test_series' as ActiveTab, href: '/test-series', label: 'Test Series', icon: Layers },
+                { id: 'news' as ActiveTab, href: '/news', label: 'Exam News', icon: Newspaper },
               ].map((item) => {
                 const Icon = item.icon;
-                const isActive =
-                  item.id === 'analyzer'
-                    ? isExamAnalyzerOpen || activeTab === 'analyzer'
-                    : item.id === 'live_tests'
-                    ? activeTab === 'live_tests' || activeTab === 'test_series'
-                    : activeTab === item.id;
+                const isActive = activeTab === item.id;
 
                 return (
                   <a
@@ -2947,8 +2968,66 @@ function AppContent({
               })}
             </nav>
 
-            {/* Desktop Right Quick Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop Right Quick Actions (Utility & Personal Study Tools outside SEO <nav>) */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleDesktopNavigateTab('wrong')}
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  activeTab === 'wrong'
+                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
+                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                }`}
+                aria-label="Mistake Bank"
+                title="Mistake Bank"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDesktopNavigateTab('analyzer')}
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  isExamAnalyzerOpen || activeTab === 'analyzer'
+                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
+                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                }`}
+                aria-label="Paper & OMR Scanner"
+                title="Paper & OMR Scanner"
+              >
+                <Scan className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDesktopNavigateTab('analytics')}
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  activeTab === 'analytics'
+                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
+                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                }`}
+                aria-label="Analytics"
+                title="Performance Analytics"
+              >
+                <BarChart2 className="w-4 h-4" />
+              </button>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleDesktopNavigateTab('admin')}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    activeTab === 'admin'
+                      ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
+                      : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                  }`}
+                  aria-label="Admin Dashboard"
+                  title="Admin Dashboard"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setIsGlobalSearchOpen(true)}

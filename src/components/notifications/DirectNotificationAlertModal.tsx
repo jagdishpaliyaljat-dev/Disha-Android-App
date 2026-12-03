@@ -1,7 +1,8 @@
 import React from 'react';
-import { Bell, CheckCheck, X, Sparkles, AlertCircle, Award, Info } from 'lucide-react';
+import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink } from 'lucide-react';
 import { AppNotification } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
+import { openExternalNotificationLink } from '../../utils/notificationsStorage';
 
 interface DirectNotificationAlertModalProps {
   notification: AppNotification | null;
@@ -65,6 +66,20 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2D2355] text-slate-800 dark:text-slate-200 text-sm leading-relaxed whitespace-pre-wrap font-medium">
           {notification.message || notification.hindiMessage}
         </div>
+
+        {notification.actionType === 'open_link' && notification.actionData?.url && (
+          <button
+            type="button"
+            onClick={async () => {
+              await openExternalNotificationLink(notification.actionData?.url);
+              await handleAcknowledge();
+            }}
+            className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>लिंक खोलें (Open Link)</span>
+          </button>
+        )}
 
         {/* Action Buttons */}
         <div className="flex items-center gap-3 pt-1">

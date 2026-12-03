@@ -348,7 +348,10 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#2D2355]">
               <img
                 src={sampleQrUrl}
-                alt="Sample QR"
+                alt="UPI Payment Live QR Code Preview"
+                width={80}
+                height={80}
+                decoding="async"
                 className="w-20 h-20 rounded-xl border border-slate-200 dark:border-slate-700 bg-white p-1 shrink-0"
               />
               <div className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">

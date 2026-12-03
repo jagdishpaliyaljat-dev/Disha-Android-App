@@ -276,7 +276,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
             <div className="relative aspect-[2/1] rounded-lg overflow-hidden bg-slate-900 shadow-md group border border-slate-100">
               {activeBanners.length > 0 ? (
                 <>
-                  <img src={activeBanners[previewIndex]?.imageUrl} alt="" className="w-full h-full object-cover" />
+                  <img src={activeBanners[previewIndex]?.imageUrl} alt={activeBanners[previewIndex]?.title || "Banner preview"} width={800} height={400} decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex flex-col justify-end">
                     <span className="self-start px-2 py-0.5 rounded bg-amber-400 text-[8px] font-bold text-slate-900 mb-2 uppercase">{activeBanners[previewIndex]?.badge}</span>
                     <h4 className="text-white font-bold text-[15px] leading-tight truncate">{activeBanners[previewIndex]?.title}</h4>
@@ -329,7 +329,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   <div className="relative aspect-[2.4/1] rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center overflow-hidden group">
                     {currentBanner?.imageUrl ? (
                       <>
-                        <img src={currentBanner.imageUrl} className="w-full h-full object-cover" />
+                        <img src={currentBanner.imageUrl} alt={currentBanner.title || "Uploaded banner preview"} width={800} height={333} decoding="async" className="w-full h-full object-cover" />
                         <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                           <button type="button" onClick={() => fileInputRef.current?.click()} className="h-9 px-4 bg-white text-slate-900 rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm">Replace</button>
                           <button type="button" onClick={() => setCurrentBanner(p => ({...p, imageUrl: ""}))} className="h-9 px-4 bg-rose-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm">Remove</button>
@@ -409,7 +409,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                     <div key={banner.id} className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-colors ${banner.isActive ? "hover:bg-slate-50/50" : "opacity-60 bg-slate-50/20 grayscale-[0.5]"}`}>
                       <div className="flex items-center gap-5 min-w-0">
                         <div className="w-24 aspect-[2/1] rounded-lg overflow-hidden bg-slate-100 shadow-sm shrink-0 border border-slate-100">
-                          <img src={banner.imageUrl} className="w-full h-full object-cover" />
+                          <img src={banner.imageUrl} alt={banner.title || "Campaign banner thumbnail"} width={96} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         </div>
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">

@@ -101,7 +101,9 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                 {banner.imageUrl ? (
                   <img
                     src={banner.imageUrl}
-                    alt={banner.title || "Disha PYQ Banner"}
+                    alt={banner.title ? `${banner.title} — DishaPYQ Exam Banner` : "DishaPYQ Exam Practice Banner"}
+                    width={800}
+                    height={400}
                     className="w-full h-full object-cover"
                     loading="eager"
                     decoding="async"

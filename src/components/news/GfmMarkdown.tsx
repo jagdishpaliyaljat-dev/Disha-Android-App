@@ -209,8 +209,11 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
             <figure className="my-6">
               <img
                 src={src}
-                alt={alt || ""}
+                alt={alt || "DishaPYQ Exam Guide Illustration"}
+                width={800}
+                height={450}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200/80 dark:border-[#2C2252] shadow-xs"
                 {...props}

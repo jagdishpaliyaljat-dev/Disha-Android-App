@@ -304,7 +304,9 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             ) : (
               <img 
                 src={url} 
-                alt={caption || "Question visual"} 
+                alt={caption || "Exam Question Diagram — DishaPYQ"} 
+                width={640}
+                height={360}
                 loading="lazy"
                 decoding="async"
                 className={`w-full h-auto max-h-[420px] object-contain mx-auto cursor-zoom-in hover:brightness-95 transition-all duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
@@ -362,7 +364,10 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             ) : (
               <img 
                 src={url} 
-                alt={caption || "Zoomed view"} 
+                alt={caption ? `${caption} (Enlarged)` : "Exam Question Diagram Enlarged — DishaPYQ"} 
+                width={1024}
+                height={768}
+                decoding="async"
                 className="max-h-[85vh] w-auto object-contain rounded-xl shadow-2xl"
               />
             )}

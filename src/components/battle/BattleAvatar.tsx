@@ -196,9 +196,12 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
       {isUrl && !hasError ? (
         <img
           src={avatar}
-          alt={name}
+          alt={name ? `${name} battle avatar` : "Player battle avatar"}
+          width={48}
+          height={48}
           className="w-full h-full object-cover object-center"
           loading="lazy"
+          decoding="async"
           onError={() => setHasError(true)}
         />
       ) : (
