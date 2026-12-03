@@ -227,14 +227,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   return (
     <div
-      className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] overflow-y-auto pb-28 md:pb-10 selection:bg-[#7045D8] selection:text-white"
+      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-[#130E26] pb-28 md:pb-12 selection:bg-[#7045D8] selection:text-white"
       id="profile-tab"
     >
       {/* ─────────────────────────────────────────────────────────────
-          1. MINIMAL STICKY APP BAR (40px+ Touch Targets)
+          1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none w-full max-w-full overflow-hidden transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="min-h-[60px] px-4 sm:px-6 py-2 max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="min-h-[56px] sm:min-h-[60px] px-3 sm:px-6 py-2.5 max-w-2xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
