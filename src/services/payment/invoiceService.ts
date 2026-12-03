@@ -5,6 +5,15 @@
 
 import { InvoiceRecord } from "../../types/monetization";
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export interface TaxInvoiceDetails {
   invoiceNumber: string;
   invoiceDate: string;
@@ -36,11 +45,21 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
   const cgst = details.cgstAmount ?? Number((totalTax / 2).toFixed(2));
   const sgst = details.sgstAmount ?? Number((totalTax / 2).toFixed(2));
 
+  const safeInvoiceNumber = escapeHtml(details.invoiceNumber);
+  const safeInvoiceDate = escapeHtml(details.invoiceDate);
+  const safeCustomerName = escapeHtml(details.customerName);
+  const safeCustomerEmail = escapeHtml(details.customerEmail);
+  const safePlanName = escapeHtml(details.planName);
+  const safePaymentMethod = escapeHtml(details.paymentMethod);
+  const safeGatewayOrderId = details.gatewayOrderId ? escapeHtml(details.gatewayOrderId) : "";
+  const safePaidAt = details.paidAt ? escapeHtml(details.paidAt) : "";
+  const safeUserId = details.userId ? escapeHtml(details.userId) : "";
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Invoice #${details.invoiceNumber} - Disha PYQ</title>
+  <title>Invoice #${safeInvoiceNumber} - Disha PYQ</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #1e293b; padding: 30px; margin: 0; }
     .invoice-card { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 40px; }
@@ -79,8 +98,8 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
       </div>
       <div class="invoice-tag">
         <h2>TAX INVOICE</h2>
-        <p><strong>#${details.invoiceNumber}</strong></p>
-        <p>${details.invoiceDate}</p>
+        <p><strong>#${safeInvoiceNumber}</strong></p>
+        <p>${safeInvoiceDate}</p>
         <div style="margin-top: 8px;"><span class="badge-paid">PAID IN FULL</span></div>
       </div>
     </div>
@@ -88,15 +107,15 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
     <div class="grid">
       <div>
         <div class="section-title">Billed To</div>
-        <div style="font-weight: 600; font-size: 15px; color: #0f172a;">${details.customerName}</div>
-        <div style="color: #64748b;">${details.customerEmail}</div>
-        ${details.userId ? `<div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">User ID: ${details.userId}</div>` : ""}
+        <div style="font-weight: 600; font-size: 15px; color: #0f172a;">${safeCustomerName}</div>
+        <div style="color: #64748b;">${safeCustomerEmail}</div>
+        ${safeUserId ? `<div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">User ID: ${safeUserId}</div>` : ""}
       </div>
       <div>
         <div class="section-title">Payment Details</div>
-        <div><strong>Method:</strong> ${details.paymentMethod}</div>
-        ${details.gatewayOrderId ? `<div><strong>Gateway Txn ID:</strong> ${details.gatewayOrderId}</div>` : ""}
-        ${details.paidAt ? `<div><strong>Paid At:</strong> ${details.paidAt}</div>` : ""}
+        <div><strong>Method:</strong> ${safePaymentMethod}</div>
+        ${safeGatewayOrderId ? `<div><strong>Gateway Txn ID:</strong> ${safeGatewayOrderId}</div>` : ""}
+        ${safePaidAt ? `<div><strong>Paid At:</strong> ${safePaidAt}</div>` : ""}
       </div>
     </div>
 
@@ -111,7 +130,7 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
       <tbody>
         <tr>
           <td>
-            <strong>${details.planName}</strong>
+            <strong>${safePlanName}</strong>
             <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
               Full unlock of 20,000+ PYQs, AI Doubt Resolution, Mock Tests & State Merit Rankings. (SAC 998439)
             </div>

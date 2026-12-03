@@ -1,4 +1,5 @@
 import React from "react";
+import DOMPurify from 'dompurify';
 import katex from 'katex';
 import { Image as ImageIcon } from 'lucide-react';
 import 'katex/dist/contrib/mhchem.min.js';
@@ -134,11 +135,14 @@ export const RichText: React.FC<RichTextProps> = ({
 
   const renderKaTeX = (math: string, displayMode: boolean) => {
     try {
-      const html = katex.renderToString(math, {
-        displayMode,
-        throwOnError: false,
-        strict: false
-      });
+      const html = DOMPurify.sanitize(
+        katex.renderToString(math, {
+          displayMode,
+          throwOnError: false,
+          strict: false,
+          trust: false,
+        })
+      );
       return <span dangerouslySetInnerHTML={{ __html: html }} />;
     } catch (e) {
       return <span>{math}</span>;

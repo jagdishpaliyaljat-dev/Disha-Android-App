@@ -3,10 +3,39 @@ const SITE_URL = `https://${HOST}`;
 const INDEXNOW_KEY = "dishapyq-indexnow-2026";
 const KEY_LOCATION = `${SITE_URL}/${INDEXNOW_KEY}.txt`;
 
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const ipHits = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    ipHits.set(ip, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX_REQUESTS;
+}
+
+function isValidSiteUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || "").trim());
+    return parsed.protocol === "https:" && parsed.hostname === HOST;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  const clientIp = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  if (isRateLimited(clientIp)) {
+    return res.status(429).json({ ok: false, error: "Too many requests" });
   }
 
   try {
@@ -19,7 +48,7 @@ export default async function handler(req, res) {
 
     const urlList = rawList
       .map((u) => String(u || "").trim())
-      .filter((u) => u.startsWith(SITE_URL))
+      .filter(isValidSiteUrl)
       .slice(0, 100);
 
     if (urlList.length === 0) {
@@ -42,10 +71,10 @@ export default async function handler(req, res) {
       status: resp.status,
       submittedCount: urlList.length,
     });
-  } catch (err) {
-    return res.status(200).json({
+  } catch {
+    return res.status(500).json({
       ok: false,
-      error: err instanceof Error ? err.message : "IndexNow request failed",
+      error: "IndexNow request failed",
     });
   }
 }

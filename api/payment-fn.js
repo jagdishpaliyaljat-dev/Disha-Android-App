@@ -5,8 +5,36 @@ const ALLOWED_FUNCTIONS = new Set([
   'cashfree-subscription',
 ]);
 
+const ALLOWED_ORIGINS = new Set([
+  'https://dishapyq.online',
+  'https://www.dishapyq.online',
+  'https://localhost',
+  'http://localhost',
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'capacitor://localhost',
+]);
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 40;
+const ipHits = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    ipHits.set(ip, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX_REQUESTS;
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = String(req.headers?.origin || '').trim();
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://dishapyq.online';
+  res.setHeader('Access-Control-Allow-Origin', allowOrigin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'authorization, x-client-info, apikey, content-type');
 
@@ -16,6 +44,11 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  if (isRateLimited(clientIp)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
   }
 
   const fnName = String(req.query?.fn || '').trim();
@@ -44,9 +77,9 @@ export default async function handler(req, res) {
     } catch {
       return res.send(text);
     }
-  } catch (err) {
+  } catch {
     return res.status(502).json({
-      error: err?.message || 'Payment proxy failed to reach Supabase Edge Function',
+      error: 'Payment proxy failed to reach upstream service',
     });
   }
 }

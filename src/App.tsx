@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { Analytics } from '@vercel/analytics/react';
 import { useQuestions } from './context/QuestionsContext';
 import { useProgress } from './context/ProgressContext';
@@ -1682,12 +1682,12 @@ function AppContent({
             console.warn("Could not fetch remote profile on session restore:", fetchErr);
           }
 
-          // 3. Fallback: check stored local profile
-          const localProfile = loadLocalProfile();
+          // 3. Authoritative admin check (never trust localStorage alone for privilege escalation)
           const hasAdminRole = Boolean(
             isSuper ||
             remoteProfile?.role === "admin" ||
-            (localProfile?.id === u.id && localProfile?.role === "admin")
+            u.app_metadata?.role === "admin" ||
+            u.app_metadata?.role === "super_admin"
           );
 
           const profile: UserProfile = {
@@ -2973,6 +2973,12 @@ function AppContent({
           </div>
         ) : (
         <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => setActiveTab('home')}>
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         {activeTab === 'home' && (
           <HomeTab
@@ -3327,6 +3333,7 @@ function AppContent({
           <NotFoundView onNavigateTab={(tab) => setActiveTab(tab)} />
         )}
         </React.Suspense>
+        </motion.div>
         </RouteErrorBoundary>
         )}
       </main>
