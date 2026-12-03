@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   X,
   Check,
@@ -183,6 +183,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
   const [selectedPlanId, setSelectedPlanId] = useState<string>(defaultSelectedId);
   const [gateway, setGateway] = useState<PaymentGatewayConfig | null>(null);
   const [status, setStatus] = useState<FlowStatus>("idle");
+  const isVerifyingRef = useRef(false);
+  const activatedRef = useRef(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [cashfreeOrderId, setCashfreeOrderId] = useState("");
@@ -485,6 +487,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
   };
 
   const handleActivationSuccess = () => {
+    if (activatedRef.current) return;
+    activatedRef.current = true;
+    isVerifyingRef.current = false;
     setStatus("success");
     setMessage("VIP पास सक्रिय हो गया! 🎉");
     triggerHaptic("success");
@@ -499,26 +504,34 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
   // Verification (runs automatically, with Realtime and fallback)
   const handleVerifyPayment = async () => {
+    if (activatedRef.current || isVerifyingRef.current) return;
     if (!cashfreeOrderId && !cashfreeSubscriptionId) return;
+    isVerifyingRef.current = true;
     triggerHaptic("medium");
     setStatus("verifying");
     setError("");
     setMessage("Verifying payment...");
 
-    const res =
-      cashfreeIsAutoPay && cashfreeSubscriptionId
-        ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
-        : await verifyCashfreeOrder(cashfreeOrderId);
+    try {
+      const res =
+        cashfreeIsAutoPay && cashfreeSubscriptionId
+          ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
+          : await verifyCashfreeOrder(cashfreeOrderId);
 
-    if (res.success || res.isPremium) {
-      handleActivationSuccess();
-    } else if (res.error && /FAILED|CANCELLED|USER_DROPPED|EXPIRED/i.test(res.error)) {
-      setStatus("failed");
-      setError(res.error);
-      setMessage("");
-    } else {
-      setStatus("ready_to_pay");
-      setMessage("Payment is still pending. Complete payment in the checkout window or tap Verify again.");
+      if (activatedRef.current) return;
+
+      if (res.success || res.isPremium) {
+        handleActivationSuccess();
+      } else if (res.error && /FAILED|CANCELLED|USER_DROPPED|EXPIRED/i.test(res.error)) {
+        setStatus("failed");
+        setError(res.error);
+        setMessage("");
+      } else {
+        setStatus("ready_to_pay");
+        setMessage("Payment is still pending. Complete payment in the checkout window or tap Verify again.");
+      }
+    } finally {
+      isVerifyingRef.current = false;
     }
   };
 
