@@ -151,7 +151,7 @@ async function callProviderChat(params: {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature,
-        maxOutputTokens: 4096,
+        maxOutputTokens: jsonMode ? 4096 : 1500,
         ...(jsonMode ? { responseMimeType: "application/json" } : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
@@ -263,6 +263,7 @@ async function callProviderChat(params: {
       model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
       messages,
       temperature,
+      max_tokens: jsonMode ? 4096 : 1500,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });

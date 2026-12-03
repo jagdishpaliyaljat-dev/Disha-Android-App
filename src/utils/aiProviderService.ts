@@ -807,7 +807,8 @@ export async function executeAICompletion({
     let currentKey = apiKey.trim();
   let currentModel = model?.trim() || PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "default";
   
-  const DEFAULT_TIMEOUT = 15000;
+  const DEFAULT_TIMEOUT = 30000;
+  const GATEWAY_TIMEOUT = 45000;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -859,22 +860,31 @@ export async function executeAICompletion({
               Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             };
 
-            const proxyRes = await withTimeout(
-              fetch(gatewayUrl, {
-                method: "POST",
-                headers,
-                body: JSON.stringify({
-                  action: "chat",
-                  prompt,
-                  systemPrompt,
-                  model: currentModel,
-                  temperature,
-                  jsonMode,
+            const gatewayController = new AbortController();
+            const gatewayMs = timeoutMs || GATEWAY_TIMEOUT;
+            const gatewayTimer = setTimeout(() => gatewayController.abort(), gatewayMs + 250);
+            let proxyRes: Response;
+            try {
+              proxyRes = await withTimeout(
+                fetch(gatewayUrl, {
+                  method: "POST",
+                  headers,
+                  signal: gatewayController.signal,
+                  body: JSON.stringify({
+                    action: "chat",
+                    prompt,
+                    systemPrompt,
+                    model: currentModel,
+                    temperature,
+                    jsonMode,
+                  }),
                 }),
-              }),
-              timeoutMs || DEFAULT_TIMEOUT,
-              "AI Gateway request timed out."
-            );
+                gatewayMs,
+                "AI Gateway request timed out."
+              );
+            } finally {
+              clearTimeout(gatewayTimer);
+            }
 
             const proxyData = await proxyRes.json().catch(() => ({}));
             if (!proxyRes.ok) {
