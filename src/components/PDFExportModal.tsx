@@ -159,17 +159,26 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   }, [activeTab]);
 
   const fitScale = useMemo(() => {
-    return Math.min(1, Math.max(0.32, (previewContainerWidth - 16) / 740));
+    return Math.min(1, Math.max(0.32, (previewContainerWidth - 16) / 794));
   }, [previewContainerWidth]);
 
-  const handleIframeLoad = () => {
+  const measureIframeHeight = () => {
     try {
       const doc = previewIframeRef.current?.contentDocument;
       if (doc?.documentElement) {
-        const h = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 1000);
+        const h = Math.max(
+          doc.documentElement.scrollHeight,
+          doc.body?.scrollHeight || 0,
+          1000
+        );
         setPreviewDocHeight(h + 24);
       }
     } catch {}
+  };
+
+  const handleIframeLoad = () => {
+    measureIframeHeight();
+    setTimeout(measureIframeHeight, 150);
   };
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
@@ -379,51 +388,79 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col overflow-hidden">
-      {/* Full-Width Sticky Header */}
-      <header className="bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] px-4 py-3 shrink-0">
-        <div className="max-w-3xl mx-auto w-full flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-              Download PDF
-            </h2>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {filteredResult.count} Questions • ~{estimatedPages} {estimatedPages === 1 ? "Page" : "Pages"}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="grid grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setActiveTab("config")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer ${
-                  activeTab === "config"
-                    ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
-                    : "text-slate-500"
-                }`}
-              >
-                <Sliders className="w-3.5 h-3.5" /> Setup
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("preview")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer ${
-                  activeTab === "preview"
-                    ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
-                    : "text-slate-500"
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5" /> Preview
-              </button>
+      {/* Full-Width Sticky Header (Mobile-First Clean Arrangement) */}
+      <header className="bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 shrink-0">
+        <div className="max-w-3xl mx-auto w-full space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight whitespace-nowrap truncate">
+                Download PDF
+              </h2>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
+                {filteredResult.count} Questions • ~{estimatedPages} {estimatedPages === 1 ? "Page" : "Pages"}
+              </p>
             </div>
 
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden sm:grid grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("config")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    activeTab === "config"
+                      ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                      : "text-slate-500"
+                  }`}
+                >
+                  <Sliders className="w-3.5 h-3.5" /> Setup
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("preview")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    activeTab === "preview"
+                      ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                      : "text-slate-500"
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" /> Preview
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close PDF Export"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Segmented Switcher (Prevents Title Cramping) */}
+          <div className="grid sm:hidden grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Close PDF Export"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+              onClick={() => setActiveTab("config")}
+              className={`py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === "config"
+                  ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                  : "text-slate-500"
+              }`}
             >
-              <X className="w-4 h-4" />
+              <Sliders className="w-3.5 h-3.5" /> Setup
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("preview")}
+              className={`py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === "preview"
+                  ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                  : "text-slate-500"
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" /> Preview
             </button>
           </div>
         </div>
@@ -660,28 +697,37 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                   No questions match the selected filter.
                 </div>
               ) : (
-                <div
-                  style={{
-                    width: `${740 * fitScale}px`,
-                    height: `${previewDocHeight * fitScale}px`,
-                    margin: "0 auto",
-                    overflow: "hidden",
-                  }}
-                >
-                  <iframe
-                    ref={previewIframeRef}
-                    title="PDF Preview"
-                    srcDoc={generatedHTML}
-                    onLoad={handleIframeLoad}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span>A4 Print Preview ({Math.round(fitScale * 100)}% fit)</span>
+                    <span>~{estimatedPages} {estimatedPages === 1 ? "Page" : "Pages"}</span>
+                  </div>
+                  <div
+                    className="rounded-xl border border-slate-200 dark:border-[#31275E] bg-white shadow-xs"
                     style={{
-                      width: "740px",
-                      height: `${previewDocHeight}px`,
-                      transform: `scale(${fitScale})`,
-                      transformOrigin: "top left",
-                      border: "none",
-                      background: "#fff",
+                      width: `${794 * fitScale}px`,
+                      height: `${previewDocHeight * fitScale}px`,
+                      margin: "0 auto",
+                      overflow: "hidden",
                     }}
-                  />
+                  >
+                    <iframe
+                      ref={previewIframeRef}
+                      title="PDF Preview"
+                      srcDoc={generatedHTML}
+                      onLoad={handleIframeLoad}
+                      scrolling="no"
+                      style={{
+                        width: "794px",
+                        height: `${previewDocHeight}px`,
+                        transform: `scale(${fitScale})`,
+                        transformOrigin: "top left",
+                        border: "none",
+                        background: "#fff",
+                        display: "block",
+                      }}
+                    />
+                  </div>
                 </div>
               )}
             </div>

@@ -8,11 +8,6 @@ import {
   X,
   CheckCircle2,
   UserCheck,
-  Mail,
-  KeyRound,
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 import { UserProfile } from "../types";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
@@ -38,12 +33,6 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
   const [isLoading, setIsLoading] = useState(false);
   const [configNotice, setConfigNotice] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
-
-  // Email OTP state
-  const [showEmailLogin, setShowEmailLogin] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [otpInput, setOtpInput] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
 
   // Helper to establish user profile from Supabase session
   const syncProfileFromSession = async (session: any) => {
@@ -115,7 +104,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
         setSuccessNotice(null);
         console.warn("Supabase Google OAuth error:", error.message);
         if (error.message?.toLowerCase().includes("not enabled")) {
-          setConfigNotice("Google Sign-In is initializing. Please try again or use Email OTP.");
+          setConfigNotice("Google Sign-In is initializing. Please try again or continue as Guest.");
         } else {
           setConfigNotice(`Authentication notice: ${error.message}`);
         }
@@ -154,64 +143,6 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       console.warn("Login attempt error:", err);
       setSuccessNotice(null);
       setConfigNotice(`Login note: ${err?.message || "Failed to initialize login."}`);
-      setIsLoading(false);
-    }
-  };
-
-  // Email OTP - Send Code
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim() || !emailInput.includes("@")) {
-      setConfigNotice("Please enter a valid email address.");
-      return;
-    }
-    setIsLoading(true);
-    setConfigNotice(null);
-    setSuccessNotice(null);
-    triggerHaptic("light");
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: emailInput.trim(),
-        options: {
-          emailRedirectTo: getOAuthRedirectUrl(),
-        },
-      });
-      if (error) {
-        setConfigNotice(error.message);
-      } else {
-        setOtpSent(true);
-        setSuccessNotice("Login code / magic link sent to your email!");
-      }
-    } catch (err: any) {
-      setConfigNotice(err?.message || "Failed to send login email.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Email OTP - Verify Code
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!otpInput.trim()) return;
-    setIsLoading(true);
-    setConfigNotice(null);
-    triggerHaptic("light");
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: emailInput.trim(),
-        token: otpInput.trim(),
-        type: "email",
-      });
-      if (error) {
-        setConfigNotice(error.message);
-      } else if (data?.session) {
-        setSuccessNotice("OTP verified successfully!");
-        trackLogin("email_otp");
-        await syncProfileFromSession(data.session);
-      }
-    } catch (err: any) {
-      setConfigNotice(err?.message || "Invalid OTP code.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -334,73 +265,6 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
             <span>{successNotice}</span>
           </div>
         )}
-
-        {/* Expandable Email OTP Section */}
-        <div className="pt-0.5">
-          <button
-            type="button"
-            onClick={() => setShowEmailLogin(!showEmailLogin)}
-            className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors py-1 cursor-pointer"
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Sign in with Email OTP</span>
-            {showEmailLogin ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-
-          {showEmailLogin && (
-            <div className="mt-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5">
-              {!otpSent ? (
-                <form onSubmit={handleSendOtp} className="space-y-2">
-                  <div className="relative">
-                    <input
-                      type="email"
-                      value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
-                      placeholder="student@example.com"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <span>Send Login Code</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleVerifyOtp} className="space-y-2">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={otpInput}
-                      onChange={(e) => setOtpInput(e.target.value)}
-                      placeholder="Enter 6-digit OTP"
-                      maxLength={6}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-center tracking-widest text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <KeyRound className="w-3.5 h-3.5" />
-                    <span>Verify &amp; Sign In</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOtpSent(false)}
-                    className="w-full text-center text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  >
-                    Change Email
-                  </button>
-                </form>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Guest Mode Onboarding Button (Instant Access) */}
         <button

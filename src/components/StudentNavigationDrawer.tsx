@@ -17,8 +17,6 @@ import {
   Info,
   HelpCircle,
   ShieldCheck,
-  Moon,
-  Sun,
   LogIn,
   LogOut,
   Flame,
@@ -36,7 +34,7 @@ interface StudentNavigationDrawerProps {
   userProfile?: UserProfile | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  settings: AppSettings;
+  settings?: AppSettings;
   attemptedCount: number;
   accuracy: number;
   correctCount: number;
@@ -45,7 +43,7 @@ interface StudentNavigationDrawerProps {
   onOpenLeaderboard: () => void;
   onOpenExamAnalyzer: () => void;
   onOpenApiSettings: () => void;
-  onToggleDarkMode: () => void;
+  onToggleDarkMode?: () => void;
   onOpenLogin: () => void;
   onLogout: () => void;
 }
@@ -57,7 +55,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   userProfile,
   isAuthenticated,
   isAdmin,
-  settings,
   attemptedCount,
   accuracy,
   correctCount,
@@ -66,7 +63,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenLeaderboard,
   onOpenExamAnalyzer,
   onOpenApiSettings,
-  onToggleDarkMode,
   onOpenLogin,
   onLogout,
 }) => {
@@ -362,32 +358,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
             {/* Drawer Footer */}
             <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] space-y-3">
-              <button
-                type="button"
-                onClick={onToggleDarkMode}
-                className="w-full min-h-[44px] flex items-center justify-between p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#241D48] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shadow-2xs">
-                    {settings.darkMode ? <Moon size={16} /> : <Sun size={16} />}
-                  </div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-50">
-                    Display Mode
-                  </span>
-                </div>
-                <div
-                  className={`w-11 h-6 rounded-full relative p-0.5 transition-colors ${
-                    settings.darkMode ? "bg-[#7045D8]" : "bg-slate-300"
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                      settings.darkMode ? "translate-x-5" : "translate-x-0"
-                    }`}
-                  />
-                </div>
-              </button>
-
               {!isAuthenticated ? (
                 <button
                   type="button"

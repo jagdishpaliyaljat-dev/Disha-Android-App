@@ -12,7 +12,6 @@ import {
   Landmark,
   Calendar,
   Flame,
-  Award,
 } from "lucide-react";
 
 export interface ParsedQuestionData {
@@ -164,7 +163,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
           {verifiedHistory.length > 0 ? (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8]/12 via-[#A78BFA]/15 to-[#7045D8]/10 dark:from-[#241D48] dark:via-[#2D235C] dark:to-[#241D48] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 shadow-2xs">
-                <Award className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#E5B869] shrink-0" />
                 <span className="text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E9D5FF] leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-1">
                   <span>(</span>
                   {visibleExams.map((entry: any, idx: number) => (
@@ -202,7 +200,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
           ) : isPYQ ? (
             <div className="mt-2.5">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#7045D8]/12 to-[#A78BFA]/15 dark:from-[#241D48] dark:to-[#2D235C] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E5B869]">
-                <Award className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#E5B869] shrink-0" />
                 <span>(Official PYQ)</span>
               </span>
             </div>

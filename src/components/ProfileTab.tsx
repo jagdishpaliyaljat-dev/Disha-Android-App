@@ -327,15 +327,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
+          className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
         >
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
             <div className="relative shrink-0">
               <div
-                className={`w-14 h-14 rounded-full transition-all ${
+                className={`w-12 h-12 rounded-full transition-all ${
                   isVipActive
-                    ? "p-[2.5px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 ring-2 ring-amber-400/40 shadow-md shadow-amber-500/20"
+                    ? "p-[2px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 ring-2 ring-amber-400/40 shadow-md shadow-amber-500/20"
                     : "p-0.5 bg-gradient-to-tr from-[#7045D8] via-[#5B32BF] to-[#A78BFA] shadow-xs"
                 }`}
               >
@@ -350,15 +350,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               {isVipActive && (
                 <span
                   title="VIP Member"
-                  className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-[#1B1536]"
+                  className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-[#1B1536]"
                 >
-                  <Crown size={10} />
+                  <Crown size={9} />
                 </span>
               )}
             </div>
 
             {/* Profile Info */}
-            <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
                   <h2 className="text-base font-black text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
@@ -413,25 +413,25 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
 
           {/* 3-Pill Study Stats Summary Strip */}
-          <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-[#31275E]/60 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2.5 py-2 text-center">
-              <div className="text-sm font-black text-slate-900 dark:text-slate-50 tabular-nums">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#31275E]/60 grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
+              <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
               <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                 Solved
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2.5 py-2 text-center">
-              <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
+              <div className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
               <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                 Accuracy
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2.5 py-2 text-center">
-              <div className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] tabular-nums">
+            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
+              <div className="text-xs sm:text-sm font-black text-[#7045D8] dark:text-[#A78BFA] tabular-nums">
                 {dailyGoal} Qs
               </div>
               <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
@@ -441,8 +441,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
 
           {/* Level & XP Progress Bar */}
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#31275E]/60">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E]/60">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">
               <span className="flex items-center gap-1.5">
                 <Zap size={13} className="text-amber-500" />
                 Level {currentLevel} Aspirant
@@ -575,9 +575,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Rate the App
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Leave a 5-star review on Google Play
-                  </span>
                 </div>
               </div>
               <ChevronRight size={16} className="text-amber-400 group-hover:text-amber-500 transition-colors shrink-0" />
@@ -587,18 +584,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={handleShareInvite}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                  <Share2 size={18} />
+                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <Share2 size={17} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Share with Friends
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Invite fellow Rajasthan exam aspirants
                   </span>
                 </div>
               </div>
@@ -612,18 +606,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
-                  <Send size={18} />
+                <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
+                  <Send size={17} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Join Telegram Channel
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Daily PYQ updates and exam notifications
                   </span>
                 </div>
               </div>
@@ -647,18 +638,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsLegalExpanded((prev) => !prev);
               }}
               aria-expanded={isLegalExpanded}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                  <ShieldCheck size={18} />
+                <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <ShieldCheck size={17} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Policies, Privacy &amp; Support
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Privacy Policy, Terms, Disclaimer &amp; Contact
                   </span>
                 </div>
               </div>
@@ -797,18 +785,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowCacheResetConfirm(true);
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
-                  <RefreshCw size={18} />
+                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                  <RefreshCw size={17} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Clear Offline Cache
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Refresh latest questions and data from server
                   </span>
                 </div>
               </div>
@@ -822,18 +807,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("light");
                   onLogout?.();
                 }}
-                className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                    <LogOut size={18} />
+                  <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <LogOut size={17} />
                   </div>
                   <div className="min-w-0">
                     <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                       Sign Out
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                      Your cloud data will remain safely synced
                     </span>
                   </div>
                 </div>
@@ -851,18 +833,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsDataControlsExpanded((prev) => !prev);
               }}
               aria-expanded={isDataControlsExpanded}
-              className="w-full min-h-[52px] flex items-center justify-between p-3.5 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <AlertCircle size={18} />
+                <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <AlertCircle size={17} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-rose-700 dark:text-rose-400 block truncate">
                     Data Reset &amp; Account Deletion (Danger Zone)
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                    Caution: These actions are permanent and irreversible
                   </span>
                 </div>
               </div>

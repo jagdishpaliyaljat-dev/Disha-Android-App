@@ -37,7 +37,7 @@ export const POPULAR_TARGET_EXAMS = [
   "Rajasthan Police Constable",
 ];
 
-type SettingsSection = "all" | "practice" | "ai" | "backup";
+type SettingsSection = "practice" | "ai" | "backup";
 
 export interface AppSettingsModalProps {
   settings: AppSettings;
@@ -52,7 +52,7 @@ export interface AppSettingsModalProps {
 
 const normalizeInitialTab = (tab?: string): SettingsSection => {
   if (tab === "practice" || tab === "ai" || tab === "backup") return tab;
-  return "all";
+  return "practice";
 };
 
 export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
@@ -140,30 +140,24 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
   ];
 
   const tabs: Array<{ id: SettingsSection; label: string }> = [
-    { id: "all", label: "All" },
     { id: "practice", label: "Practice" },
     { id: "ai", label: "AI Tutor" },
     { id: "backup", label: "Backup" },
   ];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div
-        className="fixed inset-0 bg-[#0F0B1E]/75 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="App Settings"
+      className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col overflow-hidden animate-in fade-in duration-150"
+    >
+      {/* Top Accent */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#7045D8] via-[#8B5CF6] to-[#A78BFA] shrink-0" />
 
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="App Settings"
-        className="relative w-full max-w-lg bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in slide-in-from-bottom duration-200"
-      >
-        {/* Top Accent */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#7045D8] via-[#8B5CF6] to-[#A78BFA] shrink-0" />
-
-        {/* Header */}
-        <header className="px-5 pt-4 pb-3.5 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shrink-0">
+      {/* Header */}
+      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] shrink-0">
+        <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
               <SlidersHorizontal size={19} />
@@ -185,38 +179,40 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           >
             <X size={17} />
           </button>
-        </header>
-
-        {/* Segmented Filter Bar */}
-        <div className="px-5 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-[#31275E] shrink-0">
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E]">
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light", settings.hapticFeedback !== false);
-                    setActiveTab(tab.id);
-                  }}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-[#7045D8] text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
+      </header>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+      {/* Segmented Filter Bar */}
+      <div className="px-4 sm:px-6 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-[#31275E] shrink-0">
+        <div className="max-w-2xl mx-auto w-full grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E]">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light", settings.hapticFeedback !== false);
+                  setActiveTab(tab.id);
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-[#7045D8] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+        <div className="max-w-2xl mx-auto w-full space-y-5">
           {/* SECTION 1: PRACTICE & READING */}
-          {(activeTab === "all" || activeTab === "practice") && (
+          {activeTab === "practice" && (
             <section className="space-y-2.5">
               <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
                 Practice &amp; Reading
@@ -309,7 +305,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           )}
 
           {/* SECTION 2: AI TUTOR ENGINE */}
-          {(activeTab === "all" || activeTab === "ai") && (
+          {activeTab === "ai" && (
             <section className="space-y-2.5">
               <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
                 AI Tutor Engine
@@ -402,7 +398,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           )}
 
           {/* SECTION 3: DATA BACKUP & RESTORE */}
-          {(activeTab === "all" || activeTab === "backup") && (
+          {activeTab === "backup" && (
             <section className="space-y-2.5">
               <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
                 Data Backup &amp; Restore
@@ -486,9 +482,11 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
             </section>
           )}
         </div>
+      </div>
 
-        {/* Footer */}
-        <footer className="px-5 py-3.5 bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0">
+      {/* Footer */}
+      <footer className="px-4 sm:px-6 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0">
+        <div className="max-w-2xl mx-auto w-full">
           <button
             type="button"
             onClick={onClose}
@@ -496,8 +494,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           >
             Done
           </button>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 };

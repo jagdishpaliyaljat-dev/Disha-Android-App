@@ -666,7 +666,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
 
       <main className="p-4 space-y-4 max-w-4xl mx-auto w-full">
         {/* Top Summary CTA Cards: Mistakes & Bookmarked */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {/* Bookmarked Questions Quick Card */}
           <motion.button
             whileTap={{ scale: 0.98 }}
@@ -677,28 +677,28 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("bookmarked");
               }
             }}
-            className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] p-4 rounded-2xl text-white flex items-center justify-between shadow-md shadow-[#7045D8]/15 border border-[#A78BFA]/40 active:scale-[0.98] transition-all group text-left cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-[#7045D8]/15 border border-[#A78BFA]/40 active:scale-[0.98] transition-all group text-left cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 bg-[#A78BFA] rounded-xl flex items-center justify-center shrink-0 shadow-xs">
-                <Bookmark size={20} fill="white" className="text-white" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 bg-[#A78BFA] rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
+                <Bookmark size={15} fill="white" className="text-white" />
               </div>
               <div className="text-left min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="px-1.5 py-0.5 rounded bg-[#A78BFA]/25 text-white border border-[#A78BFA]/40 text-[11px] font-black uppercase tracking-wider">
+                  <span className="px-1.5 py-0 rounded bg-[#A78BFA]/25 text-white border border-[#A78BFA]/40 text-[9.5px] font-black uppercase tracking-wider leading-snug">
                     SAVED MCQS
                   </span>
                 </div>
-                <h3 className="text-sm font-extrabold text-white mt-0.5 truncate">Bookmarked Questions</h3>
-                <p className="text-white/85 text-xs mt-0.5 font-medium tabular-nums">
+                <h3 className="text-[13px] font-extrabold text-white mt-0.5 leading-tight truncate">Bookmarked Questions</h3>
+                <p className="text-white/85 text-[11px] mt-0.5 leading-tight font-medium tabular-nums">
                   {totalBookmarkedCount > 0
                     ? `${totalBookmarkedCount} Bookmarked • Tap to Practice`
                     : "0 Bookmarked Questions"}
                 </p>
               </div>
             </div>
-            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <ChevronRight size={18} className="text-white" />
+            <div className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+              <ChevronRight size={14} className="text-white" />
             </div>
           </motion.button>
 
@@ -712,35 +712,35 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("mistakes");
               }
             }}
-            className="w-full bg-white dark:bg-[#1B1536] p-4 rounded-2xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-xs border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] active:scale-[0.98] transition-all group text-left cursor-pointer"
+            className="w-full bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] active:scale-[0.98] transition-all group text-left cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 bg-rose-500/12 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center shrink-0">
-                <XCircle size={20} />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 bg-rose-500/12 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center shrink-0">
+                <XCircle size={15} />
               </div>
               <div className="text-left min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-black uppercase tracking-wider">
+                  <span className="px-1.5 py-0 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[9.5px] font-black uppercase tracking-wider leading-snug">
                     PRIORITY REVISION
                   </span>
                   {isMistakeLocked && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider flex items-center gap-0.5">
-                      <Lock size={9} /> VIP PASS
+                    <span className="px-1.5 py-0 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[9.5px] font-black uppercase tracking-wider leading-snug flex items-center gap-0.5">
+                      <Lock size={8} /> VIP PASS
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 mt-0.5 truncate">
+                <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-slate-50 mt-0.5 leading-tight truncate">
                   Practice All Mistakes
                 </h3>
-                <p className="text-slate-600 dark:text-slate-300 text-xs mt-0.5 font-medium tabular-nums">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-0.5 leading-tight font-medium tabular-nums">
                   {totalWrongCount > 0
                     ? `${totalWrongCount} Wrong Qs • Tap to Master`
                     : "0 Pending Mistakes"}
                 </p>
               </div>
             </div>
-            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#241D48] flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <ChevronRight size={18} className="text-[#7045D8] dark:text-[#A78BFA]" />
+            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-[#241D48] flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+              <ChevronRight size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
             </div>
           </motion.button>
         </div>

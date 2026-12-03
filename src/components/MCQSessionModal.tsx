@@ -2909,16 +2909,16 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         >
       <div className="w-full max-w-3xl mx-auto flex flex-col h-full relative overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26]">
         <header className="sticky top-0 z-50 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-2.5 sm:px-3 py-2 min-h-[60px] flex items-center justify-between gap-2">
+          <div className="px-2.5 sm:px-3 py-1.5 min-h-[54px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1 mr-1">
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               title="Exit Practice"
               aria-label="Exit Practice"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="flex flex-col min-w-0 flex-1">
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 truncate leading-tight font-hindi">
@@ -2931,7 +2931,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="min-h-[40px] flex items-center gap-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
+            <div className="min-h-[36px] flex items-center gap-1.5 px-2 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
               <Clock className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
               <span className="text-xs font-black text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                 {formatTime(elapsedSeconds)}
@@ -2941,7 +2941,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <button
               type="button"
               onClick={() => setShowPalette(!showPalette)}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 showPalette
                   ? "bg-[#7045D8] border-[#7045D8] text-white shadow-lg shadow-[#7045D8]/25"
                   : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -2953,21 +2953,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <Grid className="w-4.5 h-4.5" />
             </button>
 
-            {currentQuestion && (
-              <SmartBookmarkButton
-                questionId={currentQuestion.id}
-                isBookmarked={isBookmarked}
-                currentTag={currentProgress?.bookmarkTag}
-                onToggleBookmark={onToggleBookmark}
-                size="md"
-              />
-            )}
-
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowMoreMenu((prev) => !prev)}
-                className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   showMoreMenu
                     ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md"
                     : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -2976,7 +2966,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 aria-label="More session options"
                 aria-expanded={showMoreMenu}
               >
-                <MoreVertical className="w-5 h-5" />
+                <MoreVertical className="w-4.5 h-4.5" />
               </button>
 
               {showMoreMenu && (
