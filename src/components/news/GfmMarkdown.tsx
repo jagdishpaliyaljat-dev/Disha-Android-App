@@ -147,9 +147,87 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
               {children}
             </td>
           ),
+          h1: ({ children, ...props }) => (
+            <h2
+              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5"
+              {...props}
+            >
+              <span className="w-1.5 h-6 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
+              <span>{children}</span>
+            </h2>
+          ),
+          h2: ({ children, ...props }) => (
+            <h2
+              className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5 scroll-mt-24"
+              {...props}
+            >
+              <span className="w-1.5 h-5 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
+              <span>{children}</span>
+            </h2>
+          ),
+          h3: ({ children, ...props }) => (
+            <h3
+              className="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 font-hindi mt-6 mb-2.5 scroll-mt-24"
+              {...props}
+            >
+              {children}
+            </h3>
+          ),
+          ul: ({ children, ...props }) => (
+            <ul
+              className="my-4 pl-6 space-y-2 list-disc marker:text-[#7045D8] dark:marker:text-[#A78BFA] text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              {...props}
+            >
+              {children}
+            </ul>
+          ),
+          ol: ({ children, ...props }) => (
+            <ol
+              className="my-4 pl-6 space-y-2 list-decimal marker:font-bold marker:text-[#7045D8] dark:marker:text-[#A78BFA] text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              {...props}
+            >
+              {children}
+            </ol>
+          ),
+          li: ({ children, ...props }) => (
+            <li className="pl-1 leading-[1.8] break-words" {...props}>
+              {children}
+            </li>
+          ),
+          blockquote: ({ children, ...props }) => (
+            <blockquote
+              className="my-5 px-5 py-4 rounded-2xl bg-[#7045D8]/[0.06] dark:bg-[#7045D8]/15 border-l-4 border-[#7045D8] dark:border-[#A78BFA] text-slate-800 dark:text-slate-100 font-hindi"
+              {...props}
+            >
+              {children}
+            </blockquote>
+          ),
+          hr: ({ ...props }) => (
+            <hr className="my-7 border-slate-200/80 dark:border-[#2C2252]" {...props} />
+          ),
+          img: ({ src, alt, ...props }) => (
+            <figure className="my-6">
+              <img
+                src={src}
+                alt={alt || ""}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200/80 dark:border-[#2C2252] shadow-xs"
+                {...props}
+              />
+            </figure>
+          ),
+          code: ({ children, ...props }) => (
+            <code
+              className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] font-mono text-[13px] break-all"
+              {...props}
+            >
+              {children}
+            </code>
+          ),
           p: ({ children, ...props }) => (
             <p
-              className="text-[17px] sm:text-[18.5px] leading-[1.8] font-normal text-slate-900 dark:text-slate-50/90 font-hindi my-4 max-w-[720px] break-words"
+              className="text-[16.5px] sm:text-[17.5px] leading-[1.85] font-normal text-slate-800 dark:text-slate-100/90 font-hindi my-4 max-w-[740px] break-words"
               {...props}
             >
               {children}

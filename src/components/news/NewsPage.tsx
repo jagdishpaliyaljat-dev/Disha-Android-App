@@ -117,6 +117,21 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   });
   const [singleLoading, setSingleLoading] = useState<boolean>(false);
   const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
+  const [fontScale, setFontScale] = useState<"sm" | "md" | "lg">("md");
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
+  const handleCopyArticleLink = (art: NewsArticle) => {
+    try {
+      const url = `https://dishapyq.online/news/${art.slug}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url);
+      }
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   // Sync dark mode state with document
   const toggleDarkMode = () => {
@@ -1443,30 +1458,55 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       : null;
 
     return (
-      <article className="min-h-full bg-white dark:bg-[#130E26] pb-28 text-slate-900 dark:text-slate-50 selection:bg-[#7045D8] selection:text-white">
-        {/* Minimal Sticky Top Bar + Thin Reading Progress */}
-        <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#130E26]/90 backdrop-blur-md border-b border-slate-100 dark:border-[#261E47]">
-          <div className="h-[2px] bg-slate-100 dark:bg-[#261E47] w-full">
+      <article className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50 selection:bg-[#7045D8] selection:text-white">
+        {/* Institutional Sticky Top Bar + Reading Progress */}
+        <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C]">
+          <div className="h-[3px] bg-slate-100 dark:bg-[#261E47] w-full">
             <div
-              className="h-full bg-[#7045D8] dark:bg-[#A78BFA] transition-all duration-150"
+              className="h-full bg-gradient-to-r from-[#7045D8] to-amber-500 dark:from-[#A78BFA] dark:to-amber-400 transition-all duration-150"
               style={{ width: `${readingProgress}%` }}
             />
           </div>
 
-          <div className="px-4 py-2.5 max-w-4xl mx-auto flex items-center justify-between gap-3">
-            <button
-              onClick={handleBackToList}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1F183B] transition-colors cursor-pointer group shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] group-hover:-translate-x-0.5 transition-transform" />
-              <span>Articles</span>
-            </button>
+          <div className="px-4 py-2.5 max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                onClick={handleBackToList}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-[#221A40] hover:bg-slate-200/70 dark:hover:bg-[#2D2354] transition-colors cursor-pointer group shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] group-hover:-translate-x-0.5 transition-transform" />
+                <span>Knowledge Hub</span>
+              </button>
+              <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                <span className="font-semibold text-[#7045D8] dark:text-[#A78BFA] truncate">{activeArticle.category}</span>
+              </nav>
+            </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {/* Reader Font Size Controls */}
+              <div className="hidden sm:flex items-center bg-slate-100 dark:bg-[#221A40] rounded-xl p-0.5 border border-slate-200/70 dark:border-[#31275E]">
+                {(["sm", "md", "lg"] as const).map((sz, i) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => setFontScale(sz)}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      fontScale === sz
+                        ? "bg-white dark:bg-[#7045D8] text-[#7045D8] dark:text-white shadow-xs"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                    title={`Text size: ${sz.toUpperCase()}`}
+                  >
+                    {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
+                  </button>
+                ))}
+              </div>
+
               {isAdmin && onNavigateAdminNews && (
                 <button
                   onClick={onNavigateAdminNews}
-                  className="px-2.5 py-1.5 bg-[#7045D8]/10 hover:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1.5 bg-[#7045D8]/10 hover:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
                   title="Edit article in Admin panel"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1475,8 +1515,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               )}
 
               <button
+                type="button"
+                onClick={() => handleCopyArticleLink(activeArticle)}
+                className="p-2 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#221A40] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer text-xs flex items-center gap-1 font-semibold whitespace-nowrap"
+                title="Copy article link"
+              >
+                {copiedLink ? <Check className="w-4 h-4 text-emerald-500" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
+                <span className="hidden md:inline">{copiedLink ? "Copied" : "Copy"}</span>
+              </button>
+
+              <button
                 onClick={toggleDarkMode}
-                className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1F183B] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#221A40] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title="Toggle Theme"
                 aria-label="Toggle Theme"
               >
@@ -1485,18 +1535,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
               <button
                 onClick={() => handleNativeOrModalShare(activeArticle)}
-                className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1F183B] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer text-xs flex items-center gap-1.5 font-semibold whitespace-nowrap"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-[#221A40] hover:bg-slate-200/80 dark:hover:bg-[#2D2354] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer text-xs flex items-center gap-1.5 font-bold whitespace-nowrap"
                 title="Share article"
                 aria-label="Share article"
               >
-                <Share2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                <Share2 className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
                 <span className="hidden sm:inline">Share</span>
               </button>
 
               {!isAuthenticated && (
                 <button
                   onClick={onOpenLogin}
-                  className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Login</span>
@@ -1506,16 +1556,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           </div>
         </header>
 
-        {/* Main Content Area */}
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6">
-          {/* Minimal Editorial Header */}
-          <header className="space-y-4 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[11px] tracking-wide uppercase">
+        {/* Institutional Editorial Masthead Banner */}
+        <section className="bg-white dark:bg-[#16102B] border-b border-slate-200/80 dark:border-[#2A204C]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+              <span className="px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] font-extrabold text-[11px] tracking-wide uppercase">
                 {activeArticle.category}
               </span>
-              <span>·</span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Verified Research
+              </span>
+              <span className="inline-flex items-center gap-1 ml-1">
                 <Clock className="w-3.5 h-3.5" />
                 {getReadingTime(activeArticle.content)}
               </span>
@@ -1523,60 +1575,63 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <span className="tabular-nums">{publishedFormatted}</span>
             </div>
 
-            <h1 className="text-[22px] sm:text-3xl lg:text-[38px] font-extrabold text-slate-900 dark:text-slate-50 leading-[1.25] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl">
               {getDisplayArticleTitle(activeArticle)}
             </h1>
 
             {activeArticle.excerpt && (
-              <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed border-l-2 border-[#7045D8]/50 dark:border-[#A78BFA]/50 pl-3.5">
+              <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed border-l-4 border-[#7045D8] dark:border-[#A78BFA] pl-4 py-0.5 max-w-3xl font-hindi">
                 {activeArticle.excerpt}
               </p>
             )}
 
-            {/* Compact Single-Row Byline */}
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-[#261E47]">
-              <div className="flex items-center gap-2.5 min-w-0">
+            {/* Author & Quick Share Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-[#261E47]">
+              <div className="flex items-center gap-3 min-w-0">
                 {activeArticle.authorPhotoUrl ? (
                   <img
                     src={activeArticle.authorPhotoUrl}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                    className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#7045D8]/20"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-[#7045D8]/15 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center font-black text-sm shrink-0 shadow-xs">
                     {activeArticle.authorName ? activeArticle.authorName[0] : "D"}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate">
-                    {activeArticle.authorName || "DishaPYQ Editorial"}
+                  <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate">
+                    {activeArticle.authorName || "DishaPYQ Academic Research"}
                   </p>
-                  {updatedFormatted && updatedFormatted !== publishedFormatted && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Updated {updatedFormatted}
-                    </p>
-                  )}
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {updatedFormatted && updatedFormatted !== publishedFormatted
+                      ? `Updated ${updatedFormatted}`
+                      : "RPSC & RSSB Exam Research Desk"}
+                  </p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => handleShareWhatsApp(activeArticle)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-xs"
                 title="Share on WhatsApp"
               >
-                <Send className="w-3 h-3" />
-                <span>WhatsApp</span>
+                <Send className="w-3.5 h-3.5" />
+                <span>Share on WhatsApp</span>
               </button>
             </div>
-          </header>
+          </div>
+        </section>
 
-          {/* Featured Cover Image (only shown when a real cover image exists, keeping above-the-fold clean) */}
+        {/* Main Content Area */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+          {/* Featured Cover Image */}
           {activeArticle.coverImageUrl &&
             !activeArticle.coverImageUrl.includes("unsplash.com/photo-1599839575945") && (
-              <figure className="max-w-3xl">
-                <div className="w-full aspect-[16/9] max-h-[380px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#1B1536] border border-slate-200/70 dark:border-[#261E47]">
+              <figure className="max-w-5xl mx-auto">
+                <div className="w-full aspect-[16/9] max-h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#2C2252] shadow-sm">
                   <img
                     src={activeArticle.coverImageUrl}
                     alt={activeArticle.title}
@@ -1593,79 +1648,89 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </figure>
             )}
 
-          {/* Layout Container: ToC Sidebar + Article Body (Mobile First: Body reads first) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Table of Contents */}
-            {tableOfContents.length > 0 && (
-              <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20 order-2 lg:order-2">
-                <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
-                  <button
-                    onClick={() => setTocOpen(!tocOpen)}
-                    className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-50 cursor-pointer select-none"
-                  >
-                    <span className="flex items-center gap-2">
-                      <List className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
-                      <span>Table of Contents ({tableOfContents.length})</span>
-                    </span>
-                    {tocOpen ? (
-                      <ChevronUp className="w-4 h-4 text-slate-600" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-slate-600" />
-                    )}
-                  </button>
+          {/* Mobile Quick-Jump ToC (above article body on mobile) */}
+          {tableOfContents.length > 0 && (
+            <div className="lg:hidden p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+              <button
+                onClick={() => setTocOpen(!tocOpen)}
+                className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-50 cursor-pointer select-none"
+              >
+                <span className="flex items-center gap-2">
+                  <List className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                  <span>In This Study Guide ({tableOfContents.length})</span>
+                </span>
+                {tocOpen ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+              </button>
+              {tocOpen && (
+                <nav className="mt-3 pt-3 border-t border-slate-200 dark:border-[#31275E] space-y-1 max-h-60 overflow-y-auto">
+                  {tableOfContents.map((item) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        const el = document.getElementById(item.id);
+                        if (el) {
+                          el.scrollIntoView({ behavior: "smooth", block: "start" });
+                          setActiveSectionId(item.id);
+                        }
+                      }}
+                      className={`flex items-start gap-2 text-xs rounded-lg px-2.5 py-1.5 leading-snug ${
+                        item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"
+                      } text-slate-700 dark:text-slate-200 hover:bg-[#7045D8]/10`}
+                    >
+                      <span className="font-mono font-bold shrink-0 text-[#7045D8] dark:text-[#A78BFA]">{item.numbering}</span>
+                      <span className="truncate">{item.text}</span>
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
+          )}
 
-                  {tocOpen && (
-                    <nav className="mt-3 pt-3 border-t border-slate-200 dark:border-[#31275E] space-y-1 max-h-72 overflow-y-auto pr-1">
-                      {tableOfContents.map((item) => (
-                        <a
-                          key={item.id}
-                          href={`#${item.id}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            const el = document.getElementById(item.id);
-                            if (el) {
-                              el.scrollIntoView({ behavior: "smooth", block: "start" });
-                              setActiveSectionId(item.id);
-                            }
-                          }}
-                          className={`flex items-start gap-2 text-xs transition-colors rounded-lg px-2.5 py-1.5 leading-snug cursor-pointer ${
-                            activeSectionId === item.id
-                              ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] font-extrabold"
-                              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                          } ${item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"}`}
-                        >
-                          <span className="font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
-                          <span className="truncate">{item.text}</span>
-                        </a>
-                      ))}
-                    </nav>
-                  )}
-                </div>
-              </aside>
-            )}
-
+          {/* 12-Column Academic Layout: Article Body + Sticky Sidebar */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Article Body Content */}
             <main
               className={`${
-                tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12"
-              } w-full min-w-0 max-w-full overflow-hidden order-1 lg:order-1 space-y-5`}
+                tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12 max-w-4xl mx-auto"
+              } w-full min-w-0 space-y-6`}
             >
-              {activeArticle.content && activeArticle.content.trim() && /<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
-                <RawHtmlArticleViewer htmlContent={activeArticle.content} />
-              ) : effectiveBlocks && effectiveBlocks.length > 0 ? (
-                effectiveBlocks.map((blk, idx) => (
-                  <React.Fragment key={blk.id || idx}>
-                    {renderBlock(blk, idx)}
-                  </React.Fragment>
-                ))
-              ) : (
-                /* Fallback for markdown / plain text content using remark-gfm */
-                <div className="space-y-4 max-w-[720px] break-words">
-                  <GfmMarkdown content={injectInternalLinks(activeArticle.content || "")} />
-                </div>
-              )}
+              <div
+                className={`bg-white dark:bg-[#171130] rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-[#2C2252] p-5 sm:p-8 lg:p-10 shadow-xs ${
+                  fontScale === "sm"
+                    ? "[&_p]:text-[15px] [&_li]:text-[15px]"
+                    : fontScale === "lg"
+                      ? "[&_p]:text-[18.5px] [&_li]:text-[18px]"
+                      : ""
+                }`}
+              >
+                {activeArticle.content && activeArticle.content.trim() && /<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
+                  <RawHtmlArticleViewer htmlContent={activeArticle.content} />
+                ) : effectiveBlocks && effectiveBlocks.length > 0 ? (
+                  <div className="space-y-4">
+                    {effectiveBlocks.map((blk, idx) => {
+                      if (idx === 0 && blk.type === "heading" && blk.level === 1) return null;
+                      return (
+                        <React.Fragment key={blk.id || idx}>
+                          {renderBlock(blk, idx)}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-4 break-words">
+                    <GfmMarkdown
+                      content={injectInternalLinks(
+                        (activeArticle.content || "").replace(/^\s*#\s+[^\n]+\n+/, "")
+                      )}
+                      onLinkClick={handleInternalLinkClick}
+                    />
+                  </div>
+                )}
+              </div>
 
-              {/* Refined Single Editorial CTA Card (Clean & Non-Intrusive) */}
+              {/* Refined Editorial CTA Card */}
               {renderCtaCard("end-cta")}
 
               {/* Frequently Asked Questions (FAQ) Accordion (if not already included as a block or in raw HTML) */}
@@ -1843,6 +1908,70 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
               )}
             </main>
+
+            {/* Desktop Sticky Sidebar: Table of Contents + Practice Quick Card */}
+            {tableOfContents.length > 0 && (
+              <aside className="hidden lg:block lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+                <div className="p-5 rounded-3xl bg-white dark:bg-[#171130] border border-slate-200/80 dark:border-[#2C2252] shadow-xs">
+                  <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-50 pb-3 border-b border-slate-100 dark:border-[#261E47]">
+                    <span className="flex items-center gap-2">
+                      <List className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <span>Table of Contents</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-bold">
+                      {tableOfContents.length}
+                    </span>
+                  </div>
+
+                  <nav className="mt-3 space-y-1 max-h-[52vh] overflow-y-auto pr-1">
+                    {tableOfContents.map((item) => (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          const el = document.getElementById(item.id);
+                          if (el) {
+                            el.scrollIntoView({ behavior: "smooth", block: "start" });
+                            setActiveSectionId(item.id);
+                          }
+                        }}
+                        className={`flex items-start gap-2 text-xs transition-colors rounded-xl px-2.5 py-2 leading-snug cursor-pointer ${
+                          activeSectionId === item.id
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] font-extrabold"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#221A40]"
+                        } ${item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"}`}
+                      >
+                        <span className="font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
+                        <span className="line-clamp-2">{item.text}</span>
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+
+                {/* Institutional Practice Quick-Action Card */}
+                <div className="p-5 rounded-3xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white shadow-sm space-y-3">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">
+                    <Award className="w-3.5 h-3.5 text-amber-300" />
+                    <span>DishaPYQ Practice</span>
+                  </div>
+                  <h4 className="text-base font-black leading-snug">
+                    Practice Bilingual PYQs &amp; 5th Option OMR Tests
+                  </h4>
+                  <p className="text-xs text-white/85 leading-relaxed">
+                    Attempt RPSC, REET, CET, Patwar &amp; Police previous year papers with instant explanations and state merit rank.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => (onNavigateTab ? onNavigateTab("pyq_vault") : onNavigateHome())}
+                    className="w-full py-2.5 px-4 rounded-xl bg-white text-[#5B32BF] hover:bg-slate-50 text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                  >
+                    <span>Start Free Practice</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
 
@@ -1884,24 +2013,24 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   // 2. NEWS & GUIDES DIRECTORY LISTING VIEW (/news)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-full bg-white dark:bg-[#130E26] pb-28 text-slate-900 dark:text-slate-50">
-      {/* Minimal Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#130E26]/90 backdrop-blur-md border-b border-slate-100 dark:border-[#261E47] px-4 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50">
+      {/* Institutional Sticky Top Navigation */}
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C] px-4 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={onNavigateHome}
-              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1F183B] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-slate-100/80 dark:bg-[#221A40] hover:bg-slate-200/70 dark:hover:bg-[#2D2354] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
               aria-label="Back to Home"
             >
               <ArrowLeft className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
-                Exam News &amp; Guides
+              <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 leading-tight truncate">
+                DishaPYQ Knowledge Center
               </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">
-                DishaPYQ · Strategy, PYQ Analysis &amp; Exam Alerts
+                Verified Exam Guides, Book Reviews, PYQ Analysis &amp; Strategy
               </p>
             </div>
           </div>
@@ -1909,7 +2038,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={toggleDarkMode}
-              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1F183B] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#221A40] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
               title="Toggle Dark Mode"
               aria-label="Toggle Dark Mode"
             >
@@ -1919,7 +2048,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {isAdmin && onNavigateAdminNews && (
               <button
                 onClick={onNavigateAdminNews}
-                className="px-2.5 py-1.5 bg-[#7045D8]/10 hover:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1.5 bg-[#7045D8]/10 hover:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 CMS
               </button>
@@ -1928,7 +2057,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {!isAuthenticated ? (
               <button
                 onClick={onOpenLogin}
-                className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Login</span>
@@ -1936,54 +2065,75 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             ) : (
               <button
                 onClick={onNavigateHome}
-                className="px-3 py-1.5 bg-[#7045D8]/10 hover:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
               >
-                Practice
+                Practice PYQs
               </button>
             )}
           </div>
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
-        {/* Search Input & Category Filter Row */}
-        <div className="space-y-4">
-          <div className="relative max-w-xl mx-auto">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#7045D8] dark:text-[#A78BFA]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search exam updates, economic survey, preparation guides..."
-              className="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-600/70 dark:placeholder:text-[#CBD2E1]/60 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 shadow-xs"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3.5 top-3 text-slate-600 hover:text-[#7045D8] dark:text-slate-300 dark:hover:text-[#A78BFA] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+      {/* Academic Masthead Banner */}
+      <section className="bg-white dark:bg-[#16102B] border-b border-slate-200/80 dark:border-[#2A204C]">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-extrabold uppercase tracking-wider">
+                <BookOpen className="w-3.5 h-3.5" />
+                Academic Research &amp; Study Guides
+              </span>
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
+                RPSC, RSSB, REET &amp; CET तैयारी गाइड्स
+              </h2>
+            </div>
+            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+              {articles.length} Published Guides
+            </div>
           </div>
 
-          {/* Interactive Category Filter Buttons */}
-          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-start sm:justify-center -mx-1 px-1">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 ${
-                  selectedCategory === cat
-                    ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
-                    : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/40 dark:hover:border-[#A78BFA]/40 hover:text-slate-900 dark:hover:text-white shadow-xs"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Search Input & Category Filter Row */}
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div className="relative flex-1 max-w-lg">
+              <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#7045D8] dark:text-[#A78BFA]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Disha 2020, CET, REET, RAS, book reviews..."
+                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-[#110C22] border border-slate-200 dark:border-[#31275E] rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3.5 top-3 text-slate-500 hover:text-[#7045D8] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Interactive Category Filter Buttons */}
+            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 ${
+                    selectedCategory === cat
+                      ? "bg-[#7045D8] text-white shadow-xs"
+                      : "bg-[#F8FAFC] dark:bg-[#110C22] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+      </section>
+
+      <div className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
 
         {/* Featured Hero Article Banner */}
         {!loading && heroArticle && selectedCategory === "All" && !searchQuery.trim() && (
