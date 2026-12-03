@@ -12,7 +12,6 @@ import {
   Question,
 } from "../types";
 import {
-  Search,
   ChevronRight,
   ArrowLeft,
   TrendingUp,
@@ -130,7 +129,6 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   onOpenPremium,
   onEditTopic,
 }) => {
-  const [searchQuery, setSearchQuery] = React.useState("");
   const [shareData, setShareData] = React.useState<ShareData | null>(null);
   const [internalSelectedTopicId, setInternalSelectedTopicId] = React.useState<string | null>(null);
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
@@ -447,34 +445,17 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <FileDown className="w-4.5 h-4.5" />
             </button>
           </div>
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search subjects or chapters..."
-              className="w-full min-h-[44px] bg-slate-100/80 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl py-2 pl-10 pr-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#7045D8]/35 focus:outline-none transition-all placeholder:text-slate-400 text-slate-900 dark:text-slate-50"
-            />
-          </div>
         </div>
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 pt-5 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {(() => {
-            const q = (searchQuery || "").trim().toLowerCase();
             const activeUser = loadUserProfile();
             const isAuthenticated = isProfileAuthenticated(activeUser);
             const targetExam = isAuthenticated ? activeUser?.targetExam : undefined;
             const matchingSubjects = subjects
-              .filter(s => {
-                if (!s) return false;
-                if (!q) return true;
-                const matchName = (s.name || "").toLowerCase().includes(q);
-                const matchHindi = (s.hindiName || "").toLowerCase().includes(q);
-                return matchName || matchHindi;
-              })
+              .filter(Boolean)
               .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.name || "").localeCompare(b.name || ""));
 
             const filteredSubjects = sortSubjectsByTargetExam(matchingSubjects, targetExam);
