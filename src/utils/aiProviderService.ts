@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { AIProvider } from "../types";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/supabase";
 
 export interface AIModelDefinition {
   id: string;
@@ -851,20 +852,19 @@ export async function executeAICompletion({
 
         case "gemini": {
           if (currentKey === "__SERVER_PROXY__") {
-            const isNativeOrLocal =
-              typeof window !== "undefined" &&
-              (window.location.protocol === "capacitor:" ||
-                window.location.hostname === "localhost" ||
-                window.location.hostname === "127.0.0.1");
-            const proxyEndpoint = isNativeOrLocal
-              ? "https://dishapyq.online/api/ai-proxy"
-              : "/api/ai-proxy";
+            const gatewayUrl = `${SUPABASE_URL}/functions/v1/ai-gateway`;
+            const headers: Record<string, string> = {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            };
 
             const proxyRes = await withTimeout(
-              fetch(proxyEndpoint, {
+              fetch(gatewayUrl, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers,
                 body: JSON.stringify({
+                  action: "chat",
                   prompt,
                   systemPrompt,
                   model: currentModel,
@@ -873,7 +873,7 @@ export async function executeAICompletion({
                 }),
               }),
               timeoutMs || DEFAULT_TIMEOUT,
-              "Server AI proxy request timed out."
+              "AI Gateway request timed out."
             );
 
             const proxyData = await proxyRes.json().catch(() => ({}));
@@ -881,7 +881,7 @@ export async function executeAICompletion({
               if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
                 throw new Error("NO_API_KEY");
               }
-              throw new Error(proxyData?.error || `AI proxy error (${proxyRes.status})`);
+              throw new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
             }
 
             const text = String(proxyData?.text || "");
@@ -891,7 +891,7 @@ export async function executeAICompletion({
             if (text.trim()) {
               return text;
             }
-            throw new Error("Empty response from AI proxy");
+            throw new Error("Empty response from AI Gateway");
           }
 
           const client = new GoogleGenAI({

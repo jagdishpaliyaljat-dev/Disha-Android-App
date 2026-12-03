@@ -1,0 +1,649 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+
+const DEFAULT_ORIGIN = "https://dishapyq.online";
+
+const FALLBACK_ADMIN_EMAILS = [
+  "jagdishpaliyaljat@gmail.com",
+  "jagdishpaliyaljat2003@gmail.com",
+  "zdpaliyal@gmail.com",
+  "kamleshchoudhary96022@gmail.com",
+  "disha2020prep@gmail.com",
+];
+
+const ALLOWED_PROVIDERS = new Set([
+  "gemini",
+  "openrouter",
+  "openai",
+  "claude",
+  "groq",
+  "cliproxy",
+]);
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const allowed = [
+    DEFAULT_ORIGIN,
+    "https://dishapyq.online",
+    "https://www.dishapyq.online",
+    "https://localhost",
+    "http://localhost",
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "capacitor://localhost",
+  ];
+  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+
+function maskKey(key: string): string {
+  const clean = String(key || "").trim();
+  if (!clean) return "";
+  if (clean.length <= 6) return "••••••••";
+  return `••••••••••••${clean.slice(-4)}`;
+}
+
+// Simple per-instance sliding window rate limit for chat
+const CHAT_WINDOW_MS = 60_000;
+const CHAT_MAX_REQ = 30;
+const chatHits = new Map<string, { start: number; count: number }>();
+
+function isChatRateLimited(key: string): boolean {
+  const now = Date.now();
+  const entry = chatHits.get(key);
+  if (!entry || now - entry.start > CHAT_WINDOW_MS) {
+    chatHits.set(key, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > CHAT_MAX_REQ;
+}
+
+async function isAuthorizedAdmin(adminClient: any, req: Request): Promise<{ ok: boolean; status: number; user?: any; error?: string }> {
+  const authHeader = req.headers.get("Authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) {
+    return { ok: false, status: 401, error: "Admin authentication required" };
+  }
+
+  const { data: authData, error: authErr } = await adminClient.auth.getUser(token);
+  const user = authData?.user;
+  if (authErr || !user) {
+    return { ok: false, status: 401, error: "Invalid or expired admin session" };
+  }
+
+  const emailLower = String(user.email || "").trim().toLowerCase();
+  const allowedEmails = new Set(FALLBACK_ADMIN_EMAILS.map((e) => e.toLowerCase()));
+
+  try {
+    const { data: setting } = await adminClient
+      .from("app_settings")
+      .select("value")
+      .eq("key", "admin_emails")
+      .maybeSingle();
+    const list = Array.isArray(setting?.value)
+      ? setting.value
+      : Array.isArray(setting?.value?.emails)
+        ? setting.value.emails
+        : [];
+    for (const item of list) {
+      if (typeof item === "string" && item.trim()) {
+        allowedEmails.add(item.trim().toLowerCase());
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  let profileRole = "";
+  let staffRole = "";
+  try {
+    const { data: profile } = await adminClient
+      .from("profiles")
+      .select("role, staff_role")
+      .eq("id", user.id)
+      .maybeSingle();
+    profileRole = String(profile?.role || "").toLowerCase();
+    staffRole = String(profile?.staff_role || "").toLowerCase();
+  } catch {
+    // Non-fatal
+  }
+
+  const appRole = String(user.app_metadata?.role || "").toLowerCase();
+  const isAdmin =
+    allowedEmails.has(emailLower) ||
+    ["admin", "super_admin"].includes(appRole) ||
+    ["admin", "super_admin"].includes(profileRole) ||
+    ["admin", "super_admin"].includes(staffRole);
+
+  if (!isAdmin) {
+    return { ok: false, status: 403, error: "Admin privileges required" };
+  }
+
+  return { ok: true, status: 200, user };
+}
+
+async function callProviderChat(params: {
+  provider: string;
+  apiKey: string;
+  model: string;
+  prompt: string;
+  systemPrompt?: string;
+  temperature?: number;
+  jsonMode?: boolean;
+}): Promise<{ text: string; model: string }> {
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false } = params;
+
+  if (provider === "gemini") {
+    const modelsToTry = Array.from(
+      new Set([
+        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
+      ])
+    );
+
+    const payload: Record<string, unknown> = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature,
+        maxOutputTokens: 4096,
+        ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+      },
+      ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+    };
+
+    let lastStatus = 500;
+    let lastMsg = "Gemini request failed";
+
+    for (const mName of modelsToTry) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (res.status === 404) {
+        lastStatus = 404;
+        continue;
+      }
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        lastStatus = res.status;
+        lastMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+        if (res.status === 401 || res.status === 403 || res.status === 429) {
+          const err: any = new Error(lastMsg);
+          err.status = res.status;
+          throw err;
+        }
+        continue;
+      }
+
+      const text = (data?.candidates?.[0]?.content?.parts || [])
+        .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+        .join("");
+      if (text.trim()) {
+        return { text, model: mName };
+      }
+    }
+
+    const err: any = new Error(lastMsg);
+    err.status = lastStatus;
+    throw err;
+  }
+
+  if (provider === "claude") {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: model || "claude-3-5-haiku-20241022",
+        max_tokens: 4096,
+        temperature,
+        ...(systemPrompt ? { system: systemPrompt } : {}),
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err: any = new Error(data?.error?.message || `Claude HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    const text = data?.content?.[0]?.text || "";
+    return { text, model: model || "claude-3-5-haiku-20241022" };
+  }
+
+  if (provider === "cliproxy") {
+    const err: any = new Error("Local proxy cannot be invoked from cloud Edge Function");
+    err.status = 400;
+    throw err;
+  }
+
+  // OpenAI-compatible providers: openrouter, openai, groq
+  const endpoint =
+    provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.openai.com/v1/chat/completions";
+
+  const messages: Array<{ role: string; content: string }> = [];
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  messages.push({ role: "user", content: prompt });
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+  };
+  if (provider === "openrouter") {
+    headers["HTTP-Referer"] = "https://dishapyq.online";
+    headers["X-Title"] = "Disha PYQ";
+  }
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
+      messages,
+      temperature,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  const text = data?.choices?.[0]?.message?.content || "";
+  return { text, model };
+}
+
+Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!supabaseUrl || !serviceKey) {
+    return json({ error: "Server configuration missing" }, 500);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  let body: any = {};
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const action = String(body?.action || "chat").trim();
+
+  // ---- Public / Student AI Chat Proxy (never exposes keys) ----
+  if (action === "chat") {
+    const clientIp = String(req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+    if (isChatRateLimited(clientIp)) {
+      return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
+    }
+
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : "";
+    const temperature = typeof body.temperature === "number" && Number.isFinite(body.temperature)
+      ? Math.min(1.5, Math.max(0, body.temperature))
+      : 0.2;
+    const jsonMode = Boolean(body.jsonMode);
+
+    if (!prompt || prompt.length > 16000) {
+      return json({ error: "Prompt must be between 1 and 16000 characters" }, 400);
+    }
+    if (systemPrompt.length > 8000) {
+      return json({ error: "System prompt exceeds allowed length" }, 400);
+    }
+
+    const nowIso = new Date().toISOString();
+    const { data: keys } = await adminClient
+      .from("admin_ai_keys")
+      .select("*")
+      .eq("enabled", true)
+      .order("priority", { ascending: true });
+
+    const { data: rotSettings } = await adminClient
+      .from("admin_ai_rotation_settings")
+      .select("policy, rr_index")
+      .eq("id", "default")
+      .maybeSingle();
+
+    const activePool = (keys || []).filter((k: any) => {
+      if (!k.api_key) return false;
+      if (k.status === "auth_failed") return false;
+      if (k.cooldown_until && k.cooldown_until > nowIso) return false;
+      return true;
+    });
+
+    if (rotSettings?.policy === "round_robin" && activePool.length > 1) {
+      const startIdx = (rotSettings.rr_index || 0) % activePool.length;
+      const rotated = [...activePool.slice(startIdx), ...activePool.slice(0, startIdx)];
+      activePool.splice(0, activePool.length, ...rotated);
+      await adminClient
+        .from("admin_ai_rotation_settings")
+        .update({ rr_index: (startIdx + 1) % activePool.length, updated_at: nowIso })
+        .eq("id", "default");
+    }
+
+    // Fallback to env GEMINI_API_KEY if no keys exist in vault
+    const envGemini = (Deno.env.get("GEMINI_API_KEY") || "").trim();
+    if (activePool.length === 0 && envGemini) {
+      activePool.push({
+        id: "env-gemini-fallback",
+        provider: "gemini",
+        api_key: envGemini,
+        model: "gemini-flash-lite-latest",
+        _ephemeral: true,
+      });
+    }
+
+    if (activePool.length === 0) {
+      return json({
+        code: "SERVER_AI_NOT_CONFIGURED",
+        error: "No active AI API key configured in Admin AI Pool.",
+      }, 503);
+    }
+
+    for (const candidate of activePool) {
+      try {
+        const result = await callProviderChat({
+          provider: candidate.provider,
+          apiKey: candidate.api_key,
+          model: candidate.model,
+          prompt,
+          systemPrompt,
+          temperature,
+          jsonMode,
+        });
+
+        if (!candidate._ephemeral) {
+          await adminClient
+            .from("admin_ai_keys")
+            .update({
+              status: "available",
+              cooldown_until: null,
+              last_error: null,
+              request_count: (candidate.request_count || 0) + 1,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", candidate.id);
+        }
+
+        return json({ text: result.text, model: result.model, provider: candidate.provider }, 200);
+      } catch (err: any) {
+        const statusCode = Number(err?.status || 500);
+        if (!candidate._ephemeral) {
+          let nextStatus = "temporarily_unavailable";
+          let cooldownMs = 60_000;
+          if (statusCode === 429) {
+            nextStatus = "rate_limited";
+            cooldownMs = 120_000;
+          } else if (statusCode === 401 || statusCode === 403) {
+            nextStatus = "auth_failed";
+            cooldownMs = 3_600_000;
+          }
+          await adminClient
+            .from("admin_ai_keys")
+            .update({
+              status: nextStatus,
+              cooldown_until: new Date(Date.now() + cooldownMs).toISOString(),
+              last_error: String(err?.message || "Request failed").slice(0, 240),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", candidate.id);
+        }
+      }
+    }
+
+    return json({ error: "All configured AI keys are currently unavailable or rate-limited." }, 502);
+  }
+
+  // ---- All remaining actions are strictly ADMIN-ONLY ----
+  const authCheck = await isAuthorizedAdmin(adminClient, req);
+  if (!authCheck.ok) {
+    return json({ error: authCheck.error }, authCheck.status);
+  }
+
+  if (action === "list_configs") {
+    const { data, error } = await adminClient
+      .from("admin_ai_keys")
+      .select("id, name, provider, api_key, model, enabled, priority, status, cooldown_until, last_error, request_count, created_at, updated_at")
+      .order("priority", { ascending: true });
+    if (error) return json({ error: "Failed to load AI configurations" }, 500);
+
+    const configs = (data || []).map((row: any) => ({
+      id: row.id,
+      name: row.name,
+      provider: row.provider,
+      apiKey: maskKey(row.api_key),
+      model: row.model,
+      enabled: row.enabled,
+      priority: row.priority,
+      status: row.status,
+      cooldownUntil: row.cooldown_until,
+      lastError: row.last_error,
+      requestCount: row.request_count,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+
+    return json({ configs }, 200);
+  }
+
+  if (action === "save_config") {
+    const id = String(body.id || `key_${Date.now()}`).trim();
+    const name = String(body.name || "").trim();
+    const provider = String(body.provider || "gemini").trim().toLowerCase();
+    const model = String(body.model || "").trim();
+    const enabled = body.enabled !== undefined ? Boolean(body.enabled) : true;
+    const priority = typeof body.priority === "number" && Number.isFinite(body.priority)
+      ? Math.max(1, Math.min(999, Math.round(body.priority)))
+      : 1;
+    const rawKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+
+    if (!name || name.length > 80) return json({ error: "Valid name required" }, 400);
+    if (!ALLOWED_PROVIDERS.has(provider)) return json({ error: "Unsupported AI provider" }, 400);
+    if (!model || model.length > 100) return json({ error: "Valid model ID required" }, 400);
+
+    const { data: existing } = await adminClient
+      .from("admin_ai_keys")
+      .select("id, api_key")
+      .eq("id", id)
+      .maybeSingle();
+
+    const isMaskedInput = !rawKey || rawKey.includes("****") || rawKey.includes("••••");
+    const finalKey = !isMaskedInput ? rawKey : existing?.api_key;
+    if (!finalKey) {
+      return json({ error: "API key is required" }, 400);
+    }
+
+    const { error } = await adminClient
+      .from("admin_ai_keys")
+      .upsert({
+        id,
+        name,
+        provider,
+        api_key: finalKey,
+        model,
+        enabled,
+        priority,
+        status: enabled ? "available" : "disabled",
+        cooldown_until: null,
+        last_error: null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+
+    if (error) return json({ error: "Could not save AI configuration" }, 500);
+    return json({ success: true, id, apiKey: maskKey(finalKey) }, 200);
+  }
+
+  if (action === "delete_config") {
+    const id = String(body.id || "").trim();
+    if (!id) return json({ error: "Missing config id" }, 400);
+    const { error } = await adminClient.from("admin_ai_keys").delete().eq("id", id);
+    if (error) return json({ error: "Failed to delete config" }, 500);
+    return json({ success: true }, 200);
+  }
+
+  if (action === "toggle_config") {
+    const id = String(body.id || "").trim();
+    const enabled = Boolean(body.enabled);
+    if (!id) return json({ error: "Missing config id" }, 400);
+    const { error } = await adminClient
+      .from("admin_ai_keys")
+      .update({
+        enabled,
+        status: enabled ? "available" : "disabled",
+        cooldown_until: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id);
+    if (error) return json({ error: "Failed to toggle config" }, 500);
+    return json({ success: true }, 200);
+  }
+
+  if (action === "reset_config") {
+    const id = String(body.id || "").trim();
+    if (!id) return json({ error: "Missing config id" }, 400);
+    const { error } = await adminClient
+      .from("admin_ai_keys")
+      .update({
+        status: "available",
+        cooldown_until: null,
+        last_error: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id);
+    if (error) return json({ error: "Failed to reset status" }, 500);
+    return json({ success: true }, 200);
+  }
+
+  if (action === "reorder_configs") {
+    const priorities = body.priorities && typeof body.priorities === "object" ? body.priorities : {};
+    for (const [id, prio] of Object.entries(priorities)) {
+      if (typeof prio === "number" && Number.isFinite(prio)) {
+        await adminClient
+          .from("admin_ai_keys")
+          .update({ priority: Math.max(1, Math.min(999, Math.round(prio))), updated_at: new Date().toISOString() })
+          .eq("id", id);
+      }
+    }
+    return json({ success: true }, 200);
+  }
+
+  if (action === "get_status") {
+    const { data: keys } = await adminClient.from("admin_ai_keys").select("id, enabled, status, cooldown_until, last_error, request_count, updated_at");
+    const { data: rot } = await adminClient.from("admin_ai_rotation_settings").select("policy").eq("id", "default").maybeSingle();
+    const nowIso = new Date().toISOString();
+    const all = keys || [];
+    const healthy = all.filter((k: any) => k.enabled && k.status !== "auth_failed" && (!k.cooldown_until || k.cooldown_until <= nowIso));
+    const cooldowns: Record<string, number> = {};
+    for (const k of all) {
+      if (k.cooldown_until && k.cooldown_until > nowIso) {
+        cooldowns[k.id] = Math.max(1, Math.ceil((new Date(k.cooldown_until).getTime() - Date.now()) / 1000));
+      }
+    }
+    return json({
+      policy: rot?.policy || "priority_failover",
+      totalKeys: all.length,
+      healthyKeys: healthy.length,
+      cooldowns,
+      recentEvents: all
+        .filter((k: any) => k.last_error)
+        .map((k: any) => ({ id: k.id, status: k.status, error: k.last_error, updatedAt: k.updated_at }))
+        .slice(0, 10),
+    }, 200);
+  }
+
+  if (action === "set_policy") {
+    const policy = body.policy === "round_robin" ? "round_robin" : "priority_failover";
+    await adminClient
+      .from("admin_ai_rotation_settings")
+      .upsert({ id: "default", policy, updated_at: new Date().toISOString() }, { onConflict: "id" });
+    return json({ success: true, policy }, 200);
+  }
+
+  if (action === "test_key") {
+    let apiKey = typeof body.apiKey === "string" && !body.apiKey.includes("••••") ? body.apiKey.trim() : "";
+    let provider = String(body.provider || "gemini").trim().toLowerCase();
+    let model = String(body.model || "").trim();
+
+    if (!apiKey && body.configId) {
+      const { data: cfg } = await adminClient
+        .from("admin_ai_keys")
+        .select("api_key, provider, model")
+        .eq("id", String(body.configId))
+        .maybeSingle();
+      if (!cfg) return json({ success: false, error: "Saved configuration not found" }, 404);
+      apiKey = cfg.api_key;
+      provider = provider || cfg.provider;
+      model = model || cfg.model;
+    }
+
+    if (!apiKey) return json({ success: false, error: "API key required for testing" }, 400);
+    if (!ALLOWED_PROVIDERS.has(provider)) return json({ success: false, error: "Unsupported provider" }, 400);
+
+    const t0 = Date.now();
+    try {
+      const res = await callProviderChat({
+        provider,
+        apiKey,
+        model: model || "gemini-flash-lite-latest",
+        prompt: "Reply with OK in one word.",
+        temperature: 0,
+      });
+      const latencyMs = Date.now() - t0;
+      if (body.configId) {
+        await adminClient
+          .from("admin_ai_keys")
+          .update({ status: "available", cooldown_until: null, last_error: null, updated_at: new Date().toISOString() })
+          .eq("id", String(body.configId));
+      }
+      return json({
+        success: true,
+        latencyMs,
+        message: `Verified (${res.model}) in ${latencyMs}ms.`,
+      }, 200);
+    } catch (err: any) {
+      return json({
+        success: false,
+        latencyMs: Date.now() - t0,
+        error: String(err?.message || "Verification failed").slice(0, 200),
+      }, 200);
+    }
+  }
+
+  return json({ error: "Unsupported action" }, 400);
+});

@@ -161,7 +161,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
       "Content-Type": "application/json",
     };
     try {
-      const { supabase } = await import("../../lib/supabase");
+      const { supabase, SUPABASE_ANON_KEY } = await import("../../lib/supabase");
+      headers["apikey"] = SUPABASE_ANON_KEY;
       const { data } = await supabase.auth.getSession();
       const token = data?.session?.access_token;
       if (token) {
@@ -169,6 +170,11 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
       }
     } catch {}
     return headers;
+  };
+
+  const getAiGatewayUrl = async (): Promise<string> => {
+    const { SUPABASE_URL } = await import("../../lib/supabase");
+    return `${SUPABASE_URL}/functions/v1/ai-gateway`;
   };
 
   const selectedModelId = newConfig.model === "custom" 
@@ -216,10 +222,11 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
         }, 20000);
         try {
           const authHeaders = await getAdminHeaders();
-          const response = await fetch("/api/ai/test-key", {
+          const gatewayUrl = await getAiGatewayUrl();
+          const response = await fetch(gatewayUrl, {
             method: "POST",
             headers: authHeaders,
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ action: "test_key", ...payload }),
             signal: controller.signal,
           });
           const respText = await response.text();
@@ -321,34 +328,38 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
       }
 
       const configId = initialConfig?.id || ("config_" + Date.now());
-      const url = initialConfig?.id ? `/api/admin/ai-configs/${initialConfig.id}` : "/api/admin/ai-configs";
-      const method = initialConfig?.id ? "PUT" : "POST";
-
-      console.log(`[Admin ApiSettingsModal] Submitting API config (${method} ${url}):`, { ...payload, apiKey: payload.apiKey ? "••••••••" : "unchanged" });
+      const gatewayUrl = await getAiGatewayUrl();
+      const savePayload = {
+        action: "save_config",
+        id: configId,
+        ...payload,
+      };
 
       let serverSuccess = false;
-      let respData: any = null;
+      let serverErrorMsg = "";
 
       try {
-        const response = await fetch(url, {
-          method,
+        const response = await fetch(gatewayUrl, {
+          method: "POST",
           headers,
-          body: JSON.stringify(payload)
+          body: JSON.stringify(savePayload)
         });
-        if (response.ok) {
+        const respData = await response.json().catch(() => null);
+        if (response.ok && respData?.success) {
           serverSuccess = true;
-          try {
-            respData = await response.json();
-          } catch (_) {}
         } else {
-          const text = await response.text();
-          console.warn(`[Admin ApiSettingsModal] Server endpoint returned ${response.status}:`, text);
+          serverErrorMsg = respData?.error || `Server error (${response.status})`;
         }
-      } catch (fetchErr) {
-        console.warn("[Admin ApiSettingsModal] Server fetch notice, falling back to local client store:", fetchErr);
+      } catch (fetchErr: any) {
+        serverErrorMsg = fetchErr?.message || "Network error saving API key";
       }
 
-      // Persist non-secret metadata locally
+      if (!serverSuccess) {
+        setSaveError(serverErrorMsg || "Could not save API key to server vault.");
+        return;
+      }
+
+      // Persist non-secret metadata only for offline admin display
       try {
         const configDoc: any = {
           id: configId,

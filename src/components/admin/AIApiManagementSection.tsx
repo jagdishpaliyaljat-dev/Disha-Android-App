@@ -1,5 +1,5 @@
 import * as React from "react";
-import { supabase } from "../../lib/supabase";
+import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
 import { AIApiConfig, AIProvider, AIKeyHealthStatus } from "../../types";
@@ -103,9 +103,12 @@ export const AIApiManagementSection: React.FC = () => {
     latencyMs?: number;
   } | null>(null);
 
+  const AI_GATEWAY_URL = `${SUPABASE_URL}/functions/v1/ai-gateway`;
+
   const getAdminHeaders = async (): Promise<Record<string, string>> => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
     };
     try {
       const { data } = await supabase.auth.getSession();
@@ -120,7 +123,11 @@ export const AIApiManagementSection: React.FC = () => {
   const fetchTelemetry = async () => {
     try {
       const headers = await getAdminHeaders();
-      const res = await fetch("/api/admin/ai-rotation/status", { headers });
+      const res = await fetch(AI_GATEWAY_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: "get_status" }),
+      });
       if (res.ok) {
         const data = await res.json();
         setTelemetry(data);
@@ -136,41 +143,49 @@ export const AIApiManagementSection: React.FC = () => {
     try {
       const headers = await getAdminHeaders();
       let serverConfigs: AIApiConfig[] = [];
+      let fetchedFromServer = false;
       try {
-        const response = await fetch("/api/admin/ai-configs", { headers });
+        const response = await fetch(AI_GATEWAY_URL, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ action: "list_configs" }),
+        });
         if (response.ok) {
           const data = await response.json();
           serverConfigs = Array.isArray(data) ? data : (Array.isArray(data?.configs) ? data.configs : []);
+          fetchedFromServer = true;
         }
       } catch (err) {
         console.warn("[AIApiManagement] Server fetch configs notice:", err);
       }
 
-      // Query local/client storage to sync metadata (keys are stored encrypted on backend)
+      // Only fall back to local cache metadata if server could not be reached
       let mergedConfigs = [...serverConfigs];
-      try {
-        const raw = localStorage.getItem("disha2020_ai_api_configs_v1") || localStorage.getItem("quizpro_ai_api_configs_v1") || "{}";
-        const localMap = JSON.parse(raw);
-        Object.values(localMap).forEach((d: any) => {
-          if (!d || !d.id) return;
-          const existingIdx = mergedConfigs.findIndex(c => c.id === d.id);
-          if (existingIdx === -1) {
-            mergedConfigs.push({
-              id: d.id,
-              name: d.name || "AI Key",
-              provider: (d.provider as AIProvider) || "gemini",
-              apiKey: "•••••••••••••",
-              model: d.model || "gemini-2.5-flash",
-              enabled: d.enabled ?? true,
-              priority: d.priority || (mergedConfigs.length + 1),
-              status: "available",
-              isSystem: d.id === "system-gemini",
-              createdAt: d.createdAt || d.updatedAt,
-            });
-          }
-        });
-      } catch (clientErr) {
-        console.warn("[AIApiManagement] Client configs read notice:", clientErr);
+      if (!fetchedFromServer) {
+        try {
+          const raw = localStorage.getItem("disha2020_ai_api_configs_v1") || localStorage.getItem("quizpro_ai_api_configs_v1") || "{}";
+          const localMap = JSON.parse(raw);
+          Object.values(localMap).forEach((d: any) => {
+            if (!d || !d.id) return;
+            const existingIdx = mergedConfigs.findIndex(c => c.id === d.id);
+            if (existingIdx === -1) {
+              mergedConfigs.push({
+                id: d.id,
+                name: d.name || "AI Key",
+                provider: (d.provider as AIProvider) || "gemini",
+                apiKey: "•••••••••••••",
+                model: d.model || "gemini-2.5-flash",
+                enabled: d.enabled ?? true,
+                priority: d.priority || (mergedConfigs.length + 1),
+                status: "available",
+                isSystem: d.id === "system-gemini",
+                createdAt: d.createdAt || d.updatedAt,
+              });
+            }
+          });
+        } catch (clientErr) {
+          console.warn("[AIApiManagement] Client configs read notice:", clientErr);
+        }
       }
 
       setConfigs(mergedConfigs);
@@ -196,10 +211,10 @@ export const AIApiManagementSection: React.FC = () => {
   const handleSetPolicy = async (newPolicy: "priority_failover" | "round_robin") => {
     try {
       const headers = await getAdminHeaders();
-      const res = await fetch("/api/admin/ai-rotation/policy", {
+      const res = await fetch(AI_GATEWAY_URL, {
         method: "POST",
         headers,
-        body: JSON.stringify({ policy: newPolicy })
+        body: JSON.stringify({ action: "set_policy", policy: newPolicy })
       });
       if (res.ok) {
         setRotationPolicy(newPolicy);
@@ -223,11 +238,12 @@ export const AIApiManagementSection: React.FC = () => {
     }, 20000);
     try {
       const headers = await getAdminHeaders();
-      const response = await fetch("/api/ai/test-key", {
+      const response = await fetch(AI_GATEWAY_URL, {
         method: "POST",
         headers,
         signal: controller.signal,
         body: JSON.stringify({
+          action: "test_key",
           configId: config.id,
           provider: config.provider || "gemini",
           model: config.model
@@ -274,9 +290,10 @@ export const AIApiManagementSection: React.FC = () => {
     setResettingKeyId(config.id);
     try {
       const headers = await getAdminHeaders();
-      const res = await fetch(`/api/admin/ai-configs/${config.id}/reset`, {
+      const res = await fetch(AI_GATEWAY_URL, {
         method: "POST",
         headers,
+        body: JSON.stringify({ action: "reset_config", id: config.id }),
       });
       if (res.ok) {
         await fetchConfigs();
@@ -306,10 +323,10 @@ export const AIApiManagementSection: React.FC = () => {
     const newStatus = !config.enabled;
     try {
       const headers = await getAdminHeaders();
-      const res = await fetch(`/api/admin/ai-configs/${config.id}/toggle`, {
-        method: "PUT",
+      const res = await fetch(AI_GATEWAY_URL, {
+        method: "POST",
         headers,
-        body: JSON.stringify({ enabled: newStatus })
+        body: JSON.stringify({ action: "toggle_config", id: config.id, enabled: newStatus })
       });
       if (res.ok) {
         setConfigs(prev => prev.map(c => c.id === config.id ? { ...c, enabled: newStatus, status: newStatus ? "available" : "disabled" } : c));
@@ -335,9 +352,10 @@ export const AIApiManagementSection: React.FC = () => {
     setConfirmDeleteId(null);
     try {
       const headers = await getAdminHeaders();
-      const res = await fetch(`/api/admin/ai-configs/${id}`, {
-        method: "DELETE",
-        headers
+      const res = await fetch(AI_GATEWAY_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: "delete_config", id })
       });
       if (res.ok) {
         setConfigs(prev => prev.filter(c => c.id !== id));
@@ -377,10 +395,10 @@ export const AIApiManagementSection: React.FC = () => {
 
     try {
       const headers = await getAdminHeaders();
-      await fetch("/api/admin/ai-configs/reorder", {
+      await fetch(AI_GATEWAY_URL, {
         method: "POST",
         headers,
-        body: JSON.stringify({ priorities })
+        body: JSON.stringify({ action: "reorder_configs", priorities })
       });
       fetchTelemetry();
     } catch (err) {
