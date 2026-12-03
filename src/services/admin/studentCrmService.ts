@@ -608,18 +608,7 @@ export async function executeStudentAccountControl(params: {
           deletionStatus: params.deletionStatus,
         },
       });
-      if (!error && data?.success) {
-        supabase.functions.invoke('send-fcm-push', {
-          body: {
-            mode: 'direct',
-            targetUserId: params.studentId,
-            title,
-            message,
-            actionUrl,
-          },
-        }).catch(() => {});
-        return { success: true };
-      }
+      if (!error && data?.success) return { success: true };
       return { success: false, error: data?.error || error?.message || 'Account control failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Account control request failed' };
@@ -664,18 +653,7 @@ export async function saveStudentEntitlementOverride(params: {
           overrideId: params.overrideId,
         },
       });
-      if (!error && data?.success) {
-        supabase.functions.invoke('send-fcm-push', {
-          body: {
-            mode: 'direct',
-            targetUserId: params.studentId,
-            title,
-            message,
-            actionUrl,
-          },
-        }).catch(() => {});
-        return { success: true };
-      }
+      if (!error && data?.success) return { success: true };
       return { success: false, error: data?.error || error?.message || 'Override update failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Override error' };
@@ -948,18 +926,7 @@ export async function replyToSupportTicket(params: {
           status: params.nextStatus || null,
         },
       });
-      if (!error && data?.success) {
-        supabase.functions.invoke('send-fcm-push', {
-          body: {
-            mode: 'direct',
-            targetUserId: params.studentId,
-            title,
-            message,
-            actionUrl,
-          },
-        }).catch(() => {});
-        return { success: true };
-      }
+      if (!error && data?.success) return { success: true };
       return { success: false, error: data?.error || error?.message || 'Reply failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Reply failed' };
@@ -1294,18 +1261,7 @@ export async function permanentlyDeleteStudent(params: {
           reason: params.reason.trim() || 'Permanent deletion by Super Admin',
         },
       });
-      if (!error && data?.success) {
-        supabase.functions.invoke('send-fcm-push', {
-          body: {
-            mode: 'direct',
-            targetUserId: params.studentId,
-            title,
-            message,
-            actionUrl,
-          },
-        }).catch(() => {});
-        return { success: true };
-      }
+      if (!error && data?.success) return { success: true };
       return { success: false, error: data?.error || error?.message || 'Permanent deletion failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Permanent deletion failed' };

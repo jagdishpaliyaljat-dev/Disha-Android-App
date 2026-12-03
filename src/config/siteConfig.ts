@@ -13,6 +13,7 @@ export const SITE_CONFIG = {
   bingSiteVerification: process.env.VITE_BING_SITE_VERIFICATION || "",
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || "G-4FG18C4EE5",
   telegramChannelUrl: process.env.VITE_TELEGRAM_CHANNEL_URL || "https://t.me/disha2020_official",
+  vapidPublicKey: process.env.VITE_VAPID_PUBLIC_KEY || "BIYcRSVpjKjM34DscUZB8BGLWstM9qqoW_f3ROUBrYSB3VSXeEbhjTTLHxO6fYLR6jVF2f0lwfPrYlCZD7CjD-U",
 };
 
 /**

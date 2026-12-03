@@ -32,7 +32,8 @@ import {
 import {
   getNotificationPermission,
   requestNotificationPermission,
-  triggerLocalNotification
+  triggerLocalNotification,
+  syncWebPushSubscription
 } from "../utils/webPushService";
 
 interface NotificationsPageProps {
@@ -89,6 +90,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     const res = await requestNotificationPermission();
     setPushPermission(res);
     if (res === "granted") {
+      syncWebPushSubscription(null).catch(() => {});
       showToast("Push notifications enabled!");
     } else if (res === "denied") {
       showToast("Notifications blocked in browser settings.");

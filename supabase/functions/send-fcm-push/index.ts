@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import webpush from "npm:web-push@3.6.7";
 
 const ALLOWED_ORIGINS = [
   "https://dishapyq.online",
@@ -116,6 +117,8 @@ Deno.serve(async (req: Request) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     const rawSa = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
+    const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+    const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 
     const authHeader = req.headers.get("Authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -146,15 +149,14 @@ Deno.serve(async (req: Request) => {
       return json({ success: false, error: "Admin authorization required" }, 403);
     }
 
-    if (!rawSa.trim()) {
+    if (!rawSa.trim() && (!vapidPublicKey.trim() || !vapidPrivateKey.trim())) {
       return json({
         success: false,
         configured: false,
-        error: "FIREBASE_SERVICE_ACCOUNT_JSON secret is not configured in Supabase",
+        error: "Neither FIREBASE_SERVICE_ACCOUNT_JSON nor VAPID keys are configured",
       });
     }
 
-    const serviceAccount = JSON.parse(rawSa);
     const body = await req.json().catch(() => ({}));
     const mode = String(body?.mode || "direct"); // "direct" | "broadcast"
     const targetUserId = body?.targetUserId ? String(body.targetUserId).trim() : null;
@@ -168,71 +170,101 @@ Deno.serve(async (req: Request) => {
       return json({ success: false, error: "title and message are required" }, 400);
     }
 
-    let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
-    if (mode === "direct" && targetUserId) {
-      query = query.eq("user_id", targetUserId);
-    }
-
-    const { data: tokenRows, error: tokErr } = await query.limit(500);
-    if (tokErr) {
-      return json({ success: false, error: tokErr.message }, 500);
-    }
-    if (!tokenRows || tokenRows.length === 0) {
-      return json({ success: true, sent: 0, failed: 0, message: "No active device tokens found" });
-    }
-
-    const accessToken = await getGoogleAccessToken(serviceAccount);
-    const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
-
     let sent = 0;
     let failed = 0;
+    let webSent = 0;
+    let webFailed = 0;
     const staleIds: string[] = [];
 
-    for (const row of tokenRows) {
-      const resp = await fetch(fcmEndpoint, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: {
-            token: row.token,
-            notification: {
-              title,
-              body: message,
-            },
-            data: {
-              ...(actionUrl ? { actionUrl } : {}),
-              mode,
-            },
-            android: {
-              priority: "high",
-              notification: {
-                sound: "default",
-                channel_id: "disha_default_channel",
-              },
-            },
-          },
-        }),
-      });
+    // 1. Android FCM Push
+    if (rawSa.trim()) {
+      const serviceAccount = JSON.parse(rawSa);
+      let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
+      if (mode === "direct" && targetUserId) {
+        query = query.eq("user_id", targetUserId);
+      }
 
-      if (resp.ok) {
-        sent++;
-      } else {
-        failed++;
-        const errBody = await resp.text().catch(() => "");
-        if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
-          staleIds.push(row.id);
+      const { data: tokenRows } = await query.limit(500);
+      if (tokenRows && tokenRows.length > 0) {
+        const accessToken = await getGoogleAccessToken(serviceAccount);
+        const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
+
+        for (const row of tokenRows) {
+          const resp = await fetch(fcmEndpoint, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: {
+                token: row.token,
+                notification: { title, body: message },
+                data: { ...(actionUrl ? { actionUrl } : {}), mode },
+                android: {
+                  priority: "high",
+                  notification: { sound: "default", channel_id: "disha_default_channel" },
+                },
+              },
+            }),
+          });
+
+          if (resp.ok) {
+            sent++;
+          } else {
+            failed++;
+            const errBody = await resp.text().catch(() => "");
+            if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
+              staleIds.push(row.id);
+            }
+          }
+        }
+
+        if (staleIds.length > 0) {
+          await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
         }
       }
     }
 
-    if (staleIds.length > 0) {
-      await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
+    // 2. Browser Web Push (VAPID)
+    if (vapidPublicKey.trim() && vapidPrivateKey.trim()) {
+      webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey.trim(), vapidPrivateKey.trim());
+      let webQuery = supabaseAdmin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("is_active", true);
+      if (mode === "direct" && targetUserId) {
+        webQuery = webQuery.eq("user_id", targetUserId);
+      }
+      const { data: subRows } = await webQuery.limit(500);
+      if (subRows && subRows.length > 0) {
+        const staleWebIds: string[] = [];
+        const webPayload = JSON.stringify({
+          title,
+          body: message,
+          url: actionUrl || "/",
+          tag: mode === "direct" ? "disha-direct" : "disha-broadcast",
+        });
+
+        for (const sub of subRows) {
+          try {
+            await webpush.sendNotification(
+              { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+              webPayload
+            );
+            webSent++;
+          } catch (err: any) {
+            webFailed++;
+            const statusCode = err?.statusCode;
+            if (statusCode === 404 || statusCode === 410) {
+              staleWebIds.push(sub.id);
+            }
+          }
+        }
+        if (staleWebIds.length > 0) {
+          await supabaseAdmin.from("push_subscriptions").update({ is_active: false }).in("id", staleWebIds);
+        }
+      }
     }
 
-    return json({ success: true, sent, failed, deactivatedStale: staleIds.length });
+    return json({ success: true, sent, failed, webSent, webFailed, deactivatedStale: staleIds.length });
   } catch (err: any) {
     console.error("[send-fcm-push] Error:", err?.message || err);
     return json({ success: false, error: err?.message || "Internal server error" }, 500);

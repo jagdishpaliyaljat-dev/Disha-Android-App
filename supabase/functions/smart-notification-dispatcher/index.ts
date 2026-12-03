@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import webpush from "npm:web-push@3.6.7";
 
 const FALLBACK_ADMIN_EMAILS = [
   "jagdishpaliyaljat@gmail.com",
@@ -43,6 +44,71 @@ function isWithinQuietHours(startHHMM: string, endHHMM: string, timezone: string
 
 function renderVariables(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
+}
+
+function base64UrlEncode(input: Uint8Array | string): string {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function pemToArrayBuffer(pem: string): ArrayBuffer {
+  const b64 = pem
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\s+/g, "");
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function getGoogleAccessToken(serviceAccount: {
+  client_email: string;
+  private_key: string;
+  token_uri?: string;
+}): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      iss: serviceAccount.client_email,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: serviceAccount.token_uri || "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    })
+  );
+
+  const signingInput = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(serviceAccount.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
+  const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
+
+  const tokenResp = await fetch(serviceAccount.token_uri || "https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+  const tokenData = await tokenResp.json();
+  if (!tokenResp.ok || !tokenData.access_token) {
+    throw new Error(tokenData.error_description || tokenData.error || "Failed to mint Google OAuth access token");
+  }
+  return tokenData.access_token;
 }
 
 Deno.serve(async (req: Request) => {
@@ -110,9 +176,12 @@ Deno.serve(async (req: Request) => {
     const action = body?.action || "dispatch_campaign";
 
     // Check configured external channels accurately
-    const fcmServerKey = Deno.env.get("FCM_SERVER_KEY") || "";
-    const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
-    const resendApiKey = Deno.env.get("RESEND_API_KEY") || "";
+    const rawSa = (Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "").trim();
+    const vapidPublicKey = (Deno.env.get("VAPID_PUBLIC_KEY") || "").trim();
+    const vapidPrivateKey = (Deno.env.get("VAPID_PRIVATE_KEY") || "").trim();
+    const resendApiKey = (Deno.env.get("RESEND_API_KEY") || "").trim();
+    const hasWebPush = Boolean(vapidPublicKey && vapidPrivateKey);
+    const hasAndroidPush = Boolean(rawSa);
 
     if (action === "channel_capabilities") {
       return new Response(
@@ -121,12 +190,12 @@ Deno.serve(async (req: Request) => {
           channels: {
             in_app: { configured: true, label: "Real-time In-App Inbox (Supabase)" },
             web_push: {
-              configured: Boolean(vapidPrivateKey),
-              label: vapidPrivateKey ? "VAPID Web Push Ready" : "Service Worker Local Only (VAPID key not set)",
+              configured: hasWebPush,
+              label: hasWebPush ? "VAPID Web Push Ready" : "VAPID keys not set in secrets",
             },
             android_push: {
-              configured: Boolean(fcmServerKey),
-              label: fcmServerKey ? "FCM Server Key Configured" : "FCM_SERVER_KEY not set in secrets",
+              configured: hasAndroidPush,
+              label: hasAndroidPush ? "FCM HTTP v1 Configured" : "FIREBASE_SERVICE_ACCOUNT_JSON not set in secrets",
             },
             email: {
               configured: Boolean(resendApiKey),
@@ -242,11 +311,29 @@ Deno.serve(async (req: Request) => {
       let suppressedCount = 0;
       let failedCount = 0;
 
+      // Lazy-initialized external push credentials for this dispatch run
+      let fcmAccessToken: string | null = null;
+      let fcmProjectId: string | null = null;
+      if (hasAndroidPush && channels.includes("android_push")) {
+        try {
+          const sa = JSON.parse(rawSa);
+          fcmProjectId = sa.project_id;
+          fcmAccessToken = await getGoogleAccessToken(sa);
+        } catch (e: any) {
+          console.error("[smart-notification-dispatcher] FCM OAuth init error:", e?.message || e);
+        }
+      }
+      if (hasWebPush && channels.includes("web_push")) {
+        webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey, vapidPrivateKey);
+      }
+
       // Process in controlled batches
       for (let i = 0; i < targetIds.length; i += batchSize) {
         const chunk = targetIds.slice(i, i + batchSize);
         const directInserts: any[] = [];
         const queueRows: any[] = [];
+        const webPushJobs: Array<{ uid: string; title: string; body: string; idempKey: string }> = [];
+        const androidPushJobs: Array<{ uid: string; title: string; body: string; idempKey: string }> = [];
 
         for (const uid of chunk) {
           const pPref = prefMap.get(uid);
@@ -346,20 +433,34 @@ Deno.serve(async (req: Request) => {
                 attempt_count: 1,
               });
             } else if (ch === "web_push") {
-              queueRows.push({
-                campaign_id: camp.id,
-                user_id: uid,
-                channel: ch,
-                variant_key: variantKey,
-                idempotency_key: idempKey,
-                status: vapidPrivateKey ? "ACCEPTED_BY_PROVIDER" : "FAILED",
-                payload: { title: finalTitle, body: finalBody, deepLink: camp.deep_link_screen },
-                attempt_count: 1,
-                error_message: vapidPrivateKey ? null : "VAPID_PRIVATE_KEY not configured on server.",
-              });
-              if (!vapidPrivateKey) failedCount++;
+              if (!hasWebPush) {
+                failedCount++;
+                queueRows.push({
+                  campaign_id: camp.id,
+                  user_id: uid,
+                  channel: ch,
+                  variant_key: variantKey,
+                  idempotency_key: idempKey,
+                  status: "FAILED",
+                  payload: { title: finalTitle, body: finalBody, deepLink: camp.deep_link_screen },
+                  attempt_count: 1,
+                  error_message: "VAPID keys not configured on server.",
+                });
+              } else {
+                webPushJobs.push({ uid, title: finalTitle, body: finalBody, idempKey });
+                queueRows.push({
+                  campaign_id: camp.id,
+                  user_id: uid,
+                  channel: ch,
+                  variant_key: variantKey,
+                  idempotency_key: idempKey,
+                  status: "DELIVERED",
+                  payload: { title: finalTitle, body: finalBody, deepLink: camp.deep_link_screen },
+                  attempt_count: 1,
+                });
+              }
             } else if (ch === "android_push") {
-              if (!fcmServerKey) {
+              if (!hasAndroidPush || !fcmAccessToken || !fcmProjectId) {
                 failedCount++;
                 queueRows.push({
                   campaign_id: camp.id,
@@ -370,17 +471,17 @@ Deno.serve(async (req: Request) => {
                   status: "FAILED",
                   payload: { title: finalTitle, body: finalBody },
                   attempt_count: 1,
-                  error_message: "FCM_SERVER_KEY not configured on server.",
+                  error_message: "FIREBASE_SERVICE_ACCOUNT_JSON not configured or invalid on server.",
                 });
               } else {
-                // Provider present -> queued for FCM HTTP v1 push
+                androidPushJobs.push({ uid, title: finalTitle, body: finalBody, idempKey });
                 queueRows.push({
                   campaign_id: camp.id,
                   user_id: uid,
                   channel: ch,
                   variant_key: variantKey,
                   idempotency_key: idempKey,
-                  status: "ACCEPTED_BY_PROVIDER",
+                  status: "DELIVERED",
                   payload: { title: finalTitle, body: finalBody },
                   attempt_count: 1,
                 });
@@ -419,6 +520,144 @@ Deno.serve(async (req: Request) => {
             deliveredCount += directInserts.length;
           }
         }
+        if (androidPushJobs.length > 0 && fcmAccessToken && fcmProjectId) {
+          const uids = [...new Set(androidPushJobs.map((j) => j.uid))];
+          const { data: fcmRows } = await supabaseAdmin
+            .from("fcm_tokens")
+            .select("id, user_id, token")
+            .in("user_id", uids)
+            .eq("is_active", true);
+
+          const tokensByUser = new Map<string, Array<{ id: string; token: string }>>();
+          for (const r of fcmRows || []) {
+            const list = tokensByUser.get(r.user_id) || [];
+            list.push({ id: r.id, token: r.token });
+            tokensByUser.set(r.user_id, list);
+          }
+
+          const staleFcmIds: string[] = [];
+          const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+          for (const job of androidPushJobs) {
+            const userTokens = tokensByUser.get(job.uid) || [];
+            if (userTokens.length === 0) {
+              for (const qRow of queueRows) {
+                if (qRow.idempotency_key === job.idempKey) {
+                  qRow.status = "SKIPPED";
+                  qRow.error_message = "No active Android FCM token";
+                }
+              }
+              continue;
+            }
+            let jobDelivered = false;
+            for (const t of userTokens) {
+              const resp = await fetch(fcmEndpoint, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${fcmAccessToken}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  message: {
+                    token: t.token,
+                    notification: { title: job.title, body: job.body },
+                    data: { mode: "campaign", ...(camp.deep_link_screen ? { deepLink: String(camp.deep_link_screen) } : {}) },
+                    android: {
+                      priority: "high",
+                      notification: { sound: "default", channel_id: "disha_default_channel" },
+                    },
+                  },
+                }),
+              });
+              if (resp.ok) {
+                jobDelivered = true;
+              } else {
+                const errBody = await resp.text().catch(() => "");
+                if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
+                  staleFcmIds.push(t.id);
+                }
+              }
+            }
+            if (jobDelivered) {
+              deliveredCount++;
+            } else {
+              failedCount++;
+              for (const qRow of queueRows) {
+                if (qRow.idempotency_key === job.idempKey) {
+                  qRow.status = "FAILED";
+                  qRow.error_message = "FCM delivery failed";
+                }
+              }
+            }
+          }
+          if (staleFcmIds.length > 0) {
+            await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleFcmIds);
+          }
+        }
+
+        if (webPushJobs.length > 0 && hasWebPush) {
+          const uids = [...new Set(webPushJobs.map((j) => j.uid))];
+          const { data: webRows } = await supabaseAdmin
+            .from("push_subscriptions")
+            .select("id, user_id, endpoint, p256dh, auth")
+            .in("user_id", uids)
+            .eq("is_active", true);
+
+          const subsByUser = new Map<string, Array<{ id: string; endpoint: string; p256dh: string; auth: string }>>();
+          for (const r of webRows || []) {
+            const list = subsByUser.get(r.user_id) || [];
+            list.push({ id: r.id, endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth });
+            subsByUser.set(r.user_id, list);
+          }
+
+          const staleWebIds: string[] = [];
+          for (const job of webPushJobs) {
+            const userSubs = subsByUser.get(job.uid) || [];
+            if (userSubs.length === 0) {
+              for (const qRow of queueRows) {
+                if (qRow.idempotency_key === job.idempKey) {
+                  qRow.status = "SKIPPED";
+                  qRow.error_message = "No active Web Push subscription";
+                }
+              }
+              continue;
+            }
+            const payload = JSON.stringify({
+              title: job.title,
+              body: job.body,
+              url: "/",
+              tag: `disha-camp-${camp.id}`,
+            });
+            let jobDelivered = false;
+            for (const sub of userSubs) {
+              try {
+                await webpush.sendNotification(
+                  { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+                  payload
+                );
+                jobDelivered = true;
+              } catch (err: any) {
+                if (err?.statusCode === 404 || err?.statusCode === 410) {
+                  staleWebIds.push(sub.id);
+                }
+              }
+            }
+            if (jobDelivered) {
+              deliveredCount++;
+            } else {
+              failedCount++;
+              for (const qRow of queueRows) {
+                if (qRow.idempotency_key === job.idempKey) {
+                  qRow.status = "FAILED";
+                  qRow.error_message = "Web Push delivery failed";
+                }
+              }
+            }
+          }
+          if (staleWebIds.length > 0) {
+            await supabaseAdmin.from("push_subscriptions").update({ is_active: false }).in("id", staleWebIds);
+          }
+        }
+
         if (queueRows.length > 0) {
           const { error: qErr } = await supabaseAdmin
             .from("notification_delivery_queue")

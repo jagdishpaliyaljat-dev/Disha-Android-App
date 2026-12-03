@@ -3,6 +3,10 @@
  * Provides full support for browser Push API, system notifications, and study alerts.
  */
 
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { SITE_CONFIG } from "../config/siteConfig";
+import { isNativePlatform } from "./mobileAuthService";
+
 const PUSH_SUB_KEY = "disha_push_subscription_v1";
 
 export interface PushNotificationPayload {
@@ -98,6 +102,46 @@ export async function registerPushSubscription(
   } catch (error) {
     console.error("Failed to register push subscription:", error);
     return null;
+  }
+}
+
+/**
+ * Registers Web Push (VAPID) if permission is granted and persists the subscription
+ * in Supabase `push_subscriptions` for background browser notifications.
+ */
+export async function syncWebPushSubscription(userId?: string | null): Promise<boolean> {
+  if (isNativePlatform() || !isPushNotificationSupported() || !isSupabaseConfigured()) {
+    return false;
+  }
+  if (Notification.permission !== "granted") {
+    return false;
+  }
+
+  try {
+    const sub = await registerPushSubscription(SITE_CONFIG.vapidPublicKey);
+    if (!sub) return false;
+
+    const json = sub.toJSON();
+    const endpoint = json.endpoint;
+    const p256dh = json.keys?.p256dh;
+    const auth = json.keys?.auth;
+    if (!endpoint || !p256dh || !auth) return false;
+
+    await supabase.from("push_subscriptions").upsert(
+      {
+        user_id: userId || null,
+        endpoint,
+        p256dh,
+        auth,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "endpoint" }
+    );
+    return true;
+  } catch (err) {
+    console.warn("[WebPush] Subscription sync note:", err);
+    return false;
   }
 }
 

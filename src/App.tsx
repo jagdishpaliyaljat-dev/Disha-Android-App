@@ -442,6 +442,9 @@ function AppContent({
     import("./utils/nativePushService")
       .then(({ syncFcmTokenUser }) => syncFcmTokenUser(isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null))
       .catch(() => {});
+    import("./utils/webPushService")
+      .then(({ syncWebPushSubscription }) => syncWebPushSubscription(isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null))
+      .catch(() => {});
   }, [isAuthenticated, userProfile?.id]);
 
   // Register Android FCM background push notifications once on native boot
