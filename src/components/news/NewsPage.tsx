@@ -706,12 +706,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     }
 
     const parts: React.ReactNode[] = [];
-    const regex = /(\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g;
+    const regex = /(\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*[^*]+?\*|`.*?`|\[.*?\]\(.*?\))/g;
     const tokens = text.split(regex);
 
     tokens.forEach((token, idx) => {
       if (!token) return;
-      if (token.startsWith("**") && token.endsWith("**") && token.length >= 4) {
+      if (token.startsWith("***") && token.endsWith("***") && token.length >= 6) {
+        parts.push(
+          <strong key={idx} className="font-extrabold italic text-slate-900 dark:text-slate-50">
+            {token.slice(3, -3)}
+          </strong>
+        );
+      } else if (token.startsWith("**") && token.endsWith("**") && token.length >= 4) {
         parts.push(
           <strong key={idx} className="font-extrabold text-slate-900 dark:text-slate-50">
             {token.slice(2, -2)}
@@ -756,10 +762,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             </a>
           );
         } else {
-          parts.push(token);
+          parts.push(token.replace(/\*{2,3}/g, ""));
         }
       } else {
-        parts.push(token);
+        parts.push(token.replace(/\*{2,3}/g, ""));
       }
     });
 
@@ -873,7 +879,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <p
             key={blk.id || idx}
-            className="text-[17.5px] sm:text-[19px] leading-[1.85] font-normal text-slate-900 dark:text-slate-50/90 my-5 max-w-[720px] break-words tracking-normal"
+            className="text-[15.5px] sm:text-[18px] leading-[1.78] sm:leading-[1.85] font-normal text-slate-900 dark:text-slate-50/90 my-4 sm:my-5 max-w-[720px] break-words [overflow-wrap:anywhere] tracking-normal"
           >
             {renderFormattedTextWithLinks(injectInternalLinks(blk.text))}
           </p>
@@ -917,20 +923,20 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
       case "list":
         return (
-          <div key={blk.id || idx} className="my-5 max-w-[700px]">
+          <div key={blk.id || idx} className="my-4 sm:my-5 max-w-[720px]">
             {blk.listType === "numbered" ? (
-              <ol className="space-y-2.5 pl-6 list-decimal text-[17.5px] sm:text-[18.5px] text-slate-900 dark:text-slate-50/90 font-hindi leading-relaxed">
+              <ol className="space-y-2.5 pl-5 sm:pl-6 list-decimal text-[15.5px] sm:text-[18px] text-slate-900 dark:text-slate-50/90 font-hindi leading-[1.75] break-words [overflow-wrap:anywhere]">
                 {(blk.listItems || []).map((item, i) => (
-                  <li key={i} className="pl-1 font-medium">
-                    {item}
+                  <li key={i} className="pl-1 font-normal">
+                    {renderFormattedTextWithLinks(injectInternalLinks(item))}
                   </li>
                 ))}
               </ol>
             ) : (
-              <ul className="space-y-2.5 pl-6 list-disc text-[17.5px] sm:text-[18.5px] text-slate-900 dark:text-slate-50/90 font-hindi leading-relaxed">
+              <ul className="space-y-2.5 pl-5 sm:pl-6 list-disc text-[15.5px] sm:text-[18px] text-slate-900 dark:text-slate-50/90 font-hindi leading-[1.75] break-words [overflow-wrap:anywhere]">
                 {(blk.listItems || []).map((item, i) => (
-                  <li key={i} className="pl-1 font-medium">
-                    {item}
+                  <li key={i} className="pl-1 font-normal">
+                    {renderFormattedTextWithLinks(injectInternalLinks(item))}
                   </li>
                 ))}
               </ul>
@@ -1034,33 +1040,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           </div>
         );
 
-      case "cta":
-        return (
-          <div
-            key={blk.id || idx}
-            className="my-8 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#5B32BF] text-white border border-[#A78BFA]/30 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-xl relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[#A78BFA]/15 rounded-full blur-2xl pointer-events-none" />
-            <div className="space-y-1.5 text-center sm:text-left relative z-10">
-              <span className="inline-block text-[11px] font-black uppercase tracking-wider text-amber-500">
-                Disha PYQ · Free Mock Simulation
-              </span>
-              <h4 className="text-base sm:text-lg font-black text-white">
-                {blk.ctaText || "Test Your Preparation Level"}
-              </h4>
-              <p className="text-xs text-white/80 max-w-md">
-                Practice topic-wise MCQs with official timer, negative marking, and instant answers on Disha PYQ.
-              </p>
-            </div>
-            <button
-              onClick={onNavigateHome}
-              className="w-full sm:w-auto px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-semibold rounded-xl text-xs sm:text-sm border border-[#A78BFA]/40 transition-all duration-180 shadow-md active:scale-95 cursor-pointer shrink-0 flex items-center justify-center gap-2 relative z-10 whitespace-nowrap group"
-            >
-              <span>Practice Free MCQs</span>
-              <ArrowRightIcon className="w-4 h-4 text-amber-500 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-          </div>
-        );
+      case "cta": {
+        const rawCta = (blk.ctaText || "").trim();
+        const shortCta = rawCta.length > 78 ? `${rawCta.slice(0, 75).trim()}…` : rawCta;
+        return renderCtaCard(blk.id || idx, shortCta || undefined);
+      }
 
       case "diagram":
         return (
@@ -1411,35 +1395,36 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     );
   };
 
-  const renderCtaCard = (key: string | number) => (
+  const renderCtaCard = (key: string | number, customTitle?: string) => (
     <div
       key={key}
-      className="my-8 p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#3B000E] text-white border border-[#A78BFA]/30 shadow-lg relative overflow-hidden"
+      className="my-6 sm:my-8 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#1B133D] via-[#2A1D5C] to-[#432B93] text-white border border-[#A78BFA]/30 shadow-xl relative overflow-hidden"
     >
-      <div className="absolute top-0 right-0 w-64 h-64 bg-[#A78BFA]/15 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-      <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
-        <div className="space-y-1.5 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D] border border-[#A78BFA]/30">
-            <span>⭐ Disha PYQ Exam Prep Companion</span>
+      <div className="absolute -top-12 -right-12 w-56 h-56 bg-[#A78BFA]/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+        <div className="space-y-2 text-left">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300 border border-white/15">
+            <span>★ Disha PYQ · Free Practice</span>
           </div>
-          <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-            High-Yield Practice Questions & PYQ Test Series
+          <h3 className="text-base sm:text-xl font-black text-white tracking-tight leading-snug">
+            {customTitle || "High-Yield PYQs & Live Mock Tests"}
           </h3>
-          <p className="text-xs sm:text-[13px] text-white/85 max-w-lg leading-relaxed">
-            Practice topic-wise previous year solved questions (PYQs) and live mock tests for competitive examinations for free.
+          <p className="text-xs sm:text-sm text-slate-200/90 max-w-xl leading-relaxed">
+            Topic-wise previous year questions, official 5th-option OMR timer, negative marking &amp; instant Hindi/English explanations.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
           <a
             href="/pyq-vault"
             onClick={(e) => {
               e.preventDefault();
               handleInternalLinkClick("/pyq-vault");
             }}
-            className="flex-1 sm:flex-none px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-semibold rounded-xl text-xs sm:text-sm transition-all duration-180 border border-[#A78BFA]/50 shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap group"
+            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white hover:bg-amber-50 text-[#1B133D] font-extrabold rounded-xl text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap group"
           >
             <span>Practice PYQs</span>
-            <span className="text-amber-400 group-hover:translate-x-1 transition-transform">→</span>
+            <span className="text-[#7045D8] group-hover:translate-x-0.5 transition-transform">→</span>
           </a>
           <a
             href="/live-tests"
@@ -1447,7 +1432,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               e.preventDefault();
               handleInternalLinkClick("/live-tests");
             }}
-            className="flex-1 sm:flex-none px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl text-xs sm:text-sm transition-all border border-white/25 flex items-center justify-center whitespace-nowrap"
+            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm transition-all border border-white/25 active:scale-95 flex items-center justify-center whitespace-nowrap"
           >
             Live Tests
           </a>
@@ -1690,7 +1675,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         </section>
 
         {/* Main Content Area */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-8 space-y-5 sm:space-y-6">
           {/* Featured Cover Image */}
           {activeArticle.coverImageUrl &&
             !activeArticle.coverImageUrl.includes("unsplash.com/photo-1599839575945") && (
@@ -1766,11 +1751,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               } w-full min-w-0 space-y-6`}
             >
               <div
-                className={`bg-white dark:bg-[#171130] rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-[#2C2252] p-5 sm:p-8 lg:p-10 shadow-xs ${
+                className={`bg-white dark:bg-[#171130] rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-[#2C2252] p-4 sm:p-8 lg:p-10 shadow-xs ${
                   fontScale === "sm"
-                    ? "[&_p]:text-[15px] [&_li]:text-[15px]"
+                    ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
                     : fontScale === "lg"
-                      ? "[&_p]:text-[18.5px] [&_li]:text-[18px]"
+                      ? "[&_p]:text-[17.5px] sm:[&_p]:text-[18.5px] [&_li]:text-[17px] sm:[&_li]:text-[18px]"
                       : ""
                 }`}
               >
@@ -1799,8 +1784,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 )}
               </div>
 
-              {/* Refined Editorial CTA Card */}
-              {renderCtaCard("end-cta")}
+              {/* Refined Editorial CTA Card (avoid duplicate if article already has a CTA block) */}
+              {!effectiveBlocks.some((b) => b.type === "cta") && renderCtaCard("end-cta")}
 
               {/* Frequently Asked Questions (FAQ) Accordion (if not already included as a block or in raw HTML) */}
               {(() => {
