@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Sparkles, ArrowRight, ShieldCheck, Trophy } from 'lucide-react';
 import {
   loadAdMobConfig,
   isUserExemptFromAds,
@@ -97,18 +97,18 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
 
       <div className="space-y-1">
         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-          <span>🏆</span>
+          <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
           <span>दिशा VIP 20-20 लाइव मॉक टेस्ट और टेस्ट सीरीज</span>
         </h4>
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-          सभी राजस्थान प्रतियोगी परीक्षाओं के 20,000+ प्रामाणिक PYQ व्याख्या सहित, राज्य स्तरीय मेरिट रैंक और 100% Ad-Free अनुभव प्राप्त करें।
+          सभी राजस्थान प्रतियोगी परीक्षाओं के प्रामाणिक PYQ व्याख्या सहित, राज्य स्तरीय मेरिट रैंक और Ad-Free अनुभव प्राप्त करें।
         </p>
       </div>
 
       <div className="pt-1 flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>100% सटीक आंसर की</span>
+          <span>आधिकारिक उत्तर कुंजी आधारित</span>
         </div>
 
         <button

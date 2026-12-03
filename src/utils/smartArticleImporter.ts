@@ -630,7 +630,7 @@ export function generateArticleJsonLd(article: Partial<NewsArticle>): Record<str
       "inLanguage": article.language === "Hindi" ? "hi-IN" : "en-IN",
       "mainEntityOfPage": articleUrl,
       "image": [
-        article.coverImageUrl || "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80"
+        article.coverImageUrl || `${siteUrl}/og-preview.png`
       ],
       "author": {
         "@type": "Person",
@@ -1354,7 +1354,7 @@ export function parseSmartText(
     seoDescription,
     tags: kwResult.tags,
     faqs: extractedFaqs,
-    coverImageUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80",
+    coverImageUrl: "",
     featuredImageAlt: `${detectedTitle} overview banner`,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -1767,7 +1767,7 @@ export function parseSmartHtml(
     seoDescription: excerpt,
     tags: kwResult.tags,
     faqs: extractedFaqs,
-    coverImageUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80",
+    coverImageUrl: "",
     featuredImageAlt: `${detectedTitle} banner`,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

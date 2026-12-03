@@ -468,12 +468,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-sm font-black text-slate-900 dark:text-slate-50">
-                      {searchQuery ? "No matching subjects found" : "No Subjects Available"}
+                      No Subjects Available
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                      {searchQuery
-                        ? "Try searching for a different keyword or clear search filter."
-                        : "No subjects available currently. Add subjects from Admin panel."}
+                      No subjects available currently. Add subjects from Admin panel.
                     </p>
                   </div>
                 </div>
@@ -915,8 +913,8 @@ function TopicDetailView({
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl mx-auto w-full pb-36 md:pb-16">
         {/* 1. INSTITUTIONAL COURSE / TEST SERIES HEADER CARD */}
         <section className="rounded-2xl overflow-hidden bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
-          {/* Top Branded Institutional Banner */}
-          <div className="relative p-5 sm:p-6 bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#3B1F8E] text-white">
+          {/* Top Institutional Header */}
+          <div className="relative p-5 sm:p-6 bg-slate-900 dark:bg-[#130E26] border-b border-slate-800 dark:border-[#31275E] text-white">
             <div className="absolute top-0 right-0 w-44 h-44 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl pointer-events-none" />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-white/15 border border-white/20 text-white">

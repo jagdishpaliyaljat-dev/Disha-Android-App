@@ -486,8 +486,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             aria-label="VIP Pass Status"
             className={`relative overflow-hidden p-4 rounded-2xl border shadow-xs flex items-center justify-between gap-3 ${
               isVipActive
-                ? "bg-gradient-to-r from-emerald-700 to-teal-700 border-emerald-400/40 text-white"
-                : "bg-gradient-to-r from-[#4C1D95] via-[#6D28D9] to-[#7045D8] border-[#A78BFA]/40 text-white"
+                ? "bg-emerald-700 border-emerald-500/40 text-white"
+                : "bg-[#1B1536] border-[#7045D8]/40 text-white"
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -524,7 +524,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
         {/* 3. ADMIN PORTAL QUICK ACCESS (IF ADMIN) */}
         {isAdmin && (
-          <section className="bg-gradient-to-r from-[#1E1B4B] to-[#312E81] text-white p-4 rounded-2xl border border-indigo-400/30 shadow-xs flex items-center justify-between gap-3">
+          <section className="bg-slate-900 dark:bg-[#1B1536] text-white p-4 rounded-2xl border border-slate-800 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                 <Shield size={18} className="text-amber-400" />

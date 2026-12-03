@@ -230,7 +230,7 @@ export function AdminNewsSection({
       content: "",
       blocks: [],
       status: "published",
-      coverImageUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80",
+      coverImageUrl: "",
       authorName: "Disha PYQ Editorial",
       tags: [],
       faqs: [],
