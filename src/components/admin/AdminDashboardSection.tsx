@@ -258,6 +258,27 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         onNavigateSection={(sec) => onNavigateSection?.(sec)}
       />
 
+      {/* Quick Jump Strip (Mobile & Desktop 1-Tap Navigation) */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        {[
+          { label: "Syllabus", sec: "curriculum" as const },
+          { label: "Students", sec: "users" as const },
+          { label: "AI Engine", sec: "ai-api" as const },
+          { label: "Battles", sec: "battle" as const },
+          { label: "Banners", sec: "banners" as const },
+          { label: "Health", sec: "health" as const },
+        ].map((item) => (
+          <button
+            key={item.sec}
+            type="button"
+            onClick={() => onNavigateSection?.(item.sec)}
+            className="px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-95"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {/* 4 Premium Minimal KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {kpiCards.map((card) => {
@@ -379,10 +400,10 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         {/* Right: AI Telemetry + Live Battle + Recent Activity */}
         <div className="lg:col-span-5 space-y-4">
           {/* Disha AI Telemetry */}
-          <div className="bg-slate-900 dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 text-white border border-slate-800 dark:border-[#31275E] space-y-3.5">
+          <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 text-slate-900 dark:text-white border border-slate-200 dark:border-[#31275E] space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/25 text-[#A78BFA] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
                   <Bot className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -390,27 +411,27 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                   <span className="text-[10px] text-slate-400">7-day telemetry</span>
                 </div>
               </div>
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                 Live
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 rounded-xl bg-white/5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
                 <span className="text-[10px] text-slate-400 block">Queries</span>
                 <span className="text-sm font-black tabular-nums">
                   {aiSummary.totalMessages}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-white/5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
                 <span className="text-[10px] text-slate-400 block">Tokens</span>
-                <span className="text-sm font-black text-amber-300 tabular-nums">
+                <span className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">
                   {(aiSummary.totalTokens / 1000).toFixed(1)}k
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-white/5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
                 <span className="text-[10px] text-slate-400 block">Cost</span>
-                <span className="text-sm font-black text-emerald-400 tabular-nums">
+                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                   ₹{aiSummary.totalCostInr}
                 </span>
               </div>

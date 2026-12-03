@@ -80,14 +80,21 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
         timeTakenSeconds?: number;
       }> = [];
 
-      // Query multi-student attempts from Supabase when cloud is active
+      // Query multi-student attempts from Supabase (both attempts & quiz_attempts) when cloud is active
       if (isSupabaseConfigured()) {
         try {
-          const { data: cloudAttempts } = await supabase
-            .from("attempts")
-            .select("topic_id, subject_id, score, total_questions, time_spent_seconds, answers")
-            .limit(500);
+          const [attRes, quizAttRes] = await Promise.allSettled([
+            supabase
+              .from("attempts")
+              .select("topic_id, subject_id, score, total_questions, time_spent_seconds, answers")
+              .limit(500),
+            supabase
+              .from("quiz_attempts")
+              .select("topic_id, subject, total_q, correct_q, duration_sec")
+              .limit(500),
+          ]);
 
+          const cloudAttempts = attRes.status === "fulfilled" ? attRes.value.data : null;
           if (cloudAttempts && Array.isArray(cloudAttempts)) {
             cloudAttempts.forEach((att) => {
               // Extract question answers if structured
@@ -111,6 +118,24 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                     subjectId: att.subject_id || undefined,
                     isCorrect: i < score,
                     timeTakenSeconds: att.time_spent_seconds ? Math.round(att.time_spent_seconds / total) : undefined,
+                  });
+                }
+              }
+            });
+          }
+
+          const cloudQuizAttempts = quizAttRes.status === "fulfilled" ? quizAttRes.value.data : null;
+          if (cloudQuizAttempts && Array.isArray(cloudQuizAttempts)) {
+            cloudQuizAttempts.forEach((qa: any) => {
+              const total = Number(qa.total_q) || 0;
+              const correct = Number(qa.correct_q) || 0;
+              if (qa.topic_id && total > 0) {
+                for (let i = 0; i < total; i++) {
+                  cloudAttemptLogs.push({
+                    topicId: qa.topic_id,
+                    subjectId: qa.subject || undefined,
+                    isCorrect: i < correct,
+                    timeTakenSeconds: qa.duration_sec ? Math.round(Number(qa.duration_sec) / total) : undefined,
                   });
                 }
               }
@@ -417,8 +442,8 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
             </div>
           </div>
 
-          {/* Health Tier Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          {/* Health Tier Filter Pills (Horizontal scroll on mobile, wrap on desktop) */}
+          <div className="flex items-center gap-2 pt-1 overflow-x-auto no-scrollbar sm:flex-wrap">
             <span className="text-[11px] font-bold text-[#52576A] dark:text-[#A0AEC0] flex items-center gap-1">
               <Filter className="w-3 h-3" /> Status:
             </span>

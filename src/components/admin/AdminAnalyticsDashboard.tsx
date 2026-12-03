@@ -265,7 +265,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
     let currentHourIST = 0;
     try {
       const istStr = nowIST.toLocaleTimeString("en-US", { timeZone: "Asia/Kolkata", hour12: false, hour: "numeric" });
-      currentHourIST = parseInt(istStr, 10);
+      const parsed = parseInt(istStr, 10);
+      currentHourIST = Number.isFinite(parsed) ? parsed % 24 : 0;
     } catch {
       currentHourIST = (nowIST.getUTCHours() + 5 + Math.floor((nowIST.getUTCMinutes() + 30) / 60)) % 24;
     }
@@ -352,133 +353,65 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   }, [subjectList]);
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-16 animate-in fade-in slide-in-from-bottom-3 duration-700">
-      
+    <div className="space-y-4 pb-16">
       {/* Real-time Live Student Pulse & Daily Velocity Strip */}
       <AdminLiveUserPulseStrip />
 
-      {/* 1. Header Banner & Section Switcher */}
-      <div className="bg-gradient-to-br from-white via-[#F8F6FF] to-white dark:from-[#171923] dark:via-[#1F2330] dark:to-[#171923] rounded-3xl border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] shadow-sm p-4 sm:p-7 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#C99A45]/15 via-[#7045D8]/10 to-transparent rounded-bl-full pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Real-Time Cloud Telemetry</span>
-            </div>
-            
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              एनालिटिक्स एवं <span className="text-[#7045D8] dark:text-[#A78BFA]">लाइव इनसाइट्स</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium max-w-xl">
-              वेबसाइट विजिटर्स, अधिग्रहण स्रोत (Telegram, WhatsApp, Search) एवं छात्र अभ्यास का लाइव डेटा।
-            </p>
-
-            {/* Sub-Tab Navigation Toggle */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <button
-                onClick={() => setActiveSection("website")}
-                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-                  activeSection === "website"
-                    ? "bg-[#7045D8] dark:bg-[#A78BFA] text-white shadow-sm"
-                    : "bg-white dark:bg-[#252A3A] border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] text-slate-600 dark:text-slate-300 hover:bg-[#F1ECFF]"
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span>🌐 वेबसाइट विजिटर्स व ट्रैफिक</span>
-              </button>
-
-              <button
-                onClick={() => setActiveSection("students")}
-                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-                  activeSection === "students"
-                    ? "bg-[#7045D8] dark:bg-[#A78BFA] text-white shadow-sm"
-                    : "bg-white dark:bg-[#252A3A] border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] text-slate-600 dark:text-slate-300 hover:bg-[#F1ECFF]"
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>🎓 छात्र अभ्यास व सहभागिता</span>
-              </button>
-
-              <button
-                onClick={() => setActiveSection("heatmap")}
-                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-                  activeSection === "heatmap"
-                    ? "bg-[#7045D8] dark:bg-[#A78BFA] text-white shadow-sm"
-                    : "bg-white dark:bg-[#252A3A] border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] text-slate-600 dark:text-slate-300 hover:bg-[#F1ECFF]"
-                }`}
-              >
-                <Target className="w-3.5 h-3.5" />
-                <span>🎯 एक्यूरेसी हीटमैप (Quality Control)</span>
-              </button>
-
-              <button
-                onClick={() => setActiveSection("activity")}
-                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-                  activeSection === "activity"
-                    ? "bg-[#7045D8] dark:bg-[#A78BFA] text-white shadow-sm"
-                    : "bg-white dark:bg-[#252A3A] border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] text-slate-600 dark:text-slate-300 hover:bg-[#F1ECFF]"
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>📊 यूज़र एक्टिविटी व फ़नल</span>
-              </button>
+      {/* Minimalist Top Bar + Live Presence Strip */}
+      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-3.5 sm:p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              Analytics
+            </h2>
+            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {livePresence.onlineCount} Online
+              </span>
+              <span>·</span>
+              <span className="tabular-nums">{livePresence.mobileCount} Mobile / {livePresence.desktopCount} PC</span>
             </div>
           </div>
 
-          {/* Quick Realtime Pill Badges */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 min-w-[260px]">
-            {/* Live Online Presence Pulse Card */}
-            <div className="flex items-center justify-between gap-3 bg-emerald-50/90 dark:bg-emerald-950/40 p-3 rounded-2xl border border-emerald-300 dark:border-emerald-800/60 shadow-xs">
-              <div className="flex items-center gap-2.5">
-                <div className="relative flex items-center justify-center">
-                  <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping absolute" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 relative" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                    🟢 लाइव सक्रिय छात्र (Right Now)
-                  </p>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-                      {livePresence.onlineCount}
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                      (📱 {livePresence.mobileCount} मोबाइल • 💻 {livePresence.desktopCount} डेस्कटॉप)
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={refreshAll}
-                disabled={loading}
-                className="p-2 bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 rounded-xl hover:bg-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
-                title="रीफ्रेश डेटा"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              </button>
-            </div>
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={loading}
+            className="h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+            title="Refresh analytics"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
 
-            <div className="flex items-center justify-between gap-3 bg-white/80 dark:bg-[#252A3A]/80 p-2.5 px-3 rounded-2xl border border-[rgba(112,69,216,0.18)] dark:border-[#31374A] shadow-xs">
-              <div>
-                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">कुल पेज व्यूज</p>
-                <p className="text-base font-black text-slate-900 dark:text-white tabular-nums">
-                  {loading ? "..." : (siteTraffic?.total_visits ?? 0).toLocaleString()}
-                </p>
-              </div>
-              <div className="h-6 w-[1px] bg-slate-200 dark:bg-slate-700" />
-              <div>
-                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">APK डाउनलोड्स</p>
-                <p className="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {loading ? "..." : (siteTraffic?.app_downloads ?? 0).toLocaleString()}
-                </p>
-              </div>
-              <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                <Download className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          </div>
+        {/* 4-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
+        <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100/80 dark:bg-[#130E26] rounded-xl">
+          {[
+            { id: "website" as const, label: "Traffic", icon: Globe },
+            { id: "students" as const, label: "Students", icon: Users },
+            { id: "heatmap" as const, label: "Heatmap", icon: Target },
+            { id: "activity" as const, label: "Funnel", icon: TrendingUp },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSection(tab.id)}
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-[#7045D8] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -560,7 +493,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   ? "..."
                   : siteTraffic?.total_visits && siteTraffic.total_visits > 0
                   ? Math.round(((siteTraffic.mobile_visits || 0) / siteTraffic.total_visits) * 100)
-                  : 100}
+                  : 0}
                 %
               </div>
               <p className="text-[10px] font-bold text-slate-400">
@@ -620,7 +553,15 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                         className="w-full max-w-[28px] sm:max-w-[36px] rounded-t-xl bg-gradient-to-t from-[#7045D8] to-[#A78BFA] hover:brightness-110 transition-all shadow-xs"
                       />
                       <span className="text-[8px] font-black text-slate-400 uppercase hidden sm:block">
-                        {new Date(item.date).toLocaleDateString("hi-IN", { weekday: "short" })}
+                        {(() => {
+                          const parts = String(item.date || "").split("-").map(Number);
+                          const d = parts.length === 3 && parts.every(Number.isFinite)
+                            ? new Date(parts[0], parts[1] - 1, parts[2])
+                            : new Date(item.date);
+                          return Number.isFinite(d.getTime())
+                            ? d.toLocaleDateString("hi-IN", { weekday: "short" })
+                            : "—";
+                        })()}
                       </span>
                     </div>
                   );
