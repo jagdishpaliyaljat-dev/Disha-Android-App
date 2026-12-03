@@ -10,7 +10,7 @@ export const SITE_CONFIG = {
   tagline: "Previous Year Questions & Precision Learning",
   englishTagline: "Previous Year Questions & Precision Learning",
   googleSiteVerification: process.env.VITE_GOOGLE_SITE_VERIFICATION || "",
-  gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || "G-9B8SS6TRQK",
+  gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || "G-4FG18C4EE5",
   telegramChannelUrl: process.env.VITE_TELEGRAM_CHANNEL_URL || "https://t.me/disha2020_official",
 };
 

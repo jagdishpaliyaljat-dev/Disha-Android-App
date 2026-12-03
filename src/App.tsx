@@ -83,7 +83,7 @@ import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated }
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
 import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab } from './utils/routeNavigation';
-import { updateSEOHead } from './utils/seoHelper';
+import { getCanonicalOrigin, updateSEOHead, buildQuestionQAPageSchemas } from './utils/seoHelper';
 import { getSEOForRoute, isLegalInfoTab, isPublicWebSEOTab } from './utils/routeSeoConfig';
 import { 
   isNativePlatform, 
@@ -189,7 +189,7 @@ function safeLazy<T extends React.ComponentType<any>>(
   }) as unknown as T;
 }
 
-const HomeTab = safeLazy<typeof import('./components/HomeTab').HomeTab>(() => import('./components/HomeTab'), 'HomeTab');
+import { HomeTab } from './components/HomeTab';
 const TopicsTab = safeLazy<typeof import('./components/TopicsTab').TopicsTab>(() => import('./components/TopicsTab'), 'TopicsTab');
 const ProfileTab = safeLazy<typeof import('./components/ProfileTab').ProfileTab>(() => import('./components/ProfileTab'), 'ProfileTab');
 const AdminTab = safeLazy<typeof import('./components/AdminTab').AdminTab>(() => import('./components/AdminTab'), 'AdminTab');
@@ -754,6 +754,11 @@ function AppContent({
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    // Keep /question/:id clean permalink intact while viewing a question landing page
+    if (seoLandingQuestion && /^\/question\/[^/]+\/?$/i.test(window.location.pathname)) {
+      return;
+    }
+
     const targetPath = buildCanonicalPath(
       activeTab,
       selectedArticleSlug,
@@ -811,7 +816,7 @@ function AppContent({
               if (perm === "granted") {
                 new Notification("Disha PYQ — Welcome!", {
                   body: "You will now receive important exam updates, daily study reminders, and live test alerts.",
-                  icon: "/favicon.svg"
+                  icon: "/pwa-192x192.png"
                 });
               }
             }
@@ -1499,10 +1504,10 @@ function AppContent({
     };
     const ric = (window as any).requestIdleCallback;
     if (typeof ric === 'function') {
-      const handle = ric(warmChunks, { timeout: 2500 });
+      const handle = ric(warmChunks, { timeout: 6000 });
       return () => (window as any).cancelIdleCallback?.(handle);
     }
-    const timer = window.setTimeout(warmChunks, 1200);
+    const timer = window.setTimeout(warmChunks, 3500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -2368,6 +2373,12 @@ function AppContent({
 
   // Update dynamic SEO <head> tags on route/curriculum navigation
   React.useEffect(() => {
+    const path = typeof window !== "undefined" ? window.location.pathname || "/" : "/";
+    // Question permalink view manages its own <head>, canonical URL & Schema.org markup
+    if (/^\/question\/[^/]+\/?$/i.test(path)) {
+      return;
+    }
+
     const selectedSub = selectedSubjectId
       ? combinedSubjects.find((s) => s.id === selectedSubjectId)?.name || null
       : null;
@@ -2377,15 +2388,29 @@ function AppContent({
 
     // For individual articles, NewsPage sets rich NewsArticle/FAQPage JSON-LD & meta tags directly
     if (!(activeTab === 'news' && selectedArticleSlug)) {
-      updateSEOHead(
-        getSEOForRoute(activeTab, {
-          subjectName: selectedSub,
-          chapterTitle: selectedChap,
-          articleSlug: selectedArticleSlug,
-        })
-      );
+      const cleanPath = path.length > 1 ? path.replace(/\/+$/, "") : "/";
+      const topicMatch = cleanPath.match(/^\/topics\/([^/]+)$/i);
+      const examMatch = cleanPath.match(/^\/exam\/([^/]+)$/i);
+
+      const seoOptions = getSEOForRoute(activeTab, {
+        subjectName: selectedSub,
+        chapterTitle: selectedChap,
+        articleSlug: selectedArticleSlug,
+        topicSlug: activeTab === "topics" && topicMatch ? decodeURIComponent(topicMatch[1]) : null,
+        examSlug: activeTab === "pyq_vault" && examMatch ? decodeURIComponent(examMatch[1]) : null,
+      });
+
+      // Preserve deep /exam/:slug and /topics/:slug canonicals against localhost/production origin
+      if (
+        (topicMatch && activeTab === "topics") ||
+        (examMatch && activeTab === "pyq_vault")
+      ) {
+        seoOptions.canonicalUrl = `${getCanonicalOrigin()}${cleanPath}`;
+      }
+
+      updateSEOHead(seoOptions);
     }
-  }, [activeTab, selectedArticleSlug, selectedSubjectId, selectedChapterId, combinedSubjects, combinedChapters]);
+  }, [activeTab, selectedArticleSlug, selectedSubjectId, selectedChapterId, selectedExamId, combinedSubjects, combinedChapters]);
 
   const combinedQuestions = React.useMemo(() => {
     try {
@@ -2410,10 +2435,11 @@ function AppContent({
     if (localMatch) {
       setSeoLandingQuestion(localMatch);
       updateSEOHead({
-        title: `${localMatch.text.slice(0, 75)} | Disha PYQ`,
-        description: `${localMatch.text} — Practice with answer & explanation on Disha PYQ.`,
+        title: `${localMatch.text.slice(0, 44).trim()}… | DishaPYQ`,
+        description: `${localMatch.text.slice(0, 105).trim()} — Official answer & Hindi explanation on DishaPYQ.`,
         canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(localMatch.id)}`,
         ogType: 'article',
+        jsonLdSchemas: buildQuestionQAPageSchemas(localMatch, 'https://dishapyq.online'),
       });
       return;
     }
@@ -2445,10 +2471,11 @@ function AppContent({
           };
           setSeoLandingQuestion(mapped);
           updateSEOHead({
-            title: `${mapped.text.slice(0, 75)} | Disha PYQ`,
-            description: `${mapped.text} — Practice with answer & explanation on Disha PYQ.`,
+            title: `${mapped.text.slice(0, 44).trim()}… | DishaPYQ`,
+            description: `${mapped.text.slice(0, 105).trim()} — Official answer & Hindi explanation on DishaPYQ.`,
             canonicalUrl: `https://dishapyq.online/question/${encodeURIComponent(mapped.id)}`,
             ogType: 'article',
+            jsonLdSchemas: buildQuestionQAPageSchemas(mapped, 'https://dishapyq.online'),
           });
         }
       } catch (err) {
@@ -2685,12 +2712,14 @@ function AppContent({
     }
     safeSetSessionStorageItem("disha_admin_view_mode", tab === 'admin' ? "admin" : "student");
     if (tab !== activeTab) {
-      setSelectedArticleSlug(null);
-      setSelectedSubjectId(null);
-      setSelectedChapterId(null);
-      setSelectedTopicId(null);
-      setActiveSession(null);
-      setActiveTab(tab);
+      React.startTransition(() => {
+        setSelectedArticleSlug(null);
+        setSelectedSubjectId(null);
+        setSelectedChapterId(null);
+        setSelectedTopicId(null);
+        setActiveSession(null);
+        setActiveTab(tab);
+      });
     }
   };
 
@@ -2972,12 +3001,12 @@ function AppContent({
             </div>
           </div>
         ) : (
-        <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => setActiveTab('home')}>
+        <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 8 }}
+          initial={activeTab === 'home' ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
         >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         {activeTab === 'home' && (
@@ -2992,21 +3021,25 @@ function AppContent({
             isAuthenticated={isAuthenticated}
             unreadNotificationsCount={unreadNotificationsCount}
             notifications={notifications}
-            onOpenNotifications={() => setActiveTab('notifications')}
+            onOpenNotifications={() => React.startTransition(() => setActiveTab('notifications'))}
             onOpenSearch={() => setIsGlobalSearchOpen(true)}
             onOpenLogin={() => setIsLoginOpen(true)}
             onStartSession={handleStartSession}
             onNavigateToChapter={(chapId) => {
-              setSelectedChapterId(chapId);
-              setActiveTab('topics');
+              React.startTransition(() => {
+                setSelectedChapterId(chapId);
+                setActiveTab('topics');
+              });
             }}
             onSelectSubject={(subId) => {
-              setSelectedSubjectId(subId);
-              setSelectedChapterId(null);
-              setActiveTab('topics');
+              React.startTransition(() => {
+                setSelectedSubjectId(subId);
+                setSelectedChapterId(null);
+                setActiveTab('topics');
+              });
             }}
             onShowAddSubject={() => setIsAddSubjectOpen(true)}
-            onNavigateTab={(tab) => setActiveTab(tab)}
+            onNavigateTab={(tab) => React.startTransition(() => setActiveTab(tab))}
             onOpenPDFExport={() => {
               const access = canAccess('pdf_export', userProfile);
               if (!access.allowed) {

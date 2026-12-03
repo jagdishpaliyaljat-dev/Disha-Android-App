@@ -568,7 +568,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                       </div>
 
                       {/* Stats Micro-Cards */}
-                      <div className="grid grid-cols-4 gap-1.5 text-center pt-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-center pt-1">
                         <div className="bg-slate-100/60 dark:bg-[#130E26] p-2 rounded-xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
                           <span className="text-[11px] font-black text-stone-500 dark:text-stone-400 uppercase tracking-wider">
                             Questions
@@ -781,7 +781,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     </div>
                   )}
 
-                  <div className="grid grid-cols-4 gap-1.5 bg-[#F8FAFC] dark:bg-[#130E26] p-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] text-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#F8FAFC] dark:bg-[#130E26] p-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] text-center">
                     <div>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400 font-black uppercase">
                         Score

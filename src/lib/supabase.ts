@@ -24,6 +24,34 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
+// Global fetch wrapper with 15s timeout so slow/stalled sockets never hang Admin/App pages for minutes
+const SUPABASE_FETCH_TIMEOUT_MS = 15000;
+const fetchWithTimeout: typeof fetch = async (input, init) => {
+  if (typeof AbortController === 'undefined') {
+    return fetch(input, init);
+  }
+  const controller = new AbortController();
+  const externalSignal = init?.signal;
+  let onExternalAbort: (() => void) | null = null;
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      onExternalAbort = () => controller.abort();
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => controller.abort(), SUPABASE_FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal && onExternalAbort) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+};
+
 // Safe fallback client to prevent client-side crashes if credentials are not yet entered
 const createSafeClient = (): SupabaseClient => {
   if (isSupabaseConfigured()) {
@@ -32,6 +60,9 @@ const createSafeClient = (): SupabaseClient => {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+      },
+      global: {
+        fetch: fetchWithTimeout,
       },
     });
   }

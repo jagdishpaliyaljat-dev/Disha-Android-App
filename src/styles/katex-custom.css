@@ -28,11 +28,18 @@
   display: none; /* Chrome, Safari, Opera */
 }
 
-/* Inline Math Consistency */
+/* Inline Math Consistency & 375px Mobile Overflow Guard */
 .katex {
   font-size: 1.05em !important;
   text-rendering: auto;
   -webkit-font-smoothing: antialiased;
+}
+
+.math-content-container .katex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
 }
 
 /* Ensure math symbols inherit dark mode colors correctly */

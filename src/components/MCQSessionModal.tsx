@@ -3099,7 +3099,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           <motion.div 
             initial={{ width: 0 }}
             animate={{ width: `${progressPercent}%` }}
-            className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] transition-all duration-500 rounded-r-full"
+            transition={{ type: "spring", stiffness: 220, damping: 28 }}
+            className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] rounded-r-full"
           />
         </div>
 
@@ -3140,70 +3141,114 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <div className="h-[2px] flex-1 min-w-[20px] bg-slate-200 dark:bg-[#31275E]" />
           </div>
 
-          <div key={currentQuestion?.id || 'q'} className="bg-white dark:bg-[#1B1536] p-[0.85rem] sm:p-[1.19rem] rounded-[21px] border border-slate-200 dark:border-[#31275E] shadow-2xs">
-            <ParsedQuestion 
-              text={currentQuestion?.text || ""} 
-              fontSizeClass={questionFontSizeClass} 
-              question={currentQuestion}
-            />
-          </div>
+          <motion.div
+            key={currentQuestion?.id || currentIndex}
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
+          >
+            <div className="bg-white dark:bg-[#1B1536] p-[0.85rem] sm:p-[1.19rem] rounded-[21px] border border-slate-200 dark:border-[#31275E] shadow-2xs">
+              <ParsedQuestion 
+                text={currentQuestion?.text || ""} 
+                fontSizeClass={questionFontSizeClass} 
+                question={currentQuestion}
+              />
+            </div>
 
-          <div className="space-y-2.5">
-            {displayedOptions.map((opt, idx) => {
-              const isSelected = selectedOptionIndex === opt.originalIndex;
-              const isCorrectOption = currentQuestion ? opt.originalIndex === currentQuestion.correctIndex : false;
-              const isUnattemptedOption = opt.originalIndex === 4;
+            <div className="space-y-2.5">
+              {displayedOptions.map((opt, idx) => {
+                const isSelected = selectedOptionIndex === opt.originalIndex;
+                const isCorrectOption = currentQuestion ? opt.originalIndex === currentQuestion.correctIndex : false;
+                const isUnattemptedOption = opt.originalIndex === 4;
 
-              const optDelight = getOptionMicroDelightStyles({
-                isSubmitted,
-                isCorrectOption,
-                isSelected,
-                isTestMode,
-                isUnattemptedOption,
-              });
+                const optDelight = getOptionMicroDelightStyles({
+                  isSubmitted,
+                  isCorrectOption,
+                  isSelected,
+                  isTestMode,
+                  isUnattemptedOption,
+                });
 
-              return (
-                <button
-                  key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
-                  type="button"
-                  disabled={!isTestMode && isSubmitted}
-                  onClick={() => {
-                    if (isTestMode) {
-                      handleOptionSelectTestMode(opt.originalIndex);
-                    } else {
-                      handleSelectOptionPractice(opt.originalIndex);
+                const shouldPopCorrect = !isTestMode && isSubmitted && isCorrectOption;
+                const shouldShakeWrong = !isTestMode && isSubmitted && isSelected && !isCorrectOption;
+
+                return (
+                  <motion.button
+                    key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
+                    type="button"
+                    disabled={!isTestMode && isSubmitted}
+                    whileTap={!(!isTestMode && isSubmitted) ? { scale: 0.98 } : undefined}
+                    animate={
+                      shouldShakeWrong
+                        ? { x: [0, -6, 6, -4, 4, 0] }
+                        : shouldPopCorrect
+                        ? { scale: [1, 1.02, 1] }
+                        : undefined
                     }
-                  }}
-                  className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 transition-all duration-150 active:scale-[0.98] cursor-pointer relative ${optDelight.cardClass}`}
-                >
-                  <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
-                      {optionLabels[idx]}
-                    </span>
-                    <div className={`flex-1 pt-0.5 font-hindi leading-snug font-bold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
-                      <RichText text={opt.text} enablePronunciation={true} />
+                    transition={
+                      shouldShakeWrong
+                        ? { duration: 0.32, ease: "easeInOut" }
+                        : shouldPopCorrect
+                        ? { duration: 0.28, ease: "easeOut" }
+                        : { type: "spring", stiffness: 500, damping: 30 }
+                    }
+                    onClick={() => {
+                      if (isTestMode) {
+                        handleOptionSelectTestMode(opt.originalIndex);
+                      } else {
+                        handleSelectOptionPractice(opt.originalIndex);
+                      }
+                    }}
+                    className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 transition-colors duration-150 cursor-pointer relative ${optDelight.cardClass}`}
+                  >
+                    <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
+                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
+                        {optionLabels[idx]}
+                      </span>
+                      <div className={`flex-1 pt-0.5 font-hindi leading-snug font-bold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
+                        <RichText text={opt.text} enablePronunciation={true} />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Feedback Badge Icon only in Practice Mode */}
-                  {!isTestMode && isSubmitted && isCorrectOption && (
-                    <div className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 z-10">
-                      <CheckCircle2 size={18} className="relative z-10" />
-                    </div>
-                  )}
-                  {!isTestMode && isSubmitted && isSelected && !isCorrectOption && (
-                    <div className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 z-10">
-                      <XCircle size={18} />
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                    {/* Feedback Badge Icon only in Practice Mode */}
+                    {shouldPopCorrect && (
+                      <motion.div
+                        initial={{ scale: 0, rotate: -20 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                        className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 z-10"
+                      >
+                        <CheckCircle2 size={18} className="relative z-10" />
+                      </motion.div>
+                    )}
+                    {shouldShakeWrong && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                        className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 z-10"
+                      >
+                        <XCircle size={18} />
+                      </motion.div>
+                    )}
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
 
           {/* Explanation Section only in Practice Mode */}
+          <AnimatePresence>
           {!isTestMode && isSubmitted && (
-            <div ref={explanationRef} className="space-y-4 pt-3">
+            <motion.div
+              ref={explanationRef}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-4 pt-3"
+            >
                 <div className="bg-slate-900 dark:bg-slate-800 rounded-[28px] p-5 sm:p-7 shadow-xl shadow-slate-900/10">
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-white border border-white/10">
@@ -3247,8 +3292,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     </button>
                   </div>
                 </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
 
             {/* Floating Action Footer */}

@@ -475,6 +475,12 @@ export function getCombinedSubjects(store: UserQuestionsStore = loadUserQuestion
       );
     }
 
+    combined.sort((a, b) => {
+      const orderA = typeof a.order === "number" && Number.isFinite(a.order) ? a.order : Number.MAX_SAFE_INTEGER;
+      const orderB = typeof b.order === "number" && Number.isFinite(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
+      return orderA - orderB;
+    });
+
     return combined;
   } catch (err) {
     console.error("[getCombinedSubjects] Fallback triggered due to error:", err);

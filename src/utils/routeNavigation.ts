@@ -94,6 +94,8 @@ export function resolvePathToNavigationState(
   // 4. Topics / Curriculum / Subjects
   else if (
     cleanPath === "/topics" ||
+    cleanPath === "/practice" ||
+    cleanPath === "/question" ||
     cleanPath === "/subjects" ||
     cleanPath === "/chapters" ||
     cleanPath === "/study" ||
@@ -106,6 +108,7 @@ export function resolvePathToNavigationState(
   else if (
     cleanPath === "/pyq-vault" ||
     cleanPath === "/pyq_vault" ||
+    cleanPath === "/exam" ||
     cleanPath === "/pyq" ||
     cleanPath === "/pyqs" ||
     cleanPath.startsWith("/pyq")
@@ -270,8 +273,18 @@ export function buildCanonicalPath(
     return `/${tab}${qs ? `?${qs}` : ""}`;
   }
 
-  // 7. Other standard tabs (convert underscore to kebab-case for canonical URLs)
-  const canonicalName = tab === "pyq_vault" ? "pyq-vault" : tab === "live_tests" ? "live-tests" : tab;
+  // 7. Other standard tabs (convert underscore to clean kebab-case for canonical URLs)
+  if (tab === "pyq_vault" && examId && typeof window !== "undefined" && window.location.pathname.startsWith("/exam/")) {
+    return `/exam/${encodeURIComponent(examId)}`;
+  }
+  const TAB_TO_CLEAN_SLUG: Partial<Record<ActiveTab, string>> = {
+    pyq_vault: "pyq-vault",
+    live_tests: "live-tests",
+    test_series: "test-series",
+    payment_return: "payment-return",
+    admin_news: "admin/news",
+  };
+  const canonicalName = TAB_TO_CLEAN_SLUG[tab] || tab;
   const params = new URLSearchParams();
   if (hasSession) {
     params.set("session", "1");

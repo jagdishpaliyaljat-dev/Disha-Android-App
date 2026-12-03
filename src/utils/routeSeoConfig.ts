@@ -47,6 +47,99 @@ export interface RouteSEOContext {
   subjectName?: string | null;
   chapterTitle?: string | null;
   articleSlug?: string | null;
+  topicSlug?: string | null;
+  examSlug?: string | null;
+}
+
+const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string; keywords: string[] }> = {
+  reet: {
+    name: "REET (Level 1 & 2)",
+    title: "REET PYQ Papers & Mock Tests — Level 1 & 2 | DishaPYQ",
+    desc: "Practice REET Level 1 & 2 Previous Year Question Papers (व्याख्या सहित हल), Rajasthan GK & Child Psychology MCQs with official answer keys.",
+    keywords: ["REET previous year paper Hindi", "REET level 1 2 PYQ", "REET mock test online"],
+  },
+  ras: {
+    name: "RPSC RAS Prelims & Mains",
+    title: "RPSC RAS PYQ Papers & 5th Option Mock Tests | DishaPYQ",
+    desc: "Prepare for RPSC RAS Prelims with official previous year papers, 5th Option (E) OMR tests, History, Polity & Economy solutions on DishaPYQ.",
+    keywords: ["RPSC RAS PYQ", "RAS prelims old papers Hindi", "5th option OMR mock test"],
+  },
+  cet: {
+    name: "Rajasthan CET (Graduate & 12th)",
+    title: "Rajasthan CET PYQ Papers & Online Mock Test | DishaPYQ",
+    desc: "Attempt RSSB Rajasthan CET (Graduate & 12th Level) previous year question papers with official answer keys and timed mock tests on DishaPYQ.",
+    keywords: ["Rajasthan CET previous year paper", "CET 12th level mock test", "RSSB CET PYQ"],
+  },
+  patwar: {
+    name: "Rajasthan Patwar",
+    title: "Rajasthan Patwar PYQ Papers & Practice Test | DishaPYQ",
+    desc: "Solve official Rajasthan Patwar previous year question papers (पटवारी पुराने पेपर व्याख्या सहित) and Hindi & GK topic-wise quizzes online.",
+    keywords: ["Rajasthan Patwar PYQ", "Patwari old paper Hindi", "Patwar online mock test"],
+  },
+  "rajasthan-police": {
+    name: "Rajasthan Police Constable & SI",
+    title: "Rajasthan Police SI & Constable PYQ & Tests | DishaPYQ",
+    desc: "Practice Rajasthan Police Constable & SI previous year papers, reasoning, Computer & Rajasthan GK bilingual mock tests with timer on DishaPYQ.",
+    keywords: ["Rajasthan Police SI PYQ", "Police Constable old paper", "Rajasthan Police mock test"],
+  },
+  "1st-grade-teacher": {
+    name: "RPSC 1st Grade School Lecturer",
+    title: "RPSC 1st Grade Lecturer PYQ Papers & Tests | DishaPYQ",
+    desc: "Practice RPSC 1st Grade (स्कूल व्याख्याता) First Paper GK & subject PYQs with official answer keys and 5th Option (E) OMR tests on DishaPYQ.",
+    keywords: ["RPSC 1st grade PYQ", "School lecturer previous paper", "1st grade GK mock test"],
+  },
+  "2nd-grade-teacher": {
+    name: "RPSC 2nd Grade Senior Teacher",
+    title: "RPSC 2nd Grade Teacher PYQ Papers & Tests | DishaPYQ",
+    desc: "Solve RPSC 2nd Grade (वरिष्ठ अध्यापक) GK, Education Psychology & Rajasthan PYQs with Hindi/English explanations and merit rank on DishaPYQ.",
+    keywords: ["RPSC 2nd grade PYQ", "Senior teacher old paper", "2nd grade GK mock test"],
+  },
+  "high-court-ldc": {
+    name: "Rajasthan High Court LDC",
+    title: "Rajasthan High Court LDC PYQ & Mock Tests | DishaPYQ",
+    desc: "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual quizzes on DishaPYQ.",
+    keywords: ["High Court LDC PYQ", "RSSB LDC old paper Hindi", "Rajasthan LDC mock test"],
+  },
+};
+
+function formatSlugDisplay(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function buildBreadcrumbSchema(items: Array<{ name: string; url: string }>): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+function buildPageSchema(
+  type: "WebPage" | "CollectionPage" | "AboutPage" | "ContactPage",
+  name: string,
+  description: string,
+  url: string,
+  domain: string
+): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    name,
+    description,
+    url,
+    inLanguage: "hi-IN",
+    isPartOf: { "@id": `${domain}/#website` },
+    publisher: { "@id": `${domain}/#organization` },
+  };
 }
 
 /**
@@ -111,66 +204,78 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
   switch (tab) {
     case "topics": {
-      const scope = context.chapterTitle || context.subjectName;
+      const cleanTopicSlug = context.topicSlug?.trim().toLowerCase() || "";
+      const slugTitle = cleanTopicSlug ? formatSlugDisplay(cleanTopicSlug) : null;
+      const scope = context.chapterTitle || context.subjectName || slugTitle;
+      const canonical = cleanTopicSlug
+        ? `${domain}/topics/${encodeURIComponent(cleanTopicSlug)}`
+        : `${domain}/topics`;
+      const breadcrumbs = [
+        { name: "Home", url: `${domain}/` },
+        { name: "Topics & Syllabus", url: `${domain}/topics` },
+        ...(cleanTopicSlug && scope ? [{ name: scope, url: canonical }] : []),
+      ];
       return {
         title: scope
-          ? `${scope} — Topic-wise MCQ Practice | DishaPYQ`
-          : "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | DishaPYQ",
+          ? `${scope} PYQs & MCQs Practice | DishaPYQ`
+          : "Topic-wise PYQ & MCQ Practice — RPSC, REET | DishaPYQ",
         description: scope
-          ? `Practice ${scope} bilingual MCQs and previous year questions with detailed explanations and 1/3rd negative marking simulation on DishaPYQ.`
-          : "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on DishaPYQ.",
-        canonicalUrl: `${domain}/topics`,
+          ? `Practice ${scope} bilingual MCQs and previous year questions with official answer keys, Hindi solutions and negative marking tests on DishaPYQ.`
+          : "Explore subject-wise & chapter-wise bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC & SSC with instant explanations on DishaPYQ.",
+        canonicalUrl: canonical,
         keywords: [
           "Topic-wise MCQ practice",
           "Rajasthan Current Affairs MCQ",
           "Rajasthan GK MCQ",
           "RPSC syllabus quiz",
           "REET CET practice questions",
-          scope || "DishaPYQ syllabus",
+          ...(scope ? [scope, `${scope} PYQ`, `${scope} MCQ in Hindi`] : ["DishaPYQ syllabus"]),
         ],
-        jsonLdSchemas: [
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${domain}/` },
-              { "@type": "ListItem", position: 2, name: "Topics & Syllabus", item: `${domain}/topics` },
-            ],
-          },
-        ],
+        jsonLdSchemas: [buildBreadcrumbSchema(breadcrumbs)],
       };
     }
 
-    case "pyq_vault":
+    case "pyq_vault": {
+      const cleanExamSlug = context.examSlug?.trim().toLowerCase() || "";
+      const preset = cleanExamSlug ? EXAM_SEO_META[cleanExamSlug] : undefined;
+      const examDisplay = preset?.name || (cleanExamSlug ? formatSlugDisplay(cleanExamSlug) : null);
+      const canonical = cleanExamSlug
+        ? `${domain}/exam/${encodeURIComponent(cleanExamSlug)}`
+        : `${domain}/pyq-vault`;
+      const breadcrumbs = [
+        { name: "Home", url: `${domain}/` },
+        { name: "Official PYQ Vault", url: `${domain}/pyq-vault` },
+        ...(cleanExamSlug && examDisplay ? [{ name: examDisplay, url: canonical }] : []),
+      ];
       return {
-        title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | DishaPYQ",
+        title:
+          preset?.title ||
+          (examDisplay
+            ? `${examDisplay} PYQ Papers & Mock Tests | DishaPYQ`
+            : "Official PYQ Vault — RPSC, REET & CET Papers | DishaPYQ"),
         description:
-          "Attempt authentic official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar, and Police exams with official answer keys and explanations.",
-        canonicalUrl: `${domain}/pyq-vault`,
-        keywords: [
+          preset?.desc ||
+          (examDisplay
+            ? `Attempt ${examDisplay} previous year question papers with official answer keys, Hindi/English solutions & 5th Option (E) OMR tests on DishaPYQ.`
+            : "Attempt official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar & Police exams with verified answer keys and Hindi solutions."),
+        canonicalUrl: canonical,
+        keywords: preset?.keywords || [
           "Official PYQ Vault",
           "RAS previous year paper",
           "REET old question papers",
           "CET Rajasthan PYQ",
           "RPSC PYQ MCQ",
+          ...(examDisplay ? [`${examDisplay} PYQ`, `${examDisplay} mock test`] : []),
         ],
-        jsonLdSchemas: [
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${domain}/` },
-              { "@type": "ListItem", position: 2, name: "Official PYQ Vault", item: `${domain}/pyq-vault` },
-            ],
-          },
-        ],
+        jsonLdSchemas: [buildBreadcrumbSchema(breadcrumbs)],
       };
+    }
 
     case "live_tests":
       return {
         title: "Live Mock Tests & All-Rajasthan Merit Rank | DishaPYQ",
         description:
-          "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on DishaPYQ.",
+          "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, state merit rank & detailed review on DishaPYQ.",
         canonicalUrl: `${domain}/live-tests`,
         keywords: [
           "Live mock test RPSC",
@@ -192,37 +297,66 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "test_series":
       return {
-        title: "Structured Competitive Exam Test Series — DishaPYQ",
+        title: "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
         description:
-          "Practice curated coaching and exam-specific MCQ test series for RAS, CET, REET, Patwar, and SSC on DishaPYQ.",
+          "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
         canonicalUrl: `${domain}/test-series`,
         keywords: ["Exam Test Series", "RAS Test Series", "REET Mock Series", "DishaPYQ"],
+        jsonLdSchemas: [
+          buildPageSchema(
+            "CollectionPage",
+            "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
+            "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
+            `${domain}/test-series`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Test Series", url: `${domain}/test-series` },
+          ]),
+        ],
       };
 
     case "news":
       return {
-        title: "Exam News, Economic Survey 2024-25 & Study Guides — DishaPYQ",
+        title: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
         description:
-          "Latest Rajasthan & Indian competitive exam updates, Economic Survey 2024-25 notes, admit card alerts, and topper study strategies.",
+          "Read daily RPSC & RSSB exam notifications, Economic Survey highlights, syllabus guides & Rajasthan Current Affairs updates on DishaPYQ News.",
         canonicalUrl: `${domain}/news`,
         keywords: ["RPSC exam news", "Rajasthan CET 2026", "Economic Survey notes", "DishaPYQ news"],
+        jsonLdSchemas: [
+          buildPageSchema(
+            "CollectionPage",
+            "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
+            "Read daily RPSC & RSSB exam notifications, Economic Survey highlights, syllabus guides & Rajasthan Current Affairs updates on DishaPYQ News.",
+            `${domain}/news`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Exam News & Guides", url: `${domain}/news` },
+          ]),
+        ],
       };
 
     case "about":
       return {
-        title: "About DishaPYQ — Mission, Exam Coverage & Features",
+        title: "About DishaPYQ — Rajasthan & National PYQ App",
         description:
-          "Learn how DishaPYQ empowers competitive exam aspirants with authentic Previous Year Questions, AI weakness diagnosis, and spaced repetition.",
+          "Learn how DishaPYQ helps exam aspirants master Previous Year Questions with AI weakness diagnosis, spaced repetition & 5th Option OMR tests.",
         canonicalUrl: `${domain}/about`,
         jsonLdSchemas: [
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${domain}/` },
-              { "@type": "ListItem", position: 2, name: "About Us", item: `${domain}/about` },
-            ],
-          },
+          buildPageSchema(
+            "AboutPage",
+            "About DishaPYQ — Rajasthan & National PYQ App",
+            "Learn how DishaPYQ helps exam aspirants master Previous Year Questions with AI weakness diagnosis, spaced repetition & 5th Option OMR tests.",
+            `${domain}/about`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "About Us", url: `${domain}/about` },
+          ]),
           buildFAQSchema([
             {
               question: "DishaPYQ का मुख्य उद्देश्य क्या है?",
@@ -238,46 +372,98 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "contact":
       return {
-        title: "Contact Us & Support — DishaPYQ",
+        title: "Contact & Support — DishaPYQ Exam Prep Platform",
         description:
-          "Reach the DishaPYQ support team for exam content feedback, account help, or partnership inquiries.",
+          "Contact DishaPYQ support for exam PYQ feedback, account recovery, VIP plan help, or academic coaching partnerships via email and web support.",
         canonicalUrl: `${domain}/contact`,
+        jsonLdSchemas: [
+          buildPageSchema(
+            "ContactPage",
+            "Contact & Support — DishaPYQ Exam Prep Platform",
+            "Contact DishaPYQ support for exam PYQ feedback, account recovery, VIP plan help, or academic coaching partnerships via email and web support.",
+            `${domain}/contact`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Contact Us", url: `${domain}/contact` },
+          ]),
+        ],
       };
 
     case "privacy-policy":
       return {
-        title: "Privacy Policy — DishaPYQ",
+        title: "Privacy Policy — Data & Account Safety DishaPYQ",
         description:
-          "Read DishaPYQ's Privacy Policy covering Google authentication, encrypted cloud progress sync, and student data protection.",
+          "Read DishaPYQ Privacy Policy detailing Google sign-in security, encrypted cloud sync, student data protection, and account deletion rights.",
         canonicalUrl: `${domain}/privacy-policy`,
+        jsonLdSchemas: [
+          buildPageSchema(
+            "WebPage",
+            "Privacy Policy — Data & Account Safety DishaPYQ",
+            "Read DishaPYQ Privacy Policy detailing Google sign-in security, encrypted cloud sync, student data protection, and account deletion rights.",
+            `${domain}/privacy-policy`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Privacy Policy", url: `${domain}/privacy-policy` },
+          ]),
+        ],
       };
 
     case "terms-of-service":
       return {
-        title: "Terms of Service — DishaPYQ",
+        title: "Terms of Service — Usage Rules & Plans DishaPYQ",
         description:
-          "Review the Terms of Service for using DishaPYQ practice tests, PYQ vault, and premium study features.",
+          "Review DishaPYQ Terms of Service covering practice tests, official PYQ access, Disha VIP subscriptions, refund rules & fair-use guidelines.",
         canonicalUrl: `${domain}/terms-of-service`,
+        jsonLdSchemas: [
+          buildPageSchema(
+            "WebPage",
+            "Terms of Service — Usage Rules & Plans DishaPYQ",
+            "Review DishaPYQ Terms of Service covering practice tests, official PYQ access, Disha VIP subscriptions, refund rules & fair-use guidelines.",
+            `${domain}/terms-of-service`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Terms of Service", url: `${domain}/terms-of-service` },
+          ]),
+        ],
       };
 
     case "disclaimer":
       return {
-        title: "Disclaimer & Official Answer Key Notice — DishaPYQ",
+        title: "Disclaimer — Official Answer Keys & Exam DishaPYQ",
         description:
-          "Important educational disclaimer regarding competitive exam notifications and official board answer keys on DishaPYQ.",
+          "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
         canonicalUrl: `${domain}/disclaimer`,
+        jsonLdSchemas: [
+          buildPageSchema(
+            "WebPage",
+            "Disclaimer — Official Answer Keys & Exam DishaPYQ",
+            "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
+            `${domain}/disclaimer`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Disclaimer", url: `${domain}/disclaimer` },
+          ]),
+        ],
       };
 
     case "home":
     default:
       return {
-        title: "DishaPYQ — Previous Year Questions & Competitive Exam Preparation",
+        title: "DishaPYQ — RPSC, REET, CET & SSC PYQ App",
         description:
-          "DishaPYQ is a premier competitive-exam MCQ practice platform for Official Previous Year Questions (PYQs), Live Mock Tests, 5th Option OMR simulation, and AI analytics.",
+          "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR tests & AI explanations on DishaPYQ.",
         canonicalUrl: `${domain}/`,
         keywords: [
           "DishaPYQ",
-          "DishaPYQ",
+          "Disha 20-20",
           "Previous Year Questions",
           "Rajasthan competitive exams",
           "RAS PYQ",
@@ -291,8 +477,9 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             "@id": `${domain}/#website`,
             url: `${domain}/`,
             name: "DishaPYQ",
-            alternateName: "DishaPYQ",
+            alternateName: "Disha 20-20",
             inLanguage: "hi-IN",
+            publisher: { "@id": `${domain}/#organization` },
             potentialAction: {
               "@type": "SearchAction",
               target: {
@@ -301,6 +488,21 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
               },
               "query-input": "required name=search_term_string",
             },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "EducationalOrganization",
+            "@id": `${domain}/#organization`,
+            name: "DishaPYQ",
+            alternateName: ["Disha 20-20", "disha2020.in"],
+            url: domain,
+            logo: {
+              "@type": "ImageObject",
+              url: `${domain}/pwa-512x512.png`,
+              width: 512,
+              height: 512,
+            },
+            sameAs: ["https://t.me/disha2020_official"],
           },
           buildFAQSchema([
             {

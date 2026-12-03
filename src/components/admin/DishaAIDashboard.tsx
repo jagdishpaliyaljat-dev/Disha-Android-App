@@ -56,6 +56,7 @@ export const DishaAIDashboard: React.FC = () => {
     success: boolean;
   } | null>(null);
   const [copiedNotification, setCopiedNotification] = useState(false);
+  const [confirmClearLogs, setConfirmClearLogs] = useState(false);
 
   // Refresh summary when timeframe changes or manually clicked
   const refreshData = async () => {
@@ -96,6 +97,18 @@ export const DishaAIDashboard: React.FC = () => {
     playClickSound();
 
     const creds = getActiveAICredentials();
+    if (!creds.configured || !creds.apiKey) {
+      setTestResult({
+        latencyMs: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        model: creds.model || "No API Key Configured",
+        success: false,
+      });
+      setIsTestingLive(false);
+      return;
+    }
     const prompt = "What is the capital of India and why is it culturally significant? Explain briefly in 2 lines.";
     const startTime = Date.now();
 
@@ -162,13 +175,17 @@ export const DishaAIDashboard: React.FC = () => {
     exportAITelemetryCsv(summary.recentLogs.length > 0 ? summary.recentLogs : getAIUsageRecords(timeframe));
   };
 
-  // Handle Clear Logs
+  // Handle Clear Logs (inline 2-step confirmation for WebView compatibility)
   const handleClearLogs = () => {
-    if (confirm("Are you sure you want to reset all Disha AI telemetry logs?")) {
-      triggerHaptic("success");
-      clearAIUsageRecords();
-      refreshData();
+    if (!confirmClearLogs) {
+      setConfirmClearLogs(true);
+      setTimeout(() => setConfirmClearLogs(false), 4000);
+      return;
     }
+    triggerHaptic("success");
+    clearAIUsageRecords();
+    setConfirmClearLogs(false);
+    refreshData();
   };
 
   return (
@@ -598,10 +615,15 @@ export const DishaAIDashboard: React.FC = () => {
             <button
               type="button"
               onClick={handleClearLogs}
-              className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer"
-              title="Reset Telemetry Logs"
+              className={`px-2.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-bold ${
+                confirmClearLogs
+                  ? "bg-rose-600 text-white"
+                  : "text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+              }`}
+              title={confirmClearLogs ? "Click again to confirm reset" : "Reset Telemetry Logs"}
             >
               <Trash2 className="w-4 h-4" />
+              {confirmClearLogs && <span>Confirm Reset</span>}
             </button>
           </div>
         </div>

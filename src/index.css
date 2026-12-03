@@ -81,6 +81,10 @@
     --disha-border-subtle: #1C1C24;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     background-color: var(--disha-bg-canvas);
@@ -90,6 +94,30 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
     max-width: 100vw;
+    overflow-wrap: break-word;
+    touch-action: manipulation;
+  }
+
+  img,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html.dark,
@@ -377,6 +405,82 @@
   }
   .dark .disha-input-field:focus {
     box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);
+  }
+
+  /* GPU-Accelerated Shimmer Sweep for Skeleton Loaders */
+  @keyframes disha-shimmer-sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  .disha-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .disha-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    animation: disha-shimmer-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  .dark .disha-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(167, 139, 250, 0.14) 50%,
+      transparent 100%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .disha-shimmer::after {
+      animation: none;
+      display: none;
+    }
+    .disha-shine-sweep::after {
+      animation: none;
+      display: none;
+    }
+  }
+
+  /* Subtle Premium Card Shine Sweep */
+  @keyframes disha-shine-sweep {
+    0%, 72% {
+      transform: translateX(-140%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(240%) skewX(-18deg);
+    }
+  }
+  .disha-shine-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .disha-shine-sweep::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(167, 139, 250, 0.14) 50%,
+      transparent 100%
+    );
+    animation: disha-shine-sweep 4.5s ease-in-out infinite;
+    pointer-events: none;
   }
 }
 

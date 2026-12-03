@@ -1427,7 +1427,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           <span>Auto-Injected Internal & External Links</span>
                         </h4>
                         <p className="text-xs text-slate-500">
-                          Embeds internal links (/live_tests, /pyq_vault, /topics) and reference links (RPSC, RSMSSB, DIPR) into article blocks.
+                          Embeds internal links (/live-tests, /pyq-vault, /topics) and reference links (RPSC, RSMSSB, DIPR) into article blocks.
                         </p>
                       </div>
 

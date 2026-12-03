@@ -65,6 +65,9 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       <img
         src="/brand-logo.png"
         alt="Disha PYQ Logo"
+        width={64}
+        height={64}
+        decoding="async"
         className="w-full h-full object-contain filter drop-shadow-xs"
       />
     );

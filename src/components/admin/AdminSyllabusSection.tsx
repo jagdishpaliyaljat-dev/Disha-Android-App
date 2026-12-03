@@ -115,6 +115,13 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       if (!map.has(subId)) map.set(subId, []);
       map.get(subId)!.push(ch);
     });
+    map.forEach((list) => {
+      list.sort((a, b) => {
+        const numA = typeof a.number === "number" && Number.isFinite(a.number) ? a.number : Number.MAX_SAFE_INTEGER;
+        const numB = typeof b.number === "number" && Number.isFinite(b.number) ? b.number : Number.MAX_SAFE_INTEGER;
+        return numA - numB;
+      });
+    });
     return map;
   }, [chapters]);
 
@@ -213,85 +220,116 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     }
   };
 
-  // Custom Ordering Handlers: Move Subject Up/Down
-  const handleMoveSubject = (idx: number, direction: "up" | "down") => {
-    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (targetIdx < 0 || targetIdx >= subjects.length) return;
+  // Custom Ordering Handlers: Move Subject Up/Down (immutable + preserves all subjects)
+  const handleMoveSubject = (subjectIdOrIdx: string | number, direction: "up" | "down") => {
+    try {
+      const idx =
+        typeof subjectIdOrIdx === "string"
+          ? subjects.findIndex((s) => s.id === subjectIdOrIdx)
+          : subjectIdOrIdx;
+      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+      if (idx < 0 || idx >= subjects.length || targetIdx < 0 || targetIdx >= subjects.length) return;
 
-    const reordered = [...subjects];
-    const [moved] = reordered.splice(idx, 1);
-    reordered.splice(targetIdx, 0, moved);
+      const listCopy = [...subjects];
+      const [moved] = listCopy.splice(idx, 1);
+      if (!moved) return;
+      listCopy.splice(targetIdx, 0, moved);
 
-    // Update order numbers
-    reordered.forEach((s, i) => {
-      s.order = i + 1;
-    });
+      const reordered = listCopy.map((s, i) => ({ ...s, order: i + 1 }));
 
-    if (questionsStore && onStoreUpdated) {
-      const nextStore = {
-        ...questionsStore,
-        customSubjects: reordered.filter((s) => s.isUserAdded),
-      };
-      saveUserQuestionsStore(nextStore);
-      onStoreUpdated(nextStore);
-      triggerAdminToast("update", "Subject Order Updated", `Moved "${getSubjectDisplayName(moved)}" ${direction}.`);
-    } else {
-      triggerAdminToast("update", "Subject Order Updated", `New order assigned.`);
+      if (questionsStore && onStoreUpdated) {
+        const reorderedMap = new Map(reordered.map((s) => [s.id, s]));
+        const nextEditedSubjects = { ...(questionsStore.editedSubjects || {}) };
+        reordered.forEach((s) => {
+          nextEditedSubjects[s.id] = { ...(nextEditedSubjects[s.id] || s), order: s.order };
+        });
+        const nextCustomSubjects = (questionsStore.customSubjects || []).map((s) =>
+          reorderedMap.has(s.id) ? { ...s, order: reorderedMap.get(s.id)!.order } : s
+        );
+
+        const nextStore = {
+          ...questionsStore,
+          editedSubjects: nextEditedSubjects,
+          customSubjects: nextCustomSubjects,
+        };
+        saveUserQuestionsStore(nextStore);
+        onStoreUpdated(nextStore);
+        triggerAdminToast("update", "Subject Order Updated", `Moved "${getSubjectDisplayName(moved)}" ${direction}.`);
+      } else {
+        triggerAdminToast("update", "Subject Order Updated", `New order assigned.`);
+      }
+    } catch (err: any) {
+      console.error("[AdminSyllabusSection] handleMoveSubject error:", err);
+      triggerAdminToast("error", "Reorder Failed", err?.message || "Could not reorder subject.");
     }
   };
 
-  // Custom Ordering: Move Chapter Up/Down inside a Subject
+  // Custom Ordering: Move Chapter Up/Down inside a Subject (immutable + preserves all chapters)
   const handleMoveChapter = (subjectId: string, chapIdx: number, direction: "up" | "down") => {
-    const subjectChaps = chaptersBySubject.get(subjectId) || [];
-    const targetIdx = direction === "up" ? chapIdx - 1 : chapIdx + 1;
-    if (targetIdx < 0 || targetIdx >= subjectChaps.length) return;
+    try {
+      const subjectChaps = chaptersBySubject.get(subjectId) || [];
+      const targetIdx = direction === "up" ? chapIdx - 1 : chapIdx + 1;
+      if (chapIdx < 0 || chapIdx >= subjectChaps.length || targetIdx < 0 || targetIdx >= subjectChaps.length) return;
 
-    const reordered = [...subjectChaps];
-    const [moved] = reordered.splice(chapIdx, 1);
-    reordered.splice(targetIdx, 0, moved);
+      const listCopy = [...subjectChaps];
+      const [moved] = listCopy.splice(chapIdx, 1);
+      if (!moved) return;
+      listCopy.splice(targetIdx, 0, moved);
 
-    // Update chapter number
-    reordered.forEach((c, i) => {
-      c.number = i + 1;
-    });
+      const reordered = listCopy.map((c, i) => ({ ...c, number: i + 1 }));
 
-    if (questionsStore && onStoreUpdated) {
-      const updatedChaptersMap = new Map(reordered.map((c) => [c.id, c]));
-      const allUpdatedChapters = chapters.map((c) => updatedChaptersMap.get(c.id) || c);
-      const nextStore = {
-        ...questionsStore,
-        customChapters: allUpdatedChapters.filter((c) => c.isUserAdded),
-      };
-      saveUserQuestionsStore(nextStore);
-      onStoreUpdated(nextStore);
-      triggerAdminToast("update", "Chapter Order Updated", `Moved "${getChapterDisplayName(moved)}" ${direction}.`);
+      if (questionsStore && onStoreUpdated) {
+        const updatedChaptersMap = new Map(reordered.map((c) => [c.id, c]));
+        const nextEditedChapters = { ...(questionsStore.editedChapters || {}) };
+        reordered.forEach((c) => {
+          nextEditedChapters[c.id] = { ...(nextEditedChapters[c.id] || c), number: c.number };
+        });
+        const nextCustomChapters = (questionsStore.customChapters || []).map((c) =>
+          updatedChaptersMap.has(c.id) ? { ...c, number: updatedChaptersMap.get(c.id)!.number } : c
+        );
+
+        const nextStore = {
+          ...questionsStore,
+          editedChapters: nextEditedChapters,
+          customChapters: nextCustomChapters,
+        };
+        saveUserQuestionsStore(nextStore);
+        onStoreUpdated(nextStore);
+        triggerAdminToast("update", "Chapter Order Updated", `Moved "${getChapterDisplayName(moved)}" ${direction}.`);
+      }
+    } catch (err: any) {
+      console.error("[AdminSyllabusSection] handleMoveChapter error:", err);
+      triggerAdminToast("error", "Reorder Failed", err?.message || "Could not reorder chapter.");
     }
   };
 
-  // Custom Ordering: Move Topic Up/Down inside a Chapter
+  // Custom Ordering: Move Topic Up/Down inside a Chapter (immutable)
   const handleMoveTopic = (chapter: Chapter, topicIdx: number, direction: "up" | "down") => {
-    const topicsList = chapter.topics || [];
-    const targetIdx = direction === "up" ? topicIdx - 1 : topicIdx + 1;
-    if (targetIdx < 0 || targetIdx >= topicsList.length) return;
+    try {
+      const topicsList = chapter.topics || [];
+      const targetIdx = direction === "up" ? topicIdx - 1 : topicIdx + 1;
+      if (topicIdx < 0 || topicIdx >= topicsList.length || targetIdx < 0 || targetIdx >= topicsList.length) return;
 
-    const reordered = [...topicsList];
-    const [moved] = reordered.splice(topicIdx, 1);
-    reordered.splice(targetIdx, 0, moved);
+      const listCopy = [...topicsList];
+      const [moved] = listCopy.splice(topicIdx, 1);
+      if (!moved) return;
+      listCopy.splice(targetIdx, 0, moved);
 
-    reordered.forEach((t, i) => {
-      t.number = i + 1;
-    });
+      const reordered = listCopy.map((t, i) => ({ ...t, number: i + 1 }));
+      const updatedChapter: Chapter = { ...chapter, topics: reordered };
 
-    const updatedChapter: Chapter = { ...chapter, topics: reordered };
-
-    if (onEditChapter) {
-      onEditChapter(updatedChapter);
-    } else if (questionsStore && onStoreUpdated) {
-      const nextStore = editChapter(questionsStore, updatedChapter);
-      saveUserQuestionsStore(nextStore);
-      onStoreUpdated(nextStore);
+      if (onEditChapter) {
+        onEditChapter(updatedChapter);
+      } else if (questionsStore && onStoreUpdated) {
+        const nextStore = editChapter(questionsStore, updatedChapter);
+        saveUserQuestionsStore(nextStore);
+        onStoreUpdated(nextStore);
+      }
+      triggerAdminToast("update", "Topic Order Updated", `Moved "${getTopicDisplayName(moved)}" ${direction}.`);
+    } catch (err: any) {
+      console.error("[AdminSyllabusSection] handleMoveTopic error:", err);
+      triggerAdminToast("error", "Reorder Failed", err?.message || "Could not reorder topic.");
     }
-    triggerAdminToast("update", "Topic Order Updated", `Moved "${getTopicDisplayName(moved)}" ${direction}.`);
   };
 
   // Save Inline Quick Edit
@@ -630,7 +668,11 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                           {/* Reorder Arrows */}
                           <div className="flex flex-col items-center gap-0.5 shrink-0">
                             <button
-                              onClick={() => handleMoveSubject(sIdx, "up")}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveSubject(subj.id, "up");
+                              }}
                               disabled={sIdx === 0}
                               className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 disabled:opacity-20 cursor-pointer transition-all"
                               title="Move Subject Up (Custom Syllabus Order)"
@@ -638,8 +680,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => handleMoveSubject(sIdx, "down")}
-                              disabled={sIdx === subjects.length - 1}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveSubject(subj.id, "down");
+                              }}
+                              disabled={sIdx === filteredSubjects.length - 1}
                               className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 disabled:opacity-20 cursor-pointer transition-all"
                               title="Move Subject Down (Custom Syllabus Order)"
                             >
@@ -1037,14 +1083,16 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                         {/* Up/Down buttons */}
                         <div className="flex flex-col items-center gap-0.5 shrink-0">
                           <button
-                            onClick={() => handleMoveSubject(idx, "up")}
+                            type="button"
+                            onClick={() => handleMoveSubject(subj.id, "up")}
                             disabled={idx === 0}
                             className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
                           >
                             <ArrowUp className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={() => handleMoveSubject(idx, "down")}
+                            type="button"
+                            onClick={() => handleMoveSubject(subj.id, "down")}
                             disabled={idx === subjects.length - 1}
                             className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
                           >

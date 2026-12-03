@@ -229,6 +229,30 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       changefreq: "weekly",
       priority: 0.8,
     },
+    {
+      loc: `${CANONICAL_SITE_URL}/topics/current-affairs`,
+      lastmod: today,
+      changefreq: "daily",
+      priority: 0.9,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/privacy-policy`,
+      lastmod: today,
+      changefreq: "yearly",
+      priority: 0.3,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/terms-of-service`,
+      lastmod: today,
+      changefreq: "yearly",
+      priority: 0.3,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/disclaimer`,
+      lastmod: today,
+      changefreq: "yearly",
+      priority: 0.3,
+    },
   ];
 }
 

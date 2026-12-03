@@ -565,7 +565,7 @@ export async function savePremiumPlansToCloud(
       return { success: true };
     }
 
-    const { error } = await supabase
+    const upsertPromise = supabase
       .from("app_settings")
       .upsert({
         key: "premium_plans_config",
@@ -575,9 +575,45 @@ export async function savePremiumPlansToCloud(
         updated_by: adminEmail,
       }, { onConflict: "key" });
 
+    const timeoutPromise = new Promise<{ error: { message: string } }>((resolve) =>
+      setTimeout(() => resolve({ error: { message: "Cloud save timed out. Please try again." } }), 12000)
+    );
+
+    const { error } = await Promise.race([upsertPromise, timeoutPromise]);
+
     if (error) {
       return { success: false, error: error.message };
     }
+
+    // Best-effort sync to subscription_plans table so dynamic checkout & PlanManagementDashboard stay in sync
+    try {
+      const nowIso = new Date().toISOString();
+      const rows = plans.map((p, idx) => ({
+        id: p.id,
+        type: p.id === "trial_weekly" || p.isAutoPay ? "trial" : p.id === "lifetime" ? "lifetime" : p.id === "yearly" ? "yearly" : p.id === "half_yearly" ? "half_yearly" : p.id === "quarterly" ? "quarterly" : p.id === "monthly" ? "monthly" : "custom",
+        name: p.name,
+        hindi_name: p.hindiName || p.name,
+        amount: Number(p.amount),
+        original_amount: Number(p.originalAmount || p.amount),
+        duration_days: Number(p.durationDays || 30),
+        duration_type: p.id === "lifetime" ? "lifetime" : "days",
+        tag: p.tag || null,
+        benefits: Array.isArray(p.features) ? p.features : [],
+        is_popular: Boolean(p.isPopular),
+        is_autopay: Boolean(p.isAutoPay),
+        is_active: p.enabled !== false,
+        display_order: idx + 1,
+        updated_at: nowIso,
+        updated_by: adminEmail,
+      }));
+      await Promise.race([
+        supabase.from("subscription_plans").upsert(rows, { onConflict: "id" }),
+        new Promise((resolve) => setTimeout(resolve, 6000)),
+      ]);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha_plans_updated"));
+      }
+    } catch {}
 
     return { success: true };
   } catch (err: any) {

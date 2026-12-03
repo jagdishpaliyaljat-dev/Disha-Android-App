@@ -108,7 +108,20 @@ const DEFAULT_ORIGIN = (() => {
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const allowed = [DEFAULT_ORIGIN, "https://dishapyq.online", "https://www.dishapyq.online", "https://localhost", "http://localhost", "capacitor://localhost"];
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
+  let isAllowed = Boolean(origin && allowed.includes(origin));
+  if (!isAllowed && origin) {
+    try {
+      const parsed = new URL(origin);
+      const host = parsed.hostname.toLowerCase();
+      if (
+        ((parsed.protocol === "http:" || parsed.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
+        (parsed.protocol === "https:" && (host.endsWith(".vercel.app") || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
+      ) {
+        isAllowed = true;
+      }
+    } catch {}
+  }
+  const allowOrigin = isAllowed && origin ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -196,18 +209,20 @@ Deno.serve(async (req: Request) => {
       reason?: string;
       details?: Record<string, unknown>;
     }) => {
-      await supabaseAdmin.from("admin_audit_logs").insert({
-        module: entry.module,
-        action: entry.action,
-        target_type: entry.target_type,
-        target_id: entry.target_id || null,
-        target_user_id: entry.target_user_id || null,
-        actor_id: user.id,
-        actor_email: emailLower || "admin",
-        actor_role: callerRole,
-        reason: entry.reason || "",
-        details: entry.details || {},
-      });
+      try {
+        await supabaseAdmin.from("admin_audit_logs").insert({
+          module: entry.module,
+          action: entry.action,
+          target_type: entry.target_type,
+          target_id: entry.target_id || null,
+          target_user_id: entry.target_user_id || null,
+          actor_id: user.id,
+          actor_email: emailLower || "admin",
+          actor_role: callerRole,
+          reason: entry.reason || "",
+          details: entry.details || {},
+        });
+      } catch {}
     };
 
     const body = await req.json().catch(() => ({}));

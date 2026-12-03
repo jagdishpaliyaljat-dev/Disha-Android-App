@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 import { AppButton } from "./AppButton";
 
 export interface AppEmptyStateProps {
@@ -19,12 +20,19 @@ export const AppEmptyState: React.FC<AppEmptyStateProps> = ({
   className = "",
 }) => {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={`p-8 sm:p-12 text-center bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center max-w-lg mx-auto shadow-xs ${className}`}
     >
-      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-3.5 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 shadow-xs">
+      <motion.div
+        animate={{ y: [0, -5, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-3.5 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 shadow-xs"
+      >
         <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
-      </div>
+      </motion.div>
       <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-slate-50 font-hindi">
         {title}
       </h3>
@@ -40,6 +48,6 @@ export const AppEmptyState: React.FC<AppEmptyStateProps> = ({
           </AppButton>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

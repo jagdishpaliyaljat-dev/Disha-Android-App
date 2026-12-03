@@ -74,14 +74,18 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   onLeaveRoom,
 }) => {
   const [showAllRanks, setShowAllRanks] = useState(false);
-  const myPlayer = players.find((p) => p.id === myPlayerId);
+  const safePlayers = Array.isArray(players) ? players : [];
+  const myPlayer = safePlayers.find((p) => p.id === myPlayerId);
+  const safeMaxTime = Math.max(1, Number(maxTimeSec) || 10);
+  const safeOptions = Array.isArray(question?.options) ? question.options : [];
+  const safeQuestionText = String(question?.text || (question as any)?.question || "");
 
   // Sorted players by score for live ranking
-  const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
-  const myRank = sortedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
+  const sortedPlayers = [...safePlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const myRank = Math.max(1, sortedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
 
   // Timer calculation
-  const timeFraction = Math.max(0, Math.min(1, timeRemainingSec / maxTimeSec));
+  const timeFraction = Math.max(0, Math.min(1, (Number(timeRemainingSec) || 0) / safeMaxTime));
   const radius = 26;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - timeFraction * circumference;
@@ -265,11 +269,11 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             {/* Subtle Brand Accent line */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#7045D8] opacity-75" />
             {(() => {
-              const structured = formatStructuredQuestion(question.text);
+              const structured = formatStructuredQuestion(safeQuestionText);
               if (!structured.isStructured) {
                 return (
                   <h3 className="text-base sm:text-lg font-bold font-hindi text-slate-900 dark:text-slate-50 leading-relaxed text-center break-words [overflow-wrap:anywhere]">
-                    {question.text}
+                    {safeQuestionText}
                   </h3>
                 );
               }
@@ -308,7 +312,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
         {/* 3. MCQ OPTIONS TILES (Brand Colors, Tactile Minimal Polish) */}
         <div className="space-y-2.5 sm:space-y-3 my-3">
-          {question.options.map((option, idx) => {
+          {safeOptions.map((option, idx) => {
             const isSelected = selectedOption !== null && Number(selectedOption) === Number(idx);
             const isCorrect = Number(idx) === Number(question.correctIndex);
 

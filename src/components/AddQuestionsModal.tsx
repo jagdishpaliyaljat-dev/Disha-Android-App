@@ -3796,21 +3796,29 @@ export const SyllabusSelectionModal: React.FC<SyllabusSelectionModalProps> = ({
     const targetChapters = selectedSubjectId === "all" ? chapters : chapters.filter(c => c.subjectId === selectedSubjectId);
     // Sort chapters by number
     const sortedChapters = [...targetChapters].sort((a, b) => (a.number || 0) - (b.number || 0));
-    items = sortedChapters.map((c, idx) => ({
-      id: c.id,
-      name: c.title,
-      hindiName: `${String(idx + 1).padStart(2, "0")}. ${c.title || c.hindiTitle}`
-    }));
+    items = sortedChapters.map((c, idx) => {
+      const primary = (c.title || c.hindiTitle || "").trim();
+      const secondary = c.hindiTitle?.trim();
+      return {
+        id: c.id,
+        name: `${String(idx + 1).padStart(2, "0")}. ${primary}`,
+        hindiName: secondary && secondary.toLowerCase() !== primary.toLowerCase() ? secondary : undefined,
+      };
+    });
     selectedId = selectedChapterId;
   } else if (type === "topic") {
     title = "Select Topic";
     const chapter = chapters.find(c => c.id === selectedChapterId);
     const sortedTopics = [...(chapter?.topics || [])].sort((a, b) => (a.number || 0) - (b.number || 0));
-    items = sortedTopics.map((t, idx) => ({
-      id: t.id,
-      name: t.title,
-      hindiName: `${idx + 1}. ${t.title || t.hindiTitle}`
-    }));
+    items = sortedTopics.map((t, idx) => {
+      const primary = (t.title || t.hindiTitle || "").trim();
+      const secondary = t.hindiTitle?.trim();
+      return {
+        id: t.id,
+        name: `${idx + 1}. ${primary}`,
+        hindiName: secondary && secondary.toLowerCase() !== primary.toLowerCase() ? secondary : undefined,
+      };
+    });
     selectedId = selectedTopicId;
   }
 
@@ -3855,9 +3863,9 @@ export const SyllabusSelectionModal: React.FC<SyllabusSelectionModalProps> = ({
                 <div className="space-y-0.5">
                   {items.map((item) => {
                     const isSelected = item.id === selectedId;
-                    const displayName = item.hindiName && item.hindiName !== item.name 
-                      ? `${item.hindiName} (${item.name})`
-                      : (item.hindiName || item.name);
+                    const displayName = item.hindiName && item.hindiName.trim().toLowerCase() !== item.name.trim().toLowerCase()
+                      ? `${item.name} (${item.hindiName})`
+                      : item.name;
                     
                     return (
                       <button

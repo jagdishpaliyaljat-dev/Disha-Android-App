@@ -162,93 +162,140 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Load Primary Data
+  // Track which lazy tabs have already been fetched at least once so switching tabs is instant
+  const loadedTabsRef = React.useRef<Set<string>>(new Set());
+
+  // Load Primary Data (all wrapped in try/finally so loading spinners never get stuck)
   const loadAnalytics = useCallback(async () => {
     setIsLoadingAnalytics(true);
-    const data = await fetchMonetizationAnalytics();
-    if (data) setAnalytics(data);
-    setIsLoadingAnalytics(false);
+    try {
+      const data = await fetchMonetizationAnalytics();
+      if (data) setAnalytics(data);
+    } finally {
+      setIsLoadingAnalytics(false);
+    }
   }, []);
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("orders")) return;
     setIsLoadingOrders(true);
-    const data = await fetchMonetizationOrders("all", "", 300);
-    setOrders(data);
-    setIsLoadingOrders(false);
+    try {
+      const data = await fetchMonetizationOrders("all", "", 300);
+      setOrders(data);
+      loadedTabsRef.current.add("orders");
+    } finally {
+      setIsLoadingOrders(false);
+    }
   }, []);
 
-  const loadSubscriptions = useCallback(async () => {
+  const loadSubscriptions = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("subscriptions")) return;
     setIsLoadingSubs(true);
-    const data = await fetchSubscriptions("all", "", 200);
-    setSubscriptions(data);
-    setIsLoadingSubs(false);
+    try {
+      const data = await fetchSubscriptions("all", "", 200);
+      setSubscriptions(data);
+      loadedTabsRef.current.add("subscriptions");
+    } finally {
+      setIsLoadingSubs(false);
+    }
   }, []);
 
-  const loadRefunds = useCallback(async () => {
+  const loadRefunds = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("refunds")) return;
     setIsLoadingRefunds(true);
-    const data = await fetchRefunds();
-    setRefunds(data);
-    setIsLoadingRefunds(false);
+    try {
+      const data = await fetchRefunds();
+      setRefunds(data);
+      loadedTabsRef.current.add("refunds");
+    } finally {
+      setIsLoadingRefunds(false);
+    }
   }, []);
 
-  const loadCoupons = useCallback(async () => {
+  const loadCoupons = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("coupons")) return;
     setIsLoadingCoupons(true);
-    const data = await fetchCoupons();
-    setCoupons(data);
-    setIsLoadingCoupons(false);
+    try {
+      const data = await fetchCoupons();
+      setCoupons(data);
+      loadedTabsRef.current.add("coupons");
+    } finally {
+      setIsLoadingCoupons(false);
+    }
   }, []);
 
-  const loadReferrals = useCallback(async () => {
+  const loadReferrals = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("referrals")) return;
     setIsLoadingReferrals(true);
-    const data = await fetchReferrals();
-    setReferrals(data);
-    setIsLoadingReferrals(false);
+    try {
+      const data = await fetchReferrals();
+      setReferrals(data);
+      loadedTabsRef.current.add("referrals");
+    } finally {
+      setIsLoadingReferrals(false);
+    }
   }, []);
 
-  const loadAbandoned = useCallback(async () => {
+  const loadAbandoned = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("abandoned")) return;
     setIsLoadingAbandoned(true);
-    const data = await fetchAbandonedCheckouts();
-    setAbandoned(data);
-    setIsLoadingAbandoned(false);
+    try {
+      const data = await fetchAbandonedCheckouts();
+      setAbandoned(data);
+      loadedTabsRef.current.add("abandoned");
+    } finally {
+      setIsLoadingAbandoned(false);
+    }
   }, []);
 
-  const loadInvoices = useCallback(async () => {
+  const loadInvoices = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("invoices")) return;
     setIsLoadingInvoices(true);
-    const data = await fetchInvoices();
-    setInvoices(data);
-    setIsLoadingInvoices(false);
+    try {
+      const data = await fetchInvoices();
+      setInvoices(data);
+      loadedTabsRef.current.add("invoices");
+    } finally {
+      setIsLoadingInvoices(false);
+    }
   }, []);
 
-  const loadAuditLogs = useCallback(async () => {
+  const loadAuditLogs = useCallback(async (force = false) => {
+    if (!force && loadedTabsRef.current.has("audit")) return;
     setIsLoadingAudit(true);
-    const data = await fetchPaymentAuditLogs({}, 100);
-    setAuditLogs(data);
-    setIsLoadingAudit(false);
+    try {
+      const data = await fetchPaymentAuditLogs({}, 100);
+      setAuditLogs(data);
+      loadedTabsRef.current.add("audit");
+    } finally {
+      setIsLoadingAudit(false);
+    }
   }, []);
 
   const loadConsolidatedIntel = useCallback(async () => {
-    const intel = await fetchConsolidatedMonetizationIntelligence();
-    if (intel?.campaigns) setCampaigns(intel.campaigns);
+    try {
+      const intel = await fetchConsolidatedMonetizationIntelligence();
+      if (intel?.campaigns) setCampaigns(intel.campaigns);
+      loadedTabsRef.current.add("intel");
+    } catch {}
   }, []);
 
-  // Initial Boot
+  // Initial Boot: load only lightweight essential config + active overview data (no 8-request storm)
   useEffect(() => {
     loadAnalytics();
-    loadOrders();
-    loadSubscriptions();
-    loadCoupons();
-    loadAbandoned();
-    loadConsolidatedIntel();
     fetchPremiumConfigFromCloud().then((res) => {
       if (res?.plans) setPlans(res.plans);
-    });
+    }).catch(() => {});
     fetchPaymentGatewayConfigFromCloud().then((res) => {
       if (res) setGatewayConfig(res);
-    });
-  }, [loadAnalytics, loadOrders, loadSubscriptions, loadCoupons, loadAbandoned, loadConsolidatedIntel]);
+    }).catch(() => {});
+  }, [loadAnalytics]);
 
-  // Lazy load tab data on active tab switch
+  // Lazy load tab data only when that tab is opened
   useEffect(() => {
+    if (activeTab === "orders" || activeTab === "overview") {
+      loadOrders();
+    }
     if (activeTab === "subscriptions" || activeTab === "subscription-intel" || activeTab === "expiry-renewals") {
       loadSubscriptions();
     }
@@ -258,16 +305,8 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     if (activeTab === "abandoned") loadAbandoned();
     if (activeTab === "invoices") loadInvoices();
     if (activeTab === "audit") loadAuditLogs();
-  }, [
-    activeTab,
-    loadSubscriptions,
-    loadRefunds,
-    loadCoupons,
-    loadReferrals,
-    loadAbandoned,
-    loadInvoices,
-    loadAuditLogs,
-  ]);
+    if (activeTab === "campaigns" && !loadedTabsRef.current.has("intel")) loadConsolidatedIntel();
+  }, [activeTab, loadOrders, loadSubscriptions, loadRefunds, loadCoupons, loadReferrals, loadAbandoned, loadInvoices, loadAuditLogs, loadConsolidatedIntel]);
 
   // Categorized Navigation Items
   const analyticsNav = [

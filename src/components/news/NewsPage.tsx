@@ -58,6 +58,7 @@ import ShareModal, { ShareData } from "../ShareModal";
 import { updateSEOHead, getCanonicalOrigin } from "../../utils/seoHelper";
 import { SITE_CONFIG } from "../../config/siteConfig";
 import { parseSmartText } from "../../utils/smartArticleImporter";
+import { resolvePathToNavigationState } from "../../utils/routeNavigation";
 import { FullScreenLoader, ContentLoader } from "../ui/LoadingScreen";
 import {
   ArticleCalloutBox,
@@ -218,12 +219,33 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   useEffect(() => {
     if (!selectedSlug) {
       setActiveArticle(null);
+      const origin = getCanonicalOrigin();
       updateSEOHead({
-        title: "Exam News, Economic Analysis & Preparation Guides — Disha PYQ",
+        title: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
         description:
-          "Stay updated with Rajasthan Economic Survey highlights, RPSC RAS exam strategies, notification updates, and preparation guides on Disha PYQ.",
-        canonicalUrl: `${getCanonicalOrigin()}/news`,
+          "Read daily RPSC & RSSB exam notifications, Economic Survey highlights, syllabus guides & Rajasthan Current Affairs updates on DishaPYQ News.",
+        canonicalUrl: `${origin}/news`,
         ogType: "website",
+        jsonLdSchemas: [
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
+            description:
+              "Read daily RPSC & RSSB exam notifications, Economic Survey highlights, syllabus guides & Rajasthan Current Affairs updates on DishaPYQ News.",
+            url: `${origin}/news`,
+            inLanguage: "hi-IN",
+            publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: origin },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+              { "@type": "ListItem", position: 2, name: "Exam News & Guides", item: `${origin}/news` },
+            ],
+          },
+        ],
       });
       return;
     }
@@ -245,10 +267,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               image: [art.coverImageUrl || `${origin}/og-preview.png`],
               datePublished: art.publishedAt || art.createdAt,
               dateModified: art.updatedAt || art.publishedAt || art.createdAt,
-              author: [{ "@type": "Person", name: art.authorName || "Disha PYQ Editorial Team" }],
+              inLanguage: "hi-IN",
+              author: [{ "@type": "Person", name: art.authorName || "DishaPYQ Editorial Team" }],
               publisher: {
                 "@type": "Organization",
-                name: "Disha PYQ",
+                name: "DishaPYQ",
+                url: origin,
                 logo: { "@type": "ImageObject", url: `${origin}/pwa-512x512.png`, width: 512, height: 512 },
               },
               mainEntityOfPage: { "@type": "WebPage", "@id": fullUrl },
@@ -257,7 +281,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               "@context": "https://schema.org",
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: origin },
+                { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
                 { "@type": "ListItem", position: 2, name: "Exam News & Guides", item: `${origin}/news` },
                 { "@type": "ListItem", position: 3, name: art.title, item: fullUrl },
               ],
@@ -300,8 +324,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             });
           }
 
+          const rawArticleTitle = (art.seoTitle || art.title || "Exam Guide").trim();
+          const trimmedHeadline =
+            rawArticleTitle.length > 47
+              ? `${rawArticleTitle.slice(0, 46).trim()}…`
+              : rawArticleTitle;
+
           updateSEOHead({
-            title: art.seoTitle ? `${art.seoTitle} | Disha PYQ` : `${art.title} — Disha PYQ Editorial`,
+            title: `${trimmedHeadline} | DishaPYQ`,
             description: art.seoDescription || art.excerpt || art.title,
             canonicalUrl: fullUrl,
             ogType: "article",
@@ -318,6 +348,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             description: "The requested article could not be found or may have been unlisted.",
             canonicalUrl: `${origin}/news`,
             ogType: "website",
+            noindex: true,
           });
         }
       } catch (err) {
@@ -613,42 +644,50 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
   const handleInternalLinkClick = (url: string) => {
     if (!url) return;
-    
+
+    let normalizedPath = url.trim();
+    if (/^https?:\/\/(www\.)?dishapyq\.online/i.test(normalizedPath)) {
+      try {
+        const parsed = new URL(normalizedPath);
+        normalizedPath = `${parsed.pathname}${parsed.search}`;
+      } catch {
+        // Keep raw URL on parse failure
+      }
+    }
+
+    const [pathOnly, queryPart] = normalizedPath.split("?")[0].split("#")[0] ? [normalizedPath.split("#")[0].split("?")[0], normalizedPath.split("#")[0].split("?")[1] || ""] : [normalizedPath, ""];
+    const cleanPath = pathOnly.length > 1 ? pathOnly.replace(/\/+$/, "") : pathOnly;
+
     // Check if it's an article link
-    if (url.includes("/news/")) {
-      const slug = url.split("/news/").pop()?.split("?")[0].split("#")[0];
+    if (cleanPath.startsWith("/news/")) {
+      const slug = cleanPath.slice("/news/".length).split("/")[0];
       if (slug) {
-        handleSelectArticle(slug);
+        handleSelectArticle(decodeURIComponent(slug));
         return;
       }
     }
 
-    // Check for other app tabs
-    const tabMappings: Record<string, string> = {
-      "/topics": "topics",
-      "/live_tests": "live_tests",
-      "/pyq_vault": "pyq_vault",
-      "/profile": "profile",
-      "/news": "news",
-      "/about": "about",
-      "/contact": "contact",
-      "/privacy-policy": "privacy-policy",
-      "/terms-of-service": "terms-of-service",
-      "/disclaimer": "disclaimer"
-    };
-
-    const matchedTab = tabMappings[url] || (url.startsWith("/") ? tabMappings[url.split("?")[0]] : null);
-    if (matchedTab && onNavigateTab) {
-      if (matchedTab === "news") {
-        handleBackToList();
-      } else {
-        onNavigateTab(matchedTab);
-      }
+    // Preserve direct question permalink navigation
+    if (cleanPath.startsWith("/question/") && typeof window !== "undefined") {
+      window.location.assign(normalizedPath);
       return;
     }
 
-    // Fallback for unknown internal links: if it's relative, maybe it's home or just reload
-    if (url.startsWith("/")) {
+    // Resolve all canonical paths and legacy aliases cleanly via routeNavigation
+    if (cleanPath.startsWith("/")) {
+      const resolved = resolvePathToNavigationState(cleanPath, new URLSearchParams(queryPart));
+      if (resolved.tab === "news" && !resolved.articleSlug) {
+        handleBackToList();
+        return;
+      }
+      if (resolved.tab === "news" && resolved.articleSlug) {
+        handleSelectArticle(resolved.articleSlug);
+        return;
+      }
+      if (!resolved.isNotFound && onNavigateTab) {
+        onNavigateTab(resolved.tab);
+        return;
+      }
       onNavigateHome();
     }
   };
@@ -917,6 +956,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <img
                 src={blk.imageUrl}
                 alt={blk.imageAlt || "Article Image"}
+                width={1200}
+                height={675}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300 cursor-zoom-in"
                 onClick={() =>
@@ -1458,7 +1500,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       : null;
 
     return (
-      <article className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50 selection:bg-[#7045D8] selection:text-white">
+      <article className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50 selection:bg-[#7045D8] selection:text-white overflow-x-hidden">
         {/* Institutional Sticky Top Bar + Reading Progress */}
         <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C]">
           <div className="h-[3px] bg-slate-100 dark:bg-[#261E47] w-full">
@@ -1468,7 +1510,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             />
           </div>
 
-          <div className="px-4 py-2.5 max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div className="px-3 sm:px-4 py-2.5 max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={handleBackToList}
@@ -1575,12 +1617,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <span className="tabular-nums">{publishedFormatted}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl">
+            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl break-words [overflow-wrap:anywhere]">
               {getDisplayArticleTitle(activeArticle)}
             </h1>
 
             {activeArticle.excerpt && (
-              <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed border-l-4 border-[#7045D8] dark:border-[#A78BFA] pl-4 py-0.5 max-w-3xl font-hindi">
+              <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed border-l-4 border-[#7045D8] dark:border-[#A78BFA] pl-4 py-0.5 max-w-3xl font-hindi break-words [overflow-wrap:anywhere]">
                 {activeArticle.excerpt}
               </p>
             )}
@@ -1592,6 +1634,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <img
                     src={activeArticle.authorPhotoUrl}
                     alt=""
+                    width={40}
+                    height={40}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#7045D8]/20"
                   />
@@ -1635,6 +1680,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <img
                     src={activeArticle.coverImageUrl}
                     alt={activeArticle.title}
+                    width={1200}
+                    height={675}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover cursor-zoom-in"
                     onClick={() =>
@@ -1861,6 +1909,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <img
                     src={activeArticle.authorPhotoUrl}
                     alt=""
+                    width={48}
+                    height={48}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-[#7045D8]/20 dark:ring-[#A78BFA]/25"
                   />
@@ -2013,9 +2064,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   // 2. NEWS & GUIDES DIRECTORY LISTING VIEW (/news)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#110C22] pb-28 text-slate-900 dark:text-slate-50 overflow-x-hidden">
       {/* Institutional Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C] px-4 py-3">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C] px-3 sm:px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -2148,6 +2199,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <img
                   src={heroArticle.coverImageUrl}
                   alt={heroArticle.title}
+                  width={1200}
+                  height={675}
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
                 />
@@ -2232,6 +2286,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       <img
                         src={article.coverImageUrl}
                         alt={article.title}
+                        width={1200}
+                        height={675}
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                         loading="lazy"

@@ -57,6 +57,12 @@ import {
   trackBattleRoomEnded,
   trackBattleRoomAbandoned,
 } from "../../utils/battleTracker";
+import {
+  fetchScheduledBattles,
+  subscribeToScheduledBattles,
+  computeScheduledBattlePosition,
+  ScheduledBattle,
+} from "../../utils/scheduledBattleService";
 import { BattleLobbyView } from "./BattleLobbyView";
 import { BattleArenaView } from "./BattleArenaView";
 import { BattlePodiumView } from "./BattlePodiumView";
@@ -152,7 +158,17 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
   currentQuestionIndexRef.current = currentQuestionIndex;
   const questionsRef = useRef<BattleQuestion[]>(questions);
   questionsRef.current = questions;
+  const phaseRef = useRef<BattlePhase>(phase);
+  phaseRef.current = phase;
+  const battleStartedAtRef = useRef<number>(0);
+  const initialTimeRemainingSecRef = useRef<number | null>(null);
   const handleRoundTimeUpRef = useRef<() => void>(() => {});
+  const handleIncomingEventRef = useRef<(event: BattleEventMessage) => void>(() => {});
+
+  // Scheduled & Live Battles state
+  const [scheduledBattles, setScheduledBattles] = useState<ScheduledBattle[]>([]);
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [waitingScheduledId, setWaitingScheduledId] = useState<string | null>(null);
 
   const isHost = roomConfig.hostId === myPlayerId;
 
@@ -169,14 +185,29 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               if (prev.some((p) => p.id === newPlayer.id)) return prev;
               return [...prev, newPlayer];
             });
-            // If I am the host, broadcast ROOM_STATE_SYNC so new players who join via link receive settings
-            if (managerRef.current && (roomConfigRef.current.hostId === myPlayerId || isHost)) {
+            // If I am the host, broadcast ROOM_STATE_SYNC so new or late-joining players receive settings + live state
+            if (managerRef.current && roomConfigRef.current.hostId === myPlayerId) {
               const currentList = playersRef.current.some((p) => p.id === newPlayer.id)
                 ? playersRef.current
                 : [...playersRef.current, newPlayer];
+              const isInProgress =
+                phaseRef.current === "countdown" ||
+                phaseRef.current === "question_active" ||
+                phaseRef.current === "round_reveal" ||
+                phaseRef.current === "podium";
               managerRef.current.broadcastEvent("ROOM_STATE_SYNC", {
                 config: roomConfigRef.current,
                 players: currentList,
+                ...(isInProgress
+                  ? {
+                      phase: phaseRef.current,
+                      questions: questionsRef.current,
+                      currentQuestionIndex: currentQuestionIndexRef.current,
+                      roundStartedAt: roundStartTimeRef.current,
+                      isRevealing: isRevealingRef.current,
+                      battleStartedAt: battleStartedAtRef.current,
+                    }
+                  : {}),
               });
             }
           }
@@ -184,7 +215,15 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         }
 
         case "ROOM_STATE_SYNC": {
-          const { config: syncedConfig, players: syncedPlayers } = event.payload;
+          const {
+            config: syncedConfig,
+            players: syncedPlayers,
+            phase: syncedPhase,
+            questions: syncedQuestions,
+            currentQuestionIndex: syncedQIdx,
+            roundStartedAt: syncedRoundStartedAt,
+            isRevealing: syncedIsRevealing,
+          } = event.payload || {};
           if (syncedConfig) {
             setRoomConfig(syncedConfig);
             roomConfigRef.current = syncedConfig;
@@ -201,6 +240,37 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               prev.forEach((p) => map.set(p.id, { ...(map.get(p.id) || {}), ...p }));
               return Array.from(map.values());
             });
+          }
+          // Late-join sync: if host is already mid-battle, drop guest straight into the active question
+          if (
+            Array.isArray(syncedQuestions) &&
+            syncedQuestions.length > 0 &&
+            (phaseRef.current === "lobby" || phaseRef.current === "initial") &&
+            (syncedPhase === "question_active" || syncedPhase === "countdown" || syncedPhase === "round_reveal" || syncedPhase === "podium")
+          ) {
+            setQuestions(syncedQuestions);
+            questionsRef.current = syncedQuestions;
+            const targetIdx = Math.min(
+              syncedQuestions.length - 1,
+              Math.max(0, Number(syncedQIdx) || 0)
+            );
+            setCurrentQuestionIndex(targetIdx);
+            currentQuestionIndexRef.current = targetIdx;
+            if (syncedPhase === "podium") {
+              setPhase("podium");
+            } else if (syncedPhase === "countdown") {
+              setCountdownNum(3);
+              setPhase("countdown");
+            } else {
+              const tPerQ = Number(syncedConfig?.timePerQuestionSec || roomConfigRef.current.timePerQuestionSec || 10);
+              const elapsedSec = syncedRoundStartedAt
+                ? Math.max(0, Math.floor((Date.now() - Number(syncedRoundStartedAt)) / 1000))
+                : 0;
+              initialTimeRemainingSecRef.current = Math.max(2, tPerQ - elapsedSec);
+              isRevealingRef.current = Boolean(syncedIsRevealing);
+              setIsRevealing(Boolean(syncedIsRevealing));
+              setPhase("question_active");
+            }
           }
           break;
         }
@@ -244,43 +314,26 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         case "ANSWER_SUBMIT": {
           const { playerId, optionIndex, pointsEarned, isCorrect, streak } =
             event.payload;
-          setPlayers((prev) => {
-            const updated = prev.map((p) => {
-              if (p.id === playerId) {
-                return {
-                  ...p,
-                  score: p.score + pointsEarned,
-                  streak,
-                  correctCount: p.correctCount + (isCorrect ? 1 : 0),
-                  wrongCount: p.wrongCount + (isCorrect ? 0 : 1),
-                  lastAnswer: {
-                    questionIndex: currentQuestionIndexRef.current,
-                    selectedOption: optionIndex,
-                    timeTakenMs: 0,
-                    isCorrect,
-                    pointsEarned,
-                  },
-                };
-              }
-              return p;
-            });
-
-            // If all players have answered, conclude round early
-            const allAnswered = updated.every(
-              (p) => p.lastAnswer?.questionIndex === currentQuestionIndexRef.current
-            );
-            if (allAnswered && updated.length > 1) {
-              if (roundTimerRef.current) {
-                clearInterval(roundTimerRef.current);
-                roundTimerRef.current = null;
-              }
-              if (handleRoundTimeUpRef.current) {
-                setTimeout(() => handleRoundTimeUpRef.current(), 500);
-              }
-            }
-
-            return updated;
-          });
+          setPlayers((prev) =>
+            prev.map((p) =>
+              p.id === playerId
+                ? {
+                    ...p,
+                    score: p.score + pointsEarned,
+                    streak,
+                    correctCount: p.correctCount + (isCorrect ? 1 : 0),
+                    wrongCount: p.wrongCount + (isCorrect ? 0 : 1),
+                    lastAnswer: {
+                      questionIndex: currentQuestionIndexRef.current,
+                      selectedOption: optionIndex,
+                      timeTakenMs: 0,
+                      isCorrect,
+                      pointsEarned,
+                    },
+                  }
+                : p
+            )
+          );
           break;
         }
 
@@ -356,8 +409,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
           break;
       }
     },
-    [currentQuestionIndex]
+    [myPlayerId]
   );
+
+  handleIncomingEventRef.current = handleIncomingEvent;
 
   // Sync presence callback
   const handlePresenceUpdate = useCallback(
@@ -483,7 +538,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     const manager = new RealtimeBattleManager(
       code,
       hostPlayer,
-      handleIncomingEvent,
+      (ev) => handleIncomingEventRef.current(ev),
       handlePresenceUpdate
     );
     manager.connect();
@@ -545,7 +600,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     const manager = new RealtimeBattleManager(
       code,
       joinerPlayer,
-      handleIncomingEvent,
+      (ev) => handleIncomingEventRef.current(ev),
       handlePresenceUpdate
     );
     manager.connect();
@@ -668,6 +723,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       });
     }
 
+    battleStartedAtRef.current = Date.now();
     try {
       trackBattleRoomStarted(roomConfig.roomCode, playersRef.current);
     } catch {}
@@ -816,8 +872,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setHasLockedAnswer(false);
     isRevealingRef.current = false;
     setIsRevealing(false);
-    setTimeRemainingSec(roomConfig.timePerQuestionSec || 10);
-    roundStartTimeRef.current = Date.now();
+    const initialSec =
+      initialTimeRemainingSecRef.current !== null
+        ? initialTimeRemainingSecRef.current
+        : roomConfig.timePerQuestionSec || 10;
+    initialTimeRemainingSecRef.current = null;
+    setTimeRemainingSec(initialSec);
+    roundStartTimeRef.current = Date.now() - ((roomConfig.timePerQuestionSec || 10) - initialSec) * 1000;
 
     // Send heartbeat to live battle monitor
     try {
@@ -838,7 +899,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             clearInterval(roundTimerRef.current);
             roundTimerRef.current = null;
           }
-          handleRoundTimeUp();
+          handleRoundTimeUpRef.current();
           return 0;
         }
         return prev - 1;
@@ -884,8 +945,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
           botPlayer.streak
         );
 
-        setPlayers((prev) => {
-          const updated = prev.map((p) =>
+        setPlayers((prev) =>
+          prev.map((p) =>
             p.id === botPlayer.id
               ? {
                   ...p,
@@ -902,22 +963,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   },
                 }
               : p
-          );
-
-          // If all players have locked answers, conclude round early
-          const allAnswered = updated.every(
-            (p) => p.lastAnswer?.questionIndex === currentIdx
-          );
-          if (allAnswered && updated.length > 1) {
-            if (roundTimerRef.current) {
-              clearInterval(roundTimerRef.current);
-              roundTimerRef.current = null;
-            }
-            setTimeout(handleRoundTimeUp, 500);
-          }
-
-          return updated;
-        });
+          )
+        );
       }, botDelay);
     });
 
@@ -929,7 +976,29 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       Object.values(botAnswerTimersRef.current).forEach((t) => clearTimeout(t));
       botAnswerTimersRef.current = {};
     };
-  }, [phase, currentQuestionIndex, roomConfig.timePerQuestionSec, handleRoundTimeUp]);
+  }, [phase, currentQuestionIndex, roomConfig.timePerQuestionSec]);
+
+  // Pure effect: conclude round early when all players have answered
+  useEffect(() => {
+    if (phase !== "question_active" || isRevealingRef.current) return;
+    if (players.length <= 1) return;
+    const allAnswered = players.every((p) => p.lastAnswer?.questionIndex === currentQuestionIndex);
+    if (!allAnswered) return;
+
+    if (roundTimerRef.current) {
+      clearInterval(roundTimerRef.current);
+      roundTimerRef.current = null;
+    }
+    const timer = setTimeout(() => handleRoundTimeUpRef.current(), 500);
+    return () => clearTimeout(timer);
+  }, [players, phase, currentQuestionIndex]);
+
+  // Safety guard: if question index goes out of bounds during active phase, move to podium
+  useEffect(() => {
+    if (phase === "question_active" && questions.length > 0 && currentQuestionIndex >= questions.length) {
+      setPhase("podium");
+    }
+  }, [phase, currentQuestionIndex, questions.length]);
 
   // Option selection by local player
   const handleSelectOption = (idx: number) => {
@@ -962,9 +1031,9 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       playClickSound();
     }
 
-    // Update self score locally & check if all players answered
-    setPlayers((prev) => {
-      const updated = prev.map((p) =>
+    // Update self score locally (early round completion handled by pure useEffect)
+    setPlayers((prev) =>
+      prev.map((p) =>
         p.id === myPlayerId
           ? {
               ...p,
@@ -981,22 +1050,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               },
             }
           : p
-      );
-
-      // If all players have locked answers, conclude round early
-      const allAnswered = updated.every(
-        (p) => p.lastAnswer?.questionIndex === currentIdx
-      );
-      if (allAnswered && updated.length > 1) {
-        if (roundTimerRef.current) {
-          clearInterval(roundTimerRef.current);
-          roundTimerRef.current = null;
-        }
-        setTimeout(handleRoundTimeUp, 500);
-      }
-
-      return updated;
-    });
+      )
+    );
 
     // Broadcast answer to room
     if (managerRef.current) {
@@ -1075,6 +1130,132 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setPhase("countdown");
     setCountdownNum(3);
   };
+
+  // Join a Scheduled / Admin Live Battle (supports auto-start & mid-battle late join!)
+  const handleJoinScheduledBattle = useCallback(
+    (battle: ScheduledBattle) => {
+      const pos = computeScheduledBattlePosition(battle, Date.now());
+      if (pos.phase === "ended") {
+        showAppToast("This scheduled battle has already ended.", "info");
+        return;
+      }
+      if (pos.phase === "upcoming") {
+        setWaitingScheduledId(battle.id);
+        showAppToast(`Auto-join armed! Battle will start in ${pos.startsInSec}s.`, "success");
+        return;
+      }
+      if (!battle.allowLateJoin && pos.elapsedSec > 15) {
+        showAppToast("Late join is disabled for this battle.", "error");
+        return;
+      }
+
+      triggerHaptic("medium");
+      playClickSound();
+      setWaitingScheduledId(null);
+
+      const battleQuestions =
+        Array.isArray(battle.questions) && battle.questions.length > 0
+          ? battle.questions
+          : getBattleQuestions({
+              category: battle.category,
+              count: battle.questionCount,
+              questionSource: battle.questionSource,
+              selectedSubjectId: battle.subjectId,
+              selectedChapterId: battle.chapterId,
+              selectedTopicId: battle.topicId,
+            });
+
+      const config: BattleRoomConfig = {
+        roomCode: battle.roomCode,
+        hostId: "admin_scheduled",
+        questionCount: battleQuestions.length,
+        timePerQuestionSec: battle.timePerQuestionSec || 10,
+        category: battle.category,
+        questionSource: battle.questionSource,
+        selectedSubjectId: battle.subjectId,
+        selectedChapterId: battle.chapterId,
+        selectedTopicId: battle.topicId,
+        allowUnlimitedUsers: true,
+        createdAt: Date.parse(battle.scheduledAt) || Date.now(),
+      };
+
+      const mePlayer: BattlePlayer = {
+        id: myPlayerId,
+        name: playerName.trim() || "Player",
+        avatar: selectedAvatar,
+        isHost: false,
+        isReady: true,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        avgResponseTimeMs: 0,
+      };
+
+      setRoomConfig(config);
+      roomConfigRef.current = config;
+      setQuestions(battleQuestions);
+      questionsRef.current = battleQuestions;
+      setPlayers([mePlayer]);
+
+      if (managerRef.current) {
+        managerRef.current.disconnect();
+      }
+      const manager = new RealtimeBattleManager(
+        battle.roomCode,
+        mePlayer,
+        (ev) => handleIncomingEventRef.current(ev),
+        handlePresenceUpdate
+      );
+      manager.connect();
+      managerRef.current = manager;
+      manager.broadcastEvent("JOIN", { player: mePlayer });
+
+      const targetIdx = Math.min(battleQuestions.length - 1, Math.max(0, pos.currentQuestionIndex));
+      setCurrentQuestionIndex(targetIdx);
+      currentQuestionIndexRef.current = targetIdx;
+      initialTimeRemainingSecRef.current = pos.isInRevealWindow
+        ? 1
+        : Math.max(2, pos.timeRemainingSec);
+      battleStartedAtRef.current = Date.parse(battle.startedAt || battle.scheduledAt) || Date.now();
+      setPhase("question_active");
+    },
+    [myPlayerId, playerName, selectedAvatar, handlePresenceUpdate]
+  );
+
+  // Load scheduled battles + subscribe to Realtime + 1s countdown & auto-start
+  useEffect(() => {
+    if (!isOpen || phase !== "initial") return;
+    let mounted = true;
+    const refresh = () => {
+      fetchScheduledBattles()
+        .then((list) => {
+          if (mounted) setScheduledBattles(list.filter((b) => b.status === "scheduled" || b.status === "live"));
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const unsub = subscribeToScheduledBattles(refresh);
+    const tickTimer = setInterval(() => setNowTick(Date.now()), 1000);
+    const pollTimer = setInterval(refresh, 15000);
+    return () => {
+      mounted = false;
+      unsub();
+      clearInterval(tickTimer);
+      clearInterval(pollTimer);
+    };
+  }, [isOpen, phase]);
+
+  // Auto-start when an armed upcoming scheduled battle reaches scheduledAt
+  useEffect(() => {
+    if (!waitingScheduledId || phase !== "initial") return;
+    const target = scheduledBattles.find((b) => b.id === waitingScheduledId);
+    if (!target) return;
+    const pos = computeScheduledBattlePosition(target, nowTick);
+    if (pos.phase === "live") {
+      handleJoinScheduledBattle(target);
+    }
+  }, [waitingScheduledId, scheduledBattles, nowTick, phase, handleJoinScheduledBattle]);
 
   // Leave room safely
   const handleLeaveRoom = () => {
@@ -1233,6 +1414,76 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
             {/* Mode Switch: Host Room vs Join Room */}
             <div className="p-4 flex-1 space-y-4">
+              {/* Scheduled & Live Admin Battles (Auto-start + Mid-battle Late Join) */}
+              {scheduledBattles.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>Scheduled &amp; Live Battles</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">Late Join Supported</span>
+                  </div>
+                  <div className="space-y-2">
+                    {scheduledBattles.map((sb) => {
+                      const pos = computeScheduledBattlePosition(sb, nowTick);
+                      if (pos.phase === "ended") return null;
+                      const isLiveNow = pos.phase === "live";
+                      const isArmed = waitingScheduledId === sb.id;
+                      const mins = Math.floor(pos.startsInSec / 60);
+                      const secs = pos.startsInSec % 60;
+                      const countdownLabel = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+                      return (
+                        <div
+                          key={sb.id}
+                          className={`p-3 rounded-2xl border flex items-center justify-between gap-3 ${
+                            isLiveNow
+                              ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700/60"
+                              : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {isLiveNow ? (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase flex items-center gap-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                                  LIVE • Q{pos.currentQuestionIndex + 1}/{sb.questionCount}
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black font-mono">
+                                  Starts in {countdownLabel}
+                                </span>
+                              )}
+                              <span className="text-[10px] font-mono text-slate-400">#{sb.roomCode}</span>
+                            </div>
+                            <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate mt-1">
+                              {sb.title}
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleJoinScheduledBattle(sb)}
+                            className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-all ${
+                              isLiveNow
+                                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                                : isArmed
+                                  ? "bg-amber-500 text-slate-950"
+                                  : "bg-[#7045D8] hover:bg-[#5E35C5] text-white"
+                            }`}
+                          >
+                            {isLiveNow ? "Join Now" : isArmed ? "Auto-Join ON" : "Auto-Join"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="flex bg-slate-100 dark:bg-[#241D48] p-1 rounded-2xl border border-slate-200 dark:border-[#31275E]">
                 <button
                   onClick={() => {

@@ -46,21 +46,8 @@ export async function validateCouponCode(
     });
 
     if (error) {
-      console.warn("[CouponService] Validation RPC error (falling back to local engine):", error.message);
-      // Fallback local engine for offline / test environments
-      if (cleanCode === "DISHA20") {
-        const disc = Math.round(amount * 0.2);
-        return {
-          valid: true,
-          code: "DISHA20",
-          discount_type: "PERCENTAGE",
-          discount_value: 20,
-          discount_amount: disc,
-          original_amount: amount,
-          final_amount: Math.max(1, amount - disc),
-        };
-      }
-      return { valid: false, error: "कूपन सत्यापित करने में त्रुटि हुई।" };
+      console.warn("[CouponService] Validation RPC error:", error.message);
+      return { valid: false, error: "कूपन सत्यापित करने में त्रुटि हुई। कृपया दोबारा प्रयास करें।" };
     }
 
     return (data as CouponValidationResult) || { valid: false, error: "अमान्य कूपन कोड।" };

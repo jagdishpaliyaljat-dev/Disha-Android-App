@@ -76,18 +76,21 @@ export function updateDocumentHead(meta: SEOMetadata): void {
     setMeta("name", "google-site-verification", SITE_CONFIG.googleSiteVerification);
   }
 
-  // 4. Canonical URL & hreflang
-  setLink("canonical", meta.canonicalUrl);
-  
-  if (meta.hasHindiAlternate) {
-    setLink("alternate", meta.canonicalUrl, "en");
-    setLink("alternate", `${meta.canonicalUrl}?lang=hi`, "hi");
-    setLink("alternate", meta.canonicalUrl, "x-default");
-  } else {
-    setLink("alternate", null, "en");
-    setLink("alternate", null, "hi");
-    setLink("alternate", meta.canonicalUrl, "x-default");
+  // 4. Canonical URL & clean hreflang (avoid duplicate ?lang=hi query URLs)
+  let normalizedCanonical = meta.canonicalUrl;
+  try {
+    const parsed = new URL(meta.canonicalUrl);
+    const cleanPath = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, "") : "/";
+    normalizedCanonical = `${parsed.origin}${cleanPath}${parsed.search}`;
+  } catch {
+    normalizedCanonical = meta.canonicalUrl;
   }
+  const isNoindex = Boolean(meta.robots && meta.robots.toLowerCase().includes("noindex"));
+
+  setLink("canonical", normalizedCanonical);
+  setLink("alternate", null, "en");
+  setLink("alternate", null, "hi");
+  setLink("alternate", isNoindex ? null : normalizedCanonical, "x-default");
 
   // 5. OpenGraph Social Sharing Card Tags
   const isLocal = typeof window !== "undefined" && (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"));

@@ -23,7 +23,7 @@ self.addEventListener('push', function (event) {
   const options = {
     body: payload.body || 'नया परीक्षा अपडेट या अध्ययन सामग्री तैयार है।',
     icon: payload.icon || '/pwa-192x192.png',
-    badge: payload.badge || '/icon.svg',
+    badge: payload.badge || '/pwa-192x192.png',
     vibrate: [100, 50, 150],
     tag: payload.tag || 'disha-broadcast',
     renotify: true,

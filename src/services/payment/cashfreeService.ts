@@ -54,9 +54,18 @@ export async function loadCashfreeSdk(mode: "production" | "sandbox" = "producti
   }
 
   cashfreeSdkPromise = new Promise((resolve, reject) => {
-    const existing = document.getElementById("cashfree-js-sdk");
+    const existing = document.getElementById("cashfree-js-sdk") as HTMLScriptElement | null;
     if (existing) {
       if (window.Cashfree) return resolve(window.Cashfree({ mode }));
+      existing.addEventListener("load", () => {
+        if (window.Cashfree) resolve(window.Cashfree({ mode }));
+        else reject(new Error("Cashfree SDK object not found on window"));
+      }, { once: true });
+      existing.addEventListener("error", () => {
+        cashfreeSdkPromise = null;
+        reject(new Error("Failed to load Cashfree SDK script"));
+      }, { once: true });
+      return;
     }
 
     const script = document.createElement("script");
@@ -327,6 +336,7 @@ export interface PrewarmedPaymentSession {
   subscriptionSessionId?: string;
   subscriptionId?: string;
   isAutoPay: boolean;
+  environment?: string;
   bridgeUrl: string;
   createdAt: number;
   expiresAt: number;
@@ -416,6 +426,7 @@ export async function prewarmPaymentSession(
         subscriptionSessionId: isAutoPay ? subscriptionSessionId : undefined,
         subscriptionId: isAutoPay ? subscriptionId : undefined,
         isAutoPay,
+        environment: orderData.environment,
         bridgeUrl,
         createdAt: Date.now(),
         expiresAt: Date.now() + PREWARM_EXPIRY_MS,
@@ -597,7 +608,7 @@ export async function initiateCashfreePayment(
         subscriptionSessionId,
         subscriptionId,
         isAutoPay,
-        mode: getCashfreeMode(),
+        mode: getCashfreeMode(prewarmed.environment),
         bridgeUrl,
         onStatusUpdate,
       });

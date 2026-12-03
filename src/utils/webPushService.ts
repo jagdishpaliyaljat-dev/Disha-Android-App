@@ -133,7 +133,7 @@ export async function triggerLocalNotification(
     title,
     body,
     icon = "/pwa-192x192.png",
-    badge = "/icon.svg",
+    badge = "/pwa-192x192.png",
     url = "/",
     tag = "disha-notification",
     actions,

@@ -1213,7 +1213,7 @@ export function parseSmartText(
         id: `blk_cta_${Date.now()}_${blocks.length}`,
         type: "cta",
         ctaText: line.replace(/[*_#]/g, "").trim(),
-        ctaUrl: "/live_tests"
+        ctaUrl: "/live-tests"
       });
       lineIdx++;
       continue;
@@ -1302,7 +1302,7 @@ export function parseSmartText(
       id: `blk_cta_auto_${Date.now()}`,
       type: "cta",
       ctaText: `Attempt Disha PYQ Full Mock Test & Chapter MCQs for ${detectedTitle.split(":")[0]}`,
-      ctaUrl: "/live_tests"
+      ctaUrl: "/live-tests"
     });
     ctaDetected = true;
   }

@@ -28,7 +28,7 @@ export const OfflineIndicator: React.FC = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
-        className="px-4 py-2.5 shadow-md border-b sticky top-0 z-[90] text-xs font-medium bg-[#7045D8] border-[#A78BFA]/40 text-white"
+        className="fixed top-[env(safe-area-inset-top,0px)] left-0 right-0 px-4 py-2.5 shadow-md border-b z-[90] text-xs font-medium bg-[#7045D8] border-[#A78BFA]/40 text-white"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">

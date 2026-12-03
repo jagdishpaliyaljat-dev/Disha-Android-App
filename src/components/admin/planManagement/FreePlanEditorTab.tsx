@@ -175,11 +175,17 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
     setIsSaving(true);
     setSaveFeedback(null);
 
-    const success = await onSave(formData, {
-      publish,
-      releaseNotes: releaseNotes.trim() || (publish ? "Published Free Plan settings" : "Saved Free Plan draft"),
-    });
-    setIsSaving(false);
+    let success = false;
+    try {
+      success = await onSave(formData, {
+        publish,
+        releaseNotes: releaseNotes.trim() || (publish ? "Published Free Plan settings" : "Saved Free Plan draft"),
+      });
+    } catch {
+      success = false;
+    } finally {
+      setIsSaving(false);
+    }
 
     if (success) {
       setIsDirty(false);

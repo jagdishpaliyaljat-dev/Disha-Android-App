@@ -105,4 +105,61 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(modal).toContain("Your test session is in progress");
     });
   });
+
+  describe("INP Responsiveness & Zero-Delay Touch Optimizations", () => {
+    it("eliminates 300ms tap heuristic via touch-action: manipulation in index.css", () => {
+      const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+      expect(css).toContain("touch-action: manipulation;");
+    });
+
+    it("defers synchronous progress localStorage serialization in ProgressContext and flushes on visibilitychange/pagehide", () => {
+      const ctx = fs.readFileSync(path.join(ROOT, "src/context/ProgressContext.tsx"), "utf8");
+      expect(ctx).toContain("setTimeout(flushPendingPersist, 0)");
+      expect(ctx).toContain("visibilitychange");
+      expect(ctx).toContain("pagehide");
+    });
+
+    it("wraps primary tab transitions in React.startTransition and defers global search input filtering", () => {
+      const bottomNav = fs.readFileSync(path.join(ROOT, "src/components/BottomNav.tsx"), "utf8");
+      const searchModal = fs.readFileSync(path.join(ROOT, "src/components/GlobalSearchModal.tsx"), "utf8");
+      expect(bottomNav).toContain("React.startTransition");
+      expect(searchModal).toContain("React.useDeferredValue(query)");
+    });
+  });
+
+  describe("CLS Stability & Zero Layout Shift Safeguards", () => {
+    it("renders OfflineIndicator as fixed overlay rather than sticky in-flow banner", () => {
+      const offline = fs.readFileSync(path.join(ROOT, "src/components/OfflineIndicator.tsx"), "utf8");
+      expect(offline).toContain("fixed top-[env(safe-area-inset-top,0px)]");
+      expect(offline).not.toContain("sticky top-0");
+    });
+
+    it("reserves scrollbar-gutter and image dimensions across HomeTab, RichText, UserAvatar, and NewsPage", () => {
+      const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+      const home = fs.readFileSync(path.join(ROOT, "src/components/HomeTab.tsx"), "utf8");
+      const richText = fs.readFileSync(path.join(ROOT, "src/components/RichText.tsx"), "utf8");
+      const avatar = fs.readFileSync(path.join(ROOT, "src/components/ui/UserAvatar.tsx"), "utf8");
+
+      expect(css).toContain("scrollbar-gutter: stable;");
+      expect(home.indexOf("<BannerSlides")).toBeLessThan(home.indexOf("<HomeBroadcastBanner"));
+      expect(richText).toContain("width={448}");
+      expect(avatar).toContain("width={48}");
+    });
+  });
+
+  describe("Mobile-First 375px Responsive Safeguards", () => {
+    it("prevents PWAUpdateToast from overflowing off-screen on 375px mobile viewports", () => {
+      const toast = fs.readFileSync(path.join(ROOT, "src/components/PWAUpdateToast.tsx"), "utf8");
+      expect(toast).toContain("left-3 right-3 sm:left-auto sm:right-6");
+      expect(toast).toContain("bottom-20 md:bottom-6");
+    });
+
+    it("stacks LiveTestsTab 4-column stat micro-cards to 2 columns on mobile and enforces global overflow/wrap safety", () => {
+      const liveTests = fs.readFileSync(path.join(ROOT, "src/components/LiveTestsTab.tsx"), "utf8");
+      const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+      expect(liveTests).toContain("grid-cols-2 sm:grid-cols-4");
+      expect(css).toContain("overflow-wrap: break-word;");
+      expect(css).toContain("overflow-x: hidden;");
+    });
+  });
 });

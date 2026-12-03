@@ -481,7 +481,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               type="button"
               onClick={() =>
                 insertHtmlSnippet(
-                  `<a href="/practice" style="display: inline-block; background-color: #800020; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 16px 0;">Start Practice Test →</a>\n`
+                  `<a href="/topics" style="display: inline-block; background-color: #800020; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 16px 0;">Start Practice Test →</a>\n`
                 )
               }
               className="px-2 py-1 rounded-md bg-white dark:bg-[#202534] border border-[#E8D9C0] dark:border-[#31374A] font-bold hover:bg-[#800020] hover:text-white transition-colors"

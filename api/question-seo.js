@@ -76,16 +76,14 @@ export default async function handler(req, res) {
   const explanation = stripTags(row.explanation);
   const examTag = [row.exam, row.year].filter(Boolean).join(" ").trim();
 
-  const shortQuestion = qText.length > 78 ? `${qText.slice(0, 75).trim()}...` : qText;
-  const pageTitle = examTag
-    ? `[${examTag}] ${shortQuestion} | DishaPYQ`
-    : `${shortQuestion} | DishaPYQ MCQ`;
+  const shortQuestion = qText.length > 44 ? `${qText.slice(0, 43).trim()}…` : qText;
+  const pageTitle = `${shortQuestion} | DishaPYQ`;
 
   const optionsSummary = options
     .slice(0, 4)
     .map((opt, idx) => `${String.fromCharCode(65 + idx)}) ${opt}`)
     .join(" ");
-  const metaDesc = `${qText} ${optionsSummary}`.slice(0, 158).trim();
+  const metaDesc = `${qText} ${optionsSummary}`.slice(0, 154).trim();
 
   const answerText = explanation
     ? `सही उत्तर: ${correctText}. व्याख्या: ${explanation}`
@@ -94,20 +92,26 @@ export default async function handler(req, res) {
   const qaSchema = {
     "@context": "https://schema.org",
     "@type": "QAPage",
+    url: canonicalUrl,
+    publisher: {
+      "@type": "EducationalOrganization",
+      name: "DishaPYQ",
+      url: SITE_URL,
+    },
     mainEntity: {
       "@type": "Question",
       name: shortQuestion,
       text: qText,
       answerCount: 1,
+      author: {
+        "@type": "EducationalOrganization",
+        name: "DishaPYQ",
+        url: SITE_URL,
+      },
       acceptedAnswer: {
         "@type": "Answer",
         text: answerText,
         url: canonicalUrl,
-      },
-      publisher: {
-        "@type": "EducationalOrganization",
-        name: "DishaPYQ",
-        url: SITE_URL,
       },
     },
   };

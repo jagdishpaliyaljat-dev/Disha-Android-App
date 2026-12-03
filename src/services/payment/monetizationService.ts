@@ -28,9 +28,13 @@ async function invokeAdmin(action: string, extra: Record<string, unknown> = {}):
     return { success: false, error: "Database not configured." };
   }
   try {
-    const { data, error } = await supabase.functions.invoke("admin-manage-orders", {
+    const invokePromise = supabase.functions.invoke("admin-manage-orders", {
       body: { action, ...extra },
     });
+    const timeoutPromise = new Promise<{ data: null; error: { message: string } }>((resolve) =>
+      setTimeout(() => resolve({ data: null, error: { message: "Admin request timed out (12s)" } }), 12000)
+    );
+    const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
     if (error) return { success: false, error: error.message || "Request failed" };
     if (data?.error) return { success: false, error: String(data.error) };
     return { success: true, data };

@@ -27,15 +27,35 @@ export function getCanonicalOrigin(): string {
   return SITE_CONFIG.domain;
 }
 
+export function truncateSeoText(text: string, maxLen: number): string {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > Math.floor(maxLen * 0.6) ? sliced.slice(0, lastSpace) : sliced).trim() + "…";
+}
+
 export function updateSEOHead(options: SEOOptions) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
   const origin = getCanonicalOrigin();
-  const currentPath = window.location.pathname || "/";
-  const fullUrl = options.canonicalUrl || `${origin}${currentPath === "/" ? "/" : currentPath}`;
+  const rawPath = window.location.pathname || "/";
+  const currentPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : "/";
+  const rawCanonical = options.canonicalUrl || `${origin}${currentPath}`;
+  let fullUrl = rawCanonical;
+  try {
+    const parsed = new URL(rawCanonical, origin);
+    const cleanPath = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, "") : "/";
+    fullUrl = `${parsed.origin}${cleanPath}${parsed.search}`;
+  } catch {
+    fullUrl = rawCanonical;
+  }
+
+  const normalizedTitle = options.title.trim();
+  const normalizedDesc = truncateSeoText(options.description, 155);
 
   // 1. Page Title & Language
-  document.title = options.title;
+  document.title = normalizedTitle;
   const lang = options.lang || "hi";
   document.documentElement.setAttribute("lang", lang);
   document.documentElement.setAttribute("xml:lang", lang);
@@ -83,7 +103,7 @@ export function updateSEOHead(options: SEOOptions) {
   };
 
   // 2. Standard Meta Tags
-  setMeta("name", "description", options.description);
+  setMeta("name", "description", normalizedDesc);
   if (options.keywords && options.keywords.length > 0) {
     setMeta("name", "keywords", options.keywords.join(", "));
   }
@@ -130,11 +150,14 @@ export function updateSEOHead(options: SEOOptions) {
   setMeta("name", "twitter:image", effectiveImage);
   setMeta("name", "twitter:image:alt", options.title);
 
-  // 6. JSON-LD Schemas Injection
+  // 6. JSON-LD Schemas Injection (remove static root graph to prevent duplicate FAQPage/WebSite)
+  const staticRootSchema = document.getElementById("static-root-jsonld");
+  if (staticRootSchema) staticRootSchema.remove();
+
   const existingScripts = document.querySelectorAll("script[data-seo-jsonld]");
   existingScripts.forEach((el) => el.remove());
 
-  if (options.jsonLdSchemas && options.jsonLdSchemas.length > 0) {
+  if (!options.noindex && options.jsonLdSchemas && options.jsonLdSchemas.length > 0) {
     options.jsonLdSchemas.forEach((schemaObj, index) => {
       const script = document.createElement("script");
       script.type = "application/ld+json";
@@ -253,4 +276,70 @@ export function buildFAQSchema(faqs: FAQItem[]): Record<string, any> {
       },
     })),
   };
+}
+
+export interface QuestionQASchemaInput {
+  id: string;
+  text: string;
+  options?: string[];
+  correctIndex?: number;
+  explanation?: string;
+}
+
+/**
+ * Builds schema.org/QAPage and BreadcrumbList JSON-LD for individual /question/:id permalinks.
+ */
+export function buildQuestionQAPageSchemas(
+  question: QuestionQASchemaInput,
+  canonicalOrigin?: string
+): Record<string, any>[] {
+  const origin = canonicalOrigin || getCanonicalOrigin();
+  const canonicalUrl = `${origin}/question/${encodeURIComponent(question.id)}`;
+  const opts = Array.isArray(question.options) ? question.options : [];
+  const correctIdx = typeof question.correctIndex === "number" ? question.correctIndex : 0;
+  const correctText = opts[correctIdx] || opts[0] || "";
+  const explanation = (question.explanation || "").trim();
+  const answerText = explanation
+    ? `सही उत्तर: ${correctText}. व्याख्या: ${explanation}`
+    : `सही उत्तर: ${correctText}`;
+  const shortQuestion =
+    question.text.length > 78 ? `${question.text.slice(0, 75).trim()}...` : question.text;
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "QAPage",
+      url: canonicalUrl,
+      publisher: {
+        "@type": "EducationalOrganization",
+        name: "DishaPYQ",
+        url: origin,
+      },
+      mainEntity: {
+        "@type": "Question",
+        name: shortQuestion,
+        text: question.text,
+        answerCount: 1,
+        author: {
+          "@type": "EducationalOrganization",
+          name: "DishaPYQ",
+          url: origin,
+        },
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: answerText,
+          url: canonicalUrl,
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "Topics & MCQs", item: `${origin}/topics` },
+        { "@type": "ListItem", position: 3, name: shortQuestion, item: canonicalUrl },
+      ],
+    },
+  ];
 }

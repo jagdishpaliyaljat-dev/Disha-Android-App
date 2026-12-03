@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { motion } from "motion/react";
 import { 
   Bot, 
   Sparkles, 
@@ -91,9 +92,23 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     }
   }, [isOpen]);
 
+  // Cancel TTS when modal closes or unmounts
+  useEffect(() => {
+    if (!isOpen && typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+    }
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [isOpen]);
+
   // Handle Question Context explanation automatically
   useEffect(() => {
     if (isOpen && contextQuestion) {
+      let isCancelled = false;
       const qText = contextQuestion.text || contextQuestion.question || "";
       const initialUserMsg: ChatMessage = {
         id: `user_${Date.now()}`,
@@ -109,6 +124,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       let isAppended = false;
 
       explainQuestionWithAI(contextQuestion, (_chunk, accumulated) => {
+        if (isCancelled) return;
         if (!isAppended) {
           isAppended = true;
           setIsLoading(false);
@@ -128,6 +144,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         }
       })
         .then((explanation) => {
+          if (isCancelled) return;
           if (!isAppended) {
             setMessages((prev) => [
               ...prev,
@@ -141,6 +158,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           }
         })
         .catch((err) => {
+          if (isCancelled) return;
           const { message, isApiKeyIssue } = formatFriendlyAIError(err);
           const errorMsg: ChatMessage = {
             id: `ai_err_${Date.now()}`,
@@ -152,8 +170,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           setMessages((prev) => [...prev, errorMsg]);
         })
         .finally(() => {
-          setIsLoading(false);
+          if (!isCancelled) setIsLoading(false);
         });
+
+      return () => {
+        isCancelled = true;
+      };
     }
   }, [isOpen, contextQuestion]);
 
@@ -258,38 +280,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     const rawQuery = (textToSend || inputText).trim();
     if (!rawQuery || isLoading) return;
 
-    // Check feature access gate for AI Tutor
-    const profile = loadUserProfile();
-    const access = canAccess("ai_tutor", profile);
-    if (!access.allowed) {
-      triggerHaptic("warning");
-      const isLimit = access.reason === "daily_limit_exceeded";
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `ai_${Date.now()}`,
-          role: "assistant",
-          content: isLimit
-            ? `⚠️ **आज की मुफ़्त AI डाउट सीमा समाप्त (${access.usedToday}/${access.freeDailyLimit})**\n\nआप आज के अपने मुफ़्त डाउट्स पूछ चुके हैं। असीमित 24x7 AI डाउट सॉल्विंग के लिए **Disha VIP Pass** प्राप्त करें।`
-            : `🔒 **Disha AI Tutor केवल VIP पास धारकों के लिए उपलब्ध है।**\n\nअनलिमिटेड AI डाउट सॉल्यूशन और व्यक्तिगत मेंटरशिप के लिए VIP पास अनलॉक करें।`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          suggestedAction: isVipProgramEnabled()
-            ? {
-                label: "👑 Unlock VIP Pass (₹10 से)",
-                action: "open_premium_modal",
-              }
-            : undefined,
-        },
-      ]);
-      return;
-    }
-
-    // Track usage if free user
-    if (!profile?.isPremium) {
-      trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
-    }
-
-    // Check if triggering Watch Rewarded Ad Action
+    // Check if triggering Watch Rewarded Ad Action BEFORE daily quota gate
     if (rawQuery === "ACTION_WATCH_AD_REWARD") {
       triggerHaptic("medium");
       try {
@@ -317,6 +308,32 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       } catch (err) {
         console.warn("Rewarded ad trigger failed:", err);
       }
+      return;
+    }
+
+    // Check feature access gate for AI Tutor
+    const profile = loadUserProfile();
+    const access = canAccess("ai_tutor", profile);
+    if (!access.allowed) {
+      triggerHaptic("warning");
+      const isLimit = access.reason === "daily_limit_exceeded";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai_${Date.now()}`,
+          role: "assistant",
+          content: isLimit
+            ? `⚠️ **आज की मुफ़्त AI डाउट सीमा समाप्त (${access.usedToday}/${access.freeDailyLimit})**\n\nआप आज के अपने मुफ़्त डाउट्स पूछ चुके हैं। असीमित 24x7 AI डाउट सॉल्विंग के लिए **Disha VIP Pass** प्राप्त करें।`
+            : `🔒 **Disha AI Tutor केवल VIP पास धारकों के लिए उपलब्ध है।**\n\nअनलिमिटेड AI डाउट सॉल्यूशन और व्यक्तिगत मेंटरशिप के लिए VIP पास अनलॉक करें।`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          suggestedAction: isVipProgramEnabled()
+            ? {
+                label: "👑 Unlock VIP Pass (₹10 से)",
+                action: "open_premium_modal",
+              }
+            : undefined,
+        },
+      ]);
       return;
     }
 
@@ -468,6 +485,10 @@ ${stepsMarkdown}
         };
         setMessages((prev) => [...prev, aiMsg]);
       }
+
+      if (!profile?.isPremium) {
+        trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
+      }
     } catch (err: any) {
       const { message, isApiKeyIssue } = formatFriendlyAIError(err);
       const errorMsg: ChatMessage = {
@@ -496,7 +517,12 @@ ${stepsMarkdown}
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full overflow-hidden animate-in fade-in duration-150">
+    <motion.div
+      initial={{ opacity: 0, y: 14, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full overflow-hidden"
+    >
       <div className="w-full h-full flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
@@ -628,8 +654,11 @@ ${stepsMarkdown}
             </div>
           ) : (
             messages.map((msg) => (
-              <div
+              <motion.div
                 key={msg.id}
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 <div
@@ -658,6 +687,11 @@ ${stepsMarkdown}
                                 }
                               } else if (msg.suggestedAction?.action === "open_settings") {
                                 onOpenApiSettings();
+                              } else if (msg.suggestedAction?.action === "open_premium_modal") {
+                                window.dispatchEvent(
+                                  new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } })
+                                );
+                                onClose();
                               } else if (msg.suggestedAction?.tab && onNavigateTab) {
                                 onNavigateTab(msg.suggestedAction.tab);
                                 onClose();
@@ -703,25 +737,39 @@ ${stepsMarkdown}
                     </div>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))
           )}
 
           {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-            <div className="flex items-start gap-2.5 animate-in fade-in">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="flex items-start gap-2.5"
+            >
               <div className="w-8 h-8 rounded-xl bg-[#A78BFA]/15 border border-[#A78BFA]/30 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4 text-amber-500 animate-pulse" />
               </div>
-              <div className="p-3.5 bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl rounded-bl-xs shadow-xs space-y-1">
+              <div className="p-3.5 bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
                 <div className="flex items-center gap-2 text-[13.5px] font-black text-amber-500">
-                  <InlineSpinner size="xs" />
+                  <span className="inline-flex items-center gap-1" aria-hidden="true">
+                    {[0, 1, 2].map((dot) => (
+                      <motion.span
+                        key={dot}
+                        animate={{ y: [0, -4, 0] }}
+                        transition={{ duration: 0.65, repeat: Infinity, delay: dot * 0.14, ease: "easeInOut" }}
+                        className="w-1.5 h-1.5 rounded-full bg-amber-500"
+                      />
+                    ))}
+                  </span>
                   <span>Disha AI is preparing your answer...</span>
                 </div>
                 <p className="text-[12px] text-[#6F768A] dark:text-[#9AA2B8]">
                   Analyzing exam facts &amp; concepts...
                 </p>
               </div>
-            </div>
+            </motion.div>
           )}
 
           <div ref={messagesEndRef} />
@@ -770,7 +818,7 @@ ${stepsMarkdown}
           </form>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

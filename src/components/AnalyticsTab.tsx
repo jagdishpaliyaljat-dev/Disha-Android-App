@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from "react";
+import { motion } from "motion/react";
 import {
   ProgressStore,
   AppSettings,
@@ -25,7 +26,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { getLast7DaysStudyData, loadStudyHistoryFromStorage } from "../utils/storage";
-import { isDueToday, getTodayDateString } from "../utils/revision";
+import { isDueToday, getTodayDateString, addDaysToDate } from "../utils/revision";
 import ShareModal, { ShareData } from "./ShareModal";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { loadUserProfile } from "../utils/userProfileStorage";
@@ -125,24 +126,22 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
     };
   }, [questions, progressStore, todayStr]);
 
-  // 2. Streak
+  // 2. Streak (local todayStr-aligned, 0 when no activity)
   const streakDays = useMemo(() => {
     const history = studyHistory || loadStudyHistoryFromStorage();
-    if (!history) return 1;
+    if (!history) return stats.totalPracticed > 0 ? 1 : 0;
     let streak = 0;
-    const checkDate = new Date();
     const todayHasActivity = (history[todayStr]?.correct || 0) + (history[todayStr]?.wrong || 0) > 0;
-    if (!todayHasActivity) checkDate.setDate(checkDate.getDate() - 1);
-    for (let i = 0; i < 30; i++) {
-      const dStr = checkDate.toISOString().split("T")[0];
+    const startOffset = todayHasActivity ? 0 : 1;
+    for (let i = startOffset; i < 30 + startOffset; i++) {
+      const dStr = addDaysToDate(todayStr, -i);
       const entry = history[dStr];
       if (entry && entry.correct + entry.wrong > 0) {
         streak++;
-        checkDate.setDate(checkDate.getDate() - 1);
       } else break;
     }
-    return Math.max(streak, 1);
-  }, [studyHistory, todayStr]);
+    return streak;
+  }, [studyHistory, todayStr, stats.totalPracticed]);
 
   // 3. 7-Day Consistency
   const last7DaysData = useMemo(() => {
@@ -254,7 +253,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
       return subjectMetrics.filter((s) => s.isWeak || (s.attempted > 0 && s.accuracy < 65));
     }
     if (subjectFilter === "strong") {
-      return subjectMetrics.filter((s) => s.isStrong || s.accuracy >= 75);
+      return subjectMetrics.filter((s) => s.isStrong);
     }
     return subjectMetrics;
   }, [subjectMetrics, subjectFilter]);
@@ -352,11 +351,16 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
     if (!onStartSession) return;
     triggerHaptic("medium");
     playClickSound();
+    const prioritized = [...topicItem.questions].sort((a, b) => {
+      const sa = progressStore[a.id]?.status === "wrong" ? 0 : 1;
+      const sb = progressStore[b.id]?.status === "wrong" ? 0 : 1;
+      return sa - sb;
+    });
     onStartSession({
       title: `${topicItem.name} • Remedial Session`,
       source: "topic",
       topicId: topicItem.id,
-      questionIds: topicItem.questions.slice(0, 15).map((q) => q.id),
+      questionIds: prioritized.slice(0, 15).map((q) => q.id),
     });
   };
 
@@ -600,7 +604,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   <span className="text-[10px] font-bold text-slate-400">Questions / day</span>
                 </div>
                 <div className="grid grid-cols-7 gap-2 items-end h-28 pt-2">
-                  {last7DaysData.map((day) => {
+                  {last7DaysData.map((day, idx) => {
                     const heightPct = day.total > 0 ? Math.max(14, Math.round((day.total / maxDailyCount) * 100)) : 6;
                     return (
                       <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
@@ -608,9 +612,11 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                           {day.total > 0 ? day.total : ""}
                         </span>
                         <div className="w-full max-w-[28px] bg-slate-100 dark:bg-[#130E26] rounded-lg h-16 flex items-end overflow-hidden">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className={`w-full rounded-lg transition-all ${
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: `${heightPct}%` }}
+                            transition={{ duration: 0.45, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                            className={`w-full rounded-lg ${
                               day.total > 0 ? "bg-[#7045D8]" : "bg-slate-200 dark:bg-[#241D48]"
                             }`}
                           />
@@ -778,9 +784,11 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     </div>
 
                     <div className="w-full bg-slate-100 dark:bg-[#130E26] h-2 rounded-full overflow-hidden">
-                      <div
-                        style={{ width: `${Math.min(sub.accuracy, 100)}%` }}
-                        className="bg-[#7045D8] h-full rounded-full transition-all duration-300"
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(sub.accuracy, 100)}%` }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className="bg-[#7045D8] h-full rounded-full"
                       />
                     </div>
 

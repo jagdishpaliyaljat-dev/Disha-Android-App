@@ -885,9 +885,9 @@ export const INTERNAL_LINK_RULES: InternalLinkRule[] = [
   { keywords: ["RAS Prelims", "RPSC RAS Prelims", "आरपीएससी", "RAS Pre"], url: "/news/ras-prelims-exam-pattern-negative-marking-strategy" },
   { keywords: ["Social Welfare Schemes", "सामाजिक सुरक्षा योजनाएं", "कल्याणकारी योजनाएं"], url: "/news/major-welfare-schemes-social-security-rajasthan" },
   { keywords: ["10 Hours Daily", "10 घंटे पढ़ाई", "Study Plan"], url: "/news/how-to-study-efficiently-for-10-hours-daily" },
-  { keywords: ["MCQ Practice", "मॉक टेस्ट", "Live Test", "Test Series"], url: "/live_tests" },
+  { keywords: ["MCQ Practice", "मॉक टेस्ट", "Live Test", "Test Series"], url: "/live-tests" },
   { keywords: ["Syllabus", "पाठ्यक्रम", "Chapter Wise MCQs"], url: "/topics" },
-  { keywords: ["Previous Year Questions", "PYQ", "पुराने प्रश्न पत्र"], url: "/pyq_vault" },
+  { keywords: ["Previous Year Questions", "PYQ", "पुराने प्रश्न पत्र"], url: "/pyq-vault" },
 ];
 
 function escapeRegExp(str: string): string {

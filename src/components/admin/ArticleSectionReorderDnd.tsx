@@ -475,7 +475,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           <input
                             type="text"
                             value={block.ctaUrl || ""}
-                            placeholder="/live_tests"
+                            placeholder="/live-tests"
                             className="w-full sm:w-48 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono"
                           />
                         </div>

@@ -7,6 +7,11 @@ Disallow: /wrong
 Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
+Disallow: /checkout
 Disallow: /checkout.html
+Disallow: /auth-callback
+Disallow: /auth-callback.html
+Disallow: /payment-return
+Disallow: /payment-return.html
 
 Sitemap: https://dishapyq.online/sitemap.xml

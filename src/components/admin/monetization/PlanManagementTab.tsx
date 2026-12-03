@@ -96,27 +96,37 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
     }
 
     setIsSaving(true);
-    const success = await savePremiumPlansToCloud(updatedList, adminEmail);
-    setIsSaving(false);
+    try {
+      const result = await Promise.race([
+        savePremiumPlansToCloud(updatedList, adminEmail),
+        new Promise<{ success: false; error: string }>((resolve) =>
+          setTimeout(() => resolve({ success: false, error: "Cloud save timed out. Please try again." }), 15000)
+        ),
+      ]);
 
-    if (success) {
-      onPlansUpdated(updatedList);
-      cancelEdit();
-      showToast("प्लान सफलतापूर्वक सेव हो गया!");
-    } else {
-      showToast("क्लाउड पर सेव करने में त्रुटि हुई", "error");
+      if (result.success) {
+        onPlansUpdated(updatedList);
+        cancelEdit();
+        showToast("प्लान सफलतापूर्वक सेव हो गया!");
+      } else {
+        showToast(result.error || "क्लाउड पर सेव करने में त्रुटि हुई", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "क्लाउड पर सेव करने में त्रुटि हुई", "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const togglePlanActive = async (index: number) => {
     const updated = [...plans];
     updated[index] = { ...updated[index], enabled: !updated[index].enabled };
-    const success = await savePremiumPlansToCloud(updated, adminEmail);
-    if (success) {
+    const result = await savePremiumPlansToCloud(updated, adminEmail);
+    if (result.success) {
       onPlansUpdated(updated);
       showToast(`प्लान ${updated[index].enabled ? "सक्रिय" : "निष्क्रिय"} कर दिया गया`);
     } else {
-      showToast("अपडेट विफल रहा", "error");
+      showToast(result.error || "अपडेट विफल रहा", "error");
     }
   };
 
@@ -128,12 +138,12 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
     if (!window.confirm(`क्या आप वाकई "${plans[index].name}" को हटाना चाहते हैं?`)) return;
 
     const updated = plans.filter((_, i) => i !== index);
-    const success = await savePremiumPlansToCloud(updated, adminEmail);
-    if (success) {
+    const result = await savePremiumPlansToCloud(updated, adminEmail);
+    if (result.success) {
       onPlansUpdated(updated);
       showToast("प्लान हटा दिया गया");
     } else {
-      showToast("हटाने में त्रुटि हुई", "error");
+      showToast(result.error || "हटाने में त्रुटि हुई", "error");
     }
   };
 

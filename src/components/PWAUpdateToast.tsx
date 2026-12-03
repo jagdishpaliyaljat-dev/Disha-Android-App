@@ -28,7 +28,7 @@ const PWAUpdateToastInner: React.FC = () => {
   if (!needRefresh || !import.meta.env.PROD) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-slate-900 dark:bg-slate-800 text-white p-4 rounded-3xl shadow-2xl border border-[#7045D8]/30 flex items-center gap-4 animate-bounce-in">
+    <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-slate-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-[#7045D8]/30 flex items-center gap-3 sm:gap-4 animate-bounce-in">
       <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/20 text-[#A78BFA] flex items-center justify-center shrink-0">
         <Sparkles className="w-5 h-5" />
       </div>

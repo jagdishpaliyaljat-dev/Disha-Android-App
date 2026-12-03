@@ -16,141 +16,202 @@ const STATIC_ROUTE_SEO = {
   "/": {
     title: "DishaPYQ — RPSC, REET, CET & SSC PYQ App",
     description:
-      "Practice RPSC RAS, REET, Rajasthan CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), live mock tests with 5th Option (E) OMR, and AI doubt explanations in Hindi & English.",
+      "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR tests & AI explanations on DishaPYQ.",
   },
   "/topics": {
-    title: "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | DishaPYQ",
+    title: "Topic-wise PYQ & MCQ Practice — RPSC, REET | DishaPYQ",
     description:
-      "Explore subject-wise, chapter-wise & Current Affairs bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC, and SSC exams on DishaPYQ.",
+      "Explore subject-wise & chapter-wise bilingual MCQs for RPSC RAS, REET, CET, Patwar, Police SI, UPSC & SSC with instant explanations on DishaPYQ.",
   },
   "/pyq-vault": {
-    title: "Official PYQ Vault — RPSC RAS, REET, CET, Patwar Previous Year Papers | DishaPYQ",
+    title: "Official PYQ Vault — RPSC, REET & CET Papers | DishaPYQ",
     description:
-      "Attempt authentic official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar, and Police exams with official answer keys and explanations.",
+      "Attempt official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar & Police exams with verified answer keys and Hindi solutions.",
   },
   "/live-tests": {
     title: "Live Mock Tests & All-Rajasthan Merit Rank | DishaPYQ",
     description:
-      "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, and instant state rank analysis on DishaPYQ.",
+      "Join real-time Live Mock Tests with 5th Option (E) OMR simulation, 1/3rd negative marking, state merit rank & detailed review on DishaPYQ.",
   },
   "/test-series": {
     title: "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
     description:
-      "Practice structured test series, full-length mock papers, and subject-wise quizzes for RPSC, RSSB, REET, CET, and SSC on DishaPYQ.",
+      "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
   },
   "/news": {
     title: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",
     description:
-      "Read daily exam notifications, syllabus updates, Rajasthan Current Affairs, and preparation guides on DishaPYQ.",
+      "Read daily RPSC & RSSB exam notifications, Economic Survey highlights, syllabus guides & Rajasthan Current Affairs updates on DishaPYQ News.",
   },
   "/about": {
-    title: "About DishaPYQ — Rajasthan & National Exam Prep Platform",
+    title: "About DishaPYQ — Rajasthan & National PYQ App",
     description:
-      "Learn about DishaPYQ, India's bilingual PYQ, live mock test, and AI tutor platform for RPSC, RSSB, CET, REET, SSC & UPSC.",
+      "Learn how DishaPYQ helps exam aspirants master Previous Year Questions with AI weakness diagnosis, spaced repetition & 5th Option OMR tests.",
   },
   "/contact": {
-    title: "Contact & Support — DishaPYQ",
-    description: "Get in touch with DishaPYQ support for exam queries, feedback, and partnerships.",
+    title: "Contact & Support — DishaPYQ Exam Prep Platform",
+    description:
+      "Contact DishaPYQ support for exam PYQ feedback, account recovery, VIP plan help, or academic coaching partnerships via email and web support.",
   },
   "/privacy-policy": {
-    title: "Privacy Policy — DishaPYQ",
-    description: "Read the privacy policy and data protection practices of DishaPYQ.",
+    title: "Privacy Policy — Data & Account Safety DishaPYQ",
+    description:
+      "Read DishaPYQ Privacy Policy detailing Google sign-in security, encrypted cloud sync, student data protection, and account deletion rights.",
   },
   "/terms-of-service": {
-    title: "Terms of Service — DishaPYQ",
-    description: "Read the terms of service for using DishaPYQ.",
+    title: "Terms of Service — Usage Rules & Plans DishaPYQ",
+    description:
+      "Review DishaPYQ Terms of Service covering practice tests, official PYQ access, Disha VIP subscriptions, refund rules & fair-use guidelines.",
   },
   "/disclaimer": {
-    title: "Disclaimer — DishaPYQ",
-    description: "Read the official educational disclaimer for DishaPYQ.",
+    title: "Disclaimer — Official Answer Keys & Exam DishaPYQ",
+    description:
+      "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
   },
   "/exam/reet": {
-    title: "REET Previous Year Questions (PYQ) & Mock Tests — Level 1 & 2 | DishaPYQ",
+    title: "REET PYQ Papers & Mock Tests — Level 1 & 2 | DishaPYQ",
     description:
-      "Practice authentic REET Level 1 & Level 2 Previous Year Question Papers, Rajasthan GK, Psychology & Hindi/English bilingual MCQs on DishaPYQ.",
+      "Practice REET Level 1 & 2 Previous Year Question Papers (व्याख्या सहित हल), Rajasthan GK & Child Psychology MCQs with official answer keys.",
   },
   "/exam/ras": {
-    title: "RPSC RAS Prelims & Mains PYQ Papers & Mock Tests | DishaPYQ",
+    title: "RPSC RAS PYQ Papers & 5th Option Mock Tests | DishaPYQ",
     description:
-      "Prepare for RPSC RAS with official previous year questions, 5th Option (E) OMR tests, Rajasthan History, Polity, Economy & Current Affairs on DishaPYQ.",
+      "Prepare for RPSC RAS Prelims with official previous year papers, 5th Option (E) OMR tests, History, Polity & Economy solutions on DishaPYQ.",
   },
   "/exam/cet": {
-    title: "Rajasthan CET (Graduate & 12th Level) PYQ & Mock Tests | DishaPYQ",
+    title: "Rajasthan CET PYQ Papers & Online Mock Test | DishaPYQ",
     description:
-      "Attempt RSSB Rajasthan CET previous year papers, topic-wise bilingual MCQs, and timed mock tests with state rank on DishaPYQ.",
+      "Attempt RSSB Rajasthan CET (Graduate & 12th Level) previous year question papers with official answer keys and timed mock tests on DishaPYQ.",
   },
   "/exam/patwar": {
-    title: "Rajasthan Patwar Previous Year Papers (PYQ) & Practice MCQs | DishaPYQ",
+    title: "Rajasthan Patwar PYQ Papers & Practice Test | DishaPYQ",
     description:
-      "Solve official Rajasthan Patwar previous year question papers and topic-wise quizzes in Hindi & English on DishaPYQ.",
+      "Solve official Rajasthan Patwar previous year question papers (पटवारी पुराने पेपर व्याख्या सहित) and Hindi & GK topic-wise quizzes online.",
   },
   "/exam/rajasthan-police": {
-    title: "Rajasthan Police Constable & SI PYQ Papers & Mock Tests | DishaPYQ",
+    title: "Rajasthan Police SI & Constable PYQ & Tests | DishaPYQ",
     description:
-      "Practice Rajasthan Police Constable & SI previous year questions, reasoning, GK & mock tests on DishaPYQ.",
+      "Practice Rajasthan Police Constable & SI previous year papers, reasoning, Computer & Rajasthan GK bilingual mock tests with timer on DishaPYQ.",
+  },
+  "/exam/1st-grade-teacher": {
+    title: "RPSC 1st Grade Lecturer PYQ Papers & Tests | DishaPYQ",
+    description:
+      "Practice RPSC 1st Grade (स्कूल व्याख्याता) First Paper GK & subject PYQs with official answer keys and 5th Option (E) OMR tests on DishaPYQ.",
+  },
+  "/exam/2nd-grade-teacher": {
+    title: "RPSC 2nd Grade Teacher PYQ Papers & Tests | DishaPYQ",
+    description:
+      "Solve RPSC 2nd Grade (वरिष्ठ अध्यापक) GK, Education Psychology & Rajasthan PYQs with Hindi/English explanations and merit rank on DishaPYQ.",
+  },
+  "/exam/high-court-ldc": {
+    title: "Rajasthan High Court LDC PYQ & Mock Tests | DishaPYQ",
+    description:
+      "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual quizzes on DishaPYQ.",
   },
   "/topics/rajasthan-history": {
-    title: "Rajasthan History MCQs & PYQ Questions (राजस्थान का इतिहास) | DishaPYQ",
+    title: "Rajasthan History PYQ & MCQs (इतिहास) | DishaPYQ",
     description:
-      "Practice topic-wise Rajasthan History MCQs and RPSC/RSSB previous year questions with Hindi & English explanations on DishaPYQ.",
+      "Practice topic-wise Rajasthan History MCQs and RPSC/RSSB previous year questions with detailed Hindi & English explanations on DishaPYQ.",
   },
   "/topics/rajasthan-geography": {
-    title: "Rajasthan Geography MCQs & PYQ Questions (राजस्थान का भूगोल) | DishaPYQ",
+    title: "Rajasthan Geography PYQ & MCQs (भूगोल) | DishaPYQ",
     description:
-      "Solve Rajasthan Geography bilingual MCQs, rivers, climate, districts & previous year questions for RAS, REET, CET & Patwar on DishaPYQ.",
+      "Solve Rajasthan Geography bilingual MCQs, rivers, climate & districts previous year questions for RAS, REET, CET & Patwar on DishaPYQ.",
   },
   "/topics/rajasthan-art-culture": {
-    title: "Rajasthan Art & Culture MCQs & PYQs (कला एवं संस्कृति) | DishaPYQ",
+    title: "Rajasthan Art & Culture PYQs (संस्कृति) | DishaPYQ",
     description:
-      "Practice Rajasthan Art & Culture MCQs, folk dances, forts, temples & fairs from official RPSC & RSSB papers on DishaPYQ.",
+      "Practice Rajasthan Art & Culture MCQs, folk dances, forts, temples & fairs compiled from official RPSC & RSSB previous papers on DishaPYQ.",
   },
   "/topics/rajasthan-polity": {
-    title: "Rajasthan Polity & Governance MCQs & PYQs (राजव्यवस्था) | DishaPYQ",
+    title: "Rajasthan Polity PYQs & MCQs (राजव्यवस्था) | DishaPYQ",
     description:
-      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs and previous year questions on DishaPYQ.",
+      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs from RPSC & RSSB previous year question papers on DishaPYQ.",
   },
   "/topics/rajasthan-economy": {
-    title: "Rajasthan Economy & Budget MCQs & PYQs (अर्थव्यवस्था) | DishaPYQ",
+    title: "Rajasthan Economy PYQs (अर्थव्यवस्था) | DishaPYQ",
     description:
-      "Practice Rajasthan Economy, Economic Survey, schemes & previous year questions for RPSC RAS and CET on DishaPYQ.",
+      "Practice Rajasthan Economy, Economic Survey, schemes & budget previous year questions for RPSC RAS, CET & 1st Grade exams on DishaPYQ.",
   },
   "/topics/general-science": {
-    title: "General Science MCQs & PYQs (सामान्य विज्ञान) | DishaPYQ",
+    title: "General Science PYQs & MCQs (विज्ञान) | DishaPYQ",
     description:
-      "Solve bilingual Physics, Chemistry & Biology MCQs and previous year questions for CET, REET, Patwar & SSC on DishaPYQ.",
+      "Solve bilingual Physics, Chemistry & Biology MCQs and previous year questions for CET, REET, Patwar, Police & SSC with explanations here.",
   },
   "/topics/hindi-grammar": {
-    title: "Hindi Grammar MCQs & PYQs (हिन्दी व्याकरण) | DishaPYQ",
+    title: "Hindi Grammar PYQs & MCQs (व्याकरण) | DishaPYQ",
     description:
-      "Practice Sandhi, Samas, Muhavare, Vilom & Paryayvachi MCQs from RPSC, REET, Patwar & SI previous papers on DishaPYQ.",
+      "Practice Sandhi, Samas, Muhavare, Vilom & Paryayvachi MCQs from RPSC, REET, Patwar & High Court LDC previous question papers on DishaPYQ.",
   },
   "/topics/current-affairs": {
-    title: "Rajasthan & National Current Affairs MCQs (करंट अफेयर्स) | DishaPYQ",
+    title: "Rajasthan Current Affairs MCQs & PYQs | DishaPYQ",
     description:
-      "Practice daily & monthly Rajasthan and India Current Affairs MCQs with detailed Hindi & English explanations on DishaPYQ.",
+      "Practice daily & monthly Rajasthan and India Current Affairs MCQs with verified answers and detailed Hindi & English explanations on DishaPYQ.",
   },
 };
+
+function formatSlugLabel(slug) {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
 
 function getTopicFallbackSeo(cleanRoute) {
   if (!cleanRoute.startsWith("/topics/")) return null;
   const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "");
   if (!slug) return null;
-  const formatted = slug
-    .split("-")
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+  const formatted = formatSlugLabel(slug);
   return {
     title: `${formatted} — Topic-wise MCQ & PYQ Practice | DishaPYQ`,
-    description: `Practice ${formatted} bilingual MCQs and previous year questions with detailed explanations on DishaPYQ.`,
+    description: `Practice ${formatted} bilingual MCQs and previous year questions with official answer keys and explanations on DishaPYQ.`,
   };
 }
 
-function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript, extraBodyHtml }) {
+function getExamFallbackSeo(cleanRoute) {
+  if (!cleanRoute.startsWith("/exam/")) return null;
+  const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "");
+  if (!slug) return null;
+  const formatted = formatSlugLabel(slug);
+  return {
+    title: `${formatted} Previous Year Question Papers (PYQ) & Mock Tests | DishaPYQ`,
+    description: `Practice ${formatted} previous year question papers with official answer keys, Hindi & English bilingual MCQs, and 5th Option OMR tests on DishaPYQ.`,
+  };
+}
+
+const BUNDLED_NEWS_FALLBACKS = new Set([
+  "how-to-study-efficiently-for-10-hours-daily",
+  "rajasthan-cet-2026-exam-date-syllabus-admit-card",
+  "about-disha-20-20",
+]);
+
+function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript, extraBodyHtml, noindex = false, jsonLdSchemas }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safeImage = escapeHtml(image);
   const safeUrl = escapeHtml(canonicalUrl);
+  const robotsContent = noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large";
+  const schemasToEmit = noindex
+    ? []
+    : Array.isArray(jsonLdSchemas) && jsonLdSchemas.length > 0
+      ? jsonLdSchemas
+      : [
+          {
+            "@context": "https://schema.org",
+            "@type": ogType === "article" ? "NewsArticle" : "WebPage",
+            name: title,
+            headline: title,
+            description,
+            image: [image],
+            url: canonicalUrl,
+            inLanguage: "hi-IN",
+            publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+          },
+        ];
+  const jsonLdHtml = schemasToEmit
+    .map((schema) => `  <script type="application/ld+json">${JSON.stringify(schema)}</script>`)
+    .join("\n");
 
   return `<!doctype html>
 <html lang="hi" xml:lang="hi">
@@ -160,7 +221,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   <title>${safeTitle}</title>
   <meta name="description" content="${safeDesc}" />
   <link rel="canonical" href="${safeUrl}" />
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="robots" content="${robotsContent}" />
 
   <!-- OpenGraph Social Cards -->
   <meta property="og:type" content="${escapeHtml(ogType)}" />
@@ -184,15 +245,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   <meta name="twitter:description" content="${safeDesc}" />
   <meta name="twitter:image" content="${safeImage}" />
 
-  <script type="application/ld+json">${JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": ogType === "article" ? "Article" : "WebPage",
-    name: title,
-    description,
-    url: canonicalUrl,
-    inLanguage: "hi-IN",
-    publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
-  })}</script>
+  ${jsonLdHtml}
   ${redirectScript || ""}
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 760px; margin: 32px auto; color: #1e293b;">
@@ -325,9 +378,10 @@ export default async function handler(req, res) {
   const { slug, route } = req.query;
 
   if (route && typeof route === "string") {
-    const cleanRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
+    const rawRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
+    const cleanRoute = rawRoute.length > 1 ? rawRoute.replace(/\/+$/, "") : "/";
     const matchedStatic = STATIC_ROUTE_SEO[cleanRoute];
-    const matchedTopic = getTopicFallbackSeo(cleanRoute);
+    const matchedTopic = getTopicFallbackSeo(cleanRoute) || getExamFallbackSeo(cleanRoute);
     const isKnownRoute = Boolean(matchedStatic || matchedTopic);
     const seo = matchedStatic || matchedTopic || {
       title: "Page Not Found — DishaPYQ",
@@ -339,6 +393,50 @@ export default async function handler(req, res) {
     const extraBodyHtml = cleanRoute === "/"
       ? renderHomeExtraHtml()
       : await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey);
+    const routeSchemas = isKnownRoute
+      ? [
+          ...(cleanRoute === "/"
+            ? [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  url: `${SITE_URL}/`,
+                  name: "DishaPYQ",
+                  alternateName: "Disha 20-20",
+                  inLanguage: "hi-IN",
+                  publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/?q={search_term_string}` },
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+              ]
+            : [
+                {
+                  "@context": "https://schema.org",
+                  "@type": cleanRoute === "/about" ? "AboutPage" : cleanRoute === "/contact" ? "ContactPage" : "CollectionPage",
+                  name: seo.title,
+                  description: seo.description,
+                  url: canonicalUrl,
+                  inLanguage: "hi-IN",
+                  publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+                },
+              ]),
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement:
+              cleanRoute === "/"
+                ? [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }]
+                : [
+                    { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                    { "@type": "ListItem", position: 2, name: seo.title, item: canonicalUrl },
+                  ],
+          },
+        ]
+      : [];
     const html = renderSeoHtml({
       title: seo.title,
       description: seo.description,
@@ -348,24 +446,20 @@ export default async function handler(req, res) {
       bodyLinkHref: cleanRoute,
       bodyLinkLabel: "DishaPYQ खोलें",
       extraBodyHtml,
+      noindex: !isKnownRoute,
+      jsonLdSchemas: routeSchemas,
     });
-    const finalHtml = isKnownRoute
-      ? html
-      : html.replace(
-          '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
-          '<meta name="robots" content="noindex, nofollow" />'
-        );
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", isKnownRoute ? "s-maxage=3600, stale-while-revalidate=86400" : "no-store");
-    return res.status(isKnownRoute ? 200 : 404).send(finalHtml);
+    return res.status(isKnownRoute ? 200 : 404).send(html);
   }
 
   if (!slug || typeof slug !== "string") {
     return res.redirect(302, "/");
   }
 
-  const cleanSlug = slug.trim().toLowerCase();
-  const canonicalUrl = `${SITE_URL}/news/${encodeURIComponent(cleanSlug)}`;
+  const cleanSlug = slug.trim().toLowerCase().replace(/\/+$/, "");
+  const targetPath = `/news/${encodeURIComponent(cleanSlug)}`;
   const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
 
@@ -379,6 +473,9 @@ export default async function handler(req, res) {
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
         },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
       }
     );
     if (resp.ok) {
@@ -388,25 +485,62 @@ export default async function handler(req, res) {
       }
     }
   } catch (err) {
-    // Graceful fallback to default metadata
+    // Graceful fallback when Supabase lookup fails
   }
 
-  const title = article?.seo_title || (article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE);
-  const description = article?.seo_description || article?.excerpt || DEFAULT_DESC;
+  const isFound = Boolean(article || BUNDLED_NEWS_FALLBACKS.has(cleanSlug));
+  const title = isFound
+    ? (article?.seo_title || (article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE))
+    : "Article Not Found — DishaPYQ";
+  const description = isFound
+    ? (article?.seo_description || article?.excerpt || DEFAULT_DESC)
+    : "The requested article could not be found or has been unlisted on DishaPYQ.";
   const image = article?.og_image_url || article?.cover_image_url || DEFAULT_IMAGE;
-  const targetPath = `/news/${encodeURIComponent(cleanSlug)}`;
+  const canonicalUrl = isFound ? `${SITE_URL}${targetPath}` : `${SITE_URL}/news`;
+  const articleSchemas = isFound
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: article?.title || title,
+          description,
+          image: [image],
+          ...(article?.published_at ? { datePublished: article.published_at, dateModified: article.published_at } : {}),
+          inLanguage: "hi-IN",
+          author: [{ "@type": "Person", name: article?.author_name || "DishaPYQ Editorial Team" }],
+          publisher: {
+            "@type": "Organization",
+            name: "DishaPYQ",
+            url: SITE_URL,
+            logo: { "@type": "ImageObject", url: `${SITE_URL}/pwa-512x512.png`, width: 512, height: 512 },
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "Exam News & Guides", item: `${SITE_URL}/news` },
+            { "@type": "ListItem", position: 3, name: article?.title || title, item: canonicalUrl },
+          ],
+        },
+      ]
+    : [];
 
   const html = renderSeoHtml({
     title,
     description,
     image,
     canonicalUrl,
-    ogType: "article",
-    bodyLinkHref: targetPath,
-    bodyLinkLabel: "DishaPYQ पर पूरा आर्टिकल पढ़ें",
+    ogType: isFound ? "article" : "website",
+    bodyLinkHref: isFound ? targetPath : "/news",
+    bodyLinkLabel: isFound ? "DishaPYQ पर पूरा आर्टिकल पढ़ें" : "DishaPYQ न्यूज़ हब खोलें",
+    noindex: !isFound,
+    jsonLdSchemas: articleSchemas,
   });
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-  return res.status(200).send(html);
+  res.setHeader("Cache-Control", isFound ? "s-maxage=3600, stale-while-revalidate=86400" : "no-store");
+  return res.status(isFound ? 200 : 404).send(html);
 }

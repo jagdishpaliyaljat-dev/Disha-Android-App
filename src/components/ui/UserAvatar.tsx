@@ -64,8 +64,11 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         <img
           src={imageSource}
           alt={alt || displayName}
+          width={48}
+          height={48}
           className="w-full h-full object-cover"
           loading="lazy"
+          decoding="async"
           crossOrigin="anonymous"
           onError={() => setImgError(true)}
         />

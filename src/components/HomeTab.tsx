@@ -208,7 +208,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     };
   }, [questions, progressStore]);
 
-  const currentUserProfile = userProfile || loadUserProfile();
+  const currentUserProfile = useMemo(() => userProfile || loadUserProfile(), [userProfile]);
   const userName = !isAuthenticated ? "Guest Aspirant" : (currentUserProfile?.name || "Aspirant");
   const isAdmin = isUserAdmin(currentUserProfile);
   const { features, isEnabled } = useAppFeatures();
@@ -250,11 +250,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50"
       id="home-container"
     >
-      {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: safe-area separated from inner bar) */}
+      {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: fixed 64px inner height to prevent CLS) */}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none md:hidden w-full max-w-full overflow-hidden shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
-        <div className="min-h-[64px] px-3.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-2.5">
+        <div className="h-16 px-2.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
           {/* Left Brand Identity: Drawer Trigger + App Name (Icon removed per user request) */}
-          <div className="flex items-center gap-2 min-w-0 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
             <button
               type="button"
               onClick={handleOpenMenu}
@@ -267,7 +267,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
 
           {/* Right Action Icons: Notification, Theme, Compact Sign In / Avatar */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
@@ -339,82 +339,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </h1>
         </div>
 
-        {/* 1.4 GLOBAL CONFIGURATION ANNOUNCEMENT */}
-        {centerConfig.announcement?.enabled && centerConfig.announcement?.message && (
-          <div
-            className={`rounded-2xl px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
-              centerConfig.announcement.type === "critical"
-                ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
-                : centerConfig.announcement.type === "warning"
-                  ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
-                  : centerConfig.announcement.type === "success"
-                    ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
-                    : "bg-[#7045D8]/10 border-[#7045D8]/25 text-slate-800 dark:text-slate-100"
-            }`}
-          >
-            <div className="min-w-0">
-              {centerConfig.announcement.title && (
-                <span className="font-black mr-1.5">{centerConfig.announcement.title}:</span>
-              )}
-              <span className="font-medium">{centerConfig.announcement.message}</span>
-            </div>
-            {centerConfig.announcement.actionText && centerConfig.announcement.actionTab && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab?.(centerConfig.announcement.actionTab as ActiveTab)}
-                className="shrink-0 px-2.5 py-1 rounded-lg bg-[#7045D8] text-white font-bold text-[11px] cursor-pointer"
-              >
-                {centerConfig.announcement.actionText}
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* 1.5 ACTIVE BROADCAST ANNOUNCEMENT BANNER */}
-        {isHomeSectionVisible("announcement_bar") && (
-          <HomeBroadcastBanner
-            notifications={notifications}
-            onNavigateTab={onNavigateTab || (() => {})}
-            onOpenNotifications={onOpenNotifications || (() => {})}
-          />
-        )}
-
-        {/* 2. PROMINENT BANNER CAROUSEL */}
+        {/* 2. PROMINENT BANNER CAROUSEL (Fixed-height hero painted before async alerts for zero above-the-fold CLS) */}
         {isHomeSectionVisible("hero_banners") && (
           <BannerSlides banners={activeBanners} onNavigateTab={onNavigateTab} />
-        )}
-
-        {/* VIP PASS STRIP — rendered only when the admin has enabled monetization */}
-        {isHomeSectionVisible("vip_strip") && vipEnabled && isAuthenticated && !isVipActive && onOpenPremium && (
-          <button
-            type="button"
-            onClick={() => onOpenPremium()}
-            className="w-full text-left relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-3.5 bg-white dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-all cursor-pointer group"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-[#7045D8]/[0.07] via-transparent to-amber-500/[0.06] dark:from-[#7045D8]/20 dark:via-transparent dark:to-amber-500/10 pointer-events-none" />
-            <div className="relative flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#7045D8]/12 dark:bg-[#7045D8]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                <Crown size={16} />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-                    Disha VIP Pass
-                  </h2>
-                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold tracking-tight shrink-0">
-                    From ₹1
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Ad-Free • AI Tutor • Live Tests
-                </p>
-              </div>
-            </div>
-            <span className="relative shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs transition-colors">
-              Upgrade
-              <ChevronRight size={13} />
-            </span>
-          </button>
         )}
 
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}
@@ -471,7 +398,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </section>
 
           {/* 4-Card Core Practice Grid */}
-          <section className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
+          <section
+            className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3 [&>*:last-child:nth-child(odd)]:col-span-2"
+          >
             {/* Live Mock Tests */}
             {isEnabled("live_tests") && (
             <motion.button
@@ -492,7 +421,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-tight">
                   Live Tests
                 </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
                   Real-time tests &amp; rankings
                 </p>
               </div>
@@ -531,7 +460,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-tight">
                   Current Affairs
                 </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
                   Daily GK, MCQs &amp; PDFs
                 </p>
               </div>
@@ -567,7 +496,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-tight">
                   Custom Test
                 </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
                   Select subjects &amp; count
                 </p>
               </div>
@@ -593,13 +522,84 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-tight">
                   Mistake Bank
                 </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate leading-snug">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
                   Bookmarks &amp; wrong questions
                 </p>
               </div>
             </motion.button>
           </section>
         </div>
+
+        {/* ASYNC ANNOUNCEMENTS, BROADCASTS & VIP STRIP (placed below core above-the-fold grid to keep CLS < 0.1) */}
+        {centerConfig.announcement?.enabled && centerConfig.announcement?.message && (
+          <div
+            className={`rounded-2xl px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
+              centerConfig.announcement.type === "critical"
+                ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
+                : centerConfig.announcement.type === "warning"
+                  ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
+                  : centerConfig.announcement.type === "success"
+                    ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+                    : "bg-[#7045D8]/10 border-[#7045D8]/25 text-slate-800 dark:text-slate-100"
+            }`}
+          >
+            <div className="min-w-0">
+              {centerConfig.announcement.title && (
+                <span className="font-black mr-1.5">{centerConfig.announcement.title}:</span>
+              )}
+              <span className="font-medium">{centerConfig.announcement.message}</span>
+            </div>
+            {centerConfig.announcement.actionText && centerConfig.announcement.actionTab && (
+              <button
+                type="button"
+                onClick={() => onNavigateTab?.(centerConfig.announcement.actionTab as ActiveTab)}
+                className="shrink-0 px-2.5 py-1 rounded-lg bg-[#7045D8] text-white font-bold text-[11px] cursor-pointer"
+              >
+                {centerConfig.announcement.actionText}
+              </button>
+            )}
+          </div>
+        )}
+
+        {isHomeSectionVisible("announcement_bar") && (
+          <HomeBroadcastBanner
+            notifications={notifications}
+            onNavigateTab={onNavigateTab || (() => {})}
+            onOpenNotifications={onOpenNotifications || (() => {})}
+          />
+        )}
+
+        {isHomeSectionVisible("vip_strip") && vipEnabled && isAuthenticated && !isVipActive && onOpenPremium && (
+          <button
+            type="button"
+            onClick={() => onOpenPremium()}
+            className="w-full text-left relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-3.5 bg-white dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-all cursor-pointer group"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-[#7045D8]/[0.07] via-transparent to-amber-500/[0.06] dark:from-[#7045D8]/20 dark:via-transparent dark:to-amber-500/10 pointer-events-none" />
+            <div className="relative flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[#7045D8]/12 dark:bg-[#7045D8]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <Crown size={16} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                    Disha VIP Pass
+                  </h2>
+                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold tracking-tight shrink-0">
+                    From ₹1
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  Ad-Free • AI Tutor • Live Tests
+                </p>
+              </div>
+            </div>
+            <span className="relative shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs transition-colors">
+              Upgrade
+              <ChevronRight size={13} />
+            </span>
+          </button>
+        )}
 
         {/* 3.5 SMART PRACTICE & EXAM TOOLS */}
         <section className="space-y-2.5">

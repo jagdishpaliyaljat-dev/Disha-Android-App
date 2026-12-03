@@ -12,6 +12,9 @@ const CORE_ROUTES = [
   { path: "/exam/cet", changefreq: "daily", priority: "0.9" },
   { path: "/exam/patwar", changefreq: "weekly", priority: "0.8" },
   { path: "/exam/rajasthan-police", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/1st-grade-teacher", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/2nd-grade-teacher", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/high-court-ldc", changefreq: "weekly", priority: "0.7" },
   { path: "/topics/rajasthan-history", changefreq: "weekly", priority: "0.85" },
   { path: "/topics/rajasthan-geography", changefreq: "weekly", priority: "0.85" },
   { path: "/topics/rajasthan-art-culture", changefreq: "weekly", priority: "0.85" },
@@ -74,6 +77,7 @@ export default async function handler(req, res) {
     const resp = await fetch(
       `${supabaseUrl}/rest/v1/news_articles?select=slug,updated_at,published_at,status&status=eq.published&order=published_at.desc&limit=500`,
       {
+        signal: AbortSignal.timeout(5000),
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
@@ -122,6 +126,7 @@ export default async function handler(req, res) {
     const qResp = await fetch(
       `${supabaseUrl}/rest/v1/questions?select=id,created_at&deleted_at=is.null&order=created_at.desc&limit=5000`,
       {
+        signal: AbortSignal.timeout(5000),
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,

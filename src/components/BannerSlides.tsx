@@ -104,6 +104,8 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     alt={banner.title || "Disha PYQ Banner"}
                     className="w-full h-full object-cover"
                     loading="eager"
+                    decoding="async"
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).style.display = "none";
                     }}

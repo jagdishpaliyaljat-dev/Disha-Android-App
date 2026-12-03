@@ -31,6 +31,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   initialQuery = "",
 }) => {
   const [query, setQuery] = useState(initialQuery);
+  const deferredQuery = React.useDeferredValue(query);
   const [activeFilter, setActiveFilter] = useState<"all" | "question" | "topic" | "paper">("all");
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [latency, setLatency] = useState(0);
@@ -55,23 +56,23 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
   }, [isOpen, initialQuery]);
 
-  // Execute fast search on query or filter change
+  // Execute fast search on deferred query or filter change so typing stays <16ms INP
   useEffect(() => {
-    if (!query.trim()) {
+    if (!deferredQuery.trim()) {
       setResults([]);
       setLatency(0);
       return;
     }
 
     const { results: res, latencyMs } = fastSearchEngine.search(
-      query,
+      deferredQuery,
       activeFilter === "all" ? undefined : activeFilter,
       30
     );
     setResults(res);
     setLatency(latencyMs);
     setSelectedIndex(0);
-  }, [query, activeFilter]);
+  }, [deferredQuery, activeFilter]);
 
   // Keyboard navigation
   useEffect(() => {

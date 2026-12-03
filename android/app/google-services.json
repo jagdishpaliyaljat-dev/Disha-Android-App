@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "38055495414",
+    "project_id": "expence-70951",
+    "storage_bucket": "expence-70951.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:38055495414:android:e6d3757e3183a64082ced7",
+        "android_client_info": {
+          "package_name": "com.rajexam.prep"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPeb7sO3WVWMQ-qQYcx6EOvZKv72ogUaw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

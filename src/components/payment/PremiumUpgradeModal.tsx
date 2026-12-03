@@ -345,6 +345,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       .catch(() => {});
 
     setStatus("idle");
+    isVerifyingRef.current = false;
+    activatedRef.current = false;
     setMessage("");
     setError("");
     setIsOpeningGateway(false);
@@ -672,23 +674,23 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         }
       }
 
-      const { data: recentOrder } = await supabase
-        .from("orders")
-        .select("order_id, status, plan_id")
+      const { data: activeSub } = await supabase
+        .from("user_subscriptions")
+        .select("id, plan_id, status, expires_at")
         .eq("user_id", currentUser.id)
-        .eq("status", "PAID")
-        .order("created_at", { ascending: false })
+        .eq("status", "active")
+        .gt("expires_at", new Date().toISOString())
+        .order("expires_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (recentOrder) {
+      if (activeSub) {
         triggerSuccessCelebration();
         window.dispatchEvent(
           new CustomEvent("disha_subscription_updated", {
             detail: {
               isPremium: true,
-              orderId: recentOrder.order_id,
-              planId: recentOrder.plan_id,
+              planId: activeSub.plan_id,
             },
           })
         );
@@ -700,6 +702,25 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           onClose();
         }, 1600);
         return;
+      }
+
+      const { data: recentPaidOrder } = await supabase
+        .from("orders")
+        .select("order_id, status, plan_id, refund_status")
+        .eq("user_id", currentUser.id)
+        .eq("status", "PAID")
+        .neq("refund_status", "REFUNDED")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (recentPaidOrder) {
+        // Re-verify against server so expired/revoked passes are never falsely restored
+        const verified = await verifyCashfreeOrder(recentPaidOrder.order_id);
+        if (verified.isPremium) {
+          handleActivationSuccess();
+          return;
+        }
       }
 
       setError("कोई सक्रिय VIP पास नहीं मिला।");
@@ -717,7 +738,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       ? generateUpiDeepLink(
           gateway.upi.upiId,
           gateway.upi.payeeName,
-          Number(selectedPlan.amount),
+          effectiveAmount,
           selectedPlan.name
         )
       : "";
@@ -889,12 +910,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   else if (plan.id === "monthly") badgeLabel = "Monthly";
 
                   return (
-                    <button
+                    <motion.button
                       key={plan.id}
                       type="button"
                       role="radio"
                       data-testid={`premium-plan-card-${plan.id}`}
                       aria-checked={isSelected}
+                      whileTap={!isBusy ? { scale: 0.985 } : undefined}
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
                       onClick={() => {
                         triggerHaptic("light");
                         playClickSound();
@@ -903,7 +926,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         setError("");
                       }}
                       disabled={isBusy}
-                      className={`w-full min-h-[74px] text-left px-4 py-3.5 rounded-2xl border transition-all duration-150 cursor-pointer relative disabled:opacity-50 flex items-center justify-between gap-3 ${
+                      className={`w-full min-h-[74px] text-left px-4 py-3.5 rounded-2xl border transition-colors duration-150 cursor-pointer relative disabled:opacity-50 flex items-center justify-between gap-3 ${
+                        isBestValue ? "disha-shine-sweep" : ""
+                      } ${
                         isSelected
                           ? "bg-[#7045D8]/[0.06] dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA] shadow-sm ring-1 ring-[#7045D8]/40 dark:ring-[#A78BFA]/40"
                           : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50"
@@ -911,15 +936,17 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {/* Minimal Radio Indicator */}
-                        <div
-                          className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 ${
+                        <motion.div
+                          animate={{ scale: isSelected ? [1, 1.15, 1] : 1 }}
+                          transition={{ duration: 0.22 }}
+                          className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors shrink-0 ${
                             isSelected
                               ? "bg-[#7045D8] text-white"
                               : "border-2 border-slate-300 dark:border-slate-600 bg-transparent"
                           }`}
                         >
                           {isSelected && <Check size={12} strokeWidth={3} />}
-                        </div>
+                        </motion.div>
 
                         {/* Title, Inline Badge & Subtitle */}
                         <div className="min-w-0">
@@ -963,7 +990,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           </span>
                         )}
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>

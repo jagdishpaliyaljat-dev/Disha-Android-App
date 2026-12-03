@@ -38,6 +38,17 @@ import {
   trackBattleRoomEnded,
 } from "../../utils/battleTracker";
 import { BattleAvatar } from "../battle/BattleAvatar";
+import {
+  ScheduledBattle,
+  fetchScheduledBattles,
+  createScheduledBattle,
+  updateScheduledBattleStatus,
+  deleteScheduledBattle,
+  computeScheduledBattlePosition,
+  subscribeToScheduledBattles,
+} from "../../utils/scheduledBattleService";
+import type { BattleCategory } from "../battle/types";
+import { triggerAdminToast } from "../../utils/adminToast";
 
 interface LiveBattleDashboardProps {
   onNavigateToBattle?: () => void;
@@ -52,8 +63,63 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "completed" | "in_progress" | "lobby">("all");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<"live" | "history" | "analytics">("live");
+  const [activeSubTab, setActiveSubTab] = useState<"live" | "schedule" | "history" | "analytics">("live");
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(new Date());
+
+  // Scheduled Battles Admin State
+  const [scheduledBattles, setScheduledBattles] = useState<ScheduledBattle[]>([]);
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [schedTitle, setSchedTitle] = useState("");
+  const [schedCategory, setSchedCategory] = useState<BattleCategory>("all");
+  const [schedQCount, setSchedQCount] = useState(30);
+  const [schedTimePerQ, setSchedTimePerQ] = useState(10);
+  const [schedDateTime, setSchedDateTime] = useState(() => {
+    const d = new Date(Date.now() + 10 * 60_000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  });
+  const [schedAllowLateJoin, setSchedAllowLateJoin] = useState(true);
+  const [schedBusy, setSchedBusy] = useState(false);
+
+  const loadScheduled = useCallback(async () => {
+    const list = await fetchScheduledBattles();
+    setScheduledBattles(list);
+  }, []);
+
+  useEffect(() => {
+    loadScheduled();
+    const unsub = subscribeToScheduledBattles(loadScheduled);
+    const tick = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => {
+      unsub();
+      clearInterval(tick);
+    };
+  }, [loadScheduled]);
+
+  const handleScheduleBattle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!schedTitle.trim()) {
+      triggerAdminToast("Please enter a battle title.", "error");
+      return;
+    }
+    setSchedBusy(true);
+    const res = await createScheduledBattle({
+      title: schedTitle,
+      category: schedCategory,
+      questionCount: schedQCount,
+      timePerQuestionSec: schedTimePerQ,
+      scheduledAt: new Date(schedDateTime).toISOString(),
+      allowLateJoin: schedAllowLateJoin,
+    });
+    setSchedBusy(false);
+    if (res.success) {
+      setSchedTitle("");
+      await loadScheduled();
+      triggerAdminToast(`Scheduled battle #${res.battle?.roomCode} created!`, "success");
+    } else {
+      triggerAdminToast(res.error || "Failed to schedule battle", "error");
+    }
+  };
 
   // Function to refresh metrics from Supabase Cloud
   const refreshData = useCallback(async () => {
@@ -356,6 +422,18 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           </button>
 
           <button
+            onClick={() => setActiveSubTab("schedule")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              activeSubTab === "schedule"
+                ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
+                : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>Schedule Battle ({scheduledBattles.filter((b) => b.status === "scheduled" || b.status === "live").length})</span>
+          </button>
+
+          <button
             onClick={() => setActiveSubTab("history")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeSubTab === "history"
@@ -380,6 +458,191 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           </button>
         </div>
       </div>
+
+      {/* 4b. SCHEDULE BATTLE TAB */}
+      {activeSubTab === "schedule" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form
+            onSubmit={handleScheduleBattle}
+            className="bg-white dark:bg-[#111A2E] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3.5"
+          >
+            <h3 className="text-sm font-black text-stone-900 dark:text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#800020] dark:text-amber-400" />
+              <span>Schedule Auto-Start Live Battle</span>
+            </h3>
+
+            <input
+              type="text"
+              value={schedTitle}
+              onChange={(e) => setSchedTitle(e.target.value)}
+              placeholder="Battle Title (e.g. RPSC RAS Mega Live Battle)"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold text-stone-900 dark:text-white"
+            />
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <select
+                value={schedCategory}
+                onChange={(e) => setSchedCategory(e.target.value as BattleCategory)}
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+              >
+                <option value="all">All Subjects</option>
+                <option value="history">History</option>
+                <option value="geography">Geography</option>
+                <option value="culture">Art &amp; Culture</option>
+                <option value="polity">Polity</option>
+                <option value="economy">Economy</option>
+              </select>
+
+              <select
+                value={schedQCount}
+                onChange={(e) => setSchedQCount(Number(e.target.value))}
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+              >
+                <option value={10}>10 Questions</option>
+                <option value={20}>20 Questions</option>
+                <option value={30}>30 Questions</option>
+                <option value={50}>50 Questions</option>
+              </select>
+
+              <select
+                value={schedTimePerQ}
+                onChange={(e) => setSchedTimePerQ(Number(e.target.value))}
+                className="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+              >
+                <option value={10}>10s / Q</option>
+                <option value={15}>15s / Q</option>
+                <option value={20}>20s / Q</option>
+                <option value={30}>30s / Q</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+              <input
+                type="datetime-local"
+                value={schedDateTime}
+                onChange={(e) => setSchedDateTime(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+              />
+              <label className="flex items-center gap-2 text-xs font-bold text-stone-700 dark:text-stone-300 px-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={schedAllowLateJoin}
+                  onChange={(e) => setSchedAllowLateJoin(e.target.checked)}
+                  className="rounded"
+                />
+                <span>Allow Late Join (Mid-Battle)</span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={schedBusy}
+              className="w-full py-2.5 rounded-xl bg-[#800020] hover:bg-[#68001a] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+            >
+              {schedBusy ? "Scheduling..." : "Schedule Battle (Auto-Starts at Time)"}
+            </button>
+          </form>
+
+          <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-stone-900 dark:text-white">
+                Scheduled &amp; Live Battles ({scheduledBattles.length})
+              </h3>
+              <button
+                type="button"
+                onClick={loadScheduled}
+                className="text-xs font-bold text-[#800020] dark:text-amber-400 cursor-pointer"
+              >
+                Refresh
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {scheduledBattles.length === 0 ? (
+                <p className="text-xs text-stone-400 py-6 text-center">No scheduled battles yet.</p>
+              ) : (
+                scheduledBattles.map((sb) => {
+                  const pos = computeScheduledBattlePosition(sb, nowTick);
+                  return (
+                    <div
+                      key={sb.id}
+                      className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-black text-stone-900 dark:text-white truncate">{sb.title}</p>
+                          <p className="text-[10px] text-stone-500">
+                            #{sb.roomCode} • {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q •{" "}
+                            {new Date(sb.scheduledAt).toLocaleString()}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
+                            pos.phase === "live"
+                              ? "bg-emerald-500/15 text-emerald-600"
+                              : pos.phase === "upcoming"
+                                ? "bg-amber-500/15 text-amber-600"
+                                : "bg-stone-200 dark:bg-stone-800 text-stone-500"
+                          }`}
+                        >
+                          {pos.phase === "live"
+                            ? `LIVE Q${pos.currentQuestionIndex + 1}`
+                            : pos.phase === "upcoming"
+                              ? `In ${Math.floor(pos.startsInSec / 60)}m ${pos.startsInSec % 60}s`
+                              : "Ended"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyCode(sb.roomCode)}
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-[10px] font-bold cursor-pointer"
+                        >
+                          {copiedCode === sb.roomCode ? "Copied!" : "Copy Code"}
+                        </button>
+                        {pos.phase === "upcoming" && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await updateScheduledBattleStatus(sb.id, "live");
+                              loadScheduled();
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                          >
+                            Start Now
+                          </button>
+                        )}
+                        {pos.phase === "live" && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await updateScheduledBattleStatus(sb.id, "completed");
+                              loadScheduled();
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold cursor-pointer"
+                          >
+                            End
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteScheduledBattle(sb.id);
+                            loadScheduled();
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 text-[10px] font-bold cursor-pointer ml-auto"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 4. Sub-Tab 1: Currently Active Live Battles */}
       {activeSubTab === "live" && (

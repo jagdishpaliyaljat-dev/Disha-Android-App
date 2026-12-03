@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect, ReactNode } from "react";
 import { BookmarkReasonTag, ProgressStore, QuestionProgress } from '../types';
 import { loadProgressFromStorage, saveProgressToStorage } from '../utils/storage';
 
@@ -12,14 +12,46 @@ const ProgressContext = createContext<ProgressContextType | undefined>(undefined
 
 export const ProgressProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [progressStore, setProgressStore] = useState<ProgressStore>(() => loadProgressFromStorage());
+  const pendingPersistStoreRef = useRef<ProgressStore | null>(null);
+  const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flushPendingPersist = useCallback(() => {
+    if (persistTimerRef.current !== null) {
+      clearTimeout(persistTimerRef.current);
+      persistTimerRef.current = null;
+    }
+    if (pendingPersistStoreRef.current !== null) {
+      const storeToWrite = pendingPersistStoreRef.current;
+      pendingPersistStoreRef.current = null;
+      saveProgressToStorage(storeToWrite);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") flushPendingPersist();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", flushPendingPersist);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pagehide", flushPendingPersist);
+      flushPendingPersist();
+    };
+  }, [flushPendingPersist]);
 
   const updateProgress = useCallback((updater: (prev: ProgressStore) => ProgressStore) => {
     setProgressStore(prev => {
       const next = updater(prev);
-      saveProgressToStorage(next);
+      pendingPersistStoreRef.current = next;
+      if (persistTimerRef.current === null) {
+        // Yield before serializing large progressStore to localStorage so UI feedback paints within <16ms (INP)
+        persistTimerRef.current = setTimeout(flushPendingPersist, 0);
+      }
       return next;
     });
-  }, []);
+  }, [flushPendingPersist]);
 
   const toggleBookmark = useCallback((questionId: string, tag?: BookmarkReasonTag | null) => {
     updateProgress((prev) => {

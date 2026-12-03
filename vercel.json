@@ -1,7 +1,113 @@
 {
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/delete-account.html",
+      "destination": "/delete-account",
+      "permanent": true
+    },
+    {
+      "source": "/practice",
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/subjects",
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/chapters",
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/study",
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/curriculum",
+      "destination": "/topics",
+      "permanent": true
+    },
+    {
+      "source": "/pyq_vault",
+      "destination": "/pyq-vault",
+      "permanent": true
+    },
+    {
+      "source": "/pyq",
+      "destination": "/pyq-vault",
+      "permanent": true
+    },
+    {
+      "source": "/pyqs",
+      "destination": "/pyq-vault",
+      "permanent": true
+    },
+    {
+      "source": "/exam",
+      "destination": "/pyq-vault",
+      "permanent": true
+    },
+    {
+      "source": "/live_tests",
+      "destination": "/live-tests",
+      "permanent": true
+    },
+    {
+      "source": "/mock-tests",
+      "destination": "/live-tests",
+      "permanent": true
+    },
+    {
+      "source": "/tests",
+      "destination": "/live-tests",
+      "permanent": true
+    },
+    {
+      "source": "/live",
+      "destination": "/live-tests",
+      "permanent": true
+    },
+    {
+      "source": "/test_series",
+      "destination": "/test-series",
+      "permanent": true
+    },
+    {
+      "source": "/series",
+      "destination": "/test-series",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms-of-service",
+      "permanent": true
+    },
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "(www\\.)?disha2020\\.in" }],
@@ -79,7 +185,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.cashfree.com https://*.cashfree.com https://va.vercel-scripts.com https://*.sentry.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cashfree.com https://sandbox.cashfree.com https://sdk.cashfree.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://api.dictionaryapi.dev https://freeipapi.com https://va.vercel-scripts.com https://*.sentry.io https://*.ingest.sentry.io; frame-src 'self' https://sdk.cashfree.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.cashfree.com https://*.cashfree.com https://va.vercel-scripts.com https://*.sentry.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cashfree.com https://sandbox.cashfree.com https://sdk.cashfree.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://api.dictionaryapi.dev https://freeipapi.com https://va.vercel-scripts.com https://*.sentry.io https://*.ingest.sentry.io; frame-src 'self' https://sdk.cashfree.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests;"
         }
       ]
     }

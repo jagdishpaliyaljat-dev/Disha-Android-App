@@ -254,7 +254,8 @@ export async function trackPageView(
  */
 async function logVisitorAnalyticsToFirestore(pagePath: string, isLoggedIn: boolean): Promise<void> {
   try {
-    const dateStr = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; // Local YYYY-MM-DD
     const visitorId = getVisitorId();
     const sessionKey = `${dateStr}_${pagePath}_${visitorId}`;
     const alreadyTrackedInSession = typeof window !== "undefined" && window.sessionStorage?.getItem(sessionKey);

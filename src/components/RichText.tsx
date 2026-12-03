@@ -190,10 +190,14 @@ export const RichText: React.FC<RichTextProps> = ({
           return (
             <div key={idx} className="my-3 sm:my-4">
               {isUrl ? (
-                <div className="relative group rounded-2xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 max-w-md mx-auto shadow-xs">
+                <div className="relative group rounded-2xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 max-w-md mx-auto shadow-xs min-h-[140px] flex items-center justify-center">
                   <img
                     src={segment.content}
                     alt="Question Diagram"
+                    width={448}
+                    height={260}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto max-h-[320px] object-contain mx-auto transition-transform group-hover:scale-[1.02]"
                     onError={(e) => {
                       (e.currentTarget as HTMLElement).style.display = 'none';

@@ -116,7 +116,9 @@ export const AdminUserActivitySection: React.FC = () => {
 
   const formatLastActive = (iso: string | null) => {
     if (!iso) return "Never";
-    const diffMs = Date.now() - new Date(iso).getTime();
+    const ts = Date.parse(iso);
+    if (!Number.isFinite(ts)) return "Never";
+    const diffMs = Math.max(0, Date.now() - ts);
     const mins = Math.floor(diffMs / 60000);
     if (mins < 60) return `${Math.max(1, mins)}m ago`;
     const hrs = Math.floor(mins / 60);
