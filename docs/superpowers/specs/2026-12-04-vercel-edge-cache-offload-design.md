@@ -1,7 +1,7 @@
 # Design Spec: Offloading Disha Public & Bulk Reads from Supabase to Vercel Edge CDN
 
 **Date:** 2026-12-04  
-**Status:** Draft (Pending Builder Check & User Approval)  
+**Status:** Ready for User Approval (Builder Check Completed & Resolved)  
 **Project:** Disha PYQ (React 19 + Vite + Capacitor 8 Android + Vercel + Supabase)
 
 ---
@@ -85,46 +85,50 @@ Handles curriculum hierarchy and incremental/paginated questions under the 4.5 M
    * Cache header: `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400` (15 min Edge cache, 24h SWR).
 2. **`GET /api/curriculum-sync?mode=delta&since=<ISO>&page=<0..N>`**:
    * Validates `since` as valid ISO timestamp; caps `pageSize = 500` (range `page * 500` to `page * 500 + 499`) so every response stays < 1 MB.
-   * Queries active updated/new questions (`deleted_at IS NULL AND COALESCE(verified, true) = true AND updated_at > since`, ordered by `updated_at ASC, id ASC`) AND deleted question IDs (`deleted_at > since`, `select("id")`).
-   * Returns `{ questions, deletedIds, page, hasMore, serverTime }`.
+   * **Builder Decision (Anon RLS & Zero Migration):** Because `questions` RLS (`20261123_question_recycle_bin_soft_delete.sql`) hides `deleted_at IS NOT NULL` rows from the anon key, `mode=delta` stays **anon-only with zero DB migrations and zero `SUPABASE_SERVICE_ROLE_KEY` in Vercel** — it queries only active updated/new questions (`deleted_at IS NULL AND COALESCE(verified, true) = true AND updated_at > since`, ordered by `updated_at ASC, id ASC`).
+   * **Deletion/Unverify Reconciliation:** After applying delta updates, the client compares its local server-synced question count against `meta.totalQuestions`. If `localServerCount !== meta.totalQuestions` (meaning an admin deleted or unverified questions), the client triggers a paginated Edge CDN refresh (`mode=page`) and prunes any question IDs not present in the authoritative Edge response (still 0 extra Supabase egress per student because `mode=page` is cached on Vercel Edge!).
+   * Returns `{ questions, page, hasMore, serverTime }`.
    * Cache header: `Cache-Control: public, s-maxage=300, stale-while-revalidate=3600` (5 min Edge cache).
-   * Note: `since` should be bucketed/rounded client-side (e.g., to 5-minute floor or stored `latestUpdatedAt` from `meta`!) so thousands of clients pass the **exact same `since` query string** and hit the **same Vercel CDN cache entry** instead of cache-busting with per-millisecond timestamps! *(Crucial CDN optimization: pass `since` = client's last synced server `latestUpdatedAt`, or `meta.latestUpdatedAt` comparison skips delta altogether when `localSyncedAt === meta.latestUpdatedAt`!)*
+   * Note: Client sends `since = localLastSyncedMetaUpdatedAt` (not `Date.now()`) so all clients share identical cache keys on Vercel CDN.
 3. **`GET /api/curriculum-sync?mode=page&page=<0..N>`**:
-   * Paginated fallback (`pageSize = 800`, well under 4.5 MB) for cold clients that have neither IndexedDB nor snapshot data.
+   * Paginated fallback (`pageSize = 800`, well under 4.5 MB) for cold clients or deletion reconciliation.
    * Queries `questions` where `deleted_at IS NULL AND COALESCE(verified, true) = true`, ordered by `id ASC`.
    * Cache header: `Cache-Control: public, s-maxage=1800, stale-while-revalidate=86400`.
 
 ### 5.3 Endpoint 2: `api/public-content.js`
-Serves shared, non-user-specific public tables via Vercel Edge Cache:
-* **`?type=news`**: Published `news_articles` (`status = 'published'` or scheduled `<= now`), ordered by `created_at DESC` (`limit 200`). `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
+Serves shared, non-user-specific public tables via Vercel Edge Cache, using **paginated batches (`page` + `limit` + `hasMore`)** so responses never exceed Vercel's 4.5 MB limit while keeping existing UI callers (`getReadingTime(article.content)`, `LiveTestsTab`, `PYQVaultTab`, `PDFExportModal`) working without breaking their data shapes:
+* **`?type=news&page=0&limit=40`**: Published `news_articles` (`status = 'published'` or scheduled `<= now`), ordered by `created_at DESC` (`limit <= 40` per page, `hasMore`). `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
 * **`?type=news_slug&slug=<slug>`**: Single published article by sanitized `slug` or `id`. `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
-* **`?type=live_tests`**: All `live_tests` ordered by `created_at DESC`, with **`correctIndex`, `correctOption`, `answer`, `explanation`, `importantFact` stripped server-side** from `questions`! `Cache-Control: public, s-maxage=180, stale-while-revalidate=600` (3 min Edge cache).
-* **`?type=current_affairs`** (supports optional `scope=chapters|topics|subtopics|mcqs|bundle` and parent IDs): Published `current_affairs_chapters`, `current_affairs_topics`, `current_affairs_subtopics`, `current_affairs_mcqs`. `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
+* **`?type=live_tests&page=0&limit=10`**: Published/active `live_tests` ordered by `created_at DESC` (`limit <= 10` per page, `hasMore`), with **`correctIndex`, `correctOption`, `answer`, `explanation`, `importantFact` stripped server-side** from `questions`! `Cache-Control: public, s-maxage=180, stale-while-revalidate=600` (3 min Edge cache).
+* **`?type=current_affairs&scope=<chapters|topics|subtopics|mcqs>&...`**: Preserves existing lazy drill-down (`chapters`, `topics` by `chapterId`, `subtopics` by `topicId`, `mcqs` by `subTopicId`) for published records. `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
 * **`?type=banners`**: Active `banners` ordered by `display_order ASC`. `Cache-Control: public, s-maxage=900, stale-while-revalidate=86400`.
-* **`?type=pyq_papers`**: Published `pyq_papers` (`is_published = true`) metadata + questions (or paginated if needed; `limit 100`). `Cache-Control: public, s-maxage=1800, stale-while-revalidate=86400`.
-
-*(All responses guard against > 4 MB payloads with sensible column selection and pagination/limits.)*
+* **`?type=pyq_papers&page=0&limit=10`**: Published `pyq_papers` (`is_published = true`), paginated `limit <= 10` per page with `hasMore`. `Cache-Control: public, s-maxage=1800, stale-while-revalidate=86400`.
 
 ### 5.4 Client-Side Sync Changes
 
-1. **`src/App.tsx` (Startup Curriculum Sync):**
-   * Remove `syncFromSupabase(true)` full-bank Supabase call on startup and remove `public:curriculum_realtime_stream` WebSocket subscription on the student shell.
-   * Call a new `syncCurriculumViaEdgeCache({ force })` helper in `src/utils/supabaseSyncService.ts`:
-     * Step 1: Hydrate immediately from local IndexedDB (`fetchLocalCachedCurriculum()`) or bundled `content.json` (zero Supabase calls).
-     * Step 2: Enforce a smart cooldown (e.g., 15 minutes in `localStorage`, bypassed on `force` or empty local cache) and call `/api/curriculum-sync?mode=meta`.
-     * Step 3: Always reconcile `subjects`, `chapters`, `topics` from `meta` (small payload, keeps hierarchy fresh).
-     * Step 4: Compare `localLatestQuestionSync` & `localCount` with `meta.latestUpdatedAt` & `meta.totalQuestions`:
-       * If unchanged and `localCount >= meta.totalQuestions` (and count matches within tolerance): **skip question download completely (0 question egress!)**.
-       * If `localLatestQuestionSync` exists and `localCount >= 1000`: fetch `/api/curriculum-sync?mode=delta&since=<localLatestQuestionSync>` (paginated if `hasMore`), upsert changed questions and prune `deletedIds` in IndexedDB + `inMemoryQuestionsStore`.
-       * If cold/incomplete (`localCount < 1000` and snapshot fallback didn't cover it): fetch `/api/curriculum-sync?mode=page&page=N` from Vercel Edge CDN.
-     * Step 5: Store `localLatestQuestionSync = meta.latestUpdatedAt` upon completion.
-     * Fallback: If Edge API fails (network/dev server without `/api`), fall back cleanly to `fetchFullAuthoritativeCurriculum` only when local cache is empty (`localCount === 0`), preserving offline/cached data otherwise!
+1. **`src/App.tsx`, `src/utils/questionsStorage.ts`, & `src/utils/supabaseSyncService.ts` (Eliminate ALL Startup/Modal Supabase Full-Bank Pulls):**
+   * **`src/App.tsx`:** Replace `syncFromSupabase(true)` full-bank Supabase call on startup with `syncCurriculumViaEdgeCache({ force: false })`, and **remove `public:curriculum_realtime_stream` WebSocket subscription** for non-admin students. (Admins with `isUserAdmin(loadUserProfile()) === true` still use `syncFromSupabase(true)` directly.)
+   * **`src/utils/questionsStorage.ts` (`hydrateUserQuestionsStoreFromIndexedDB`):**
+     * Reorder cold-start hydration so `/api/snapshots/v1/content.json` (bundled local/CDN static snapshot) is loaded **BEFORE** any network sync when local MCQs `< 5000`.
+     * Replace the direct `fetchFullAuthoritativeCurriculum({ force: true })` Supabase fallback (lines 312–343) with `syncCurriculumViaEdgeCache()` for non-admins, and stop firing redundant `syncRemoteVercelSnapshotIfUpdated(false)` once Edge sync handles incremental updates.
+   * **`src/utils/supabaseSyncService.ts` (`fetchSubjects`, `fetchChapters`, `fetchTopics`):**
+     * For non-admins, replace background/fallback `syncCurriculumAuthoritative()` calls inside `fetchSubjects()`, `fetchChapters()`, and `fetchTopics()` with `syncCurriculumViaEdgeCache()` (or Edge `mode=meta`) so opening modals (`AddQuestionsModal`, `AIImportModal`, `TopicsTab`) never triggers a full-bank Supabase pull.
+   * **Authoritative Local Cache Reconciliation (`syncCurriculumViaEdgeCache`):**
+     * Step 1: Hydrate immediately from local IndexedDB (`localDatabaseEngine.ts` + `indexedDbCache.ts`) or bundled `content.json`.
+     * Step 2: Enforce a 15-minute client cooldown (bypassed on `force` or empty local cache) and call `/api/curriculum-sync?mode=meta`.
+     * Step 3: Always reconcile `subjects`, `chapters`, `topics` from `meta`.
+     * Step 4: Compare `localLatestQuestionSync` & `localServerCount` with `meta.latestUpdatedAt` & `meta.totalQuestions`:
+       * If `localLatestQuestionSync === meta.latestUpdatedAt` and `localServerCount === meta.totalQuestions`: **skip question download completely (0 question egress!)**.
+       * If `localLatestQuestionSync` exists and `localServerCount >= 1000` and `localServerCount <= meta.totalQuestions`: fetch `/api/curriculum-sync?mode=delta&since=<localLatestQuestionSync>` (paginated), upsert updated/new MCQs. If after delta `localServerCount !== meta.totalQuestions`, run Step 4c.
+       * Step 4c (Cold/Deletion Reconciliation): Fetch `/api/curriculum-sync?mode=page&page=N` from Vercel Edge CDN and prune any server-originated (`!isUserAdded`) questions absent from the authoritative set (fixing stale retention in `App.tsx:2255-2259`).
+     * Step 5: Write updated `subjects`, `chapters`, `topics`, and `questions` consistently across **all three local stores** (`localDatabaseEngine.ts`, `indexedDbCache.ts` via `saveCachedCurriculum`, and `questionBankCache.ts` via `saveQuestionsToCache`) plus `inMemoryQuestionsStore`, and store `localLatestQuestionSync = meta.latestUpdatedAt`.
+     * Fallback: If Edge API fails (network/local Vite dev without `/api`), fall back to existing `fetchFullAuthoritativeCurriculum` only when local cache is empty (`localServerCount === 0`), preserving cached/snapshot data otherwise.
    * **Keep `syncCurriculumAuthoritative()` and `fetchFullAuthoritativeCurriculum()` intact** for Admin Panel explicit syncs and existing test suites.
 
 2. **Public Content Storages (`articleStorage.ts`, `liveTestStorage.ts`, `currentAffairsService.ts`, `bannerStorage.ts`, `pyqStorage.ts`):**
-   * **Admin check:** When `isUserAdmin(loadUserProfile())` is true (or `includeUnpublished = true`), continue querying Supabase directly so Admin Panel sees live uncached drafts and mutations immediately.
-   * **Student / Guest reads:** Try `fetchPublicContentFromEdge(type, params)` first (with short timeout, e.g., `5000ms`), and fall back to existing direct Supabase query + localStorage cache if Edge API is unavailable or returns non-JSON (e.g., local Vite dev).
-   * **Realtime removals for passive public feeds:** Keep `liveTestStorage.ts` / `bannerStorage.ts` / `pyqStorage.ts` free of unnecessary idle Realtime listeners for regular students (or keep only where explicitly needed—actually checking `subscribeToLiveTests`, `subscribeToBanners`, `subscribeToPYQPapers`: let's verify if removing idle public Realtime channels in student views is safe! Removing idle channels for `banners` & `pyq_papers` & `curriculum` frees Supabase Realtime slots for Notifications and Live Battles, while Admin still gets live refreshes on save).
+   * **Global Admin Bypass:** Whenever `isUserAdmin(loadUserProfile()) === true` (or `includeUnpublished = true`), bypass Edge cache globally and query Supabase directly so zero admin modals need signature rewrites and admins always see uncached, unstripped live data.
+   * **Student / Guest Reads:** Fetch paginated batches via `fetchPublicContentFromEdge(type, params)` (`api/public-content.js`) first (5s timeout), falling back seamlessly to existing Supabase queries + localStorage cache if Edge API is unreachable or returns non-JSON (e.g., local `vite` dev).
+   * **Student Realtime Cleanup + Focus Revalidation:** Drop idle Supabase Realtime subscriptions (`public:live_tests_changes`, `public:banners_changes`, `public:pyq_papers_changes`) for non-admin students to free concurrent Realtime slots for Notifications and Live Battles. In `subscribeToLiveTests()`, revalidate via Edge cache on `visibilitychange` (throttled to Edge TTL ~3 minutes) for non-admins so test status updates still appear when returning to the app.
 
 ---
 
