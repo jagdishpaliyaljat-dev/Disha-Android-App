@@ -164,7 +164,7 @@ export const performNativeGoogleLogin = async (): Promise<{
         photoURL: parsedAvatar || undefined,
         role: (isSuper ? 'admin' : 'student') as 'admin' | 'student',
         status: 'active' as const,
-        isPremium: true,
+        isPremium: false,
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString(),
       };
