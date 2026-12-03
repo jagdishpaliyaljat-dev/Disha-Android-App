@@ -158,6 +158,7 @@ function saveFeaturesLocally(features: Record<FeatureKey, AppFeatureItem>): void
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(FEATURE_FLAGS_STORAGE_KEY, JSON.stringify(features));
+      window.dispatchEvent(new CustomEvent("disha_app_feature_flags_updated", { detail: features }));
       window.dispatchEvent(new CustomEvent("disha_features_updated", { detail: features }));
     } catch (err) {
       console.warn("[featureControl] Failed to save to localStorage:", err);
@@ -305,22 +306,29 @@ export async function toggleSingleFeature(
   return res.success;
 }
 
+function isValidAppFeatureMap(detail: unknown): detail is Record<FeatureKey, AppFeatureItem> {
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) return false;
+  const candidate = detail as Record<string, any>;
+  // AppFeatureItem objects always carry a boolean `enabled` field (unlike FeatureAccessRule which uses `is_enabled`)
+  return Object.values(candidate).some((item) => item && typeof item === "object" && typeof item.enabled === "boolean");
+}
+
 /**
  * Setup Realtime Subscription to listen for Admin changes
  */
 export function subscribeToAppFeatureUpdates(
   onUpdate: (features: Record<FeatureKey, AppFeatureItem>) => void
 ): () => void {
-  // 1. Listen for local events across browser tabs/components
+  // 1. Listen only for dedicated app feature flag events (never collide with FeatureAccessRule matrix events)
   const handleLocalEvent = (e: Event) => {
     const custom = e as CustomEvent<Record<FeatureKey, AppFeatureItem>>;
-    if (custom.detail) {
+    if (isValidAppFeatureMap(custom.detail)) {
       onUpdate(custom.detail);
     }
   };
 
   if (typeof window !== "undefined") {
-    window.addEventListener("disha_features_updated", handleLocalEvent);
+    window.addEventListener("disha_app_feature_flags_updated", handleLocalEvent);
   }
 
   // 2. Realtime listener from Supabase
@@ -343,7 +351,7 @@ export function subscribeToAppFeatureUpdates(
 
   return () => {
     if (typeof window !== "undefined") {
-      window.removeEventListener("disha_features_updated", handleLocalEvent);
+      window.removeEventListener("disha_app_feature_flags_updated", handleLocalEvent);
     }
     if (channel) {
       try {
@@ -380,7 +388,8 @@ export function useAppFeatures() {
 
   const isEnabled = useCallback(
     (key: FeatureKey): boolean => {
-      return features[key] ? features[key].enabled : true;
+      const item = features[key];
+      return item && typeof item.enabled === "boolean" ? item.enabled : true;
     },
     [features]
   );
