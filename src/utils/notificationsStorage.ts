@@ -48,7 +48,7 @@ export function isDemoOrTestNotification(n: {
   const hindiTitle = String(n.hindiTitle || "").trim();
   const message = String(n.message || "").trim();
 
-  if (/^(?:notif_obj_rep_|demo_|sample_|test_)/i.test(id)) return true;
+  if (/^(?:notif_obj_rep_|demo_|sample_|test_)/i.test(id) || /(?:demo|sample|dummy|test_notif)/i.test(id)) return true;
   if (
     id === "bcast_1795901566519_hgauc" ||
     id === "bcast_1795900350810_e1ngo" ||
@@ -59,7 +59,14 @@ export function isDemoOrTestNotification(n: {
     return true;
   }
   if (/^(?:⚠️\s*⚠️|🔴\s*📢)$/i.test(title) || /^(?:yy|x)$/i.test(message)) return true;
-  if (/demo|sample/i.test(title) && /demo|sample/i.test(message)) return true;
+  if (
+    /\b(?:demo|sample|dummy)\b/i.test(title) ||
+    /\b(?:demo|sample|dummy)\b/i.test(hindiTitle) ||
+    /\b(?:demo|sample|dummy)\b/i.test(message) ||
+    /^test(?:\s+(?:notification|alert|message|push))?$/i.test(title)
+  ) {
+    return true;
+  }
 
   return false;
 }
@@ -90,6 +97,16 @@ export function saveNotifications(notifications: AppNotification[]): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
   } catch (e) {
     console.error("Failed to save notifications to localStorage", e);
+  }
+}
+
+export function clearNotificationsStorage(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem("disha_broadcast_notifications_v1");
+    localStorage.removeItem("disha_direct_notifications_v1");
+  } catch (e) {
+    console.warn("Failed to clear notifications storage", e);
   }
 }
 

@@ -174,22 +174,6 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     showToast("All notifications cleared");
   };
 
-  // Clean notification trigger for test alert
-  const handleAddSampleNotification = () => {
-    const newNotif: AppNotification = {
-      id: `notif_${Date.now()}`,
-      title: "Study Reminder",
-      message: "Daily practice keeps your concepts fresh and revision on track.",
-      category: "study" as const,
-      timestamp: new Date().toISOString(),
-      read: false,
-      priority: "normal",
-    };
-
-    onUpdateNotifications([newNotif, ...notifications]);
-    showToast("Notification added");
-  };
-
   // Save settings locally + sync to Supabase notification_student_preferences
   const handleToggleSetting = (key: keyof NotificationSettings) => {
     const next = { ...settings, [key]: !settings[key] };

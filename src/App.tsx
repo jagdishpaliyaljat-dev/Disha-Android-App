@@ -95,7 +95,7 @@ import {
 import { registerCapacitorBackListener } from './utils/hardwareBackButton';
 import { prefetchCoreRoutes } from './utils/routePrefetcher';
 import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage, saveProgressToStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage, saveStudyHistoryToStorage, mergeRealtimeProgressDelta } from './utils/storage';
-import { loadNotifications, saveNotifications } from './utils/notificationsStorage';
+import { clearNotificationsStorage, loadNotifications, saveNotifications } from './utils/notificationsStorage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
@@ -405,10 +405,12 @@ function AppContent({
 
   const isUpdateModalOpen = updateInfo.status !== 'UP_TO_DATE' && (updateInfo.isHardLock || !isUpdateDismissed);
 
-  const [notifications, setNotifications] = React.useState<AppNotification[]>(() => loadNotifications());
+  const [notifications, setNotifications] = React.useState<AppNotification[]>(() =>
+    isProfileAuthenticated(loadUserProfile()) ? loadNotifications() : []
+  );
   const unreadNotificationsCount = React.useMemo(() => {
-    return notifications.filter((n) => !n.read).length;
-  }, [notifications]);
+    return isAuthenticated ? notifications.filter((n) => !n.read).length : 0;
+  }, [notifications, isAuthenticated]);
 
   const handleUpdateNotifications = React.useCallback((next: AppNotification[]) => {
     setNotifications(next);
@@ -417,16 +419,33 @@ function AppContent({
 
   const [dismissedDirectAlertId, setDismissedDirectAlertId] = React.useState<string | null>(null);
   const latestUnreadDirectNotification = React.useMemo(() => {
+    if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest" || isLoginOpen) {
+      return null;
+    }
     return (
       notifications.find(
         (n) => n.id.startsWith("direct_") && !n.read && n.id !== dismissedDirectAlertId
       ) || null
     );
-  }, [notifications, dismissedDirectAlertId]);
+  }, [notifications, dismissedDirectAlertId, isAuthenticated, userProfile?.id, isLoginOpen]);
+
+  // Clear notifications from view when user is not logged in; reload when logged in
+  React.useEffect(() => {
+    if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
+      setNotifications([]);
+      setDismissedDirectAlertId(null);
+    } else {
+      setNotifications(loadNotifications());
+    }
+  }, [isAuthenticated, userProfile?.id]);
 
   // React to live notifications from student objection resolutions & broadcasts
   React.useEffect(() => {
     const handleNotificationsUpdate = () => {
+      if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
+        setNotifications([]);
+        return;
+      }
       setNotifications(loadNotifications());
     };
     window.addEventListener("disha_notifications_updated", handleNotificationsUpdate);
@@ -435,10 +454,13 @@ function AppContent({
       window.removeEventListener("disha_notifications_updated", handleNotificationsUpdate);
       window.removeEventListener("storage", handleNotificationsUpdate);
     };
-  }, []);
+  }, [isAuthenticated, userProfile?.id]);
 
   // Fetch active Supabase broadcast announcements and direct user notifications
   const syncAllNotifications = React.useCallback(async () => {
+    if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
+      return;
+    }
     try {
       const [
         { fetchActiveBroadcasts, mergeBroadcastsIntoUserNotifications },
@@ -482,10 +504,13 @@ function AppContent({
     } catch (err) {
       console.warn("[App] Notification sync note:", err);
     }
-  }, [userProfile?.id, userProfile?.targetExam]);
+  }, [isAuthenticated, userProfile?.id, userProfile?.targetExam]);
 
   // Initial sync & Real-Time Supabase broadcast & direct notification listeners
   React.useEffect(() => {
+    if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
+      return;
+    }
     syncAllNotifications();
 
     let unsubscribeBroadcast: (() => void) | undefined;
@@ -2359,6 +2384,9 @@ function AppContent({
     safeRemoveLocalStorageItem("economic_survey_test_history_v1");
     safeRemoveLocalStorageItem("disha2020_smart_test_records_v1");
     updateProgress(() => ({}));
+    clearNotificationsStorage();
+    setNotifications([]);
+    setDismissedDirectAlertId(null);
     setUserProfile(null);
     setIsAuthenticated(false);
     clearSentryUser();
