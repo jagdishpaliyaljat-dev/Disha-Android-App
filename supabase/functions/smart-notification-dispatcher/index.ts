@@ -17,10 +17,17 @@ function getCorsHeaders(req: Request) {
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-reconcile-secret",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
+}
+
+function constantTimeEquals(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 function isWithinQuietHours(startHHMM: string, endHHMM: string, timezone: string): boolean {
@@ -128,52 +135,68 @@ Deno.serve(async (req: Request) => {
         { status: 500, headers: { ...cors, "Content-Type": "application/json" } }
       );
     }
-
-    const authHeader = req.headers.get("Authorization") || "";
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const {
-      data: { user },
-      error: authErr,
-    } = await userClient.auth.getUser();
-
-    if (authErr || !user) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Unauthorized" }),
-        { status: 401, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
-
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-
-    // RBAC Check against public.profiles
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("role, staff_role, staff_status")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const userEmail = (user.email || "").toLowerCase();
-    const isAdminEmail = FALLBACK_ADMIN_EMAILS.includes(userEmail);
-    const isSuspended = String(profile?.staff_status || "").toLowerCase() === "suspended";
-    const role = String(profile?.staff_role || profile?.role || "").toLowerCase();
-    const canDispatch =
-      !isSuspended &&
-      (isAdminEmail || ["admin", "super_admin", "content_manager", "monetization_manager"].includes(role));
-
-    if (!canDispatch) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "Forbidden: Support/Student roles cannot dispatch notification campaigns.",
-        }),
-        { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
 
     const body = await req.json().catch(() => ({}));
     const action = body?.action || "dispatch_campaign";
+
+    const reconcileSecret = (Deno.env.get("RECONCILE_SECRET") || "").trim();
+    const providedCronSecret = (req.headers.get("x-reconcile-secret") || "").trim();
+    const isCronAuthorized =
+      action === "run_scheduled" &&
+      Boolean(reconcileSecret) &&
+      constantTimeEquals(providedCronSecret, reconcileSecret);
+
+    let actorUserId: string | null = null;
+    let actorEmail: string | null = null;
+
+    if (!isCronAuthorized) {
+      const authHeader = req.headers.get("Authorization") || "";
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const {
+        data: { user },
+        error: authErr,
+      } = await userClient.auth.getUser();
+
+      if (authErr || !user) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Unauthorized" }),
+          { status: 401, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+
+      // RBAC Check against public.profiles
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("role, staff_role, staff_status")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const userEmail = (user.email || "").toLowerCase();
+      const isAdminEmail = FALLBACK_ADMIN_EMAILS.includes(userEmail);
+      const isSuspended = String(profile?.staff_status || "").toLowerCase() === "suspended";
+      const role = String(profile?.staff_role || profile?.role || "").toLowerCase();
+      const canDispatch =
+        !isSuspended &&
+        (isAdminEmail || ["admin", "super_admin", "content_manager", "monetization_manager"].includes(role));
+
+      if (!canDispatch) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "Forbidden: Support/Student roles cannot dispatch notification campaigns.",
+          }),
+          { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+
+      actorUserId = user.id;
+      actorEmail = user.email || null;
+    }
+
+    const user = { id: actorUserId || "00000000-0000-0000-0000-000000000000", email: actorEmail || "system-cron" };
 
     // Check configured external channels accurately
     const rawSa = (Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "").trim();
@@ -699,6 +722,241 @@ Deno.serve(async (req: Request) => {
           deliveredCount,
           failedCount,
           suppressedCount,
+        }),
+        { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (action === "run_scheduled") {
+      const nowIso = new Date().toISOString();
+      const istFormatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        hour12: false,
+      });
+      const istParts = Object.fromEntries(istFormatter.formatToParts(new Date()).map((p) => [p.type, p.value]));
+      const todayIST = `${istParts.year}-${istParts.month}-${istParts.day}`;
+      const currentHourIST = istParts.hour;
+
+      // 1. Find due scheduled campaigns
+      const { data: dueCampaigns } = await supabaseAdmin
+        .from("notification_campaigns")
+        .select("id")
+        .eq("status", "SCHEDULED")
+        .lte("scheduled_at", nowIso)
+        .limit(10);
+
+      // 2. Find due enabled automation rules matching current IST hour & cooldown
+      const { data: rules } = await supabaseAdmin
+        .from("notification_automation_rules")
+        .select("*")
+        .eq("is_enabled", true)
+        .not("schedule_time", "is", null);
+
+      const { data: templates } = await supabaseAdmin.from("notification_templates").select("*").eq("is_active", true);
+      const tplMap = new Map((templates || []).map((t: any) => [t.template_key, t]));
+
+      let fcmAccessToken: string | null = null;
+      let fcmProjectId: string | null = null;
+      if (hasAndroidPush) {
+        try {
+          const sa = JSON.parse(rawSa);
+          fcmProjectId = sa.project_id;
+          fcmAccessToken = await getGoogleAccessToken(sa);
+        } catch (e: any) {
+          console.error("[smart-notification-dispatcher] Cron FCM OAuth init error:", e?.message || e);
+        }
+      }
+      if (hasWebPush) {
+        webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey, vapidPrivateKey);
+      }
+
+      const ruleResults: Array<{ ruleKey: string; targeted: number; delivered: number }> = [];
+      for (const rule of rules || []) {
+        const ruleHour = String(rule.schedule_time || "").slice(0, 2);
+        if (ruleHour !== currentHourIST) continue;
+        if (rule.last_executed_at) {
+          const elapsedHours = (Date.now() - new Date(rule.last_executed_at).getTime()) / 3600000;
+          if (elapsedHours < Math.max(1, Number(rule.cooldown_hours || 24) - 0.5)) continue;
+        }
+
+        const tpl = tplMap.get(rule.template_key);
+        if (!tpl) continue;
+
+        const segmentMap: Record<string, string> = {
+          premium_expiry_warning: "expiring_premium",
+          renewal_reminder: "expired_premium",
+          daily_study_reminder: "active_users",
+          inactivity_recovery: "inactive_users",
+          daily_challenge_alert: "all",
+        };
+        const segmentType = segmentMap[rule.rule_key] || "all";
+
+        const { data: segRes } = await supabaseAdmin.rpc("compute_notification_segment", {
+          p_filters: { segmentType },
+          p_limit: 500,
+        });
+        const uids: string[] = Array.isArray(segRes?.userIds) ? segRes.userIds : [];
+        if (uids.length === 0) {
+          await supabaseAdmin
+            .from("notification_automation_rules")
+            .update({ last_executed_at: nowIso, updated_at: nowIso })
+            .eq("id", rule.id);
+          ruleResults.push({ ruleKey: rule.rule_key, targeted: 0, delivered: 0 });
+          continue;
+        }
+
+        const { data: profs } = await supabaseAdmin
+          .from("profiles")
+          .select("id, display_name, target_exam, premium_until")
+          .in("id", uids);
+        const { data: prefs } = await supabaseAdmin
+          .from("notification_student_preferences")
+          .select("*")
+          .in("user_id", uids);
+        const profMap = new Map((profs || []).map((p: any) => [p.id, p]));
+        const prefMap = new Map((prefs || []).map((p: any) => [p.user_id, p]));
+
+        const directRows: any[] = [];
+        const queueRows: any[] = [];
+        const ruleChannels: string[] = Array.isArray(rule.channels) ? rule.channels : ["in_app", "web_push"];
+        const titleTemplate = tpl.title_hi || tpl.title_en;
+        const msgTemplate = tpl.message_hi || tpl.message_en;
+
+        const pushTargets: Array<{ uid: string; title: string; body: string }> = [];
+
+        for (const uid of uids) {
+          const pPref = prefMap.get(uid);
+          if (pPref?.opted_out_all) continue;
+          const sProf = profMap.get(uid);
+          const vars: Record<string, string> = {
+            student_name: sProf?.display_name || "अभ्यर्थी",
+            exam_name: sProf?.target_exam || "RPSC / RSMSSB",
+            expiry_date: sProf?.premium_until ? new Date(sProf.premium_until).toLocaleDateString("en-IN") : "N/A",
+            revision_count: "5+",
+            test_name: "दैनिक 20-20 चैलेंज",
+            score: "",
+          };
+          const title = renderVariables(titleTemplate, vars);
+          const messageBody = renderVariables(msgTemplate, vars);
+          pushTargets.push({ uid, title, body: messageBody });
+
+          if (ruleChannels.includes("in_app")) {
+            directRows.push({
+              user_id: uid,
+              title,
+              message: messageBody,
+              type: rule.priority === "urgent" ? "warning" : "info",
+            });
+            queueRows.push({
+              automation_rule_key: rule.rule_key,
+              user_id: uid,
+              channel: "in_app",
+              idempotency_key: `auto_${rule.rule_key}_${todayIST}_${uid}_in_app`,
+              status: "DELIVERED",
+              payload: { title, body: messageBody },
+              attempt_count: 1,
+            });
+          }
+        }
+
+        let delivered = 0;
+        if (directRows.length > 0) {
+          const { error: dErr } = await supabaseAdmin.from("user_direct_notifications").insert(directRows);
+          if (!dErr) delivered += directRows.length;
+        }
+        if (queueRows.length > 0) {
+          await supabaseAdmin
+            .from("notification_delivery_queue")
+            .upsert(queueRows, { onConflict: "idempotency_key", ignoreDuplicates: true });
+        }
+
+        // Send Web Push + Android FCM v1 for the rule
+        if (pushTargets.length > 0 && hasWebPush) {
+          const targetUids = pushTargets.map((t) => t.uid);
+          const { data: webRows } = await supabaseAdmin
+            .from("push_subscriptions")
+            .select("id, user_id, endpoint, p256dh, auth")
+            .in("user_id", targetUids)
+            .eq("is_active", true);
+          const targetMap = new Map(pushTargets.map((t) => [t.uid, t]));
+          const staleWebIds: string[] = [];
+          for (const sub of webRows || []) {
+            const msg = targetMap.get(sub.user_id);
+            if (!msg) continue;
+            try {
+              await webpush.sendNotification(
+                { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+                JSON.stringify({ title: msg.title, body: msg.body, url: "/", tag: `disha-auto-${rule.rule_key}` })
+              );
+              delivered++;
+            } catch (err: any) {
+              if (err?.statusCode === 404 || err?.statusCode === 410) staleWebIds.push(sub.id);
+            }
+          }
+          if (staleWebIds.length > 0) {
+            await supabaseAdmin.from("push_subscriptions").update({ is_active: false }).in("id", staleWebIds);
+          }
+        }
+
+        if (pushTargets.length > 0 && hasAndroidPush && fcmAccessToken && fcmProjectId) {
+          const targetUids = pushTargets.map((t) => t.uid);
+          const { data: fcmRows } = await supabaseAdmin
+            .from("fcm_tokens")
+            .select("id, user_id, token")
+            .in("user_id", targetUids)
+            .eq("is_active", true);
+          const targetMap = new Map(pushTargets.map((t) => [t.uid, t]));
+          const staleFcmIds: string[] = [];
+          const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+          for (const row of fcmRows || []) {
+            const msg = targetMap.get(row.user_id);
+            if (!msg) continue;
+            const resp = await fetch(fcmEndpoint, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${fcmAccessToken}`, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: {
+                  token: row.token,
+                  notification: { title: msg.title, body: msg.body },
+                  data: { mode: "automation", ruleKey: rule.rule_key },
+                  android: { priority: "high", notification: { sound: "default", channel_id: "disha_default_channel" } },
+                },
+              }),
+            });
+            if (resp.ok) {
+              delivered++;
+            } else {
+              const errBody = await resp.text().catch(() => "");
+              if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) staleFcmIds.push(row.id);
+            }
+          }
+          if (staleFcmIds.length > 0) {
+            await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleFcmIds);
+          }
+        }
+
+        await supabaseAdmin
+          .from("notification_automation_rules")
+          .update({
+            last_executed_at: nowIso,
+            total_triggered_count: (rule.total_triggered_count || 0) + 1,
+            updated_at: nowIso,
+          })
+          .eq("id", rule.id);
+
+        ruleResults.push({ ruleKey: rule.rule_key, targeted: uids.length, delivered });
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          istHour: currentHourIST,
+          dueScheduledCampaigns: (dueCampaigns || []).map((c: any) => c.id),
+          ruleResults,
         }),
         { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
       );

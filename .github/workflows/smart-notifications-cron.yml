@@ -1,0 +1,34 @@
+name: Smart Notification Auto-Dispatch
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch-scheduled:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run scheduled notification rules and campaigns
+        env:
+          RECONCILE_SECRET: ${{ secrets.RECONCILE_SECRET }}
+        run: |
+          if [ -z "$RECONCILE_SECRET" ]; then
+            echo "::warning::RECONCILE_SECRET is not set in GitHub Repository Secrets. Add it under Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "https://eaidivceejkdqsshlraj.supabase.co/functions/v1/smart-notification-dispatcher" \
+            -H "Content-Type: application/json" \
+            -H "x-reconcile-secret: $RECONCILE_SECRET" \
+            -d '{"action":"run_scheduled"}')
+
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP $http_code: $body"
+
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "::error::smart-notification-dispatcher run_scheduled failed with HTTP $http_code"
+            exit 1
+          fi

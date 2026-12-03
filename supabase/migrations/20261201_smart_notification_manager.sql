@@ -285,6 +285,7 @@ CREATE TABLE IF NOT EXISTS public.notification_delivery_queue (
       'ACCEPTED_BY_PROVIDER',
       'DELIVERED',
       'FAILED',
+      'SKIPPED',
       'SUPPRESSED_QUIET_HOURS',
       'SUPPRESSED_FREQ_CAP',
       'SUPPRESSED_OPT_OUT',
