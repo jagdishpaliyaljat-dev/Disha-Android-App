@@ -392,7 +392,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </motion.button>
-                  {(idx + 1) % 6 === 0 && (
+                  {(idx + 1) % 6 === 0 && vipEnabled && (
                     <div className="col-span-full">
                       <NativeInFeedAdCard />
                     </div>

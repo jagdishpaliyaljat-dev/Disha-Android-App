@@ -9,6 +9,7 @@ import {
 } from '../../utils/admobService';
 import { loadUserProfile } from '../../utils/userProfileStorage';
 import { isAdFreeEntitled } from '../../services/payment/featureAccessService';
+import { isVipProgramEnabled } from '../../services/payment/premiumConfigService';
 import { triggerHaptic } from '../../utils/audioFeedback';
 
 interface NativeInFeedAdCardProps {
@@ -23,6 +24,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   screenId = 'chapters',
 }) => {
   const [config, setConfig] = useState<AdMobConfig>(() => loadAdMobConfig());
+  const [vipEnabled, setVipEnabled] = useState<boolean>(() => isVipProgramEnabled());
   const userProfile = loadUserProfile();
   const isPro = isAdFreeEntitled(userProfile);
 
@@ -30,12 +32,23 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     const handleUpdate = () => {
       setConfig(loadAdMobConfig());
     };
+    const handleVipSync = () => {
+      setVipEnabled(isVipProgramEnabled());
+    };
     window.addEventListener('disha_admob_config_changed', handleUpdate);
-    return () => window.removeEventListener('disha_admob_config_changed', handleUpdate);
+    window.addEventListener('disha_vip_program_updated', handleVipSync);
+    window.addEventListener('disha_premium_config_updated', handleVipSync);
+    window.addEventListener('disha_plans_updated', handleVipSync);
+    return () => {
+      window.removeEventListener('disha_admob_config_changed', handleUpdate);
+      window.removeEventListener('disha_vip_program_updated', handleVipSync);
+      window.removeEventListener('disha_premium_config_updated', handleVipSync);
+      window.removeEventListener('disha_plans_updated', handleVipSync);
+    };
   }, []);
 
-  // VIP exemption, global disable, or screen-wise restriction
-  if (isUserExemptFromAds(isPro, config) || !canShowAdOnScreen(screenId, 'native', isPro)) {
+  // Hide VIP promo card whenever VIP & Payments are paused from Admin, or user is exempt from ads
+  if (!vipEnabled || isUserExemptFromAds(isPro, config) || !canShowAdOnScreen(screenId, 'native', isPro)) {
     return null;
   }
 
