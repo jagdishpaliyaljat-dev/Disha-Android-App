@@ -1,4 +1,5 @@
 import * as React from "react";
+import { triggerAdminToast } from "../../utils/adminToast";
 import {
   CheckCircle2,
   XCircle,
@@ -38,7 +39,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
 
   const handleAutoInjectLinks = () => {
     if (!article.blocks || article.blocks.length === 0) {
-      alert("No content blocks to process.");
+      triggerAdminToast("No content blocks to process.", "error");
       return;
     }
 
@@ -48,8 +49,9 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
       blocks: res.blocks,
     });
 
-    alert(
-      `Auto-Link Complete!\n• Internal Links Added: ${res.internalLinksCount}\n• External Links Added: ${res.externalLinksCount}`
+    triggerAdminToast(
+      `Auto-Link Complete: ${res.internalLinksCount} internal, ${res.externalLinksCount} external links added.`,
+      "success"
     );
   };
 

@@ -261,7 +261,7 @@ export function AdminNewsSection({
     if (e) e.preventDefault();
     const target = articleToSave || editingArticle;
     if (!target?.title) {
-      alert("Title is required.");
+      setNotification({ type: "error", message: "Title is required." });
       return;
     }
 
@@ -318,7 +318,7 @@ export function AdminNewsSection({
       setNotification({ type: "success", message: updated.isPinned ? "Article pinned to top!" : "Article unpinned." });
       setTimeout(() => setNotification(null), 2500);
     } catch (err: any) {
-      alert("Failed to update pin status: " + err.message);
+      setNotification({ type: "error", message: "Failed to update pin status: " + err.message });
     }
   };
 
@@ -330,7 +330,7 @@ export function AdminNewsSection({
       setNotification({ type: "success", message: updated.isFeatured ? "Article marked as featured!" : "Article unfeatured." });
       setTimeout(() => setNotification(null), 2500);
     } catch (err: any) {
-      alert("Failed to update featured status: " + err.message);
+      setNotification({ type: "error", message: "Failed to update featured status: " + err.message });
     }
   };
 
@@ -358,7 +358,7 @@ export function AdminNewsSection({
       setNotification({ type: "success", message: `Updated ${selectedIds.length} article(s) to ${status}.` });
       setTimeout(() => setNotification(null), 3000);
     } catch (err: any) {
-      alert("Bulk update failed: " + err.message);
+      setNotification({ type: "error", message: "Bulk update failed: " + err.message });
     }
   };
 
@@ -426,8 +426,14 @@ export function AdminNewsSection({
     }
   };
 
-  const handleMigrateSlugs = async () => {
-    if (!confirm("This will automatically generate slugs for all articles that are missing them. Continue?")) return;
+  const [isMigrateSlugsConfirmOpen, setIsMigrateSlugsConfirmOpen] = React.useState(false);
+
+  const handleMigrateSlugs = () => {
+    setIsMigrateSlugsConfirmOpen(true);
+  };
+
+  const executeMigrateSlugs = async () => {
+    setIsMigrateSlugsConfirmOpen(false);
     setActionLoading("migrate-slugs");
     try {
       const res = await migrateMissingSlugsAdmin();
@@ -444,7 +450,7 @@ export function AdminNewsSection({
   // AI Write Call
   const handleGenerateAiArticle = async () => {
     if (!aiTopic.trim()) {
-      alert("Please enter a topic for AI generation.");
+      setNotification({ type: "error", message: "Please enter a topic for AI generation." });
       return;
     }
     setAiGenerating(true);
@@ -467,10 +473,10 @@ export function AdminNewsSection({
         setNotification({ type: "success", message: "AI article generated! Review and publish below." });
         setTimeout(() => setNotification(null), 4000);
       } else {
-        alert(data.error || "Failed to generate AI article.");
+        setNotification({ type: "error", message: data.error || "Failed to generate AI article." });
       }
     } catch (err: any) {
-      alert("Error calling AI service: " + err.message);
+      setNotification({ type: "error", message: "Error calling AI service: " + err.message });
     } finally {
       setAiGenerating(false);
     }
@@ -479,7 +485,7 @@ export function AdminNewsSection({
   // AI SEO Auto-Optimize
   const handleAiOptimizeSeo = async () => {
     if (!editingArticle?.title) {
-      alert("Please enter an article title first.");
+      setNotification({ type: "error", message: "Please enter an article title first." });
       return;
     }
     setAiGenerating(true);
@@ -505,10 +511,10 @@ export function AdminNewsSection({
         setNotification({ type: "success", message: "SEO fields auto-optimized with AI!" });
         setTimeout(() => setNotification(null), 3000);
       } else {
-        alert(data.error || "AI SEO optimization failed.");
+        setNotification({ type: "error", message: data.error || "AI SEO optimization failed." });
       }
     } catch (err: any) {
-      alert("Error calling AI service: " + err.message);
+      setNotification({ type: "error", message: "Error calling AI service: " + err.message });
     } finally {
       setAiGenerating(false);
     }
@@ -1220,6 +1226,18 @@ export function AdminNewsSection({
         isDeleting={false}
         onConfirm={executeDeleteCategory}
         onClose={() => setCategoryDeleteTarget(null)}
+      />
+
+      {/* Confirm Migrate Slugs Dialog */}
+      <ConfirmDialog
+        isOpen={isMigrateSlugsConfirmOpen}
+        title="Migrate Missing Slugs"
+        message="This will automatically generate slugs for all articles that are missing them. Continue?"
+        confirmText="Continue"
+        cancelText="Cancel"
+        isDeleting={actionLoading === "migrate-slugs"}
+        onConfirm={executeMigrateSlugs}
+        onClose={() => setIsMigrateSlugsConfirmOpen(false)}
       />
     </div>
   );

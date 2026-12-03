@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 import { fetchContactMessages, updateContactMessageStatus, deleteContactMessage, type ContactMessage } from "../../utils/contactStorage";
+import { triggerAdminToast } from "../../utils/adminToast";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({ onBackToAdmin }) => {
   const [messages, setMessages] = React.useState<ContactMessage[]>([]);
@@ -28,6 +30,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({
   const [filterStatus, setFilterStatus] = React.useState<string>("all");
   const [selectedMessage, setSelectedMessage] = React.useState<ContactMessage | null>(null);
   const [isDeleting, setIsDeleting] = React.useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = React.useState<string | null>(null);
 
   const fetchMessages = async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -48,23 +51,30 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({
     fetchMessages();
   }, []);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Are you sure you want to delete this message?")) return;
+  const handleDelete = (id: string) => {
+    setPendingDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    const id = pendingDeleteId;
+    if (!id) return;
     setIsDeleting(id);
     try {
       const ok = await deleteContactMessage(id);
       if (!ok) {
-        alert("Message could not be deleted. Please check your permissions and try again.");
+        triggerAdminToast("Message could not be deleted. Please check your permissions and try again.", "error");
         return;
       }
       const updated = messages.filter(m => m.id !== id);
       setMessages(updated);
       if (selectedMessage?.id === id) setSelectedMessage(null);
+      triggerAdminToast("Message deleted.", "delete");
     } catch (err) {
       console.error("Failed to delete message:", err);
-      alert("Failed to delete message. Please try again.");
+      triggerAdminToast("Failed to delete message. Please try again.", "error");
     } finally {
       setIsDeleting(null);
+      setPendingDeleteId(null);
     }
   };
 
@@ -72,7 +82,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({
     try {
       const ok = await updateContactMessageStatus(id, newStatus);
       if (!ok) {
-        alert("Message status could not be updated. Please check your permissions and try again.");
+        triggerAdminToast("Message status could not be updated. Please check your permissions and try again.", "error");
         return;
       }
       const updated = messages.map(m => m.id === id ? { ...m, status: newStatus } : m);
@@ -311,6 +321,15 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!pendingDeleteId}
+        title="Delete Message"
+        message="Are you sure you want to delete this message?"
+        isDeleting={!!isDeleting}
+        onConfirm={confirmDelete}
+        onClose={() => setPendingDeleteId(null)}
+      />
     </div>
   );
 };

@@ -209,16 +209,30 @@ export async function searchStudentDirectory(
 
       if (query.search?.trim()) {
         const term = query.search.trim();
-        q = q.or(`display_name.ilike.%${term}%,email.ilike.%${term}%,target_exam.ilike.%${term}%`);
+        q = q.or(`display_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,target_exam.ilike.%${term}%`);
       }
       if (query.exam && query.exam !== 'all') {
-        q = q.eq('target_exam', query.exam);
+        q = q.ilike('target_exam', `%${query.exam}%`);
       }
-      if (query.status === 'blocked') {
+      if (query.status === 'active') {
+        q = q.eq('blocked', false);
+      } else if (query.status === 'blocked') {
         q = q.eq('blocked', true);
+      } else if (query.status === 'restricted') {
+        q = q.gt('account_restricted_until', new Date().toISOString());
+      } else if (query.status === 'suspicious') {
+        q = q.eq('suspicious_flag', true);
+      } else if (query.status === 'deletion_requested') {
+        q = q.in('deletion_status', ['requested', 'processing']);
       }
       if (query.membership === 'premium') {
         q = q.eq('is_premium', true);
+      } else if (query.membership === 'expiring_7d') {
+        const nowIso = new Date().toISOString();
+        const sevenDaysIso = new Date(Date.now() + 7 * 86400_000).toISOString();
+        q = q.eq('is_premium', true).gte('premium_until', nowIso).lte('premium_until', sevenDaysIso);
+      } else if (query.membership === 'expired') {
+        q = q.eq('is_premium', false).lte('premium_until', new Date().toISOString());
       } else if (query.membership === 'free') {
         q = q.eq('is_premium', false);
       }
@@ -282,6 +296,42 @@ export async function searchStudentDirectory(
 // 3. 14-SECTION 360° STUDENT PROFILE (REAL DB DATA ONLY)
 // ============================================================================
 
+const mapSupportTicketRow = (t: any): StudentSupportTicket => ({
+  id: String(t.id),
+  ticketNumber: t.ticketNumber || t.ticket_number || '',
+  userId: t.userId ?? t.user_id ?? null,
+  userEmail: t.userEmail ?? t.user_email ?? null,
+  userName: t.userName ?? t.user_name ?? null,
+  source: t.source || 'in_app',
+  linkedContactId: t.linkedContactId ?? t.linked_contact_id ?? null,
+  linkedReportId: t.linkedReportId ?? t.linked_report_id ?? null,
+  category: t.category || 'other',
+  priority: t.priority || 'normal',
+  status: t.status || 'open',
+  subject: t.subject || '',
+  description: t.description || '',
+  assignedTo: t.assignedTo ?? t.assigned_to ?? null,
+  assignedToEmail: t.assignedToEmail ?? t.assigned_to_email ?? null,
+  firstResponseAt: t.firstResponseAt ?? t.first_response_at ?? null,
+  resolvedAt: t.resolvedAt ?? t.resolved_at ?? null,
+  resolutionNotes: t.resolutionNotes ?? t.resolution_notes ?? null,
+  createdAt: t.createdAt || t.created_at || new Date().toISOString(),
+  updatedAt: t.updatedAt || t.updated_at || t.createdAt || t.created_at || new Date().toISOString(),
+});
+
+const mapOverrideRow = (ov: any): StudentEntitlementOverride => ({
+  id: String(ov.id),
+  featureKey: ov.featureKey || ov.feature_key || '',
+  overrideType: ov.overrideType || ov.override_type || 'grant',
+  customDailyLimit: ov.customDailyLimit ?? ov.custom_daily_limit ?? null,
+  customMonthlyLimit: ov.customMonthlyLimit ?? ov.custom_monthly_limit ?? null,
+  expiresAt: ov.expiresAt ?? ov.expires_at ?? null,
+  reason: ov.reason || '',
+  grantedByEmail: ov.grantedByEmail ?? ov.granted_by_email ?? null,
+  isActive: Boolean(ov.isActive ?? ov.is_active),
+  createdAt: ov.createdAt || ov.created_at || new Date().toISOString(),
+});
+
 export async function fetchStudent360Profile(
   userId: string,
   role: CrmAdminRole = 'super_admin'
@@ -306,30 +356,93 @@ export async function fetchStudent360Profile(
           },
           payments: canViewPayments ? (d.payments || []) : [],
           can_view_payments: canViewPayments && Boolean(d.can_view_payments),
+          support_tickets: Array.isArray(d.support_tickets) ? d.support_tickets.map(mapSupportTicketRow) : [],
+          entitlement_overrides: Array.isArray(d.entitlement_overrides) ? d.entitlement_overrides.map(mapOverrideRow) : [],
         } as Student360Profile;
       }
-    } catch {}
+      if (error) {
+        console.warn('[CRM] crm_get_student_360 RPC fallback:', error.message);
+      }
+    } catch (err: any) {
+      console.warn('[CRM] crm_get_student_360 RPC exception:', err?.message);
+    }
 
     // Direct parallel fallback when RPC isn't yet deployed
     try {
-      const [profRes, sessRes, quizRes, subRes, orderRes, repRes, notifRes] = await Promise.allSettled([
+      const [
+        profRes,
+        sessRes,
+        quizRes,
+        attemptsRes,
+        mockRes,
+        bookmarkRes,
+        subRes,
+        orderRes,
+        ticketRes,
+        repRes,
+        notifRes,
+        notesRes,
+        overrideRes,
+        auditRes,
+      ] = await Promise.allSettled([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('user_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
         supabase.from('quiz_attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('live_test_submissions').select('submission_id,test_id,test_title,score,total_marks,accuracy,time_spent_seconds,submitted_at').eq('user_id', userId).order('submitted_at', { ascending: false }).limit(30),
+        supabase.from('bookmarks').select('id,question_id,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
         supabase.from('user_subscriptions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         canViewPayments
           ? supabase.from('orders').select('order_id,plan_id,amount,currency,status,cf_payment_id,payment_method,platform,paid_at,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20)
           : Promise.resolve({ data: [] }),
+        supabase.from('student_support_tickets').select('id,ticket_number,subject,category,priority,status,assigned_to_email,first_response_at,resolved_at,created_at,updated_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('question_reports').select('id,question_id,question_text,reason,status,source_exam,resolved_at,created_at').eq('reporter_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('user_direct_notifications').select('id,title,message,type,is_read,read_at,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('student_admin_notes').select('id,category,note,is_pinned,author_email,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('student_entitlement_overrides').select('id,feature_key,override_type,custom_daily_limit,custom_monthly_limit,expires_at,reason,granted_by_email,is_active,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('admin_audit_logs').select('id,module,action,actor_email,actor_role,reason,details,created_at').eq('target_user_id', userId).order('created_at', { ascending: false }).limit(30),
       ]);
 
       const prof = profRes.status === 'fulfilled' ? profRes.value.data : null;
       if (!prof) return null;
 
-      const attempts = quizRes.status === 'fulfilled' && Array.isArray(quizRes.value.data) ? quizRes.value.data : [];
-      const totalQ = attempts.reduce((s: number, a: any) => s + Number(a.total_q || 0), 0);
-      const totalC = attempts.reduce((s: number, a: any) => s + Number(a.correct_q || 0), 0);
+      const quizAttempts = quizRes.status === 'fulfilled' && Array.isArray(quizRes.value.data) ? quizRes.value.data : [];
+      const legacyAttempts = attemptsRes.status === 'fulfilled' && Array.isArray(attemptsRes.value.data) ? attemptsRes.value.data : [];
+      const normalizedAttempts = [
+        ...quizAttempts.map((a: any) => ({
+          id: String(a.id),
+          title: a.topic_name || a.topic_id || 'Practice',
+          subject: a.subject || 'General',
+          exam_type: a.exam_type,
+          total_q: Number(a.total_q || 0),
+          correct_q: Number(a.correct_q || 0),
+          wrong_q: Number(a.wrong_q || 0),
+          score_pct: Number(a.score_pct || 0),
+          duration_sec: Number(a.duration_sec || 0),
+          platform: a.platform || 'web',
+          created_at: a.created_at,
+        })),
+        ...legacyAttempts.map((a: any) => {
+          const total = Number(a.total_questions || 0);
+          const correct = Number(a.score || 0);
+          return {
+            id: String(a.id),
+            title: a.topic_id || 'Practice Quiz',
+            subject: a.subject_id || 'General',
+            exam_type: undefined,
+            total_q: total,
+            correct_q: correct,
+            wrong_q: Math.max(0, total - correct),
+            score_pct: total > 0 ? Math.round((correct / total) * 1000) / 10 : 0,
+            duration_sec: Number(a.time_spent_seconds || 0),
+            platform: 'web',
+            created_at: a.created_at,
+          };
+        }),
+      ].sort((a, b) => Date.parse(b.created_at || '') - Date.parse(a.created_at || ''));
+
+      const totalQ = normalizedAttempts.reduce((s, a) => s + a.total_q, 0);
+      const totalC = normalizedAttempts.reduce((s, a) => s + a.correct_q, 0);
 
       return {
         profile: {
@@ -359,38 +472,52 @@ export async function fetchStudent360Profile(
           last_login_at: prof.last_login_at || prof.updated_at || prof.created_at,
         },
         sessions: sessRes.status === 'fulfilled' && Array.isArray(sessRes.value.data) ? sessRes.value.data : [],
-        practice_attempts: attempts.map((a: any) => ({
-          id: a.id,
-          title: a.topic_name || a.topic_id || 'Practice',
-          subject: a.subject || 'General',
-          exam_type: a.exam_type,
-          total_q: Number(a.total_q || 0),
-          correct_q: Number(a.correct_q || 0),
-          wrong_q: Number(a.wrong_q || 0),
-          score_pct: Number(a.score_pct || 0),
-          duration_sec: Number(a.duration_sec || 0),
-          platform: a.platform || 'web',
-          created_at: a.created_at,
-        })),
+        practice_attempts: normalizedAttempts,
         attempt_summary: {
-          total_attempts: attempts.length,
+          total_attempts: normalizedAttempts.length,
           total_correct: totalC,
           total_questions: totalQ,
           accuracy_pct: totalQ > 0 ? Math.round((totalC / totalQ) * 1000) / 10 : 0,
         },
-        mock_tests: [],
-        bookmarks: [],
+        mock_tests: mockRes.status === 'fulfilled' && Array.isArray(mockRes.value.data) ? mockRes.value.data : [],
+        bookmarks: bookmarkRes.status === 'fulfilled' && Array.isArray(bookmarkRes.value.data) ? bookmarkRes.value.data : [],
         subscriptions: subRes.status === 'fulfilled' && Array.isArray(subRes.value.data) ? subRes.value.data : [],
         payments: canViewPayments && orderRes.status === 'fulfilled' && Array.isArray((orderRes.value as any).data) ? (orderRes.value as any).data : [],
         can_view_payments: canViewPayments,
-        support_tickets: [],
+        support_tickets: ticketRes.status === 'fulfilled' && Array.isArray(ticketRes.value.data)
+          ? ticketRes.value.data.map(mapSupportTicketRow)
+          : [],
         question_reports: repRes.status === 'fulfilled' && Array.isArray(repRes.value.data) ? repRes.value.data : [],
         notifications: notifRes.status === 'fulfilled' && Array.isArray(notifRes.value.data) ? notifRes.value.data : [],
-        admin_notes: [],
-        entitlement_overrides: [],
-        admin_actions: [],
+        admin_notes: notesRes.status === 'fulfilled' && Array.isArray(notesRes.value.data)
+          ? notesRes.value.data.map((n: any) => ({
+              id: n.id,
+              category: n.category,
+              note: n.note,
+              isPinned: Boolean(n.is_pinned),
+              authorEmail: n.author_email,
+              createdAt: n.created_at,
+            }))
+          : [],
+        entitlement_overrides: overrideRes.status === 'fulfilled' && Array.isArray(overrideRes.value.data)
+          ? overrideRes.value.data.map(mapOverrideRow)
+          : [],
+        admin_actions: auditRes.status === 'fulfilled' && Array.isArray(auditRes.value.data)
+          ? auditRes.value.data.map((a: any) => ({
+              id: String(a.id),
+              module: a.module,
+              action: a.action,
+              actorEmail: a.actor_email,
+              actorRole: a.actor_role,
+              reason: a.reason,
+              details: a.details || {},
+              createdAt: a.created_at,
+            }))
+          : [],
       };
-    } catch {}
+    } catch (err: any) {
+      console.warn('[CRM] fetchStudent360Profile fallback failed:', err?.message);
+    }
   }
 
   return null;
@@ -1005,6 +1132,10 @@ export async function sendDirectStudentNotification(params: {
   actorEmail?: string;
   actorRole?: CrmAdminRole;
 }): Promise<{ success: boolean; error?: string }> {
+  const role = params.actorRole || 'readonly_analyst';
+  if (!hasCrmPermission(role, 'manage_support_tickets') && !hasCrmPermission(role, 'edit_student_info')) {
+    return { success: false, error: 'Unauthorized: Role cannot send direct student notifications.' };
+  }
   const title = params.title.trim();
   const message = params.message.trim();
   if (!params.studentId) return { success: false, error: 'Student ID is required.' };
@@ -1013,30 +1144,51 @@ export async function sendDirectStudentNotification(params: {
   const notifType = params.type || 'info';
   if (!isTestEnv() && isSupabaseConfigured()) {
     try {
-      const { error } = await supabase.from('user_direct_notifications').insert({
-        user_id: params.studentId,
-        title,
-        message,
-        type: notifType,
-      });
-      if (error) return { success: false, error: error.message };
-
-      try {
-        await supabase.from('admin_audit_logs').insert({
-          module: 'notifications',
+      const { data, error } = await supabase.functions.invoke('admin-crm-config', {
+        body: {
           action: 'send_direct_notification',
-          actor_email: params.actorEmail || 'admin',
-          actor_role: params.actorRole || 'super_admin',
-          target_user_id: params.studentId,
-          reason: `Direct notification: ${title}`,
-          details: { type: notifType },
-        });
-      } catch {}
+          targetUserId: params.studentId,
+          title,
+          message,
+          type: notifType,
+        },
+      });
+      if (!error && data?.success) return { success: true };
+      return { success: false, error: data?.error || error?.message || 'Failed to send notification' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Failed to send notification' };
     }
   }
 
+  return { success: true };
+}
+
+export async function permanentlyDeleteStudent(params: {
+  targetUserId: string;
+  reason: string;
+  role: CrmAdminRole;
+}): Promise<{ success: boolean; error?: string }> {
+  if (params.role !== 'super_admin') {
+    return { success: false, error: 'Unauthorized: Only Super Admin can permanently delete a user.' };
+  }
+  if (!params.targetUserId) {
+    return { success: false, error: 'Student ID is required.' };
+  }
+  if (!isTestEnv() && isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-crm-config', {
+        body: {
+          action: 'delete_user_permanently',
+          targetUserId: params.targetUserId,
+          reason: params.reason.trim() || 'Permanent deletion by Super Admin',
+        },
+      });
+      if (!error && data?.success) return { success: true };
+      return { success: false, error: data?.error || error?.message || 'Permanent deletion failed' };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Permanent deletion failed' };
+    }
+  }
   return { success: true };
 }
 

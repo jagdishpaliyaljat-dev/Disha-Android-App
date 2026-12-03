@@ -4,6 +4,7 @@ import { scanMcqCollectionDuplicates, McqScanResult } from "../../utils/scanMcqD
 import { AdminCard } from "./AdminCard";
 import { loadUserQuestionsStore, getCombinedChapters, getCombinedQuestions, saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { DuplicateQuestionsHubModal } from "./DuplicateQuestionsHubModal";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export const McqDuplicateScannerWidget: React.FC = () => {
   const [result, setResult] = React.useState<McqScanResult | null>(null);
@@ -14,6 +15,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
   const [expandedGroupIdx, setExpandedGroupIdx] = React.useState<number | null>(null);
   const [showExplanation, setShowExplanation] = React.useState(false);
   const [showHubModal, setShowHubModal] = React.useState(false);
+  const [pendingDuplicateId, setPendingDuplicateId] = React.useState<string | null>(null);
 
   // Active Store Counts
   const activeStats = React.useMemo(() => {
@@ -323,12 +325,9 @@ export const McqDuplicateScannerWidget: React.FC = () => {
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={async (e) => {
+                                    onClick={(e) => {
                                       e.stopPropagation();
-                                      if (!window.confirm(`Are you sure you want to delete this duplicate copy (ID: ${item.docId})?`)) return;
-                                      const { deleteQuestionFromSupabase } = await import("../../utils/supabaseSyncService");
-                                      await deleteQuestionFromSupabase(item.docId);
-                                      handleRunScan();
+                                      setPendingDuplicateId(item.docId);
                                     }}
                                     className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition-colors cursor-pointer"
                                     title="Delete this duplicate copy"
@@ -370,6 +369,20 @@ export const McqDuplicateScannerWidget: React.FC = () => {
           onQuestionsUpdated={handleRunScan}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={!!pendingDuplicateId}
+        title="Delete Duplicate Copy"
+        message={`Are you sure you want to delete this duplicate copy (ID: ${pendingDuplicateId})?`}
+        onConfirm={async () => {
+          if (!pendingDuplicateId) return;
+          const { deleteQuestionFromSupabase } = await import("../../utils/supabaseSyncService");
+          await deleteQuestionFromSupabase(pendingDuplicateId);
+          setPendingDuplicateId(null);
+          handleRunScan();
+        }}
+        onClose={() => setPendingDuplicateId(null)}
+      />
     </AdminCard>
   );
 };

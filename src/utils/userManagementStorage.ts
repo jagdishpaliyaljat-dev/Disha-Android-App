@@ -579,6 +579,7 @@ export async function deleteUserAccountFromFirestore(userId: string, _reason?: s
   const { error } = await supabase.from("profiles").delete().eq("id", userId);
   if (error) {
     console.warn("Failed to delete user from Supabase:", error.message);
+    throw new Error(error.message || "Failed to delete user from Supabase");
   }
 
   let localUsers = getLocalUsersDirectory().filter(u => u.id !== userId);

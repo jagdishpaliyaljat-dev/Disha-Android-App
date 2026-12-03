@@ -3,6 +3,7 @@ import { Chapter, Question } from "../types";
 import { FolderInput, MoveRight, Trash2, X, Sparkles, Loader2 } from "lucide-react";
 import { formatQuestionWithAI } from "../utils/aiFormatter";
 import { QuestionTable } from "./QuestionTable";
+import { triggerAdminToast } from "../utils/adminToast";
 
 // ==========================================
 // BULK MOVE QUESTIONS DIALOG
@@ -354,7 +355,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
       setAiSuccessMsg("✨ Question formatted and structured with AI!");
       setTimeout(() => setAiSuccessMsg(""), 4000);
     } catch (err: any) {
-      alert(err?.message || "Failed to format with AI.");
+      triggerAdminToast(err?.message || "Failed to format with AI.", "error");
     } finally {
       setIsFormatting(false);
     }

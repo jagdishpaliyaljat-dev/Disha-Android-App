@@ -1,4 +1,5 @@
 import * as React from "react";
+import { triggerAdminToast } from "../../utils/adminToast";
 import {
   FileSpreadsheet,
   Upload,
@@ -385,11 +386,11 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   const handleCommitImport = () => {
     const toImport = parsedRows.filter(r => r.selected && r.status !== "error");
     if (toImport.length === 0) {
-      alert("No valid questions selected for import.");
+      triggerAdminToast("No valid questions selected for import.", "error");
       return;
     }
     if (!selectedChapterId) {
-      alert("Please select a target Chapter before importing.");
+      triggerAdminToast("Please select a target Chapter before importing.", "error");
       return;
     }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { ExamCategory } from "../types";
 import { fetchExamCategories, saveExamCategory, deleteExamCategory } from "../utils/categoryStorage";
 import { X, Plus, Edit2, Trash2, Save, Tags, RefreshCw } from "lucide-react";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 
 interface ManageExamCategoriesModalProps {
   onClose: () => void;
@@ -79,9 +80,17 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const [pendingDeleteCategoryId, setPendingDeleteCategoryId] = useState<string | null>(null);
+
+  const handleDelete = (id: string) => {
     if (deletingCategoryId) return; // Block duplicate clicks
-    if (!confirm("Are you sure you want to delete this category?")) return;
+    setPendingDeleteCategoryId(id);
+  };
+
+  const confirmDeleteCategory = async () => {
+    const id = pendingDeleteCategoryId;
+    if (!id) return;
+    setPendingDeleteCategoryId(null);
 
     setDeletingCategoryId(id);
     setToastMessage(null);
@@ -272,6 +281,15 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!pendingDeleteCategoryId}
+        title="Delete Exam Category"
+        message="Are you sure you want to delete this category?"
+        isDeleting={!!deletingCategoryId}
+        onConfirm={confirmDeleteCategory}
+        onClose={() => setPendingDeleteCategoryId(null)}
+      />
     </div>
   );
 };

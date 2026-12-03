@@ -28,6 +28,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Question, Subject, Chapter, UserQuestionsStore } from "../../types";
+import { ConfirmDialog } from "./ConfirmDialog";
 import {
   QuestionReport,
   ObjectionStatus,
@@ -184,10 +185,17 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
     }
   };
 
-  const handleDeleteReport = async (reportId: string) => {
-    if (!confirm("क्या आप वाकई इस आपत्ति रिकॉर्ड को हटाना चाहते हैं?")) return;
-    await deleteReport(reportId);
-    setReports((prev) => prev.filter((r) => r.id !== reportId));
+  const [pendingDeleteReportId, setPendingDeleteReportId] = React.useState<string | null>(null);
+
+  const handleDeleteReport = (reportId: string) => {
+    setPendingDeleteReportId(reportId);
+  };
+
+  const confirmDeleteReport = async () => {
+    if (!pendingDeleteReportId) return;
+    await deleteReport(pendingDeleteReportId);
+    setReports((prev) => prev.filter((r) => r.id !== pendingDeleteReportId));
+    setPendingDeleteReportId(null);
     triggerAdminToast("आपत्ति रिकॉर्ड हटा दिया गया।", "info");
   };
 
@@ -259,11 +267,11 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
   const handleSaveQuestionAndResolve = async () => {
     if (!editingReport) return;
     if (!qText.trim()) {
-      alert("कृपया प्रश्न का विवरण दर्ज करें।");
+      triggerAdminToast("कृपया प्रश्न का विवरण दर्ज करें।", "error");
       return;
     }
     if (qOptions.some((opt) => !opt.trim())) {
-      alert("कोई भी विकल्प खाली नहीं होना चाहिए।");
+      triggerAdminToast("कोई भी विकल्प खाली नहीं होना चाहिए।", "error");
       return;
     }
 
@@ -993,6 +1001,13 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        isOpen={!!pendingDeleteReportId}
+        title="आपत्ति रिकॉर्ड हटाएं"
+        message="क्या आप वाकई इस आपत्ति रिकॉर्ड को हटाना चाहते हैं?"
+        onConfirm={confirmDeleteReport}
+        onClose={() => setPendingDeleteReportId(null)}
+      />
     </div>
   );
 };

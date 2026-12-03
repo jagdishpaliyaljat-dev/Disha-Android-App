@@ -663,13 +663,13 @@ export async function syncAdMobConfigToCloud(
     if (!appSettingErr) return true;
 
     // 3. Fallback to app_system_configs
-    await supabase.from('app_system_configs').upsert({
+    const { error: sysErr } = await supabase.from('app_system_configs').upsert({
       id: 'admob',
       config: toSave,
       updated_at: new Date().toISOString(),
     });
 
-    return true;
+    return !sysErr;
   } catch (err) {
     console.warn('Failed to sync AdMob config to Supabase:', err);
     if (typeof process !== 'undefined' && (process.env.VITEST || process.env.NODE_ENV === 'test')) {

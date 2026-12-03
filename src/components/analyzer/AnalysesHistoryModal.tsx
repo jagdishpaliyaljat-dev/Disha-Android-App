@@ -4,6 +4,7 @@ import { ExamPaperAnalysis } from "../../types";
 import { generateExamAnalysisPDF } from "../../utils/examPdfReport";
 import { canAccess } from "../../services/payment/featureAccessService";
 import { loadUserProfile } from "../../utils/userProfileStorage";
+import { ConfirmDialog } from "../admin/ConfirmDialog";
 import {
   X,
   History,
@@ -31,6 +32,8 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
   onClearAll,
   onClose,
 }) => {
+  const [showClearConfirm, setShowClearConfirm] = React.useState(false);
+
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs">
@@ -73,11 +76,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
             {analyses.length > 0 && onClearAll && (
               <button
                 type="button"
-                onClick={() => {
-                  if (window.confirm("Are you sure you want to delete all local exam analyses from this device?")) {
-                    onClearAll();
-                  }
-                }}
+                onClick={() => setShowClearConfirm(true)}
                 className="text-[10px] font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 hover:underline shrink-0 cursor-pointer"
               >
                 Clear All
@@ -186,6 +185,18 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
           </div>
         </motion.div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        title="Delete Local Analyses"
+        message="Are you sure you want to delete all local exam analyses from this device?"
+        confirmText="Delete All"
+        onConfirm={() => {
+          setShowClearConfirm(false);
+          onClearAll?.();
+        }}
+        onClose={() => setShowClearConfirm(false)}
+      />
     </AnimatePresence>
   );
 };

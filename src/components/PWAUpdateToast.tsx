@@ -1,8 +1,12 @@
 import React from "react";
+import { Capacitor } from '@capacitor/core';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { RefreshCw, X, Sparkles } from 'lucide-react';
 
 export const PWAUpdateToast: React.FC = () => {
+  if (Capacitor.isNativePlatform()) {
+    return null;
+  }
   return <PWAUpdateToastInner />;
 };
 

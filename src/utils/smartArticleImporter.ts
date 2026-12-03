@@ -126,13 +126,13 @@ export async function deleteCustomAutoLinkRule(id: string): Promise<void> {
 export const AUTO_INTERNAL_LINK_RULES: AutoLinkRule[] = [
   {
     keywords: ["Live Test", "Live Tests", "Mock Test", "Mock Tests", "मॉक टेस्ट", "ऑनलाइन टेस्ट", "Test Series", "टेस्ट सीरीज़"],
-    url: "/live_tests",
+    url: "/live-tests",
     type: "internal",
     description: "Live & Mock Tests Engine"
   },
   {
     keywords: ["Previous Year Questions", "Previous Year Papers", "PYQ", "PYQs", "पुराने प्रश्न पत्र", "पीवाइक्यू"],
-    url: "/pyq_vault",
+    url: "/pyq-vault",
     type: "internal",
     description: "PYQ Papers Vault"
   },

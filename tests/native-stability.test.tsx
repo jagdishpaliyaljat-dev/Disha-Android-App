@@ -168,18 +168,18 @@ describe('Task 1: Native Android Stability', () => {
   });
 
   describe('Deep Linking and Manifest Configuration', () => {
-    it('includes disha2020.in in AndroidManifest.xml intent-filter', () => {
+    it('includes dishapyq.online in AndroidManifest.xml intent-filter', () => {
       const manifestPath = path.resolve(import.meta.dirname, '../android/app/src/main/AndroidManifest.xml');
       const manifest = fs.readFileSync(manifestPath, 'utf8');
-      expect(manifest).toContain('android:host="disha2020.in"');
-      expect(manifest).toContain('android:host="www.disha2020.in"');
+      expect(manifest).toContain('android:host="dishapyq.online"');
+      expect(manifest).toContain('android:host="www.dishapyq.online"');
     });
 
-    it('includes disha2020.in in capacitor.config.ts allowNavigation', () => {
+    it('includes dishapyq.online in capacitor.config.ts allowNavigation', () => {
       const configPath = path.resolve(import.meta.dirname, '../capacitor.config.ts');
       const config = fs.readFileSync(configPath, 'utf8');
-      expect(config).toContain('disha2020.in');
-      expect(config).toContain('www.disha2020.in');
+      expect(config).toContain('dishapyq.online');
+      expect(config).toContain('www.dishapyq.online');
     });
   });
 });

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { triggerAdminToast } from "../../utils/adminToast";
 import {
   FileText,
   Upload,
@@ -121,21 +122,21 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
       let result: ParsedImportResult;
       if (activeInputTab === "paste") {
         if (!pastedText.trim()) {
-          alert("Please paste article content first.");
+          triggerAdminToast("Please paste article content first.", "error");
           setIsProcessing(false);
           return;
         }
         result = parseSmartText(pastedText, existingArticles, customRules);
       } else if (activeInputTab === "html") {
         if (!htmlInput.trim()) {
-          alert("Please enter HTML content first.");
+          triggerAdminToast("Please enter HTML content first.", "error");
           setIsProcessing(false);
           return;
         }
         result = parseSmartHtml(htmlInput, existingArticles, customRules);
       } else {
         if (!uploadedFile) {
-          alert("Please select a file to import (.docx, .txt, .html).");
+          triggerAdminToast("Please select a file to import (.docx, .txt, .html).", "error");
           setIsProcessing(false);
           return;
         }
@@ -146,7 +147,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
       setEditingArticleData(result.article);
       setCurrentStage("structuring");
     } catch (err: any) {
-      alert("Failed to process article: " + (err.message || "Unknown error"));
+      triggerAdminToast("Failed to process article: " + (err.message || "Unknown error"), "error");
     } finally {
       setIsProcessing(false);
     }
@@ -274,12 +275,12 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
       ...prev,
       blocks: [...(prev?.blocks || []), newBlock]
     }));
-    alert(`Internal link box added for "${suggestion.title}"!`);
+    triggerAdminToast(`Internal link box added for "${suggestion.title}"!`, "success");
   };
 
   const handleFinalSave = async (status: "published" | "draft", overrideExistingId?: string) => {
     if (!editingArticleData?.title) {
-      alert("Article title is required.");
+      triggerAdminToast("Article title is required.", "error");
       return;
     }
 
@@ -306,7 +307,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
       } else if (err.message?.includes("Document size")) {
         errMsg = "Error: Article content exceeds payload size limit. Try removing some blocks or breaking the article into two parts.";
       }
-      alert("Failed to save imported article: " + errMsg);
+      triggerAdminToast("Failed to save imported article: " + errMsg, "error");
     } finally {
       setSaveLoading(false);
       setSaveProgress(null);
@@ -1457,7 +1458,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                                 }
                               });
                             }
-                            alert(`Auto-linked ${res.internalLinksCount} internal and ${res.externalLinksCount} external links across article blocks!`);
+                            triggerAdminToast(`Auto-linked ${res.internalLinksCount} internal and ${res.externalLinksCount} external links across article blocks!`, "success");
                           }}
                           className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-black flex items-center justify-center gap-1.5 transition-all shrink-0 cursor-pointer flex-1 sm:flex-initial"
                         >

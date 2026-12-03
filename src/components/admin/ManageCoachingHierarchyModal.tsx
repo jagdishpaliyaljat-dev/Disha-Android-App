@@ -15,6 +15,7 @@ import {
   deleteCoachingTestSeries 
 } from "../../utils/coachingHierarchyStorage";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { 
   X, 
   Plus, 
@@ -71,6 +72,10 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
   const [seriesDesc, setSeriesDesc] = React.useState<string>("");
   const [seriesBadge, setSeriesBadge] = React.useState<string>("");
   const [selectedTestIds, setSelectedTestIds] = React.useState<string[]>([]);
+  const [pendingDelete, setPendingDelete] = React.useState<{
+    type: "coaching" | "exam" | "series";
+    id: string;
+  } | null>(null);
 
   const loadData = React.useCallback(async () => {
     setLoading(true);
@@ -144,14 +149,8 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     loadData();
   };
 
-  const handleDeleteCoachingClick = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this coaching institute?")) return;
-    const res = await deleteCoaching(id);
-    setActionMessage({
-      type: res.success ? "success" : "error",
-      text: res.message,
-    });
-    if (res.success) loadData();
+  const handleDeleteCoachingClick = (id: string) => {
+    setPendingDelete({ type: "coaching", id });
   };
 
   // ──────────────────────────────────────────
@@ -196,14 +195,8 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     loadData();
   };
 
-  const handleDeleteExamClick = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this exam?")) return;
-    const res = await deleteCoachingExam(id);
-    setActionMessage({
-      type: res.success ? "success" : "error",
-      text: res.message,
-    });
-    if (res.success) loadData();
+  const handleDeleteExamClick = (id: string) => {
+    setPendingDelete({ type: "exam", id });
   };
 
   // ──────────────────────────────────────────
@@ -258,13 +251,23 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     loadData();
   };
 
-  const handleDeleteSeriesClick = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this test series?")) return;
-    const res = await deleteCoachingTestSeries(id);
+  const handleDeleteSeriesClick = (id: string) => {
+    setPendingDelete({ type: "series", id });
+  };
+
+  const confirmDeleteAction = async () => {
+    if (!pendingDelete) return;
+    const res =
+      pendingDelete.type === "coaching"
+        ? await deleteCoaching(pendingDelete.id)
+        : pendingDelete.type === "exam"
+        ? await deleteCoachingExam(pendingDelete.id)
+        : await deleteCoachingTestSeries(pendingDelete.id);
     setActionMessage({
       type: res.success ? "success" : "error",
       text: res.message,
     });
+    setPendingDelete(null);
     if (res.success) loadData();
   };
 
@@ -710,6 +713,26 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!pendingDelete}
+        title={
+          pendingDelete?.type === "coaching"
+            ? "Delete Coaching Institute"
+            : pendingDelete?.type === "exam"
+            ? "Delete Exam"
+            : "Delete Test Series"
+        }
+        message={
+          pendingDelete?.type === "coaching"
+            ? "Are you sure you want to delete this coaching institute?"
+            : pendingDelete?.type === "exam"
+            ? "Are you sure you want to delete this exam?"
+            : "Are you sure you want to delete this test series?"
+        }
+        onConfirm={confirmDeleteAction}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 };

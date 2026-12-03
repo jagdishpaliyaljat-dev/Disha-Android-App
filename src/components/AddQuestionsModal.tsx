@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { loadLocalPYQPapers, savePYQPaper, fetchPYQPapers } from "../utils/pyqStorage";
 import { fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
 import { deduplicateQuestions } from "../utils/questionsStorage";
+import { triggerAdminToast } from "../utils/adminToast";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   parseJSONQuestions,
   parseCSVQuestions,
@@ -714,6 +716,8 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
   const aiRecoveredCount = useMemo(() => draftQuestions?.filter(q => q.recoveredByAI).length || 0, [draftQuestions]);
 
   // Duplicate Detection with Normalized Question Hash + Fuzzy Similarity (>=90%)
+  const [confirmRemoveDuplicates, setConfirmRemoveDuplicates] = useState(false);
+
   const { duplicateIds, duplicateDetailsMap } = useMemo(() => {
     if (!draftQuestions || draftQuestions.length === 0) {
       return {
@@ -2909,11 +2913,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`Are you sure you want to remove all ${duplicateIds.size} duplicate questions from this import list?`)) {
-                          setDraftQuestions((prev) => (prev || []).filter((q) => !duplicateIds.has(q.tempId)));
-                        }
-                      }}
+                      onClick={() => setConfirmRemoveDuplicates(true)}
                       className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
                       title="Remove all duplicate questions from this import batch"
                     >
@@ -3736,6 +3736,17 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
           else if (selectingField === "topic") setSelectedTopicId(id);
         }}
       />
+      <ConfirmDialog
+        isOpen={confirmRemoveDuplicates}
+        title="Remove Duplicate Questions"
+        message={`Are you sure you want to remove all ${duplicateIds.size} duplicate questions from this import list?`}
+        confirmText="Remove All"
+        onConfirm={() => {
+          setDraftQuestions((prev) => (prev || []).filter((q) => !duplicateIds.has(q.tempId)));
+          setConfirmRemoveDuplicates(false);
+        }}
+        onClose={() => setConfirmRemoveDuplicates(false)}
+      />
     </div>
   );
 };
@@ -3935,7 +3946,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
       setDraftSuccessMsg("✨ Reorganized with AI!");
       setTimeout(() => setDraftSuccessMsg(""), 4000);
     } catch (err: any) {
-      alert(err?.message || "Failed to format with AI.");
+      triggerAdminToast(err?.message || "Failed to format with AI.", "error");
     } finally {
       setIsFormattingDraft(false);
     }

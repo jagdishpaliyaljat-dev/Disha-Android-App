@@ -30,11 +30,25 @@ import {
   saveStudentEntitlementOverride,
   exportStudentDataBundle,
   sendDirectStudentNotification,
+  permanentlyDeleteStudent,
   hasCrmPermission,
 } from '../../../services/admin/studentCrmService';
 import { fetchFeatureControlList } from '../../../services/admin/appConfigCenterService';
 import { triggerAdminToast } from '../../../utils/adminToast';
-import { deleteUserAccount } from '../../../utils/userManagementStorage';
+
+const PLAN_DEFAULT_DAYS: Record<string, number> = {
+  trial_weekly: 7,
+  monthly: 30,
+  quarterly: 90,
+  yearly: 365,
+  lifetime: 3650,
+};
+
+const formatDateSafe = (val?: string | null): string => {
+  if (!val) return '—';
+  const ts = Date.parse(val);
+  return Number.isFinite(ts) ? new Date(ts).toLocaleDateString() : '—';
+};
 
 interface Props {
   studentId: string;
@@ -78,6 +92,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   const [noteCategory, setNoteCategory] = useState<StudentAdminNote['category']>('general');
 
   const canManageMembership = hasCrmPermission(role, 'manage_memberships');
+  const canManageOverrides = canManageMembership || hasCrmPermission(role, 'manage_configurations');
   const canRestrict = hasCrmPermission(role, 'restrict_accounts');
   const canExport = hasCrmPermission(role, 'export_sensitive_data');
   const canViewPayments = hasCrmPermission(role, 'view_payment_details');
@@ -108,7 +123,15 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
     if (!isSuperAdminRole || deleteConfirmText !== 'DELETE') return;
     setBusy(true);
     try {
-      await deleteUserAccount(studentId, controlReason.trim() || 'Permanent deletion by Super Admin');
+      const res = await permanentlyDeleteStudent({
+        targetUserId: studentId,
+        reason: controlReason.trim() || 'Permanent deletion by Super Admin',
+        role,
+      });
+      if (!res.success) {
+        triggerAdminToast(res.error || 'Failed to delete user', 'error');
+        return;
+      }
       triggerAdminToast('User permanently deleted', 'success');
       setShowDeleteModal(false);
       onBack();
@@ -224,6 +247,31 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
     }
   };
 
+  const handleDeactivateOverride = async (overrideId: string, featureKey: string) => {
+    const feat = features.find((f) => f.featureKey === featureKey) || {
+      featureKey,
+      titleEn: featureKey,
+      isEnabled: true,
+      accessLevel: 'free' as const,
+    };
+    setBusy(true);
+    const res = await saveStudentEntitlementOverride({
+      targetUserId: studentId,
+      feature: feat as FeatureControlItem,
+      overrideType: 'deactivate',
+      overrideId,
+      reason: 'Admin deactivated individual override',
+      role,
+    });
+    setBusy(false);
+    if (res.success) {
+      await load360();
+      triggerAdminToast('Feature override deactivated.', 'success');
+    } else {
+      triggerAdminToast(res.error || 'Failed to deactivate override', 'error');
+    }
+  };
+
   const handleAddNote = async () => {
     if (!noteText.trim()) return;
     setBusy(true);
@@ -296,7 +344,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="w-10 h-10 rounded-full bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
-              {p.display_name.slice(0, 1).toUpperCase()}
+              {(p.display_name || 'S').trim().charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -374,7 +422,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
               {data.bookmarks.length} Saved • {data.support_tickets.length} Tkt
             </p>
-            <p className="text-[10px] text-slate-500">Active: {new Date(p.last_active_at).toLocaleDateString()}</p>
+            <p className="text-[10px] text-slate-500">Active: {formatDateSafe(p.last_active_at)}</p>
           </div>
         </div>
       </div>
@@ -616,7 +664,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 <Crown className="w-4 h-4 text-amber-500" /> VIP Membership
               </h4>
               <span className="text-[10px] font-bold text-slate-400">
-                {p.premium_until ? `Exp: ${new Date(p.premium_until).toLocaleDateString()}` : 'No expiry'}
+                {p.premium_until ? `Exp: ${formatDateSafe(p.premium_until)}` : 'No expiry'}
               </span>
             </div>
 
@@ -624,7 +672,13 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <select
                 disabled={!canManageMembership || busy}
                 value={planId}
-                onChange={(e) => setPlanId(e.target.value)}
+                onChange={(e) => {
+                  const nextPlan = e.target.value;
+                  setPlanId(nextPlan);
+                  if (PLAN_DEFAULT_DAYS[nextPlan]) {
+                    setDays(PLAN_DEFAULT_DAYS[nextPlan]);
+                  }
+                }}
                 className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
               >
                 <option value="trial_weekly">Trial Weekly (7d)</option>
@@ -638,8 +692,14 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 min={1}
                 max={3650}
                 disabled={!canManageMembership || busy}
-                value={days}
-                onChange={(e) => setDays(Number(e.target.value) || 30)}
+                value={days || ''}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  setDays(Number.isFinite(val) ? val : 0);
+                }}
+                onBlur={() => {
+                  if (!days || days < 1) setDays(PLAN_DEFAULT_DAYS[planId] || 30);
+                }}
                 placeholder="Days"
                 className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
               />
@@ -717,13 +777,43 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 />
                 <button
                   type="button"
-                  disabled={!canManageMembership || busy}
+                  disabled={!canManageOverrides || busy}
                   onClick={handleOverride}
                   className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black cursor-pointer disabled:opacity-40"
                 >
                   Apply
                 </button>
               </div>
+              {data.entitlement_overrides.filter((ov) => ov.isActive).length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {data.entitlement_overrides
+                    .filter((ov) => ov.isActive)
+                    .map((ov) => (
+                      <div
+                        key={ov.id}
+                        className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-bold truncate">
+                            {ov.featureKey} •{' '}
+                            <span className={ov.overrideType === 'grant' ? 'text-emerald-600' : 'text-rose-600'}>
+                              {ov.overrideType.toUpperCase()}
+                            </span>
+                          </p>
+                          <p className="text-[10px] text-slate-400 truncate">{ov.reason}</p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!canManageOverrides || busy}
+                          onClick={() => handleDeactivateOverride(ov.id, ov.featureKey)}
+                          className="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-600 font-bold text-[10px] shrink-0 cursor-pointer disabled:opacity-40"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
 

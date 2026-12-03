@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { LiveTest, LiveTestSubmission, Question, Chapter, ExamCategory, Subject } from "../types";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   fetchLiveTests,
   saveLiveTest,
@@ -200,10 +201,18 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     }
   };
 
+  const [pendingDeleteTestId, setPendingDeleteTestId] = useState<string | null>(null);
+
   // Delete Test
-  const handleDelete = async (testId: string) => {
+  const handleDelete = (testId: string) => {
     if (deletingTestId) return; // Block duplicate clicks
-    if (!confirm("Are you sure you want to delete this live test?")) return;
+    setPendingDeleteTestId(testId);
+  };
+
+  const confirmDeleteLiveTest = async () => {
+    const testId = pendingDeleteTestId;
+    if (!testId) return;
+    setPendingDeleteTestId(null);
 
     setDeletingTestId(testId);
     setToastMessage(null);
@@ -828,6 +837,15 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
           }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={!!pendingDeleteTestId}
+        title="Delete Live Test"
+        message="Are you sure you want to delete this live test?"
+        isDeleting={!!deletingTestId}
+        onConfirm={confirmDeleteLiveTest}
+        onClose={() => setPendingDeleteTestId(null)}
+      />
     </div>
   );
 };

@@ -13,6 +13,11 @@ function escapeHtml(str) {
 }
 
 const STATIC_ROUTE_SEO = {
+  "/": {
+    title: "DishaPYQ — RPSC, REET, CET & SSC PYQ App",
+    description:
+      "Practice RPSC RAS, REET, Rajasthan CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), live mock tests with 5th Option (E) OMR, and AI doubt explanations in Hindi & English.",
+  },
   "/topics": {
     title: "Topic-wise MCQ Practice, Current Affairs & Syllabus — RPSC, REET, CET, Patwar | DishaPYQ",
     description:
@@ -242,20 +247,98 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
   }
 }
 
+function renderHomeExtraHtml() {
+  return `
+  <section aria-label="Primary Navigation" style="margin-top: 20px;">
+    <h2>Explore DishaPYQ</h2>
+    <ul>
+      <li><a href="${SITE_URL}/topics">Topics &amp; Bilingual MCQ Practice</a></li>
+      <li><a href="${SITE_URL}/pyq-vault">Official PYQ Vault (RPSC, REET, CET, Patwar)</a></li>
+      <li><a href="${SITE_URL}/live-tests">Live Mock Tests &amp; 5th Option (E) OMR</a></li>
+      <li><a href="${SITE_URL}/test-series">Full-Length Exam Test Series</a></li>
+      <li><a href="${SITE_URL}/news">Exam Alerts &amp; Current Affairs</a></li>
+      <li><a href="${SITE_URL}/exam/reet">REET PYQs &amp; Mock Tests</a></li>
+      <li><a href="${SITE_URL}/exam/ras">RPSC RAS PYQs &amp; Mock Tests</a></li>
+      <li><a href="${SITE_URL}/exam/cet">Rajasthan CET PYQs &amp; Mock Tests</a></li>
+      <li><a href="${SITE_URL}/exam/patwar">Rajasthan Patwar PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/rajasthan-police">Rajasthan Police Constable &amp; SI PYQs</a></li>
+    </ul>
+  </section>
+  <section aria-label="Disha VIP Plans and Pricing" style="margin-top: 24px;">
+    <h2>DishaPYQ Plans &amp; Pricing (INR)</h2>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
+      <thead>
+        <tr>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Plan</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Price</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Validity</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Included Features</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Free Plan</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Forever</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Bilingual PYQs, daily topic practice, current affairs</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Week Trial Auto-Pay</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹1</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">7 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full VIP access, ad-free practice, AI Doubt Tutor</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Monthly Pass</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹10</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Month</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Unlimited Live Tests, PYQ Vault, AI Tutor, Ad-Free</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Yearly Pass</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹149</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Year</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All VIP features, state merit rank, full test series</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>What exams are covered on DishaPYQ?</h3>
+    <p>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET (Graduate &amp; 12th Level), Patwar, Police SI &amp; Constable, LDC, SSC, and UPSC Prelims.</p>
+    <h3>Does DishaPYQ support RPSC's 5th Option (E) OMR rule?</h3>
+    <p>Yes. Live Mock Tests and OMR simulations include the mandatory 5th Option (E) and 1/3rd negative marking.</p>
+    <h3>Are questions available in both Hindi and English?</h3>
+    <p>Yes, DishaPYQ provides bilingual Hindi and English questions with detailed explanations.</p>
+  </section>
+  <footer style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 13px;">
+    <a href="${SITE_URL}/about">About</a> ·
+    <a href="${SITE_URL}/contact">Contact</a> ·
+    <a href="${SITE_URL}/privacy-policy">Privacy Policy</a> ·
+    <a href="${SITE_URL}/terms-of-service">Terms of Service</a> ·
+    <a href="${SITE_URL}/disclaimer">Disclaimer</a>
+  </footer>`;
+}
+
 export default async function handler(req, res) {
   const { slug, route } = req.query;
 
   if (route && typeof route === "string") {
     const cleanRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
-    const seo = STATIC_ROUTE_SEO[cleanRoute] ||
-      getTopicFallbackSeo(cleanRoute) || {
-        title: DEFAULT_TITLE,
-        description: DEFAULT_DESC,
-      };
+    const matchedStatic = STATIC_ROUTE_SEO[cleanRoute];
+    const matchedTopic = getTopicFallbackSeo(cleanRoute);
+    const isKnownRoute = Boolean(matchedStatic || matchedTopic);
+    const seo = matchedStatic || matchedTopic || {
+      title: "Page Not Found — DishaPYQ",
+      description: DEFAULT_DESC,
+    };
     const canonicalUrl = `${SITE_URL}${cleanRoute === "/" ? "/" : cleanRoute}`;
     const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
     const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
-    const extraBodyHtml = await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey);
+    const extraBodyHtml = cleanRoute === "/"
+      ? renderHomeExtraHtml()
+      : await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey);
     const html = renderSeoHtml({
       title: seo.title,
       description: seo.description,
@@ -266,9 +349,15 @@ export default async function handler(req, res) {
       bodyLinkLabel: "DishaPYQ खोलें",
       extraBodyHtml,
     });
+    const finalHtml = isKnownRoute
+      ? html
+      : html.replace(
+          '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
+          '<meta name="robots" content="noindex, nofollow" />'
+        );
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-    return res.status(200).send(html);
+    res.setHeader("Cache-Control", isKnownRoute ? "s-maxage=3600, stale-while-revalidate=86400" : "no-store");
+    return res.status(isKnownRoute ? 200 : 404).send(finalHtml);
   }
 
   if (!slug || typeof slug !== "string") {
@@ -306,13 +395,6 @@ export default async function handler(req, res) {
   const description = article?.seo_description || article?.excerpt || DEFAULT_DESC;
   const image = article?.og_image_url || article?.cover_image_url || DEFAULT_IMAGE;
   const targetPath = `/news/${encodeURIComponent(cleanSlug)}`;
-  const redirectScript = `
-  <script>
-    window.location.replace(${JSON.stringify(targetPath)});
-  </script>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${targetPath}" />
-  </noscript>`;
 
   const html = renderSeoHtml({
     title,
@@ -322,7 +404,6 @@ export default async function handler(req, res) {
     ogType: "article",
     bodyLinkHref: targetPath,
     bodyLinkLabel: "DishaPYQ पर पूरा आर्टिकल पढ़ें",
-    redirectScript,
   });
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");

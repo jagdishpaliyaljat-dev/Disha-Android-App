@@ -669,11 +669,18 @@ Deno.serve(async (req: Request) => {
       const overrideType = String(body?.overrideType || "grant");
       const reason = String(body?.reason || "").trim();
       const expiresAt = body?.expiresAt ? String(body.expiresAt) : null;
-      const customDailyLimit = body?.customDailyLimit !== undefined && body?.customDailyLimit !== null ? Number(body.customDailyLimit) : null;
+      const rawDailyLimit = body?.customDailyLimit !== undefined && body?.customDailyLimit !== null ? Number(body.customDailyLimit) : null;
 
       if (!targetUserId || !featureKey || !reason) {
         return json({ success: false, error: "targetUserId, featureKey and reason are required" }, 400);
       }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Invalid targetUserId format" }, 400);
+      }
+      if (rawDailyLimit !== null && (!Number.isFinite(rawDailyLimit) || rawDailyLimit < 0 || rawDailyLimit > 100000)) {
+        return json({ success: false, error: "customDailyLimit must be a finite integer between 0 and 100000" }, 400);
+      }
+      const customDailyLimit = rawDailyLimit !== null ? Math.floor(rawDailyLimit) : null;
 
       const { data: feat } = await supabaseAdmin
         .from("feature_access")
@@ -751,9 +758,10 @@ Deno.serve(async (req: Request) => {
       }
 
       const nowIso = new Date().toISOString();
+      let updateErr: { message?: string } | null = null;
 
       if (operation === "activate") {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({
             status: "active",
@@ -763,11 +771,13 @@ Deno.serve(async (req: Request) => {
             updated_at: nowIso,
           })
           .eq("id", targetUserId);
+        updateErr = error;
       } else if (operation === "deactivate") {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({ status: "blocked", blocked: true, restriction_reason: reason, updated_at: nowIso })
           .eq("id", targetUserId);
+        updateErr = error;
       } else if (operation === "restrict_temp") {
         const rawHours = body?.hours !== undefined && body?.hours !== null ? Number(body.hours) : 24;
         if (!Number.isFinite(rawHours) || rawHours < 1 || rawHours > 24 * 365) {
@@ -775,7 +785,7 @@ Deno.serve(async (req: Request) => {
         }
         const hours = Math.trunc(rawHours);
         const until = new Date(Date.now() + hours * 3600_000).toISOString();
-        const { error: rErr } = await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({
             account_restricted_until: until,
@@ -783,40 +793,51 @@ Deno.serve(async (req: Request) => {
             updated_at: nowIso,
           })
           .eq("id", targetUserId);
-        if (rErr) return json({ success: false, error: "Failed to restrict account" }, 500);
+        updateErr = error;
       } else if (operation === "flag_suspicious") {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({ suspicious_flag: true, suspicious_reason: reason, updated_at: nowIso })
           .eq("id", targetUserId);
+        updateErr = error;
       } else if (operation === "clear_suspicious") {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({ suspicious_flag: false, suspicious_reason: null, updated_at: nowIso })
           .eq("id", targetUserId);
+        updateErr = error;
       } else if (operation === "revoke_sessions" || operation === "force_logout") {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("profiles")
           .update({ session_revoked_at: nowIso, updated_at: nowIso })
           .eq("id", targetUserId);
+        updateErr = error;
         // Best-effort Supabase Auth admin session revocation
         try {
           await (supabaseAdmin.auth.admin as any).signOut(targetUserId, "global");
         } catch {}
       } else if (operation === "mark_deletion_requested" || operation === "process_deletion") {
         const statusVal = operation === "mark_deletion_requested" ? "requested" : String(body?.deletionStatus || "processing");
-        await supabaseAdmin
+        const patch: Record<string, unknown> = {
+          deletion_requested_at: nowIso,
+          deletion_status: statusVal,
+          updated_at: nowIso,
+        };
+        if (statusVal === "completed") {
+          patch.status = "blocked";
+          patch.blocked = true;
+        }
+        const { error } = await supabaseAdmin
           .from("profiles")
-          .update({
-            deletion_requested_at: nowIso,
-            deletion_status: statusVal,
-            status: statusVal === "completed" ? "blocked" : undefined,
-            blocked: statusVal === "completed" ? true : undefined,
-            updated_at: nowIso,
-          })
+          .update(patch)
           .eq("id", targetUserId);
+        updateErr = error;
       } else {
         return json({ success: false, error: "Unsupported account control operation" }, 400);
+      }
+
+      if (updateErr) {
+        return json({ success: false, error: updateErr.message || "Failed to update student account" }, 500);
       }
 
       await writeAudit({
@@ -829,6 +850,106 @@ Deno.serve(async (req: Request) => {
       });
 
       return json({ success: true, operation, targetUserId });
+    }
+
+    if (action === "send_direct_notification") {
+      if (!hasPerm("manage_support_tickets") && !hasPerm("edit_student_info")) {
+        return json({ success: false, error: "Permission denied: cannot send direct student notifications" }, 403);
+      }
+      if (!checkRateLimit(user.id, "send_direct_notification", 30)) {
+        return json({ success: false, error: "Rate limit exceeded for direct notifications" }, 429);
+      }
+
+      const targetUserId = String(body?.targetUserId || "").trim();
+      const title = String(body?.title || "").trim().slice(0, 160);
+      const message = String(body?.message || "").trim().slice(0, 1000);
+      const rawType = String(body?.type || "info").trim();
+      const notifType = ["info", "warning", "reminder", "promo"].includes(rawType) ? rawType : "info";
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
+      }
+      if (!title || !message) {
+        return json({ success: false, error: "Notification title and message are required" }, 400);
+      }
+
+      const { error: insErr } = await supabaseAdmin.from("user_direct_notifications").insert({
+        user_id: targetUserId,
+        sent_by: user.id,
+        title,
+        message,
+        type: notifType,
+      });
+      if (insErr) {
+        return json({ success: false, error: insErr.message || "Failed to deliver notification" }, 500);
+      }
+
+      await writeAudit({
+        module: "student_crm",
+        action: "SEND_DIRECT_NOTIFICATION",
+        target_type: "student_account",
+        target_id: targetUserId,
+        target_user_id: targetUserId,
+        reason: `Direct notification: ${title}`,
+        details: { type: notifType },
+      });
+
+      return json({ success: true });
+    }
+
+    if (action === "delete_user_permanently") {
+      if (callerRole !== "super_admin") {
+        return json({ success: false, error: "Only Super Admin can permanently delete a user account" }, 403);
+      }
+      if (!checkRateLimit(user.id, "delete_user_permanently", 10)) {
+        return json({ success: false, error: "Rate limit exceeded for permanent deletions" }, 429);
+      }
+
+      const targetUserId = String(body?.targetUserId || "").trim();
+      const reason = String(body?.reason || "Permanent deletion by Super Admin").trim();
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
+      }
+      if (targetUserId === user.id) {
+        return json({ success: false, error: "Super Admin cannot delete their own active account" }, 400);
+      }
+
+      const cleanupTargets: Array<{ table: string; column: string }> = [
+        { table: "user_direct_notifications", column: "user_id" },
+        { table: "push_subscriptions", column: "user_id" },
+        { table: "student_entitlement_overrides", column: "user_id" },
+        { table: "student_admin_notes", column: "user_id" },
+        { table: "user_progress", column: "user_id" },
+        { table: "bookmarks", column: "user_id" },
+      ];
+      for (const target of cleanupTargets) {
+        try {
+          await supabaseAdmin.from(target.table).delete().eq(target.column, targetUserId);
+        } catch {}
+      }
+
+      const { error: profDelErr } = await supabaseAdmin.from("profiles").delete().eq("id", targetUserId);
+      if (profDelErr) {
+        return json({ success: false, error: profDelErr.message || "Failed to delete student profile" }, 500);
+      }
+
+      const { error: authDelErr } = await supabaseAdmin.auth.admin.deleteUser(targetUserId);
+      if (authDelErr && !String(authDelErr.message || "").toLowerCase().includes("not found")) {
+        return json({ success: false, error: authDelErr.message || "Profile deleted, but auth user removal failed" }, 500);
+      }
+
+      await writeAudit({
+        module: "security",
+        action: "PERMANENT_DELETE_USER",
+        target_type: "student_account",
+        target_id: targetUserId,
+        target_user_id: null,
+        reason,
+        details: { deletedUserId: targetUserId },
+      });
+
+      return json({ success: true, deletedUserId: targetUserId });
     }
 
     if (action === "export_student_data") {

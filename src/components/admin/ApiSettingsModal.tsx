@@ -1,5 +1,6 @@
 import * as React from "react";
 import { loadUserProfile } from "../../utils/userProfileStorage";
+import { triggerAdminToast } from "../../utils/adminToast";
 import { AIApiConfig, AIProvider } from "../../types";
 import { PROVIDER_RECOMMENDED_MODELS, AIModelDefinition, testAIKeyConnection } from "../../utils/aiProviderService";
 import { 
@@ -291,15 +292,15 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newConfig.name?.trim()) {
-      alert("Please enter a name for this API configuration.");
+      triggerAdminToast("Please enter a name for this API configuration.", "error");
       return;
     }
     if (!isEditing && !newConfig.apiKey?.trim()) {
-      alert("Please provide a valid API key.");
+      triggerAdminToast("Please provide a valid API key.", "error");
       return;
     }
     if (!selectedModelId) {
-      alert("Please specify a model ID.");
+      triggerAdminToast("Please specify a model ID.", "error");
       return;
     }
 

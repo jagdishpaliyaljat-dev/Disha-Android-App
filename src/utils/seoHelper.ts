@@ -119,8 +119,8 @@ export function updateSEOHead(options: SEOOptions) {
   setMeta("property", "og:image:height", isDefaultImg ? "630" : null);
   setMeta("property", "og:image:alt", options.title);
   setMeta("property", "og:site_name", SITE_CONFIG.siteName);
-  setMeta("property", "og:locale", "en_IN");
-  setMeta("property", "og:locale:alternate", "hi_IN");
+  setMeta("property", "og:locale", "hi_IN");
+  setMeta("property", "og:locale:alternate", "en_IN");
 
   // 5. Twitter Card Tags
   setMeta("name", "twitter:card", "summary_large_image");

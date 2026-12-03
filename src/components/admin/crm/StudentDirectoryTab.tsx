@@ -220,6 +220,10 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               <option value="REET">REET</option>
               <option value="Patwar">Patwar</option>
               <option value="Police SI">Police SI</option>
+              <option value="LDC">LDC</option>
+              <option value="VDO">VDO</option>
+              <option value="SSC">SSC</option>
+              <option value="UPSC">UPSC</option>
             </select>
           </div>
         )}
@@ -320,7 +324,10 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                       {st.targetExam}
                     </span>
                     <span className="text-[10px] text-slate-400 shrink-0">
-                      Active {new Date(st.lastActiveAt).toLocaleDateString()}
+                      Active{' '}
+                      {st.lastActiveAt && Number.isFinite(Date.parse(st.lastActiveAt))
+                        ? new Date(st.lastActiveAt).toLocaleDateString()
+                        : '—'}
                     </span>
                   </div>
                 </div>

@@ -112,6 +112,12 @@ export function resolvePathToNavigationState(
   ) {
     tab = "pyq_vault";
   }
+  // 5b. Exam Landing Pages (/exam/:examSlug)
+  else if (cleanPath.startsWith("/exam/")) {
+    tab = "pyq_vault";
+    const subParts = cleanPath.slice("/exam".length).split("/").filter(Boolean);
+    examId = subParts[0] ? decodeURIComponent(subParts[0]) : null;
+  }
   // 6. Live Tests & Mock Tests
   else if (
     cleanPath === "/live-tests" ||

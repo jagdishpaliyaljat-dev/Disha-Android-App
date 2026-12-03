@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { AppNotification, ActiveTab, MCQSession } from "../types";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   Bell,
   CheckCheck,
@@ -61,6 +62,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   const [pushPermission, setPushPermission] = useState<string>(() => getNotificationPermission());
   const [isTestingPush, setIsTestingPush] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   // Automatically fetch latest broadcasts when entering page
   React.useEffect(() => {
@@ -163,10 +165,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   // Clear all notifications
   const handleClearAll = () => {
     if (notifications.length === 0) return;
-    if (window.confirm("Are you sure you want to clear all notifications?")) {
-      onUpdateNotifications([]);
-      showToast("All notifications cleared");
-    }
+    setShowClearConfirm(true);
+  };
+
+  const confirmClearAll = () => {
+    onUpdateNotifications([]);
+    setShowClearConfirm(false);
+    showToast("All notifications cleared");
   };
 
   // Clean notification trigger for test alert
@@ -871,6 +876,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        title="Clear Notifications"
+        message="Are you sure you want to clear all notifications?"
+        confirmText="Clear All"
+        onConfirm={confirmClearAll}
+        onClose={() => setShowClearConfirm(false)}
+      />
     </div>
   );
 };

@@ -102,7 +102,8 @@ Deno.serve(async (req: Request) => {
 
   const { error: deleteErr } = await adminClient.auth.admin.deleteUser(userId);
   if (deleteErr) {
-    return json({ error: deleteErr.message || "Failed to delete auth account" }, 500);
+    console.error("[delete-account] deleteUser failed:", deleteErr.message);
+    return json({ error: "Failed to delete auth account. Please try again or contact support." }, 500);
   }
 
   return json({ success: true, deletedUserId: userId });

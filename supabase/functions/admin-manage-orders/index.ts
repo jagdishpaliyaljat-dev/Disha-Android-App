@@ -474,7 +474,7 @@ Deno.serve(async (req: Request) => {
           return json({ error: "Gateway credentials missing for Cashfree refund" }, 500);
         }
         try {
-          cfRefundRef = `RFD_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+          cfRefundRef = `RFD_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
           const cfRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}/refunds`, {
             method: "POST",
             headers: {

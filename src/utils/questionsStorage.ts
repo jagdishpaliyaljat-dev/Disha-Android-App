@@ -723,7 +723,7 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
     .map((q) => (editedMap[q.id] ? { ...q, ...editedMap[q.id] } : q));
 
   // Include cloud cached questions
-  const activeCachedQuestions = (store.cloudCacheQuestions || [])
+  const activeCachedQuestions = (store?.cloudCacheQuestions || [])
     .filter((q) => !deletedSet.has(q.id) && !isTestOrMockQuestion(q))
     .map((q) => (editedMap[q.id] ? { ...q, ...editedMap[q.id] } : q));
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { PYQPaper, Question, ExamCategory, Chapter, Subject } from "../types";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   fetchPYQPapers,
   savePYQPaper,
@@ -163,11 +164,11 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
   // Add Question to Form List
   const handleAddQuestionToPaper = () => {
     if (!qText.trim()) {
-      alert("Please enter question text.");
+      setToastMessage({ type: "error", msg: "Please enter question text." });
       return;
     }
     if (!qOptA.trim() || !qOptB.trim()) {
-      alert("Please enter at least Option A and Option B.");
+      setToastMessage({ type: "error", msg: "Please enter at least Option A and Option B." });
       return;
     }
 
@@ -260,10 +261,18 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     }
   };
 
+  const [pendingDeletePaperId, setPendingDeletePaperId] = useState<string | null>(null);
+
   // Delete Paper
-  const handleDeletePaper = async (paperId: string) => {
+  const handleDeletePaper = (paperId: string) => {
     if (deletingPaperId) return; // Block duplicate clicks
-    if (!confirm("Are you sure you want to delete this PYQ paper from the vault?")) return;
+    setPendingDeletePaperId(paperId);
+  };
+
+  const confirmDeletePaper = async () => {
+    const paperId = pendingDeletePaperId;
+    if (!paperId) return;
+    setPendingDeletePaperId(null);
 
     setDeletingPaperId(paperId);
     setToastMessage(null);
@@ -823,6 +832,15 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
           }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={!!pendingDeletePaperId}
+        title="Delete PYQ Paper"
+        message="Are you sure you want to delete this PYQ paper from the vault?"
+        isDeleting={!!deletingPaperId}
+        onConfirm={confirmDeletePaper}
+        onClose={() => setPendingDeletePaperId(null)}
+      />
     </div>
   );
 };

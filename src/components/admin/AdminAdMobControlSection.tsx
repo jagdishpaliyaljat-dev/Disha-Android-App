@@ -1,382 +1,315 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Megaphone,
-  Layers,
-  Clock,
-  KeyRound,
-  Gift,
-  Shield,
-  TrendingUp,
-  Terminal,
-  Save,
-  RefreshCw,
-  FlaskConical,
-  BellRing,
-  Activity,
-  UserCog,
-  Lock,
   Power,
+  RefreshCw,
+  Save,
+  Copy,
+  Check,
+  RotateCcw,
+  Shield,
 } from 'lucide-react';
 import {
   AdMobConfig,
+  AdMobPlatformUnits,
   AdminAdMobRole,
+  ScreenId,
 } from '../../types/admob';
 import {
   loadAdMobConfig,
   saveAdMobConfig,
   fetchAdMobConfigFromCloud,
+  syncAdMobConfigToCloud,
   setEmergencyKillSwitch,
+  GOOGLE_TEST_AD_UNITS,
 } from '../../utils/admobService';
-import {
-  getAdminAdMobPermissions,
-  saveVersionedAdMobConfig,
-  evaluateAndFetchSmartAlerts,
-} from '../../services/payment/adOptimizationService';
+import { saveVersionedAdMobConfig } from '../../services/payment/adOptimizationService';
 import { triggerHaptic } from '../../utils/audioFeedback';
 import { triggerAdminToast } from '../../utils/adminToast';
-
-// Sub-tabs
-import { AdMobOverviewTab } from './admob/AdMobOverviewTab';
-import { AdMobScreenPlacementsTab } from './admob/AdMobScreenPlacementsTab';
-import { AdMobFrequencyLimitsTab } from './admob/AdMobFrequencyLimitsTab';
-import { AdMobUnitIdsTab } from './admob/AdMobUnitIdsTab';
-import { AdMobRewardedEconomyTab } from './admob/AdMobRewardedEconomyTab';
-import { AdMobPrivacyComplianceTab } from './admob/AdMobPrivacyComplianceTab';
-import { AdMobAnalyticsTab } from './admob/AdMobAnalyticsTab';
-import { AdMobTestConsoleTab } from './admob/AdMobTestConsoleTab';
-import { AdMobOptimizationSuiteTab } from './admob/AdMobOptimizationSuiteTab';
-import { AdMobExperimentsTab } from './admob/AdMobExperimentsTab';
-import { AdMobSmartAlertsTab } from './admob/AdMobSmartAlertsTab';
-import { AdMobGovernanceTab } from './admob/AdMobGovernanceTab';
 
 interface AdminAdMobControlSectionProps {
   adminEmail?: string;
   adminRole?: AdminAdMobRole;
 }
 
-type AdMobSubTab =
-  | 'overview'
-  | 'optimization'
-  | 'screens'
-  | 'frequency'
-  | 'experiments'
-  | 'alerts'
-  | 'units'
-  | 'rewards'
-  | 'privacy'
-  | 'analytics'
-  | 'governance'
-  | 'console';
+type MinimalTab = 'overview' | 'units' | 'placements' | 'limits';
 
-type AdMobGroup = 'setup' | 'controls' | 'insights' | 'safety';
-
-const TAB_GROUPS: Array<{
-  id: AdMobGroup;
-  label: string;
-  tabs: Array<{ id: AdMobSubTab; label: string; icon: React.ComponentType<{ className?: string }> }>;
-}> = [
-  {
-    id: 'setup',
-    label: 'Setup',
-    tabs: [
-      { id: 'overview', label: 'Overview', icon: Megaphone },
-      { id: 'units', label: 'Unit IDs', icon: KeyRound },
-      { id: 'screens', label: 'Placements', icon: Layers },
-    ],
-  },
-  {
-    id: 'controls',
-    label: 'Controls',
-    tabs: [
-      { id: 'frequency', label: 'Frequency', icon: Clock },
-      { id: 'rewards', label: 'Rewards', icon: Gift },
-      { id: 'optimization', label: 'Optimize', icon: Activity },
-    ],
-  },
-  {
-    id: 'insights',
-    label: 'Insights',
-    tabs: [
-      { id: 'analytics', label: 'Analytics', icon: TrendingUp },
-      { id: 'alerts', label: 'Alerts', icon: BellRing },
-      { id: 'experiments', label: 'A/B Tests', icon: FlaskConical },
-    ],
-  },
-  {
-    id: 'safety',
-    label: 'Safety',
-    tabs: [
-      { id: 'privacy', label: 'Privacy', icon: Shield },
-      { id: 'governance', label: 'Versions', icon: UserCog },
-      { id: 'console', label: 'Test Console', icon: Terminal },
-    ],
-  },
+const TABS: Array<{ id: MinimalTab; label: string }> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'units', label: 'Unit IDs' },
+  { id: 'placements', label: 'Screens' },
+  { id: 'limits', label: 'Limits' },
 ];
+
+const SCREEN_LABELS: Record<ScreenId, string> = {
+  home: 'Home',
+  subjects: 'Subjects',
+  chapters: 'Chapters',
+  topics: 'Topics',
+  pyq_practice: 'PYQ Exam (Locked)',
+  mcq_practice: 'MCQ Exam (Locked)',
+  test_result: 'Test Result',
+  mistake_bank: 'Mistake Bank',
+  bookmarks: 'Bookmarks',
+  pdf_viewer: 'PDF Viewer',
+};
+
+const UNIT_FIELDS: Array<{ key: keyof AdMobPlatformUnits; label: string; hint: string }> = [
+  { key: 'banner', label: 'Banner Unit ID', hint: 'Bottom or top strip ad' },
+  { key: 'interstitial', label: 'Interstitial Unit ID', hint: 'Full-screen after quiz' },
+  { key: 'rewarded', label: 'Rewarded Unit ID', hint: 'Optional unlock video' },
+  { key: 'appOpen', label: 'App Open Unit ID', hint: 'Cold start / resume' },
+  { key: 'native', label: 'Native Unit ID', hint: 'In-feed card ad' },
+];
+
+const TogglePill: React.FC<{
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  label?: string;
+}> = ({ checked, onChange, disabled, label }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    disabled={disabled}
+    onClick={() => {
+      triggerHaptic('light');
+      onChange(!checked);
+    }}
+    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+      checked ? 'bg-[#7045D8]' : 'bg-slate-300 dark:bg-slate-700'
+    }`}
+    aria-label={label || 'Toggle'}
+  >
+    <span
+      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+        checked ? 'translate-x-6' : 'translate-x-1'
+      }`}
+    />
+  </button>
+);
 
 export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> = ({
   adminEmail = 'Admin',
-  adminRole: initialRole = 'super_admin',
+  adminRole = 'super_admin',
 }) => {
   const [config, setConfig] = useState<AdMobConfig>(() => loadAdMobConfig());
-  const [activeTab, setActiveTab] = useState<AdMobSubTab>('overview');
-  const [adminRole, setAdminRole] = useState<AdminAdMobRole>(initialRole);
+  const [activeTab, setActiveTab] = useState<MinimalTab>('overview');
+  const [platform, setPlatform] = useState<'android' | 'ios'>('android');
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [openAlertsCount, setOpenAlertsCount] = useState(0);
-
-  const perms = getAdminAdMobPermissions(adminRole);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAdMobConfigFromCloud().then((cloudCfg) => {
       setConfig(cloudCfg);
-      evaluateAndFetchSmartAlerts(cloudCfg).then((alerts) => {
-        setOpenAlertsCount(alerts.filter((a) => a.status === 'OPEN').length);
-      });
     });
   }, []);
 
-  const handleConfigChange = (updated: AdMobConfig) => {
-    if (!perms.canEditPlacements && !perms.canEditFrequency) {
-      triggerAdminToast('Your role does not have permission to modify AdMob configuration.', 'error');
-      return;
-    }
+  const updateConfig = (updated: AdMobConfig) => {
     setConfig(updated);
     saveAdMobConfig(updated);
   };
 
-  const handleCloudSave = async () => {
-    if (!perms.canEditPlacements && !perms.canEditFrequency) {
-      triggerAdminToast(`Role '${adminRole}' is read-only for AdMob configs.`, 'error');
-      return;
-    }
+  const handleSave = async () => {
     setSaving(true);
     triggerHaptic('medium');
+    saveAdMobConfig(config);
+
     const res = await saveVersionedAdMobConfig(
       config,
-      `Admin optimization update (${activeTab})`,
+      `AdMob update (${activeTab})`,
       adminEmail,
       adminRole
     );
-    setSaving(false);
+
     if (res.success) {
-      triggerAdminToast(
-        `AdMob config v${res.versionNumber || ''} saved & synced to cloud.`,
-        'success'
-      );
-      evaluateAndFetchSmartAlerts(config).then((alerts) => {
-        setOpenAlertsCount(alerts.filter((a) => a.status === 'OPEN').length);
-      });
+      setSaving(false);
+      triggerAdminToast('AdMob settings saved & synced.', 'success');
+      return;
+    }
+
+    // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
+    const fallbackOk = await syncAdMobConfigToCloud(config, adminEmail);
+    setSaving(false);
+    if (fallbackOk) {
+      triggerAdminToast('AdMob settings saved & synced.', 'success');
     } else {
-      triggerAdminToast(res.error || 'Saved locally. Supabase is offline.', 'warning');
+      triggerAdminToast(res.error || 'Saved locally. Cloud sync failed.', 'warning');
     }
   };
 
-  const handleCloudRefresh = async () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
     triggerHaptic('light');
     const latest = await fetchAdMobConfigFromCloud();
     setConfig(latest);
     setRefreshing(false);
-    triggerAdminToast('Latest AdMob config loaded from Supabase.', 'info');
+    triggerAdminToast('Synced latest AdMob settings.', 'info');
   };
 
-  const handleKillSwitch = async (killed: boolean) => {
-    if (!perms.canTriggerKillSwitch) {
-      triggerAdminToast('Only Super Admin or Monetization Manager can toggle the Kill Switch.', 'error');
-      return;
-    }
+  const handleGlobalPower = async () => {
+    const turningOff = config.enabled && !config.emergencyKillSwitch;
     triggerHaptic('medium');
-    await setEmergencyKillSwitch(killed, adminEmail);
+    await setEmergencyKillSwitch(turningOff, adminEmail);
     const updated = loadAdMobConfig();
-    setConfig(updated);
-    if (killed) {
-      triggerAdminToast('Emergency Ad Kill Switch activated!', 'error');
-    } else {
-      triggerAdminToast('Emergency Kill Switch disabled. Ads resumed.', 'success');
+    updated.enabled = !turningOff;
+    updateConfig(updated);
+    triggerAdminToast(
+      turningOff ? 'All ads paused.' : 'Ads are now active.',
+      turningOff ? 'warning' : 'success'
+    );
+  };
+
+  const handleCopy = (val: string, key: string) => {
+    triggerHaptic('light');
+    if (navigator?.clipboard && val) {
+      navigator.clipboard.writeText(val);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1500);
+      triggerAdminToast('Copied to clipboard', 'info');
     }
   };
 
-  const activeGroup = useMemo(() => {
-    return TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === activeTab)) || TAB_GROUPS[0];
-  }, [activeTab]);
+  const handleUnitChange = (format: keyof AdMobPlatformUnits, value: string) => {
+    const trimmed = value.trim();
+    const nextUnits = {
+      ...config.adUnits,
+      [platform]: {
+        ...config.adUnits[platform],
+        [format]: trimmed,
+      },
+    };
+    const legacyPatch: Partial<AdMobConfig> = {};
+    if (platform === 'android' && (config as any)[format]) {
+      (legacyPatch as any)[format] = {
+        ...(config as any)[format],
+        adUnitId: trimmed,
+      };
+    }
+    updateConfig({
+      ...config,
+      adUnits: nextUnits,
+      ...legacyPatch,
+    });
+  };
 
-  // Support role restriction: zero financial or ad unit visibility
-  if (adminRole === 'support') {
-    return (
-      <div className="space-y-4">
-        <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-center space-y-3">
-          <Lock className="w-9 h-9 text-rose-500 mx-auto" />
-          <h3 className="text-sm font-black text-rose-900 dark:text-rose-200">
-            Restricted Access (Support Role)
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-            Support role cannot view AdMob financial metrics or edit Ad Unit IDs.
-          </p>
-          <button
-            onClick={() => setAdminRole('super_admin')}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer"
-          >
-            Back to Super Admin Preview
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const handleResetTestIds = () => {
+    triggerHaptic('medium');
+    updateConfig({
+      ...config,
+      testMode: true,
+      appId: GOOGLE_TEST_AD_UNITS.appId,
+      iosAppId: GOOGLE_TEST_AD_UNITS.iosAppId,
+      adUnits: {
+        android: { ...GOOGLE_TEST_AD_UNITS.android },
+        ios: { ...GOOGLE_TEST_AD_UNITS.ios },
+      },
+      banner: { ...config.banner, adUnitId: GOOGLE_TEST_AD_UNITS.banner },
+      interstitial: { ...config.interstitial, adUnitId: GOOGLE_TEST_AD_UNITS.interstitial },
+      rewarded: { ...config.rewarded, adUnitId: GOOGLE_TEST_AD_UNITS.rewarded },
+      appOpen: { ...config.appOpen, adUnitId: GOOGLE_TEST_AD_UNITS.appOpen },
+      pdfRewarded: { ...config.pdfRewarded, adUnitId: GOOGLE_TEST_AD_UNITS.rewarded },
+      nativeInFeed: { ...config.nativeInFeed, adUnitId: GOOGLE_TEST_AD_UNITS.native },
+    });
+    triggerAdminToast('Reset to Google official Test IDs.', 'info');
+  };
+
+  const adsActive = config.enabled && !config.emergencyKillSwitch;
+  const platformUnits = config.adUnits?.[platform] || GOOGLE_TEST_AD_UNITS[platform];
+  const isTestBanner =
+    platformUnits.banner === GOOGLE_TEST_AD_UNITS[platform].banner;
 
   return (
-    <div className="space-y-4">
-      {/* 1. MINIMALIST HEADER & ACTIONS */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-3.5">
+    <div className="max-w-4xl mx-auto space-y-4">
+      {/* MINIMAL HEADER */}
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-              <Megaphone className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-1.5">
+          <div className="flex items-center justify-between sm:justify-start gap-3">
+            <div>
+              <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                  AdMob Manager
+                  AdMob
                 </h2>
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                    config.testMode
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
-                      : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
+                    adsActive
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                   }`}
                 >
-                  {config.testMode ? 'Test Mode' : 'Live'}
+                  {adsActive ? 'Active' : 'Paused'}
                 </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 uppercase">
-                  {adminRole.replace('_', ' ')}
+                <span
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
+                    config.testMode
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                  }`}
+                >
+                  {config.testMode ? 'Test' : 'Live'}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                Unit IDs, placements, frequency caps &amp; monetization controls
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Simple ad &amp; unit ID controls
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={handleGlobalPower}
+              title={adsActive ? 'Pause all ads' : 'Resume ads'}
+              className={`sm:hidden px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer ${
+                adsActive
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-600'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              <span>{adsActive ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2">
             <button
-              onClick={handleCloudRefresh}
-              disabled={refreshing}
-              className="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              type="button"
+              onClick={handleGlobalPower}
+              className={`hidden sm:flex px-3 py-2 rounded-xl text-xs font-bold border items-center gap-1.5 cursor-pointer transition-colors ${
+                adsActive
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-600 hover:bg-rose-500/20'
+              }`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
+              <Power className="w-3.5 h-3.5" />
+              <span>{adsActive ? 'Ads ON' : 'Ads OFF'}</span>
             </button>
 
-            {(perms.canEditPlacements || perms.canEditFrequency) && (
-              <button
-                onClick={handleCloudSave}
-                disabled={saving}
-                className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] hover:bg-[#5E35C5] text-white flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>{saving ? 'Syncing...' : 'Save & Sync'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#130E26] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#241D48] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>Sync</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] hover:bg-[#5E35C5] text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Quick Status Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-[#31275E]">
-          <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase text-slate-400">Global Ads</p>
-              <p className={`text-xs font-black ${config.emergencyKillSwitch || !config.enabled ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                {config.emergencyKillSwitch ? 'Killed' : config.enabled ? 'Active' : 'Paused'}
-              </p>
-            </div>
-            {perms.canTriggerKillSwitch && (
-              <button
-                type="button"
-                onClick={() => handleKillSwitch(!config.emergencyKillSwitch)}
-                title={config.emergencyKillSwitch ? 'Turn Google Ads ON' : 'Turn Google Ads OFF'}
-                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-black flex items-center gap-1 cursor-pointer transition-colors ${
-                  config.emergencyKillSwitch || !config.enabled
-                    ? 'bg-rose-500/15 border-rose-500/30 text-rose-600'
-                    : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                }`}
-              >
-                <Power className="w-3.5 h-3.5" />
-                <span>{config.emergencyKillSwitch || !config.enabled ? 'OFF' : 'ON'}</span>
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              setActiveTab('units');
-            }}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] text-left hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
-          >
-            <p className="text-[10px] font-bold uppercase text-slate-400">Unit IDs</p>
-            <p className="text-xs font-black text-slate-800 dark:text-slate-100">Manage Keys &rarr;</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              setActiveTab('alerts');
-            }}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] text-left hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
-          >
-            <p className="text-[10px] font-bold uppercase text-slate-400">Open Alerts</p>
-            <p className={`text-xs font-black ${openAlertsCount > 0 ? 'text-amber-600' : 'text-slate-800 dark:text-slate-100'}`}>
-              {openAlertsCount} Active
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              setActiveTab('analytics');
-            }}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] text-left hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
-          >
-            <p className="text-[10px] font-bold uppercase text-slate-400">Revenue</p>
-            <p className="text-xs font-black text-slate-800 dark:text-slate-100">View Analytics &rarr;</p>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. ORGANIZED 4-GROUP SEGMENTED NAV + SUB-PILLS (ZERO HORIZONTAL OVERFLOW) */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-2.5 space-y-2">
-        <div className="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
-          {TAB_GROUPS.map((group) => {
-            const isGroupActive = activeGroup.id === group.id;
-            return (
-              <button
-                key={group.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  if (!isGroupActive) {
-                    setActiveTab(group.tabs[0].id);
-                  }
-                }}
-                className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  isGroupActive
-                    ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                {group.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-3 gap-1.5">
-          {activeGroup.tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            const badge = tab.id === 'alerts' && openAlertsCount > 0 ? ` (${openAlertsCount})` : '';
+        {/* SINGLE-ROW 4-TAB BAR */}
+        <div className="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl mt-4">
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -385,105 +318,506 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   triggerHaptic('light');
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  isActive
-                    ? 'bg-[#7045D8] text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]'
+                className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{tab.label}{badge}</span>
+                {tab.label}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 3. SUB-TAB VIEW RENDER */}
+      {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
-        <AdMobOverviewTab
-          config={config}
-          onChange={handleConfigChange}
-          onKillSwitch={handleKillSwitch}
-        />
-      )}
+        <div className="space-y-4">
+          {/* Quick Toggles */}
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+            <div className="p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Test Mode</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Keep ON while testing to avoid AdMob policy issues
+                </p>
+              </div>
+              <TogglePill
+                checked={config.testMode}
+                label="Test Mode"
+                onChange={(val) => updateConfig({ ...config, testMode: val })}
+              />
+            </div>
 
-      {activeTab === 'optimization' && (
-        <AdMobOptimizationSuiteTab
-          config={config}
-          onChange={handleConfigChange}
-          readOnly={!perms.canEditFrequency}
-        />
-      )}
-
-      {activeTab === 'screens' && (
-        <AdMobScreenPlacementsTab
-          config={config}
-          onChange={handleConfigChange}
-          readOnly={!perms.canEditPlacements}
-        />
-      )}
-
-      {activeTab === 'frequency' && (
-        <AdMobFrequencyLimitsTab
-          config={config}
-          onChange={handleConfigChange}
-        />
-      )}
-
-      {activeTab === 'experiments' && (
-        <AdMobExperimentsTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-          readOnly={!perms.canManageExperiments}
-          onConfigPromoted={handleCloudRefresh}
-        />
-      )}
-
-      {activeTab === 'alerts' && (
-        <AdMobSmartAlertsTab
-          config={config}
-          adminEmail={adminEmail}
-          readOnly={!perms.canManageAlerts}
-        />
-      )}
-
-      {activeTab === 'units' && (
-        perms.canEditUnitIds ? (
-          <AdMobUnitIdsTab config={config} onChange={handleConfigChange} />
-        ) : (
-          <div className="p-6 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-800 dark:text-amber-300">
-            🔒 Ad Unit IDs में परिवर्तन केवल Super Admin भूमिका के लिए सुरक्षित है।
+            <div className="p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Ad-Free for Premium Users
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Hide all ads for active paid subscribers
+                </p>
+              </div>
+              <TogglePill
+                checked={config.premiumUsersExempt}
+                label="Ad-Free for Premium Users"
+                onChange={(val) =>
+                  updateConfig({
+                    ...config,
+                    premiumUsersExempt: val,
+                    targetAudience: val ? 'free_only' : 'all',
+                  })
+                }
+              />
+            </div>
           </div>
-        )
+
+          {/* Ad Formats */}
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                Ad Formats
+              </h3>
+              <span className="text-[11px] font-semibold text-slate-400">
+                {isTestBanner ? 'Using Test Banner' : 'Custom Banner ID'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {/* Banner */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">Banner</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Sticky screen strip
+                    </p>
+                  </div>
+                  <TogglePill
+                    checked={config.formats.banner.enabled}
+                    label="Banner Ads"
+                    onChange={(val) =>
+                      updateConfig({
+                        ...config,
+                        formats: {
+                          ...config.formats,
+                          banner: { ...config.formats.banner, enabled: val },
+                        },
+                      })
+                    }
+                  />
+                </div>
+                {config.formats.banner.enabled && (
+                  <div className="flex gap-1.5 pt-1">
+                    {(['BOTTOM_CENTER', 'TOP_CENTER'] as const).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() =>
+                          updateConfig({
+                            ...config,
+                            formats: {
+                              ...config.formats,
+                              banner: { ...config.formats.banner, position: pos },
+                            },
+                          })
+                        }
+                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                          config.formats.banner.position === pos
+                            ? 'bg-[#7045D8] text-white'
+                            : 'bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]'
+                        }`}
+                      >
+                        {pos === 'BOTTOM_CENTER' ? 'Bottom' : 'Top'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Interstitial */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">Interstitial</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Full-screen after test
+                  </p>
+                </div>
+                <TogglePill
+                  checked={config.formats.interstitial.enabled}
+                  label="Interstitial Ads"
+                  onChange={(val) =>
+                    updateConfig({
+                      ...config,
+                      formats: { ...config.formats, interstitial: { enabled: val } },
+                    })
+                  }
+                />
+              </div>
+
+              {/* Rewarded */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">Rewarded</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Watch video to unlock
+                  </p>
+                </div>
+                <TogglePill
+                  checked={config.formats.rewarded.enabled}
+                  label="Rewarded Ads"
+                  onChange={(val) =>
+                    updateConfig({
+                      ...config,
+                      formats: { ...config.formats, rewarded: { enabled: val } },
+                    })
+                  }
+                />
+              </div>
+
+              {/* App Open */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">App Open</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Shown on app launch
+                  </p>
+                </div>
+                <TogglePill
+                  checked={config.formats.appOpen.enabled}
+                  label="App Open Ads"
+                  onChange={(val) =>
+                    updateConfig({
+                      ...config,
+                      formats: {
+                        ...config.formats,
+                        appOpen: { ...config.formats.appOpen, enabled: val },
+                      },
+                    })
+                  }
+                />
+              </div>
+
+              {/* Native */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] flex items-center justify-between sm:col-span-2">
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">Native In-Feed</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Blends inside chapter &amp; topic lists
+                  </p>
+                </div>
+                <TogglePill
+                  checked={config.formats.native.enabled}
+                  label="Native Ads"
+                  onChange={(val) =>
+                    updateConfig({
+                      ...config,
+                      formats: {
+                        ...config.formats,
+                        native: { ...config.formats.native, enabled: val },
+                      },
+                    })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
-      {activeTab === 'rewards' && (
-        <AdMobRewardedEconomyTab
-          config={config}
-          onChange={handleConfigChange}
-        />
+      {/* TAB 2: UNIT IDS */}
+      {activeTab === 'units' && (
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="inline-flex bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl self-start">
+              {(['android', 'ios'] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setPlatform(p);
+                  }}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold uppercase cursor-pointer transition-colors ${
+                    platform === p
+                      ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetTestIds}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#241D48] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset to Test IDs</span>
+            </button>
+          </div>
+
+          {/* App ID */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                {platform === 'android' ? 'Android App ID' : 'iOS App ID'}
+              </label>
+              <span className="text-[11px] text-slate-400">ca-app-pub-...~...</span>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={platform === 'android' ? config.appId : config.iosAppId || ''}
+                onChange={(e) =>
+                  updateConfig(
+                    platform === 'android'
+                      ? { ...config, appId: e.target.value.trim() }
+                      : { ...config, iosAppId: e.target.value.trim() }
+                  )
+                }
+                placeholder="ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy"
+                className="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:outline-none focus:border-[#7045D8]"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy(
+                    platform === 'android' ? config.appId : config.iosAppId || '',
+                    'appId'
+                  )
+                }
+                className="px-3 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 cursor-pointer"
+                aria-label="Copy App ID"
+              >
+                {copiedKey === 'appId' ? (
+                  <Check className="w-4 h-4 text-emerald-500" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Ad Unit IDs */}
+          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+            {UNIT_FIELDS.map(({ key, label, hint }) => {
+              const val = platformUnits[key] || '';
+              const isTest = val === GOOGLE_TEST_AD_UNITS[platform][key];
+              return (
+                <div key={key} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      {label}
+                    </label>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        isTest
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      }`}
+                    >
+                      {isTest ? 'Test ID' : 'Live ID'}
+                    </span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={val}
+                      onChange={(e) => handleUnitChange(key, e.target.value)}
+                      placeholder={hint}
+                      className="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:outline-none focus:border-[#7045D8]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(val, key)}
+                      className="px-3 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 cursor-pointer"
+                      aria-label={`Copy ${label}`}
+                    >
+                      {copiedKey === key ? (
+                        <Check className="w-4 h-4 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
-      {activeTab === 'privacy' && (
-        <AdMobPrivacyComplianceTab
-          config={config}
-          onChange={handleConfigChange}
-        />
+      {/* TAB 3: SCREENS */}
+      {activeTab === 'placements' && (
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+          {(Object.keys(SCREEN_LABELS) as ScreenId[]).map((screenId) => {
+            const locked = screenId === 'pyq_practice' || screenId === 'mcq_practice';
+            const placement = config.screenPlacements[screenId] || { enabled: false };
+            const updateScreen = (patch: Partial<typeof placement>) => {
+              if (locked) return;
+              updateConfig({
+                ...config,
+                screenPlacements: {
+                  ...config.screenPlacements,
+                  [screenId]: { ...placement, ...patch },
+                },
+              });
+            };
+
+            return (
+              <div
+                key={screenId}
+                className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="flex items-center justify-between sm:justify-start gap-3">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {SCREEN_LABELS[screenId]}
+                  </span>
+                  <TogglePill
+                    checked={!locked && !!placement.enabled}
+                    disabled={locked}
+                    label={SCREEN_LABELS[screenId]}
+                    onChange={(val) => updateScreen({ enabled: val })}
+                  />
+                </div>
+
+                {!locked && placement.enabled && (
+                  <div className="flex items-center gap-1.5">
+                    {(['banner', 'native', 'interstitial'] as const).map((fmt) => {
+                      const active = !!placement[fmt];
+                      return (
+                        <button
+                          key={fmt}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            updateScreen({ [fmt]: !active });
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-[#7045D8] text-white'
+                              : 'bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {fmt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
 
-      {activeTab === 'analytics' && <AdMobAnalyticsTab />}
+      {/* TAB 4: LIMITS & PRIVACY */}
+      {activeTab === 'limits' && (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {[
+              {
+                key: 'minInterstitialIntervalSeconds' as const,
+                label: 'Interstitial Cooldown (sec)',
+                min: 30,
+              },
+              {
+                key: 'quizzesPerInterstitial' as const,
+                label: 'Quizzes per Interstitial',
+                min: 1,
+              },
+              {
+                key: 'maxInterstitialsPerDay' as const,
+                label: 'Max Interstitials / Day',
+                min: 1,
+              },
+              {
+                key: 'maxTotalAdsPerDay' as const,
+                label: 'Max Total Ads / Day',
+                min: 1,
+              },
+              {
+                key: 'appOpenCooldownHours' as const,
+                label: 'App Open Cooldown (hours)',
+                min: 1,
+              },
+            ].map(({ key, label, min }) => (
+              <div key={key} className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  {label}
+                </label>
+                <input
+                  type="number"
+                  min={min}
+                  value={config.frequencyControl[key]}
+                  onChange={(e) => {
+                    const num = Math.max(min, Number(e.target.value) || min);
+                    updateConfig({
+                      ...config,
+                      frequencyControl: { ...config.frequencyControl, [key]: num },
+                    });
+                  }}
+                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:outline-none focus:border-[#7045D8]"
+                />
+              </div>
+            ))}
+          </div>
 
-      {activeTab === 'governance' && (
-        <AdMobGovernanceTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-          onRoleChange={setAdminRole}
-          onRollbackApplied={handleCloudRefresh}
-        />
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+            <div className="p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <Shield className="w-4 h-4 text-[#7045D8] shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    Hide Ads on Checkout
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Never show ads during payment flow
+                  </p>
+                </div>
+              </div>
+              <TogglePill
+                checked={config.frequencyControl.suppressOnCheckout !== false}
+                label="Hide Ads on Checkout"
+                onChange={(val) =>
+                  updateConfig({
+                    ...config,
+                    frequencyControl: { ...config.frequencyControl, suppressOnCheckout: val },
+                  })
+                }
+              />
+            </div>
+
+            <div className="p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Non-Personalized Ads Only
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Disable interest-based ad targeting
+                </p>
+              </div>
+              <TogglePill
+                checked={config.privacyCompliance.nonPersonalizedAdsOnly}
+                label="Non-Personalized Ads"
+                onChange={(val) =>
+                  updateConfig({
+                    ...config,
+                    privacyCompliance: {
+                      ...config.privacyCompliance,
+                      nonPersonalizedAdsOnly: val,
+                    },
+                  })
+                }
+              />
+            </div>
+          </div>
+        </div>
       )}
-
-      {activeTab === 'console' && <AdMobTestConsoleTab />}
     </div>
   );
 };

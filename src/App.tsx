@@ -2831,15 +2831,15 @@ function AppContent({
             {/* Desktop Navigation Bar */}
             <nav aria-label="Desktop Navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1 overflow-x-auto no-scrollbar">
               {[
-                { id: 'home' as ActiveTab, label: 'Home', icon: Home },
-                { id: 'topics' as ActiveTab, label: 'Subjects', icon: BookOpen },
-                { id: 'live_tests' as ActiveTab, label: 'Tests', icon: Trophy },
-                { id: 'pyq_vault' as ActiveTab, label: 'PYQ', icon: FileText },
-                { id: 'wrong' as ActiveTab, label: 'Mistakes', icon: RotateCcw },
-                { id: 'analyzer' as ActiveTab, label: 'Scan', icon: Scan },
-                { id: 'analytics' as ActiveTab, label: 'Analytics', icon: BarChart2 },
-                { id: 'profile' as ActiveTab, label: 'Profile', icon: User },
-                ...(isAdmin ? [{ id: 'admin' as ActiveTab, label: 'Admin', icon: ShieldCheck }] : []),
+                { id: 'home' as ActiveTab, href: '/', label: 'Home', icon: Home },
+                { id: 'topics' as ActiveTab, href: '/topics', label: 'Subjects', icon: BookOpen },
+                { id: 'live_tests' as ActiveTab, href: '/live-tests', label: 'Tests', icon: Trophy },
+                { id: 'pyq_vault' as ActiveTab, href: '/pyq-vault', label: 'PYQ', icon: FileText },
+                { id: 'wrong' as ActiveTab, href: '/wrong', label: 'Mistakes', icon: RotateCcw },
+                { id: 'analyzer' as ActiveTab, href: '/analyzer', label: 'Scan', icon: Scan },
+                { id: 'analytics' as ActiveTab, href: '/analytics', label: 'Analytics', icon: BarChart2 },
+                { id: 'profile' as ActiveTab, href: '/profile', label: 'Profile', icon: User },
+                ...(isAdmin ? [{ id: 'admin' as ActiveTab, href: '/admin', label: 'Admin', icon: ShieldCheck }] : []),
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive =
@@ -2850,10 +2850,13 @@ function AppContent({
                     : activeTab === item.id;
 
                 return (
-                  <button
+                  <a
                     key={item.id}
-                    type="button"
-                    onClick={() => handleDesktopNavigateTab(item.id)}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleDesktopNavigateTab(item.id);
+                    }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                       isActive
@@ -2863,7 +2866,7 @@ function AppContent({
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
-                  </button>
+                  </a>
                 );
               })}
             </nav>

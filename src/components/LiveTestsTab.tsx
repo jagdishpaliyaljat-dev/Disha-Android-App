@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { LiveTest, LiveTestSubmission, MCQSession, ActiveTab, UserProfile } from "../types";
+import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   fetchLiveTests,
   fetchLiveTestSubmissions,
@@ -70,6 +71,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   const [fetchingTestId, setFetchingTestId] = React.useState<string | null>(null);
   const [leaderboardFilterTestId, setLeaderboardFilterTestId] = React.useState<string>("all");
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
+  const [pendingDeleteLiveTestId, setPendingDeleteLiveTestId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const sync = () => setVipEnabled(isVipProgramEnabled());
@@ -674,12 +676,9 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                             <span>Manage Test</span>
                           </button>
                           <button
-                            onClick={async (e) => {
+                            onClick={(e) => {
                               e.stopPropagation();
-                              if (confirm("Are you sure you want to delete this live test?")) {
-                                const updated = await deleteLiveTest(test.id);
-                                setTests(updated.filter((t) => t.status !== "draft"));
-                              }
+                              setPendingDeleteLiveTestId(test.id);
                             }}
                             className="px-2.5 py-1.5 bg-[#991B1B]/10 dark:bg-[#991B1B]/20 hover:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#A78BFA] font-black rounded-lg text-xs flex items-center justify-center gap-1 cursor-pointer border border-[#991B1B]/30"
                             title="Delete Live Test"
@@ -1033,6 +1032,19 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         isOpen={shareModalConfig.isOpen}
         onClose={() => setShareModalConfig({ isOpen: false, data: { title: "", url: "" } })}
         data={shareModalConfig.data}
+      />
+
+      <ConfirmDialog
+        isOpen={!!pendingDeleteLiveTestId}
+        title="Delete Live Test"
+        message="Are you sure you want to delete this live test?"
+        onConfirm={async () => {
+          if (!pendingDeleteLiveTestId) return;
+          const updated = await deleteLiveTest(pendingDeleteLiveTestId);
+          setTests(updated.filter((t) => t.status !== "draft"));
+          setPendingDeleteLiveTestId(null);
+        }}
+        onClose={() => setPendingDeleteLiveTestId(null)}
       />
     </div>
   );

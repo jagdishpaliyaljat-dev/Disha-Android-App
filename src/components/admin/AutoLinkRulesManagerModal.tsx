@@ -1,5 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { triggerAdminToast } from "../../utils/adminToast";
+import { ConfirmDialog } from "./ConfirmDialog";
 import {
   Link as LinkIcon,
   Plus,
@@ -47,6 +49,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
   const [newType, setNewType] = React.useState<"internal" | "external">("internal");
   const [newDescription, setNewDescription] = React.useState("");
   const [feedback, setFeedback] = React.useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = React.useState<{ type: "single" | "all"; id?: string } | null>(null);
 
   const loadRules = async () => {
     setLoading(true);
@@ -71,7 +74,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
   const handleAddRule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKeywords.trim() || !newUrl.trim()) {
-      alert("Please enter at least one keyword and target URL.");
+      triggerAdminToast("Please enter at least one keyword and target URL.", "error");
       return;
     }
 
@@ -81,7 +84,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
       .filter(Boolean);
 
     if (keywordList.length === 0) {
-      alert("Please provide valid keywords separated by commas.");
+      triggerAdminToast("Please provide valid keywords separated by commas.", "error");
       return;
     }
 
@@ -106,42 +109,40 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
 
       if (onRulesUpdated) onRulesUpdated();
     } catch (err: any) {
-      alert("Failed to save rule: " + err.message);
+      triggerAdminToast("Failed to save rule: " + err.message, "error");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteRule = async (idToDelete?: string) => {
+  const handleDeleteRule = (idToDelete?: string) => {
     if (!idToDelete) return;
-    if (!window.confirm("Are you sure you want to delete this link rule?")) return;
-    
+    setConfirmAction({ type: "single", id: idToDelete });
+  };
+
+  const handleClearAllCustomRules = () => {
+    setConfirmAction({ type: "all" });
+  };
+
+  const executeConfirmAction = async () => {
+    if (!confirmAction) return;
     setLoading(true);
     try {
-      await deleteCustomAutoLinkRule(idToDelete);
-      await loadRules();
-      if (onRulesUpdated) onRulesUpdated();
-    } catch (err: any) {
-      alert("Failed to delete rule: " + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleClearAllCustomRules = async () => {
-    if (window.confirm("Are you sure you want to delete all custom auto-link rules? This cannot be undone.")) {
-      setLoading(true);
-      try {
+      if (confirmAction.type === "single" && confirmAction.id) {
+        await deleteCustomAutoLinkRule(confirmAction.id);
+      } else if (confirmAction.type === "all") {
         for (const rule of customRules) {
           if (rule.id) await deleteCustomAutoLinkRule(rule.id);
         }
-        await loadRules();
-        if (onRulesUpdated) onRulesUpdated();
-      } catch (err: any) {
-        alert("Failed to clear rules: " + err.message);
-      } finally {
-        setLoading(false);
       }
+      await loadRules();
+      if (onRulesUpdated) onRulesUpdated();
+      triggerAdminToast("Link rule(s) deleted.", "delete");
+    } catch (err: any) {
+      triggerAdminToast("Failed to delete rule(s): " + err.message, "error");
+    } finally {
+      setLoading(false);
+      setConfirmAction(null);
     }
   };
 
@@ -441,6 +442,19 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           </button>
         </div>
       </motion.div>
+
+      <ConfirmDialog
+        isOpen={!!confirmAction}
+        title={confirmAction?.type === "all" ? "Clear All Custom Rules" : "Delete Link Rule"}
+        message={
+          confirmAction?.type === "all"
+            ? "Are you sure you want to delete all custom auto-link rules? This cannot be undone."
+            : "Are you sure you want to delete this link rule?"
+        }
+        isDeleting={loading}
+        onConfirm={executeConfirmAction}
+        onClose={() => setConfirmAction(null)}
+      />
     </div>
   );
 };

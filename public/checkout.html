@@ -2,7 +2,8 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>दिशा PYQ - सुरक्षित पेमेंट गेटवे</title>
   <!-- Preconnect & Preload Cashfree CDN & API endpoints for zero-latency checkout -->
   <link rel="dns-prefetch" href="https://sdk.cashfree.com">
@@ -241,6 +242,7 @@
           });
         }
         setTimeout(function() {
+          if (document.visibilityState === "hidden") return;
           var fb = document.getElementById("fallback-action");
           if (fb) fb.style.display = "block";
         }, 4000);

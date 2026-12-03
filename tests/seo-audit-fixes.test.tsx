@@ -95,7 +95,8 @@ describe("Website & Web App SEO Audit Fixes", () => {
       const crawlerScript = fs.readFileSync(path.join(ROOT, "api/og-crawler.js"), "utf8");
       expect(crawlerScript).toContain("export default async function handler");
       expect(crawlerScript).toContain("og:image");
-      expect(crawlerScript).toContain("window.location.replace");
+      expect(crawlerScript).toContain("renderHomeExtraHtml");
+      expect(crawlerScript).not.toContain("window.location.replace");
     });
   });
 

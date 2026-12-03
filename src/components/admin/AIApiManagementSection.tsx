@@ -1,6 +1,7 @@
 import * as React from "react";
 import { supabase } from "../../lib/supabase";
 import { loadUserProfile } from "../../utils/userProfileStorage";
+import { triggerAdminToast } from "../../utils/adminToast";
 import { AIApiConfig, AIProvider, AIKeyHealthStatus } from "../../types";
 import { 
   Plus, 
@@ -287,10 +288,10 @@ export const AIApiManagementSection: React.FC = () => {
         });
       } else {
         const err = await res.json();
-        alert(err.error || "Failed to reset status");
+        triggerAdminToast(err.error || "Failed to reset status", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Failed to reset status");
+      triggerAdminToast(e.message || "Failed to reset status", "error");
     } finally {
       setResettingKeyId(null);
     }
@@ -298,7 +299,7 @@ export const AIApiManagementSection: React.FC = () => {
 
   const handleToggleEnable = async (config: AIApiConfig) => {
     if (config.id === "system-gemini") {
-      alert("The default system environment key is always enabled as fallback.");
+      triggerAdminToast("The default system environment key is always enabled as fallback.", "info");
       return;
     }
     setTogglingKeyId(config.id);
@@ -315,10 +316,10 @@ export const AIApiManagementSection: React.FC = () => {
         fetchTelemetry();
       } else {
         const err = await res.json();
-        alert(err.error || "Failed to update configuration status");
+        triggerAdminToast(err.error || "Failed to update configuration status", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Failed to update status");
+      triggerAdminToast(e.message || "Failed to update status", "error");
     } finally {
       setTogglingKeyId(null);
     }
