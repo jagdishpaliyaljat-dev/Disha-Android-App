@@ -16,6 +16,12 @@
     },
     {
       "source": "/:path*",
+      "has": [{ "type": "host", "value": "dishapyqonline\\.vercel\\.app" }],
+      "destination": "https://dishapyq.online/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
       "has": [{ "type": "host", "value": "www\\.dishapyq\\.online" }],
       "destination": "https://dishapyq.online/:path*",
       "permanent": true
