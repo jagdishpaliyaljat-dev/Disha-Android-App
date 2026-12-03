@@ -1,6 +1,26 @@
 {
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "(www\\.)?disha2020\\.in" }],
+      "destination": "https://dishapyq.online/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "disha-2020\\.vercel\\.app" }],
+      "destination": "https://dishapyq.online/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www\\.dishapyq\\.online" }],
+      "destination": "https://dishapyq.online/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/llms.txt",
@@ -37,6 +57,12 @@
       ]
     },
     {
+      "source": "/(checkout|checkout\\.html|auth-callback|auth-callback\\.html|payment-return|payment-return\\.html)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
@@ -51,12 +77,23 @@
     { "source": "/.well-known/:path*", "destination": "/.well-known/:path*" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
+        }
+      ],
+      "destination": "/api/og-crawler?route=/"
+    },
+    {
       "source": "/news/:slug",
       "has": [
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|Googlebot|Bingbot|Google-InspectionTool|DuckDuckBot|Applebot).*"
+          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|Googlebot|Bingbot|Google-InspectionTool|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
         }
       ],
       "destination": "/api/og-crawler?slug=:slug"
@@ -67,7 +104,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/:route"
@@ -78,7 +115,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
         }
       ],
       "destination": "/api/question-seo?id=:id"
@@ -89,7 +126,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/topics/:subjectSlug"
@@ -100,7 +137,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot).*"
+          "value": ".*(Googlebot|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/exam/:examSlug"
