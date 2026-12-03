@@ -97,7 +97,7 @@ const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string;
   "high-court-ldc": {
     name: "Rajasthan High Court LDC",
     title: "Rajasthan High Court LDC PYQ & Mock Tests | DishaPYQ",
-    desc: "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual quizzes on DishaPYQ.",
+    desc: "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual online quizzes on DishaPYQ.",
     keywords: ["High Court LDC PYQ", "RSSB LDC old paper Hindi", "Rajasthan LDC mock test"],
   },
 };
@@ -457,9 +457,9 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
     case "home":
     default:
       return {
-        title: "DishaPYQ — RPSC, REET, CET & SSC PYQ App",
+        title: "RPSC, REET, CET & SSC PYQ Practice App | DishaPYQ",
         description:
-          "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR tests & AI explanations on DishaPYQ.",
+          "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR mock tests & AI explanations on DishaPYQ.",
         canonicalUrl: `${domain}/`,
         keywords: [
           "DishaPYQ",

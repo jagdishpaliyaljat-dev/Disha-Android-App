@@ -14,9 +14,9 @@ function escapeHtml(str) {
 
 const STATIC_ROUTE_SEO = {
   "/": {
-    title: "DishaPYQ — RPSC, REET, CET & SSC PYQ App",
+    title: "RPSC, REET, CET & SSC PYQ Practice App | DishaPYQ",
     description:
-      "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR tests & AI explanations on DishaPYQ.",
+      "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR mock tests & AI explanations on DishaPYQ.",
   },
   "/topics": {
     title: "Topic-wise PYQ & MCQ Practice — RPSC, REET | DishaPYQ",
@@ -106,7 +106,7 @@ const STATIC_ROUTE_SEO = {
   "/exam/high-court-ldc": {
     title: "Rajasthan High Court LDC PYQ & Mock Tests | DishaPYQ",
     description:
-      "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual quizzes on DishaPYQ.",
+      "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual online quizzes on DishaPYQ.",
   },
   "/topics/rajasthan-history": {
     title: "Rajasthan History PYQ & MCQs (इतिहास) | DishaPYQ",
@@ -116,7 +116,7 @@ const STATIC_ROUTE_SEO = {
   "/topics/rajasthan-geography": {
     title: "Rajasthan Geography PYQ & MCQs (भूगोल) | DishaPYQ",
     description:
-      "Solve Rajasthan Geography bilingual MCQs, rivers, climate & districts previous year questions for RAS, REET, CET & Patwar on DishaPYQ.",
+      "Solve Rajasthan Geography bilingual MCQs, rivers, climate & districts previous year questions for RAS, REET, CET & Patwar exams on DishaPYQ.",
   },
   "/topics/rajasthan-art-culture": {
     title: "Rajasthan Art & Culture PYQs (संस्कृति) | DishaPYQ",
@@ -126,12 +126,12 @@ const STATIC_ROUTE_SEO = {
   "/topics/rajasthan-polity": {
     title: "Rajasthan Polity PYQs & MCQs (राजव्यवस्था) | DishaPYQ",
     description:
-      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs from RPSC & RSSB previous year question papers on DishaPYQ.",
+      "Master Rajasthan Polity, Panchayati Raj, Governor & State Legislature MCQs from RPSC & RSSB official previous year papers free on DishaPYQ.",
   },
   "/topics/rajasthan-economy": {
     title: "Rajasthan Economy PYQs (अर्थव्यवस्था) | DishaPYQ",
     description:
-      "Practice Rajasthan Economy, Economic Survey, schemes & budget previous year questions for RPSC RAS, CET & 1st Grade exams on DishaPYQ.",
+      "Practice Rajasthan Economy, Economic Survey, state schemes & budget previous year questions for RPSC RAS, CET & 1st Grade exams on DishaPYQ.",
   },
   "/topics/general-science": {
     title: "General Science PYQs & MCQs (विज्ञान) | DishaPYQ",
