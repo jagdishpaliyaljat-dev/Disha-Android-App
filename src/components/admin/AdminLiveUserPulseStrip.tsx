@@ -134,7 +134,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               </span>
             </div>
             <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              आज vs कल के लाइव छात्र व अभ्यास मेट्रिक्स • अंतिम अपडेट: {lastUpdated}
+              Today vs Yesterday Live Students & Practice Metrics • Last updated: {lastUpdated}
             </p>
           </div>
         </div>
@@ -194,7 +194,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </div>
 
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
-            ऑनलाइन सक्रिय छात्र
+            Online Active Students
           </p>
 
           <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
@@ -245,12 +245,12 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </div>
 
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
-            आज नए पंजीकृत छात्र
+            New Registrations Today
           </p>
 
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-            <span>कल: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayRegistered}</strong></span>
-            <span>कुल: <strong className="text-slate-800 dark:text-slate-200">{velocity.totalRegistered.toLocaleString()}</strong></span>
+            <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayRegistered}</strong></span>
+            <span>Total: <strong className="text-slate-800 dark:text-slate-200">{velocity.totalRegistered.toLocaleString()}</strong></span>
           </div>
         </div>
 
@@ -289,11 +289,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </div>
 
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
-            आज सक्रिय छात्र (Daily Active)
+            Daily Active Students (DAU)
           </p>
 
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-            <span>कल: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayActive}</strong> सक्रिय</span>
+            <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayActive}</strong> active</span>
             <span className="text-amber-600 dark:text-amber-400 font-bold">DAU Active</span>
           </div>
         </div>
@@ -324,11 +324,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </div>
 
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
-            आज हल किए गए कुल प्रश्न
+            Total Questions Solved Today
           </p>
 
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-            <span>कल: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayQuestionsAttempted > 0 ? velocity.yesterdayQuestionsAttempted.toLocaleString() : (Math.max(1, velocity.yesterdayActive) * 12).toLocaleString()}</strong></span>
+            <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayQuestionsAttempted.toLocaleString()}</strong></span>
             <span className="text-sky-600 dark:text-sky-400 font-bold">Study Velocity</span>
           </div>
         </div>
@@ -341,11 +341,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             <div className="flex items-center gap-2">
               <Sparkles size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Current Live Student Page Activity (रियल-टाइम सक्रिय पेज)
+                Current Live Student Page Activity (Real-Time)
               </h4>
             </div>
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {livePresence.onlineCount} सक्रिय छात्र विभिन्न पेजों पर
+              {livePresence.onlineCount} active students across pages
             </span>
           </div>
 
@@ -369,7 +369,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               ))
             ) : (
               <div className="col-span-full py-4 text-center text-xs font-semibold text-slate-400">
-                सभी छात्र वर्तमान में होम या मुख्य प्रश्न बैंक में हैं।
+                All active students are currently on Home or the main Question Bank.
               </div>
             )}
           </div>

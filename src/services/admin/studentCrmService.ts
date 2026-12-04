@@ -1170,7 +1170,16 @@ export async function sendDirectStudentNotification(params: {
         }).catch(() => {});
         return { success: true };
       }
-      return { success: false, error: data?.error || error?.message || 'Failed to send notification' };
+      let detailedError = data?.error;
+      if (!detailedError && error?.context && typeof error.context.json === 'function') {
+        try {
+          const errBody = await error.context.json();
+          detailedError = errBody?.error || errBody?.message;
+        } catch {
+          // ignore JSON parse failure on non-JSON error body
+        }
+      }
+      return { success: false, error: detailedError || error?.message || 'Failed to send notification' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Failed to send notification' };
     }

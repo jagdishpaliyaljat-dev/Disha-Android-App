@@ -348,64 +348,56 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       </header>
 
       {/* MAIN CONTENT CONTAINER */}
-      <main className="p-3 sm:p-4 space-y-3 sm:space-y-4 max-w-4xl mx-auto w-full">
-        {/* 2. EXAM & YEAR FILTER SECTION */}
-        <section aria-label="Exam and Year Filters" className="space-y-2">
+      <main className="p-3 sm:p-5 space-y-3 sm:space-y-4 max-w-5xl mx-auto w-full">
+        {/* COMPACT EXAM & YEAR FILTERS */}
+        <section aria-label="Exam and Year Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-[#31275E] space-y-2">
           {examBoardOptions.length > 1 && (
-            <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x no-scrollbar">
-                <div className="bg-amber-500/10 p-2 rounded-xl text-amber-600 dark:text-amber-400 shrink-0 border border-amber-500/20">
-                  <BookOpen size={16} />
-                </div>
-                {examBoardOptions.map((board) => {
-                  const isActive = selectedExamBoard === board;
-                  return (
-                    <button
-                      key={board}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic("light");
-                        setSelectedExamBoard(board);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 snap-start active:scale-95 cursor-pointer ${
-                        isActive
-                          ? "bg-[#7045D8] text-white shadow-sm"
-                          : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:text-slate-900 dark:hover:text-white"
-                      }`}
-                    >
-                      {board === "all" ? "All Exams" : board}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x no-scrollbar">
-              <div className="bg-[#7045D8]/10 dark:bg-[#7045D8]/15 p-2 rounded-xl text-[#7045D8] dark:text-[#A78BFA] shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
-                <Filter size={16} />
-              </div>
-              {yearOptions.map((yr) => {
-                const isActive = selectedYear === yr;
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <BookOpen size={14} className="text-amber-500 shrink-0 mr-1" />
+              {examBoardOptions.map((board) => {
+                const isActive = selectedExamBoard === board;
                 return (
                   <button
-                    key={yr}
+                    key={board}
+                    type="button"
                     onClick={() => {
                       triggerHaptic("light");
-                      setSelectedYear(yr);
+                      setSelectedExamBoard(board);
                     }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 snap-start active:scale-95 cursor-pointer tabular-nums ${
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 cursor-pointer ${
                       isActive
-                        ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
-                        : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-[#7045D8] text-white"
+                        : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    {yr === "all" ? "All Years" : yr}
+                    {board === "all" ? "All Exams" : board}
                   </button>
                 );
               })}
             </div>
+          )}
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <Filter size={14} className="text-[#7045D8] dark:text-[#A78BFA] shrink-0 mr-1" />
+            {yearOptions.map((yr) => {
+              const isActive = selectedYear === yr;
+              return (
+                <button
+                  key={yr}
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setSelectedYear(yr);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 cursor-pointer tabular-nums ${
+                    isActive
+                      ? "bg-[#7045D8] text-white"
+                      : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  {yr === "all" ? "All Years" : yr}
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -454,78 +446,55 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               return (
                 <article
                   key={paper.id}
-                  className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4.5 shadow-[0_4px_20px_rgba(23,25,35,0.03)] space-y-4 transition-all"
+                  className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/80 dark:border-[#31275E] p-4 shadow-xs space-y-3 transition-all hover:border-[#7045D8]/40"
                 >
                   <div className="flex justify-between items-center gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black uppercase px-2.5 py-1 rounded-lg tracking-wider border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider">
                         {paper.examBoard || "RPSC"}
                       </span>
-                      <span className="bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-200 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] tabular-nums">
+                      <span className="bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-md tabular-nums">
                         {paper.paperYear || "2023"}
                       </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
                       {bestAttempt && (
-                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-black px-2.5 py-1 rounded-lg border border-emerald-200/50 dark:border-emerald-800/50 tabular-nums">
+                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[10px] font-black px-2 py-0.5 rounded-md tabular-nums">
                           Best: {bestAttempt.score}/{bestAttempt.totalMarks}
                         </span>
                       )}
-                      <button
-                        onClick={() => handleSharePYQ(paper)}
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/60 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] active:scale-95"
-                        title="Share PYQ Paper"
-                        aria-label="Share paper"
-                      >
-                        <Share2 size={15} />
-                      </button>
                     </div>
+
+                    <button
+                      onClick={() => handleSharePYQ(paper)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-[#7045D8] hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer shrink-0"
+                      title="Share PYQ Paper"
+                      aria-label="Share paper"
+                    >
+                      <Share2 size={15} />
+                    </button>
                   </div>
 
                   <h3
                     onClick={() => handleStartPYQExam(paper)}
-                    className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-50 leading-snug cursor-pointer hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors font-hindi"
+                    className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 leading-snug cursor-pointer hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors font-hindi"
                   >
                     {safeTitle}
                   </h3>
 
-                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                    <div className="bg-[#F8FAFC] dark:bg-[#130E26] p-2.5 rounded-xl text-center border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
-                      <div className="flex items-center gap-1 mb-0.5 text-[#7045D8] dark:text-[#A78BFA]">
-                        <HelpCircle size={13} className="shrink-0" />
-                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                          QUESTIONS
-                        </p>
-                      </div>
-                      <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 tabular-nums">
-                        {questionCount}
-                      </p>
-                    </div>
-
-                    <div className="bg-[#F8FAFC] dark:bg-[#130E26] p-2.5 rounded-xl text-center border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
-                      <div className="flex items-center gap-1 mb-0.5 text-emerald-700 dark:text-emerald-400">
-                        <Clock size={13} className="shrink-0" />
-                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                          DURATION
-                        </p>
-                      </div>
-                      <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 tabular-nums">
-                        {durationMinutes}m
-                      </p>
-                    </div>
-
-                    <div className="bg-[#F8FAFC] dark:bg-[#130E26] p-2.5 rounded-xl text-center border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
-                      <div className="flex items-center gap-1 mb-0.5 text-amber-500">
-                        <Award size={13} className="shrink-0" />
-                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                          MARKS
-                        </p>
-                      </div>
-                      <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 tabular-nums">
-                        {totalMarks}
-                      </p>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span className="inline-flex items-center gap-1">
+                      <HelpCircle size={13} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                      {questionCount} Qs
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock size={13} className="text-emerald-600 dark:text-emerald-400" />
+                      {durationMinutes}m
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Award size={13} className="text-amber-500" />
+                      {totalMarks} Marks
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">

@@ -4,6 +4,7 @@ import { createRequire } from 'module';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { transformSync } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 
@@ -15,6 +16,30 @@ export default defineConfig(({ command }) => {
     plugins: [
       react(), 
       tailwindcss(),
+      {
+        name: 'non-blocking-css',
+        enforce: 'post' as const,
+        transformIndexHtml(html: string) {
+          return html
+            .replace(
+              /<link rel="stylesheet"([^>]*href="\/assets\/[^"]+\.css"[^>]*)>/g,
+              '<link rel="stylesheet"$1 media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet"$1></noscript>'
+            )
+            .replace(
+              /<script(?![^>]*\b(?:src|type="application\/ld\+json")=)([^>]*)>([\s\S]*?)<\/script>/gi,
+              (_match, attrs, code) => {
+                const trimmed = code.trim();
+                if (!trimmed) return `<script${attrs}></script>`;
+                try {
+                  const result = transformSync(trimmed, { minify: true, loader: 'js' });
+                  return `<script${attrs}>${result.code.trim()}</script>`;
+                } catch {
+                  return `<script${attrs}>${code}</script>`;
+                }
+              }
+            );
+        },
+      },
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [

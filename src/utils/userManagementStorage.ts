@@ -304,8 +304,8 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     ] = await Promise.allSettled([
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).gte("updated_at", startOfToday),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).gte("updated_at", startOfYesterday).lt("updated_at", startOfToday),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).or(`last_active_at.gte.${startOfToday},and(last_active_at.is.null,updated_at.gte.${startOfToday})`),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).or(`and(last_active_at.gte.${startOfYesterday},last_active_at.lt.${startOfToday}),and(last_active_at.is.null,updated_at.gte.${startOfYesterday},updated_at.lt.${startOfToday})`),
       supabase.from("profiles").select("*", { count: "exact", head: true }),
       supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
       supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
