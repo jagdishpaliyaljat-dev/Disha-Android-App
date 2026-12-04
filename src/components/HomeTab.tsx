@@ -20,6 +20,7 @@ import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
+import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   CHAPTERS_DATA,
   ALL_QUESTIONS,
@@ -333,12 +334,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
       {/* MAIN CONTENT CANVAS */}
       <main className="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 space-y-3.5 sm:space-y-4 pb-32 md:pb-10 select-none">
-        {/* Visible semantic H1 for users and crawlers */}
-        <div className="px-0.5">
-          <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
-            DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
-          </h1>
-        </div>
+        {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
+        {!isNativePlatform() && (
+          <div className="px-0.5">
+            <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
+              DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
+            </h1>
+          </div>
+        )}
 
         {/* 2. PROMINENT BANNER CAROUSEL (Fixed-height hero painted before async alerts for zero above-the-fold CLS) */}
         {isHomeSectionVisible("hero_banners") && (
@@ -708,7 +711,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
         </section>
 
-        {/* 4. DIRECT ANSWER SUMMARY, PLANS TABLE & FAQ (SEO & Quick Clarity) */}
+        {/* 4. DIRECT ANSWER SUMMARY, PLANS TABLE & FAQ (SEO & Quick Clarity — webapp only) */}
+        {!isNativePlatform() && (
         <section
           aria-label="Exam Overview, Plans Table and FAQ"
           className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4 select-text"
@@ -822,6 +826,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             ))}
           </footer>
         </section>
+        )}
       </main>
 
       <React.Suspense fallback={null}>

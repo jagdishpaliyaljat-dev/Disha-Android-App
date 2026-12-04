@@ -10,6 +10,7 @@ import {
 } from "../utils/liveTestStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { navigateInApp } from "../utils/routeNavigation";
+import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   Play,
   Clock,
@@ -695,7 +696,8 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               })
             )}
 
-            {/* Official RPSC / RSSB Marking & 5th Option (E) Rules Table */}
+            {/* Official RPSC / RSSB Marking & 5th Option (E) Rules Table (webapp only) */}
+            {!isNativePlatform() && (
             <section
               aria-label="Live Test Marking & 5th Option Rules"
               className="md:col-span-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-3 select-text"
@@ -760,6 +762,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 ))}
               </div>
             </section>
+            )}
           </div>
         )}
 
