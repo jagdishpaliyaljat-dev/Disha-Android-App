@@ -15,6 +15,7 @@ import {
   type AdMobRewardItem,
 } from '@capacitor-community/admob';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { appConfigService } from './appConfigService';
 import {
   AdFormat,
   ScreenId,
@@ -230,6 +231,8 @@ let currentConfig: AdMobConfig = { ...DEFAULT_ADMOB_CONFIG };
 let isInitialized = false;
 let isBannerActive = false;
 let currentBannerScreen: ScreenId | null = null;
+let hasCloudConfigSynced = false;
+let inFlightCloudFetch: Promise<AdMobConfig> | null = null;
 let completedQuizCounter = 0;
 let lastInterstitialShownAt = 0;
 let lastAppOpenShownAt = 0;
@@ -300,6 +303,7 @@ function incrementDailyAdCount(format: AdFormat): void {
 export function isUserExemptFromAds(isProOrVipUser: boolean, config: AdMobConfig = currentConfig): boolean {
   if (config.emergencyKillSwitch) return true;
   if (!config.enabled) return true;
+  if (appConfigService.isFeatureKillSwitched?.('disableAllAds')) return true;
   if (config.targetAudience === 'all') return false;
   if (config.premiumUsersExempt && isProOrVipUser) return true;
   if (config.targetAudience === 'free_only' && isProOrVipUser) return true;
@@ -426,11 +430,9 @@ export function checkCanShowAppOpen(
   config: AdMobConfig = currentConfig
 ): boolean {
   const legacyAppOpen = (config as any).appOpen;
-  const appOpenEnabled =
-    legacyAppOpen?.enabled !== undefined
-      ? Boolean(legacyAppOpen.enabled)
-      : Boolean(config.formats?.appOpen?.enabled);
-  if (config.emergencyKillSwitch || !config.enabled || !appOpenEnabled) return false;
+  const formatEnabled = config.formats?.appOpen?.enabled ?? true;
+  const legacyEnabled = legacyAppOpen?.enabled ?? true;
+  if (config.emergencyKillSwitch || !config.enabled || !formatEnabled || !legacyEnabled) return false;
   if (lastAppOpenTime === 0) return true;
   const cooldownHours = legacyAppOpen?.cooldownHours ?? config.frequencyControl?.appOpenCooldownHours ?? 4;
   const cooldownMs = cooldownHours * 60 * 60 * 1000;
@@ -446,11 +448,9 @@ export function checkCanShowInterstitial(
   config: AdMobConfig = currentConfig
 ): boolean {
   const legacyInterstitial = (config as any).interstitial;
-  const interstitialEnabled =
-    legacyInterstitial?.enabled !== undefined
-      ? Boolean(legacyInterstitial.enabled)
-      : Boolean(config.formats?.interstitial?.enabled);
-  if (config.emergencyKillSwitch || !config.enabled || !interstitialEnabled) return false;
+  const formatEnabled = config.formats?.interstitial?.enabled ?? true;
+  const legacyEnabled = legacyInterstitial?.enabled ?? true;
+  if (config.emergencyKillSwitch || !config.enabled || !formatEnabled || !legacyEnabled) return false;
 
   const freq = legacyInterstitial?.frequencyEveryNQuizzes ?? config.frequencyControl?.quizzesPerInterstitial ?? 2;
   if (quizCounter % freq !== 0) return false;
@@ -479,6 +479,8 @@ export function resetAdMobStateForTesting(): void {
   isInitialized = false;
   isBannerActive = false;
   currentBannerScreen = null;
+  hasCloudConfigSynced = false;
+  inFlightCloudFetch = null;
   completedQuizCounter = 0;
   lastInterstitialShownAt = 0;
   lastAppOpenShownAt = 0;
@@ -491,6 +493,28 @@ export function resetAdMobStateForTesting(): void {
   claimedTransactionTokens.clear();
 }
 
+function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMobConfig {
+  return {
+    ...DEFAULT_ADMOB_CONFIG,
+    ...raw,
+    adUnits: {
+      android: { ...DEFAULT_ADMOB_CONFIG.adUnits.android, ...(raw.adUnits?.android || {}) },
+      ios: { ...DEFAULT_ADMOB_CONFIG.adUnits.ios, ...(raw.adUnits?.ios || {}) },
+    },
+    formats: { ...DEFAULT_ADMOB_CONFIG.formats, ...(raw.formats || {}) },
+    screenPlacements: { ...DEFAULT_ADMOB_CONFIG.screenPlacements, ...(raw.screenPlacements || {}) },
+    frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl, ...(raw.frequencyControl || {}) },
+    rewardedConfig: { ...DEFAULT_ADMOB_CONFIG.rewardedConfig, ...(raw.rewardedConfig || {}) },
+    privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(raw.privacyCompliance || {}) },
+    banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(raw.banner || {}) },
+    interstitial: { ...DEFAULT_ADMOB_CONFIG.interstitial, ...(raw.interstitial || {}) },
+    rewarded: { ...DEFAULT_ADMOB_CONFIG.rewarded, ...(raw.rewarded || {}) },
+    appOpen: { ...DEFAULT_ADMOB_CONFIG.appOpen, ...(raw.appOpen || {}) },
+    pdfRewarded: { ...DEFAULT_ADMOB_CONFIG.pdfRewarded, ...(raw.pdfRewarded || {}) },
+    nativeInFeed: { ...DEFAULT_ADMOB_CONFIG.nativeInFeed, ...(raw.nativeInFeed || {}) },
+  };
+}
+
 /**
  * Loads AdMob configuration from persistent local storage.
  */
@@ -501,25 +525,7 @@ export function loadAdMobConfig(): AdMobConfig {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          currentConfig = {
-            ...DEFAULT_ADMOB_CONFIG,
-            ...parsed,
-            adUnits: {
-              android: { ...DEFAULT_ADMOB_CONFIG.adUnits.android, ...(parsed.adUnits?.android || {}) },
-              ios: { ...DEFAULT_ADMOB_CONFIG.adUnits.ios, ...(parsed.adUnits?.ios || {}) },
-            },
-            formats: { ...DEFAULT_ADMOB_CONFIG.formats, ...(parsed.formats || {}) },
-            screenPlacements: { ...DEFAULT_ADMOB_CONFIG.screenPlacements, ...(parsed.screenPlacements || {}) },
-            frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl, ...(parsed.frequencyControl || {}) },
-            rewardedConfig: { ...DEFAULT_ADMOB_CONFIG.rewardedConfig, ...(parsed.rewardedConfig || {}) },
-            privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(parsed.privacyCompliance || {}) },
-            banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(parsed.banner || {}) },
-            interstitial: { ...DEFAULT_ADMOB_CONFIG.interstitial, ...(parsed.interstitial || {}) },
-            rewarded: { ...DEFAULT_ADMOB_CONFIG.rewarded, ...(parsed.rewarded || {}) },
-            appOpen: { ...DEFAULT_ADMOB_CONFIG.appOpen, ...(parsed.appOpen || {}) },
-            pdfRewarded: { ...DEFAULT_ADMOB_CONFIG.pdfRewarded, ...(parsed.pdfRewarded || {}) },
-            nativeInFeed: { ...DEFAULT_ADMOB_CONFIG.nativeInFeed, ...(parsed.nativeInFeed || {}) },
-          };
+          currentConfig = mergeAdMobConfig(parsed);
           return currentConfig;
         }
       }
@@ -552,6 +558,14 @@ export function saveAdMobConfig(newConfig: AdMobConfig): void {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(ADMOB_EVENT_KEY, { detail: currentConfig }));
   }
+
+  if (
+    currentConfig.emergencyKillSwitch ||
+    !currentConfig.enabled ||
+    currentConfig.formats?.banner?.enabled === false
+  ) {
+    hideBannerAd(true).catch(() => {});
+  }
 }
 
 /**
@@ -576,47 +590,93 @@ function notifySubscribers() {
 }
 
 /**
+ * Returns whether authoritative AdMob configuration has been fetched from cloud in this session.
+ */
+export function isAdMobCloudConfigSynced(): boolean {
+  return hasCloudConfigSynced;
+}
+
+/**
  * Fetches authoritative AdMob configuration from Supabase cloud (app_settings or app_system_configs).
  */
-export async function fetchAdMobConfigFromCloud(): Promise<AdMobConfig> {
-  if (typeof process !== 'undefined' && (process.env.VITEST || process.env.NODE_ENV === 'test')) {
+export async function fetchAdMobConfigFromCloud(options?: {
+  bypassTestShortCircuit?: boolean;
+}): Promise<AdMobConfig> {
+  if (!options?.bypassTestShortCircuit && isVitestEnv()) {
     return loadAdMobConfig();
   }
   if (!isSupabaseConfigured()) return loadAdMobConfig();
 
-  try {
-    // 1. Try app_settings where key = 'admob_config'
-    const { data: settingData, error: settingError } = await supabase
-      .from('app_settings')
-      .select('value')
-      .eq('key', 'admob_config')
-      .maybeSingle();
-
-    if (!settingError && settingData?.value && typeof settingData.value === 'object') {
-      const merged: AdMobConfig = {
-        ...DEFAULT_ADMOB_CONFIG,
-        ...(settingData.value as any),
-      };
-      saveAdMobConfig(merged);
-      return merged;
-    }
-
-    // 2. Fallback to app_system_configs where id = 'admob'
-    const { data: sysData, error: sysError } = await supabase
-      .from('app_system_configs')
-      .select('config')
-      .eq('id', 'admob')
-      .maybeSingle();
-
-    if (!sysError && sysData?.config) {
-      const cloudCfg = sysData.config as AdMobConfig;
-      saveAdMobConfig(cloudCfg);
-      return cloudCfg;
-    }
-  } catch (err) {
-    console.warn('Could not fetch cloud AdMob config, using local cache:', err);
+  if (inFlightCloudFetch) {
+    return inFlightCloudFetch;
   }
-  return loadAdMobConfig();
+
+  inFlightCloudFetch = (async (): Promise<AdMobConfig> => {
+    try {
+      // 1. Try app_settings where key = 'admob_config'
+      const { data: settingData, error: settingError } = await supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', 'admob_config')
+        .maybeSingle();
+
+      if (!settingError && settingData?.value && typeof settingData.value === 'object') {
+        const merged = mergeAdMobConfig(settingData.value as any);
+        hasCloudConfigSynced = true;
+        saveAdMobConfig(merged);
+        if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+          hideBannerAd(true).catch(() => {});
+        }
+        return merged;
+      }
+
+      if (!settingError && settingData === null) {
+        hasCloudConfigSynced = true;
+      }
+
+      // 2. Fallback to app_system_configs where id = 'admob'
+      const { data: sysData, error: sysError } = await supabase
+        .from('app_system_configs')
+        .select('config')
+        .eq('id', 'admob')
+        .maybeSingle();
+
+      if (!sysError && sysData?.config) {
+        const cloudCfg = mergeAdMobConfig(sysData.config as any);
+        hasCloudConfigSynced = true;
+        saveAdMobConfig(cloudCfg);
+        if (cloudCfg.emergencyKillSwitch || !cloudCfg.enabled || cloudCfg.formats?.banner?.enabled === false) {
+          hideBannerAd(true).catch(() => {});
+        }
+        return cloudCfg;
+      }
+    } catch (err) {
+      console.warn('Could not fetch cloud AdMob config, using local cache:', err);
+    }
+    return loadAdMobConfig();
+  })();
+
+  try {
+    return await inFlightCloudFetch;
+  } finally {
+    inFlightCloudFetch = null;
+  }
+}
+
+async function ensureAdMobConfigSynced(): Promise<AdMobConfig> {
+  if (isVitestEnv()) {
+    return loadAdMobConfig();
+  }
+  if (hasCloudConfigSynced && !inFlightCloudFetch) {
+    return currentConfig;
+  }
+  const fetchPromise = inFlightCloudFetch || fetchAdMobConfigFromCloud();
+  return Promise.race([
+    fetchPromise,
+    new Promise<AdMobConfig>((resolve) => {
+      setTimeout(() => resolve(loadAdMobConfig()), 4000);
+    }),
+  ]);
 }
 
 /**
@@ -693,8 +753,8 @@ export async function setEmergencyKillSwitch(
     enabled: !killed,
   };
   saveAdMobConfig(updated);
-  if (killed && isBannerActive) {
-    hideBannerAd().catch(() => {});
+  if (killed) {
+    hideBannerAd(true).catch(() => {});
   }
   return syncAdMobConfigToCloud(updated, adminEmail);
 }
@@ -764,9 +824,16 @@ export async function showBannerAd(
   const screenId: ScreenId = typeof screenIdOrIsPro === 'string' ? screenIdOrIsPro : 'home';
   const isProUser = typeof screenIdOrIsPro === 'boolean' ? screenIdOrIsPro : isProUserParam;
 
+  await ensureAdMobConfigSynced();
+
   if (!canShowAdOnScreen(screenId, 'banner', isProUser)) {
-    if (isBannerActive && currentBannerScreen !== screenId) {
-      await hideBannerAd();
+    const globallyBlocked =
+      currentConfig.emergencyKillSwitch ||
+      !currentConfig.enabled ||
+      currentConfig.formats?.banner?.enabled === false ||
+      isProUser;
+    if (isBannerActive || globallyBlocked) {
+      await hideBannerAd(globallyBlocked);
     }
     return false;
   }
@@ -810,20 +877,28 @@ export async function showBannerAd(
 }
 
 /**
- * Hides the active banner ad.
+ * Hides the active banner ad. Pass `force = true` when ads are paused/killed so any orphaned native banner is removed.
  */
-export async function hideBannerAd(): Promise<void> {
-  if (!isBannerActive) return;
+export async function hideBannerAd(force: boolean = false): Promise<void> {
+  if (!force && !isBannerActive) return;
 
   if (!Capacitor.isNativePlatform()) {
-    console.log('[AdMob Mock] Banner ad hidden (web preview).');
+    if (isBannerActive) {
+      console.log('[AdMob Mock] Banner ad hidden (web preview).');
+    }
     isBannerActive = false;
     currentBannerScreen = null;
     return;
   }
 
   try {
-    await AdMob.hideBanner();
+    await AdMob.hideBanner().catch(() => {});
+    if (
+      (force || currentConfig.emergencyKillSwitch || !currentConfig.enabled) &&
+      typeof (AdMob as any).removeBanner === 'function'
+    ) {
+      await (AdMob as any).removeBanner().catch(() => {});
+    }
     isBannerActive = false;
     currentBannerScreen = null;
   } catch (err) {
@@ -839,6 +914,8 @@ export async function recordQuizCompletionAndMaybeShowAd(
   isProUser: boolean = false
 ): Promise<boolean> {
   completedQuizCounter++;
+
+  await ensureAdMobConfigSynced();
 
   if (!canShowAdOnScreen('test_result', 'interstitial', isProUser)) {
     return false;
@@ -865,6 +942,8 @@ export async function triggerInterstitialAd(
 ): Promise<boolean> {
   const screenId: ScreenId = typeof screenIdOrIsPro === 'string' ? screenIdOrIsPro : 'test_result';
   const isProUser = typeof screenIdOrIsPro === 'boolean' ? screenIdOrIsPro : isProUserParam;
+
+  await ensureAdMobConfigSynced();
 
   if (!canShowAdOnScreen(screenId, 'interstitial', isProUser)) {
     return false;
@@ -990,11 +1069,17 @@ export async function triggerRewardedAd(
   const callback =
     typeof rewardTypeOrCb === 'function' ? rewardTypeOrCb : onRewardEarned || (() => {});
 
-  const rewardedEnabled =
-    currentConfig.formats?.rewarded?.enabled !== undefined
-      ? Boolean(currentConfig.formats.rewarded.enabled)
-      : Boolean(currentConfig.rewarded?.enabled);
-  if (currentConfig.emergencyKillSwitch || !currentConfig.enabled || !rewardedEnabled) {
+  await ensureAdMobConfigSynced();
+
+  const formatRewardedEnabled = currentConfig.formats?.rewarded?.enabled ?? true;
+  const legacyRewardedEnabled = currentConfig.rewarded?.enabled ?? true;
+  if (
+    currentConfig.emergencyKillSwitch ||
+    !currentConfig.enabled ||
+    Boolean(appConfigService.isFeatureKillSwitched?.('disableAllAds')) ||
+    !formatRewardedEnabled ||
+    !legacyRewardedEnabled
+  ) {
     console.warn('[AdMob] Rewarded ads are currently disabled.');
     return false;
   }
@@ -1075,6 +1160,7 @@ export async function triggerRewardedAd(
  * Triggers an App Open ad on cold start or app resume from background.
  */
 export async function showAppOpenAd(isProUser: boolean = false): Promise<boolean> {
+  await ensureAdMobConfigSynced();
   if (isUserExemptFromAds(isProUser, currentConfig)) return false;
   if (!checkCanShowAppOpen(lastAppOpenShownAt, currentConfig)) return false;
 
@@ -1115,8 +1201,13 @@ export async function triggerPdfDownloadRewardedAd(
   isProUser: boolean = false,
   userId?: string
 ): Promise<boolean> {
-  // If VIP or PDF rewarded ads are disabled, proceed directly
-  if (isUserExemptFromAds(isProUser, currentConfig) || !currentConfig.formats?.rewarded?.enabled) {
+  await ensureAdMobConfigSynced();
+  // If VIP or PDF/rewarded ads are disabled, proceed directly
+  const rewardedEnabled =
+    currentConfig.formats?.rewarded?.enabled !== false &&
+    currentConfig.rewarded?.enabled !== false &&
+    currentConfig.pdfRewarded?.enabled !== false;
+  if (isUserExemptFromAds(isProUser, currentConfig) || !rewardedEnabled) {
     onCompleted();
     return true;
   }

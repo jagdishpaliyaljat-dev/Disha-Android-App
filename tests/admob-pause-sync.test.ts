@@ -1,0 +1,229 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+
+const { mockHideBanner, mockRemoveBanner, mockShowBanner, mockShowAppOpen, mockShowInterstitial, mockShowRewardVideoAd, mockSupabaseMaybeSingle } = vi.hoisted(() => ({
+  mockHideBanner: vi.fn().mockResolvedValue(undefined),
+  mockRemoveBanner: vi.fn().mockResolvedValue(undefined),
+  mockShowBanner: vi.fn().mockResolvedValue(undefined),
+  mockShowAppOpen: vi.fn().mockResolvedValue(undefined),
+  mockShowInterstitial: vi.fn().mockResolvedValue(undefined),
+  mockShowRewardVideoAd: vi.fn().mockResolvedValue(undefined),
+  mockSupabaseMaybeSingle: vi.fn(),
+}));
+
+let mockNative = false;
+
+vi.mock('@capacitor/core', () => ({
+  Capacitor: {
+    isNativePlatform: () => mockNative,
+    getPlatform: () => (mockNative ? 'android' : 'web'),
+  },
+}));
+
+vi.mock('@capacitor-community/admob', () => ({
+  AdMob: {
+    initialize: vi.fn().mockResolvedValue(undefined),
+    showBanner: mockShowBanner,
+    hideBanner: mockHideBanner,
+    removeBanner: mockRemoveBanner,
+    prepareInterstitial: vi.fn().mockResolvedValue({ adUnitId: 'test' }),
+    showInterstitial: mockShowInterstitial,
+    prepareRewardVideoAd: vi.fn().mockResolvedValue({ adUnitId: 'test' }),
+    showRewardVideoAd: mockShowRewardVideoAd,
+    loadAppOpen: vi.fn().mockResolvedValue({ adUnitId: 'test' }),
+    showAppOpen: mockShowAppOpen,
+    addListener: vi.fn().mockResolvedValue({ remove: vi.fn() }),
+  },
+  BannerAdPosition: {
+    BOTTOM_CENTER: 'BOTTOM_CENTER',
+    TOP_CENTER: 'TOP_CENTER',
+  },
+  BannerAdSize: {
+    ADAPTIVE_BANNER: 'ADAPTIVE_BANNER',
+  },
+  RewardAdPluginEvents: {
+    Rewarded: 'onRewarded',
+    Dismissed: 'onRewardedVideoAdDismissed',
+    FailedToLoad: 'onRewardedVideoAdFailedToLoad',
+  },
+  MaxAdContentRating: {
+    General: 'G',
+    ParentalGuidance: 'PG',
+    Teen: 'T',
+    MatureAudience: 'MA',
+  },
+}));
+
+vi.mock('../src/lib/supabase', () => ({
+  isSupabaseConfigured: () => true,
+  supabase: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: mockSupabaseMaybeSingle,
+        }),
+      }),
+    }),
+  },
+}));
+
+import {
+  DEFAULT_ADMOB_CONFIG,
+  loadAdMobConfig,
+  saveAdMobConfig,
+  fetchAdMobConfigFromCloud,
+  isAdMobCloudConfigSynced,
+  canShowAdOnScreen,
+  checkCanShowAppOpen,
+  checkCanShowInterstitial,
+  showBannerAd,
+  showAppOpenAd,
+  recordQuizCompletionAndMaybeShowAd,
+  triggerInterstitialAd,
+  triggerRewardedAd,
+  triggerPdfDownloadRewardedAd,
+  resetAdMobStateForTesting,
+} from '../src/utils/admobService';
+
+describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetAdMobStateForTesting();
+    mockNative = false;
+    vi.clearAllMocks();
+  });
+
+  it('syncs paused cloud config from app_settings and blocks every ad format', async () => {
+    mockNative = true;
+    mockSupabaseMaybeSingle.mockResolvedValueOnce({
+      data: {
+        value: {
+          ...DEFAULT_ADMOB_CONFIG,
+          enabled: false,
+          emergencyKillSwitch: true,
+        },
+      },
+      error: null,
+    });
+
+    const synced = await fetchAdMobConfigFromCloud({ bypassTestShortCircuit: true });
+    expect(isAdMobCloudConfigSynced()).toBe(true);
+    expect(synced.enabled).toBe(false);
+    expect(synced.emergencyKillSwitch).toBe(true);
+    expect(mockHideBanner).toHaveBeenCalled();
+    expect(mockRemoveBanner).toHaveBeenCalled();
+
+    expect(canShowAdOnScreen('home', 'banner', false)).toBe(false);
+    expect(canShowAdOnScreen('chapters', 'native', false)).toBe(false);
+    expect(canShowAdOnScreen('test_result', 'interstitial', false)).toBe(false);
+
+    expect(await showBannerAd('home', false)).toBe(false);
+    expect(await showAppOpenAd(false)).toBe(false);
+    expect(await recordQuizCompletionAndMaybeShowAd(false)).toBe(false);
+    expect(await recordQuizCompletionAndMaybeShowAd(false)).toBe(false);
+    expect(await triggerInterstitialAd('test_result', false)).toBe(false);
+    expect(await triggerRewardedAd('ai_doubts', vi.fn(), false)).toBe(false);
+
+    expect(mockShowBanner).not.toHaveBeenCalled();
+    expect(mockShowAppOpen).not.toHaveBeenCalled();
+    expect(mockShowInterstitial).not.toHaveBeenCalled();
+    expect(mockShowRewardVideoAd).not.toHaveBeenCalled();
+  });
+
+  it('hides an active home banner even when showBannerAd is re-called on the same screen after pause', async () => {
+    mockNative = true;
+
+    // First banner shows while ads are active
+    const shown = await showBannerAd('home', false);
+    expect(shown).toBe(true);
+    expect(mockShowBanner).toHaveBeenCalledTimes(1);
+
+    // Admin pauses ads via local/realtime config update
+    saveAdMobConfig({
+      ...loadAdMobConfig(),
+      enabled: false,
+      emergencyKillSwitch: true,
+    });
+
+    // Re-evaluating showBannerAd('home') must hide/remove the same-screen banner
+    mockHideBanner.mockClear();
+    mockRemoveBanner.mockClear();
+    const retry = await showBannerAd('home', false);
+    expect(retry).toBe(false);
+    expect(mockHideBanner).toHaveBeenCalled();
+    expect(mockRemoveBanner).toHaveBeenCalled();
+  });
+
+  it('respects formats.*.enabled = false even if legacy format aliases remain true', () => {
+    const cfg = {
+      ...DEFAULT_ADMOB_CONFIG,
+      enabled: true,
+      emergencyKillSwitch: false,
+      formats: {
+        ...DEFAULT_ADMOB_CONFIG.formats,
+        appOpen: { ...DEFAULT_ADMOB_CONFIG.formats.appOpen, enabled: false },
+        interstitial: { enabled: false },
+      },
+      appOpen: { ...DEFAULT_ADMOB_CONFIG.appOpen, enabled: true },
+      interstitial: { ...DEFAULT_ADMOB_CONFIG.interstitial, enabled: true },
+    };
+
+    expect(checkCanShowAppOpen(0, cfg)).toBe(false);
+    expect(checkCanShowInterstitial(2, 0, cfg)).toBe(false);
+  });
+
+  it('still allows PDF download with zero ads when AdMob is paused', async () => {
+    saveAdMobConfig({
+      ...loadAdMobConfig(),
+      enabled: false,
+      emergencyKillSwitch: true,
+    });
+
+    let completed = false;
+    const ok = await triggerPdfDownloadRewardedAd(() => {
+      completed = true;
+    }, false);
+
+    expect(ok).toBe(true);
+    expect(completed).toBe(true);
+    expect(mockShowRewardVideoAd).not.toHaveBeenCalled();
+  });
+
+  it('verifies App.tsx syncs AdMob for guests, Realtime app_settings, heartbeat, foreground, and waits for isAdMobConfigReady on cold start', () => {
+    const appSource = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf-8');
+
+    // 1. Global sync runs in dedicated effect (not blocked by guest return)
+    const guestGuardBlock = appSource.slice(
+      appSource.indexOf('if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest")'),
+      appSource.indexOf('Global Cloud Config Sync (AdMob')
+    );
+    expect(guestGuardBlock).not.toContain('fetchAdMobConfigFromCloud');
+
+    // 2. Realtime app_settings listener refreshes AdMob config
+    const realtimeBlock = appSource.slice(
+      appSource.indexOf('{ event: "*", schema: "public", table: "app_settings" }'),
+      appSource.indexOf('{ event: "*", schema: "public", table: "feature_access" }')
+    );
+    expect(realtimeBlock).toContain('fetchAdMobConfigFromCloud');
+
+    // 3. Cold start App Open Ad gates on isAdMobConfigReady
+    const coldStartBlock = appSource.slice(
+      appSource.indexOf('Google AdMob App Open Ad on Cold Start'),
+      appSource.indexOf('Real-Time Online Presence Tracking')
+    );
+    expect(coldStartBlock).toContain('!isAdMobConfigReady');
+    expect(coldStartBlock).toContain('fetchAdMobConfigFromCloud');
+
+    // 4. Foreground resume refreshes cloud config before showAppOpenAd
+    const foregroundBlock = appSource.slice(
+      appSource.indexOf('const handleForeground'),
+      appSource.indexOf('Google AdMob App Open Ad on Cold Start')
+    );
+    expect(foregroundBlock).toContain('await fetchAdMobConfigFromCloud');
+    expect(foregroundBlock.indexOf('await fetchAdMobConfigFromCloud')).toBeLessThan(
+      foregroundBlock.indexOf('await showAppOpenAd')
+    );
+  });
+});

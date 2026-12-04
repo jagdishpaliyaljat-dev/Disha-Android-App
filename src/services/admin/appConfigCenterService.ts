@@ -234,6 +234,7 @@ function syncLegacyAppConfigBridge(cfg: AppConfigurationPayload): void {
         title: cfg.versions.android.updateTitle,
         message: cfg.versions.android.updateMessage,
       },
+      killSwitches: { ...cfg.killSwitches },
     });
   } catch {}
 }

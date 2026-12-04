@@ -62,6 +62,7 @@ export interface GlobalAppConfig {
   forceUpdateUrl?: string;
   versionControl?: VersionControlConfig;
   reviewConfig?: InAppReviewConfig;
+  killSwitches?: Record<string, boolean>;
   updatedAt: string;
   updatedBy: string;
 }
@@ -145,6 +146,22 @@ class AppConfigService {
     return { ...this.config };
   }
 
+  public isFeatureKillSwitched(key: string): boolean {
+    if (this.config.killSwitches?.[key]) {
+      return true;
+    }
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const rawCenter = localStorage.getItem('disha_app_config_center_live_v1');
+        if (rawCenter) {
+          const parsed = JSON.parse(rawCenter);
+          if (parsed?.killSwitches?.[key]) return true;
+        }
+      } catch {}
+    }
+    return false;
+  }
+
   public isMaintenanceActive(userEmail?: string | null): boolean {
     if (!this.config.maintenance.enabled) return false;
 
@@ -226,6 +243,7 @@ class AppConfigService {
                 message: val.versions.android.updateMessage || '',
               }
             : this.config.versionControl,
+          killSwitches: val.killSwitches ? { ...(this.config.killSwitches || {}), ...val.killSwitches } : this.config.killSwitches,
           updatedAt: data.updated_at || val.updatedAt || this.config.updatedAt,
           updatedBy: data.updated_by || val.updatedBy || this.config.updatedBy,
         };

@@ -323,6 +323,8 @@ function AppContent({
 
   const premium = usePremium(userProfile);
   const [, setConfigSyncTick] = React.useState(0);
+  const [isAdMobConfigReady, setIsAdMobConfigReady] = React.useState(false);
+  const [adMobConfigTick, setAdMobConfigTick] = React.useState(0);
 
   // Force immediate UI re-evaluation when Admin updates Free Plan or Feature Matrix (debounced & deduplicated)
   React.useEffect(() => {
@@ -346,11 +348,16 @@ function AppContent({
     window.addEventListener('disha_features_updated', bump);
     window.addEventListener('disha_free_config_updated', bump);
     window.addEventListener('disha_plans_updated', bump);
+    const bumpAdMob = () => setAdMobConfigTick((t) => t + 1);
+    window.addEventListener('disha_admob_config_changed', bumpAdMob);
+    window.addEventListener('disha_app_config_updated', bumpAdMob);
     return () => {
       if (debounceTimer) clearTimeout(debounceTimer);
       window.removeEventListener('disha_features_updated', bump);
       window.removeEventListener('disha_free_config_updated', bump);
       window.removeEventListener('disha_plans_updated', bump);
+      window.removeEventListener('disha_admob_config_changed', bumpAdMob);
+      window.removeEventListener('disha_app_config_updated', bumpAdMob);
     };
   }, []);
 
@@ -616,14 +623,38 @@ function AppContent({
         }
       }
 
-      // Google AdMob SDK initialization & cloud config sync
+      return () => {
+        if (unsubscribeBroadcast) unsubscribeBroadcast();
+        if (unsubscribeDirect) unsubscribeDirect();
+      };
+    })();
+
+    return () => {
+      if (unsubscribeBroadcast) unsubscribeBroadcast();
+      if (unsubscribeDirect) unsubscribeDirect();
+    };
+  }, [isAuthenticated, syncAllNotifications, userProfile?.id, userProfile?.targetExam]);
+
+  // Global Cloud Config Sync (AdMob + Free/Premium Plans + Feature Rules) & Live Realtime Listener
+  // Runs for BOTH authenticated students and Guest mode so admin AdMob Pause & config changes apply everywhere
+  React.useEffect(() => {
+    let isCancelled = false;
+    let settingsChannel: any = null;
+    let removeListener: (() => void) | null = null;
+
+    (async () => {
+      // Google AdMob cloud config sync FIRST, then SDK initialization (prevents paused ads flashing at boot)
       try {
         const { initializeAdMob, fetchAdMobConfigFromCloud } = await import("./utils/admobService");
+        await fetchAdMobConfigFromCloud();
         const isPro = isAdFreeEntitled(userProfile);
         await initializeAdMob(isPro);
-        await fetchAdMobConfigFromCloud();
       } catch (err) {
         console.warn("[App] AdMob background init error:", err);
+      } finally {
+        if (!isCancelled) {
+          setIsAdMobConfigReady(true);
+        }
       }
 
       // Sync Admin-controlled Free Plan, Premium Plans & Feature Access Rules from Supabase Cloud
@@ -641,11 +672,9 @@ function AppContent({
       }
     })();
 
-    // Realtime listener for instant sync when Admin modifies feature access, free plan, or premium plans
-    let settingsChannel: any = null;
-    let removeListener: (() => void) | null = null;
-
+    // Realtime listener for instant sync when Admin modifies AdMob config, feature access, free plan, or premium plans
     import("./lib/supabase").then(({ supabase: sb, isSupabaseConfigured: isConfigured }) => {
+      if (isCancelled) return;
       if (isConfigured() && typeof (sb as any)?.channel === "function") {
         try {
           settingsChannel = sb
@@ -654,6 +683,9 @@ function AppContent({
               "postgres_changes",
               { event: "*", schema: "public", table: "app_settings" },
               () => {
+                import("./utils/admobService")
+                  .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
+                  .catch(() => {});
                 fetchFreePlanConfig().catch(() => {});
                 fetchFeatureRulesFromCloud().catch(() => {});
                 syncEntitlementSnapshotFromServer().catch(() => {});
@@ -699,11 +731,10 @@ function AppContent({
     }).catch(() => {});
 
     return () => {
-      if (unsubscribeBroadcast) unsubscribeBroadcast();
-      if (unsubscribeDirect) unsubscribeDirect();
+      isCancelled = true;
       if (removeListener) removeListener();
     };
-  }, [syncAllNotifications, userProfile?.id, userProfile?.targetExam]);
+  }, [userProfile?.id, userProfile?.isPremium]);
 
   // Re-sync & auto-acknowledge direct notifications whenever user opens Notifications tab
   React.useEffect(() => {
@@ -726,6 +757,9 @@ function AppContent({
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       syncAllNotifications();
       if (typeof navigator === "undefined" || navigator.onLine !== false) {
+        import("./utils/admobService")
+          .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
+          .catch(() => {});
         import("./services/payment/entitlementEngine")
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
@@ -737,7 +771,7 @@ function AppContent({
   // Re-sync on app foreground / focus resume (15s cooldown to prevent focus+visibilitychange double-fire lag)
   const lastForegroundSyncRef = React.useRef<number>(0);
   React.useEffect(() => {
-    const handleForeground = () => {
+    const handleForeground = async () => {
       if (document.visibilityState === "visible") {
         const now = Date.now();
         if (now - lastForegroundSyncRef.current < 15000) return;
@@ -752,9 +786,12 @@ function AppContent({
           userProfile?.id === "guest" ||
           safeGetLocalStorageItem("disha_guest_mode_active") === "true";
         if (isAuthReady && hasSessionAccess && !isLoginOpen) {
-          import("./utils/admobService").then(({ showAppOpenAd }) => {
-            showAppOpenAd(isPro).catch(() => {});
-          });
+          try {
+            const { fetchAdMobConfigFromCloud, showAppOpenAd } = await import("./utils/admobService");
+            await fetchAdMobConfigFromCloud().catch(() => {});
+            setIsAdMobConfigReady(true);
+            await showAppOpenAd(isPro).catch(() => {});
+          } catch {}
         }
       }
     };
@@ -766,22 +803,23 @@ function AppContent({
     };
   }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
 
-  // Google AdMob App Open Ad on Cold Start (only after login/guest access, never on login screen)
+  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready)
   React.useEffect(() => {
     const hasSessionAccess =
       Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
       userProfile?.id === "guest" ||
       safeGetLocalStorageItem("disha_guest_mode_active") === "true";
-    if (!isAuthReady || !hasSessionAccess || isLoginOpen) return;
+    if (!isAuthReady || !isAdMobConfigReady || !hasSessionAccess || isLoginOpen) return;
 
     const timer = setTimeout(() => {
       const isPro = Boolean(premium.isPremium);
-      import("./utils/admobService").then(({ showAppOpenAd }) => {
-        showAppOpenAd(isPro).catch(() => {});
+      import("./utils/admobService").then(async ({ fetchAdMobConfigFromCloud, showAppOpenAd }) => {
+        await fetchAdMobConfigFromCloud().catch(() => {});
+        await showAppOpenAd(isPro).catch(() => {});
       });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
+  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile, isLoginOpen]);
 
   // Real-Time Online Presence Tracking via Supabase
   React.useEffect(() => {
@@ -1049,6 +1087,7 @@ function AppContent({
       safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
     const shouldShowBanner =
       isAuthReady &&
+      isAdMobConfigReady &&
       hasSessionAccess &&
       !isLoginOpen &&
       activeTab === 'home' &&
@@ -1067,7 +1106,7 @@ function AppContent({
         hideBannerAd().catch(() => {});
       });
     }
-  }, [isAuthReady, userProfile, isLoginOpen, activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
+  }, [isAuthReady, isAdMobConfigReady, adMobConfigTick, userProfile, isLoginOpen, activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
 
   // Check for direct battle invite link (?battle=CODE or ?room=CODE)
   React.useEffect(() => {

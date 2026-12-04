@@ -284,12 +284,17 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     if (rawQuery === "ACTION_WATCH_AD_REWARD") {
       triggerHaptic("medium");
       try {
-        const { triggerRewardedAd, loadAdMobConfig } = await import("../utils/admobService");
+        const { triggerRewardedAd, fetchAdMobConfigFromCloud } = await import("../utils/admobService");
         const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
         const profile = loadUserProfile();
         const isPro = isAdFreeEntitled(profile);
-        const cfg = loadAdMobConfig();
-        if (!cfg.enabled || !cfg.formats?.rewarded?.enabled) {
+        const cfg = await fetchAdMobConfigFromCloud();
+        if (
+          cfg.emergencyKillSwitch ||
+          !cfg.enabled ||
+          cfg.formats?.rewarded?.enabled === false ||
+          cfg.rewarded?.enabled === false
+        ) {
           showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
           return;
         }
@@ -564,9 +569,12 @@ ${stepsMarkdown}
                   const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
                   const profile = loadUserProfile();
                   const isPro = isAdFreeEntitled(profile);
-                  await triggerRewardedAd('ai_doubts', (amount) => {
+                  const adStarted = await triggerRewardedAd('ai_doubts', (amount) => {
                     showAppToast(`🎉 +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
                   }, isPro);
+                  if (!adStarted) {
+                    showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
+                  }
                 } catch {}
               }}
               title="Watch Video Ad for Free Doubts"

@@ -151,12 +151,19 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   const handleGlobalPower = async () => {
     const turningOff = config.enabled && !config.emergencyKillSwitch;
     triggerHaptic('medium');
-    await setEmergencyKillSwitch(turningOff, adminEmail);
+    const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
     const updated = loadAdMobConfig();
     updated.enabled = !turningOff;
     updateConfig(updated);
+    if (!synced) {
+      triggerAdminToast(
+        'Saved locally, but Supabase cloud sync failed. Please check internet & click Save.',
+        'warning'
+      );
+      return;
+    }
     triggerAdminToast(
-      turningOff ? 'All ads paused.' : 'Ads are now active.',
+      turningOff ? 'All ads paused & synced live.' : 'Ads are now active & synced live.',
       turningOff ? 'warning' : 'success'
     );
   };
@@ -404,6 +411,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                           ...config.formats,
                           banner: { ...config.formats.banner, enabled: val },
                         },
+                        banner: { ...config.banner, enabled: val },
                       })
                     }
                   />
@@ -451,6 +459,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                     updateConfig({
                       ...config,
                       formats: { ...config.formats, interstitial: { enabled: val } },
+                      interstitial: { ...config.interstitial, enabled: val },
                     })
                   }
                 />
@@ -471,6 +480,8 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                     updateConfig({
                       ...config,
                       formats: { ...config.formats, rewarded: { enabled: val } },
+                      rewarded: { ...config.rewarded, enabled: val },
+                      pdfRewarded: { ...config.pdfRewarded, enabled: val },
                     })
                   }
                 />
@@ -494,6 +505,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                         ...config.formats,
                         appOpen: { ...config.formats.appOpen, enabled: val },
                       },
+                      appOpen: { ...config.appOpen, enabled: val },
                     })
                   }
                 />
@@ -517,6 +529,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                         ...config.formats,
                         native: { ...config.formats.native, enabled: val },
                       },
+                      nativeInFeed: { ...config.nativeInFeed, enabled: val },
                     })
                   }
                 />
