@@ -134,9 +134,9 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                         {banner.badge}
                       </span>
                     )}
-                    <h3 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 max-w-[92%]">
+                    <h2 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 max-w-[92%]">
                       {banner.title}
-                    </h3>
+                    </h2>
                     {banner.subtitle && (
                       <p className="text-xs sm:text-sm font-medium text-white/90 line-clamp-2 mt-1 font-hindi max-w-[92%] leading-tight">
                         {banner.subtitle}

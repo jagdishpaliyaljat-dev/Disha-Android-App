@@ -417,7 +417,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                   <Flame className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className="text-xs font-extrabold tracking-wide text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-extrabold tracking-wide text-emerald-700 dark:text-emerald-400">
                   LIVE
                 </span>
               </div>
@@ -518,7 +518,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <FileX className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className="text-xs font-extrabold tracking-wide text-emerald-600 dark:text-emerald-400 uppercase">
+                <span className="text-xs font-extrabold tracking-wide text-emerald-700 dark:text-emerald-400 uppercase">
                   REVISION
                 </span>
               </div>
