@@ -55,12 +55,23 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
   }
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("user_direct_notifications")
       .select("id, user_id, sent_by, title, message, type, action_url, is_read, read_at, created_at")
       .eq("user_id", targetId)
       .order("created_at", { ascending: false })
       .limit(50);
+
+    if (error && /abort|timed?\s*out/i.test(error.message || "")) {
+      const retry = await supabase
+        .from("user_direct_notifications")
+        .select("id, user_id, sent_by, title, message, type, action_url, is_read, read_at, created_at")
+        .eq("user_id", targetId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.warn("[DirectNotification] Fetch note:", error.message);

@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { supabase, isSupabaseConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/supabase";
 import { AppNotification } from "../types";
 import {
   addNotification,
@@ -27,6 +27,103 @@ export interface BroadcastNotification {
 
 const LOCAL_BROADCASTS_KEY = "disha2020_admin_broadcasts_v2";
 const SEEN_BROADCAST_IDS_KEY = "disha2020_seen_broadcast_ids_v1";
+
+function isAbortLikeError(errOrMsg: unknown): boolean {
+  const msg =
+    typeof errOrMsg === "string"
+      ? errOrMsg
+      : (errOrMsg as any)?.message || String(errOrMsg || "");
+  const name = (errOrMsg as any)?.name || "";
+  return (
+    name === "AbortError" ||
+    /abort|aborted|signal is aborted|timed?\s*out/i.test(msg)
+  );
+}
+
+async function resolveAuthBearerToken(): Promise<string> {
+  try {
+    const sessionRes = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+    ]);
+    const token = (sessionRes as any)?.data?.session?.access_token;
+    if (token) return token;
+  } catch {
+    // Fall back to localStorage cached Supabase session
+  }
+
+  try {
+    if (typeof localStorage !== "undefined") {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const token = parsed?.access_token || parsed?.currentSession?.access_token;
+            if (token) return token;
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore storage parse issues
+  }
+
+  return SUPABASE_ANON_KEY;
+}
+
+async function directRestBroadcastRequest(
+  pathWithQuery: string,
+  init: { method: "GET" | "POST"; body?: unknown; timeoutMs?: number }
+): Promise<{ ok: boolean; status: number; data?: any; errorMessage?: string }> {
+  const token = await resolveAuthBearerToken();
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutMs = init.timeoutMs ?? 30000;
+  const timer = controller
+    ? setTimeout(() => controller.abort(new Error("Request timed out after 30s")), timeoutMs)
+    : null;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, {
+      method: init.method,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(init.method === "POST" ? { Prefer: "return=minimal" } : {}),
+      },
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      signal: controller?.signal,
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      let parsedMsg = errText || `HTTP ${res.status}`;
+      try {
+        const j = JSON.parse(errText);
+        parsedMsg = j?.message || j?.error || parsedMsg;
+      } catch {}
+      return { ok: false, status: res.status, errorMessage: parsedMsg };
+    }
+
+    if (init.method === "GET") {
+      const data = await res.json().catch(() => []);
+      return { ok: true, status: res.status, data };
+    }
+    return { ok: true, status: res.status };
+  } catch (err: any) {
+    return {
+      ok: false,
+      status: 0,
+      errorMessage: isAbortLikeError(err)
+        ? "Network request timed out. Please check your internet connection and try again."
+        : err?.message || "Network error",
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 /**
  * Normalizes and validates HTTP/HTTPS URLs.
@@ -138,27 +235,44 @@ export async function sendBroadcastNotification(
 
   // 3. Persist to Supabase if configured
   if (isSupabaseConfigured()) {
+    const insertPayload = {
+      id: record.id,
+      title: record.title,
+      hindi_title: record.hindiTitle,
+      message: record.message,
+      hindi_message: record.hindiMessage,
+      category: record.category,
+      priority: record.priority,
+      target_exam: record.targetExam || "all",
+      action_type: record.actionType,
+      action_url: record.actionUrl || null,
+      action_payload: record.actionPayload || null,
+      sent_by: record.sentBy || "Admin",
+      created_at: record.createdAt,
+      is_active: true,
+    };
+
     try {
-      const { error } = await supabase.from("broadcast_notifications").insert({
-        id: record.id,
-        title: record.title,
-        hindi_title: record.hindiTitle,
-        message: record.message,
-        hindi_message: record.hindiMessage,
-        category: record.category,
-        priority: record.priority,
-        target_exam: record.targetExam || "all",
-        action_type: record.actionType,
-        action_url: record.actionUrl || null,
-        action_payload: record.actionPayload || null,
-        sent_by: record.sentBy || "Admin",
-        created_at: record.createdAt,
-        is_active: true,
-      });
+      const { error } = await supabase.from("broadcast_notifications").insert(insertPayload);
 
       if (error) {
-        console.warn("[Broadcast] Supabase insert warning:", error.message);
-        return { success: false, id, error: `क्लाउड सिंक विफल: ${error.message}` };
+        if (isAbortLikeError(error)) {
+          const fallbackRes = await directRestBroadcastRequest("broadcast_notifications", {
+            method: "POST",
+            body: insertPayload,
+            timeoutMs: 30000,
+          });
+          if (!fallbackRes.ok) {
+            return {
+              success: false,
+              id,
+              error: `Cloud sync failed: ${fallbackRes.errorMessage || "Request timed out"}`,
+            };
+          }
+        } else {
+          console.warn("[Broadcast] Supabase insert warning:", error.message);
+          return { success: false, id, error: `Cloud sync failed: ${error.message}` };
+        }
       }
 
       // Best-effort background FCM push for Android devices
@@ -171,8 +285,23 @@ export async function sendBroadcastNotification(
         },
       }).catch(() => {});
     } catch (err: any) {
+      if (isAbortLikeError(err)) {
+        const fallbackRes = await directRestBroadcastRequest("broadcast_notifications", {
+          method: "POST",
+          body: insertPayload,
+          timeoutMs: 30000,
+        });
+        if (fallbackRes.ok) {
+          return { success: true, id };
+        }
+        return {
+          success: false,
+          id,
+          error: `Cloud sync failed: ${fallbackRes.errorMessage || "Request timed out"}`,
+        };
+      }
       console.warn("[Broadcast] Supabase network error:", err?.message);
-      return { success: false, id, error: `नेटवर्क त्रुटि: ${err?.message || "क्लाउड से संपर्क नहीं हो सका"}` };
+      return { success: false, id, error: `Network error: ${err?.message || "Could not reach cloud"}` };
     }
   }
 
@@ -185,15 +314,42 @@ export async function sendBroadcastNotification(
 export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> {
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("broadcast_notifications")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(50);
+      let rows: any[] | null = null;
+      let shouldFallbackRest = false;
 
-      if (!error && Array.isArray(data)) {
-        const mapped: BroadcastNotification[] = data
+      try {
+        const { data, error } = await supabase
+          .from("broadcast_notifications")
+          .select("*")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (!error && Array.isArray(data)) {
+          rows = data;
+        } else if (error && isAbortLikeError(error)) {
+          shouldFallbackRest = true;
+        }
+      } catch (innerErr) {
+        if (isAbortLikeError(innerErr)) {
+          shouldFallbackRest = true;
+        } else {
+          throw innerErr;
+        }
+      }
+
+      if (shouldFallbackRest) {
+        const fallbackRes = await directRestBroadcastRequest(
+          "broadcast_notifications?is_active=eq.true&order=created_at.desc&limit=50",
+          { method: "GET", timeoutMs: 25000 }
+        );
+        if (fallbackRes.ok && Array.isArray(fallbackRes.data)) {
+          rows = fallbackRes.data;
+        }
+      }
+
+      if (rows) {
+        const mapped: BroadcastNotification[] = rows
           .map((row: any) => {
             const hindiTitle = row.hindi_title || row.title || "";
             const title = row.title || hindiTitle;

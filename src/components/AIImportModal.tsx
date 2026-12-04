@@ -274,7 +274,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   // Destination mode state
   const [importDestination, setImportDestination] = useState<"curriculum" | "pyq" | "live">("curriculum");
   const [pyqPapersList, setPyqPapersList] = useState<PYQPaper[]>([]);
-  const [selectedPyqPaperId, setSelectedPyqPaperId] = useState<string>("");
+  const [selectedPyqPaperId, setSelectedPyqPaperId] = useState<string>("new");
   const [liveTestsList, setLiveTestsList] = useState<LiveTest[]>([]);
   const [selectedLiveTestId, setSelectedLiveTestId] = useState<string>("");
   const [saveToPYQVault, setSaveToPYQVault] = useState(false);
@@ -1345,7 +1345,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           if (matchS) resolvedSubjectId = matchS.id;
         }
 
-        const tId = resolvedTopicId || selectedTopicId || (availableTopics[0]?.id) || (allCurriculumTopics[0]?.id) || "top_inscriptions";
+        const isStandalonePaperOrTest = importDestination === "pyq" || importDestination === "live";
+        const tId = isStandalonePaperOrTest
+          ? ""
+          : (resolvedTopicId || selectedTopicId || (availableTopics[0]?.id) || (allCurriculumTopics[0]?.id) || "top_inscriptions");
         
         // Requirement: Stable deterministic ID for idempotency and duplicate prevention
         const contentHash = d.hash || generateQuestionHash({
@@ -1356,7 +1359,12 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           matchTable: d.matchTable,
         } as any);
 
-        const stableId = `usr-q-${tId}-${contentHash}`;
+        const stableId =
+          importDestination === "pyq"
+            ? `pyq-q-${contentHash}`
+            : importDestination === "live"
+              ? `live-q-${contentHash}`
+              : `usr-q-${tId}-${contentHash}`;
         const resolvedQuestionType = d.questionType || d.type || (d.matchTable ? "match_following" : d.table ? "table_based" : "single_correct");
 
         finalQuestions.push({
@@ -1365,9 +1373,9 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           options: d.options as [string, string, string, string],
           correctIndex: d.correctIndex,
           explanation: d.explanation || "",
-          subjectId: resolvedSubjectId,
-          chapterId: resolvedChapterId,
-          topicId: tId,
+          subjectId: isStandalonePaperOrTest ? "" : resolvedSubjectId,
+          chapterId: isStandalonePaperOrTest ? "" : resolvedChapterId,
+          topicId: isStandalonePaperOrTest ? "" : tId,
           questionType: resolvedQuestionType,
           matchTable: d.matchTable || undefined,
           table: d.table || (d as any).tableData || undefined,
@@ -1403,36 +1411,92 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
             }
             return hist;
           })(),
-          questionClassification: d.questionClassification || (Array.isArray(d.examHistory) && d.examHistory.length > 0 ? "pyq" : "practice"),
-          isPYQ: d.isPYQ ?? (Boolean(Array.isArray(d.examHistory) && d.examHistory.length > 0)),
+          questionClassification: importDestination === "pyq" ? "pyq" : (d.questionClassification || (Array.isArray(d.examHistory) && d.examHistory.length > 0 ? "pyq" : "practice")),
+          isPYQ: importDestination === "pyq" ? true : (d.isPYQ ?? (Boolean(Array.isArray(d.examHistory) && d.examHistory.length > 0))),
           exam: Array.isArray(d.examHistory) && d.examHistory.length > 0 && d.examHistory[0].examName ? d.examHistory[0].examName.trim() : (d.exam && String(d.exam).trim() ? String(d.exam).trim() : undefined),
           year: Array.isArray(d.examHistory) && d.examHistory.length > 0 && d.examHistory[0].year ? String(d.examHistory[0].year).trim() : (d.year && String(d.year).trim() ? String(d.year).trim() : undefined),
         } as Question);
       }
 
-      // Handle PYQ destination if selected (with 30s timeout)
-      if (importDestination === "pyq" && selectedPyqPaperId) {
-        const paper = pyqPapersList.find((p) => p.id === selectedPyqPaperId);
-        if (paper) {
+      // Handle standalone PYQ Paper Only destination (skips Subject/Chapter/Topic question bank)
+      if (importDestination === "pyq") {
+        const targetId = selectedPyqPaperId || selectedPYQPaperId || "new";
+        if (targetId === "new") {
+          const paperTitle = newPYQTitle.trim() || `${bulkExamName || "Official"} PYQ Paper ${bulkExamYear || new Date().getFullYear()}`;
+          const newPaper: PYQPaper = {
+            id: `pyq-admin-${crypto.randomUUID()}`,
+            title: paperTitle,
+            hindiTitle: paperTitle,
+            examBoard: bulkExamName || "RSSB / RPSC",
+            paperYear: bulkExamYear || new Date().getFullYear().toString(),
+            category: bulkExamName || "General Studies",
+            description: `Official question paper created via Admin Import for ${paperTitle}`,
+            durationMinutes: 180,
+            totalMarks: finalQuestions.length * 2,
+            marksPerQuestion: 2,
+            negativeMarking: 0.33,
+            questionCount: finalQuestions.length,
+            questions: finalQuestions,
+            officialKeyReleased: true,
+            isPublished: true,
+            createdAt: new Date().toISOString(),
+          };
+          await promiseWithTimeout(savePYQPaper(newPaper), 30000, "Save New PYQ Paper");
+        } else {
+          const paper = pyqPapersList.find((p) => p.id === targetId);
+          if (!paper) {
+            throw new Error("Selected PYQ Paper not found.");
+          }
           const dedupedQuestions = deduplicateQuestions([...(paper.questions || []), ...finalQuestions]);
-          const updatedPaper = {
+          const updatedPaper: PYQPaper = {
             ...paper,
             questions: dedupedQuestions,
             questionCount: dedupedQuestions.length,
+            updatedAt: new Date().toISOString(),
           };
           await promiseWithTimeout(savePYQPaper(updatedPaper), 30000, "Save PYQ Paper");
         }
-      } else if (importDestination === "live" && selectedLiveTestId) {
-        const test = liveTestsList.find((t) => t.id === selectedLiveTestId);
-        if (test) {
-          const dedupedQuestions = deduplicateQuestions([...(test.questions || []), ...finalQuestions]);
-          const updatedTest = {
-            ...test,
-            questions: dedupedQuestions,
-            questionCount: dedupedQuestions.length,
-          };
-          await promiseWithTimeout(saveLiveTest(updatedTest), 30000, "Save Live Test");
+
+        setCommitSummary({
+          importedCount: finalQuestions.length,
+          failedCount: 0,
+          batchId: `pyq_${Date.now()}`,
+          cloudSynced: true,
+          message: `Saved ${finalQuestions.length} questions directly to PYQ Paper only (not added to Subject/Topic Bank).`,
+          errors: [],
+        });
+        setActiveStep("summary");
+        return;
+      }
+
+      // Handle standalone Live Test Only destination (skips Subject/Chapter/Topic question bank)
+      if (importDestination === "live") {
+        if (!selectedLiveTestId) {
+          throw new Error("Please select a Live Test first.");
         }
+        const test = liveTestsList.find((t) => t.id === selectedLiveTestId);
+        if (!test) {
+          throw new Error("Selected Live Test not found.");
+        }
+        const dedupedQuestions = deduplicateQuestions([...(test.questions || []), ...finalQuestions]);
+        const updatedTest: LiveTest = {
+          ...test,
+          questions: dedupedQuestions,
+          questionCount: dedupedQuestions.length,
+          updatedAt: new Date().toISOString(),
+        };
+        await promiseWithTimeout(saveLiveTest(updatedTest), 30000, "Save Live Test");
+
+        setCommitSummary({
+          importedCount: finalQuestions.length,
+          failedCount: 0,
+          batchId: `live_${Date.now()}`,
+          cloudSynced: true,
+          message: `Saved ${finalQuestions.length} questions directly to Live Test only (not added to Subject/Topic Bank).`,
+          errors: [],
+        });
+        setActiveStep("summary");
+        return;
       }
 
       if (saveToPYQVault && finalQuestions.length > 0) {
@@ -1671,6 +1735,138 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}
               className="p-4 sm:p-6 space-y-5 max-w-3xl mx-auto flex-1 overflow-y-auto custom-scrollbar"
             >
+              {/* Destination Switcher: Subject Bank vs PYQ Paper Only vs Live Test Only */}
+              <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] dark:text-[#A78BFA]">
+                      <Layers className="w-4.5 h-4.5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Import Destination</h3>
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        Choose whether to save into Subject Bank or directly as a complete PYQ Exam Paper
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: "curriculum" as const, label: "Subject Bank", icon: BookOpen },
+                    { id: "pyq" as const, label: "PYQ Paper Only", icon: FileText },
+                    { id: "live" as const, label: "Live Test Only", icon: Radio },
+                  ].map((dest) => {
+                    const DestIcon = dest.icon;
+                    const active = importDestination === dest.id;
+                    return (
+                      <button
+                        key={dest.id}
+                        type="button"
+                        onClick={() => setImportDestination(dest.id)}
+                        className={`py-2.5 px-2.5 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#7045D8] text-white border-[#7045D8] shadow-sm"
+                            : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#7045D8]/40"
+                        }`}
+                      >
+                        <DestIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{dest.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {importDestination === "pyq" ? (
+                <div className="bg-white dark:bg-[#111A2E] border border-amber-300/80 dark:border-amber-800/60 rounded-2xl p-4 space-y-3.5 shadow-xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
+                      <FileText className="w-4.5 h-4.5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Target PYQ Exam Paper</h3>
+                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                        Questions will be saved ONLY to this PYQ Exam Paper — not added to any Subject, Chapter, or Topic.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Select or Create PYQ Paper</label>
+                    <select
+                      value={selectedPyqPaperId || "new"}
+                      onChange={(e) => setSelectedPyqPaperId(e.target.value)}
+                      className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
+                    >
+                      <option value="new">+ Create New PYQ Paper</option>
+                      {pyqPapersList.map((p) => (
+                        <option key={p.id} value={p.id}>{p.examBoard} {p.paperYear} • {p.title} ({p.questionCount} Qs)</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {(selectedPyqPaperId === "new" || !selectedPyqPaperId) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="sm:col-span-3 space-y-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">New Paper Title</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. CET 12th Level (1 Dec Exam Paper)"
+                          value={newPYQTitle}
+                          onChange={(e) => setNewPYQTitle(e.target.value)}
+                          className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Exam Board / Name</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. RSSB CET 12th Level"
+                          value={bulkExamName}
+                          onChange={(e) => setBulkExamName(e.target.value)}
+                          className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Exam Year</label>
+                        <input
+                          type="text"
+                          placeholder="2024"
+                          value={bulkExamYear}
+                          onChange={(e) => setBulkExamYear(e.target.value)}
+                          className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : importDestination === "live" ? (
+                <div className="bg-white dark:bg-[#111A2E] border border-rose-300/80 dark:border-rose-800/60 rounded-2xl p-4 space-y-3 shadow-xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
+                      <Radio className="w-4.5 h-4.5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Target Live Test</h3>
+                      <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                        Questions will be saved ONLY to this Live Test — not added to any Subject, Chapter, or Topic.
+                      </p>
+                    </div>
+                  </div>
+                  <select
+                    value={selectedLiveTestId}
+                    onChange={(e) => setSelectedLiveTestId(e.target.value)}
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
+                  >
+                    <option value="">-- Choose Live Test --</option>
+                    {liveTestsList.map((t) => (
+                      <option key={t.id} value={t.id}>{t.title} ({t.questionCount} Qs)</option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+              <>
               {/* Target Syllabus Card matching reference image */}
               <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between">
@@ -1879,6 +2075,8 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   </select>
                 )}
               </div>
+              </>
+              )}
 
               {/* Universal Importer 4-Mode Input Tabs */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800">

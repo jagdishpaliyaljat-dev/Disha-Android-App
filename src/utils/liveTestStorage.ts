@@ -195,25 +195,33 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
 
   // Sync to Supabase
   if (isSupabaseConfigured()) {
+    const upsertRow = {
+      id: updatedTest.id,
+      title: updatedTest.title,
+      hindi_title: updatedTest.hindiTitle || updatedTest.title,
+      exam_category: updatedTest.examCategory || "RAS Pre",
+      status: updatedTest.status || "live",
+      start_time: updatedTest.startTime || null,
+      end_time: updatedTest.endTime || null,
+      duration_minutes: Number(updatedTest.durationMinutes) || 120,
+      total_marks: Number(updatedTest.totalMarks) || 200,
+      marks_per_question: Number(updatedTest.marksPerQuestion) || 2,
+      negative_marking: Number(updatedTest.negativeMarking) || 0.66,
+      question_count: updatedTest.questionCount,
+      questions: updatedTest.questions,
+      instructions: updatedTest.instructions || "",
+      participant_count: Number(updatedTest.participantCount) || 0,
+      updated_at: updatedTest.updatedAt,
+    };
     try {
-      await supabase.from("live_tests").upsert({
-        id: updatedTest.id,
-        title: updatedTest.title,
-        hindi_title: updatedTest.hindiTitle || updatedTest.title,
-        exam_category: updatedTest.examCategory || "RAS Pre",
-        status: updatedTest.status || "live",
-        start_time: updatedTest.startTime || null,
-        end_time: updatedTest.endTime || null,
-        duration_minutes: Number(updatedTest.durationMinutes) || 120,
-        total_marks: Number(updatedTest.totalMarks) || 200,
-        marks_per_question: Number(updatedTest.marksPerQuestion) || 2,
-        negative_marking: Number(updatedTest.negativeMarking) || 0.66,
-        question_count: updatedTest.questionCount,
-        questions: updatedTest.questions,
-        instructions: updatedTest.instructions || "",
-        participant_count: Number(updatedTest.participantCount) || 0,
-        updated_at: updatedTest.updatedAt,
-      });
+      let { error } = await supabase.from("live_tests").upsert(upsertRow);
+      if (error && /abort|timed?\s*out/i.test(error.message || "")) {
+        const retry = await supabase.from("live_tests").upsert(upsertRow);
+        error = retry.error;
+      }
+      if (error) {
+        console.error("[LiveTestStorage] Supabase upsert error:", error.message);
+      }
     } catch (e) {
       console.error("[LiveTestStorage] Failed to save live test to Supabase:", e);
     }
@@ -233,7 +241,14 @@ export async function deleteLiveTest(testId: string): Promise<LiveTest[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("live_tests").delete().eq("id", testId);
+      let { error } = await supabase.from("live_tests").delete().eq("id", testId);
+      if (error && /abort|timed?\s*out/i.test(error.message || "")) {
+        const retry = await supabase.from("live_tests").delete().eq("id", testId);
+        error = retry.error;
+      }
+      if (error) {
+        console.error("[LiveTestStorage] Supabase delete error:", error.message);
+      }
     } catch (e) {
       console.error("[LiveTestStorage] Failed to delete live test from Supabase:", e);
     }

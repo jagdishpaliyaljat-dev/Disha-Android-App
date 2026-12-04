@@ -862,7 +862,7 @@ export async function executeAICompletion({
 
             const gatewayController = new AbortController();
             const gatewayMs = timeoutMs || GATEWAY_TIMEOUT;
-            const gatewayTimer = setTimeout(() => gatewayController.abort(), gatewayMs + 250);
+            const gatewayTimer = setTimeout(() => gatewayController.abort(new Error("AI gateway timed out")), gatewayMs + 250);
             let proxyRes: Response;
             try {
               proxyRes = await withTimeout(

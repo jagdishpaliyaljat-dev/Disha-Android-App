@@ -180,7 +180,7 @@ export async function syncRemoteVercelSnapshotIfUpdated(force: boolean = false):
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(new Error("Snapshot check timed out")), 8000) : null;
     const resp = await fetch(REMOTE_SNAPSHOT_URL, {
       headers,
       signal: controller ? controller.signal : undefined,
@@ -346,7 +346,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
     if (restoredCount < 5000 && typeof window !== "undefined" && typeof fetch !== "undefined") {
       try {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), 1500) : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(new Error("Snapshot fallback timed out")), 5000) : null;
         const snapResp = await fetch("/api/snapshots/v1/content.json", {
           signal: controller ? controller.signal : undefined,
         });

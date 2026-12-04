@@ -24,32 +24,55 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-// Global fetch wrapper with 15s timeout so slow/stalled sockets never hang Admin/App pages for minutes
-const SUPABASE_FETCH_TIMEOUT_MS = 15000;
+// Global fetch wrapper with 25s timeout, explicit abort reasons, and 1x GET retry on transient abort
+const SUPABASE_FETCH_TIMEOUT_MS = 25000;
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   if (typeof AbortController === 'undefined') {
     return fetch(input, init);
   }
-  const controller = new AbortController();
-  const externalSignal = init?.signal;
-  let onExternalAbort: (() => void) | null = null;
-  if (externalSignal) {
-    if (externalSignal.aborted) {
-      controller.abort();
-    } else {
-      onExternalAbort = () => controller.abort();
-      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+
+  const method = String(init?.method || 'GET').toUpperCase();
+  const isIdempotent = method === 'GET' || method === 'HEAD';
+  const maxAttempts = isIdempotent ? 2 : 1;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const externalSignal = init?.signal;
+    let onExternalAbort: (() => void) | null = null;
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort((externalSignal as any).reason || new Error('Request aborted'));
+      } else {
+        onExternalAbort = () =>
+          controller.abort((externalSignal as any).reason || new Error('Request aborted'));
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+    const timer = setTimeout(
+      () => controller.abort(new Error(`Supabase request timed out after ${SUPABASE_FETCH_TIMEOUT_MS / 1000}s`)),
+      SUPABASE_FETCH_TIMEOUT_MS
+    );
+    try {
+      return await fetch(input, { ...init, signal: controller.signal });
+    } catch (err: any) {
+      const isAbort =
+        err?.name === 'AbortError' ||
+        /abort|timed?\s*out/i.test(String(err?.message || ''));
+      const externalAborted = Boolean(externalSignal?.aborted);
+      if (attempt < maxAttempts && isAbort && !externalAborted) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      if (externalSignal && onExternalAbort) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
     }
   }
-  const timer = setTimeout(() => controller.abort(), SUPABASE_FETCH_TIMEOUT_MS);
-  try {
-    return await fetch(input, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-    if (externalSignal && onExternalAbort) {
-      externalSignal.removeEventListener('abort', onExternalAbort);
-    }
-  }
+
+  return fetch(input, init);
 };
 
 // Safe fallback client to prevent client-side crashes if credentials are not yet entered
