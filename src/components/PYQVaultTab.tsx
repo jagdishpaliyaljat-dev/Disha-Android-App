@@ -1,4 +1,5 @@
 import React from "react";
+import { Capacitor } from "@capacitor/core";
 import { motion, AnimatePresence } from "motion/react";
 import { PYQPaper, PYQPaperAttempt, MCQSession, Question, ActiveTab } from "../types";
 import {
@@ -349,9 +350,9 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
       {/* MAIN CONTENT CONTAINER */}
       <main className="p-3 sm:p-5 space-y-3 sm:space-y-4 max-w-5xl mx-auto w-full">
-        {/* COMPACT EXAM & YEAR FILTERS */}
-        <section aria-label="Exam and Year Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-[#31275E] space-y-2">
-          {examBoardOptions.length > 1 && (
+        {/* COMPACT EXAM FILTER */}
+        {examBoardOptions.length > 1 && (
+        <section aria-label="Exam Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-[#31275E]">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <BookOpen size={14} className="text-amber-500 shrink-0 mr-1" />
               {examBoardOptions.map((board) => {
@@ -375,31 +376,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 );
               })}
             </div>
-          )}
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <Filter size={14} className="text-[#7045D8] dark:text-[#A78BFA] shrink-0 mr-1" />
-            {yearOptions.map((yr) => {
-              const isActive = selectedYear === yr;
-              return (
-                <button
-                  key={yr}
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setSelectedYear(yr);
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 cursor-pointer tabular-nums ${
-                    isActive
-                      ? "bg-[#7045D8] text-white"
-                      : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {yr === "all" ? "All Years" : yr}
-                </button>
-              );
-            })}
-          </div>
         </section>
+        )}
 
         {/* 3. PREVIOUS YEAR PAPER CARDS LIST */}
         {isLoading ? (
@@ -497,7 +475,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  <div className="grid grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => handleStartPYQExam(paper, "practice")}
@@ -519,53 +497,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       )}
                       <span className="uppercase tracking-wider">{fetchingPaperId === paper.id ? "Loading..." : "Exam"}</span>
                     </button>
-
-                    <button
-                      onClick={async () => {
-                        triggerHaptic("light");
-                        playClickSound();
-                        
-                        let paperWithQs = { ...paper };
-                        if (!paper.questions || paper.questions.length === 0 || !paper.questions[0].text) {
-                           setFetchingPaperId(paper.id);
-                           try {
-                             const { fetchMCQsByPYQPaper } = await import("../utils/pyqStorage");
-                             const fetched = await fetchMCQsByPYQPaper(paper.id);
-                             if (fetched && fetched.length > 0) {
-                                paperWithQs.questions = fetched;
-                             }
-                           } catch (e) {
-                             console.error("Failed to fetch questions for key", e);
-                           } finally {
-                             setFetchingPaperId(null);
-                           }
-                        }
-                        
-                        setViewingSolutionPaper(paperWithQs);
-                        setActiveQuestionIndex(0);
-                        try {
-                          import("../utils/analytics").then(({ trackPyqPaperView }) => {
-                            trackPyqPaperView(paper.title, paper.id, isAdmin);
-                          }).catch(() => {});
-                        } catch {}
-                      }}
-                      className="bg-white hover:bg-slate-100 dark:bg-[#1A2234] dark:hover:bg-[#252E42] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 py-2.5 px-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-180 cursor-pointer shadow-xs"
-                    >
-                      {fetchingPaperId === paper.id ? (
-                        <InlineSpinner size="xs" />
-                      ) : (
-                        <Eye size={14} className="text-amber-500" />
-                      )}
-                      <span className="uppercase tracking-wider">Key</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleExportPDF(paper)}
-                      className="bg-white hover:bg-slate-100 dark:bg-[#241D48] dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 py-2.5 px-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-180 cursor-pointer shadow-xs"
-                    >
-                      <Download size={14} className="text-emerald-700 dark:text-emerald-400" />
-                      <span className="uppercase tracking-wider">PDF</span>
-                    </button>
                   </div>
                 </article>
               );
@@ -573,7 +504,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
           </div>
         )}
 
-        {/* Official PYQ Vault Direct Answer, Exam Coverage Table & Q&A */}
+        {/* Official PYQ Vault Direct Answer, Exam Coverage Table & Q&A (Web Only) */}
+        {!Capacitor.isNativePlatform() && (
         <section
           aria-label="Official PYQ Vault Overview and Exam Comparison"
           className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 shadow-xs space-y-3.5 select-text"
@@ -643,6 +575,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             ))}
           </div>
         </section>
+        )}
       </main>
 
       {/* Answer Key / Solution Viewer Modal */}
