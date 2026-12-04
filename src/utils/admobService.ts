@@ -11,6 +11,7 @@ import {
   AdMob,
   BannerAdPosition,
   BannerAdSize,
+  MaxAdContentRating,
   RewardAdPluginEvents,
   type AdMobRewardItem,
 } from '@capacitor-community/admob';
@@ -764,8 +765,7 @@ export async function setEmergencyKillSwitch(
  */
 async function resolveMaxAdContentRating(ratingKey: 'G' | 'PG' | 'T' | 'MA'): Promise<any> {
   try {
-    const admobPkg = await import('@capacitor-community/admob');
-    const enumObj = admobPkg?.MaxAdContentRating;
+    const enumObj = MaxAdContentRating;
     if (enumObj) {
       const map: Record<'G' | 'PG' | 'T' | 'MA', any> = {
         G: enumObj.General,

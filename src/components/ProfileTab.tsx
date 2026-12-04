@@ -10,6 +10,7 @@ import {
 } from "../types";
 import { loadUserProfile, DEFAULT_USER_PROFILE, saveUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { triggerHaptic } from "../utils/audioFeedback";
+import { showAppToast } from "../utils/adminToast";
 import {
   User,
   Settings,
@@ -101,7 +102,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [shareData, setShareData] = useState<ShareData | null>(null);
   const [isLegalExpanded, setIsLegalExpanded] = useState(false);
   const [isDataControlsExpanded, setIsDataControlsExpanded] = useState(false);
@@ -186,17 +186,41 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const remainingForNextLevel = 25 - questionsInCurrentLevel;
   const levelProgressPercent = Math.min(100, Math.round((questionsInCurrentLevel / 25) * 100));
 
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    const anyModalOpen =
+      showEditProfileModal ||
+      showResetConfirm ||
+      showCacheResetConfirm ||
+      showAboutModal ||
+      showDeleteAccountModal;
+    if (!anyModalOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      if (showDeleteAccountModal) setShowDeleteAccountModal(false);
+      else if (showAboutModal) setShowAboutModal(false);
+      else if (showCacheResetConfirm) setShowCacheResetConfirm(false);
+      else if (showResetConfirm) {
+        setShowResetConfirm(false);
+        setResetConfirmText("");
+      } else if (showEditProfileModal) {
+        setShowEditProfileModal(false);
+      }
     };
-  }, []);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    showEditProfileModal,
+    showResetConfirm,
+    showCacheResetConfirm,
+    showAboutModal,
+    showDeleteAccountModal,
+  ]);
 
   const showToast = (msg: string) => {
-    setToastMessage(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMessage(null), 2600);
+    showAppToast(msg, "success");
   };
 
   const handleShareInvite = () => {
@@ -949,6 +973,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setShowEditProfileModal(false)}
                 className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
@@ -958,10 +983,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
             <form onSubmit={handleSaveProfile} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                <label htmlFor="profile-edit-name" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Full Name
                 </label>
                 <input
+                  id="profile-edit-name"
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
@@ -971,10 +997,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                <label htmlFor="profile-edit-exam" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Target Exam
                 </label>
                 <input
+                  id="profile-edit-exam"
                   type="text"
                   value={editTargetExam}
                   onChange={(e) => setEditTargetExam(e.target.value)}
@@ -1001,10 +1028,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                <label htmlFor="profile-edit-goal" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Daily Question Goal ({editDailyGoal} Qs)
                 </label>
                 <input
+                  id="profile-edit-goal"
                   type="range"
                   min="10"
                   max="100"
@@ -1050,6 +1078,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reset Study Progress"
             className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
@@ -1065,10 +1096,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+              <label htmlFor="profile-reset-confirm" className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
                 Type <span className="text-rose-600 font-bold">RESET</span> to confirm:
               </label>
               <input
+                id="profile-reset-confirm"
                 type="text"
                 value={resetConfirmText}
                 onChange={(e) => setResetConfirmText(e.target.value.toUpperCase())}
@@ -1118,6 +1150,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Clear Offline Cache"
             className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-[#7045D8]/10 text-[#7045D8] flex items-center justify-center mx-auto">
@@ -1178,6 +1213,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <AppLogo size="sm" variant="horizontal" showTagline={true} />
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setShowAboutModal(false)}
                 className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
@@ -1237,6 +1273,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Delete Account and Data"
               className="relative w-full max-w-sm bg-white dark:bg-[#1B1536] rounded-2xl p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
             >
               <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
@@ -1253,10 +1292,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                <label htmlFor="profile-delete-confirm" className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
                   Type <span className="text-rose-600 font-bold">DELETE</span> to confirm:
                 </label>
                 <input
+                  id="profile-delete-confirm"
                   type="text"
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
@@ -1293,13 +1333,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       safeClearLocalStorage();
                       safeClearSessionStorage();
                       await clearIndexedDB().catch(() => {});
-                      setToastMessage("Account & data purged");
+                      showAppToast("Account & data purged", "success");
                       setShowDeleteAccountModal(false);
                       setTimeout(() => {
                         window.location.reload();
                       }, 800);
                     } catch (err) {
-                      setToastMessage("Failed to delete all data");
+                      showAppToast("Failed to delete all data", "error");
                     } finally {
                       setIsDeletingAccount(false);
                     }
@@ -1353,21 +1393,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         onClose={() => setShowReviewModal(false)}
         appPackageName="com.rajexam.prep"
       />
-
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2"
-          >
-            <CheckCircle2 size={14} className="text-emerald-500" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

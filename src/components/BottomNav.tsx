@@ -106,7 +106,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               aria-current={isActive ? "page" : undefined}
               whileTap={{ scale: 0.9 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex-1 min-h-[52px] flex flex-col items-center justify-center py-1 select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none"
+              className="flex-1 min-h-[52px] flex flex-col items-center justify-center py-1 select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div
                 className={`relative flex items-center justify-center px-3.5 py-1.5 rounded-full transition-colors duration-200 ${

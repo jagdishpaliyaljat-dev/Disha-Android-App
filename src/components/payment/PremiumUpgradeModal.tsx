@@ -605,7 +605,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
   useEffect(() => {
     if (!isOpen || !Capacitor.isNativePlatform()) return;
 
-    let sub: any = null;
+    let appStateSub: any = null;
+    let appUrlSub: any = null;
     let isSubscribed = true;
 
     try {
@@ -617,19 +618,39 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         }
       }).then((handle) => {
         if (isSubscribed) {
-          sub = handle;
+          appStateSub = handle;
+        } else {
+          handle.remove();
+        }
+      });
+
+      CapacitorApp.addListener("appUrlOpen", (event) => {
+        if (!isSubscribed) return;
+        if (
+          event?.url?.includes("payment-callback") &&
+          (cashfreeOrderId || cashfreeSubscriptionId)
+        ) {
+          console.log("[Cashfree] Deep-link payment-callback received, auto-verifying...");
+          handleVerifyPayment();
+        }
+      }).then((handle) => {
+        if (isSubscribed) {
+          appUrlSub = handle;
         } else {
           handle.remove();
         }
       });
     } catch (e) {
-      console.warn("[Cashfree] Failed to register appStateChange listener:", e);
+      console.warn("[Cashfree] Failed to register app lifecycle listeners:", e);
     }
 
     return () => {
       isSubscribed = false;
-      if (sub && typeof sub.remove === "function") {
-        sub.remove();
+      if (appStateSub && typeof appStateSub.remove === "function") {
+        appStateSub.remove();
+      }
+      if (appUrlSub && typeof appUrlSub.remove === "function") {
+        appUrlSub.remove();
       }
     };
   }, [isOpen, cashfreeOrderId, cashfreeSubscriptionId]);
@@ -1113,15 +1134,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         <span>Verifying payment...</span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-purple-200/80">
-                        Please wait while your VIP Pass is activated.
+                        Please wait while your VIP Pass is automatically verified and activated.
                       </p>
-                      <button
-                        type="button"
-                        onClick={handleVerifyPayment}
-                        className="text-xs text-[#7045D8] hover:text-[#5B32BF] dark:text-amber-400 dark:hover:text-amber-300 underline font-bold pt-1 cursor-pointer"
-                      >
-                        Payment done? Tap to Refresh
-                      </button>
                     </div>
                     <div className="text-center">
                       <button
@@ -1149,16 +1163,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         <span>Checkout Window Opened</span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-purple-200/80">
-                        Complete UPI/Card payment and return here to activate.
+                        Complete UPI/Card payment and return here. Activation happens automatically.
                       </p>
-                      <button
-                        type="button"
-                        onClick={handleVerifyPayment}
-                        className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 active:scale-[0.98] text-white font-black text-xs sm:text-sm tracking-wide transition-all shadow-[0_4px_15px_rgba(16,185,129,0.3)] flex items-center justify-center gap-2 cursor-pointer mt-1"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>I Have Paid (Verify Now)</span>
-                      </button>
+                      <div className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Waiting for automatic payment confirmation...</span>
+                      </div>
                       {lastCheckoutUrl && (
                         <button
                           type="button"

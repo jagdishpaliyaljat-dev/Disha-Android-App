@@ -287,8 +287,6 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       );
       return;
     }
-    trackFeatureUsage("full_length_tests", userProfile?.id).catch(() => {});
-
     const { selectedQuestionIds } = generateFullExamQuestionIds({
       allQuestions,
       chapters,
@@ -296,6 +294,8 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     });
 
     if (selectedQuestionIds.length === 0) return;
+
+    trackFeatureUsage("full_length_tests", userProfile?.id).catch(() => {});
 
     setActiveQuestionIds(selectedQuestionIds);
     setTotalExamDurationMinutes(targetDurationMinutes);
@@ -402,8 +402,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       const state = questionStates[qId];
       if (q && state && state.selectedIndex !== null) {
         recordedAny = true;
-        const isCorrect = state.selectedIndex === q.correctIndex;
-        onUpdateProgress(qId, isCorrect, state.selectedIndex);
+        const isUnattemptedE = state.selectedIndex === 4;
+        const isCorrect = !isUnattemptedE && state.selectedIndex === q.correctIndex;
+        if (!isUnattemptedE) {
+          onUpdateProgress(qId, isCorrect, state.selectedIndex);
+        }
         recordQuestionAttempt(
           {
             questionId: qId,
@@ -935,7 +938,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 <div className="grid grid-cols-1 gap-2.5 pt-1.5">
                   {currentQuestion.options.map((optionText, optIdx) => {
                     const isSelected = qState?.selectedIndex === optIdx;
-                    const optionLetter = ["A", "B", "C", "D"][optIdx];
+                    const optionLetter = ["A", "B", "C", "D", "E"][optIdx] || String.fromCharCode(65 + optIdx);
 
                     return (
                       <button
@@ -1639,7 +1642,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                           className={`p-2.5 rounded-xl border flex items-center gap-2 ${optClass}`}
                         >
                           <span className="font-mono font-bold shrink-0">
-                            {["A", "B", "C", "D"][oIdx]}.
+                            {["A", "B", "C", "D", "E"][oIdx] || String.fromCharCode(65 + oIdx)}.
                           </span>
                           <RichText text={optText} enablePronunciation={true} className="flex-1 min-w-0 break-words [overflow-wrap:anywhere]" />
                           {isCorrectOpt && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}

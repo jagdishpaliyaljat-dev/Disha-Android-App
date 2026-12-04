@@ -112,19 +112,7 @@ export function getActiveAICredentials(): {
     };
   }
 
-  // 3. Antigravity Pro Local Proxy auto-detection (local dev only)
-  const envProxyUrl = (typeof import.meta !== "undefined" && import.meta.env?.VITE_AI_PROXY_URL) || "";
-  const envProxyKey = (typeof import.meta !== "undefined" && import.meta.env?.VITE_AI_PROXY_KEY) || "";
-  if (envProxyUrl && envProxyKey && envProxyKey !== "cliproxy-local") {
-    return {
-      configured: true,
-      provider: "cliproxy",
-      apiKey: envProxyKey,
-      model: "gemini-flash-latest",
-    };
-  }
-
-  // 4. Platform default: route via server-side /api/ai-proxy (never embeds secret API keys in client bundle)
+  // 3. Platform default: route via server-side /api/ai-proxy (never embeds secret API keys in client bundle)
   return {
     configured: true,
     provider: "gemini",

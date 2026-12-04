@@ -40,6 +40,7 @@ import { CoachingHierarchySection } from "./CoachingHierarchySection";
 import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { canAccess, consumeFeatureQuota, applyTestHistoryRetentionFilter, isUserActivePremium } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
+import { showAppToast } from "../utils/adminToast";
 
 interface LiveTestsTabProps {
   onStartSession: (session: MCQSession) => void;
@@ -56,6 +57,8 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   onOpenAdminManage,
   userProfile,
 }) => {
+  const isVipUser = isUserActivePremium(userProfile);
+  const mockTestsAccess = canAccess("mock_tests", userProfile);
   const [tests, setTests] = React.useState<LiveTest[]>([]);
   const [submissions, setSubmissions] = React.useState<LiveTestSubmission[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -231,29 +234,8 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         }
       }
 
-      // 4. Fallback: Draw relevant questions from available curriculum/cached MCQs
       if (rawQuestions.length === 0) {
-        const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
-        const store = loadUserQuestionsStore();
-        const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(isCompleteQ);
-
-        if (allStoreQs.length > 0) {
-          const categoryMatching = allStoreQs.filter(
-            (q: any) => q.examCategory === test.examCategory || q.category === test.examCategory
-          );
-          const pool = categoryMatching.length >= 5 ? categoryMatching : allStoreQs;
-          const targetCount = Math.min(test.questionCount || 25, pool.length);
-          rawQuestions = pool.slice(0, targetCount);
-        }
-      }
-
-      // 5. Ultimate safety: standard local curriculum questions
-      if (rawQuestions.length === 0) {
-        const { getAllLocalMCQs } = await import("../utils/localDatabaseEngine");
-        rawQuestions = await getAllLocalMCQs();
-      }
-
-      if (rawQuestions.length === 0) {
+        showAppToast("Questions for this test are not available right now. Please try again later.", "error");
         return;
       }
 
@@ -490,8 +472,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 const durationMinutes = test.durationMinutes || 120;
                 const totalMarks = test.totalMarks || 200;
                 const negMark = test.negativeMarking ? `-${test.negativeMarking}` : "-0.33";
-                const access = canAccess("mock_tests", userProfile);
-                const isTestLocked = !access.allowed;
+                const isTestLocked = !mockTestsAccess.allowed;
 
                 return (
                   <article
@@ -517,6 +498,12 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               <Lock size={10} className="text-amber-600 dark:text-amber-400" />
                               <span className="text-[11px] font-black uppercase tracking-wider">
                                 VIP PASS
+                              </span>
+                            </div>
+                          ) : isVipUser ? (
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 dark:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 shrink-0">
+                              <span className="text-[11px] font-black uppercase tracking-wider">
+                                VIP UNLOCKED
                               </span>
                             </div>
                           ) : (

@@ -150,7 +150,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       );
       return;
     }
-    trackFeatureUsage("pyq_practice", userProfile?.id).catch(() => {});
 
     triggerHaptic("light");
     playClickSound();
@@ -194,17 +193,12 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       }
 
       if (rawQuestions.length === 0) {
-        const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
-        const store = loadUserQuestionsStore();
-        const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(isCompleteQ);
-        if (allStoreQs.length > 0) {
-          rawQuestions = allStoreQs.slice(0, 30);
-        }
+        showAppToast("Questions for this paper are not available right now. Please try again later.", "error");
+        return;
       }
 
-      if (rawQuestions.length === 0) {
-        const { getAllLocalMCQs } = await import("../utils/localDatabaseEngine");
-        rawQuestions = await getAllLocalMCQs();
+      if (!isAdmin) {
+        trackFeatureUsage("pyq_practice", userProfile?.id).catch(() => {});
       }
 
       const extraQs = rawQuestions.map((q, idx) => ({

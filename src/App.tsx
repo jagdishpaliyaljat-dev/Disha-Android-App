@@ -80,7 +80,7 @@ import {
   isAdFreeEntitled,
 } from './services/payment/featureAccessService';
 import { fetchFreePlanConfig, fetchSubscriptionPlans } from './services/payment/planManagementService';
-import { showAppToast } from './utils/adminToast';
+import { showAppToast, showAdminToast, triggerAdminToast, triggerDatabaseSavedToast } from './utils/adminToast';
 import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
@@ -2209,7 +2209,6 @@ function AppContent({
           if (authoritativeRole === "admin" && !wasAdmin && !promotionToastShown) {
             promotionToastShown = true;
             try {
-              const { showAdminToast } = await import('./utils/adminToast');
               showAdminToast("Congratulations! You have been granted Admin privileges. Admin Panel is now active.", "success");
             } catch {}
           }
@@ -2681,7 +2680,6 @@ function AppContent({
       setQuestionsStore(nextStore);
       saveUserQuestionsStore(nextStore);
       addToast('success', 'Import Success', `${newQuestions.length} question(s) added and synced!`);
-      const { triggerDatabaseSavedToast } = await import('./utils/adminToast');
       triggerDatabaseSavedToast({
         type: "add",
         title: "Questions Live in Supabase!",
@@ -2704,7 +2702,6 @@ function AppContent({
       const commitRes = await upsertQuestionsToSupabase(newQuestions);
       if (commitRes.success) {
         addToast('success', 'Backend Sync Success', commitRes.message);
-        const { triggerDatabaseSavedToast } = await import('./utils/adminToast');
         triggerDatabaseSavedToast({
           type: "add",
           title: "Questions Live in Supabase!",
@@ -2729,7 +2726,6 @@ function AppContent({
     if (res.success) {
       if (res.cloudSynced) {
         addToast('success', 'Backend Sync Success', 'Question updated in Supabase!');
-        const { triggerDatabaseSavedToast } = await import('./utils/adminToast');
         triggerDatabaseSavedToast({
           type: "update",
           title: "Question Updated in Supabase!",
@@ -2753,7 +2749,6 @@ function AppContent({
     if (res.success) {
       if (res.cloudSynced) {
         addToast('success', 'Moved to Recycle Bin', 'Question moved to Recycle Bin (Supabase synced)!');
-        const { triggerAdminToast } = await import('./utils/adminToast');
         triggerAdminToast(
           "delete",
           "Question Moved to Recycle Bin",
@@ -2779,7 +2774,6 @@ function AppContent({
     if (res.success) {
       if (res.cloudSynced) {
         addToast('success', 'Moved to Recycle Bin', `${questionIds.length} question(s) moved to Recycle Bin!`);
-        const { triggerAdminToast } = await import('./utils/adminToast');
         triggerAdminToast(
           "delete",
           "Questions Moved to Recycle Bin",

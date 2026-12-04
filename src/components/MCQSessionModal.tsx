@@ -186,7 +186,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   const [isCompleted, setIsCompleted] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [sessionResults, setSessionResults] = useState<
-    Record<string, { selectedIndex: number; isCorrect: boolean; isSubmitted: boolean }>
+    Record<string, { selectedIndex: number; isCorrect: boolean; isUnattemptedE?: boolean; isSubmitted: boolean }>
   >({});
   const isLiveTestSession = Boolean(
     session.isLiveTest || session.testType === "live" || session.liveTestDetails
@@ -922,8 +922,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     const list = questions.filter((q) => {
       const res = sessionResults[q.id];
       if (analyticsFilter === "correct") return res?.isCorrect === true;
-      if (analyticsFilter === "wrong") return res && !res.isCorrect;
-      if (analyticsFilter === "skipped") return !res;
+      if (analyticsFilter === "wrong") return res && !res.isCorrect && !res.isUnattemptedE && res.selectedIndex !== 4;
+      if (analyticsFilter === "skipped") return !res || Boolean(res.isUnattemptedE || res.selectedIndex === 4);
       return true;
     });
     const deduped = new Map<string, Question>();
@@ -3758,9 +3758,10 @@ function RedesignedLiveAndPYQTestView({
   const handleSelectOption = (originalOptIdx: number) => {
     if (!currentQuestion) return;
     setSelectedOptionIndex(originalOptIdx);
+    const isUnattemptedE = originalOptIdx === 4;
     const isCorrect = isLive
       ? false
-      : originalOptIdx === currentQuestion.correctIndex;
+      : (!isUnattemptedE && originalOptIdx === currentQuestion.correctIndex);
     const timeSpent = calculateQuestionElapsedSeconds();
 
     setQuestionTimes((prev) => ({
@@ -3773,6 +3774,7 @@ function RedesignedLiveAndPYQTestView({
       [currentQuestion.id]: {
         selectedIndex: originalOptIdx,
         isCorrect,
+        isUnattemptedE,
         isSubmitted: true,
       },
     }));
@@ -3795,7 +3797,9 @@ function RedesignedLiveAndPYQTestView({
         { isAdminPreview: session.isAdminPreview }
       );
 
-      onUpdateProgress(currentQuestion.id, isCorrect, originalOptIdx);
+      if (!isUnattemptedE) {
+        onUpdateProgress(currentQuestion.id, isCorrect, originalOptIdx);
+      }
     }
   };
 

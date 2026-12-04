@@ -2,7 +2,6 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
 import confetti from "canvas-confetti";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
-import { CFPaymentGateway } from "capacitor-plugin-cashfree-pg";
 
 import {
   buildCashfreeReturnUrl,
