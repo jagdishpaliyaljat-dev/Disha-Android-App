@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "name": "DishaPYQ",
+  "description": "Previous Year Questions (PYQ) practice platform for RPSC, RSSB/RSMSSB, CET, SSC, and UPSC exams with bilingual Hindi and English support.",
+  "url": "https://dishapyq.online",
+  "documentation": "https://dishapyq.online/llms.txt",
+  "resources": [
+    {
+      "name": "llms.txt",
+      "description": "Concise overview of DishaPYQ for AI agents and LLMs",
+      "url": "https://dishapyq.online/llms.txt",
+      "type": "text/plain"
+    },
+    {
+      "name": "llms-full.txt",
+      "description": "Comprehensive documentation of DishaPYQ features, exams, and structure",
+      "url": "https://dishapyq.online/llms-full.txt",
+      "type": "text/plain"
+    },
+    {
+      "name": "sitemap.xml",
+      "description": "XML sitemap of DishaPYQ public pages",
+      "url": "https://dishapyq.online/sitemap.xml",
+      "type": "application/xml"
+    }
+  ]
+}
