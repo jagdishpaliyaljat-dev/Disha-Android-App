@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Award,
   BookOpen,
+  FileText,
 } from "lucide-react";
 
 interface TestSeriesPageProps {
@@ -530,6 +531,37 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           </header>
 
           <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {onNavigateTab && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light");
+                  playClickSound();
+                  onNavigateTab("pyq_vault");
+                }}
+                className="sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                    <FileText size={20} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
+                      Official PYQ Subject
+                    </span>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                      PYQ (Exam Wise)
+                    </h3>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">
+                      Complete Previous Year Exam Papers • Practice &amp; Timed Exam Mode
+                    </p>
+                  </div>
+                </div>
+                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#241D48] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                  <ChevronRight size={16} />
+                </div>
+              </button>
+            )}
             {orderedCoachings.length === 0 ? (
               <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                 <Building2 size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />

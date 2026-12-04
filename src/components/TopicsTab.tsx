@@ -82,6 +82,7 @@ interface TopicsTabProps {
   isPremiumUser?: boolean;
   onOpenPremium?: () => void;
   onEditTopic?: (topic: Topic) => void;
+  onOpenPYQVault?: () => void;
 }
 
 // Icon helper to render subject icon
@@ -128,6 +129,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   isPremiumUser = false,
   onOpenPremium,
   onEditTopic,
+  onOpenPYQVault,
 }) => {
   const [shareData, setShareData] = React.useState<ShareData | null>(null);
   const [internalSelectedTopicId, setInternalSelectedTopicId] = React.useState<string | null>(null);
@@ -450,6 +452,38 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
       <main className="flex-1 overflow-y-auto px-4 pt-5 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+          {onOpenPYQVault && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                triggerHaptic("light");
+                playClickSound();
+                onOpenPYQVault();
+              }}
+              className="md:col-span-2 bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            >
+              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#7045D8]/25">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="text-left min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h4 className="text-[14.5px] sm:text-base font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug">
+                      PYQ (Exam Wise)
+                    </h4>
+                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider border border-amber-500/25">
+                      Official Papers
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold truncate mt-0.5">
+                    Complete Exam Papers • CET, RPSC, RSSB &amp; SSC
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </motion.button>
+          )}
           {(() => {
             const activeUser = loadUserProfile();
             const isAuthenticated = isProfileAuthenticated(activeUser);

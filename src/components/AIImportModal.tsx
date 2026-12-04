@@ -280,6 +280,9 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   const [saveToPYQVault, setSaveToPYQVault] = useState(false);
   const [selectedPYQPaperId, setSelectedPYQPaperId] = useState<string>("new");
   const [newPYQTitle, setNewPYQTitle] = useState("");
+  const [pyqDurationMinutes, setPyqDurationMinutes] = useState<number>(180);
+  const [pyqMarksPerQuestion, setPyqMarksPerQuestion] = useState<number>(2);
+  const [pyqNegativeMarking, setPyqNegativeMarking] = useState<number>(0.33);
   const [saveToLiveTest, setSaveToLiveTest] = useState(false);
 
   useEffect(() => {
@@ -1421,6 +1424,9 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       // Handle standalone PYQ Paper Only destination (skips Subject/Chapter/Topic question bank)
       if (importDestination === "pyq") {
         const targetId = selectedPyqPaperId || selectedPYQPaperId || "new";
+        const resolvedDuration = Math.max(5, Number(pyqDurationMinutes) || 180);
+        const resolvedMarks = Math.max(0.5, Number(pyqMarksPerQuestion) || 2);
+        const resolvedNegative = Math.max(0, Number(pyqNegativeMarking) || 0);
         if (targetId === "new") {
           const paperTitle = newPYQTitle.trim() || `${bulkExamName || "Official"} PYQ Paper ${bulkExamYear || new Date().getFullYear()}`;
           const newPaper: PYQPaper = {
@@ -1431,10 +1437,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
             paperYear: bulkExamYear || new Date().getFullYear().toString(),
             category: bulkExamName || "General Studies",
             description: `Official question paper created via Admin Import for ${paperTitle}`,
-            durationMinutes: 180,
-            totalMarks: finalQuestions.length * 2,
-            marksPerQuestion: 2,
-            negativeMarking: 0.33,
+            durationMinutes: resolvedDuration,
+            totalMarks: Math.round(finalQuestions.length * resolvedMarks),
+            marksPerQuestion: resolvedMarks,
+            negativeMarking: resolvedNegative,
             questionCount: finalQuestions.length,
             questions: finalQuestions,
             officialKeyReleased: true,
@@ -1450,6 +1456,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           const dedupedQuestions = deduplicateQuestions([...(paper.questions || []), ...finalQuestions]);
           const updatedPaper: PYQPaper = {
             ...paper,
+            durationMinutes: resolvedDuration,
+            marksPerQuestion: resolvedMarks,
+            negativeMarking: resolvedNegative,
+            totalMarks: Math.round(dedupedQuestions.length * resolvedMarks),
             questions: dedupedQuestions,
             questionCount: dedupedQuestions.length,
             updatedAt: new Date().toISOString(),
@@ -1840,6 +1850,43 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                       </div>
                     </div>
                   )}
+
+                  {/* Admin Exam Time & Negative Marking Setup */}
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Time (Mins)</label>
+                      <input
+                        type="number"
+                        min={5}
+                        max={360}
+                        value={pyqDurationMinutes}
+                        onChange={(e) => setPyqDurationMinutes(Number(e.target.value))}
+                        className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Marks / Q</label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min={0.5}
+                        value={pyqMarksPerQuestion}
+                        onChange={(e) => setPyqMarksPerQuestion(Number(e.target.value))}
+                        className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Negative Mark</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        value={pyqNegativeMarking}
+                        onChange={(e) => setPyqNegativeMarking(Number(e.target.value))}
+                        className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                      />
+                    </div>
+                  </div>
                 </div>
               ) : importDestination === "live" ? (
                 <div className="bg-white dark:bg-[#111A2E] border border-rose-300/80 dark:border-rose-800/60 rounded-2xl p-4 space-y-3 shadow-xs">

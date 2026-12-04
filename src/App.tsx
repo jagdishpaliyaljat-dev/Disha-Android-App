@@ -3314,6 +3314,7 @@ function AppContent({
             isPremiumUser={premium.isPremium}
             onOpenPremium={() => setIsPremiumModalOpen(true)}
             onEditTopic={(topic: Topic) => handleEditTopic(topic)}
+            onOpenPYQVault={() => React.startTransition(() => setActiveTab('pyq_vault'))}
             onBack={() => {
               // Hierarchical state-aware back navigation
               if (selectedTopicId) {

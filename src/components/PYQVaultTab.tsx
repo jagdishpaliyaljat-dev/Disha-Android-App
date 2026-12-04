@@ -56,7 +56,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   const [attempts, setAttempts] = React.useState<PYQPaperAttempt[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  // Filters - Year filter
+  // Filters - Exam Board & Year
+  const [selectedExamBoard, setSelectedExamBoard] = React.useState<string>("all");
   const [selectedYear, setSelectedYear] = React.useState<string>("all");
 
   // Solution Viewer Modal
@@ -102,13 +103,27 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     return ["all", ...Array.from(set)].sort((a, b) => b.localeCompare(a));
   }, [papers]);
 
-  // Filtered Papers List (Filtered by Year)
+  const examBoardOptions = React.useMemo(() => {
+    const boards = Array.from(
+      new Set(
+        papers
+          .map((p) => (p.examBoard || "").trim())
+          .filter(Boolean)
+      )
+    ).sort((a, b) => a.localeCompare(b));
+    return ["all", ...boards];
+  }, [papers]);
+
+  // Filtered Papers List (Filtered by Exam & Year)
   const filteredPapers = React.useMemo(() => {
     return papers.filter((paper) => {
+      const matchExam =
+        selectedExamBoard === "all" ||
+        (paper.examBoard || "").trim().toLowerCase() === selectedExamBoard.toLowerCase();
       const matchYear = selectedYear === "all" || paper.paperYear === selectedYear;
-      return matchYear;
+      return matchExam && matchYear;
     });
-  }, [papers, selectedYear]);
+  }, [papers, selectedExamBoard, selectedYear]);
 
   // Get best attempt for paper
   const getPaperBestAttempt = (paperId: string) => {
@@ -131,8 +146,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     return t.trim();
   };
 
-  // Handler to Start Full PYQ Exam Mode
-  const handleStartPYQExam = async (paper: PYQPaper) => {
+  // Handler to Start PYQ Paper in Practice or Full Exam Simulation Mode
+  const handleStartPYQExam = async (paper: PYQPaper, mode: "exam" | "practice" = "exam") => {
     if (fetchingPaperId) return;
 
     // Feature Access Check for PYQ Practice
@@ -209,9 +224,9 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
       onStartSession({
         title: getSafePaperTitle(paper),
-        subtitle: `${paper.examBoard || "Official"} ${paper.paperYear || ""} • Official PYQ Exam`,
+        subtitle: `${paper.examBoard || "Official"} ${paper.paperYear || ""} • ${mode === "practice" ? "PYQ Practice" : "Official PYQ Exam"}`,
         questionIds: questionIds,
-        source: "full-exam",
+        source: mode === "practice" ? "topic" : "full-exam",
         testType: "pyq",
         isPYQ: true,
         pyqDetails: {
@@ -219,11 +234,11 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
           questions: extraQs,
           questionCount: extraQs.length,
         },
-        isTestMode: true,
-        isExamSimulation: true,
+        isTestMode: mode === "exam",
+        isExamSimulation: mode === "exam",
         timeLimitMinutes: paper.durationMinutes || 180,
         marksPerQuestion: paper.marksPerQuestion || 1,
-        negativeMarking: paper.negativeMarking || 0.33,
+        negativeMarking: paper.negativeMarking ?? 0.33,
         extraQuestions: extraQs,
       });
     } catch (e) {
@@ -309,7 +324,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             )}
             <div className="min-w-0">
               <h1 className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
-                PYQ Vault
+                PYQ (Exam Wise)
               </h1>
               <p className="text-[#7045D8] dark:text-[#A78BFA] text-[11px] sm:text-xs font-semibold leading-snug mt-0.5 truncate">
                 Official Previous Year Papers (2013–2026)
@@ -334,8 +349,38 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
       {/* MAIN CONTENT CONTAINER */}
       <main className="p-3 sm:p-4 space-y-3 sm:space-y-4 max-w-4xl mx-auto w-full">
-        {/* 2. YEAR FILTER SECTION */}
-        <section aria-label="Year Filters">
+        {/* 2. EXAM & YEAR FILTER SECTION */}
+        <section aria-label="Exam and Year Filters" className="space-y-2">
+          {examBoardOptions.length > 1 && (
+            <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x no-scrollbar">
+                <div className="bg-amber-500/10 p-2 rounded-xl text-amber-600 dark:text-amber-400 shrink-0 border border-amber-500/20">
+                  <BookOpen size={16} />
+                </div>
+                {examBoardOptions.map((board) => {
+                  const isActive = selectedExamBoard === board;
+                  return (
+                    <button
+                      key={board}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("light");
+                        setSelectedExamBoard(board);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 snap-start active:scale-95 cursor-pointer ${
+                        isActive
+                          ? "bg-[#7045D8] text-white shadow-sm"
+                          : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      {board === "all" ? "All Exams" : board}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x no-scrollbar">
               <div className="bg-[#7045D8]/10 dark:bg-[#7045D8]/15 p-2 rounded-xl text-[#7045D8] dark:text-[#A78BFA] shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
@@ -483,10 +528,19 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleStartPYQExam(paper, "practice")}
+                      className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all duration-180 cursor-pointer"
+                    >
+                      <BookOpen size={14} />
+                      <span className="uppercase tracking-wider">Practice</span>
+                    </button>
+
                     <button
                       id={`btn-start-pyq-${paper.id}`}
-                      onClick={() => handleStartPYQExam(paper)}
+                      onClick={() => handleStartPYQExam(paper, "exam")}
                       className="bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 border border-[#A78BFA]/40 shadow-[0_3px_10px_rgba(244,123,32,0.3)] transition-all duration-180 cursor-pointer"
                     >
                       {fetchingPaperId === paper.id ? (
