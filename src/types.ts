@@ -819,6 +819,10 @@ export interface UserProfile {
   lastActiveAt?: string;
   blocked?: boolean;
   status?: "active" | "inactive" | "blocked" | "suspended";
+  accountRestrictedUntil?: string | null;
+  restrictionReason?: string | null;
+  sessionRevokedAt?: string | null;
+  deletionStatus?: string;
   targetExam?: string;
   dailyGoalQuestions?: number;
   streakDays?: number;

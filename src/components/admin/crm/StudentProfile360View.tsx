@@ -52,6 +52,32 @@ const formatDateSafe = (val?: string | null): string => {
   return Number.isFinite(ts) ? new Date(ts).toLocaleDateString() : '—';
 };
 
+const formatLastOpenSafe = (val?: string | null): string => {
+  if (!val) return 'Never';
+  const ts = Date.parse(val);
+  if (!Number.isFinite(ts)) return 'Never';
+
+  const diffMs = Math.max(0, Date.now() - ts);
+  const diffMins = Math.floor(diffMs / 60_000);
+  const diffHours = Math.floor(diffMs / 3_600_000);
+  const diffDays = Math.floor(diffMs / 86_400_000);
+
+  let relative = '';
+  if (diffMins < 2) relative = 'Just now';
+  else if (diffMins < 60) relative = `${diffMins}m ago`;
+  else if (diffHours < 24) relative = `${diffHours}h ago`;
+  else if (diffDays < 7) relative = `${diffDays}d ago`;
+
+  const formatted = new Date(ts).toLocaleString(undefined, {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return relative ? `${relative} (${formatted})` : formatted;
+};
+
 interface Props {
   studentId: string;
   role: CrmAdminRole;
@@ -389,6 +415,9 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {p.email || 'No email'} {p.phone ? `• ${p.phone}` : ''} • <span className="font-mono">{p.id.slice(0, 8)}</span>
               </p>
+              <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                Last App Open: {formatLastOpenSafe(p.last_active_at)}
+              </p>
             </div>
           </div>
 
@@ -441,7 +470,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
               {data.bookmarks.length} Saved • {data.support_tickets.length} Tkt
             </p>
-            <p className="text-[10px] text-slate-500">Active: {formatDateSafe(p.last_active_at)}</p>
+            <p className="text-[10px] text-slate-500">Last Open: {formatLastOpenSafe(p.last_active_at)}</p>
           </div>
         </div>
       </div>

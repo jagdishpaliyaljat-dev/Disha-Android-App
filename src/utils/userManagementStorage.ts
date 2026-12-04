@@ -50,6 +50,7 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
         display_name: profile.name || (profile as any).displayName || "User",
         photo_url: profile.photoURL || profile.avatar || "",
         role: finalRole,
+        last_active_at: now,
         updated_at: now,
       },
       { onConflict: "id" }

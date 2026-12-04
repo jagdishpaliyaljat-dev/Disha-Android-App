@@ -1933,7 +1933,7 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,is_premium,premium_plan,premium_until,created_at,updated_at")
+      .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,status,blocked,account_restricted_until,restriction_reason,session_revoked_at,deletion_status,is_premium,premium_plan,premium_until,created_at,updated_at")
       .eq("id", uid)
       .maybeSingle();
 
@@ -1954,6 +1954,12 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
       staffStatus: data.staff_status || "active",
       staffPermissions: data.staff_permissions,
       assignedSubjects: data.assigned_subjects,
+      status: data.status || "active",
+      blocked: Boolean(data.blocked || data.status === "blocked"),
+      accountRestrictedUntil: data.account_restricted_until || null,
+      restrictionReason: data.restriction_reason || null,
+      sessionRevokedAt: data.session_revoked_at || null,
+      deletionStatus: data.deletion_status || undefined,
       isPremium: Boolean(data.is_premium),
       premiumPlan: data.premium_plan || undefined,
       premiumUntil: data.premium_until || undefined,
@@ -2019,7 +2025,7 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       photo_url: profile.photoURL || session?.user?.user_metadata?.avatar_url || session?.user?.user_metadata?.picture || null,
       role: assignedRole,
       staff_role: staffRole,
-      status: profile.status || "active",
+      last_active_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
 
@@ -2027,6 +2033,42 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
     return true;
   } catch (e: any) {
     console.warn("[Supabase] Profile sync error:", e.message);
+    return false;
+  }
+}
+
+let lastActivePingUserId: string | null = null;
+let lastActivePingTs = 0;
+
+/**
+ * Updates `profiles.last_active_at` in Supabase when a logged-in student opens
+ * or resumes the app. Throttled to once every 2 minutes per user.
+ */
+export async function recordUserLastActive(userId?: string | null): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const now = Date.now();
+    const { data: { session } } = await supabase.auth.getSession();
+    const uid = session?.user?.id || userId;
+    if (!uid || uid.startsWith("guest_")) return false;
+    if (lastActivePingUserId === uid && now - lastActivePingTs < 120_000) {
+      return false;
+    }
+    lastActivePingUserId = uid;
+    lastActivePingTs = now;
+
+    const nowIso = new Date(now).toISOString();
+    const { error } = await supabase
+      .from("profiles")
+      .update({ last_active_at: nowIso })
+      .eq("id", uid);
+
+    if (error) {
+      console.warn("[Supabase] last_active_at update note:", error.message);
+      return false;
+    }
+    return true;
+  } catch {
     return false;
   }
 }

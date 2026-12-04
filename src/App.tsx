@@ -81,6 +81,12 @@ import {
 } from './services/payment/featureAccessService';
 import { fetchFreePlanConfig, fetchSubscriptionPlans } from './services/payment/planManagementService';
 import { showAppToast, showAdminToast, triggerAdminToast, triggerDatabaseSavedToast } from './utils/adminToast';
+import {
+  getSupabaseSessionIssuedAtMs,
+  isAccountCurrentlyRestricted,
+  isSessionRevoked,
+  mergeRemoteEnforcementIntoProfile,
+} from './utils/accountEnforcement';
 import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
@@ -821,9 +827,25 @@ function AppContent({
     return () => clearTimeout(timer);
   }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile, isLoginOpen]);
 
-  // Real-Time Online Presence Tracking via Supabase
+  // Real-Time Online Presence Tracking via Supabase + Last App Open timestamp
   React.useEffect(() => {
     let cleanup: (() => void) | undefined;
+    const pingLastActive = () => {
+      if (!isAuthenticated || !userProfile?.id) return;
+      import("./utils/supabaseSyncService")
+        .then(({ recordUserLastActive }) => recordUserLastActive(userProfile.id))
+        .catch(() => {});
+    };
+
+    pingLastActive();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        pingLastActive();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     (async () => {
       try {
         const { initStudentPresence } = await import("./utils/presenceService");
@@ -838,9 +860,10 @@ function AppContent({
       }
     })();
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (cleanup) cleanup();
     };
-  }, [isAuthenticated, userProfile?.targetExam, userProfile?.name]);
+  }, [isAuthenticated, userProfile?.id, userProfile?.targetExam, userProfile?.name]);
 
   // Update presence active page on tab change
   React.useEffect(() => {
@@ -2169,8 +2192,10 @@ function AppContent({
     const currentUserId = userProfile.id;
     let channel: any = null;
     let isDisposed = false;
+    let cleanupInner: (() => void) | null = null;
     let lastKnownRole = userProfile?.role;
     let promotionToastShown = lastKnownRole === "admin";
+    let forcedLogoutTriggered = false;
 
     import('./lib/supabase').then(({ supabase, isSupabaseConfigured }) => {
       if (isDisposed || !isSupabaseConfigured() || !supabase) return;
@@ -2178,8 +2203,20 @@ function AppContent({
       const refreshCurrentProfile = async () => {
         try {
           const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
-          const remote = await fetchUserProfileFromSupabase(currentUserId);
+          const [remote, sessionRes] = await Promise.all([
+            fetchUserProfileFromSupabase(currentUserId),
+            supabase.auth.getSession().catch(() => ({ data: { session: null } })),
+          ]);
           if (isDisposed || !remote) return;
+
+          const activeSessionObj = sessionRes?.data?.session || null;
+          const sessionIssuedMs = getSupabaseSessionIssuedAtMs(activeSessionObj);
+          if (!forcedLogoutTriggered && isSessionRevoked(remote.sessionRevokedAt, sessionIssuedMs)) {
+            forcedLogoutTriggered = true;
+            showAppToast("Your session was revoked by an administrator. Please sign in again.", "error");
+            handleLogout();
+            return;
+          }
 
           const { isSuperAdmin, saveUserProfile: saveProfile } = await import('./utils/userProfileStorage');
           const isSuper = isSuperAdmin(remote.email) || isSuperAdmin(remote.id);
@@ -2190,20 +2227,10 @@ function AppContent({
 
           setUserProfile((prev) => {
             if (!prev) return null;
-            if (prev.role === authoritativeRole && prev.name === (remote.name || remote.displayName)) {
-              return prev;
-            }
-            const updated: UserProfile = {
-              ...prev,
-              role: authoritativeRole,
-              name: remote.name || remote.displayName || prev.name,
-              displayName: remote.displayName || remote.name || prev.displayName,
-              photoURL: remote.photoURL || prev.photoURL,
-              status: remote.status || prev.status,
-              blocked: Boolean(remote.blocked || remote.status === "blocked"),
-            };
-            saveProfile(updated);
-            return updated;
+            const { changed, next } = mergeRemoteEnforcementIntoProfile(prev, remote, authoritativeRole);
+            if (!changed) return prev;
+            saveProfile(next);
+            return next;
           });
 
           if (authoritativeRole === "admin" && !wasAdmin && !promotionToastShown) {
@@ -2246,10 +2273,10 @@ function AppContent({
       window.addEventListener("focus", handleAppFocus);
       document.addEventListener("visibilitychange", handleAppFocus);
 
-      // 3. Initial check right now in case promotion happened just before
+      // 3. Initial check right now in case promotion or restriction happened just before
       refreshCurrentProfile();
 
-      return () => {
+      cleanupInner = () => {
         window.removeEventListener("focus", handleAppFocus);
         document.removeEventListener("visibilitychange", handleAppFocus);
         if (channel && supabase) {
@@ -2260,6 +2287,7 @@ function AppContent({
 
     return () => {
       isDisposed = true;
+      if (cleanupInner) cleanupInner();
     };
   }, [isAuthenticated, userProfile?.id]);
 
@@ -2381,7 +2409,19 @@ function AppContent({
   }, [setQuestionsStore]);
 
   const isAdmin = userProfile ? isUserAdmin(userProfile) : false;
-  const isUserBlocked = Boolean(userProfile?.status === 'blocked' || userProfile?.blocked);
+  const isUserBlocked = isAccountCurrentlyRestricted(userProfile);
+
+  // Immediately close any open study/exam/AI/battle overlays if account becomes restricted
+  React.useEffect(() => {
+    if (!isUserBlocked) return;
+    setActiveSession(null);
+    setIsFullExamOpen(false);
+    setIsCustomTestOpen(false);
+    setIsExamAnalyzerOpen(false);
+    setIsLiveBattleOpen(false);
+    setIsAITutorOpen(false);
+    setIsPremiumModalOpen(false);
+  }, [isUserBlocked]);
 
   // Track page views dynamically on activeTab navigation
   React.useEffect(() => {
@@ -3133,11 +3173,23 @@ function AppContent({
               </div>
               <div className="space-y-2">
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                  Account Suspended
+                  {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && !userProfile?.blocked
+                    ? "Account Temporarily Restricted"
+                    : "Account Suspended"}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your student account has been suspended under administrative review or security policy. You cannot currently access quizzes, live tests, or AI services.
+                  Your student account has been restricted under administrative review or security policy. You cannot currently access quizzes, live tests, or AI services.
                 </p>
+                {userProfile?.restrictionReason && (
+                  <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                    Reason: {userProfile.restrictionReason}
+                  </p>
+                )}
+                {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && (
+                  <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Restricted until: {new Date(userProfile.accountRestrictedUntil).toLocaleString()}
+                  </p>
+                )}
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 text-left">
                 <p className="font-semibold text-slate-700 dark:text-slate-300">Contact for Support & Appeals:</p>

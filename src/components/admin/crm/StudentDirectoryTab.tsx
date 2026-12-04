@@ -324,9 +324,14 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                       {st.targetExam}
                     </span>
                     <span className="text-[10px] text-slate-400 shrink-0">
-                      Active{' '}
+                      Last Open:{' '}
                       {st.lastActiveAt && Number.isFinite(Date.parse(st.lastActiveAt))
-                        ? new Date(st.lastActiveAt).toLocaleDateString()
+                        ? new Date(st.lastActiveAt).toLocaleString(undefined, {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
                         : '—'}
                     </span>
                   </div>
