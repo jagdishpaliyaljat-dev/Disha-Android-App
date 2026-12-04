@@ -1,5 +1,112 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+
+export interface BootSplashScreenProps {
+  message?: string;
+  onContinue?: () => void;
+  showContinueAfterMs?: number;
+}
+
+/**
+ * Instant Zero-Asset DishaPYQ Brand Emblem for Boot & Auth Splash Screens.
+ * Renders immediately in JS/SVG without waiting on external image decoding.
+ */
+const DishaSplashEmblem: React.FC = () => (
+  <svg
+    width="36"
+    height="36"
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className="shrink-0"
+  >
+    <defs>
+      <linearGradient id="disha-splash-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#7045D8" />
+        <stop offset="1" stopColor="#A78BFA" />
+      </linearGradient>
+    </defs>
+    <rect x="3" y="3" width="30" height="30" rx="9" fill="url(#disha-splash-grad)" />
+    <path
+      d="M11 11.5C11 10.6716 11.6716 10 12.5 10H19C23.4183 10 26 12.6863 26 18C26 23.3137 23.4183 26 19 26H12.5C11.6716 26 11 25.3284 11 24.5V11.5Z"
+      stroke="white"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M15.5 14.5H18.8C20.7 14.5 21.8 15.8 21.8 18C21.8 20.2 20.7 21.5 18.8 21.5H15.5V14.5Z"
+      fill="white"
+      fillOpacity="0.92"
+    />
+  </svg>
+);
+
+/**
+ * Seamless Full-Screen App Boot & Session Splash Screen
+ * Visually matches index.html #initial-app-splash so HTML -> React hydration has zero flash.
+ */
+export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
+  message = "Preparing your study workspace...",
+  onContinue,
+  showContinueAfterMs = 2500,
+}) => {
+  const [showContinue, setShowContinue] = useState(false);
+
+  useEffect(() => {
+    if (!onContinue) return;
+    const timer = setTimeout(() => {
+      setShowContinue(true);
+    }, showContinueAfterMs);
+    return () => clearTimeout(timer);
+  }, [onContinue, showContinueAfterMs]);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-[999] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none"
+    >
+      <div className="relative flex flex-col items-center max-w-xs w-full">
+        <div
+          aria-hidden="true"
+          className="absolute -top-6 w-28 h-28 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/15 blur-2xl pointer-events-none"
+        />
+
+        <div className="relative w-16 h-16 rounded-2xl bg-white dark:bg-[#1E173B] shadow-lg shadow-[#7045D8]/10 dark:shadow-black/40 flex items-center justify-center mb-4 border border-slate-200/80 dark:border-[#31275E]">
+          <DishaSplashEmblem />
+        </div>
+
+        <div className="flex items-center gap-1.5 leading-none mb-2">
+          <span className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            DISHA
+          </span>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white font-black text-xs tracking-wide shadow-2xs">
+            PYQ
+          </span>
+        </div>
+
+        <div className="w-36 h-1 rounded-full bg-slate-200/90 dark:bg-[#241D48] overflow-hidden mb-3">
+          <div className="h-full rounded-full disha-splash-bar" />
+        </div>
+
+        <p className="text-xs font-semibold text-slate-500 dark:text-[#A39DBE]">
+          {message}
+        </p>
+
+        {onContinue && showContinue && (
+          <button
+            type="button"
+            onClick={onContinue}
+            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 hover:bg-[#7045D8]/15 transition-all cursor-pointer"
+          >
+            बिना प्रतीक्षा जारी रखें (Continue) →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export interface FullScreenLoaderProps {
   message?: string;

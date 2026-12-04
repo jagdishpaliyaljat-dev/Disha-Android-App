@@ -451,6 +451,30 @@
       animation: none;
       display: none;
     }
+    .disha-splash-bar {
+      animation: none;
+      width: 100%;
+      transform: none;
+    }
+  }
+
+  /* Smooth Indeterminate Boot Splash Progress Bar */
+  @keyframes disha-splash-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    50% {
+      transform: translateX(85%);
+    }
+    100% {
+      transform: translateX(220%);
+    }
+  }
+  .disha-splash-bar {
+    width: 45%;
+    background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+    animation: disha-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
   }
 
   /* Subtle Premium Card Shine Sweep */

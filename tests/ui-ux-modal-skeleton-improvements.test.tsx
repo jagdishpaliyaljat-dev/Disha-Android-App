@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { AppModal } from "../src/components/ui/AppModal";
 import {
+  BootSplashScreen,
   TabContentSkeleton,
   QuestionCardSkeleton,
   PremiumSkeleton,
@@ -89,5 +90,43 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
       root.render(<PremiumSkeleton className="h-6 w-32" />);
     });
     expect(container.firstChild).not.toBeNull();
+  });
+
+  it("BootSplashScreen renders branded splash immediately and reveals Continue button only after delay", async () => {
+    vi.useFakeTimers();
+    const handleContinue = vi.fn();
+    try {
+      await act(async () => {
+        root.render(
+          <BootSplashScreen
+            message="Preparing your study workspace..."
+            onContinue={handleContinue}
+            showContinueAfterMs={2500}
+          />
+        );
+      });
+
+      const status = container.querySelector('[role="status"]');
+      expect(status).not.toBeNull();
+      expect(status?.textContent).toContain("DISHA");
+      expect(status?.textContent).toContain("PYQ");
+      expect(status?.textContent).toContain("Preparing your study workspace...");
+      expect(container.querySelector("svg")).not.toBeNull();
+      // Should NOT show Skip/Continue button immediately at 0ms
+      expect(container.querySelector("button")).toBeNull();
+
+      await act(async () => {
+        vi.advanceTimersByTime(2550);
+      });
+
+      const continueBtn = container.querySelector("button");
+      expect(continueBtn).not.toBeNull();
+      await act(async () => {
+        continueBtn?.click();
+      });
+      expect(handleContinue).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

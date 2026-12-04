@@ -332,6 +332,97 @@
       html { background-color: #F8FAFC; }
       html.dark { background-color: #130E26; }
       body { margin: 0; background-color: transparent; }
+      #initial-app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        background-color: #F8FAFC;
+        color: #0F172A;
+        font-family: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      html.dark #initial-app-splash {
+        background-color: #130E26;
+        color: #F8FAFC;
+      }
+      #initial-app-splash .splash-card {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 10px 25px -5px rgba(112, 69, 216, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+      html.dark #initial-app-splash .splash-card {
+        background: #1E173B;
+        border-color: #31275E;
+        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+      }
+      #initial-app-splash .splash-brand {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+      #initial-app-splash .splash-title {
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      #initial-app-splash .splash-pill {
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 900;
+        color: #FFFFFF;
+        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+      }
+      #initial-app-splash .splash-track {
+        width: 144px;
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(226, 232, 240, 0.9);
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      html.dark #initial-app-splash .splash-track {
+        background: #241D48;
+      }
+      #initial-app-splash .splash-bar {
+        width: 45%;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+        animation: disha-html-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      #initial-app-splash .splash-sub {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748B;
+      }
+      html.dark #initial-app-splash .splash-sub {
+        color: #A39DBE;
+      }
+      @keyframes disha-html-slide {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(85%); }
+        100% { transform: translateX(220%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
+      }
     </style>
     <!-- Cashfree SDK is lazy-loaded on demand in cashfreeService.ts to keep initial FCP/LCP fast -->
   </head>
@@ -436,6 +527,28 @@
     </noscript>
 
     <div id="root">
+      <!-- Instant Pre-React Boot Splash (automatically replaced when React hydrates, eliminating white flash) -->
+      <div id="initial-app-splash" aria-hidden="true">
+        <div class="splash-card">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="html-splash-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7045D8" />
+                <stop offset="1" stop-color="#A78BFA" />
+              </linearGradient>
+            </defs>
+            <rect x="3" y="3" width="30" height="30" rx="9" fill="url(#html-splash-grad)" />
+            <path d="M11 11.5C11 10.6716 11.6716 10 12.5 10H19C23.4183 10 26 12.6863 26 18C26 23.3137 23.4183 26 19 26H12.5C11.6716 26 11 25.3284 11 24.5V11.5Z" stroke="white" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M15.5 14.5H18.8C20.7 14.5 21.8 15.8 21.8 18C21.8 20.2 20.7 21.5 18.8 21.5H15.5V14.5Z" fill="white" fill-opacity="0.92" />
+          </svg>
+        </div>
+        <div class="splash-brand">
+          <span class="splash-title">DISHA</span>
+          <span class="splash-pill">PYQ</span>
+        </div>
+        <div class="splash-track"><div class="splash-bar"></div></div>
+        <p class="splash-sub">Preparing your study workspace...</p>
+      </div>
       <!-- Semantic Crawler & Accessibility Fallback Shell (Hidden from visual viewport to prevent pre-splash flash) -->
       <div id="crawler-fallback-shell" style="display: none;" aria-hidden="true">
         <header>

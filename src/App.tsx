@@ -54,7 +54,7 @@ const QuestionLandingModal = React.lazy(() =>
 import { BrandSplashAndOnboarding } from './components/BrandSplashAndOnboarding';
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
-import { ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
+import { BootSplashScreen, ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
 import { AdminErrorBoundary } from './components/admin/AdminErrorBoundary';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { OverlayErrorBoundary } from './components/OverlayErrorBoundary';
@@ -1757,11 +1757,20 @@ function AppContent({
   }, []);
 
   // 🛡️ GUARANTEED SPLASH SCREEN SAFETY TIMEOUT:
-  // Never allow "Initializing Disha PYQ..." to hang indefinitely.
-  // If local user is already authenticated, unlock immediately; otherwise unlock within 1.5s max.
+  // Never allow boot splash to hang indefinitely.
+  // If local user or Guest session is already saved (without pending OAuth/payment return), unlock fast (250ms); otherwise 1.5s max.
   React.useEffect(() => {
-    const isLocalUserReady = Boolean(userProfile && isProfileAuthenticated(userProfile));
-    const delay = isLocalUserReady ? 250 : 1500;
+    const isLocalUserReady =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === 'guest' ||
+      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
+    const hasPendingCallback =
+      typeof window !== 'undefined' &&
+      (window.location.search.includes('order_id=') ||
+        window.location.search.includes('subscription_id=') ||
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token='));
+    const delay = isLocalUserReady && !hasPendingCallback ? 250 : 1500;
     const safetyTimer = setTimeout(() => {
       setIsAuthReady(true);
     }, delay);
@@ -2842,25 +2851,14 @@ function AppContent({
   };
 
   // ─── ROOT AUTH GATE ──────────────────────────────────────────────────────────
-  // 1. Session check in-flight: Show branded splash screen (prevents unauthenticated flicker)
+  // 1. Session check in-flight: Show unified branded splash screen (matches #initial-app-splash seamlessly)
   if (!isAuthReady) {
     return (
-      <div className="fixed inset-0 z-[999] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none">
-        <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#241D48] shadow-md flex items-center justify-center mb-4 p-2 border border-[#E2DCF0] dark:border-[#31275E]">
-          <AppLogo size="md" variant="symbol" />
-        </div>
-        <div className="w-6 h-6 border-3 border-[#7045D8] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-xs font-bold text-[#5E5873] dark:text-[#A39DBE] tracking-wider uppercase">
-          Initializing Disha PYQ...
-        </p>
-        <button
-          type="button"
-          onClick={() => setIsAuthReady(true)}
-          className="mt-4 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8]/10 transition-all cursor-pointer opacity-80 hover:opacity-100"
-        >
-          बिना प्रतीक्षा जारी रखें (Continue) →
-        </button>
-      </div>
+      <BootSplashScreen
+        message="Preparing your study workspace..."
+        onContinue={() => setIsAuthReady(true)}
+        showContinueAfterMs={2500}
+      />
     );
   }
 
@@ -2909,14 +2907,7 @@ function AppContent({
   // First-time Onboarding Gate: If user has never signed in AND has never chosen guest mode:
   if (!hasAppAccess && !allowLegalRoute) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="fixed inset-0 z-[999] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-center p-6 text-center">
-            <div className="w-6 h-6 border-3 border-[#7045D8] border-t-transparent rounded-full animate-spin mb-3" />
-            <p className="text-xs font-bold text-[#5E5873] dark:text-[#A39DBE]">Loading Sign In...</p>
-          </div>
-        }
-      >
+      <React.Suspense fallback={<BootSplashScreen message="Opening Sign In..." />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           isMandatory={false}
