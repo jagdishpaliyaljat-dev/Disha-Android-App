@@ -458,30 +458,61 @@ ${stepsMarkdown}
 
     const aiMsgId = `ai_${Date.now()}`;
     let isAppended = false;
+    let targetText = "";
+    let displayedLen = 0;
+    let streamDone = false;
+    let typeTimer: ReturnType<typeof setInterval> | null = null;
+
+    const ensureMessageAppended = (initialText: string) => {
+      if (!isAppended) {
+        isAppended = true;
+        setIsLoading(false);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: aiMsgId,
+            role: "assistant",
+            content: initialText,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          }
+        ]);
+      }
+    };
+
+    const startSmoothWriter = () => {
+      if (typeTimer) return;
+      typeTimer = setInterval(() => {
+        if (displayedLen < targetText.length) {
+          // Reveal smoothly word-by-word / few chars per frame like Gemini/GPT
+          const remaining = targetText.length - displayedLen;
+          const step = remaining > 180 ? 12 : remaining > 60 ? 6 : 3;
+          displayedLen = Math.min(targetText.length, displayedLen + step);
+          const slice = targetText.slice(0, displayedLen);
+          ensureMessageAppended(slice);
+          setMessages((prev) =>
+            prev.map((m) => (m.id === aiMsgId ? { ...m, content: slice } : m))
+          );
+        } else if (streamDone) {
+          if (typeTimer) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+          }
+        }
+      }, 18);
+    };
 
     try {
       const history = messages.slice(-4).map((m) => ({ role: m.role, content: m.content }));
       const response = await askDishaAITutor(query, history, (_chunk, accumulated) => {
-        if (!isAppended) {
-          isAppended = true;
-          setIsLoading(false);
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: aiMsgId,
-              role: "assistant",
-              content: accumulated,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            }
-          ]);
-        } else {
-          setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, content: accumulated } : m))
-          );
-        }
+        targetText = accumulated;
+        startSmoothWriter();
       });
 
-      if (!isAppended) {
+      targetText = response || targetText;
+      streamDone = true;
+      if (targetText) {
+        startSmoothWriter();
+      } else if (!isAppended) {
         const aiMsg: ChatMessage = {
           id: aiMsgId,
           role: "assistant",
