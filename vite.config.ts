@@ -317,6 +317,7 @@ export default defineConfig(({ command }) => {
     build: {
       target: 'es2020',
       cssMinify: true,
+      modulePreload: false,
       chunkSizeWarningLimit: 1200,
       rollupOptions: command === 'build' ? {
         output: {
