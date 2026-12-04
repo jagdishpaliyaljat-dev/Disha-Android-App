@@ -143,7 +143,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   const { questionsStore } = useQuestions();
   // Practice session vs Official Exam / Test Mode
   // "Practice session ko chodkar baki wale live test, Pyq test as exam hona chahiye, last me result show hona chahiye"
-  const isExamMode = Boolean(
+  const isExamMode = session.isTestMode === false ? false : Boolean(
     session.testType === "live" ||
     session.testType === "pyq" ||
     session.testType === "subject" ||

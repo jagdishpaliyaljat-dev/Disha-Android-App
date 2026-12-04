@@ -237,7 +237,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
         },
         isTestMode: mode === "exam",
         isExamSimulation: mode === "exam",
-        timeLimitMinutes: paper.durationMinutes || 180,
+        timeLimitMinutes: mode === "exam" ? (paper.durationMinutes || 180) : undefined,
         marksPerQuestion: paper.marksPerQuestion || 1,
         negativeMarking: paper.negativeMarking ?? 0.33,
         extraQuestions: extraQs,

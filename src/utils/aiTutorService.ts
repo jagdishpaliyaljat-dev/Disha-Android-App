@@ -151,14 +151,30 @@ export async function askDishaAITutor(
 
   const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english)\b/i.test(userPrompt);
   const responseRule = wantsEnglishOnly
-    ? "Provide a comprehensive, well-structured, detailed explanation in English with examples and exam facts."
-    : "कृपया इस प्रश्न का पूरा, विस्तृत और परीक्षा-उन्मुख उत्तर हिंदी (देवनागरी) में दें — मुख्य अवधारणा, प्रमुख तथ्य, उदाहरण, अपवाद और याद रखने की ट्रिक सहित विस्तार से समझाएं। छोटा उत्तर न दें।";
+    ? "Give a crisp, high-yield, exam-focused answer in English using short bullet points, key facts, and 1 quick memory trick if helpful. Keep it concise and fast to read."
+    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और संक्षिप्त उत्तर हिंदी (देवनागरी) में दें — मुख्य बिंदु (bullet points), ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। अनावश्यक लंबा न लिखें।";
+
+  // Inject lightweight personalized student performance context (0ms local read)
+  let studentContext = "";
+  try {
+    const rawProfile = localStorage.getItem("disha_user_profile");
+    const profile = rawProfile ? JSON.parse(rawProfile) : null;
+    const targetExam = profile?.targetExam || "Competitive Exams";
+    const streak = profile?.streak || 0;
+    const rawStats = localStorage.getItem("disha_user_stats");
+    const stats = rawStats ? JSON.parse(rawStats) : null;
+    const totalQ = stats?.totalQuestions || 0;
+    const accuracy = totalQ > 0 ? Math.round(((stats?.correctAnswers || 0) / totalQ) * 100) : null;
+    studentContext = `\n[छात्र प्रोफ़ाइल: लक्ष्य परीक्षा=${targetExam}${accuracy !== null ? `, सटीकता=${accuracy}% (${totalQ} प्रश्न)` : ""}${streak > 0 ? `, स्ट्रीक=${streak} दिन` : ""} — उत्तर को इसी परीक्षा और स्तर के अनुसार व्यक्तिगत (personalized) बनाएं।]`;
+  } catch {
+    // ignore storage read errors
+  }
 
   // Format context with recent history
-  let fullPrompt = `${userPrompt}\n\n[उत्तर निर्देश: ${responseRule}]`;
+  let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   if (chatHistory.length > 0) {
     const recent = chatHistory.slice(-4).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
-    fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}\n\n[उत्तर निर्देश: ${responseRule}]`;
+    fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   }
 
   const startTime = Date.now();

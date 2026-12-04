@@ -425,21 +425,13 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
 
-            <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
-                <h1 className="text-sm font-black text-slate-900 dark:text-slate-50 leading-tight">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <h1 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
                   AI Exam Paper Analyzer
                 </h1>
-                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#7045D8] text-[#FFFFFF] border border-[#A78BFA]/30">
-                  Disha PYQ
-                </span>
               </div>
-              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {currentStep === "upload" && "Upload or capture exam paper to cross-match syllabus questions"}
-                {currentStep === "review_extracted" && "Review extracted questions before database matching"}
-                {currentStep === "report" && "Verified coverage & question similarity analysis"}
-              </p>
             </div>
           </div>
 
@@ -463,54 +455,33 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           </div>
         </div>
 
-        {/* 3-Step Breadcrumbs Bar */}
-        <div className="max-w-4xl mx-auto mt-2 pt-2 border-t border-slate-200/50 dark:border-[#31275E]/50 flex items-center justify-between gap-1 text-[11px]">
-          <div
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg transition-all ${
-              currentStep === "upload"
-                ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] font-black border border-[#7045D8]/25"
-                : "text-slate-500 dark:text-slate-400 font-medium"
-            }`}
-          >
-            <span className="w-4 h-4 rounded-full bg-[#7045D8] text-white text-[9px] font-black flex items-center justify-center">
-              1
-            </span>
-            <span>Upload & Scan</span>
-          </div>
-
-          <span className="text-slate-400 text-xs">➔</span>
-
-          <div
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg transition-all ${
-              currentStep === "review_extracted"
-                ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] font-black border border-[#7045D8]/25"
-                : "text-slate-500 dark:text-slate-400 font-medium"
-            }`}
-          >
-            <span className={`w-4 h-4 rounded-full text-white text-[9px] font-black flex items-center justify-center ${
-              currentStep === "report" ? "bg-emerald-600" : currentStep === "review_extracted" ? "bg-[#7045D8]" : "bg-stone-400"
-            }`}>
-              2
-            </span>
-            <span>Review OCR</span>
-          </div>
-
-          <span className="text-slate-400 text-xs">➔</span>
-
-          <div
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg transition-all ${
-              currentStep === "report"
-                ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] font-black border border-[#7045D8]/25"
-                : "text-slate-500 dark:text-slate-400 font-medium"
-            }`}
-          >
-            <span className={`w-4 h-4 rounded-full text-white text-[9px] font-black flex items-center justify-center ${
-              currentStep === "report" ? "bg-[#7045D8]" : "bg-stone-400"
-            }`}>
-              3
-            </span>
-            <span>Match Report</span>
-          </div>
+        {/* Minimal 3-Step Progress Bar */}
+        <div className="max-w-4xl mx-auto mt-2.5 grid grid-cols-3 gap-1.5 text-[11px]">
+          {[
+            { id: "upload", num: 1, label: "Upload" },
+            { id: "review_extracted", num: 2, label: "Review" },
+            { id: "report", num: 3, label: "Report" },
+          ].map((step) => {
+            const isCurrent = currentStep === step.id;
+            const isDone =
+              (step.id === "upload" && currentStep !== "upload") ||
+              (step.id === "review_extracted" && currentStep === "report");
+            return (
+              <div
+                key={step.id}
+                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
+                  isCurrent
+                    ? "bg-[#7045D8] text-white font-bold shadow-2xs"
+                    : isDone
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold"
+                    : "bg-slate-100 dark:bg-[#241D48] text-slate-500 dark:text-slate-400 font-medium"
+                }`}
+              >
+                <span className="text-[10px] font-black tabular-nums">{step.num}.</span>
+                <span>{step.label}</span>
+              </div>
+            );
+          })}
         </div>
       </header>
 

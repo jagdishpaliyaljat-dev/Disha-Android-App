@@ -528,7 +528,7 @@ ${stepsMarkdown}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full h-full flex flex-col overflow-hidden">
+      <div className="w-full max-w-4xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26] md:border-x md:border-slate-200/80 dark:md:border-[#31275E]">
         {/* Header */}
         <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#A78BFA] via-[#7045D8] to-[#A78BFA]" />
