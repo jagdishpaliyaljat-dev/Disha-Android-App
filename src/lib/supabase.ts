@@ -24,8 +24,8 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-// Global fetch wrapper with 25s timeout, explicit abort reasons, and 1x GET retry on transient abort
-const SUPABASE_FETCH_TIMEOUT_MS = 25000;
+// Global fetch wrapper with 10s timeout, explicit abort reasons, and 1x GET retry on transient abort
+const SUPABASE_FETCH_TIMEOUT_MS = 10000;
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   if (typeof AbortController === 'undefined') {
     return fetch(input, init);
