@@ -1856,6 +1856,9 @@ function AppContent({
             photoURL: remoteProfile?.photoURL || u.user_metadata?.avatar_url || u.user_metadata?.picture || "",
             role: hasAdminRole ? "admin" : "student",
             status: remoteProfile?.status || "active",
+            targetExam: remoteProfile?.targetExam || undefined,
+            streak: typeof remoteProfile?.streak === "number" ? remoteProfile.streak : undefined,
+            totalScore: typeof remoteProfile?.totalScore === "number" ? remoteProfile.totalScore : undefined,
             createdAt: remoteProfile?.createdAt || u.created_at || new Date().toISOString(),
           };
           setUserProfile(profile);
@@ -1884,10 +1887,21 @@ function AppContent({
           }
           setIsLoginOpen(false);
 
-          // Restore and merge bookmarks from Supabase PostgreSQL
+          // Restore and merge bookmarks + test attempts from Supabase PostgreSQL
           try {
-            const { fetchUserBookmarksFromSupabase } = await import('./utils/supabaseSyncService');
-            const bookmarkedIds = await fetchUserBookmarksFromSupabase(u.id);
+            const [
+              { fetchUserBookmarksFromSupabase, fetchUserAttemptsFromSupabase },
+              { loadSmartTestHistory, saveSmartTestRecord },
+            ] = await Promise.all([
+              import('./utils/supabaseSyncService'),
+              import('./utils/performanceStorage'),
+            ]);
+
+            const [bookmarkedIds, cloudAttempts] = await Promise.all([
+              fetchUserBookmarksFromSupabase(u.id),
+              fetchUserAttemptsFromSupabase(u.id),
+            ]);
+
             if (bookmarkedIds.length > 0) {
               updateProgress((prev) => {
                 const merged = { ...prev };
@@ -1906,6 +1920,36 @@ function AppContent({
                 });
                 return merged;
               });
+            }
+
+            if (Array.isArray(cloudAttempts) && cloudAttempts.length > 0) {
+              const existingIds = new Set(loadSmartTestHistory().map((t) => t.testId));
+              cloudAttempts
+                .slice()
+                .reverse()
+                .forEach((att: any) => {
+                  if (!att?.id || existingIds.has(att.id)) return;
+                  const totalQ = Number(att.total_questions || 0);
+                  const score = Number(att.score || 0);
+                  const acc = totalQ > 0 ? Math.max(0, Math.min(100, Math.round((score / totalQ) * 100))) : 0;
+                  saveSmartTestRecord({
+                    testId: att.id,
+                    userId: u.id,
+                    type: att.topic_id ? "topic" : "custom_smart",
+                    subjectId: att.subject_id || undefined,
+                    topicId: att.topic_id || undefined,
+                    questionCount: totalQ,
+                    totalQuestions: totalQ,
+                    smartPriorityEnabled: false,
+                    createdAt: att.created_at || new Date().toISOString(),
+                    completedAt: att.created_at || new Date().toISOString(),
+                    status: "completed",
+                    score,
+                    accuracy: acc,
+                    averageTimeSeconds: totalQ > 0 && att.time_spent_seconds ? Math.round(Number(att.time_spent_seconds) / totalQ) : 0,
+                    timeSpentSeconds: Number(att.time_spent_seconds || 0),
+                  });
+                });
             }
           } catch {}
 
@@ -2527,6 +2571,8 @@ function AppContent({
     safeRemoveLocalStorageItem("remix_rajprep_live_submissions_v1");
     safeRemoveLocalStorageItem("remix_rajprep_pyq_attempts_v2");
     safeRemoveLocalStorageItem("economic_survey_test_history_v1");
+    safeRemoveLocalStorageItem("economic_survey_smart_tests_v1");
+    safeRemoveLocalStorageItem("economic_survey_question_perf_v1");
     safeRemoveLocalStorageItem("disha2020_smart_test_records_v1");
     updateProgress(() => ({}));
     clearNotificationsStorage();

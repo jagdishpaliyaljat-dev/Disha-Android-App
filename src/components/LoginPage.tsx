@@ -118,6 +118,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       } else if (data?.url) {
         await openOAuthBrowser(data.url);
         setIsLoading(false);
+        setTimeout(() => {
+          setSuccessNotice((prev) => (prev === "Connecting to Google Sign-In..." ? null : prev));
+        }, 4000);
       } else {
         setIsLoading(false);
         setSuccessNotice(null);
