@@ -752,50 +752,6 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               )}
             </div>
           </div>
-
-          <div className="lg:col-span-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#7045D8]" /> Recent App Activity (Screen, Duration &amp; Action)
-            </h4>
-            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-              {(!Array.isArray((data as any).activity_logs) || (data as any).activity_logs.length === 0) ? (
-                <p className="text-xs text-slate-400">No recent in-app activity recorded yet.</p>
-              ) : (
-                (data as any).activity_logs.map((act: any) => {
-                  const secs = Number(act.duration_seconds || 0);
-                  const durText =
-                    secs >= 60
-                      ? `${Math.floor(secs / 60)}m ${secs % 60}s`
-                      : secs > 0
-                      ? `${secs}s`
-                      : 'Active / <1s';
-                  return (
-                    <div
-                      key={act.id}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold text-slate-900 dark:text-white truncate">
-                          {act.screen} <span className="font-medium text-slate-500">• {act.action}</span>
-                        </p>
-                        {act.details && (
-                          <p className="text-[11px] text-slate-500 truncate">{act.details}</p>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[10px] tabular-nums">
-                          {durText}
-                        </span>
-                        <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
-                          {formatLastOpenSafe(act.started_at)}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
         </div>
       )}
 
@@ -1216,50 +1172,6 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               ))}
               {data.admin_notes.length === 0 && data.admin_actions.length === 0 && (
                 <p className="text-xs text-slate-400 py-3 text-center">No staff notes or audit actions logged yet.</p>
-              )}
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#7045D8]" /> Recent App Activity (Screen, Duration &amp; Action)
-            </h4>
-            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-              {(!Array.isArray((data as any).activity_logs) || (data as any).activity_logs.length === 0) ? (
-                <p className="text-xs text-slate-400">No recent in-app activity recorded yet.</p>
-              ) : (
-                (data as any).activity_logs.map((act: any) => {
-                  const secs = Number(act.duration_seconds || 0);
-                  const durText =
-                    secs >= 60
-                      ? `${Math.floor(secs / 60)}m ${secs % 60}s`
-                      : secs > 0
-                      ? `${secs}s`
-                      : 'Active / <1s';
-                  return (
-                    <div
-                      key={act.id}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold text-slate-900 dark:text-white truncate">
-                          {act.screen} <span className="font-medium text-slate-500">• {act.action}</span>
-                        </p>
-                        {act.details && (
-                          <p className="text-[11px] text-slate-500 truncate">{act.details}</p>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[10px] tabular-nums">
-                          {durText}
-                        </span>
-                        <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
-                          {formatLastOpenSafe(act.started_at)}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })
               )}
             </div>
           </div>
