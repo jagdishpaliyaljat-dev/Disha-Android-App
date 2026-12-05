@@ -77,6 +77,17 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
   }, [query, role]);
 
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+  const duplicateEmailCounts = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    rows.forEach((r) => {
+      const em = (r.email || '').trim().toLowerCase();
+      if (em && em.includes('@')) {
+        counts.set(em, (counts.get(em) || 0) + 1);
+      }
+    });
+    return counts;
+  }, [rows]);
+  const duplicateEmailTotal = Array.from(duplicateEmailCounts.values()).filter((c) => c > 1).length;
   const activeFilterCount =
     (query.status !== 'all' ? 1 : 0) +
     (query.membership !== 'all' ? 1 : 0) +
@@ -246,6 +257,11 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
         <span>
           <strong>{total}</strong> students
+          {duplicateEmailTotal > 0 && (
+            <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold">
+              ⚠️ {duplicateEmailTotal} duplicate email
+            </span>
+          )}
         </span>
         {piiMasked && (
           <span className="inline-flex items-center gap-1 text-amber-600 font-bold">
@@ -268,6 +284,8 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {rows.map((st) => {
             const initial = (st.displayName || 'S').trim().charAt(0).toUpperCase();
+            const normalizedEmail = (st.email || '').trim().toLowerCase();
+            const isDuplicateEmail = Boolean(normalizedEmail && (duplicateEmailCounts.get(normalizedEmail) || 0) > 1);
             return (
               <button
                 key={st.id}
@@ -296,6 +314,11 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                       {st.isPremium && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black">
                           <Crown className="w-2.5 h-2.5" /> VIP
+                        </span>
+                      )}
+                      {isDuplicateEmail && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-[10px] font-black">
+                          Duplicate
                         </span>
                       )}
                       {st.accountStatus !== 'active' && (
