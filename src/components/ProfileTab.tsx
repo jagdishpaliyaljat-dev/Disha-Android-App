@@ -865,7 +865,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-rose-700 dark:text-rose-400 block truncate">
-                    Data Reset &amp; Account Deletion (Danger Zone)
+                    Reset &amp; Delete Account
                   </span>
                 </div>
               </div>
