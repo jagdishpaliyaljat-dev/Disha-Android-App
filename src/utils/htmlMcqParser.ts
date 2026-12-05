@@ -65,13 +65,13 @@ export interface HtmlGlobalMetadata {
  * Returns a sandboxed DOM Document via DOMParser (never evaluates scripts).
  */
 export function sanitizeAndParseHtmlDocument(rawHtml: string): Document {
-  // Pre-strip script/iframe/object tags with regex as first line of defense
+  // Pre-strip script/iframe/object tags with non-backtracking regex as first line of defense
   const sanitized = rawHtml
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "")
-    .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, "")
-    .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, "")
-    .replace(/<applet\b[^<]*(?:(?!<\/applet>)<[^<]*)*<\/applet>/gi, "");
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, "")
+    .replace(/<embed\b[^>]*>[\s\S]*?<\/embed>/gi, "")
+    .replace(/<applet\b[^>]*>[\s\S]*?<\/applet>/gi, "");
 
   let parser: DOMParser;
   if (typeof DOMParser !== "undefined") {
@@ -112,9 +112,29 @@ function cleanText(text: string): string {
   return text
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
+    .replace(/\u00a0/g, " ")
     .replace(/[ \t]+/g, " ")
-    .replace(/\n\s*\n\s*\n/g, "\n\n")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/**
+ * Collapses raw HTML source newlines inside text nodes (outside <pre>/<code>)
+ * so line-wrapped HTML markup doesn't split sentences mid-line.
+ */
+function collapseRawTextNewlines(node: Node): void {
+  if (node.nodeType === 3) {
+    if (node.nodeValue && /[\r\n]/.test(node.nodeValue)) {
+      node.nodeValue = node.nodeValue.replace(/[\r\n]+/g, " ");
+    }
+    return;
+  }
+  if (node.nodeType === 1) {
+    const tag = (node as Element).tagName?.toLowerCase();
+    if (tag === "pre" || tag === "code") return;
+    node.childNodes.forEach((child) => collapseRawTextNewlines(child));
+  }
 }
 
 /**
@@ -123,6 +143,7 @@ function cleanText(text: string): string {
 function getElementFormattedText(el: Element | null): string {
   if (!el) return "";
   const clone = el.cloneNode(true) as Element;
+  collapseRawTextNewlines(clone);
 
   // Convert <br> tags to newline text nodes
   const doc = el.ownerDocument || document;
@@ -790,6 +811,190 @@ function parseByTextFlow(doc: Document): Array<{
 }
 
 /**
+ * Safely extracts a JSON array assigned to a JS variable inside <script> tags
+ * using balanced-bracket scanning and JSON.parse (never evaluates JS).
+ */
+function extractJsonArrayFromScripts(rawHtml: string, varName: string): any[] | null {
+  const assignRegex = new RegExp(`(?:const|let|var|window\\.)\\s*${varName}\\s*=\\s*\\[`, "g");
+
+  let assignMatch: RegExpExecArray | null;
+  while ((assignMatch = assignRegex.exec(rawHtml)) !== null) {
+    const startIdx = assignMatch.index + assignMatch[0].length - 1; // index of '['
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let endIdx = -1;
+
+    for (let i = startIdx; i < rawHtml.length; i++) {
+      const ch = rawHtml[i];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\" && inString) {
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inString = !inString;
+        continue;
+      }
+      if (inString) continue;
+
+      if (ch === "[") {
+        depth++;
+      } else if (ch === "]") {
+        depth--;
+        if (depth === 0) {
+          endIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (endIdx !== -1) {
+      const jsonStr = rawHtml.slice(startIdx, endIdx + 1);
+      try {
+        const parsed = JSON.parse(jsonStr);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {
+        // Ignore non-JSON JS arrays and continue searching
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Converts a raw HTML fragment string into sanitized plain text, reusing an existing Document
+ * to avoid instantiating dozens of DOMParser documents for embedded JSON payloads.
+ */
+function parseHtmlFragmentText(
+  fragmentHtml: string,
+  hostDoc: Document,
+  removeTables = false
+): { text: string; table?: { caption?: string; headers?: string[]; rows?: string[][] } } {
+  if (!fragmentHtml || !fragmentHtml.trim()) return { text: "" };
+
+  const sanitized = fragmentHtml
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, "")
+    .replace(/<embed\b[^>]*>[\s\S]*?<\/embed>/gi, "")
+    .replace(/<applet\b[^>]*>[\s\S]*?<\/applet>/gi, "");
+
+  const container = hostDoc.createElement("div");
+  container.innerHTML = sanitized;
+  container.querySelectorAll("script, style, iframe, object, embed, link[rel='import']").forEach((el) => el.remove());
+
+  const table = extractTableFromElement(container.querySelector("table"));
+  if (removeTables) {
+    container.querySelectorAll("table").forEach((t) => t.remove());
+  }
+
+  return {
+    text: getElementFormattedText(container),
+    table,
+  };
+}
+
+/**
+ * Strategy 0: Embedded <script> JSON extraction (e.g. Classplus / interactive quiz HTML exports).
+ * Safely decodes \uXXXX Unicode escapes and nested HTML fragments via JSON.parse + DOMParser.
+ */
+function parseEmbeddedScriptQuestions(rawHtml: string, hostDoc: Document): {
+  candidates: Array<{
+    questionText: string;
+    options: string[];
+    correctIndex: number;
+    explanation?: string;
+    table?: any;
+    subject?: string;
+    rawHtmlSnippet?: string;
+  }>;
+  sections: Array<{ name?: string }>;
+} {
+  const rawQuestions = extractJsonArrayFromScripts(rawHtml, "questions");
+  if (!rawQuestions || rawQuestions.length === 0) {
+    return { candidates: [], sections: [] };
+  }
+
+  const rawSections = extractJsonArrayFromScripts(rawHtml, "sections") || [];
+  const candidates: Array<{
+    questionText: string;
+    options: string[];
+    correctIndex: number;
+    explanation?: string;
+    table?: any;
+    subject?: string;
+    rawHtmlSnippet?: string;
+  }> = [];
+
+  for (const item of rawQuestions) {
+    if (!item || typeof item !== "object") continue;
+
+    const rawQ = String(item.question ?? item.questionText ?? "");
+    const { text: rawStem, table } = parseHtmlFragmentText(rawQ, hostDoc, true);
+    const questionText = stripQuestionPrefix(rawStem);
+
+    const options: string[] = [];
+    if (Array.isArray(item.options)) {
+      for (const opt of item.options) {
+        const cleaned = stripOptionPrefix(parseHtmlFragmentText(String(opt ?? ""), hostDoc).text);
+        if (cleaned) options.push(cleaned);
+      }
+    } else {
+      for (let i = 1; i <= 10; i++) {
+        const key = `option_${i}`;
+        if (item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== "") {
+          const cleaned = stripOptionPrefix(parseHtmlFragmentText(String(item[key]), hostDoc).text);
+          if (cleaned) options.push(cleaned);
+        }
+      }
+    }
+
+    if (!questionText && options.length === 0) continue;
+
+    const rawAns = String(item.answer ?? item.correct_option ?? item.correctAnswer ?? "").trim();
+    let correctIndex = -1;
+    if (/^\d+$/.test(rawAns)) {
+      const idx = parseInt(rawAns, 10) - 1;
+      if (idx >= 0 && idx < (options.length || 10)) {
+        correctIndex = idx;
+      }
+    } else if (rawAns) {
+      correctIndex = mapAnswerToIndex(rawAns, options.length || 5);
+    }
+
+    const rawSol = String(item.solution_text ?? item.explanation ?? "");
+    const solText = parseHtmlFragmentText(rawSol, hostDoc)
+      .text.replace(/^(?:💡\s*)*(?:Explanation|Solution|व्याख्या|हल)\s*[:=-]?\s*/i, "")
+      .trim();
+
+    const secIdx = typeof item.section_idx === "number" ? item.section_idx : 0;
+    const secName = rawSections[secIdx]?.name ? cleanText(String(rawSections[secIdx].name)) : undefined;
+
+    candidates.push({
+      questionText,
+      options,
+      correctIndex: correctIndex !== -1 ? correctIndex : 0,
+      explanation: solText || undefined,
+      table,
+      subject: secName,
+      rawHtmlSnippet: rawQ.slice(0, 400),
+    });
+  }
+
+  return {
+    candidates,
+    sections: rawSections.map((s) => ({ name: s?.name ? cleanText(String(s.name)) : undefined })),
+  };
+}
+
+/**
  * Main HTML MCQ Parser entry point.
  * Extracts, sanitizes, validates, and computes hashes for all MCQs in the provided HTML.
  */
@@ -812,8 +1017,28 @@ export function parseHtmlMCQs(
   const doc = sanitizeAndParseHtmlDocument(rawHtml);
   const globalMetadata = extractGlobalMetadata(doc);
 
-  // Run extraction strategies in cascade: Container -> Table -> TextFlow
-  let candidates = parseByContainerElements(doc);
+  // Run extraction strategies in cascade: Embedded Script JSON -> Container -> Table -> TextFlow
+  const embedded = parseEmbeddedScriptQuestions(rawHtml, doc);
+  let candidates: Array<{
+    questionText: string;
+    options: string[];
+    correctIndex: number;
+    explanation?: string;
+    table?: any;
+    subject?: string;
+    rawHtmlSnippet?: string;
+  }> = embedded.candidates;
+
+  if (candidates.length > 0) {
+    if (!globalMetadata.subject && embedded.sections[0]?.name) {
+      globalMetadata.subject = embedded.sections[0].name;
+    }
+    if (!globalMetadata.totalQuestions) {
+      globalMetadata.totalQuestions = candidates.length;
+    }
+  } else {
+    candidates = parseByContainerElements(doc);
+  }
 
   if (candidates.length === 0) {
     candidates = parseByTableRows(doc);
@@ -902,7 +1127,7 @@ export function parseHtmlMCQs(
       correctIndex: Math.max(0, Math.min(item.correctIndex, (item.options?.length || 1) - 1)),
       explanation: item.explanation,
       questionType: qType,
-      subject: globalMetadata.subject || options.defaultSubjectId,
+      subject: item.subject || globalMetadata.subject || options.defaultSubjectId,
       chapter: globalMetadata.chapter || options.defaultChapterId,
       topic: globalMetadata.topic || options.defaultTopicId,
       table: item.table,

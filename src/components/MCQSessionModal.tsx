@@ -1448,16 +1448,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     // Record attempt for smart performance analytics
     hasRecordedAnswersRef.current = true;
-    if (isCorrect) {
-      try {
-        confetti({
-          particleCount: 45,
-          spread: 60,
-          origin: { y: 0.7 },
-          disableForReducedMotion: true,
-        });
-      } catch {}
-    }
     recordQuestionAttempt(
       {
         questionId: currentQuestion.id,
