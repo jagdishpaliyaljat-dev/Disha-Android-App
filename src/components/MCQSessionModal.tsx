@@ -1448,6 +1448,16 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     // Record attempt for smart performance analytics
     hasRecordedAnswersRef.current = true;
+    if (isCorrect) {
+      try {
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: { y: 0.7 },
+          disableForReducedMotion: true,
+        });
+      } catch {}
+    }
     recordQuestionAttempt(
       {
         questionId: currentQuestion.id,
@@ -3786,6 +3796,13 @@ function RedesignedLiveAndPYQTestView({
     }));
 
     onMarkAnswerRecorded?.();
+    // Auto-advance to next question in Test Mode after a brief visual confirmation
+    if (currentIndex < totalQuestions - 1) {
+      const targetIdx = currentIndex + 1;
+      setTimeout(() => {
+        setCurrentIndex(targetIdx);
+      }, 280);
+    }
     // For Live Tests, authoritative grading + progress recording happens server-side on submission
     if (!isLive) {
       recordQuestionAttempt(
