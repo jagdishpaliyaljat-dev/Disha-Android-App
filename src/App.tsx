@@ -2428,6 +2428,25 @@ function AppContent({
     const path = activeTab === 'home' ? '/' : `/${activeTab}`;
     const title = `Disha PYQ — ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`;
     trackPageView(path, title, { isUserAdmin: isAdmin, isLoggedIn: isAuthenticated }).catch(() => {});
+    if (!isAdmin && isAuthenticated) {
+      import('./utils/userActivityTracker')
+        .then(({ trackUserActivity }) => {
+          const screenMap: Record<string, string> = {
+            home: 'Home',
+            topics: 'Subjects',
+            pyq_vault: 'PYQ (Exam Wise)',
+            test_series: 'Test Series',
+            live_tests: 'Live Tests',
+            profile: 'Profile',
+            wrong: 'Wrong Questions',
+            bookmarks: 'Bookmarks',
+            news: 'News & Updates',
+            analyzer: 'Exam Paper Analyzer',
+          };
+          trackUserActivity(screenMap[activeTab] || activeTab, 'Opened screen').catch(() => {});
+        })
+        .catch(() => {});
+    }
   }, [activeTab, isAdmin, isAuthenticated]);
 
   // Sync profile to Supabase on boot or change for all users (student, guest, admin)

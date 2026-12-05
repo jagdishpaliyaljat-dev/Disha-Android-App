@@ -384,6 +384,7 @@ export async function fetchStudent360Profile(
         notesRes,
         overrideRes,
         auditRes,
+        activityRes,
       ] = await Promise.allSettled([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('user_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
@@ -401,6 +402,7 @@ export async function fetchStudent360Profile(
         supabase.from('student_admin_notes').select('id,category,note,is_pinned,author_email,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('student_entitlement_overrides').select('id,feature_key,override_type,custom_daily_limit,custom_monthly_limit,expires_at,reason,granted_by_email,is_active,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('admin_audit_logs').select('id,module,action,actor_email,actor_role,reason,details,created_at').eq('target_user_id', userId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('user_activity_logs').select('id,screen,action,details,duration_seconds,started_at,ended_at').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
       ]);
 
       const prof = profRes.status === 'fulfilled' ? profRes.value.data : null;
@@ -473,6 +475,9 @@ export async function fetchStudent360Profile(
           last_login_at: prof.last_login_at || prof.updated_at || prof.created_at,
         },
         sessions: sessRes.status === 'fulfilled' && Array.isArray(sessRes.value.data) ? sessRes.value.data : [],
+        ...(activityRes.status === 'fulfilled' && Array.isArray(activityRes.value.data)
+          ? { activity_logs: activityRes.value.data }
+          : { activity_logs: [] }),
         practice_attempts: normalizedAttempts,
         attempt_summary: {
           total_attempts: normalizedAttempts.length,
