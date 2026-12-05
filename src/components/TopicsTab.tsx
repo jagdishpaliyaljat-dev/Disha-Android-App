@@ -461,27 +461,22 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 playClickSound();
                 onOpenPYQVault();
               }}
-              className="md:col-span-2 bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl py-3 px-4 flex items-center justify-between gap-3 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
-              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#7045D8]/25">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="text-left min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[14.5px] sm:text-base font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug">
-                      PYQ (Exam Wise)
-                    </h4>
-                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider border border-amber-500/25">
-                      Official Papers
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold truncate mt-0.5">
-                    Complete Exam Papers • CET, RPSC, RSSB &amp; SSC
+                  <h4 className="text-[14.5px] font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug">
+                    PYQ (Exam Wise)
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate mt-0.5">
+                    Official Papers
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all shrink-0" />
             </motion.button>
           )}
           {(() => {
