@@ -283,50 +283,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Eye Comfort Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("light");
-                onUpdateSettings({ eyeComfort: !settings.eyeComfort });
-              }}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 ${
-                settings.eyeComfort
-                  ? "bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400"
-                  : "bg-slate-100 dark:bg-[#1B1536] hover:bg-slate-200 dark:hover:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
-              }`}
-              aria-label={settings.eyeComfort ? "Disable Eye Comfort" : "Enable Eye Comfort"}
-              title={settings.eyeComfort ? "Eye Comfort On" : "Eye Comfort Off"}
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-
-            {/* Dark / Light / AMOLED Theme Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("light");
-                if (!settings.darkMode) {
-                  onUpdateSettings({ darkMode: true, amoledBlack: false });
-                } else if (!settings.amoledBlack) {
-                  onUpdateSettings({ darkMode: true, amoledBlack: true });
-                } else {
-                  onUpdateSettings({ darkMode: false, amoledBlack: false });
-                }
-              }}
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1B1536] hover:bg-slate-200 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-all cursor-pointer shrink-0"
-              aria-label="Switch Theme (Light / Dark / AMOLED)"
-              title="Switch Theme"
-            >
-              {!settings.darkMode ? (
-                <Moon className="w-4 h-4 text-[#7045D8]" />
-              ) : settings.amoledBlack ? (
-                <Sparkles className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Sun className="w-4 h-4 text-amber-400" />
-              )}
-            </button>
-
             {/* App & Practice Settings */}
             <button
               type="button"
