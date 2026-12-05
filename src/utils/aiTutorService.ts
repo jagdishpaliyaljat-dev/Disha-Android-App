@@ -1,6 +1,8 @@
-import { loadSettingsFromStorage } from "./storage";
+import { loadSettingsFromStorage, loadProgressFromStorage } from "./storage";
+import { loadSmartTestHistory } from "./performanceStorage";
+import { loadUserProfile } from "./userProfileStorage";
 import { executeAICompletion, PROVIDER_RECOMMENDED_MODELS } from "./aiProviderService";
-import { AIProvider, Question } from "../types";
+import { AIProvider, Chapter, ProgressStore, Question, Subject } from "../types";
 import { recordAIUsage } from "./aiUsageTracker";
 
 export interface ChatMessage {
@@ -132,18 +134,116 @@ const SYSTEM_PROMPT_STUDY_TUTOR = `आप "Disha AI Tutor" हैं — DishaPY
 /**
  * Ask a general study, syllabus, or doubt question to Disha AI Tutor
  */
+export interface StudentLiveDataInput {
+  questions?: Question[];
+  chapters?: Chapter[];
+  subjects?: Subject[];
+  progressStore?: ProgressStore;
+}
+
+/**
+ * Builds a concise, real-time summary of the student's actual app activity
+ * (profile, topic-wise accuracy, weak/strong topics, wrong questions, and recent tests)
+ * so Disha AI responds using their personal live data.
+ */
+export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string {
+  try {
+    const profile = loadUserProfile();
+    const targetExam = profile?.targetExam || "Competitive Exams";
+    const streak = profile?.streak || 0;
+    const progress = liveData?.progressStore || loadProgressFromStorage() || {};
+    const chapters = liveData?.chapters || [];
+
+    const topicNameMap = new Map<string, string>();
+    chapters.forEach((ch) => {
+      (ch.topics || []).forEach((t) => {
+        if (t?.id) topicNameMap.set(t.id, (t as any).hindiName || t.name || t.id);
+      });
+    });
+
+    let totalPracticed = 0;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    let totalBookmarks = 0;
+    const topicStats: { name: string; attempted: number; accuracy: number }[] = [];
+
+    for (const [topicId, tp] of Object.entries(progress)) {
+      if (!tp) continue;
+      const attempted = Array.isArray(tp.attemptedIds) ? tp.attemptedIds.length : 0;
+      const correct = Array.isArray(tp.correctIds) ? tp.correctIds.length : 0;
+      const wrong = Array.isArray(tp.wrongIds) ? tp.wrongIds.length : 0;
+      const bookmarks = Array.isArray(tp.bookmarkedIds) ? tp.bookmarkedIds.length : 0;
+      totalPracticed += attempted;
+      totalCorrect += correct;
+      totalWrong += wrong;
+      totalBookmarks += bookmarks;
+      if (attempted > 0) {
+        topicStats.push({
+          name: topicNameMap.get(topicId) || topicId,
+          attempted,
+          accuracy: Math.round((correct / attempted) * 100),
+        });
+      }
+    }
+
+    const overallAccuracy = totalPracticed > 0 ? Math.round((totalCorrect / totalPracticed) * 100) : null;
+    const weakTopics = [...topicStats]
+      .filter((t) => t.attempted >= 2 && t.accuracy < 75)
+      .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted)
+      .slice(0, 3);
+    const strongTopics = [...topicStats]
+      .filter((t) => t.attempted >= 2 && t.accuracy >= 75)
+      .sort((a, b) => b.accuracy - a.accuracy)
+      .slice(0, 3);
+
+    const testHistory = loadSmartTestHistory()
+      .filter((t) => t && t.status === "completed")
+      .slice(-3)
+      .reverse();
+
+    const parts: string[] = [
+      `लक्ष्य परीक्षा: ${targetExam}`,
+      streak > 0 ? `स्ट्रीक: ${streak} दिन` : "",
+      totalPracticed > 0
+        ? `कुल अभ्यास: ${totalPracticed} प्रश्न (सही: ${totalCorrect}, गलत: ${totalWrong}, सटीकता: ${overallAccuracy}%, बुकमार्क: ${totalBookmarks})`
+        : "अभी तक कोई MCQ अभ्यास डेटा दर्ज नहीं है",
+      weakTopics.length > 0
+        ? `कमज़ोर टॉपिक्स: ${weakTopics.map((t) => `${t.name} (${t.accuracy}%, ${t.attempted} Qs)`).join(", ")}`
+        : "",
+      strongTopics.length > 0
+        ? `मज़बूत टॉपिक्स: ${strongTopics.map((t) => `${t.name} (${t.accuracy}%)`).join(", ")}`
+        : "",
+      testHistory.length > 0
+        ? `हाल के टेस्ट: ${testHistory
+            .map((t) => `${t.title || t.type} -> स्कोर ${t.score ?? 0}${t.maxScore ? `/${t.maxScore}` : ""}, सटीकता ${Math.round(t.accuracy || 0)}%${t.wrongAnswers !== undefined ? `, गलत ${t.wrongAnswers}` : ""}`)
+            .join(" | ")}`
+        : "",
+    ].filter(Boolean);
+
+    return `\n[छात्र का लाइव ऐप डेटा — ${parts.join(" ; ")}। यदि प्रश्न छात्र की परफॉर्मेंस, टेस्ट, कमज़ोरी या स्टडी प्लान से जुड़ा है, तो इसी वास्तविक डेटा का हवाला देकर व्यक्तिगत सलाह दें।]`;
+  } catch {
+    return "";
+  }
+}
+
 export async function askDishaAITutor(
   userPrompt: string,
   chatHistory: { role: string; content: string }[] = [],
-  onChunk?: (chunk: string, fullText: string) => void
+  onChunk?: (chunk: string, fullText: string) => void,
+  liveData?: StudentLiveDataInput
 ): Promise<string> {
   const credentials = getActiveAICredentials();
   if (!credentials.configured) {
     throw new Error("NO_API_KEY");
   }
 
+  const isPersonalQuery =
+    /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|सटीकता|रिवीजन|प्लान|my\b|performance|score|weak|test|mistake|progress|plan)/i.test(
+      userPrompt
+    );
+
   const cacheKey = `v2_hi_prompt_${userPrompt.trim().toLowerCase().slice(0, 80)}`;
-  const cached = getCachedAnswer(cacheKey);
+  const cached = !isPersonalQuery ? getCachedAnswer(cacheKey) : null;
   if (cached && chatHistory.length === 0) {
     if (onChunk) onChunk(cached, cached);
     return cached;
@@ -154,21 +254,7 @@ export async function askDishaAITutor(
     ? "Give a crisp, high-yield, exam-focused answer in English using short bullet points, key facts, and 1 quick memory trick if helpful. Keep it concise and fast to read."
     : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और संक्षिप्त उत्तर हिंदी (देवनागरी) में दें — मुख्य बिंदु (bullet points), ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। अनावश्यक लंबा न लिखें।";
 
-  // Inject lightweight personalized student performance context (0ms local read)
-  let studentContext = "";
-  try {
-    const rawProfile = localStorage.getItem("disha_user_profile");
-    const profile = rawProfile ? JSON.parse(rawProfile) : null;
-    const targetExam = profile?.targetExam || "Competitive Exams";
-    const streak = profile?.streak || 0;
-    const rawStats = localStorage.getItem("disha_user_stats");
-    const stats = rawStats ? JSON.parse(rawStats) : null;
-    const totalQ = stats?.totalQuestions || 0;
-    const accuracy = totalQ > 0 ? Math.round(((stats?.correctAnswers || 0) / totalQ) * 100) : null;
-    studentContext = `\n[छात्र प्रोफ़ाइल: लक्ष्य परीक्षा=${targetExam}${accuracy !== null ? `, सटीकता=${accuracy}% (${totalQ} प्रश्न)` : ""}${streak > 0 ? `, स्ट्रीक=${streak} दिन` : ""} — उत्तर को इसी परीक्षा और स्तर के अनुसार व्यक्तिगत (personalized) बनाएं।]`;
-  } catch {
-    // ignore storage read errors
-  }
+  const studentContext = buildStudentLiveContext(liveData);
 
   // Format context with recent history
   let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
@@ -200,7 +286,7 @@ export async function askDishaAITutor(
       status: "success",
     });
 
-    if (response && chatHistory.length === 0) {
+    if (response && chatHistory.length === 0 && !isPersonalQuery) {
       setCachedAnswer(cacheKey, response);
     }
 

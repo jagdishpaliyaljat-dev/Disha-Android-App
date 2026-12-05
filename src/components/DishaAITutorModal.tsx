@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion } from "motion/react";
 import { 
   Bot, 
@@ -16,6 +16,10 @@ import {
   Loader2, 
   Crown,
   Video,
+  TrendingUp,
+  Target,
+  ClipboardCheck,
+  Calendar,
 } from "lucide-react";
 import { DishaAIIcon } from "./DishaAIIcon";
 import { Question, Chapter, Subject, ProgressStore, PerformanceStore, MCQSession } from "../types";
@@ -37,6 +41,8 @@ import { InlineSpinner } from "./ui/LoadingScreen";
 import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
+import { loadProgressFromStorage } from "../utils/storage";
+import { loadSmartTestHistory } from "../utils/performanceStorage";
 import { showAppToast } from "../utils/adminToast";
 
 interface DishaAITutorModalProps {
@@ -53,14 +59,11 @@ interface DishaAITutorModalProps {
   onStartSession?: (session: MCQSession) => void;
 }
 
-const QUICK_SUGGESTIONS = [
-  { label: "🎬 विज्ञापन देखें (+5 मुफ़्त AI डाउट्स पाएं)", prompt: "ACTION_WATCH_AD_REWARD", isSpecialAction: true },
-  { label: "🩺 AI कमजोरी पोस्टमॉर्टम व अध्ययन योजना", prompt: "ACTION_WEAKNESS_POSTMORTEM", isSpecialAction: true },
-  { label: "📅 30-दिन की आदर्श अध्ययन समय-सारणी", prompt: "मेरी राजस्थान प्रतियोगी परीक्षा 30 दिनों में है। कृपया मेरे लिए एक विस्तृत दैनिक अध्ययन योजना और समय-सारणी हिंदी में बनाइए।" },
-  { label: "🏰 UNESCO 6 पहाड़ी किले याद करने की ट्रिक", prompt: "राजस्थान के 6 UNESCO विश्व धरोहर पहाड़ी किलों के नाम, जिले और मुख्य परीक्षा तथ्य याद करने की आसान ट्रिक हिंदी में विस्तार से समझाएं।" },
-  { label: "🎯 1/3 नेगेटिव मार्किंग से कैसे बचें?", prompt: "RPSC और RSMSSB परीक्षाओं में 1/3 नेगेटिव मार्किंग से बचने और विकल्प उन्मूलन (Option Elimination) की वैज्ञानिक रणनीति हिंदी में विस्तार से बताएं।" },
-  { label: "🔘 RPSC का 5वाँ विकल्प (Option E) नियम क्या है?", prompt: "RPSC के 5वें विकल्प (Option E) के नियम और 10% से अधिक प्रश्न खाली छोड़ने पर अयोग्यता के नियम को हिंदी में उदाहरण सहित विस्तार से समझाएं।" },
-  { label: "⚔️ 1857 की क्रांति की 6 सैनिक छावनियाँ", prompt: "1857 के विद्रोह के समय राजस्थान में 6 सैनिक छावनियाँ कौन-सी थीं और किन छावनियों में विद्रोह नहीं हुआ था? पूरा विवरण हिंदी में बताएं।" }
+const QUICK_MODE_PILLS = [
+  { label: "📊 मेरी परफॉर्मेंस", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
+  { label: "🎯 कमज़ोर टॉपिक", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
+  { label: "📝 पिछला टेस्ट", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
+  { label: "💡 ट्रिक बताओ", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
 ];
 
 export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
@@ -91,6 +94,26 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       setCredentials(getActiveAICredentials());
     }
   }, [isOpen]);
+
+  // Live personalized student snapshot from app progress & test history
+  const liveSummary = useMemo(() => {
+    const profile = loadUserProfile();
+    const effectiveProgress = progressStore || loadProgressFromStorage() || {};
+    const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress);
+    const testHistory = loadSmartTestHistory().filter((t) => t && t.status === "completed");
+    const lastTest = testHistory.length > 0 ? testHistory[testHistory.length - 1] : null;
+    const weakTopics = [...diagnosis.criticalWeakTopics, ...diagnosis.borderlineTopics].slice(0, 3);
+    const weakest = weakTopics[0] || null;
+    return {
+      targetExam: profile?.targetExam || "RPSC / RSMSSB",
+      totalPracticed: diagnosis.totalPracticed,
+      totalWrong: diagnosis.totalWrong,
+      overallAccuracy: diagnosis.overallAccuracy,
+      lastTest,
+      weakTopics,
+      weakest,
+    };
+  }, [isOpen, progressStore, questions, chapters, subjects]);
 
   // Cancel TTS when modal closes or unmounts
   useEffect(() => {
@@ -503,21 +526,55 @@ ${stepsMarkdown}
 
     try {
       const history = messages.slice(-4).map((m) => ({ role: m.role, content: m.content }));
-      const response = await askDishaAITutor(query, history, (_chunk, accumulated) => {
-        targetText = accumulated;
-        startSmoothWriter();
-      });
+      const response = await askDishaAITutor(
+        query,
+        history,
+        (_chunk, accumulated) => {
+          targetText = accumulated;
+          startSmoothWriter();
+        },
+        { questions, chapters, subjects, progressStore }
+      );
+
+      const isDataQuery =
+        /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|रिवीजन|प्लान|performance|score|weak|test|mistake|progress|plan)/i.test(
+          query
+        );
+      const canOfferRemedial = isDataQuery && liveSummary.totalWrong > 0 && Boolean(onStartSession);
 
       targetText = response || targetText;
       streamDone = true;
       if (targetText) {
         startSmoothWriter();
+        if (canOfferRemedial) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === aiMsgId
+                ? {
+                    ...m,
+                    suggestedAction: {
+                      label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
+                      action: "start_remedial_session",
+                    },
+                  }
+                : m
+            )
+          );
+        }
       } else if (!isAppended) {
         const aiMsg: ChatMessage = {
           id: aiMsgId,
           role: "assistant",
           content: response,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          ...(canOfferRemedial
+            ? {
+                suggestedAction: {
+                  label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
+                  action: "start_remedial_session",
+                },
+              }
+            : {}),
         };
         setMessages((prev) => [...prev, aiMsg]);
       }
@@ -559,7 +616,7 @@ ${stepsMarkdown}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full max-w-4xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26] md:border-x md:border-slate-200/80 dark:md:border-[#31275E]">
+      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26] md:border-x md:border-slate-200/80 dark:md:border-[#31275E]">
         {/* Header */}
         <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#A78BFA] via-[#7045D8] to-[#A78BFA]" />
@@ -659,37 +716,179 @@ ${stepsMarkdown}
         {/* Chat Message Area */}
         <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-[#130E26]/95">
           {messages.length === 0 ? (
-            <div className="py-4 space-y-5 animate-in fade-in duration-300">
-              {/* Welcome Card */}
-              <div className="p-4 rounded-3xl bg-gradient-to-br from-[#F8FAFC] to-slate-100 dark:from-[#1B1536] dark:to-[#241D48] border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2">
-                <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs">
-                  <Sparkles className="w-4 h-4 text-[#7045D8]" />
-                  <span>Hello Aspirant! Welcome to Disha AI</span>
+            <div className="py-3 space-y-4 animate-in fade-in duration-300">
+              {/* Live Personalized Student Data Dashboard Card */}
+              <div className="p-4 rounded-3xl bg-gradient-to-br from-[#F8FAFC] to-slate-100 dark:from-[#1B1536] dark:to-[#241D48] border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs">
+                    <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#E5B869]" />
+                    <span>आपका लाइव तैयारी डेटा ({liveSummary.targetExam})</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#E5B869] text-[10.5px] font-black">
+                    Personalized AI
+                  </span>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                  मैं आपका <strong>Disha AI डिजिटल गुरु</strong> हूँ। मुझसे राजस्थान की सभी प्रतियोगी परीक्षाओं (RAS, SI, CET, REET, Patwar), GK, इतिहास, भूगोल, याद करने की ट्रिक्स या परीक्षा रणनीति से जुड़ा कोई भी प्रश्न पूछें — आपको हर उत्तर <strong>विस्तार से हिंदी में</strong> मिलेगा!
-                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">कुल अभ्यास</p>
+                    <p className="text-sm font-black text-slate-900 dark:text-white mt-0.5">
+                      {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "नया सत्र"}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">सटीकता (Accuracy)</p>
+                    <p className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
+                      {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">पिछला टेस्ट</p>
+                    <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+                      {liveSummary.lastTest
+                        ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
+                        : "कोई टेस्ट नहीं"}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">कमज़ोर टॉपिक</p>
+                    <p className="text-xs font-black text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
+                      {liveSummary.weakest
+                        ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
+                        : "अभी डेटा नहीं"}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              {/* Quick Suggestion Chips */}
+              {/* 2-Column Smart Personal Action Grid */}
               <div className="space-y-2">
                 <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
-                  Quick Suggestions
+                  आपके डेटा के अनुसार स्मार्ट सुझाव
                 </span>
-                <div className="flex flex-col gap-2">
-                  {QUICK_SUGGESTIONS.map((item, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSendMessage(item.prompt)}
-                      className="min-h-[44px] text-left px-3.5 py-2.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-center justify-between group shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                    >
-                      <span className="pr-2">{item.label}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/12 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                      <Target className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                        AI कमज़ोरी पोस्टमॉर्टम
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                        {liveSummary.weakest
+                          ? `${liveSummary.weakest.name} व अन्य कमजोरियाँ जांचें`
+                          : "आपके अभ्यास डेटा का पूरा विश्लेषण"}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSendMessage(
+                        liveSummary.lastTest
+                          ? `मेरे पिछले टेस्ट "${liveSummary.lastTest.title || liveSummary.lastTest.type}" (स्कोर: ${liveSummary.lastTest.score ?? 0}, सटीकता: ${Math.round(liveSummary.lastTest.accuracy || 0)}%) का विश्लेषण करें और बताएं कि मैं अगली बार स्कोर कैसे बढ़ाऊँ?`
+                          : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
+                      )
+                    }
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <ClipboardCheck className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                        पिछले टेस्ट की समीक्षा
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                        {liveSummary.lastTest
+                          ? `स्कोर ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% सटीकता`
+                          : "टेस्ट स्कोर और सटीकता सुधार टिप्स"}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSendMessage(
+                        `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
+                      )
+                    }
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-[#E5B869] flex items-center justify-center shrink-0">
+                      <TrendingUp className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                        गलत प्रश्नों का सुधार प्लान
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                        {liveSummary.totalWrong > 0
+                          ? `${liveSummary.totalWrong} गलत प्रश्नों को ठीक करने की रणनीति`
+                          : "1/3 नेगेटिव मार्किंग व Option E रणनीति"}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSendMessage(
+                        `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
+                      )
+                    }
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                      <Calendar className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                        मेरा 7-दिन रिवीजन प्लान
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                        {liveSummary.targetExam} के लिए पर्सनल दैनिक शेड्यूल
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                  </button>
                 </div>
               </div>
+
+              {/* Dynamic Weak Topic Chips */}
+              {liveSummary.weakTopics.length > 0 && (
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
+                    आपके कमज़ोर टॉपिक्स पर तुरंत मदद
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {liveSummary.weakTopics.map((topic) => (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        onClick={() =>
+                          handleSendMessage(
+                            `मेरा "${topic.name}" टॉपिक कमज़ोर है (सटीकता ${topic.accuracy}%, ${topic.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-full bg-[#7045D8]/10 hover:bg-[#7045D8]/20 dark:bg-[#241D48] dark:hover:bg-[#2D235C] border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-xs font-bold text-[#5B32BF] dark:text-[#E9D5FF] cursor-pointer transition-colors"
+                      >
+                        📌 {topic.name} ({topic.accuracy}%)
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             messages.map((msg) => (
@@ -814,8 +1013,21 @@ ${stepsMarkdown}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Bottom Input Box */}
-        <div className="p-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0">
+        {/* Bottom Input Box with Quick Mode Pills */}
+        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0 space-y-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {QUICK_MODE_PILLS.map((pill, idx) => (
+              <button
+                key={idx}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleSendMessage(pill.prompt)}
+                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#7045D8]/12 dark:bg-[#241D48] dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();

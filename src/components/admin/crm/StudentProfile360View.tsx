@@ -446,9 +446,9 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
         {/* 4-Metric Quick Summary Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-[#31275E]">
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-            <p className="text-[10px] font-bold text-slate-400 uppercase">Total Questions</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase">Questions Attempted</p>
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
-              {data.attempt_summary.total_questions}
+              Today: {(data.attempt_summary as any).today_questions ?? 0} <span className="text-slate-400 font-semibold">•</span> Lifetime: {data.attempt_summary.total_questions}
             </p>
             <p className="text-[10px] text-slate-500">
               {data.attempt_summary.total_correct} correct ({data.attempt_summary.accuracy_pct}%)

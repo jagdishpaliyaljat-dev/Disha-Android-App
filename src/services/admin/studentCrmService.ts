@@ -385,6 +385,8 @@ export async function fetchStudent360Profile(
         overrideRes,
         auditRes,
         activityRes,
+        todayQuizCountRes,
+        lifetimeQuizCountRes,
       ] = await Promise.allSettled([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('user_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
@@ -403,6 +405,8 @@ export async function fetchStudent360Profile(
         supabase.from('student_entitlement_overrides').select('id,feature_key,override_type,custom_daily_limit,custom_monthly_limit,expires_at,reason,granted_by_email,is_active,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('admin_audit_logs').select('id,module,action,actor_email,actor_role,reason,details,created_at').eq('target_user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('user_activity_logs').select('id,screen,action,details,duration_seconds,started_at,ended_at').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
+        supabase.from('quiz_attempts').select('*', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toISOString()),
+        supabase.from('quiz_attempts').select('*', { count: 'exact', head: true }).eq('user_id', userId),
       ]);
 
       const prof = profRes.status === 'fulfilled' ? profRes.value.data : null;
@@ -482,7 +486,16 @@ export async function fetchStudent360Profile(
         attempt_summary: {
           total_attempts: normalizedAttempts.length,
           total_correct: totalC,
-          total_questions: totalQ,
+          total_questions: Math.max(
+            totalQ,
+            lifetimeQuizCountRes.status === 'fulfilled' && typeof lifetimeQuizCountRes.value.count === 'number'
+              ? lifetimeQuizCountRes.value.count
+              : 0
+          ),
+          today_questions:
+            todayQuizCountRes.status === 'fulfilled' && typeof todayQuizCountRes.value.count === 'number'
+              ? todayQuizCountRes.value.count
+              : 0,
           accuracy_pct: totalQ > 0 ? Math.round((totalC / totalQ) * 1000) / 10 : 0,
         },
         mock_tests: mockRes.status === 'fulfilled' && Array.isArray(mockRes.value.data) ? mockRes.value.data : [],
