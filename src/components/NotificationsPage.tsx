@@ -568,20 +568,20 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </h4>
 
                     {/* Message Body */}
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed break-words font-hindi">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words line-clamp-2 font-hindi">
                       {item.message || item.hindiMessage}
                     </p>
 
-                    {/* MOBILE-FIRST ACTION BUTTON */}
+                    {/* Minimal Inline Action Link */}
                     {item.actionType && item.actionType !== "none" && (
-                      <div className="mt-3 pt-1">
+                      <div className="mt-2">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleAction(item);
                           }}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-semibold shadow-xs active:scale-[0.98] transition-all duration-180 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer group focus-visible:outline-none"
                         >
                           <span>
                             {item.actionType === "open_session"
@@ -592,9 +592,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                               ? "Open Question Bank"
                               : item.actionType === "open_link"
                               ? "View Official Link"
-                              : "Open Details"}
+                              : "View Details"}
                           </span>
-                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                         </button>
                       </div>
                     )}
