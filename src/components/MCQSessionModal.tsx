@@ -2096,10 +2096,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   </div>
                   <div>
                     <h5 className="text-xs font-black text-amber-900 dark:text-amber-200 uppercase tracking-wider font-hindi">
-                      सर्वश्रेष्ठ स्ट्रीक (Best Streak)
+                      Best Streak
                     </h5>
                     <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                      लगातार सही उत्तरों का शानदार रिकॉर्ड
+                      Consecutive correct answers
                     </p>
                   </div>
                 </div>
