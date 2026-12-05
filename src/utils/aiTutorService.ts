@@ -251,8 +251,8 @@ export async function askDishaAITutor(
 
   const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english)\b/i.test(userPrompt);
   const responseRule = wantsEnglishOnly
-    ? "Give a crisp, high-yield, exam-focused answer in English using short bullet points, key facts, and 1 quick memory trick if helpful. Keep it concise and fast to read."
-    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और संक्षिप्त उत्तर हिंदी (देवनागरी) में दें — मुख्य बिंदु (bullet points), ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। अनावश्यक लंबा न लिखें।";
+    ? "Give a detailed explanation in English using clear bullet points, key exam facts, and 1 quick memory trick if helpful."
+    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और विस्तृत उत्तर हिंदी (देवनागरी) में दें — मुख्य बिंदु (bullet points), ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
 
   const studentContext = buildStudentLiveContext(liveData);
 

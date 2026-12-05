@@ -722,7 +722,7 @@ ${stepsMarkdown}
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs">
                     <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#E5B869]" />
-                    <span>आपका लाइव तैयारी डेटा ({liveSummary.targetExam})</span>
+                    <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#E5B869] text-[10.5px] font-black">
                     Personalized AI
