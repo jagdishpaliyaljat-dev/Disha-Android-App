@@ -203,7 +203,7 @@ Deno.serve(async (req: Request) => {
                 data: { ...(actionUrl ? { actionUrl } : {}), mode },
                 android: {
                   priority: "high",
-                  notification: { sound: "default", channel_id: "disha_default_channel" },
+                  notification: { sound: "default" },
                 },
               },
             }),

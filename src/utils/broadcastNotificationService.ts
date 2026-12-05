@@ -444,7 +444,8 @@ export async function deleteBroadcastNotification(id: string): Promise<boolean> 
 export function mergeBroadcastsIntoUserNotifications(
   currentNotifications: AppNotification[],
   broadcasts: BroadcastNotification[],
-  userTargetExam?: string
+  userTargetExam?: string,
+  userCreatedAt?: string
 ): { updatedNotifications: AppNotification[]; newCount: number } {
   let seenIds: string[] = [];
   try {
@@ -454,10 +455,18 @@ export function mergeBroadcastsIntoUserNotifications(
 
   const seenSet = new Set(seenIds);
   const existingNotificationIds = new Set(currentNotifications.map((n) => n.id));
+  const userCreatedTs = userCreatedAt ? Date.parse(userCreatedAt) : NaN;
 
   const eligibleBroadcasts = broadcasts.filter((b) => {
     if (!b.isActive) return false;
     if (isDemoOrTestNotification(b)) return false;
+    // Do not re-show broadcasts the user has already seen
+    if (seenSet.has(b.id)) return false;
+    // Do not show old broadcasts sent before the user registered
+    if (Number.isFinite(userCreatedTs) && b.createdAt) {
+      const bTs = Date.parse(b.createdAt);
+      if (Number.isFinite(bTs) && bTs < userCreatedTs) return false;
+    }
     // Target exam match: 'all' or matches student's target exam (fuzzy)
     if (b.targetExam && b.targetExam.trim().toLowerCase() !== "all") {
       if (userTargetExam && userTargetExam.trim().toLowerCase() !== "all") {

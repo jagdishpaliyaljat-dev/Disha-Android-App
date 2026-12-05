@@ -525,7 +525,7 @@ function AppContent({
         let changed = false;
 
         if (cloudBroadcasts && cloudBroadcasts.length > 0) {
-          const res = mergeBroadcastsIntoUserNotifications(current, cloudBroadcasts, userProfile?.targetExam);
+          const res = mergeBroadcastsIntoUserNotifications(current, cloudBroadcasts, userProfile?.targetExam, userProfile?.createdAt);
           if (res.newCount > 0 || res.updatedNotifications.length !== current.length) {
             current = res.updatedNotifications;
             changed = true;
