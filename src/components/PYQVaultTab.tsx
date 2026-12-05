@@ -399,16 +399,16 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               No Papers Found for this Filter
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs mb-4 max-w-xs">
-              No question papers available for year &quot;{selectedYear}&quot;. Try selecting &quot;All Years&quot;.
+              No question papers available for &quot;{selectedExamBoard === "all" ? "All Exams" : selectedExamBoard}&quot;.
             </p>
             <button
               onClick={() => {
                 triggerHaptic("light");
-                setSelectedYear("all");
+                setSelectedExamBoard("all");
               }}
               className="px-4 py-2 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-bold active:scale-95 transition-all shadow-sm cursor-pointer"
             >
-              Reset to All Years
+              Show All Exams
             </button>
           </div>
         ) : (

@@ -150,14 +150,14 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
   try {
     const profile = loadUserProfile();
     const targetExam = profile?.targetExam || "Competitive Exams";
-    const streak = profile?.streak || 0;
+    const streak = (profile as any)?.streakDays || (profile as any)?.streak || 0;
     const progress = liveData?.progressStore || loadProgressFromStorage() || {};
     const chapters = liveData?.chapters || [];
 
     const topicNameMap = new Map<string, string>();
     chapters.forEach((ch) => {
       (ch.topics || []).forEach((t) => {
-        if (t?.id) topicNameMap.set(t.id, (t as any).hindiName || t.name || t.id);
+        if (t?.id) topicNameMap.set(t.id, (t as any).hindiName || (t as any).name || t.id);
       });
     });
 
@@ -169,10 +169,11 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
 
     for (const [topicId, tp] of Object.entries(progress)) {
       if (!tp) continue;
-      const attempted = Array.isArray(tp.attemptedIds) ? tp.attemptedIds.length : 0;
-      const correct = Array.isArray(tp.correctIds) ? tp.correctIds.length : 0;
-      const wrong = Array.isArray(tp.wrongIds) ? tp.wrongIds.length : 0;
-      const bookmarks = Array.isArray(tp.bookmarkedIds) ? tp.bookmarkedIds.length : 0;
+      const tpAny = tp as any;
+      const attempted = Array.isArray(tpAny.attemptedIds) ? tpAny.attemptedIds.length : 0;
+      const correct = Array.isArray(tpAny.correctIds) ? tpAny.correctIds.length : 0;
+      const wrong = Array.isArray(tpAny.wrongIds) ? tpAny.wrongIds.length : 0;
+      const bookmarks = Array.isArray(tpAny.bookmarkedIds) ? tpAny.bookmarkedIds.length : 0;
       totalPracticed += attempted;
       totalCorrect += correct;
       totalWrong += wrong;

@@ -183,10 +183,6 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       triggerAdminToast(err?.message || 'Failed to toggle AdMob status.', 'error');
     }
   };
-      turningOff ? 'All ads paused & synced live.' : 'Ads are now active & synced live.',
-      turningOff ? 'warning' : 'success'
-    );
-  };
 
   const handleCopy = (val: string, key: string) => {
     triggerHaptic('light');

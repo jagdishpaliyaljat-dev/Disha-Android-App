@@ -124,7 +124,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       {isAuthenticated && (
                         <span className="flex items-center gap-1 text-amber-300 bg-black/25 px-2 py-0.5 rounded-md">
                           <Flame size={11} />
-                          <span>{Math.max(userProfile?.streakDays || 0, (userStats?.totalSolved || 0) > 0 ? 1 : 0)}D</span>
+                          <span>{Math.max(userProfile?.streakDays || 0, (attemptedCount || 0) > 0 ? 1 : 0)}D</span>
                         </span>
                       )}
                     </div>

@@ -225,6 +225,7 @@ export interface Student360Profile {
     total_attempts: number;
     total_correct: number;
     total_questions: number;
+    today_questions?: number;
     accuracy_pct: number;
   };
   mock_tests: StudentMockTestItem[];
