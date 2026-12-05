@@ -940,6 +940,12 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
   // Start the session with current setup preferences
   const handleStartSession = () => {
+    setIsCompleted(false);
+    setSessionResults({});
+    setReviewStates({});
+    setVisitedStates({});
+    setQuestionTimes({});
+    setCurrentIndex(0);
     const candidateIds = allSessionQuestionIds && allSessionQuestionIds.length > 0 
       ? allSessionQuestionIds 
       : (session.questionIds || []);

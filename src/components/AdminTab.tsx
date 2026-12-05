@@ -976,7 +976,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           messages: ["editorial", "messages"],
                           tests: ["tests", "mock"],
                           battle: ["tests", "battle"],
-                          "ai-api": ["ai", "usage"],
+                          "ai-api": ["ai", "keys"],
                         };
                         const target = map[section] || ["dashboard", "overview"];
                         handleSelectPillar(target[0], target[1]);
