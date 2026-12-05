@@ -273,6 +273,7 @@ export async function askDishaAITutor(
       prompt: fullPrompt,
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
+      timeoutMs: 15000,
       onChunk,
     });
 
