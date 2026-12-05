@@ -65,13 +65,13 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(robots).toContain("Sitemap: https://dishapyq.online/sitemap.xml");
     });
 
-    it("uses canonical kebab-case URLs in public/sitemap.xml and sitemapGenerator", () => {
-      const xml = fs.readFileSync(path.join(ROOT, "public/sitemap.xml"), "utf8");
-      expect(xml).toContain("https://dishapyq.online/pyq-vault");
-      expect(xml).toContain("https://dishapyq.online/live-tests");
-      expect(xml).toContain("https://dishapyq.online/test-series");
-      expect(xml).not.toContain("pyq_vault");
-      expect(xml).not.toContain("live_tests");
+    it("uses canonical kebab-case URLs in api/sitemap.js and sitemapGenerator", () => {
+      const sitemapApi = fs.readFileSync(path.join(ROOT, "api/sitemap.js"), "utf8");
+      expect(sitemapApi).toContain('"/pyq-vault"');
+      expect(sitemapApi).toContain('"/live-tests"');
+      expect(sitemapApi).toContain('"/test-series"');
+      expect(sitemapApi).not.toContain("pyq_vault");
+      expect(sitemapApi).not.toContain("live_tests");
 
       const coreLocs = getCoreStaticEntries().map((e) => e.loc);
       expect(coreLocs).toContain("https://dishapyq.online/pyq-vault");

@@ -1,5 +1,7 @@
 User-agent: Googlebot
 Allow: /
+Allow: /api/snapshots/
+Allow: /api/sitemap
 Disallow: /admin
 Disallow: /api/
 Disallow: /profile
@@ -16,6 +18,8 @@ Disallow: /payment-return.html
 
 User-agent: Google-Extended
 Allow: /
+Allow: /api/snapshots/
+Allow: /api/sitemap
 Disallow: /admin
 Disallow: /api/
 Disallow: /profile
@@ -29,6 +33,8 @@ Disallow: /payment-return
 
 User-agent: Bingbot
 Allow: /
+Allow: /api/snapshots/
+Allow: /api/sitemap
 Disallow: /admin
 Disallow: /api/
 Disallow: /profile
@@ -177,6 +183,8 @@ User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /api/snapshots/
+Allow: /api/sitemap
 Disallow: /admin
 Disallow: /api/
 Disallow: /profile

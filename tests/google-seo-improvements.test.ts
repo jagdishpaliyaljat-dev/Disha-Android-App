@@ -80,14 +80,17 @@ describe("Google Search Master SEO Improvements Suite", () => {
       expect(urls).toContain(`${CANONICAL_SITE_URL}/topics/rajasthan-art-culture`);
     });
 
-    it("verifies public/sitemap.xml contains deep exam and subject URLs", () => {
-      const sitemapPath = path.resolve(__dirname, "../public/sitemap.xml");
-      const sitemapContent = fs.readFileSync(sitemapPath, "utf-8");
+    it("verifies api/sitemap.js contains deep exam and subject URLs (and no static public/sitemap.xml shadows it)", () => {
+      const staticSitemapExists = fs.existsSync(path.resolve(__dirname, "../public/sitemap.xml"));
+      expect(staticSitemapExists).toBe(false);
 
-      expect(sitemapContent).toContain("https://dishapyq.online/exam/reet");
-      expect(sitemapContent).toContain("https://dishapyq.online/exam/ras");
-      expect(sitemapContent).toContain("https://dishapyq.online/exam/cet");
-      expect(sitemapContent).toContain("https://dishapyq.online/topics/rajasthan-history");
+      const sitemapApiPath = path.resolve(__dirname, "../api/sitemap.js");
+      const sitemapContent = fs.readFileSync(sitemapApiPath, "utf-8");
+
+      expect(sitemapContent).toContain("/exam/reet");
+      expect(sitemapContent).toContain("/exam/ras");
+      expect(sitemapContent).toContain("/exam/cet");
+      expect(sitemapContent).toContain("/topics/rajasthan-history");
     });
   });
 

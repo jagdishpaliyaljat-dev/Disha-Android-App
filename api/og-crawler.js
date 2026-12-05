@@ -614,6 +614,7 @@ export default async function handler(req, res) {
       jsonLdSchemas: routeSchemas,
     });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Vary", "User-Agent");
     res.setHeader("Cache-Control", isKnownRoute ? "s-maxage=3600, stale-while-revalidate=86400" : "no-store");
     return res.status(isKnownRoute ? 200 : 404).send(html);
   }
@@ -631,7 +632,7 @@ export default async function handler(req, res) {
 
   try {
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/news_articles?select=title,seo_title,excerpt,seo_description,cover_image_url,og_image_url,author_name,published_at,category&slug=eq.${encodeURIComponent(cleanSlug)}&status=eq.published&limit=1`,
+      `${supabaseUrl}/rest/v1/news_articles?select=title,seo_title,subtitle,hindi_title,excerpt,seo_description,content,blocks,faqs,cover_image_url,og_image_url,author_name,published_at,updated_at,category&slug=eq.${encodeURIComponent(cleanSlug)}&status=eq.published&limit=1`,
       {
         headers: {
           apikey: supabaseKey,
@@ -651,6 +652,69 @@ export default async function handler(req, res) {
   } catch (err) {
     // Graceful fallback when Supabase lookup fails
   }
+
+  const sanitizeArticleHtml = (rawHtml) => {
+    if (typeof rawHtml !== "string" || !rawHtml.trim()) return "";
+    return rawHtml
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|button)[^>]*\/?\s*>/gi, "")
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
+  };
+
+  const renderArticleBodyHtml = (art) => {
+    if (!art) return "";
+    const parts = [];
+    if (art.subtitle) {
+      parts.push(`<p style="font-size: 17px; font-weight: 600; color: #334155; margin-bottom: 12px;">${escapeHtml(art.subtitle)}</p>`);
+    }
+    if (art.hindi_title && art.hindi_title !== art.title) {
+      parts.push(`<p style="font-size: 16px; font-weight: 600; color: #475569; margin-bottom: 12px;">${escapeHtml(art.hindi_title)}</p>`);
+    }
+    const cleanContent = sanitizeArticleHtml(art.content);
+    if (cleanContent) {
+      parts.push(`<article style="margin-top: 20px; line-height: 1.75; color: #1e293b;">${cleanContent}</article>`);
+    } else if (Array.isArray(art.blocks) && art.blocks.length > 0) {
+      const blockHtml = art.blocks
+        .map((b) => {
+          if (!b || typeof b !== "object") return "";
+          const text = escapeHtml(b.text || b.content || b.title || "");
+          if (!text && !Array.isArray(b.items)) return "";
+          if (b.type === "heading" || b.type === "h2") return `<h2>${text}</h2>`;
+          if (b.type === "h3") return `<h3>${text}</h3>`;
+          if (b.type === "list" && Array.isArray(b.items)) {
+            return `<ul>${b.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+          }
+          if (b.type === "cta" && b.ctaUrl) {
+            return `<p><a href="${escapeHtml(b.ctaUrl)}">${escapeHtml(b.ctaText || text)}</a></p>`;
+          }
+          return `<p>${text}</p>`;
+        })
+        .filter(Boolean)
+        .join("\n");
+      if (blockHtml) {
+        parts.push(`<article style="margin-top: 20px; line-height: 1.75; color: #1e293b;">${blockHtml}</article>`);
+      }
+    }
+    if (Array.isArray(art.faqs) && art.faqs.length > 0) {
+      const faqItems = art.faqs
+        .filter((f) => f && (f.question || f.q) && (f.answer || f.a))
+        .map(
+          (f) => `<div style="margin-bottom: 14px;">
+            <h3 style="font-size: 16px; margin: 0 0 4px; color: #0f172a;">${escapeHtml(f.question || f.q)}</h3>
+            <p style="font-size: 14px; margin: 0; color: #475569;">${escapeHtml(f.answer || f.a)}</p>
+          </div>`
+        )
+        .join("\n");
+      if (faqItems) {
+        parts.push(`<section aria-label="Frequently Asked Questions" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+          <h2 style="font-size: 20px; margin-bottom: 12px;">Frequently Asked Questions</h2>
+          ${faqItems}
+        </section>`);
+      }
+    }
+    return parts.join("\n");
+  };
 
   const isFound = Boolean(article || BUNDLED_NEWS_FALLBACKS.has(cleanSlug));
   const title = isFound
@@ -700,12 +764,13 @@ export default async function handler(req, res) {
     ogType: isFound ? "article" : "website",
     bodyLinkHref: isFound ? targetPath : "/news",
     bodyLinkLabel: isFound ? "DishaPYQ पर पूरा आर्टिकल पढ़ें" : "DishaPYQ न्यूज़ हब खोलें",
-    extraBodyHtml: isFound ? renderRelatedLinksHtml(targetPath) : "",
+    extraBodyHtml: isFound ? `${renderArticleBodyHtml(article)}\n${renderRelatedLinksHtml(targetPath)}` : "",
     noindex: !isFound,
     jsonLdSchemas: articleSchemas,
   });
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Vary", "User-Agent");
   res.setHeader("Cache-Control", isFound ? "s-maxage=3600, stale-while-revalidate=86400" : "no-store");
   return res.status(isFound ? 200 : 404).send(html);
 }
