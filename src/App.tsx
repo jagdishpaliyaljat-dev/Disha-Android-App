@@ -174,8 +174,15 @@ function safeLazy<T extends React.ComponentType<any>>(
           if (!lastReload || Date.now() - Number(lastReload) > 15000) {
             safeSetSessionStorageItem(RELOAD_KEY, String(Date.now()));
             const targetUrl = `/?recovery=1&_t=${Date.now()}`;
+            const cleanupPromises: Promise<unknown>[] = [];
             if (typeof caches !== 'undefined') {
-              caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n)))).finally(() => {
+              cleanupPromises.push(caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n)))));
+            }
+            if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+              cleanupPromises.push(navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.unregister()))));
+            }
+            if (cleanupPromises.length > 0) {
+              Promise.all(cleanupPromises).finally(() => {
                 (window as Window).location.replace(targetUrl);
               });
               return new Promise(() => {});
