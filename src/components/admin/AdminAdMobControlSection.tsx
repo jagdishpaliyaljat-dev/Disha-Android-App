@@ -114,55 +114,75 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   const handleSave = async () => {
     setSaving(true);
     triggerHaptic('medium');
-    saveAdMobConfig(config);
+    try {
+      saveAdMobConfig(config);
 
-    const res = await saveVersionedAdMobConfig(
-      config,
-      `AdMob update (${activeTab})`,
-      adminEmail,
-      adminRole
-    );
+      const res = await saveVersionedAdMobConfig(
+        config,
+        `AdMob update (${activeTab})`,
+        adminEmail,
+        adminRole
+      );
 
-    if (res.success) {
+      if (res.success) {
+        triggerAdminToast('AdMob settings saved & synced.', 'success');
+        return;
+      }
+
+      // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
+      const fallbackOk = await syncAdMobConfigToCloud(config, adminEmail);
+      if (fallbackOk) {
+        triggerAdminToast('AdMob settings saved & synced.', 'success');
+      } else {
+        triggerAdminToast(res.error || 'Saved locally. Cloud sync failed.', 'warning');
+      }
+    } catch (err: any) {
+      triggerAdminToast(err?.message || 'Failed to save AdMob settings.', 'error');
+    } finally {
       setSaving(false);
-      triggerAdminToast('AdMob settings saved & synced.', 'success');
-      return;
-    }
-
-    // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
-    const fallbackOk = await syncAdMobConfigToCloud(config, adminEmail);
-    setSaving(false);
-    if (fallbackOk) {
-      triggerAdminToast('AdMob settings saved & synced.', 'success');
-    } else {
-      triggerAdminToast(res.error || 'Saved locally. Cloud sync failed.', 'warning');
     }
   };
 
   const handleRefresh = async () => {
     setRefreshing(true);
     triggerHaptic('light');
-    const latest = await fetchAdMobConfigFromCloud();
-    setConfig(latest);
-    setRefreshing(false);
-    triggerAdminToast('Synced latest AdMob settings.', 'info');
+    try {
+      const latest = await fetchAdMobConfigFromCloud();
+      setConfig(latest);
+      triggerAdminToast('Synced latest AdMob settings.', 'info');
+    } catch (err: any) {
+      triggerAdminToast(err?.message || 'Failed to sync AdMob settings.', 'error');
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const handleGlobalPower = async () => {
     const turningOff = config.enabled && !config.emergencyKillSwitch;
     triggerHaptic('medium');
-    const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
-    const updated = loadAdMobConfig();
-    updated.enabled = !turningOff;
-    updateConfig(updated);
-    if (!synced) {
+    const optimistic = {
+      ...config,
+      enabled: !turningOff,
+      emergencyKillSwitch: turningOff,
+    };
+    updateConfig(optimistic);
+    try {
+      const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
+      if (!synced) {
+        triggerAdminToast(
+          'Saved locally, but Supabase cloud sync failed. Please check internet & click Save.',
+          'warning'
+        );
+        return;
+      }
       triggerAdminToast(
-        'Saved locally, but Supabase cloud sync failed. Please check internet & click Save.',
-        'warning'
+        turningOff ? 'All ads paused.' : 'All ads resumed.',
+        turningOff ? 'warning' : 'success'
       );
-      return;
+    } catch (err: any) {
+      triggerAdminToast(err?.message || 'Failed to toggle AdMob status.', 'error');
     }
-    triggerAdminToast(
+  };
       turningOff ? 'All ads paused & synced live.' : 'Ads are now active & synced live.',
       turningOff ? 'warning' : 'success'
     );
