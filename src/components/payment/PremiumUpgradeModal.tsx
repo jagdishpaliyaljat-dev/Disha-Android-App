@@ -150,6 +150,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       })
       .catch(() => {});
     fetchPremiumConfigFromCloud().catch(() => {});
+    import("../../services/payment/cashfreeService")
+      .then(({ loadCashfreeSdk }) => loadCashfreeSdk("production"))
+      .catch(() => {});
   }, [isOpen]);
 
   // Listen to Realtime updates dispatched when Admin modifies plans
