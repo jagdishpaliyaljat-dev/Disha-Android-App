@@ -253,7 +253,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       id="home-container"
     >
       {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: fixed 64px inner height to prevent CLS) */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none md:hidden w-full max-w-full overflow-hidden shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+      <header className="sticky top-0 z-40 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none md:hidden w-full max-w-full overflow-hidden shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
         <div className="h-16 px-2.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
           {/* Left Brand Identity: Drawer Trigger + App Name (Icon removed per user request) */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">

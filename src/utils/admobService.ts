@@ -846,6 +846,11 @@ export async function showBannerAd(
     return true;
   }
 
+  // Prevent redundant native showBanner calls (which cause WebView layout/flicker) when already active on this screen
+  if (isBannerActive && currentBannerScreen === screenId) {
+    return true;
+  }
+
   try {
     if (!isInitialized) {
       await initializeAdMob(isProUser);
