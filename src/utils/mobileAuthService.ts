@@ -172,6 +172,7 @@ export const performNativeGoogleLogin = async (): Promise<{
         success: true,
         profile: verifiedProfile,
         idToken,
+        error: exchangeError || undefined,
         isNative: true,
       };
     }
