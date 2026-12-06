@@ -2033,11 +2033,36 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       photo_url: profile.photoURL || session?.user?.user_metadata?.avatar_url || session?.user?.user_metadata?.picture || null,
       role: assignedRole,
       staff_role: staffRole,
+      last_login_at: session?.user?.last_sign_in_at || new Date().toISOString(),
       last_active_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
 
     if (error) throw error;
+
+    // Record one login/app session per browser/app session so Admin Login History stays populated
+    try {
+      const sessKey = `disha_session_recorded_${uid}`;
+      const alreadyRecorded = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(sessKey) : null;
+      if (!alreadyRecorded) {
+        const newSessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const isCapNative = typeof window !== "undefined" && Boolean((window as any).Capacitor?.isNativePlatform?.());
+        await supabase.from("user_sessions").insert({
+          user_id: uid,
+          session_id: newSessionId,
+          platform: isCapNative ? "android" : "web",
+          started_at: new Date().toISOString(),
+          pages_visited: 1,
+          events_count: 1,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          sessionStorage.setItem(sessKey, newSessionId);
+        }
+      }
+    } catch {
+      // Non-critical session logging
+    }
+
     return true;
   } catch (e: any) {
     console.warn("[Supabase] Profile sync error:", e.message);
