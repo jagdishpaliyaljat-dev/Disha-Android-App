@@ -18,7 +18,8 @@ export function setLocalUsersDirectory(users: UserProfile[]): void {
 }
 
 export async function registerUserToDirectory(profile: UserProfile): Promise<void> {
-  if (!profile || !profile.id || profile.id === "guest") return;
+  if (!profile || !profile.id || profile.id === "guest" || profile.id === "student_default") return;
+  if (!profile.email || !profile.email.trim()) return;
   const now = new Date().toISOString();
   const isSuper = isSuperAdmin(profile);
 
@@ -29,6 +30,11 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
   }
 
   try {
+    // Only write to Supabase profiles if the active auth session matches profile.id
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user || session.user.id !== profile.id) {
+      return;
+    }
     let finalRole = profile.role || "student";
     if (isSuper) {
       finalRole = "admin";

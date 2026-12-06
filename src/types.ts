@@ -826,6 +826,8 @@ export interface UserProfile {
   targetExam?: string;
   dailyGoalQuestions?: number;
   streakDays?: number;
+  streak?: number;
+  totalScore?: number;
   loginCount?: number;
   createdAt: string;
   lastLoginAt?: string;

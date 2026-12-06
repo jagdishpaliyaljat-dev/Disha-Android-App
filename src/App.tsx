@@ -2503,9 +2503,9 @@ function AppContent({
     }
   }, [activeTab, isAdmin, isAuthenticated]);
 
-  // Sync profile to Supabase on boot or change for all users (student, guest, admin)
+  // Sync profile to Supabase ONLY for authenticated users with a valid profile
   React.useEffect(() => {
-    if (userProfile && userProfile.id) {
+    if (isAuthenticated && userProfile && userProfile.id && isProfileAuthenticated(userProfile)) {
       Promise.all([
         import('./utils/supabaseSyncService'),
         import('./utils/userManagementStorage'),

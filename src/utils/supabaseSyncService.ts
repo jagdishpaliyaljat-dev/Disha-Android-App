@@ -2017,10 +2017,19 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       return false;
     }
 
+    const cleanDisplayName = (
+      (profile.name && profile.name !== "Guest Aspirant" ? profile.name : "") ||
+      profile.displayName ||
+      session?.user?.user_metadata?.full_name ||
+      session?.user?.user_metadata?.name ||
+      (userEmail ? userEmail.split("@")[0] : "") ||
+      "Student"
+    );
+
     const { error } = await supabase.from("profiles").upsert({
       id: uid,
       email: profile.email || session?.user?.email || null,
-      display_name: profile.name || profile.displayName || session?.user?.user_metadata?.full_name || "Student",
+      display_name: cleanDisplayName,
       photo_url: profile.photoURL || session?.user?.user_metadata?.avatar_url || session?.user?.user_metadata?.picture || null,
       role: assignedRole,
       staff_role: staffRole,

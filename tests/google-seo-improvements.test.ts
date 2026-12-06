@@ -102,7 +102,7 @@ describe("Google Search Master SEO Improvements Suite", () => {
       expect(htmlContent).toContain("<noscript>");
       expect(htmlContent).toContain("राजस्थान सामान्य ज्ञान");
       expect(htmlContent).toContain("REET");
-      expect(htmlContent).toContain("20,000+");
+      expect(htmlContent).toContain("Previous Year Questions (PYQs)");
     });
   });
 });
