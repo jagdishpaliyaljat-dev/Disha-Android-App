@@ -548,11 +548,6 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                             </span>
                           )}
                         </div>
-                        {getSubjectSecondaryName(subject) && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 font-hindi truncate mt-0.5">
-                            {getSubjectSecondaryName(subject)}
-                          </p>
-                        )}
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mt-0.5 tabular-nums">
                           {stats.questionsCount} {stats.questionsCount === 1 ? "Question" : "Questions"}
                         </p>
