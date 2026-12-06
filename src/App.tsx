@@ -3492,7 +3492,7 @@ function AppContent({
           />
         )}
 
-        {activeTab === 'admin' && (
+        {activeTab === 'admin' && isAdmin && (
           <AdminErrorBoundary>
             <AdminTab
               userProfile={userProfile}
