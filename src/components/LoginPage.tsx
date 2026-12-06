@@ -15,6 +15,7 @@ import { AppLogo } from "./AppLogo";
 import { productionMonitor } from "../utils/productionMonitoring";
 import {
   isNativePlatform,
+  initNativeSocialLogin,
   getOAuthRedirectUrl,
   openOAuthBrowser,
   performNativeGoogleLogin,
@@ -33,34 +34,39 @@ interface LoginPageProps {
 export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: LoginPageProps) {
   const [isLoading, setIsLoading] = useState(false);
 
-  // Never show banner ads on the login screen
+  // Never show banner ads on the login screen; pre-warm native Google Sign-In SDK
   useEffect(() => {
     import("../utils/admobService")
       .then(({ hideBannerAd }) => hideBannerAd().catch(() => {}))
       .catch(() => {});
+    if (isNativePlatform()) {
+      initNativeSocialLogin().catch(() => {});
+    }
   }, []);
   const [configNotice, setConfigNotice] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
   const onLoginSuccessRef = React.useRef(onLoginSuccess);
   onLoginSuccessRef.current = onLoginSuccess;
 
-  // Helper to establish user profile from Supabase session
+  // Helper to establish user profile immediately from Supabase session (remote profile merges in App.tsx)
   const syncProfileFromSession = async (session: any) => {
     if (!session?.user) return;
     try {
-      const { fetchUserProfileFromSupabase } = await import("../utils/supabaseSyncService");
-      const remote = await fetchUserProfileFromSupabase(session.user.id);
       const { isSuperAdmin } = await import("../utils/userProfileStorage");
       const isSuper = isSuperAdmin(session.user.email) || isSuperAdmin(session.user.id);
-      const authoritativeRole = (isSuper || remote?.role === "admin") ? "admin" : "student";
+      const isAppMetaAdmin =
+        session.user.app_metadata?.role === "admin" ||
+        session.user.app_metadata?.role === "super_admin";
+      const authoritativeRole = isSuper || isAppMetaAdmin ? "admin" : "student";
 
       const profile: UserProfile = {
         id: session.user.id,
         email: session.user.email || "",
-        name: remote?.name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || "Student",
+        name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || "Student",
+        photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
         role: authoritativeRole,
         status: "active",
-        createdAt: remote?.createdAt || session.user.created_at || new Date().toISOString(),
+        createdAt: session.user.created_at || new Date().toISOString(),
       };
       trackLogin("google", authoritativeRole === "admin");
       onLoginSuccessRef.current(profile);

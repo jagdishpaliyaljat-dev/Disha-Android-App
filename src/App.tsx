@@ -1840,10 +1840,17 @@ function AppContent({
         return;
       }
 
+      let lastProcessedSessionKey = '';
       const processSession = async (session: any) => {
         setIsAuthReady(true);
         if (session?.user) {
           const u = session.user;
+          const sessionKey = `${u.id}:${session.access_token ? session.access_token.slice(-16) : ''}`;
+          if (sessionKey === lastProcessedSessionKey) {
+            return;
+          }
+          lastProcessedSessionKey = sessionKey;
+
           const emailLower = (u.email || "").trim().toLowerCase();
           const [
             { isSuperAdmin, saveUserProfile: saveProfile, loadUserProfile: loadLocalProfile },
@@ -1853,10 +1860,40 @@ function AppContent({
             import('./utils/supabaseSyncService'),
           ]);
 
-          // 1. Check if user is Super Admin
+          // 1. Check if user is Super Admin or has JWT admin metadata
           const isSuper = isSuperAdmin(emailLower) || isSuperAdmin(u.id);
+          const localCached = loadLocalProfile();
+          const hasFastAdminRole = Boolean(
+            isSuper ||
+            u.app_metadata?.role === "admin" ||
+            u.app_metadata?.role === "super_admin"
+          );
 
-          // 2. Fetch remote profile from Supabase to verify persistent database role
+          // Establish UI session immediately without blocking on remote profile fetch
+          const fastProfile: UserProfile = {
+            id: u.id,
+            name: (localCached?.id === u.id && localCached?.name && localCached.name !== "Guest Aspirant" ? localCached.name : "") || u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split("@")[0] || "Student",
+            email: u.email || "",
+            photoURL: (localCached?.id === u.id ? localCached?.photoURL : "") || u.user_metadata?.avatar_url || u.user_metadata?.picture || "",
+            role: hasFastAdminRole ? "admin" : "student",
+            status: "active",
+            targetExam: localCached?.id === u.id ? localCached?.targetExam : undefined,
+            streak: localCached?.id === u.id ? localCached?.streak : undefined,
+            totalScore: localCached?.id === u.id ? localCached?.totalScore : undefined,
+            createdAt: u.created_at || new Date().toISOString(),
+          };
+          setUserProfile(fastProfile);
+          setIsAuthenticated(true);
+          saveProfile(fastProfile);
+          setSentryUser(fastProfile.id);
+          setIsLoginOpen(false);
+
+          const preferStudentView = safeGetSessionStorageItem("disha_admin_view_mode") === "student";
+          if (hasFastAdminRole && !preferStudentView) {
+            setActiveTab("admin");
+          }
+
+          // 2. Fetch remote profile from Supabase in background to merge persistent database role & fields
           let remoteProfile: any = null;
           try {
             remoteProfile = await fetchUserProfileFromSupabase(u.id);
@@ -1864,30 +1901,27 @@ function AppContent({
             console.warn("Could not fetch remote profile on session restore:", fetchErr);
           }
 
-          // 3. Authoritative admin check (never trust localStorage alone for privilege escalation)
-          const hasAdminRole = Boolean(
-            isSuper ||
-            remoteProfile?.role === "admin" ||
-            u.app_metadata?.role === "admin" ||
-            u.app_metadata?.role === "super_admin"
-          );
+          const hasAdminRole = Boolean(hasFastAdminRole || remoteProfile?.role === "admin");
 
           const profile: UserProfile = {
             id: u.id,
-            name: remoteProfile?.name || remoteProfile?.displayName || u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split("@")[0] || "Student",
+            name: remoteProfile?.name || remoteProfile?.displayName || fastProfile.name,
             email: u.email || "",
-            photoURL: remoteProfile?.photoURL || u.user_metadata?.avatar_url || u.user_metadata?.picture || "",
+            photoURL: remoteProfile?.photoURL || fastProfile.photoURL,
             role: hasAdminRole ? "admin" : "student",
             status: remoteProfile?.status || "active",
-            targetExam: remoteProfile?.targetExam || undefined,
-            streak: typeof remoteProfile?.streak === "number" ? remoteProfile.streak : undefined,
-            totalScore: typeof remoteProfile?.totalScore === "number" ? remoteProfile.totalScore : undefined,
-            createdAt: remoteProfile?.createdAt || u.created_at || new Date().toISOString(),
+            targetExam: remoteProfile?.targetExam || fastProfile.targetExam,
+            streak: typeof remoteProfile?.streak === "number" ? remoteProfile.streak : fastProfile.streak,
+            totalScore: typeof remoteProfile?.totalScore === "number" ? remoteProfile.totalScore : fastProfile.totalScore,
+            createdAt: remoteProfile?.createdAt || fastProfile.createdAt,
           };
-          setUserProfile(profile);
-          setIsAuthenticated(true);
-          saveProfile(profile);
-          setSentryUser(profile.id);
+          if (remoteProfile) {
+            setUserProfile(profile);
+            saveProfile(profile);
+            if (hasAdminRole && !preferStudentView) {
+              setActiveTab("admin");
+            }
+          }
 
           // Direct immediate sync to Supabase database & user directory on login
           try {

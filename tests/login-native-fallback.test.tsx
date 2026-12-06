@@ -32,6 +32,7 @@ vi.mock('../src/lib/supabase', () => ({
 
 vi.mock('../src/utils/mobileAuthService', () => ({
   isNativePlatform: () => true,
+  initNativeSocialLogin: vi.fn(async () => true),
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
   openOAuthBrowser: mockOpenOAuthBrowser,
   performNativeGoogleLogin: mockPerformNativeGoogleLogin,
