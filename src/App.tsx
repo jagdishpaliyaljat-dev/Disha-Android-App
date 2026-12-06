@@ -1966,10 +1966,10 @@ function AppContent({
                 window.location.pathname.includes("auth-callback")
               ));
 
-            if (!isNativePlatform() && isMobileBrowser() && session?.access_token && session?.refresh_token && wasOAuthRedirect) {
+            if (!isNativePlatform() && isMobileBrowser() && session?.access_token && session?.refresh_token && safeGetSessionStorageItem("disha_oauth_redirect_pending") === "true") {
               safeRemoveSessionStorageItem("disha_oauth_redirect_pending");
               const deepLink = getAppDeepLinkFromSession(session.access_token, session.refresh_token);
-              // Automatic handover to the installed Disha PYQ native app
+              // Automatic handover to the installed Disha PYQ native app only when initiated by native app
               console.info("[App] Handing over session to native app via deep link:", deepLink);
               window.location.href = deepLink;
             }
