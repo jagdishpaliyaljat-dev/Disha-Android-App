@@ -17,6 +17,7 @@ import {
   isNativePlatform,
   getOAuthRedirectUrl,
   openOAuthBrowser,
+  performNativeGoogleLogin,
   registerMobileDeepLinkListener,
 } from "../utils/mobileAuthService";
 import { createGuestUserProfile } from "../utils/guestManager";
@@ -146,6 +147,26 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
         setConfigNotice("Supabase credentials not configured in environment.");
         setIsLoading(false);
         return;
+      }
+
+      if (isNativePlatform()) {
+        setSuccessNotice("Opening Google Sign-In...");
+        const nativeRes = await performNativeGoogleLogin();
+
+        if (nativeRes.cancelled) {
+          setSuccessNotice(null);
+          setIsLoading(false);
+          return;
+        }
+
+        if (nativeRes.success && nativeRes.session?.user) {
+          setSuccessNotice("Login successful! Welcome back.");
+          await syncProfileFromSession(nativeRes.session);
+          return;
+        }
+
+        // Fallback to In-App Chrome Custom Tab OAuth if native bottom-sheet failed or lacked Supabase session
+        console.info("[LoginPage] Falling back to Chrome Custom Tab OAuth:", nativeRes.error || "no session");
       }
 
       await startBrowserOAuth();

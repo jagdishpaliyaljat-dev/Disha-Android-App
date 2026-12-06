@@ -7,12 +7,17 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 
 let deepLinkCallback: ((session: any) => void) | null = null;
 
-const { mockSignInWithOAuth, mockOpenOAuthBrowser } = vi.hoisted(() => ({
+const { mockSignInWithOAuth, mockOpenOAuthBrowser, mockPerformNativeGoogleLogin } = vi.hoisted(() => ({
   mockSignInWithOAuth: vi.fn(async () => ({
     data: { url: 'https://eaidivceejkdqsshlraj.supabase.co/auth/v1/authorize?provider=google&redirect_to=com.rajexam.prep%3A%2F%2Fauth-callback' },
     error: null,
   })),
   mockOpenOAuthBrowser: vi.fn(async () => {}),
+  mockPerformNativeGoogleLogin: vi.fn(async () => ({
+    success: false,
+    error: 'Fallback to browser OAuth',
+    isNative: true,
+  })),
 }));
 
 vi.mock('../src/lib/supabase', () => ({
@@ -28,6 +33,7 @@ vi.mock('../src/utils/mobileAuthService', () => ({
   isNativePlatform: () => true,
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
   openOAuthBrowser: mockOpenOAuthBrowser,
+  performNativeGoogleLogin: mockPerformNativeGoogleLogin,
   registerMobileDeepLinkListener: (cb: (session: any) => void) => {
     deepLinkCallback = cb;
     return () => {
@@ -85,6 +91,45 @@ describe('LoginPage Google Sign-In Flow', () => {
     // openOAuthBrowser should have been called with the authorization URL
     expect(mockOpenOAuthBrowser).toHaveBeenCalledWith(
       'https://eaidivceejkdqsshlraj.supabase.co/auth/v1/authorize?provider=google&redirect_to=com.rajexam.prep%3A%2F%2Fauth-callback'
+    );
+  });
+
+  test('completes in-app login immediately when native Google bottom-sheet returns a valid session', async () => {
+    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
+      success: true,
+      isNative: true,
+      session: {
+        user: {
+          id: 'native-google-123',
+          email: 'jagdishpaliyaljat@gmail.com',
+          user_metadata: { full_name: 'JAGDISH CHOUDHARY' },
+          created_at: '2026-11-28T12:00:00.000Z',
+        },
+        access_token: 'native_access',
+        refresh_token: 'native_refresh',
+      },
+    } as any);
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+    });
+
+    const primaryBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Continue with Google')
+    );
+    await act(async () => {
+      primaryBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 300));
+    });
+
+    expect(mockPerformNativeGoogleLogin).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
+    expect(onLoginSuccessMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'native-google-123',
+        email: 'jagdishpaliyaljat@gmail.com',
+      })
     );
   });
 
