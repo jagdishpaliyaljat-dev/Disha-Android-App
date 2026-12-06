@@ -3,8 +3,9 @@
  */
 
 import { GlobalAppConfig } from './appConfigService';
+import packageJson from '../../package.json';
 
-export const CURRENT_APP_VERSION = '1.0.102';
+export const CURRENT_APP_VERSION: string = packageJson.version || '1.0.140';
 
 /**
  * Compares two semantic version strings (e.g. '1.0.52' vs '1.0.51').
