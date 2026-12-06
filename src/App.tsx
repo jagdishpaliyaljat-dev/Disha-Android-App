@@ -1721,6 +1721,9 @@ function AppContent({
           if (hasPendingStudentWrites()) {
             await flushStudentWriteBuffer({ trigger: 'online_resume', userProfile });
           }
+          import('./utils/supabaseSyncService')
+            .then(({ executeSupabaseBulkSync }) => executeSupabaseBulkSync().catch(() => {}))
+            .catch(() => {});
         })
         .catch(() => {});
     };
