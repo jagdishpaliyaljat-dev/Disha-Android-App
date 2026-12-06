@@ -610,54 +610,102 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     };
   }, []);
 
-  // Android hardware Back button protection during active timed test/exam mode
+  // Keep latest modal/overlay state in a ref so hardware-back and popstate handlers
+  // never re-register or push duplicate history sentinel entries on every state toggle.
+  const backStateRef = useRef({
+    isExamMode,
+    isCompleted,
+    showExitConfirm,
+    showPalette,
+    showSettingsModal,
+    showSubmitConfirm,
+    onClose,
+  });
+  backStateRef.current = {
+    isExamMode,
+    isCompleted,
+    showExitConfirm,
+    showPalette,
+    showSettingsModal,
+    showSubmitConfirm,
+    onClose,
+  };
+
+  const sentinelPushedRef = useRef(false);
+
+  // Unified Back Navigation handler (Android hardware Back + Mobile browser popstate)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!isExamMode || isCompleted) return;
 
-    // Push a sentinel history entry to intercept accidental Android Back button presses
-    const sentinelState = { dishaTestActive: true, quizProTestActive: true, timestamp: Date.now() };
-    window.history.pushState(sentinelState, "", window.location.href);
+    const pushSentinelOnce = () => {
+      try {
+        window.history.pushState(
+          { dishaTestActive: true, quizProTestActive: true, timestamp: Date.now() },
+          "",
+          window.location.href
+        );
+        sentinelPushedRef.current = true;
+      } catch {}
+    };
 
-    const handleTestPopState = () => {
-      // 1. If any drawer or internal overlay is open, close that first and keep test guarded
-      if (showPalette) {
+    if (isExamMode && !isCompleted && !sentinelPushedRef.current) {
+      pushSentinelOnce();
+    }
+
+    const handleSessionBack = (isPopStateEvent: boolean) => {
+      const s = backStateRef.current;
+
+      // 1. Close internal drawers/modals first
+      if (s.showPalette) {
         setShowPalette(false);
-        window.history.pushState(sentinelState, "", window.location.href);
+        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
         return;
       }
-      if (showSettingsModal) {
+      if (s.showSettingsModal) {
         setShowSettingsModal(false);
-        window.history.pushState(sentinelState, "", window.location.href);
+        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
         return;
       }
-      if (showSubmitConfirm) {
+      if (s.showSubmitConfirm) {
         setShowSubmitConfirm(false);
-        window.history.pushState(sentinelState, "", window.location.href);
+        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
         return;
       }
 
-      // 2. If exit confirmation dialog is ALREADY showing, this is the user's SECOND back press.
-      // Under Requirement 5: "Do not trap the user in an infinite loop where Back does nothing. (A second Back press or explicit exit should always work)."
-      // Allow exit cleanly!
-      if (showExitConfirm) {
-        setShowExitConfirm(false);
-        onClose();
+      // 2. Active timed test/exam mode: 1st back asks confirmation, 2nd back exits cleanly
+      if (s.isExamMode && !s.isCompleted) {
+        if (s.showExitConfirm) {
+          setShowExitConfirm(false);
+          sentinelPushedRef.current = false;
+          s.onClose();
+          return;
+        }
+        setShowExitConfirm(true);
+        if (isPopStateEvent) pushSentinelOnce();
         return;
       }
 
-      // 3. First back press: prompt with in-app confirmation dialog and re-push sentinel so test remains intact
-      setShowExitConfirm(true);
-      window.history.pushState(sentinelState, "", window.location.href);
+      // 3. Practice mode or Completed Result screen: exit immediately on Back
+      sentinelPushedRef.current = false;
+      s.onClose();
     };
 
-    window.addEventListener("popstate", handleTestPopState);
-    window.addEventListener("disha:sessionHardwareBack", handleTestPopState);
+    const onHardwareBack = () => handleSessionBack(false);
+    const onPopState = () => {
+      // Only intercept popstate as a test-guard when actively in exam mode
+      const s = backStateRef.current;
+      if (s.isExamMode && !s.isCompleted) {
+        handleSessionBack(true);
+      }
+    };
+
+    window.addEventListener("disha:sessionHardwareBack", onHardwareBack);
+    window.addEventListener("popstate", onPopState);
     return () => {
-      window.removeEventListener("popstate", handleTestPopState);
-      window.removeEventListener("disha:sessionHardwareBack", handleTestPopState);
+      window.removeEventListener("disha:sessionHardwareBack", onHardwareBack);
+      window.removeEventListener("popstate", onPopState);
     };
-  }, [isExamMode, isCompleted, showExitConfirm, showPalette, showSettingsModal, showSubmitConfirm, onClose]);
+  }, [isExamMode, isCompleted]);
 
   // Stable unique session identity key
   const sessionKey = useMemo(() => {

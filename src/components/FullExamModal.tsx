@@ -229,7 +229,12 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     const onHardwareBack = (e: Event) => {
       e.preventDefault();
       if (screen === "active-exam") {
-        setExitWarningModal(true);
+        if (exitWarningModal) {
+          setExitWarningModal(false);
+          onClose();
+        } else {
+          setExitWarningModal(true);
+        }
       } else {
         onClose();
       }
@@ -240,7 +245,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("disha:sessionHardwareBack", onHardwareBack);
     };
-  }, [screen, onClose]);
+  }, [screen, exitWarningModal, onClose]);
 
   // Per-question timer start tracking
   useEffect(() => {
