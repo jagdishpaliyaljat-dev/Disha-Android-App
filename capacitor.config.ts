@@ -27,7 +27,7 @@ const config: CapacitorConfig = {
     },
     SocialLogin: {
       google: {
-        webClientId: '30041667176-vftn1ar5sj8qmtsv3rh81hl11kdd18b0.apps.googleusercontent.com'
+        webClientId: '38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vbam.apps.googleusercontent.com'
       }
     }
   }

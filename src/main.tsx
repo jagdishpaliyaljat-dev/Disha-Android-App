@@ -10,14 +10,13 @@ import './index.css';
 // Initialize Sentry crash reporting FIRST (before any React render)
 initSentry();
 
-// Capture incoming OAuth redirect tokens before Supabase auth strips them from URL
+// Capture incoming app-handover OAuth redirects only when explicitly targeting /auth-callback or ?app_handover=1
 if (typeof window !== "undefined") {
   try {
-    const isAuthLanding =
-      window.location.hash.includes("access_token=") ||
-      window.location.search.includes("code=") ||
-      window.location.pathname.includes("auth-callback");
-    if (isAuthLanding) {
+    const isAppHandoverLanding =
+      window.location.pathname.includes("auth-callback") ||
+      window.location.search.includes("app_handover=1");
+    if (isAppHandoverLanding) {
       sessionStorage.setItem("disha_oauth_redirect_pending", "true");
     }
   } catch (_) {}

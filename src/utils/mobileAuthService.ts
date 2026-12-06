@@ -2,7 +2,7 @@ import { App as CapacitorApp, URLOpenListenerEvent } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-export const GOOGLE_WEB_CLIENT_ID = '30041667176-vftn1ar5sj8qmtsv3rh81hl11kdd18b0.apps.googleusercontent.com';
+export const GOOGLE_WEB_CLIENT_ID = '38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vbam.apps.googleusercontent.com';
 export const NATIVE_CUSTOM_SCHEME = 'com.rajexam.prep://auth-callback';
 export const NATIVE_FALLBACK_SCHEME = 'disha2020://auth-callback';
 export const PRODUCTION_WEB_ORIGIN = 'https://dishapyq.online';
@@ -305,7 +305,8 @@ let lastHandledAuthUrl = '';
  */
 export const handleIncomingAuthUrl = async (
   rawUrl: string,
-  onSessionEstablished?: (session: any) => void
+  onSessionEstablished?: (session: any) => void,
+  onError?: (message: string) => void
 ): Promise<boolean> => {
   if (!rawUrl || !isSupabaseConfigured() || !supabase) {
     return false;
@@ -322,10 +323,12 @@ export const handleIncomingAuthUrl = async (
       const { accessToken, refreshToken, code, errorDescription } = parseAuthTokensFromUrl(rawUrl);
 
       if (errorDescription) {
-        console.warn('[MobileAuth] OAuth error description received:', errorDescription);
+        const cleanErr = decodeURIComponent(errorDescription.replace(/\+/g, ' '));
+        console.warn('[MobileAuth] OAuth error description received:', cleanErr);
         try {
           await Browser.close();
         } catch {}
+        onError?.(cleanErr);
         return false;
       }
 
@@ -347,10 +350,13 @@ export const handleIncomingAuthUrl = async (
           }
           if (error) {
             console.warn('[MobileAuth] Failed to setSession:', error.message);
+            onError?.(error.message);
           }
-        } catch (err) {
+        } catch (err: any) {
           console.warn('[MobileAuth] Exception setting session from tokens:', err);
+          onError?.(err?.message || 'Failed to establish login session.');
         }
+        return false;
       }
 
       // Flow B: PKCE Auth Code Flow (code)
@@ -368,10 +374,20 @@ export const handleIncomingAuthUrl = async (
           }
           if (error) {
             console.warn('[MobileAuth] Failed to exchangeCodeForSession:', error.message);
+            onError?.(error.message);
           }
-        } catch (err) {
+        } catch (err: any) {
           console.warn('[MobileAuth] Exception exchanging auth code:', err);
+          onError?.(err?.message || 'Failed to exchange Google login code.');
         }
+        return false;
+      }
+
+      if (rawUrl.includes('auth-callback')) {
+        try {
+          await Browser.close();
+        } catch {}
+        onError?.('No login tokens were received from Google.');
       }
 
       return false;
@@ -389,7 +405,8 @@ export const handleIncomingAuthUrl = async (
  * Register mobile deep link listener in Capacitor environment
  */
 export const registerMobileDeepLinkListener = (
-  onSessionEstablished?: (session: any) => void
+  onSessionEstablished?: (session: any) => void,
+  onError?: (message: string) => void
 ): (() => void) => {
   if (!isNativePlatform()) {
     return () => {};
@@ -415,10 +432,11 @@ export const registerMobileDeepLinkListener = (
           !incomingUrl.includes('payment-callback') &&
           (incomingUrl.includes('auth-callback') ||
             incomingUrl.includes('access_token=') ||
-            incomingUrl.includes('code='));
+            incomingUrl.includes('code=') ||
+            incomingUrl.includes('error_description='));
 
         if (isAuthUrl && !isPaymentCallback) {
-          await handleIncomingAuthUrl(incomingUrl, onSessionEstablished);
+          await handleIncomingAuthUrl(incomingUrl, onSessionEstablished, onError);
         }
 
         if (isPaymentCallback) {
@@ -455,7 +473,8 @@ export const registerMobileDeepLinkListener = (
  * Check if the app was launched directly from a deep link URL on cold start
  */
 export const checkLaunchUrlForAuth = async (
-  onSessionEstablished?: (session: any) => void
+  onSessionEstablished?: (session: any) => void,
+  onError?: (message: string) => void
 ): Promise<boolean> => {
   if (!isNativePlatform()) return false;
   try {
@@ -483,9 +502,10 @@ export const checkLaunchUrlForAuth = async (
       const isAuthUrl =
         launchUrl.url.includes('auth-callback') ||
         launchUrl.url.includes('access_token=') ||
-        launchUrl.url.includes('code=');
+        launchUrl.url.includes('code=') ||
+        launchUrl.url.includes('error_description=');
       if (isAuthUrl) {
-        return await handleIncomingAuthUrl(launchUrl.url, onSessionEstablished);
+        return await handleIncomingAuthUrl(launchUrl.url, onSessionEstablished, onError);
       }
     }
   } catch (err) {

@@ -12,7 +12,28 @@
           "package_name": "com.rajexam.prep"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "38055495414-5jepod594q7qqd8urr1m7q104itnis9i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rajexam.prep",
+            "certificate_hash": "760bb85324962993e136eec8d82d243b0dd3ebe7"
+          }
+        },
+        {
+          "client_id": "38055495414-bmf9jjfl5f9f1414fet47t6t4jqe7rkg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rajexam.prep",
+            "certificate_hash": "e22518672b99c3a2df0dbae125bed2b5334f3933"
+          }
+        },
+        {
+          "client_id": "38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vbam.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAPeb7sO3WVWMQ-qQYcx6EOvZKv72ogUaw"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vbam.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

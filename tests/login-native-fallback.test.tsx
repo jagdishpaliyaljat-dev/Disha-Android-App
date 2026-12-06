@@ -6,6 +6,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 let deepLinkCallback: ((session: any) => void) | null = null;
+let deepLinkErrorCallback: ((message: string) => void) | null = null;
 
 const { mockSignInWithOAuth, mockOpenOAuthBrowser, mockPerformNativeGoogleLogin } = vi.hoisted(() => ({
   mockSignInWithOAuth: vi.fn(async () => ({
@@ -34,10 +35,12 @@ vi.mock('../src/utils/mobileAuthService', () => ({
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
   openOAuthBrowser: mockOpenOAuthBrowser,
   performNativeGoogleLogin: mockPerformNativeGoogleLogin,
-  registerMobileDeepLinkListener: (cb: (session: any) => void) => {
+  registerMobileDeepLinkListener: (cb: (session: any) => void, onError?: (message: string) => void) => {
     deepLinkCallback = cb;
+    deepLinkErrorCallback = onError || null;
     return () => {
       deepLinkCallback = null;
+      deepLinkErrorCallback = null;
     };
   },
 }));
@@ -51,6 +54,7 @@ describe('LoginPage Google Sign-In Flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     deepLinkCallback = null;
+    deepLinkErrorCallback = null;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = ReactDOM.createRoot(container);
@@ -166,5 +170,20 @@ describe('LoginPage Google Sign-In Flow', () => {
         name: 'JAGDISH CHOUDHARY',
       })
     );
+  });
+
+  test('displays error notice when mobile deep link callback reports an OAuth error', async () => {
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    expect(deepLinkErrorCallback).toBeTruthy();
+
+    await act(async () => {
+      deepLinkErrorCallback?.('access_denied');
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(container.textContent).toContain('Google Sign-In failed: access_denied');
   });
 });

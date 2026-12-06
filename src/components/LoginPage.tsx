@@ -41,6 +41,8 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
   }, []);
   const [configNotice, setConfigNotice] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const onLoginSuccessRef = React.useRef(onLoginSuccess);
+  onLoginSuccessRef.current = onLoginSuccess;
 
   // Helper to establish user profile from Supabase session
   const syncProfileFromSession = async (session: any) => {
@@ -61,7 +63,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
         createdAt: remote?.createdAt || session.user.created_at || new Date().toISOString(),
       };
       trackLogin("google", authoritativeRole === "admin");
-      onLoginSuccess(profile);
+      onLoginSuccessRef.current(profile);
     } catch {
       const profile: UserProfile = {
         id: session.user.id,
@@ -72,21 +74,28 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
         createdAt: session.user.created_at || new Date().toISOString(),
       };
       trackLogin("google", false);
-      onLoginSuccess(profile);
+      onLoginSuccessRef.current(profile);
     }
   };
 
   // Listen for mobile deep links if Google login completes in external browser
   React.useEffect(() => {
-    const cleanup = registerMobileDeepLinkListener(async (session) => {
-      if (session?.user) {
-        setSuccessNotice("Login successful! Welcome back.");
-        await syncProfileFromSession(session);
+    const cleanup = registerMobileDeepLinkListener(
+      async (session) => {
+        if (session?.user) {
+          setSuccessNotice("Login successful! Welcome back.");
+          await syncProfileFromSession(session);
+        }
+      },
+      (errorMsg) => {
+        setIsLoading(false);
+        setSuccessNotice(null);
+        setConfigNotice(`Google Sign-In failed: ${errorMsg}`);
       }
-    });
+    );
 
     return cleanup;
-  }, [onLoginSuccess]);
+  }, []);
 
   // Start Google Sign-In via In-App Chrome Custom Tab OAuth Flow
   const startBrowserOAuth = async () => {
