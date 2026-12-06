@@ -1923,7 +1923,7 @@ function AppContent({
             }
           }
 
-          // Direct immediate sync to Supabase database & user directory on login
+          // Immediate background sync to Supabase database & user directory on login
           try {
             const [{ syncUserProfileToSupabase }, { registerUserToDirectory }] = await Promise.all([
               import('./utils/supabaseSyncService'),
@@ -1934,15 +1934,6 @@ function AppContent({
           } catch (syncErr) {
             console.warn("Immediate profile sync note:", syncErr);
           }
-
-          // Only force admin view on (re)login when the admin hasn't explicitly
-          // chosen to browse the student app. This keeps "Return to Student App"
-          // from being overridden by the session restore redirect.
-          const preferStudentView = safeGetSessionStorageItem("disha_admin_view_mode") === "student";
-          if (hasAdminRole && !preferStudentView) {
-            setActiveTab("admin");
-          }
-          setIsLoginOpen(false);
 
           // Restore and merge bookmarks + test attempts from Supabase PostgreSQL
           try {
