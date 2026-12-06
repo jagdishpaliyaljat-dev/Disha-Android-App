@@ -2013,9 +2013,8 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
         staffRole = "student";
       }
     } else {
-      // Unauthenticated / guest student profiles are strictly assigned 'student' role
-      assignedRole = "student";
-      staffRole = "student";
+      // Unauthenticated / guest users cannot write to RLS-protected profiles table
+      return false;
     }
 
     const { error } = await supabase.from("profiles").upsert({

@@ -18,7 +18,7 @@ export function setLocalUsersDirectory(users: UserProfile[]): void {
 }
 
 export async function registerUserToDirectory(profile: UserProfile): Promise<void> {
-  if (!profile || !profile.id) return;
+  if (!profile || !profile.id || profile.id === "guest") return;
   const now = new Date().toISOString();
   const isSuper = isSuperAdmin(profile);
 
