@@ -380,6 +380,41 @@ export async function saveOrPublishAppConfiguration(params: {
         return { success: false, error: data.error };
       }
     } catch {}
+
+    // Direct Supabase app_settings fallback when Edge Function is unavailable (requires admin RLS session)
+    try {
+      const nextVer = (inMemoryVersions[0]?.versionNumber || params.config.versionNumber || 1) + 1;
+      const stamped: AppConfigurationPayload = {
+        ...params.config,
+        versionNumber: nextVer,
+        cacheVersion: `cfg_v${nextVer}_${Date.now()}`,
+        updatedAt: new Date().toISOString(),
+        updatedBy: params.actorEmail || 'admin',
+      };
+      const targetKey =
+        params.mode === 'publish' ? 'app_global_configuration_live' : 'app_global_configuration_draft';
+      const { error: upsertErr } = await supabase.from('app_settings').upsert(
+        {
+          key: targetKey,
+          value: stamped,
+          updated_at: new Date().toISOString(),
+          updated_by: params.actorEmail || 'admin',
+        },
+        { onConflict: 'key' }
+      );
+      if (upsertErr) {
+        return { success: false, error: `Cloud save failed: ${upsertErr.message}` };
+      }
+      if (params.mode === 'publish') {
+        invalidateConfigCache(stamped);
+      } else {
+        inMemoryDraftConfig = stamped;
+        safeSetStorage(KEY_DRAFT_CONFIG, JSON.stringify(stamped));
+      }
+      return { success: true, config: stamped };
+    } catch (fallbackErr: any) {
+      return { success: false, error: fallbackErr?.message || 'Cloud save failed' };
+    }
   }
 
   // Fallback atomic local/test execution

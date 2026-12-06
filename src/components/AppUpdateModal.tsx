@@ -30,9 +30,16 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
   const isHardLock = updateInfo.isHardLock && !isPreview;
 
-  const handleUpdateClick = () => {
+  const handleUpdateClick = async () => {
     if (typeof window !== 'undefined') {
-      const url = updateInfo.downloadUrl || 'https://github.com/jagdishpaliyaljat-dev/disha-20-20-app/releases/latest';
+      const url = updateInfo.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+      try {
+        if ((window as any).Capacitor?.isNativePlatform?.()) {
+          const { Browser } = await import('@capacitor/browser');
+          await Browser.open({ url });
+          return;
+        }
+      } catch {}
       window.open(url, '_blank', 'noopener,noreferrer');
     }
   };

@@ -417,15 +417,35 @@ function AppContent({
 
   React.useEffect(() => {
     const unsub = appConfigService.subscribe(setAppConfig);
-    appConfigService.fetchFromCloud().then(setAppConfig).catch(() => {});
-    return unsub;
+    const refreshCloudConfig = () => {
+      appConfigService.fetchFromCloud().then(setAppConfig).catch(() => {});
+    };
+    refreshCloudConfig();
+    const onVis = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        refreshCloudConfig();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVis);
+    }
+    return () => {
+      unsub();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVis);
+      }
+    };
   }, []);
 
   const updateInfo = React.useMemo(() => {
-    return checkAppUpdateStatus(CURRENT_APP_VERSION, appConfig);
+    const platform = isNativePlatform() ? 'android' : 'web';
+    return checkAppUpdateStatus(CURRENT_APP_VERSION, appConfig, platform, appConfig.centerVersions);
   }, [appConfig]);
 
-  const isUpdateModalOpen = updateInfo.status !== 'UP_TO_DATE' && (updateInfo.isHardLock || !isUpdateDismissed);
+  const isUpdateModalOpen =
+    updateInfo.status !== 'UP_TO_DATE' &&
+    !(userProfile && isUserAdmin(userProfile) && activeTab === 'admin') &&
+    (updateInfo.isHardLock || !isUpdateDismissed);
 
   const [notifications, setNotifications] = React.useState<AppNotification[]>(() =>
     isProfileAuthenticated(loadUserProfile()) ? loadNotifications() : []

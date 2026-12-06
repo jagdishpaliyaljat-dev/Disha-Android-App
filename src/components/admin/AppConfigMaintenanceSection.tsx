@@ -45,11 +45,15 @@ export const AppConfigMaintenanceSection: React.FC = () => {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setSaving(true);
     try {
-      appConfigService.updateConfig(config);
-      triggerAdminToast('Version policy saved & synced to cloud!', 'success');
+      const res = await appConfigService.updateConfigAsync(config);
+      if (res.ok) {
+        triggerAdminToast('Version policy saved & synced to cloud!', 'success');
+      } else {
+        triggerAdminToast(`Saved locally only — cloud sync failed: ${res.error || 'Unknown error'}`, 'error');
+      }
     } catch {
       triggerAdminToast('Failed to save version policy.', 'error');
     } finally {

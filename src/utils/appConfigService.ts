@@ -61,6 +61,7 @@ export interface GlobalAppConfig {
   minSupportedVersion: string;
   forceUpdateUrl?: string;
   versionControl?: VersionControlConfig;
+  centerVersions?: { android?: any; web?: any };
   reviewConfig?: InAppReviewConfig;
   killSwitches?: Record<string, boolean>;
   updatedAt: string;
@@ -187,6 +188,26 @@ class AppConfigService {
     this.notify();
   }
 
+  public async updateConfigAsync(partial: Partial<GlobalAppConfig>, adminEmail: string = 'Super Admin'): Promise<{ ok: boolean; error?: string }> {
+    this.config = {
+      ...this.config,
+      ...partial,
+      updatedAt: new Date().toISOString(),
+      updatedBy: adminEmail,
+    };
+
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(this.config));
+      } catch (e) {
+        console.warn('Failed to persist app config to localStorage', e);
+      }
+    }
+
+    this.notify();
+    return this.syncToCloud(this.config);
+  }
+
   public updateConfig(partial: Partial<GlobalAppConfig>, adminEmail: string = 'Super Admin'): GlobalAppConfig {
     this.config = {
       ...this.config,
@@ -234,7 +255,7 @@ class AppConfigService {
             : this.config.broadcast,
           versionControl: val.versions?.android
             ? {
-                latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || '1.0.102',
+                latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || '1.0.140',
                 minSupportedVersion: val.versions.android.minSupportedVersion || '1.0.50',
                 forceUpdate: Boolean(val.versions.android.forceUpdate),
                 downloadUrl: val.versions.android.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
@@ -243,6 +264,7 @@ class AppConfigService {
                 message: val.versions.android.updateMessage || '',
               }
             : this.config.versionControl,
+          centerVersions: val.versions || this.config.centerVersions,
           killSwitches: val.killSwitches ? { ...(this.config.killSwitches || {}), ...val.killSwitches } : this.config.killSwitches,
           updatedAt: data.updated_at || val.updatedAt || this.config.updatedAt,
           updatedBy: data.updated_by || val.updatedBy || this.config.updatedBy,
@@ -259,9 +281,9 @@ class AppConfigService {
     return this.config;
   }
 
-  private async syncToCloud(cfg: GlobalAppConfig): Promise<void> {
+  private async syncToCloud(cfg: GlobalAppConfig): Promise<{ ok: boolean; error?: string }> {
     try {
-      if (!supabase) return;
+      if (!supabase) return { ok: false, error: 'Supabase client unavailable' };
       const { data: existing } = await supabase
         .from('app_settings')
         .select('value')
@@ -296,14 +318,19 @@ class AppConfigService {
         updatedAt: cfg.updatedAt,
         updatedBy: cfg.updatedBy,
       };
-      await supabase.from('app_settings').upsert({
+      const { error } = await supabase.from('app_settings').upsert({
         key: 'app_global_configuration_live',
         value: merged,
         updated_at: new Date().toISOString(),
         updated_by: cfg.updatedBy || 'admin',
       }, { onConflict: 'key' });
-    } catch {
-      // Ignore cloud sync network failure
+      if (error) {
+        console.warn('[AppConfig] Cloud upsert failed:', error.message);
+        return { ok: false, error: error.message };
+      }
+      return { ok: true };
+    } catch (e: any) {
+      return { ok: false, error: e?.message || 'Cloud sync failed' };
     }
   }
 
