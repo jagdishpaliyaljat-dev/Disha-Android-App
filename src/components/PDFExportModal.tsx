@@ -705,28 +705,39 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                   <div
                     className="rounded-xl border border-slate-200 dark:border-[#31275E] bg-white shadow-xs"
                     style={{
-                      width: `${794 * fitScale}px`,
-                      height: `${previewDocHeight * fitScale}px`,
+                      width: `${Math.round(794 * fitScale)}px`,
+                      height: `${Math.round(previewDocHeight * fitScale)}px`,
                       margin: "0 auto",
                       overflow: "hidden",
                     }}
                   >
-                    <iframe
-                      ref={previewIframeRef}
-                      title="PDF Preview"
-                      srcDoc={generatedHTML}
-                      onLoad={handleIframeLoad}
-                      scrolling="no"
+                    <div
                       style={{
                         width: "794px",
+                        minWidth: "794px",
+                        maxWidth: "none",
                         height: `${previewDocHeight}px`,
                         transform: `scale(${fitScale})`,
                         transformOrigin: "top left",
-                        border: "none",
-                        background: "#fff",
-                        display: "block",
                       }}
-                    />
+                    >
+                      <iframe
+                        ref={previewIframeRef}
+                        title="PDF Preview"
+                        srcDoc={generatedHTML}
+                        onLoad={handleIframeLoad}
+                        scrolling="no"
+                        style={{
+                          width: "794px",
+                          minWidth: "794px",
+                          maxWidth: "none",
+                          height: `${previewDocHeight}px`,
+                          border: "none",
+                          background: "#fff",
+                          display: "block",
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
