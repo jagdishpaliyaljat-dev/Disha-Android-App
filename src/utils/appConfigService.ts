@@ -6,6 +6,9 @@
  */
 
 import { supabase } from '../lib/supabase';
+import packageJson from '../../package.json';
+
+const CURRENT_PKG_VERSION: string = packageJson.version || '1.0.159';
 
 export interface MaintenanceWindow {
   enabled: boolean;
@@ -71,7 +74,7 @@ export interface GlobalAppConfig {
 const APP_CONFIG_STORAGE_KEY = 'disha_global_app_config_v1';
 
 export const DEFAULT_APP_CONFIG: GlobalAppConfig = {
-  version: '1.0.52',
+  version: CURRENT_PKG_VERSION,
   maintenance: {
     enabled: false,
     title: 'Platform Scheduled Maintenance',
@@ -96,7 +99,7 @@ export const DEFAULT_APP_CONFIG: GlobalAppConfig = {
   },
   minSupportedVersion: '1.0.0',
   versionControl: {
-    latestVersion: '1.0.55',
+    latestVersion: CURRENT_PKG_VERSION,
     minSupportedVersion: '1.0.50',
     forceUpdate: false,
     downloadUrl: 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
@@ -188,13 +191,49 @@ class AppConfigService {
     this.notify();
   }
 
+  private syncCenterVersionsFromVersionControl(cfg: GlobalAppConfig): GlobalAppConfig {
+    if (!cfg.versionControl) return cfg;
+    const vc = cfg.versionControl;
+    const existingAndroid = cfg.centerVersions?.android || {};
+    const existingWeb = cfg.centerVersions?.web || {};
+    return {
+      ...cfg,
+      version: vc.latestVersion || cfg.version,
+      minSupportedVersion: vc.minSupportedVersion || cfg.minSupportedVersion,
+      centerVersions: {
+        ...(cfg.centerVersions || {}),
+        android: {
+          ...existingAndroid,
+          latestVersion: vc.latestVersion,
+          minSupportedVersion: vc.minSupportedVersion,
+          forceUpdate: vc.forceUpdate,
+          downloadUrl: vc.downloadUrl,
+          releaseNotes: vc.releaseNotes,
+          updateTitle: vc.title,
+          updateMessage: vc.message,
+        },
+        web: {
+          ...existingWeb,
+          latestVersion: vc.latestVersion,
+          minSupportedVersion: vc.minSupportedVersion,
+          forceUpdate: vc.forceUpdate,
+          downloadUrl: existingWeb.downloadUrl || 'https://dishapyq.online',
+          releaseNotes: vc.releaseNotes,
+          updateTitle: vc.title,
+          updateMessage: vc.message,
+        },
+      },
+    };
+  }
+
   public async updateConfigAsync(partial: Partial<GlobalAppConfig>, adminEmail: string = 'Super Admin'): Promise<{ ok: boolean; error?: string }> {
-    this.config = {
+    const merged: GlobalAppConfig = {
       ...this.config,
       ...partial,
       updatedAt: new Date().toISOString(),
       updatedBy: adminEmail,
     };
+    this.config = partial.versionControl ? this.syncCenterVersionsFromVersionControl(merged) : merged;
 
     if (typeof localStorage !== 'undefined') {
       try {
@@ -209,12 +248,13 @@ class AppConfigService {
   }
 
   public updateConfig(partial: Partial<GlobalAppConfig>, adminEmail: string = 'Super Admin'): GlobalAppConfig {
-    this.config = {
+    const merged: GlobalAppConfig = {
       ...this.config,
       ...partial,
       updatedAt: new Date().toISOString(),
       updatedBy: adminEmail,
     };
+    this.config = partial.versionControl ? this.syncCenterVersionsFromVersionControl(merged) : merged;
 
     if (typeof localStorage !== 'undefined') {
       try {
@@ -255,7 +295,7 @@ class AppConfigService {
             : this.config.broadcast,
           versionControl: val.versions?.android
             ? {
-                latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || '1.0.140',
+                latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || CURRENT_PKG_VERSION,
                 minSupportedVersion: val.versions.android.minSupportedVersion || '1.0.50',
                 forceUpdate: Boolean(val.versions.android.forceUpdate),
                 downloadUrl: val.versions.android.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
@@ -309,6 +349,18 @@ class AppConfigService {
               minSupportedVersion: cfg.versionControl.minSupportedVersion,
               forceUpdate: cfg.versionControl.forceUpdate,
               downloadUrl: cfg.versionControl.downloadUrl,
+              releaseNotes: cfg.versionControl.releaseNotes,
+              updateTitle: cfg.versionControl.title,
+              updateMessage: cfg.versionControl.message,
+            } : {}),
+          },
+          web: {
+            ...(base.versions?.web || {}),
+            ...(cfg.versionControl ? {
+              latestVersion: cfg.versionControl.latestVersion,
+              minSupportedVersion: cfg.versionControl.minSupportedVersion,
+              forceUpdate: cfg.versionControl.forceUpdate,
+              downloadUrl: base.versions?.web?.downloadUrl || 'https://dishapyq.online',
               releaseNotes: cfg.versionControl.releaseNotes,
               updateTitle: cfg.versionControl.title,
               updateMessage: cfg.versionControl.message,

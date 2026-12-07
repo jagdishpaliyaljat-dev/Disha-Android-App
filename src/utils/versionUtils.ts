@@ -88,8 +88,8 @@ export function checkAppUpdateStatus(
       minSupportedVersion,
       isHardLock: true,
       downloadUrl,
-      title: vc?.title || 'Critical Update Required',
-      message: vc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
+      title: vc?.updateTitle || vc?.title || 'Critical Update Required',
+      message: vc?.updateMessage || vc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
       releaseNotes,
     };
   }

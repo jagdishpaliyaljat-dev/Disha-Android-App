@@ -136,8 +136,34 @@ describe('Remote Version Control & Force Update Desk Suite', () => {
       expect(notifiedConfig).toBeDefined();
       expect(notifiedConfig!.versionControl?.latestVersion).toBe('1.0.53');
       expect(notifiedConfig!.versionControl?.forceUpdate).toBe(true);
+      expect(notifiedConfig!.centerVersions?.android?.forceUpdate).toBe(true);
+      expect(notifiedConfig!.centerVersions?.web?.forceUpdate).toBe(true);
+
+      const androidStatus = checkAppUpdateStatus('1.0.52', notifiedConfig!, 'android', notifiedConfig!.centerVersions);
+      const webStatus = checkAppUpdateStatus('1.0.52', notifiedConfig!, 'web', notifiedConfig!.centerVersions);
+      expect(androidStatus.status).toBe('FORCE_UPDATE_REQUIRED');
+      expect(webStatus.status).toBe('FORCE_UPDATE_REQUIRED');
+      expect(androidStatus.title).toBe('Mandatory Update');
 
       unsub();
+    });
+
+    it('preserves centerVersions updateTitle & updateMessage when FORCE_UPDATE_REQUIRED', () => {
+      const result = checkAppUpdateStatus('1.0.158', undefined, 'android', {
+        android: {
+          latestVersion: '1.0.159',
+          minSupportedVersion: '1.0.50',
+          forceUpdate: true,
+          updateTitle: 'Critical Update v1.0.159',
+          updateMessage: 'Please update immediately to continue.',
+          downloadUrl: 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
+          releaseNotes: 'Bug fixes',
+        },
+      });
+      expect(result.status).toBe('FORCE_UPDATE_REQUIRED');
+      expect(result.isHardLock).toBe(true);
+      expect(result.title).toBe('Critical Update v1.0.159');
+      expect(result.message).toBe('Please update immediately to continue.');
     });
   });
 });

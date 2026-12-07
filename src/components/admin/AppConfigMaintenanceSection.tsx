@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { appConfigService, GlobalAppConfig, VersionControlConfig } from '../../utils/appConfigService';
 import { triggerAdminToast } from '../../utils/adminToast';
-import { CURRENT_APP_VERSION, checkAppUpdateStatus } from '../../utils/versionUtils';
+import { CURRENT_APP_VERSION, checkAppUpdateStatus, compareSemver } from '../../utils/versionUtils';
 import { AppUpdateModal } from '../AppUpdateModal';
 
 export const AppConfigMaintenanceSection: React.FC = () => {
@@ -60,6 +60,18 @@ export const AppConfigMaintenanceSection: React.FC = () => {
       setSaving(false);
     }
   };
+
+  const nextPatchVersion = React.useMemo(() => {
+    const parts = (CURRENT_APP_VERSION || '1.0.159').split('.').map((n) => parseInt(n, 10) || 0);
+    while (parts.length < 3) parts.push(0);
+    parts[2] += 1;
+    return parts.join('.');
+  }, []);
+
+  const isForceLockIneffectiveForCurrent =
+    vc.forceUpdate &&
+    compareSemver(vc.latestVersion, CURRENT_APP_VERSION) <= 0 &&
+    compareSemver(CURRENT_APP_VERSION, vc.minSupportedVersion) >= 0;
 
   const previewUpdateResult = checkAppUpdateStatus(CURRENT_APP_VERSION, {
     ...config,
@@ -116,6 +128,30 @@ export const AppConfigMaintenanceSection: React.FC = () => {
           </motion.button>
         </div>
       </div>
+
+      {/* Warning when Force Lock is ON but Latest Version <= Running App Version */}
+      {isForceLockIneffectiveForCurrent && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200">
+            <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-black">
+                Force Update will NOT trigger for users on v{CURRENT_APP_VERSION}
+              </p>
+              <p className="text-[11px] opacity-85 mt-0.5">
+                Latest Version (v{vc.latestVersion}) must be higher than v{CURRENT_APP_VERSION} (or Minimum Supported must be higher than v{CURRENT_APP_VERSION}) for the update lock to reach users.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => updateVersionControl({ latestVersion: nextPatchVersion })}
+            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-black whitespace-nowrap cursor-pointer self-end sm:self-center"
+          >
+            Set Latest to v{nextPatchVersion}
+          </button>
+        </div>
+      )}
 
       {/* 3-Column Version & Mode Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

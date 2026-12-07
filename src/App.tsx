@@ -461,13 +461,29 @@ function AppContent({
         refreshCloudConfig();
       }
     };
+    const onOnline = () => refreshCloudConfig();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'disha_global_app_config_v1' || e.key === 'disha_app_config_center_live_v1') {
+        refreshCloudConfig();
+      }
+    };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', onVis);
     }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', onOnline);
+      window.addEventListener('storage', onStorage);
+    }
+    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 60_000) : null;
     return () => {
       unsub();
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVis);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline);
+        window.removeEventListener('storage', onStorage);
+        if (pollTimer !== null) window.clearInterval(pollTimer);
       }
     };
   }, []);
@@ -2321,8 +2337,24 @@ function AppContent({
   // Hardware Back Button listener for native Android devices
   React.useEffect(() => {
     return registerCapacitorBackListener(() => {
+      if (isUpdateModalOpen && updateInfo.isHardLock) {
+        return {
+          activeModal: null,
+          hasLocalBack: false,
+          isDrawerOpen: false,
+          activeTab: 'home',
+          hasSubView: false,
+          canGoBackTab: false,
+          onCloseModal: () => {},
+          onCloseDrawer: () => {},
+          onNavigateHome: () => {},
+          onExitApp: () => {},
+        };
+      }
+
       let activeModal: string | null = null;
-      if (activeSession) activeModal = 'activeSession';
+      if (isUpdateModalOpen) activeModal = 'softUpdate';
+      else if (activeSession) activeModal = 'activeSession';
       else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
       else if (isLoginOpen) activeModal = 'isLoginOpen';
       else if (isSettingsOpen) activeModal = 'isSettingsOpen';
@@ -2407,6 +2439,10 @@ function AppContent({
         hasSubView,
         canGoBackTab,
         onCloseModal: (modalName: string) => {
+          if (modalName === 'softUpdate') {
+            setIsUpdateDismissed(true);
+            return;
+          }
           if (modalName === 'activeSession') {
             window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
           } else if (modalName === 'seoLandingQuestion') {
@@ -3367,6 +3403,22 @@ function AppContent({
           }}
         />
       </React.Suspense>
+    );
+  }
+
+  // Mandatory Force Update Hard-Lock Gate: prevents bypassing via DevTools, keyboard Tab, or background interaction
+  if (isUpdateModalOpen && updateInfo.isHardLock) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
+          <React.Suspense fallback={<BootSplashScreen message="Checking app update..." />}>
+            <AppUpdateModal
+              isOpen={true}
+              updateInfo={updateInfo}
+            />
+          </React.Suspense>
+        </div>
+      </MotionConfig>
     );
   }
 
