@@ -1890,26 +1890,54 @@ function AppContent({
       })
       .catch(() => {});
 
+    const pushPendingAdminData = () => {
+      import('./utils/supabaseSyncService')
+        .then(async ({ getPendingCloudSyncCount, executeSupabaseBulkSync }) => {
+          const pending = await getPendingCloudSyncCount();
+          if (pending > 0) {
+            const res = await executeSupabaseBulkSync();
+            if (res?.updatedStore) {
+              setQuestionsStore(res.updatedStore);
+              saveUserQuestionsStore(res.updatedStore);
+            }
+          }
+        })
+        .catch(() => {});
+    };
+
     const handleOnline = () => {
       rehydrateStudentWriteBuffer()
         .then(async () => {
           if (hasPendingStudentWrites()) {
             await flushStudentWriteBuffer({ trigger: 'online_resume', userProfile });
           }
-          import('./utils/supabaseSyncService')
-            .then(({ executeSupabaseBulkSync }) => executeSupabaseBulkSync().catch(() => {}))
-            .catch(() => {});
+          pushPendingAdminData();
         })
         .catch(() => {});
     };
 
+    const handleCloudSyncCompleted = (ev: Event) => {
+      const updatedStore = (ev as CustomEvent)?.detail?.updatedStore;
+      if (updatedStore) {
+        setQuestionsStore(updatedStore);
+      }
+    };
+
+    const startupSyncTimer =
+      typeof navigator !== 'undefined' && navigator.onLine
+        ? setTimeout(pushPendingAdminData, 4000)
+        : null;
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', flushStateOnBackground);
     window.addEventListener('online', handleOnline);
+    window.addEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
     return () => {
+      if (startupSyncTimer) clearTimeout(startupSyncTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', flushStateOnBackground);
       window.removeEventListener('online', handleOnline);
+      window.removeEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
     };
   }, [progressStore, settings, updateProgress, userProfile]);
 

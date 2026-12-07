@@ -1277,7 +1277,12 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
 
   if (isSupabaseConfigured()) {
     try {
-      const BATCH_SIZE = 100;
+      const BATCH_SIZE = 40;
+      const isTransientSyncError = (err: any): boolean => {
+        const msg = String(err?.message || err || '').toLowerCase();
+        return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504/.test(msg);
+      };
+
       for (let i = 0; i < uniqueQuestions.length; i += BATCH_SIZE) {
         const chunk = uniqueQuestions.slice(i, i + BATCH_SIZE);
         const buildRows = (includeExtended: boolean) =>
@@ -1310,22 +1315,35 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
             };
           });
 
-        let useExtended = true;
-        let { error } = await supabase.from('questions').upsert(buildRows(true), { onConflict: 'id' });
-        if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
-          useExtended = false;
-          console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
-          const retryRes = await supabase.from('questions').upsert(buildRows(false), { onConflict: 'id' });
-          error = retryRes.error;
-        }
-        // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
-        if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
-          await ensureParentsSyncedForChunk(chunk);
-          const fkRetryRes = await supabase.from('questions').upsert(buildRows(useExtended), { onConflict: 'id' });
-          error = fkRetryRes.error;
-        }
-        if (error) {
-          throw error;
+        const upsertChunkOnce = async () => {
+          let useExtended = true;
+          let { error } = await supabase.from('questions').upsert(buildRows(true), { onConflict: 'id' });
+          if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
+            useExtended = false;
+            console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
+            const retryRes = await supabase.from('questions').upsert(buildRows(false), { onConflict: 'id' });
+            error = retryRes.error;
+          }
+          // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
+          if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
+            await ensureParentsSyncedForChunk(chunk);
+            const fkRetryRes = await supabase.from('questions').upsert(buildRows(useExtended), { onConflict: 'id' });
+            error = fkRetryRes.error;
+          }
+          if (error) {
+            throw error;
+          }
+        };
+
+        try {
+          await upsertChunkOnce();
+        } catch (chunkErr: any) {
+          if (isTransientSyncError(chunkErr)) {
+            await new Promise((r) => setTimeout(r, 600));
+            await upsertChunkOnce();
+          } else {
+            throw chunkErr;
+          }
         }
         uploadedCount += chunk.length;
       }
@@ -2873,21 +2891,159 @@ export async function checkSupabaseHealth(): Promise<{
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ONE-CLICK BULK CLOUD SYNC FOR ADMIN PANEL
+// ONE-CLICK BULK CLOUD SYNC FOR ADMIN PANEL (LOCAL PENDING -> SUPABASE)
 // ─────────────────────────────────────────────────────────────────────────────
+
+interface PendingLocalSyncData {
+  store: any;
+  subjects: Subject[];
+  chapters: Chapter[];
+  topics: Topic[];
+  questions: Question[];
+  deletedQuestionIds: string[];
+  totalPending: number;
+}
+
+const isPendingRecord = (item: { syncStatus?: string; isUserAdded?: boolean } | null | undefined): boolean => {
+  if (!item) return false;
+  if (item.syncStatus === "synced") return false;
+  return item.syncStatus === "pending" || item.isUserAdded === true;
+};
+
+async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLocalSyncData> {
+  const { loadUserQuestionsStore } = await import("./questionsStorage");
+  const store = storeInput || loadUserQuestionsStore();
+
+  let idbSubjects: Subject[] = [];
+  let idbChapters: Chapter[] = [];
+  let idbTopics: Topic[] = [];
+  let idbMcqs: Question[] = [];
+  try {
+    await openLocalDatabase();
+    [idbSubjects, idbChapters, idbTopics, idbMcqs] = await Promise.all([
+      idbGetAll<Subject>(STORES.SUBJECTS).catch(() => []),
+      idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => []),
+      idbGetAll<Topic>(STORES.TOPICS).catch(() => []),
+      idbGetAll<Question>(STORES.MCQS).catch(() => []),
+    ]);
+  } catch {
+    // IndexedDB unavailable in Node/test runtimes
+  }
+
+  const deletedSubSet = new Set<string>(store.deletedSubjectIds || []);
+  const deletedChapSet = new Set<string>(store.deletedChapterIds || []);
+  const deletedTopicSet = new Set<string>(store.deletedTopicIds || []);
+  const deletedQIds = Array.from(new Set<string>(store.deletedQuestionIds || [])).filter(Boolean);
+  const deletedQSet = new Set<string>(deletedQIds);
+
+  const subMap = new Map<string, Subject>();
+  [
+    ...(store.customSubjects || []),
+    ...Object.values(store.editedSubjects || {}),
+    ...idbSubjects.filter(isPendingRecord),
+  ].forEach((s: any) => {
+    if (s?.id && !deletedSubSet.has(s.id) && (isPendingRecord(s) || store.editedSubjects?.[s.id])) {
+      subMap.set(s.id, s);
+    }
+  });
+
+  const chapMap = new Map<string, Chapter>();
+  [
+    ...(store.customChapters || []),
+    ...Object.values(store.editedChapters || {}),
+    ...idbChapters.filter(isPendingRecord),
+  ].forEach((c: any) => {
+    if (c?.id && !deletedChapSet.has(c.id) && (isPendingRecord(c) || store.editedChapters?.[c.id])) {
+      chapMap.set(c.id, c);
+    }
+  });
+
+  const topicMap = new Map<string, Topic>();
+  [
+    ...(store.customTopics || []),
+    ...Object.values(store.editedTopics || {}),
+    ...idbTopics.filter(isPendingRecord),
+  ].forEach((t: any) => {
+    if (t?.id && !deletedTopicSet.has(t.id) && (isPendingRecord(t) || store.editedTopics?.[t.id])) {
+      topicMap.set(t.id, t);
+    }
+  });
+
+  const qMap = new Map<string, Question>();
+  [
+    ...(store.customQuestions || []),
+    ...(store.cloudCacheQuestions || []).filter(isPendingRecord),
+    ...Object.values(store.editedQuestions || {}),
+    ...idbMcqs.filter(isPendingRecord),
+  ].forEach((q: any) => {
+    if (q?.id && !deletedQSet.has(q.id)) {
+      qMap.set(q.id, q);
+    }
+  });
+
+  const subjects = Array.from(subMap.values());
+  const chapters = Array.from(chapMap.values());
+  const topics = Array.from(topicMap.values());
+  const questions = Array.from(qMap.values());
+
+  return {
+    store,
+    subjects,
+    chapters,
+    topics,
+    questions,
+    deletedQuestionIds: deletedQIds,
+    totalPending: subjects.length + chapters.length + topics.length + questions.length + deletedQIds.length,
+  };
+}
+
+export async function getPendingCloudSyncCount(storeInput?: any): Promise<number> {
+  try {
+    const pending = await collectPendingLocalSyncData(storeInput);
+    return pending.totalPending;
+  } catch {
+    return 0;
+  }
+}
 
 export async function executeSupabaseBulkSync(
   storeInput?: any,
   onProgress?: (state: any) => void
-): Promise<{ success: boolean; totalImported: number; errorDetails: string[] }> {
+): Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> {
   try {
-    const { loadUserQuestionsStore, getCombinedSubjects, getCombinedChapters } = await import("./questionsStorage");
-    const store = storeInput || loadUserQuestionsStore();
+    const { saveUserQuestionsStore } = await import("./questionsStorage");
+    const pending = await collectPendingLocalSyncData(storeInput);
+    const { store, subjects, chapters, topics, questions: uniqueQuestions, deletedQuestionIds, totalPending: totalOps } = pending;
+
+    if (totalOps === 0) {
+      onProgress?.({
+        status: "success",
+        totalRecords: 0,
+        validRecords: 0,
+        invalidRecords: 0,
+        existingRecords: 0,
+        uploadedRecords: 0,
+        updatedRecords: 0,
+        skippedRecords: 0,
+        failedRecords: 0,
+        currentBatch: 1,
+        totalBatches: 1,
+        progressPercentage: 100,
+        currentStatusMessage: "All local data is already synced with Supabase!",
+        errorDetails: []
+      });
+      return {
+        success: true,
+        totalImported: 0,
+        errorDetails: [],
+        updatedStore: store
+      };
+    }
 
     onProgress?.({
       status: "validating",
-      totalRecords: 100,
-      validRecords: 0,
+      totalRecords: totalOps,
+      validRecords: totalOps,
       invalidRecords: 0,
       existingRecords: 0,
       uploadedRecords: 0,
@@ -2895,39 +3051,18 @@ export async function executeSupabaseBulkSync(
       skippedRecords: 0,
       failedRecords: 0,
       currentBatch: 0,
-      totalBatches: 1,
+      totalBatches: 4,
       progressPercentage: 15,
-      currentStatusMessage: "Connecting to Supabase PostgreSQL...",
+      currentStatusMessage: `Found ${totalOps} pending local item(s). Connecting to Supabase...`,
       errorDetails: []
     });
 
-    const subjects = getCombinedSubjects(store);
-    const chapters = getCombinedChapters(store);
-    const topics: Topic[] = [];
-    const questions: Question[] = [
-      ...(store.customQuestions || []),
-      ...((store.cloudCacheQuestions || []).filter((q: Question) => q && (q.syncStatus === "pending" || q.isUserAdded === true))),
-      ...Object.values(store.editedQuestions || {}) as Question[]
-    ];
-
-    chapters.forEach(c => {
-      if (c.topics) {
-        c.topics.forEach(t => {
-          topics.push(t);
-          if (t.questions) {
-            questions.push(...t.questions);
-          }
-        });
-      }
-    });
-
-    const qMap = new Map<string, Question>();
-    questions.forEach(q => {
-      if (q && q.id) qMap.set(q.id, q);
-    });
-    const uniqueQuestions = Array.from(qMap.values());
-
-    const totalOps = subjects.length + chapters.length + topics.length + uniqueQuestions.length;
+    const syncErrors: string[] = [];
+    const syncedSubjectIds = new Set<string>();
+    const syncedChapterIds = new Set<string>();
+    const syncedTopicIds = new Set<string>();
+    let questionsSyncedOk = false;
+    let deletesSyncedOk = false;
 
     onProgress?.({
       status: "syncing",
@@ -2942,14 +3077,17 @@ export async function executeSupabaseBulkSync(
       currentBatch: 1,
       totalBatches: 4,
       progressPercentage: 30,
-      currentStatusMessage: `Syncing ${subjects.length} subjects to Supabase...`,
+      currentStatusMessage: subjects.length > 0 ? `Syncing ${subjects.length} pending subject(s)...` : "Checking chapters & topics...",
       errorDetails: []
     });
 
-    const syncErrors: string[] = [];
     for (const s of subjects) {
       const sRes = await saveSubjectToSupabase(s);
-      if (!sRes.success || !sRes.cloudSynced) syncErrors.push(`Subject "${s.name}": ${sRes.message}`);
+      if (sRes.success && sRes.cloudSynced) {
+        syncedSubjectIds.add(s.id);
+      } else {
+        syncErrors.push(`Subject "${s.name}": ${sRes.message}`);
+      }
     }
 
     onProgress?.({
@@ -2958,24 +3096,32 @@ export async function executeSupabaseBulkSync(
       validRecords: totalOps,
       invalidRecords: 0,
       existingRecords: 0,
-      uploadedRecords: subjects.length,
+      uploadedRecords: syncedSubjectIds.size,
       updatedRecords: 0,
       skippedRecords: 0,
       failedRecords: syncErrors.length,
       currentBatch: 2,
       totalBatches: 4,
       progressPercentage: 55,
-      currentStatusMessage: `Syncing ${chapters.length} chapters & ${topics.length} topics...`,
+      currentStatusMessage: `Syncing ${chapters.length} chapter(s) & ${topics.length} topic(s)...`,
       errorDetails: [...syncErrors]
     });
 
     for (const c of chapters) {
       const cRes = await saveChapterToSupabase(c);
-      if (!cRes.success || !cRes.cloudSynced) syncErrors.push(`Chapter "${c.title}": ${cRes.message}`);
+      if (cRes.success && cRes.cloudSynced) {
+        syncedChapterIds.add(c.id);
+      } else {
+        syncErrors.push(`Chapter "${c.title}": ${cRes.message}`);
+      }
     }
     for (const t of topics) {
       const tRes = await saveTopicToSupabase(t);
-      if (!tRes.success || !tRes.cloudSynced) syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
+      if (tRes.success && tRes.cloudSynced) {
+        syncedTopicIds.add(t.id);
+      } else {
+        syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
+      }
     }
 
     onProgress?.({
@@ -2984,39 +3130,99 @@ export async function executeSupabaseBulkSync(
       validRecords: totalOps,
       invalidRecords: 0,
       existingRecords: 0,
-      uploadedRecords: subjects.length + chapters.length + topics.length,
+      uploadedRecords: syncedSubjectIds.size + syncedChapterIds.size + syncedTopicIds.size,
       updatedRecords: 0,
       skippedRecords: 0,
       failedRecords: syncErrors.length,
       currentBatch: 3,
       totalBatches: 4,
-      progressPercentage: 80,
-      currentStatusMessage: `Syncing ${uniqueQuestions.length} MCQs in PostgreSQL batches...`,
+      progressPercentage: 78,
+      currentStatusMessage: uniqueQuestions.length > 0 ? `Pushing ${uniqueQuestions.length} pending MCQ(s) to Supabase...` : "Finalizing cloud sync...",
       errorDetails: [...syncErrors]
     });
 
     if (uniqueQuestions.length > 0) {
       const qRes = await upsertQuestionsToSupabase(uniqueQuestions);
-      if (!qRes.success || !qRes.cloudSynced) {
+      if (qRes.success && qRes.cloudSynced) {
+        questionsSyncedOk = true;
+      } else {
         syncErrors.push(qRes.cloudErrorMessage || qRes.message);
       }
+    } else {
+      questionsSyncedOk = true;
     }
 
-    if (store.deletedQuestionIds && store.deletedQuestionIds.length > 0) {
-      const delRes = await deleteQuestionsBulkFromSupabase(store.deletedQuestionIds);
-      if (!delRes.success || !delRes.cloudSynced) {
+    if (deletedQuestionIds.length > 0) {
+      const delRes = await deleteQuestionsBulkFromSupabase(deletedQuestionIds);
+      if (delRes.success && delRes.cloudSynced) {
+        deletesSyncedOk = true;
+      } else {
         syncErrors.push(delRes.message || "Failed to sync deleted questions");
       }
+    } else {
+      deletesSyncedOk = true;
     }
+
+    // Reconcile successfully synced items in localStorage store so they are no longer stuck as pending
+    const syncedQIds = questionsSyncedOk ? new Set(uniqueQuestions.map((q) => q.id)) : new Set<string>();
+    const cacheMap = new Map<string, Question>();
+    (store.cloudCacheQuestions || []).forEach((q: Question) => {
+      if (q?.id) cacheMap.set(q.id, q);
+    });
+    if (questionsSyncedOk) {
+      uniqueQuestions.forEach((q) => {
+        if (q?.id) cacheMap.set(q.id, { ...q, isUserAdded: false, syncStatus: "synced" });
+      });
+    }
+
+    const remainingEditedQuestions: Record<string, Question> = { ...(store.editedQuestions || {}) };
+    if (questionsSyncedOk) {
+      syncedQIds.forEach((id) => {
+        delete remainingEditedQuestions[id];
+      });
+    }
+
+    const updatedStore = {
+      ...store,
+      customSubjects: (store.customSubjects || []).map((s: Subject) =>
+        syncedSubjectIds.has(s.id) ? { ...s, isUserAdded: false, syncStatus: "synced" as const } : s
+      ),
+      customChapters: (store.customChapters || []).map((c: Chapter) =>
+        syncedChapterIds.has(c.id) ? { ...c, isUserAdded: false, syncStatus: "synced" as const } : c
+      ),
+      customTopics: (store.customTopics || []).map((t: Topic) =>
+        syncedTopicIds.has(t.id) ? { ...t, isUserAdded: false, syncStatus: "synced" as const } : t
+      ),
+      customQuestions: questionsSyncedOk
+        ? (store.customQuestions || []).filter((q: Question) => !syncedQIds.has(q.id))
+        : (store.customQuestions || []),
+      editedQuestions: remainingEditedQuestions,
+      cloudCacheQuestions: Array.from(cacheMap.values()),
+      deletedQuestionIds: deletesSyncedOk ? [] : (store.deletedQuestionIds || []),
+    };
+
+    try {
+      saveUserQuestionsStore(updatedStore);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha_cloud_sync_completed", { detail: { updatedStore } }));
+      }
+    } catch {}
+
+    const uploadedCount =
+      syncedSubjectIds.size +
+      syncedChapterIds.size +
+      syncedTopicIds.size +
+      (questionsSyncedOk ? uniqueQuestions.length : 0) +
+      (deletesSyncedOk ? deletedQuestionIds.length : 0);
 
     if (syncErrors.length > 0) {
       onProgress?.({
-        status: "error",
+        status: uploadedCount > 0 ? "partial_success" : "error",
         totalRecords: totalOps,
         validRecords: totalOps,
         invalidRecords: 0,
         existingRecords: 0,
-        uploadedRecords: Math.max(0, totalOps - syncErrors.length),
+        uploadedRecords: uploadedCount,
         updatedRecords: 0,
         skippedRecords: 0,
         failedRecords: syncErrors.length,
@@ -3028,8 +3234,9 @@ export async function executeSupabaseBulkSync(
       });
       return {
         success: false,
-        totalImported: totalOps,
-        errorDetails: syncErrors
+        totalImported: uploadedCount,
+        errorDetails: syncErrors,
+        updatedStore
       };
     }
 
@@ -3046,14 +3253,15 @@ export async function executeSupabaseBulkSync(
       currentBatch: 4,
       totalBatches: 4,
       progressPercentage: 100,
-      currentStatusMessage: "All data successfully synced to Supabase PostgreSQL!",
+      currentStatusMessage: "All pending data successfully pushed to Supabase!",
       errorDetails: []
     });
 
     return {
       success: true,
       totalImported: totalOps,
-      errorDetails: []
+      errorDetails: [],
+      updatedStore
     };
   } catch (err: any) {
     console.error("[SupabaseBulkSync] Error:", err);

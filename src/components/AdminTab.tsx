@@ -334,6 +334,25 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [isDeletingCloud, setIsDeletingCloud] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [syncProgress, setSyncProgress] = React.useState<SyncProgressState | null>(null);
+  const [pendingSyncCount, setPendingSyncCount] = React.useState<number>(0);
+
+  React.useEffect(() => {
+    let active = true;
+    const refreshPendingCount = () => {
+      import("../utils/supabaseSyncService")
+        .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(props.questionsStore))
+        .then((cnt) => {
+          if (active) setPendingSyncCount(cnt);
+        })
+        .catch(() => {});
+    };
+    refreshPendingCount();
+    window.addEventListener("disha_cloud_sync_completed", refreshPendingCount);
+    return () => {
+      active = false;
+      window.removeEventListener("disha_cloud_sync_completed", refreshPendingCount);
+    };
+  }, [props.questionsStore]);
 
   React.useEffect(() => {
     let mounted = true;
@@ -471,58 +490,80 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   const getSyncCost = () => {
     const customQ = props.questionsStore?.customQuestions?.length || 0;
-    const customC = props.questionsStore?.customChapters?.length || 0;
-    const customT = props.questionsStore?.customTopics?.length || 0;
-    return customQ + customC + customT;
+    const editedQ = Object.keys(props.questionsStore?.editedQuestions || {}).length;
+    const deletedQ = props.questionsStore?.deletedQuestionIds?.length || 0;
+    const customS = (props.questionsStore?.customSubjects || []).filter((s: any) => s?.syncStatus === "pending" || s?.isUserAdded).length;
+    const customC = (props.questionsStore?.customChapters || []).filter((c: any) => c?.syncStatus === "pending" || c?.isUserAdded).length;
+    const customT = (props.questionsStore?.customTopics || []).filter((t: any) => t?.syncStatus === "pending" || t?.isUserAdded).length;
+    return Math.max(pendingSyncCount, customQ + editedQ + deletedQ + customS + customC + customT);
   };
 
   const handleSyncInit = () => setShowConfirm(true);
 
   const handleSyncClick = async () => {
     setShowConfirm(false);
-    if (props.onSyncToCloud) {
-      const initialProgress: SyncProgressState = {
-        status: "validating",
-        totalRecords: getSyncCost(),
+    const initialProgress: SyncProgressState = {
+      status: "validating",
+      totalRecords: getSyncCost(),
+      validRecords: 0,
+      invalidRecords: 0,
+      existingRecords: 0,
+      uploadedRecords: 0,
+      updatedRecords: 0,
+      skippedRecords: 0,
+      failedRecords: 0,
+      currentBatch: 0,
+      totalBatches: 0,
+      progressPercentage: 0,
+      currentStatusMessage: "Validating pending local records and preparing Supabase sync...",
+      errorDetails: []
+    };
+    setSyncProgress(initialProgress);
+
+    try {
+      const { executeSupabaseBulkSync, getPendingCloudSyncCount } = await import("../utils/supabaseSyncService");
+      const report = await executeSupabaseBulkSync(props.questionsStore, (p) => setSyncProgress(p));
+      if (report.updatedStore) {
+        props.onStoreUpdated(report.updatedStore);
+      }
+      if (props.onSyncToCloud) {
+        await props.onSyncToCloud().catch(() => {});
+      }
+      const remaining = await getPendingCloudSyncCount(report.updatedStore || props.questionsStore);
+      setPendingSyncCount(remaining);
+
+      if (report.success) {
+        triggerAdminToast(
+          "success",
+          "Cloud Sync Complete",
+          report.totalImported > 0
+            ? `Pushed ${report.totalImported} pending record(s) to Supabase!`
+            : "All local data is already synchronized with Supabase!"
+        );
+      } else if (report.errorDetails?.length) {
+        triggerAdminToast(
+          "error",
+          "Cloud Sync Incomplete",
+          report.errorDetails[0] || "Some records failed to sync to Supabase."
+        );
+      }
+    } catch (err: any) {
+      setSyncProgress({
+        status: "error",
+        totalRecords: 0,
         validRecords: 0,
         invalidRecords: 0,
         existingRecords: 0,
         uploadedRecords: 0,
         updatedRecords: 0,
         skippedRecords: 0,
-        failedRecords: 0,
+        failedRecords: 1,
         currentBatch: 0,
         totalBatches: 0,
         progressPercentage: 0,
-        currentStatusMessage: "Validating data records and preparing Supabase sync...",
-        errorDetails: []
-      };
-      setSyncProgress(initialProgress);
-
-      try {
-        const { executeSupabaseBulkSync } = await import("../utils/supabaseSyncService");
-        const report = await executeSupabaseBulkSync(props.questionsStore, (p) => setSyncProgress(p));
-        if (report.success) {
-          triggerAdminToast("success", "Cloud Sync Complete", "All questions and chapters synchronized with Supabase!");
-        }
-      } catch (err: any) {
-        setSyncProgress({
-          status: "error",
-          totalRecords: 0,
-          validRecords: 0,
-          invalidRecords: 0,
-          existingRecords: 0,
-          uploadedRecords: 0,
-          updatedRecords: 0,
-          skippedRecords: 0,
-          failedRecords: 1,
-          currentBatch: 0,
-          totalBatches: 0,
-          progressPercentage: 0,
-          currentStatusMessage: `Sync failed: ${err.message || "Unknown error"}`,
-          errorDetails: [err.message || "Unknown error"]
-        });
-      }
+        currentStatusMessage: `Sync failed: ${err.message || "Unknown error"}`,
+        errorDetails: [err.message || "Unknown error"]
+      });
     }
   };
 
@@ -911,16 +952,24 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </button>
               )}
 
-              {props.onSyncToCloud && (
-                <button
-                  onClick={handleSyncInit}
-                  className="flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold text-xs transition-all active:scale-95 cursor-pointer"
-                  title="Sync to Supabase Cloud"
-                >
-                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden md:inline">Cloud Sync</span>
-                </button>
-              )}
+              <button
+                onClick={handleSyncInit}
+                className={`relative flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl font-bold text-xs transition-all active:scale-95 cursor-pointer border ${
+                  pendingSyncCount > 0
+                    ? "bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/40"
+                    : "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                }`}
+                title={pendingSyncCount > 0 ? `Push ${pendingSyncCount} pending local item(s) to Supabase` : "Sync to Supabase Cloud"}
+                aria-label="Cloud Sync"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${syncProgress && syncProgress.status === "syncing" ? "animate-spin" : ""}`} />
+                <span className="hidden md:inline">Cloud Sync</span>
+                {pendingSyncCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none bg-amber-500 text-white">
+                    {pendingSyncCount > 99 ? "99+" : pendingSyncCount}
+                  </span>
+                )}
+              </button>
 
               <button
                 onClick={toggleTheme}

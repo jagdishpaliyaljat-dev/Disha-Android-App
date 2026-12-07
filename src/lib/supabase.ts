@@ -24,8 +24,9 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-// Global fetch wrapper with 10s timeout, explicit abort reasons, and 1x GET retry on transient abort
-const SUPABASE_FETCH_TIMEOUT_MS = 10000;
+// Global fetch wrapper with method-aware timeouts (12s reads, 30s writes), explicit abort reasons, and 1x GET retry on transient abort
+const SUPABASE_READ_TIMEOUT_MS = 12000;
+const SUPABASE_WRITE_TIMEOUT_MS = 30000;
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   if (typeof AbortController === 'undefined') {
     return fetch(input, init);
@@ -33,6 +34,7 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
 
   const method = String(init?.method || 'GET').toUpperCase();
   const isIdempotent = method === 'GET' || method === 'HEAD';
+  const timeoutMs = isIdempotent ? SUPABASE_READ_TIMEOUT_MS : SUPABASE_WRITE_TIMEOUT_MS;
   const maxAttempts = isIdempotent ? 2 : 1;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -49,8 +51,8 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
       }
     }
     const timer = setTimeout(
-      () => controller.abort(new Error(`Supabase request timed out after ${SUPABASE_FETCH_TIMEOUT_MS / 1000}s`)),
-      SUPABASE_FETCH_TIMEOUT_MS
+      () => controller.abort(new Error(`Supabase request timed out after ${timeoutMs / 1000}s`)),
+      timeoutMs
     );
     try {
       return await fetch(input, { ...init, signal: controller.signal });
