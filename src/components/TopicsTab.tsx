@@ -625,17 +625,9 @@ function TopicListItem({
               </span>
             )}
           </h4>
-          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            {qCount > 0 ? (
-              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded">
-                {qCount} Qs
-              </span>
-            ) : (
-              <span className="text-[11px] text-slate-400">
-                0 Qs
-              </span>
-            )}
-          </div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+            {qCount} {qCount === 1 ? "Question" : "Questions"}
+          </p>
         </div>
       </div>
 
