@@ -3,17 +3,23 @@ name: strict-minimal-scope
 description: Use before making ANY code, config, or SQL edit in Disha to prevent fixing one bug from breaking unrelated features or overwriting shared core logic.
 ---
 
-# Strict Minimal-Scope Rule
+# Strict Minimal-Scope & Complete Double-Verification Rule
 
-**Core Principle:** Fix ONLY what was asked, in the smallest possible diff, without altering unrelated behavior or weakening existing shared contracts.
+**Core Principle:** Fix **ONLY** what the user asked for, trace **all directly connected code/DB parts** so nothing is left half-done, and **double-verify** before claiming fixed.
 
-## Mandatory Pre-Edit Rules
-1. **Lock File Scope First:** List the exact files required for the request before touching code. Never modify unrelated files, formatting, comments, or UI copy outside scope.
-2. **No Opportunistic Refactors:** Do not rewrite working surrounding functions or rename symbols/routes unless directly required by the task.
-3. **Protect Shared Core Contracts:** When touching shared auth/RLS/admin/storage code (`is_admin()`, `profiles` policies, `App.tsx`, `studentCrmService.ts`, `userManagementStorage.ts`, payment/coupon services), read the full existing conditions first and never drop existing role checks, email fallbacks, or safety guards.
-4. **DB & App Parity:** Any new or updated `supabase/migrations/*.sql` rule must preserve prior admin/staff permissions (`staff_role`, admin emails, `app_metadata.role`) and must be applied/verified against live Supabase before claiming the feature works end-to-end.
+## 1. Mandatory Pre-Edit Trace (No Half-Done Fixes)
+1. **Understand Exact User Request:** Lock the exact bug/feature asked. Never touch unrelated features, UI copy, or surrounding code.
+2. **Trace All Directly Related Parts:** Before editing, inspect every caller, consumer, storage layer, and DB policy/RPC directly connected to the bug so no half-fix breaks a linked path.
+3. **Lock File Scope First:** List the minimal set of files that must change. Do not refactor unrelated files or remove existing role checks, email fallbacks, or safety guards (`is_admin()`, `profiles` RLS, `App.tsx`, `studentCrmService.ts`, `userManagementStorage.ts`, payment/coupon services).
 
-## Mandatory Post-Edit Verification
-1. **Audit Your Own Diff:** Run `git diff --stat` (and `git diff` on shared files) to confirm **zero** unintended files or lines were changed. Revert anything out of scope immediately.
-2. **Verify Without Breaking Existing Behavior:** Run targeted tests and/or TypeScript syntax checks covering both the fixed bug and adjacent shared flows.
-3. **Report Exact Scope:** Always list the exact modified files in the final response.
+## 2. Minimal Surgical Edits
+1. Use targeted `edit_file` changes — never rewrite whole files for a small fix.
+2. **DB & App Parity:** If a fix touches Supabase (`supabase/migrations/*.sql`), verify whether it must be applied to live DB (`apply_migration` / `execute_sql`) and keep prior admin/staff permissions (`staff_role`, admin emails, `app_metadata.role`) intact.
+
+## 3. Mandatory Double Verification (Before Saying "Done")
+1. **Check Your Own Diff:** Run `git diff --stat` (and `git diff` on shared files) to prove **zero** unintended files or lines were touched. Revert anything out of scope immediately.
+2. **Verify All Connected Flows (Twice):**
+   - Run TypeScript check (`npx tsc --noEmit`) or syntax verification (`esbuild`).
+   - Run relevant Vitest suites covering both the fix and directly connected modules.
+   - For DB/API fixes, run a read-only live probe (`execute_sql` / `curl`) to confirm the live system actually works end-to-end.
+3. **Report Proof:** Always list the exact modified files and actual observed command/test results. Never claim "fixed" without double-verified proof.
