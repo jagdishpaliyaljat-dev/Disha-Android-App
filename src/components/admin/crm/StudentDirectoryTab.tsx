@@ -45,7 +45,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
     sortBy: 'created_at',
     sortDir: 'desc',
     page: 1,
-    pageSize: 20,
+    pageSize: 100,
   });
 
   const [rows, setRows] = useState<StudentDirectoryRow[]>([]);
@@ -256,7 +256,15 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       {/* Minimalist Meta Strip */}
       <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
         <span>
-          <strong>{total}</strong> students
+          {total > rows.length && rows.length > 0 ? (
+            <>
+              Showing <strong>{(query.page - 1) * query.pageSize + 1}–{Math.min(total, (query.page - 1) * query.pageSize + rows.length)}</strong> of <strong>{total}</strong> students
+            </>
+          ) : (
+            <>
+              <strong>{total}</strong> students
+            </>
+          )}
           {duplicateEmailTotal > 0 && (
             <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold">
               ⚠️ {duplicateEmailTotal} duplicate email
