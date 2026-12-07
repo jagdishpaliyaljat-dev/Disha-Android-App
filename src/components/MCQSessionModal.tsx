@@ -2027,30 +2027,47 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         id="session-summary-screen"
         className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full"
       >
-        <header className="sticky top-0 z-[110] bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-4 py-2.5 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Exit analysis report"
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center transition-all active:scale-90 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="flex-1 px-4 text-center min-w-0">
-            <h2 className="text-sm font-black text-slate-900 dark:text-slate-50 truncate">
-              Analysis Report
-            </h2>
-            <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest">
-              Performance Summary
-            </p>
-          </div>
-          <div className="w-11" />
+        {/* Minimal Sticky Header */}
+        <header className="sticky top-0 z-[110] bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+          <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Exit analysis report"
+              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] dark:hover:text-[#A78BFA] flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            >
+              <ArrowLeft className="w-4.5 h-4.5" />
+            </button>
+            <div className="flex-1 text-center min-w-0">
+              <h2 className="text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight truncate">
+                Analysis Report
+              </h2>
+              <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest leading-none mt-0.5">
+                Performance Summary
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const title = `I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
+                const text = `Score: ${totalCorrect}/${questions.length} | Accuracy: ${sessionAccuracy}% | Time: ${formatTime(elapsedSeconds)}.\nPractice with me on Disha PYQ:`;
+                setShareData({
+                  title,
+                  text,
+                  url: window.location.origin,
+                  category: "Quiz Scorecard",
+                });
+              }}
+              aria-label="Share analysis report"
+              className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#241D48] border border-[#7045D8]/20 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto overscroll-y-contain flex flex-col items-center justify-start p-3 sm:p-6 w-full">
-        {/* Framer-Motion Confetti Animation for 100% Accuracy Perfect Score */}
+        <div className="flex-1 overflow-y-auto overscroll-y-contain flex flex-col items-center justify-start px-3.5 py-4 sm:p-6 w-full">
+        {/* Confetti Animation for 100% Accuracy Perfect Score */}
         {showPerfectCelebration && (
           <MotionConfettiCelebration
             isOpen={showPerfectCelebration}
@@ -2063,240 +2080,208 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           />
         )}
 
-        {/* Decorative Background for Results (DISHA Burgundy & Gold ambient glow) */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[450px] bg-gradient-to-b from-[#7045D8]/10 via-[#A78BFA]/5 to-transparent dark:from-[#7045D8]/15 dark:via-[#5B32BF]/5 rounded-full blur-[120px]" />
-        </div>
-
-        <div className="w-full max-w-2xl space-y-4 sm:space-y-6 pb-[calc(env(safe-area-inset-bottom,20px)+64px)] relative z-10">
-          {/* Guest User Login CTA Banner */}
+        <div className="w-full max-w-2xl space-y-4 pb-[calc(env(safe-area-inset-bottom,20px)+56px)]">
+          {/* Guest User Login CTA Banner (English-only UI) */}
           {!isProfileAuthenticated(userProfile) && (
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#7045D8]/15 via-[#7045D8]/20 to-[#7045D8]/15 border border-[#7045D8]/40 text-slate-900 dark:text-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
+              className="p-3.5 rounded-2xl bg-[#7045D8]/8 dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-amber-300 flex items-center justify-center shrink-0 shadow-sm">
-                  <Sparkles className="w-5 h-5" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 text-left">
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
-                    अतिथि मोड: अपना स्कोर व रैंक सुरक्षित करें!
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 leading-tight">
+                    Guest Mode: Save your score & rank
                   </h4>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                    लॉगिन करने पर आपके अंक All-Rajasthan रैंक और मिस्टेक बैंक में हमेशा सुरक्षित रहेंगे।
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
+                    Sign in to keep your All-Rajasthan rank and mistake bank synced.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenLogin?.()}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-transform"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shrink-0 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>लॉगिन करें</span>
+                <span>Sign In</span>
               </button>
             </motion.div>
           )}
 
-          {/* Top Results Card: High-Fidelity Performance Summary */}
-          <motion.div 
-            initial={{ y: 20, opacity: 0 }}
+          {/* Hero Performance Summary Card (Minimal Textbook Style) */}
+          <motion.section
+            initial={{ y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_12px_32px_rgba(128,0,32,0.06)] dark:shadow-none text-center space-y-3.5 sm:space-y-4 overflow-hidden relative"
+            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-6 shadow-xs relative overflow-hidden space-y-4"
           >
-            {/* DISHA Brand Gradient Top Accent Line & Subtle Gold Glow */}
-            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#7045D8]" />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#A78BFA]/10 rounded-full blur-[60px] pointer-events-none" />
-            
-            <motion.div 
-              initial={{ scale: 0, rotate: -15 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", damping: 12, delay: 0.2 }}
-              className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#520014] text-[#E5B869] border border-[#A78BFA]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#7045D8]/25 relative"
-            >
-              <Trophy className="w-6 h-6 sm:w-7 sm:h-7 text-[#E5B869]" />
-              <div className="absolute -top-1 -right-1 w-4.5 h-4.5 bg-[#A78BFA] rounded-full border-2 border-white dark:border-[#1A1417] flex items-center justify-center">
-                <Check className="w-2.5 h-2.5 text-[#520014]" strokeWidth={3.5} />
-              </div>
-            </motion.div>
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#7045D8]" />
 
-            <div className="space-y-1 relative z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[11px] font-black uppercase tracking-[0.2em] text-[#7045D8] dark:text-[#A78BFA] font-mono shadow-sm">
-                <Sparkles className="w-3 h-3 text-amber-500" />
-                {session.isSmartTest ? "Mastery Achieved" : isTestMode ? "Examination Finalized" : "Practice Session Completed"}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight pt-0.5">
-                {sessionAccuracy >= 80 ? "Outstanding Mastery!" : sessionAccuracy >= 50 ? "Solid Progress!" : "Keep Pushing Forward!"}
-              </h2>
-              <div className="text-[11px] font-bold text-slate-500 dark:text-[#9E8E95] flex items-center justify-center gap-1.5 flex-wrap px-2">
-                <span className="text-slate-900 dark:text-slate-100">{session.title}</span>
-                {session.subtitle && (
-                  <>
-                    <span className="w-1 h-1 rounded-full bg-[#A78BFA]" />
-                    <span>{session.subtitle}</span>
-                  </>
-                )}
+            {/* Top Header Row: Status + Title + Circular Accuracy Ring */}
+            <div className="flex items-center justify-between gap-4 pt-1">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#7045D8]/10 dark:bg-[#241D48] text-[11px] font-extrabold uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+                  <Trophy className="w-3 h-3" />
+                  <span>{session.isSmartTest ? "Mastery Achieved" : isTestMode ? "Exam Finalized" : "Practice Completed"}</span>
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight">
+                  {sessionAccuracy >= 80 ? "Outstanding Mastery!" : sessionAccuracy >= 50 ? "Solid Progress!" : "Keep Pushing Forward!"}
+                </h2>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                  {session.title}{session.subtitle ? ` • ${session.subtitle}` : ""}
+                </p>
+              </div>
+
+              {/* Clean Circular Accuracy Ring */}
+              <div className="relative w-20 h-20 sm:w-22 sm:h-22 shrink-0 flex items-center justify-center">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="42"
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-slate-100 dark:text-[#241D48]"
+                    strokeWidth="8"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="42"
+                    fill="none"
+                    stroke="currentColor"
+                    className={
+                      sessionAccuracy >= 75
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : sessionAccuracy >= 50
+                        ? "text-[#7045D8] dark:text-[#A78BFA]"
+                        : "text-rose-600 dark:text-rose-400"
+                    }
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 42}
+                    strokeDashoffset={2 * Math.PI * 42 * (1 - Math.min(100, Math.max(0, sessionAccuracy)) / 100)}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white leading-none">
+                    {sessionAccuracy}%
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
+                    Accuracy
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Main Score & Accuracy Grid */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch pt-0.5 relative z-10">
-              <div className="bg-slate-100 dark:bg-[#241D48] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#7045D8] dark:text-[#A78BFA] mb-1">
-                  Score Achieved
-                </span>
-                <div className="flex items-baseline gap-1 font-mono">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-50">
+            {/* Score & Time Summary Strip */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#241D48] border border-slate-200/80 dark:border-[#31275E] flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                    Score
+                  </span>
+                  <span className="text-base sm:text-lg font-black font-mono text-slate-900 dark:text-slate-50">
                     {totalCorrect}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
-                    / {questions.length}
+                    <span className="text-xs font-bold text-slate-400 dark:text-slate-400"> / {questions.length}</span>
                   </span>
                 </div>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
-                  {Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}% Marks
+                <span className="px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black font-mono">
+                  {Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%
                 </span>
               </div>
 
-              <div className="bg-slate-100 dark:bg-[#241D48] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-slate-200 dark:border-[#31275E] flex flex-col items-center justify-center">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#7045D8] dark:text-[#A78BFA] mb-1">
-                  Accuracy Rate
-                </span>
-                <div className="flex items-baseline gap-0.5 font-mono">
-                  <span className={`text-2xl sm:text-3xl font-black ${
-                    sessionAccuracy >= 75 ? 'text-emerald-700 dark:text-emerald-400' :
-                    sessionAccuracy >= 50 ? 'text-[#7045D8] dark:text-[#A78BFA]' :
-                    'text-rose-700 dark:text-rose-400'
-                  }`}>
-                    {sessionAccuracy}
+              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#241D48] border border-slate-200/80 dark:border-[#31275E] flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                    Total Time
                   </span>
-                  <span className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">%</span>
+                  <span className="text-base sm:text-lg font-black font-mono text-slate-900 dark:text-slate-50">
+                    {formatTime(elapsedSeconds)}
+                  </span>
                 </div>
-                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                  {sessionAccuracy >= 75 ? "Target Benchmark Achieved" : sessionAccuracy >= 50 ? "Average Pace" : "Focus on Revision"}
-                </span>
+                <Clock className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
               </div>
             </div>
 
-            {/* Celebration Highlight Card (100% Accuracy) */}
-            {is100Accuracy && (
-              <motion.div
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.35 }}
-                className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#7045D8]/10 via-[#A78BFA]/20 to-[#7045D8]/10 border border-[#A78BFA]/40 flex items-center gap-3 text-left shadow-sm relative overflow-hidden"
-              >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7045D8] to-[#520014] border border-[#A78BFA] text-[#E5B869] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5 fill-current" />
+            {/* 4-Column Compact Metrics */}
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { label: "Correct", val: totalCorrect, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-900/40" },
+                { label: "Wrong", val: totalWrong, color: "text-rose-700 dark:text-rose-400", bg: "bg-rose-50/70 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-900/40" },
+                { label: "Skipped", val: totalSkipped, color: "text-slate-700 dark:text-slate-300", bg: "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]" },
+                { label: "Avg / Q", val: `${avgTimePerQuestion}s`, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#7045D8]/5 dark:bg-[#241D48] border-[#7045D8]/20 dark:border-[#31275E]" },
+              ].map((m) => (
+                <div
+                  key={m.label}
+                  className={`${m.bg} border rounded-xl py-2 px-1.5 text-center`}
+                >
+                  <span className={`text-base sm:text-lg font-black font-mono block leading-tight ${m.color}`}>
+                    {m.val}
+                  </span>
+                  <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mt-0.5">
+                    {m.label}
+                  </span>
                 </div>
-                
-                <div className="flex-1 min-w-0 relative z-10">
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-[0.15em] text-[#7045D8] dark:text-[#A78BFA] font-mono">100% Accuracy</span>
-                    <span className="w-1 h-1 rounded-full bg-[#A78BFA]" />
-                    <span className="text-[11px] font-black uppercase tracking-[0.15em] text-[#7045D8] dark:text-[#A78BFA] font-mono">Perfect Score!</span>
-                  </div>
-                  <div className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#A78BFA]/20 border border-[#A78BFA]/30 text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider mb-1">
-                    Flawless
-                  </div>
-                  <p className="text-[11px] text-slate-900 dark:text-slate-100 font-bold leading-tight">
-                    Outstanding performance! You answered all questions correctly.
-                  </p>
-                </div>
+              ))}
+            </div>
 
+            {/* 100% Accuracy Highlight (only when earned) */}
+            {is100Accuracy && (
+              <div className="p-3 rounded-xl bg-[#7045D8]/8 dark:bg-[#241D48] border border-[#7045D8]/25 dark:border-[#31275E] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA]">100% Perfect Score!</p>
+                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">All questions answered correctly</p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowPerfectCelebration(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-[11px] uppercase tracking-wider active:scale-95 transition-all shadow cursor-pointer relative z-10 flex items-center gap-1.5 border border-[#A78BFA]/40"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-[11px] shrink-0 cursor-pointer active:scale-95 transition-transform"
                 >
-                  <span>Replay</span>
-                  <span>🎉</span>
+                  Replay
                 </button>
-              </motion.div>
+              </div>
             )}
 
-            {/* Best Streak Combo Card in Practice Summary */}
+            {/* Best Streak Pill (only when maxStreak >= 3) */}
             {maxStreak >= 3 && (
-              <motion.div
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-500/30 flex items-center justify-between text-left shadow-sm relative overflow-hidden"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-                    {maxStreak >= 10 ? "👑" : maxStreak >= 5 ? "⚡" : "🔥"}
-                  </div>
-                  <div>
-                    <h5 className="text-xs font-black text-amber-900 dark:text-amber-200 uppercase tracking-wider font-hindi">
-                      Best Streak
-                    </h5>
-                    <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                      Consecutive correct answers
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
-                    {maxStreak}
-                  </span>
-                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 block">
-                    इन अ रो
+              <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span className="text-xs font-black text-amber-900 dark:text-amber-200">
+                    Best Streak
                   </span>
                 </div>
-              </motion.div>
+                <span className="text-xs font-black font-mono text-amber-700 dark:text-amber-300">
+                  {maxStreak} in a row
+                </span>
+              </div>
             )}
 
-            {/* Quick Stats Grid (2x2) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 pt-0.5 relative z-10">
-              {[
-                { label: "CORRECT", val: totalCorrect, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50/70 dark:bg-emerald-950/20", border: "border-emerald-200 dark:border-emerald-900/40", icon: CheckCircle2 },
-                { label: "INCORRECT", val: totalWrong, color: "text-rose-700 dark:text-rose-400", bg: "bg-rose-50/70 dark:bg-rose-950/20", border: "border-rose-200 dark:border-rose-900/40", icon: XCircle },
-                { label: "SKIPPED", val: totalSkipped, color: "text-stone-700 dark:text-stone-300", bg: "bg-slate-100 dark:bg-[#241D48]", border: "border-slate-200 dark:border-[#31275E]", icon: Filter },
-                { label: "AVG / Q", val: `${avgTimePerQuestion}s`, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-slate-100 dark:bg-[#241D48]", border: "border-slate-200 dark:border-[#31275E]", icon: Clock },
-              ].map((m, i) => {
-                const Icon = m.icon;
-                return (
-                  <div 
-                    key={i} 
-                    className={`${m.bg} border ${m.border} rounded-xl sm:rounded-2xl py-2 px-2.5 sm:py-2.5 sm:px-3 flex flex-col items-center justify-center transition-all`}
-                  >
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <Icon className={`w-3.5 h-3.5 ${m.color}`} />
-                      <span className={`text-xl sm:text-2xl font-black font-mono ${m.color}`}>
-                        {m.val}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
-                      {m.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Action Buttons (Consistent dimensions, DISHA brand colours) */}
-            <div className="flex flex-col gap-2 pt-2 relative z-10">
-              <motion.button
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
+            {/* Primary Action Buttons */}
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
                 onClick={onClose}
-                className="w-full h-11 sm:h-12 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-[#7045D8]/20 flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer border border-[#A78BFA]/40"
+                className="w-full h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-[#E5B869]">
-                  <Home className="w-3.5 h-3.5" />
-                </div>
+                <Home className="w-4 h-4" />
                 <span>Return to Dashboard</span>
-              </motion.button>
+              </button>
 
               <div className={`grid ${wrongQuestionIds.length > 0 ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
-                <motion.button
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
+                <button
+                  type="button"
                   onClick={() => {
-                    const title = `🎯 I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
+                    const title = `I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
                     const text = `Score: ${totalCorrect}/${questions.length} | Accuracy: ${sessionAccuracy}% | Time: ${formatTime(elapsedSeconds)}.\nPractice with me on Disha PYQ:`;
                     setShareData({
                       title,
@@ -2305,16 +2290,15 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       category: "Quiz Scorecard",
                     });
                   }}
-                  className="h-11 px-3 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] rounded-xl font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer border border-[#A78BFA]/40"
+                  className="h-10 px-3 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer border border-slate-200 dark:border-[#31275E]"
                 >
-                  <Share2 className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                  <Share2 className="w-3.5 h-3.5" />
                   <span>Share Result</span>
-                </motion.button>
+                </button>
 
                 {wrongQuestionIds.length > 0 && (
-                  <motion.button
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
+                  <button
+                    type="button"
                     onClick={() => {
                       onStartNewSession({
                         title: `Review Mistakes (${wrongQuestionIds.length})`,
@@ -2324,179 +2308,117 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         shuffleQuestions: true,
                       });
                     }}
-                    className="h-11 px-3 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer border border-rose-200 dark:border-rose-800"
+                    className="h-10 px-3 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer border border-rose-200 dark:border-rose-800/60"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Review Errors ({wrongQuestionIds.length})</span>
-                  </motion.button>
+                  </button>
                 )}
               </div>
             </div>
-          </motion.div>
+          </motion.section>
 
-          {/* Performance Visualization Dashboard */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
+          {/* Compact Performance Breakdown Card */}
+          <motion.section
+            initial={{ y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
+            transition={{ delay: 0.08 }}
+            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4"
           >
-            {/* Analytics Header */}
-            <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-[#31275E] pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] border border-[#A78BFA]/40 flex items-center justify-center">
-                  <Target className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider">
-                    Performance Analytics
-                  </h3>
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                    Attempt breakdown & examination readiness
-                  </p>
-                </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider">
+                  Performance Breakdown
+                </h3>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#241D48] border border-[#A78BFA]/30 text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] font-mono">
-                {sessionAccuracy}% ACC
+              <span className="text-[11px] font-bold font-mono text-slate-500 dark:text-slate-400">
+                {totalAttempted}/{questions.length} Attempted
               </span>
             </div>
 
-            {/* 1. Proportional Attempt Distribution Bar */}
+            {/* Proportional Attempt Bar */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-slate-900 dark:text-slate-100">Attempt Distribution</span>
-                <span className="text-slate-500 dark:text-slate-400 font-mono">
-                  {totalAttempted}/{questions.length} Attempted ({Math.round((totalAttempted / Math.max(1, questions.length)) * 100)}%)
-                </span>
-              </div>
-              
-              <div className="h-3.5 w-full bg-slate-100 dark:bg-[#241D48] rounded-full overflow-hidden flex border border-slate-200/80 dark:border-[#31275E]">
+              <div className="h-2.5 w-full bg-slate-100 dark:bg-[#241D48] rounded-full overflow-hidden flex">
                 {totalCorrect > 0 && (
-                  <div 
-                    style={{ width: `${(totalCorrect / questions.length) * 100}%` }} 
-                    className="h-full bg-emerald-600 transition-all duration-500" 
-                    title={`Correct: ${totalCorrect}`}
+                  <div
+                    style={{ width: `${(totalCorrect / Math.max(1, questions.length)) * 100}%` }}
+                    className="h-full bg-emerald-600 transition-all duration-500"
                   />
                 )}
                 {totalWrong > 0 && (
-                  <div 
-                    style={{ width: `${(totalWrong / questions.length) * 100}%` }} 
-                    className="h-full bg-rose-600 transition-all duration-500" 
-                    title={`Incorrect: ${totalWrong}`}
+                  <div
+                    style={{ width: `${(totalWrong / Math.max(1, questions.length)) * 100}%` }}
+                    className="h-full bg-rose-600 transition-all duration-500"
                   />
                 )}
                 {totalSkipped > 0 && (
-                  <div 
-                    style={{ width: `${(totalSkipped / questions.length) * 100}%` }} 
-                    className="h-full bg-slate-200 dark:bg-[#31275E] transition-all duration-500" 
-                    title={`Skipped: ${totalSkipped}`}
+                  <div
+                    style={{ width: `${(totalSkipped / Math.max(1, questions.length)) * 100}%` }}
+                    className="h-full bg-slate-300 dark:bg-[#31275E] transition-all duration-500"
                   />
                 )}
               </div>
 
-              {/* Distribution Legend */}
-              <div className="flex items-center justify-between text-[11px] font-bold pt-0.5 flex-wrap gap-1">
-                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <div className="flex items-center justify-between text-[11px] font-bold flex-wrap gap-2">
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                   <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                  <span>Correct: {totalCorrect} ({Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
+                  Correct {Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%
+                </span>
+                <span className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
                   <span className="w-2 h-2 rounded-full bg-rose-600" />
-                  <span>Wrong: {totalWrong} ({Math.round((totalWrong / Math.max(1, questions.length)) * 100)}%)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-slate-500 dark:text-[#9E8E95]">
-                  <span className="w-2 h-2 rounded-full bg-slate-200 dark:bg-[#31275E]" />
-                  <span>Skipped: {totalSkipped} ({Math.round((totalSkipped / Math.max(1, questions.length)) * 100)}%)</span>
-                </div>
+                  Wrong {Math.round((totalWrong / Math.max(1, questions.length)) * 100)}%
+                </span>
+                <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-[#31275E]" />
+                  Skipped {Math.round((totalSkipped / Math.max(1, questions.length)) * 100)}%
+                </span>
               </div>
             </div>
 
-            {/* 2. Target Benchmark Meter */}
-            <div className="space-y-1.5 pt-1">
+            {/* Target Benchmark (75%) */}
+            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center justify-between text-[11px] font-bold">
-                <div className="flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
+                <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
                   <Award className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Target Benchmark (75% Accuracy)</span>
-                </div>
-                <span className={`font-mono ${sessionAccuracy >= 75 ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#7045D8] dark:text-[#A78BFA]'}`}>
-                  {sessionAccuracy >= 75 ? `+${sessionAccuracy - 75}% Above Benchmark` : `${75 - sessionAccuracy}% to Target`}
+                  Target Benchmark (75%)
+                </span>
+                <span className={`font-mono ${sessionAccuracy >= 75 ? "text-emerald-700 dark:text-emerald-400" : "text-[#7045D8] dark:text-[#A78BFA]"}`}>
+                  {sessionAccuracy >= 75 ? `+${sessionAccuracy - 75}% Above` : `${75 - sessionAccuracy}% to Target`}
                 </span>
               </div>
-              <div className="relative h-2 w-full bg-slate-100 dark:bg-[#241D48] rounded-full overflow-hidden border border-slate-200/80 dark:border-[#31275E]">
-                <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-[#7045D8] dark:bg-[#7045D8] z-10" />
+              <div className="relative h-2 w-full bg-slate-100 dark:bg-[#241D48] rounded-full overflow-hidden">
+                <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-[#7045D8] z-10" />
                 <div
                   style={{ width: `${Math.min(100, sessionAccuracy)}%` }}
                   className={`h-full transition-all duration-500 ${
                     sessionAccuracy >= 75
                       ? "bg-emerald-600"
                       : sessionAccuracy >= 50
-                      ? "bg-[#A78BFA]"
+                      ? "bg-[#7045D8]"
                       : "bg-rose-600"
                   }`}
                 />
               </div>
             </div>
 
-            {/* 3. Time Management Summary */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
-                  <Clock className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block leading-none mb-1">
-                    Total Time
-                  </span>
-                  <span className="text-sm font-black font-mono text-slate-900 dark:text-slate-50 block leading-none">
-                    {formatTime(elapsedSeconds)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block leading-none mb-1">
-                    Avg Pace / Q
-                  </span>
-                  <span className="text-sm font-black font-mono text-slate-900 dark:text-slate-50 block leading-none">
-                    {avgTimePerQuestion}s
-                  </span>
-                </div>
-              </div>
+            {/* Concise Insight */}
+            <div className="p-3 rounded-xl bg-[#7045D8]/6 dark:bg-[#241D48] border-l-3 border-[#7045D8] flex items-start gap-2.5">
+              <TrendingUp className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0 mt-0.5" />
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                {sessionAccuracy >= 85
+                  ? "Excellent accuracy and strong conceptual clarity. Keep this precision across full-length tests."
+                  : sessionAccuracy >= 65
+                  ? `Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
+                  : totalSkipped > questions.length * 0.35
+                  ? `High unattempted rate (${totalSkipped} skipped). Revisit syllabus topics to increase attempt volume.`
+                  : `Prioritize targeted revision: ${totalWrong} questions need review. Check Mastery Keys in the solution audit below.`}
+              </p>
             </div>
-
-            {/* 4. Strategic Performance Insights */}
-            <div className="p-3 rounded-xl bg-gradient-to-r from-[#7045D8]/10 via-[#FAF5ED] to-[#7045D8]/5 dark:from-[#7045D8]/20 dark:via-[#1D1619] dark:to-[#7045D8]/10 border border-[#A78BFA]/30 flex items-start gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#7045D8] text-[#E5B869] flex items-center justify-center shrink-0 mt-0.5">
-                <TrendingUp className="w-3.5 h-3.5" />
-              </div>
-              <div className="space-y-0.5 min-w-0">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#7045D8] dark:text-[#A78BFA]">
-                  Performance Insight
-                </span>
-                <p className="text-[11px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                  {sessionAccuracy >= 85
-                    ? "🔥 Excellent accuracy and strong conceptual clarity. Keep this precision level across full length tests."
-                    : sessionAccuracy >= 65
-                    ? `🎯 Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
-                    : totalSkipped > questions.length * 0.35
-                    ? `⚡ High unattempted rate (${totalSkipped} questions). Revisit syllabus topics to increase overall attempt volume.`
-                    : `💡 Prioritize targeted revision: ${totalWrong} questions require concept re-reading. Check the Mastery Keys in the audit below.`}
-                </p>
-              </div>
-            </div>
-          </motion.div>
+          </motion.section>
 
           {/* Live Aspirants Leaderboard */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.25 }}
-            id="session-leaderboard-section"
-          >
+          <div id="session-leaderboard-section">
             <SessionLeaderboard
               testId={session.testId || (session as any).id || session.title}
               testTitle={session.title}
@@ -2507,82 +2429,69 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               userProfile={userProfile}
               allowCloudWrite={false}
             />
-          </motion.div>
+          </div>
 
-          {/* Performance Grid Section */}
-          <motion.div 
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-5"
-          >
-            <div className="space-y-3">
-              <div>
-                <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-[0.15em]">
-                  Performance Grid
-                </h3>
-                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mt-0.5 tracking-wider">
-                  Quick jump to question review
-                </p>
-              </div>
-
-              {/* Zero-Pill Legend */}
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="flex items-center gap-1.5 text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
-                  <span>Correct</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-black text-rose-700 dark:text-rose-400 uppercase tracking-widest">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-600 shadow-[0_0_8px_rgba(244,63,94,0.4)]" />
-                  <span>Wrong</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-500 dark:text-[#9E8E95] uppercase tracking-widest">
-                  <div className="w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-[#31275E]" />
-                  <span>Skipped</span>
-                </div>
+          {/* Question Navigator Grid */}
+          <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider">
+                Question Grid
+              </h3>
+              <div className="flex items-center gap-3 text-[11px] font-bold">
+                <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  Correct
+                </span>
+                <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
+                  <span className="w-2 h-2 rounded-full bg-rose-600" />
+                  Wrong
+                </span>
+                <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-[#31275E]" />
+                  Skipped
+                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
               {questions.map((q, idx) => {
                 const res = sessionResults[q.id];
-                let btnClass = "bg-slate-100 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-500 dark:text-slate-400";
+                let btnClass = "bg-slate-100 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-400";
                 if (res) {
-                  btnClass = res.isCorrect 
-                    ? "bg-emerald-600 border-emerald-600 text-white shadow-md shadow-emerald-600/20" 
-                    : "bg-rose-600 border-rose-600 text-white shadow-md shadow-rose-600/20";
+                  btnClass = res.isCorrect
+                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    : "bg-rose-600 border-rose-600 text-white";
                 }
 
                 return (
-                  <motion.button
+                  <button
                     key={`${q.id}-${idx}`}
-                    whileHover={{ y: -2, scale: 1.05 }}
-                    whileTap={{ scale: 0.9 }}
+                    type="button"
                     onClick={() => {
                       const el = document.getElementById(`analytics-q-${q.id}`);
                       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                     }}
-                    className={`aspect-square rounded-xl sm:rounded-2xl text-[12px] font-black font-mono border-2 flex items-center justify-center transition-all cursor-pointer ${btnClass}`}
+                    className={`aspect-square rounded-xl text-xs font-black font-mono border flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${btnClass}`}
                   >
                     {idx + 1}
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
-          </motion.div>
+          </section>
 
-          {/* Detailed Question Solutions Section */}
-          <div className="space-y-4" id="each-question-analytics-section">
-            <div className="flex items-center justify-between gap-4 px-2">
+          {/* Solution Audit (Textbook Review) */}
+          <section className="space-y-3.5" id="each-question-analytics-section">
+            <div className="flex items-center justify-between gap-3 px-1">
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
                 Solution Audit
               </h3>
-              <div className="h-[1px] flex-1 bg-slate-200 dark:border-[#31275E]" />
+              <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
             </div>
 
-            {/* Segmented Filter Control (DISHA 20-20 Burgundy Styling) */}
-            <div className="p-1 bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl flex items-center gap-1">
+            {/* Segmented Filter Control */}
+            <div className="p-1 bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl grid grid-cols-4 gap-1">
               {[
                 { id: "all", label: "All", count: questions.length },
                 { id: "wrong", label: "Wrong", count: totalWrong },
@@ -2591,18 +2500,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               ].map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setAnalyticsFilter(tab.id as any)}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                     analyticsFilter === tab.id
-                      ? "bg-[#7045D8] text-white shadow-sm"
-                      : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      ? "bg-[#7045D8] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`px-1.5 rounded-md text-[11px] font-mono ${
-                    analyticsFilter === tab.id 
-                      ? "bg-[#A78BFA]/30 text-white" 
-                      : "bg-slate-200/50 dark:bg-[#241D48] text-slate-500 dark:text-slate-400"
+                  <span className={`px-1.5 rounded text-[10px] font-mono ${
+                    analyticsFilter === tab.id
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-200/80 dark:bg-[#1B1536] text-slate-600 dark:text-slate-400"
                   }`}>
                     {tab.count}
                   </span>
@@ -2610,8 +2520,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               ))}
             </div>
 
-            {/* List of Detailed Question Analytics Cards */}
-            <div className="space-y-4">
+            {/* Question Audit Cards */}
+            <div className="space-y-3.5">
               {filteredAnalyticsQuestions.map((q, idx) => {
                 const questionNumber = questions.findIndex((item) => item.id === q.id) + 1;
                 const result = sessionResults[q.id];
@@ -2622,39 +2532,34 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 const isQBookmarked = Boolean(progressStore[q.id]?.bookmarked);
 
                 return (
-                  <motion.div
+                  <div
                     key={`${q.id}-${idx}`}
-                    initial={{ y: 24, opacity: 0 }}
-                    whileInView={{ y: 0, opacity: 1 }}
-                    viewport={{ once: true, margin: "-100px" }}
                     id={`analytics-q-${q.id}`}
-                    className="bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col"
+                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-hidden shadow-xs flex flex-col"
                   >
-                    {/* Audit Card Header */}
-                    <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200/80 dark:border-[#31275E] flex items-center justify-between gap-3 bg-slate-100/50 dark:bg-[#241D48]/50">
+                    {/* Card Header */}
+                    <div className="px-4 py-2.5 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#241D48]/60">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8] text-white font-mono font-black text-xs flex items-center justify-center border border-[#A78BFA]/30">
+                        <span className="w-8 h-8 rounded-lg bg-[#7045D8] text-white font-mono font-black text-xs flex items-center justify-center">
                           #{questionNumber}
                         </span>
-                        
-                        <div className="flex flex-col">
-                          <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest leading-none mb-1">Question Status</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {wasAttempted ? (
-                            <div className="flex items-center gap-2">
-                              <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1.5 ${
-                                isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
-                              }`}>
-                                {isCorrect ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-                                {isCorrect ? "Correct" : "Incorrect"}
-                              </span>
-                              {questionTimes[q.id] !== undefined && (
-                                <span className="text-[11px] font-black font-mono bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] px-2 py-0.5 rounded-md flex items-center gap-1">
-                                  <Clock size={11} /> {questionTimes[q.id]}s
-                                </span>
-                              )}
-                            </div>
+                            <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md inline-flex items-center gap-1 ${
+                              isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+                            }`}>
+                              {isCorrect ? <CheckCircle2 size={11} /> : <XCircle size={11} />}
+                              {isCorrect ? "Correct" : "Incorrect"}
+                            </span>
                           ) : (
-                            <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-500 text-white">Skipped</span>
+                            <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-500 text-white">
+                              Skipped
+                            </span>
+                          )}
+                          {questionTimes[q.id] !== undefined && (
+                            <span className="text-[11px] font-bold font-mono bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                              <Clock size={10} /> {questionTimes[q.id]}s
+                            </span>
                           )}
                         </div>
                       </div>
@@ -2665,17 +2570,17 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         currentTag={progressStore[q.id]?.bookmarkTag}
                         onToggleBookmark={onToggleBookmark}
                         size="md"
-                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-all cursor-pointer relative ${
+                        className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer relative ${
                           isQBookmarked
-                            ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md shadow-[#7045D8]/20"
-                            : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-500"
+                            ? "bg-[#7045D8] border-[#7045D8] text-white"
+                            : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-500 dark:text-slate-400"
                         }`}
                       />
                     </div>
 
-                    <div className="p-4 sm:p-6 space-y-5">
-                      {/* Question Content */}
-                      <div className="font-hindi text-slate-900 dark:text-slate-50 text-sm sm:text-base font-black leading-relaxed">
+                    <div className="p-4 sm:p-5 space-y-4">
+                      {/* Question Text */}
+                      <div className="font-hindi text-slate-900 dark:text-slate-50 text-sm sm:text-base font-bold leading-relaxed">
                         <ParsedQuestion text={q.text} fontSizeClass="text-sm sm:text-base" question={q} />
                       </div>
 
@@ -2685,60 +2590,60 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                           const order = shuffledOptionsOrder[q.id];
                           const optList = Array.isArray(q.options) ? q.options : [];
                           const displayIndices = order && order.length === optList.length ? order : optList.map((_, i) => i);
-                          
+
                           return displayIndices.map((originalIdx, displayIdx) => {
                             const optText = optList[originalIdx] || "";
                             const isThisCorrect = originalIdx === correctOptIdx;
                             const isUserSelection = selectedOptIdx === originalIdx;
-                            
+
                             const qType = q.questionType?.toLowerCase() || "";
                             const isMatch = qType === "match_following" || qType === "match" || qType === "pair_based" || qType === "pairs";
-                            
+
                             if (isMatch && optList.length > 4) {
                               const looksLikePairing = /[-–—]/.test(optText) || /\([a-z]\)/i.test(optText) || /,\s*\d+/.test(optText);
                               if (!looksLikePairing) return null;
                             }
 
-                            let cardClass = "bg-slate-100/50 dark:bg-[#241D48]/50 border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-[#E2D9D2]";
-                            let badgeClass = "bg-slate-200/50 dark:bg-[#241D48] text-slate-500 dark:text-slate-400";
+                            let cardClass = "bg-slate-50 dark:bg-[#241D48]/50 border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-200";
+                            let badgeClass = "bg-slate-200/80 dark:bg-[#241D48] text-slate-600 dark:text-slate-400";
 
                             if (isThisCorrect) {
-                              cardClass = "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500 text-emerald-950 dark:text-emerald-50 ring-2 ring-emerald-500/20";
+                              cardClass = "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 text-emerald-950 dark:text-emerald-50";
                               badgeClass = "bg-emerald-600 text-white font-black";
                             } else if (isUserSelection && !isThisCorrect) {
-                              cardClass = "bg-rose-50 dark:bg-rose-950/20 border-rose-500 text-rose-950 dark:text-rose-50 ring-2 ring-rose-500/20";
+                              cardClass = "bg-rose-50 dark:bg-rose-950/25 border-rose-500 text-rose-950 dark:text-rose-50";
                               badgeClass = "bg-rose-600 text-white font-black";
                             }
 
                             return (
                               <div
                                 key={originalIdx}
-                                className={`p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border flex items-start gap-3 transition-all duration-300 ${cardClass}`}
+                                className={`p-3 rounded-xl border flex items-start gap-2.5 ${cardClass}`}
                               >
-                                <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 ${badgeClass}`}>
+                                <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 ${badgeClass}`}>
                                   {optionLabels[displayIdx]}
                                 </span>
-                                <div className="font-hindi flex-1 leading-snug pt-0.5 min-w-0 font-bold text-xs sm:text-sm">
+                                <div className="font-hindi flex-1 leading-snug pt-0.5 min-w-0 font-semibold text-xs sm:text-sm">
                                   <RichText text={optText} enablePronunciation={true} />
                                 </div>
-                                {isThisCorrect && <Check size={16} className="text-emerald-600 shrink-0 mt-1" strokeWidth={3} />}
-                                {isUserSelection && !isThisCorrect && <X size={16} className="text-rose-600 shrink-0 mt-1" strokeWidth={3} />}
+                                {isThisCorrect && <Check size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" strokeWidth={3} />}
+                                {isUserSelection && !isThisCorrect && <X size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-1" strokeWidth={3} />}
                               </div>
                             );
                           });
                         })()}
                       </div>
 
-                      {/* Explanation Block */}
+                      {/* Explanation Block (Textbook Callout) */}
                       {q.explanation && (
-                        <div className="bg-[#1C1518] dark:bg-[#150F12] border border-[#A78BFA]/30 rounded-2xl p-4 sm:p-5 shadow-lg">
-                          <div className="flex items-center gap-2 mb-3">
-                            <div className="w-8 h-8 rounded-xl bg-[#A78BFA]/20 text-[#E5B869] border border-[#A78BFA]/30 flex items-center justify-center">
-                              <FileText size={16} />
-                            </div>
-                            <h4 className="text-xs font-black text-[#E5B869] uppercase tracking-[0.2em]">Mastery Keys</h4>
+                        <div className="bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] rounded-xl p-3.5 sm:p-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <FileText size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                            <h4 className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider">
+                              Mastery Keys
+                            </h4>
                           </div>
-                          <div className="text-[13px] sm:text-[14px] text-slate-100 font-hindi leading-relaxed font-bold">
+                          <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-hindi leading-relaxed font-medium">
                             <RichText text={q.explanation} enablePronunciation={true} />
                           </div>
                         </div>
@@ -2746,24 +2651,26 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
                       {/* Expert Tip / Fact */}
                       {q.importantFact && (
-                        <div className="bg-slate-100 dark:bg-[#241D48] border border-[#A78BFA]/40 rounded-2xl p-4 flex gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#A78BFA] text-white flex items-center justify-center shrink-0 mt-0.5">
-                            <Lightbulb size={18} fill="currentColor" />
+                        <div className="bg-[#7045D8]/6 dark:bg-[#241D48]/80 border border-[#7045D8]/20 dark:border-[#31275E] rounded-xl p-3.5 flex gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-[#7045D8] text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <Lightbulb size={15} fill="currentColor" />
                           </div>
-                          <div className="space-y-0.5">
-                            <span className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest">Expert Tip</span>
-                            <p className="font-hindi text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed font-black">
+                          <div className="space-y-0.5 min-w-0">
+                            <span className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider block">
+                              Expert Tip
+                            </span>
+                            <p className="font-hindi text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-semibold">
                               {q.importantFact}
                             </p>
                           </div>
                         </div>
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
-          </div>
+          </section>
         </div>
 
         {shareData && (
