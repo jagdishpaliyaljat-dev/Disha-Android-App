@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
-  BookOpen,
-  Trophy,
-  FileText,
-  BarChart2,
+  Mail,
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
   ShieldCheck,
   X,
   CheckCircle2,
@@ -23,16 +26,44 @@ import {
 } from "../utils/mobileAuthService";
 import { createGuestUserProfile } from "../utils/guestManager";
 import { triggerHaptic } from "../utils/audioFeedback";
-import { trackLogin } from "../utils/analytics";
+import { trackLogin, trackSignup } from "../utils/analytics";
 
 interface LoginPageProps {
   onLoginSuccess: (profile: UserProfile) => void;
   onClose?: () => void;
   isMandatory?: boolean;
+  initialMode?: AuthMode;
 }
 
-export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: LoginPageProps) {
-  const [isLoading, setIsLoading] = useState(false);
+type AuthMode = "signin" | "signup" | "reset" | "update-password";
+type ActiveAuthAction = "email" | "google" | null;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function LoginPage({
+  onLoginSuccess,
+  onClose,
+  isMandatory = false,
+  initialMode = "signin",
+}: LoginPageProps) {
+  const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [activeAction, setActiveAction] = useState<ActiveAuthAction>(null);
+  const activeActionRef = React.useRef<ActiveAuthAction>(null);
+  const setActionState = (next: ActiveAuthAction) => {
+    activeActionRef.current = next;
+    setActiveAction(next);
+  };
+  const [configNotice, setConfigNotice] = useState<string | null>(null);
+  const [successNotice, setSuccessNotice] = useState<string | null>(null);
+
+  const isLoading = activeAction !== null;
+  const onLoginSuccessRef = React.useRef(onLoginSuccess);
+  onLoginSuccessRef.current = onLoginSuccess;
 
   // Never show banner ads on the login screen; pre-warm native Google Sign-In SDK
   useEffect(() => {
@@ -43,58 +74,85 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       initNativeSocialLogin().catch(() => {});
     }
   }, []);
-  const [configNotice, setConfigNotice] = useState<string | null>(null);
-  const [successNotice, setSuccessNotice] = useState<string | null>(null);
-  const onLoginSuccessRef = React.useRef(onLoginSuccess);
-  onLoginSuccessRef.current = onLoginSuccess;
 
-  // Helper to establish user profile immediately from Supabase session (remote profile merges in App.tsx)
-  const syncProfileFromSession = async (session: any) => {
+  useEffect(() => {
+    setAuthMode(initialMode);
+    setConfigNotice(null);
+    setSuccessNotice(null);
+  }, [initialMode]);
+
+  const switchMode = (nextMode: AuthMode) => {
+    if (activeActionRef.current !== null) return;
+    setAuthMode(nextMode);
+    setConfigNotice(null);
+    setSuccessNotice(null);
+    if (nextMode === "reset") {
+      setShowPassword(false);
+    }
+  };
+
+  // Establish user profile immediately from a verified Supabase session (remote profile merges in App.tsx)
+  const syncProfileFromSession = async (
+    session: any,
+    method: "google" | "email" = "google",
+    isNewSignup = false,
+    fallbackName = ""
+  ) => {
     if (!session?.user) return;
+    const emailLocalName = session.user.email ? String(session.user.email).split("@")[0] : "";
+    const resolvedName =
+      session.user.user_metadata?.full_name ||
+      session.user.user_metadata?.name ||
+      fallbackName.trim() ||
+      emailLocalName ||
+      "Student";
+
+    let authoritativeRole: "admin" | "student" = "student";
     try {
       const { isSuperAdmin } = await import("../utils/userProfileStorage");
       const isSuper = isSuperAdmin(session.user.email) || isSuperAdmin(session.user.id);
       const isAppMetaAdmin =
         session.user.app_metadata?.role === "admin" ||
         session.user.app_metadata?.role === "super_admin";
-      const authoritativeRole = isSuper || isAppMetaAdmin ? "admin" : "student";
-
-      const profile: UserProfile = {
-        id: session.user.id,
-        email: session.user.email || "",
-        name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || "Student",
-        photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
-        role: authoritativeRole,
-        status: "active",
-        createdAt: session.user.created_at || new Date().toISOString(),
-      };
-      trackLogin("google", authoritativeRole === "admin");
-      onLoginSuccessRef.current(profile);
+      authoritativeRole = isSuper || isAppMetaAdmin ? "admin" : "student";
     } catch {
-      const profile: UserProfile = {
-        id: session.user.id,
-        email: session.user.email || "",
-        name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || "Student",
-        role: "student",
-        status: "active",
-        createdAt: session.user.created_at || new Date().toISOString(),
-      };
-      trackLogin("google", false);
+      authoritativeRole = "student";
+    }
+
+    const profile: UserProfile = {
+      id: session.user.id,
+      email: session.user.email || "",
+      name: resolvedName,
+      photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
+      role: authoritativeRole,
+      status: "active",
+      createdAt: session.user.created_at || new Date().toISOString(),
+    };
+
+    try {
+      if (isNewSignup) {
+        trackSignup(method, authoritativeRole === "admin");
+      } else {
+        trackLogin(method, authoritativeRole === "admin");
+      }
       onLoginSuccessRef.current(profile);
+    } finally {
+      setActionState(null);
     }
   };
 
-  // Listen for mobile deep links if Google login completes in external browser
-  React.useEffect(() => {
+  // Listen for mobile deep links when OAuth or email verification completes in external browser
+  useEffect(() => {
     const cleanup = registerMobileDeepLinkListener(
       async (session) => {
         if (session?.user) {
+          const provider = session.user.app_metadata?.provider === "email" ? "email" : "google";
           setSuccessNotice("Login successful! Welcome back.");
-          await syncProfileFromSession(session);
+          await syncProfileFromSession(session, provider);
         }
       },
       (errorMsg) => {
-        setIsLoading(false);
+        setActionState(null);
         setSuccessNotice(null);
         setConfigNotice(`Google Sign-In failed: ${errorMsg}`);
       }
@@ -103,13 +161,155 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
     return cleanup;
   }, []);
 
-  // Start Google Sign-In via In-App Chrome Custom Tab OAuth Flow
+  // Email & Password Sign In / Sign Up / Password Reset / Password Update handler
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (activeActionRef.current !== null) return;
+
+    const trimmedEmail = email.trim();
+    const trimmedName = fullName.trim();
+
+    setConfigNotice(null);
+    setSuccessNotice(null);
+
+    if (authMode === "update-password") {
+      if (password.length < 6) {
+        setConfigNotice("Password must be at least 6 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setConfigNotice("Passwords do not match.");
+        return;
+      }
+      if (!isSupabaseConfigured()) {
+        setConfigNotice("Supabase credentials not configured in environment.");
+        return;
+      }
+
+      setActionState("email");
+      triggerHaptic("light");
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          setConfigNotice(error.message || "Unable to update password.");
+          setActionState(null);
+          return;
+        }
+        setSuccessNotice("Password updated successfully!");
+        setPassword("");
+        setConfirmPassword("");
+        setActionState(null);
+        onClose?.();
+      } catch (err: any) {
+        setConfigNotice(err?.message || "Unable to update password.");
+        setActionState(null);
+      }
+      return;
+    }
+
+    if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+      setConfigNotice("Please enter a valid email address.");
+      return;
+    }
+
+    if (authMode !== "reset" && password.length < 6) {
+      setConfigNotice("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (!isSupabaseConfigured()) {
+      setConfigNotice("Supabase credentials not configured in environment.");
+      return;
+    }
+
+    setActionState("email");
+    productionMonitor.recordUserJourney("login", "start");
+    triggerHaptic("light");
+
+    try {
+      if (authMode === "signin") {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password,
+        });
+
+        if (error) {
+          setConfigNotice(error.message || "Invalid email or password.");
+          setActionState(null);
+          return;
+        }
+
+        if (data?.session?.user) {
+          setSuccessNotice("Login successful! Welcome back.");
+          await syncProfileFromSession(data.session, "email");
+          return;
+        }
+
+        setConfigNotice("Sign in could not be completed. Please try again.");
+        setActionState(null);
+        return;
+      }
+
+      if (authMode === "signup") {
+        const redirectTo = getOAuthRedirectUrl();
+        const { data, error } = await supabase.auth.signUp({
+          email: trimmedEmail,
+          password,
+          options: {
+            emailRedirectTo: redirectTo,
+            ...(trimmedName ? { data: { full_name: trimmedName } } : {}),
+          },
+        });
+
+        if (error) {
+          setConfigNotice(error.message || "Unable to create account.");
+          setActionState(null);
+          return;
+        }
+
+        if (data?.session?.user) {
+          setSuccessNotice("Account created! Welcome to DISHA PYQ.");
+          await syncProfileFromSession(data.session, "email", true, trimmedName);
+          return;
+        }
+
+        if (data?.user) {
+          setSuccessNotice("Account created! Please check your email to verify your address.");
+          setActionState(null);
+          return;
+        }
+
+        setConfigNotice("Unable to create account. Please try again.");
+        setActionState(null);
+        return;
+      }
+
+      // Password reset mode
+      const redirectTo = getOAuthRedirectUrl();
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+        redirectTo,
+      });
+
+      if (error) {
+        setConfigNotice(error.message || "Unable to send password reset link.");
+      } else {
+        setSuccessNotice("Password reset link sent. Please check your email inbox.");
+      }
+      setActionState(null);
+    } catch (err: any) {
+      setSuccessNotice(null);
+      setConfigNotice(err?.message || "Authentication failed. Please try again.");
+      setActionState(null);
+    }
+  };
+
+  // Start Google Sign-In via In-App Chrome Custom Tab / Web OAuth Flow
   const startBrowserOAuth = async (preserveNotice = false) => {
     if (!preserveNotice) {
       setConfigNotice(null);
     }
     setSuccessNotice("Connecting to Google Sign-In...");
-    setIsLoading(true);
+    setActionState("google");
 
     try {
       const redirectTo = getOAuthRedirectUrl();
@@ -125,7 +325,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       });
 
       if (error) {
-        setIsLoading(false);
+        setActionState(null);
         setSuccessNotice(null);
         console.warn("Supabase Google OAuth error:", error.message);
         if (error.message?.toLowerCase().includes("not enabled")) {
@@ -135,17 +335,17 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
         }
       } else if (data?.url) {
         await openOAuthBrowser(data.url);
-        setIsLoading(false);
+        setActionState(null);
         setTimeout(() => {
           setSuccessNotice((prev) => (prev === "Connecting to Google Sign-In..." ? null : prev));
         }, 4000);
       } else {
-        setIsLoading(false);
+        setActionState(null);
         setSuccessNotice(null);
         setConfigNotice("Unable to open Google Sign-In. Please check your internet connection.");
       }
     } catch (err: any) {
-      setIsLoading(false);
+      setActionState(null);
       setSuccessNotice(null);
       setConfigNotice(`Login error: ${err?.message || "Failed to initialize Google Sign-In."}`);
     }
@@ -153,7 +353,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
 
   // Primary Google Login Handler
   const handleGoogleLogin = async () => {
-    setIsLoading(true);
+    if (activeActionRef.current !== null) return;
+
+    setActionState("google");
     setConfigNotice(null);
     setSuccessNotice(null);
     productionMonitor.recordUserJourney("login", "start");
@@ -162,7 +364,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
     try {
       if (!isSupabaseConfigured()) {
         setConfigNotice("Supabase credentials not configured in environment.");
-        setIsLoading(false);
+        setActionState(null);
         return;
       }
 
@@ -172,13 +374,13 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
 
         if (nativeRes.cancelled) {
           setSuccessNotice(null);
-          setIsLoading(false);
+          setActionState(null);
           return;
         }
 
         if (nativeRes.success && nativeRes.session?.user) {
           setSuccessNotice("Login successful! Welcome back.");
-          await syncProfileFromSession(nativeRes.session);
+          await syncProfileFromSession(nativeRes.session, "google");
           return;
         }
 
@@ -196,168 +398,394 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       console.warn("Login attempt error:", err);
       setSuccessNotice(null);
       setConfigNotice(`Login note: ${err?.message || "Failed to initialize login."}`);
-      setIsLoading(false);
+      setActionState(null);
     }
   };
 
   const handleContinueAsGuest = () => {
+    if (activeActionRef.current !== null) return;
     triggerHaptic("medium");
     const guest = createGuestUserProfile();
     onLoginSuccess(guest);
   };
 
+  const headingText =
+    authMode === "signup"
+      ? "Create your account"
+      : authMode === "reset"
+      ? "Reset your password"
+      : authMode === "update-password"
+      ? "Set a new password"
+      : "Sign in to DISHA PYQ";
+
+  const subtitleText =
+    authMode === "reset"
+      ? "Enter your email to receive a password reset link"
+      : authMode === "update-password"
+      ? "Choose a strong password for your DISHA PYQ account"
+      : "Official PYQ Practice & Mock Test Portal";
+
+  const submitLabel =
+    authMode === "signup"
+      ? "Create Account"
+      : authMode === "reset"
+      ? "Send Reset Link"
+      : authMode === "update-password"
+      ? "Update Password"
+      : "Sign In";
+
   return (
-    <div className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden selection:bg-[#7045D8] selection:text-white pt-[env(safe-area-inset-top,0px)]">
-      {/* Top Bar */}
-      <div className="w-full max-w-md mx-auto pt-4 px-5 flex justify-end items-center shrink-0 z-20">
-        {!isMandatory && onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-all shadow-2xs cursor-pointer text-xs font-bold flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            title="Explore as Guest"
-          >
-            <span>Skip / Close</span>
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
+    <div className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 overflow-y-auto overflow-x-hidden selection:bg-[#7045D8] selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      {/* Subtle institutional radial wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(112,69,216,0.08),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.12),transparent_55%)]"
+      />
 
-      {/* Main Highlights */}
-      <main className="w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center px-5 py-3 space-y-4">
-        <AppLogo size="hero" variant="primary" showTagline={true} />
-
-        {/* 4 Highlight Modules */}
-        <div className="w-full grid grid-cols-2 gap-2.5">
-          {[
-            { icon: BookOpen, label: "PYQ Practice", sub: "Topic-Wise Sets" },
-            { icon: Trophy, label: "Live Mock Tests", sub: "State Ranks" },
-            { icon: FileText, label: "PYQ Vault", sub: "Authentic Papers" },
-            { icon: BarChart2, label: "Smart Analytics", sub: "Weak Topics" },
-          ].map((feat) => (
-            <div
-              key={feat.label}
-              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl p-3 flex items-center gap-2.5 shadow-2xs"
+      <div className="relative z-10 min-h-full flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-8">
+        {/* Top Skip Bar */}
+        <div className="w-full max-w-[400px] mx-auto flex justify-end items-center min-h-[44px]">
+          {!isMandatory && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isLoading}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                <feat.icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold text-slate-900 dark:text-slate-50 leading-tight">
-                  {feat.label}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  {feat.sub}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </main>
-
-      {/* Bottom Sign-In Card */}
-      <footer className="w-full max-w-md mx-auto bg-white dark:bg-[#1B1536] rounded-t-3xl sm:rounded-3xl px-5 sm:px-6 pt-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-[0_-10px_30px_rgba(23,19,41,0.08)] sm:shadow-xl border-t sm:border border-slate-200 dark:border-[#31275E] space-y-3.5 shrink-0 z-30 sm:mb-6">
-        <div className="text-center space-y-1">
-          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
-            Welcome to DISHA <span className="text-[#7045D8] dark:text-[#A78BFA]">PYQ</span>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Sign in with Google to sync bookmarks, test results &amp; PYQ progress
-          </p>
-        </div>
-
-        {/* Primary 1-Tap Google Sign-In Button */}
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          disabled={isLoading}
-          className="w-full min-h-[48px] py-3 px-4 bg-white dark:bg-[#241D48] border-2 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 rounded-2xl flex items-center justify-center gap-3 shadow-xs hover:shadow-md active:scale-[0.98] transition-all cursor-pointer font-bold text-sm sm:text-base disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-        >
-          {isLoading ? (
-            <div className="w-5 h-5 border-2 border-[#7045D8] dark:border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <>
-              <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0 shadow-2xs p-1">
-                <svg className="w-full h-full" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 1.2-4.53z"
-                  />
-                </svg>
-              </span>
-              <span>Continue with Google</span>
-            </>
+              <span>Skip</span>
+              <X className="w-3.5 h-3.5" />
+            </button>
           )}
-        </button>
-
-        {/* Notices */}
-        {configNotice && (
-          <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 leading-relaxed text-center">
-            {configNotice}
-          </div>
-        )}
-
-        {successNotice && (
-          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed text-center flex items-center justify-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>{successNotice}</span>
-          </div>
-        )}
-
-        {/* Guest Mode Onboarding Button (Instant Access) */}
-        <button
-          type="button"
-          onClick={handleContinueAsGuest}
-          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 dark:bg-[#241D48]/60 hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-        >
-          <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
-          <span>बिना लॉगिन जारी रखें (Continue as Guest)</span>
-        </button>
-
-        <div className="flex items-center justify-center gap-2 pt-0.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Encrypted cloud sync for bookmarks &amp; mock history
-          </span>
         </div>
 
-        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 text-center leading-relaxed">
-          By continuing, you agree to our{" "}
-          <button
-            type="button"
-            onClick={() => {
-              if (onClose) onClose();
-              window.location.href = "/terms-of-service";
-            }}
-            className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
-          >
-            Terms of Service
-          </button>{" "}
-          and{" "}
-          <button
-            type="button"
-            onClick={() => {
-              if (onClose) onClose();
-              window.location.href = "/privacy-policy";
-            }}
-            className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
-          >
-            Privacy Policy
-          </button>
-        </p>
-      </footer>
+        {/* Center Minimal Card */}
+        <main className="w-full max-w-[400px] mx-auto my-auto py-3">
+          {/* Compact Institutional Header */}
+          <div className="flex flex-col items-center text-center mb-5">
+            <div className="mb-3 p-1.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
+              <AppLogo size="lg" variant="icon" showText={false} />
+            </div>
+            <div className="inline-flex items-center gap-1.5 mb-2">
+              <span className="text-xs font-extrabold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400">
+                DISHA
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#7045D8] text-white text-[10px] font-black tracking-wider uppercase">
+                PYQ
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+              {headingText}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
+              {subtitleText}
+            </p>
+          </div>
+
+          {/* Primary Surface Card */}
+          <section className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4">
+            {/* Mode Switcher */}
+            {authMode === "signin" || authMode === "signup" ? (
+              <div
+                role="tablist"
+                aria-label="Authentication mode"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === "signin"}
+                  disabled={isLoading}
+                  onClick={() => switchMode("signin")}
+                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    authMode === "signin"
+                      ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === "signup"}
+                  disabled={isLoading}
+                  onClick={() => switchMode("signup")}
+                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    authMode === "signup"
+                      ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  Create Account
+                </button>
+              </div>
+            ) : authMode === "reset" ? (
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => switchMode("signin")}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Sign In</span>
+              </button>
+            ) : null}
+
+            {/* Email & Password Form */}
+            <form onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
+              {authMode === "signup" && (
+                <div>
+                  <label
+                    htmlFor="login-fullname"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-fullname"
+                      type="text"
+                      autoComplete="name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Enter your full name"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {authMode !== "update-password" && (
+                <div>
+                  <label
+                    htmlFor="login-email"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="student@example.com"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {authMode !== "reset" && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    >
+                      {authMode === "update-password" ? "New Password" : "Password"}
+                    </label>
+                    {authMode === "signin" && (
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => switchMode("reset")}
+                        className="min-h-[44px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id={authMode === "update-password" ? "login-new-password" : "login-password"}
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {authMode === "update-password" && (
+                <div>
+                  <label
+                    htmlFor="login-confirm-password"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-confirm-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your new password"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-[#7045D8]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#7045D8]"
+              >
+                {activeAction === "email" ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>{submitLabel}</span>
+                )}
+              </button>
+            </form>
+
+            {/* Inline Status Notices */}
+            <div aria-live="polite" className="space-y-2 empty:hidden">
+              {configNotice && (
+                <div
+                  role="alert"
+                  className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 leading-relaxed text-center"
+                >
+                  {configNotice}
+                </div>
+              )}
+
+              {successNotice && (
+                <div
+                  role="status"
+                  className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed text-center flex items-center justify-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{successNotice}</span>
+                </div>
+              )}
+            </div>
+
+            {authMode !== "update-password" && (
+              <>
+                {/* Divider */}
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    or
+                  </span>
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
+                </div>
+
+                {/* Continue with Google Button */}
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={isLoading}
+                  className="w-full min-h-[46px] py-2.5 px-4 bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 hover:bg-slate-50 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 rounded-xl flex items-center justify-center gap-3 shadow-2xs active:scale-[0.99] transition-all cursor-pointer font-bold text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                >
+                  {activeAction === "google" ? (
+                    <div className="w-5 h-5 border-2 border-[#7045D8] dark:border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 p-0.5">
+                        <svg className="w-full h-full" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 1.2-4.53z"
+                          />
+                        </svg>
+                      </span>
+                      <span>Continue with Google</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+          </section>
+
+          {/* Guest Mode & Legal Footer */}
+          <div className="mt-4 space-y-3">
+            {authMode !== "update-password" && (
+              <button
+                type="button"
+                onClick={handleContinueAsGuest}
+                disabled={isLoading}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-[#1B1536] hover:bg-white dark:hover:bg-[#241D48] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#31275E] transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              >
+                <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <span>Continue as Guest</span>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </button>
+            )}
+
+            <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Encrypted cloud sync for bookmarks &amp; mock history</span>
+            </div>
+
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 text-center leading-relaxed">
+              By continuing, you agree to our{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = "/terms-of-service";
+                }}
+                className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
+              >
+                Terms of Service
+              </button>{" "}
+              and{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = "/privacy-policy";
+                }}
+                className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+            </p>
+          </div>
+        </main>
+
+        {/* Bottom Spacer for vertical balance */}
+        <div className="h-2" aria-hidden="true" />
+      </div>
     </div>
   );
 }

@@ -92,6 +92,7 @@ const createSafeClient = (): SupabaseClient => {
 
   // Graceful proxy client when unconfigured
   const emptyPromise = () => Promise.resolve({ data: null, error: null });
+  const emptyAuthSessionPromise = () => Promise.resolve({ data: { user: null, session: null }, error: null });
   const handler: ProxyHandler<any> = {
     get: (_target, prop) => {
       if (prop === 'auth') {
@@ -100,6 +101,10 @@ const createSafeClient = (): SupabaseClient => {
           getSession: () => Promise.resolve({ data: { session: null }, error: null }),
           onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
           signInWithOAuth: emptyPromise,
+          signInWithPassword: emptyAuthSessionPromise,
+          signUp: emptyAuthSessionPromise,
+          resetPasswordForEmail: emptyPromise,
+          updateUser: () => Promise.resolve({ data: { user: null }, error: null }),
           signOut: emptyPromise,
         };
       }

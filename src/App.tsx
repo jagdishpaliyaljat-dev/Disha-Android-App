@@ -402,6 +402,12 @@ function AppContent({
   const [settings, setSettings] = React.useState<AppSettings>(() => loadSettingsFromStorage());
   const [isAuthReady, setIsAuthReady] = React.useState(false);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
+  const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
+  React.useEffect(() => {
+    if (!isLoginOpen) {
+      setLoginInitialMode('signin');
+    }
+  }, [isLoginOpen]);
   const { isEnabled: isFeatureEnabled } = useAppFeatures();
 
   // Guard disabled features: redirect to home if current tab is disabled by admin
@@ -1841,7 +1847,7 @@ function AppContent({
       }
 
       let lastProcessedSessionKey = '';
-      const processSession = async (session: any) => {
+      const processSession = async (session: any, preserveLoginModal = false) => {
         setIsAuthReady(true);
         if (session?.user) {
           const u = session.user;
@@ -1886,7 +1892,9 @@ function AppContent({
           setIsAuthenticated(true);
           saveProfile(fastProfile);
           setSentryUser(fastProfile.id);
-          setIsLoginOpen(false);
+          if (!preserveLoginModal) {
+            setIsLoginOpen(false);
+          }
 
           const preferStudentView = safeGetSessionStorageItem("disha_admin_view_mode") === "student";
           if (hasFastAdminRole && !preferStudentView) {
@@ -2060,7 +2068,13 @@ function AppContent({
           setIsAuthReady(true);
         });
 
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          setLoginInitialMode('update-password');
+          setIsLoginOpen(true);
+          processSession(session, true).catch(() => {});
+          return;
+        }
         processSession(session).catch(() => {});
       });
 
@@ -3777,6 +3791,7 @@ function AppContent({
       {isLoginOpen && (
         <OverlayErrorBoundary viewName="Login Modal" onClose={() => setIsLoginOpen(false)}>
           <LoginPage
+            initialMode={loginInitialMode}
             onClose={() => setIsLoginOpen(false)}
             onLoginSuccess={(profile: any) => {
               setUserProfile(profile);
