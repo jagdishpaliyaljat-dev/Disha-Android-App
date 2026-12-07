@@ -372,7 +372,7 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
     errorCount,
     successRate,
     activeModel,
-    activeProvider: "gemini",
+    activeProvider: getTopProvider(providerBreakdown),
     modelBreakdown,
     providerBreakdown,
     queryTypeBreakdown,
@@ -381,8 +381,15 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
   };
 }
 
+function getTopProvider(providerBreakdown: Record<string, { calls: number; tokens: number; costUsd: number }>): string {
+  const entries = Object.entries(providerBreakdown);
+  if (entries.length === 0) return "none";
+  entries.sort((a, b) => b[1].calls - a[1].calls);
+  return entries[0][0];
+}
+
 /**
- * Clear or reset all AI telemetry data
+ * Clear or reset all local AI telemetry data
  */
 export function clearAIUsageRecords(): void {
   try {
@@ -390,6 +397,20 @@ export function clearAIUsageRecords(): void {
       localStorage.removeItem(STORAGE_KEY);
     }
   } catch {}
+}
+
+/**
+ * Clear both local and cloud AI telemetry records (used by Admin Reset Logs)
+ */
+export async function clearAllAIUsageRecords(): Promise<void> {
+  clearAIUsageRecords();
+  if (isSupabaseConfigured()) {
+    try {
+      await supabase.from("ai_telemetry").delete().neq("id", "");
+    } catch (err) {
+      console.warn("[AITelemetry] Cloud clear note:", err);
+    }
+  }
 }
 
 /**
@@ -604,7 +625,7 @@ function computeSummaryFromLogs(
     errorCount,
     successRate,
     activeModel,
-    activeProvider: "gemini",
+    activeProvider: getTopProvider(providerBreakdown),
     modelBreakdown,
     providerBreakdown,
     queryTypeBreakdown,

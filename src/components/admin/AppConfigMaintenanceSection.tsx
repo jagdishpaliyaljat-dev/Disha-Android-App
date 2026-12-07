@@ -61,7 +61,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
     }
   };
 
-  const previewUpdateResult = checkAppUpdateStatus('1.0.50', {
+  const previewUpdateResult = checkAppUpdateStatus(CURRENT_APP_VERSION, {
     ...config,
     versionControl: vc,
   });

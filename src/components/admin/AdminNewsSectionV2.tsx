@@ -1,6 +1,8 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { apiFetch } from "../../utils/api";
+import { getActiveAICredentials } from "../../utils/aiApiStorage";
+import { executeAICompletion } from "../../utils/aiProviderService";
 import {
   Newspaper,
   Plus,
@@ -447,7 +449,7 @@ export function AdminNewsSection({
     }
   };
 
-  // AI Write Call
+  // AI Write Call (routed through active AI Gateway / provider pool)
   const handleGenerateAiArticle = async () => {
     if (!aiTopic.trim()) {
       setNotification({ type: "error", message: "Please enter a topic for AI generation." });
@@ -455,34 +457,56 @@ export function AdminNewsSection({
     }
     setAiGenerating(true);
     try {
-      const res = await apiFetch("/api/admin/news/ai-write", {
-        method: "POST",
-        body: JSON.stringify({
-          topic: aiTopic,
-          examTarget: aiExamTarget,
-          language: aiLanguage,
-          category: aiCategory,
-        })
-      });
-      const data = await res.json();
-      if (data.success && data.article) {
-        setEditingArticle(data.article);
-        setIsAiModalOpen(false);
-        setIsEditorOpen(true);
-        setEditorTab("blocks");
-        setNotification({ type: "success", message: "AI article generated! Review and publish below." });
-        setTimeout(() => setNotification(null), 4000);
-      } else {
-        setNotification({ type: "error", message: data.error || "Failed to generate AI article." });
+      const creds = await getActiveAICredentials();
+      if (!creds.isConfigured) {
+        throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
+      const prompt = `Write a well-structured exam-prep news/current-affairs article for Indian competitive exams (${aiExamTarget || "RPSC / CET / SSC"}).
+Topic: ${aiTopic}
+Category: ${aiCategory || "General"}
+Language: ${aiLanguage || "hi"}
+Return ONLY valid JSON with keys: title, excerpt, content (HTML or markdown paragraphs), seoTitle, seoDescription, focusKeyword, slug, tags (array of strings).`;
+      const raw = await executeAICompletion({
+        provider: creds.provider,
+        apiKey: creds.apiKey,
+        model: creds.model,
+        prompt,
+        jsonMode: true,
+        temperature: 0.4,
+      });
+      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+      const slugBase = (parsed.slug || parsed.title || aiTopic)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || `article-${Date.now()}`;
+      setEditingArticle({
+        title: parsed.title || aiTopic,
+        excerpt: parsed.excerpt || "",
+        content: parsed.content || "",
+        seoTitle: parsed.seoTitle || parsed.title || aiTopic,
+        seoDescription: parsed.seoDescription || parsed.excerpt || "",
+        focusKeyword: parsed.focusKeyword || aiTopic,
+        slug: slugBase,
+        tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+        category: aiCategory || "General",
+        examTarget: aiExamTarget || "ALL",
+        language: (aiLanguage as any) || "hi",
+        status: "draft",
+      });
+      setIsAiModalOpen(false);
+      setIsEditorOpen(true);
+      setEditorTab("blocks");
+      setNotification({ type: "success", message: "AI article generated! Review and publish below." });
+      setTimeout(() => setNotification(null), 4000);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Error calling AI service: " + err.message });
+      setNotification({ type: "error", message: "Error calling AI service: " + (err?.message || "Unknown error") });
     } finally {
       setAiGenerating(false);
     }
   };
 
-  // AI SEO Auto-Optimize
+  // AI SEO Auto-Optimize (routed through active AI Gateway / provider pool)
   const handleAiOptimizeSeo = async () => {
     if (!editingArticle?.title) {
       setNotification({ type: "error", message: "Please enter an article title first." });
@@ -490,31 +514,36 @@ export function AdminNewsSection({
     }
     setAiGenerating(true);
     try {
-      const res = await apiFetch("/api/admin/news/ai-assist", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "seo_optimize",
-          title: editingArticle.title,
-          text: editingArticle.excerpt || editingArticle.content,
-        })
-      });
-      const data = await res.json();
-      if (data.success && data.result) {
-        setEditingArticle(prev => ({
-          ...prev,
-          seoTitle: data.result.seoTitle || prev?.seoTitle,
-          seoDescription: data.result.seoDescription || prev?.seoDescription,
-          focusKeyword: data.result.focusKeyword || prev?.focusKeyword,
-          slug: data.result.suggestedSlug || prev?.slug,
-          tags: data.result.tags || prev?.tags,
-        }));
-        setNotification({ type: "success", message: "SEO fields auto-optimized with AI!" });
-        setTimeout(() => setNotification(null), 3000);
-      } else {
-        setNotification({ type: "error", message: data.error || "AI SEO optimization failed." });
+      const creds = await getActiveAICredentials();
+      if (!creds.isConfigured) {
+        throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
+      const prompt = `Optimize SEO metadata for this competitive exam article.
+Title: ${editingArticle.title}
+Summary/Content: ${(editingArticle.excerpt || editingArticle.content || "").slice(0, 1200)}
+Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155 chars), focusKeyword, suggestedSlug, tags (array of 3-6 keywords).`;
+      const raw = await executeAICompletion({
+        provider: creds.provider,
+        apiKey: creds.apiKey,
+        model: creds.model,
+        prompt,
+        jsonMode: true,
+        temperature: 0.2,
+      });
+      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const result = JSON.parse(cleaned);
+      setEditingArticle(prev => ({
+        ...prev,
+        seoTitle: result.seoTitle || prev?.seoTitle,
+        seoDescription: result.seoDescription || prev?.seoDescription,
+        focusKeyword: result.focusKeyword || prev?.focusKeyword,
+        slug: result.suggestedSlug || prev?.slug,
+        tags: Array.isArray(result.tags) ? result.tags : prev?.tags,
+      }));
+      setNotification({ type: "success", message: "SEO fields auto-optimized with AI!" });
+      setTimeout(() => setNotification(null), 3000);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Error calling AI service: " + err.message });
+      setNotification({ type: "error", message: "Error calling AI service: " + (err?.message || "Unknown error") });
     } finally {
       setAiGenerating(false);
     }

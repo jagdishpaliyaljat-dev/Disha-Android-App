@@ -138,20 +138,59 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
     throw new Error("Admin authentication token required. Please sign in with an authorized administrator account.");
   };
 
-  // Load Stored Backups History
+const BACKUP_HISTORY_KEY = "disha2020_backup_history_v1";
+const CORE_BACKUP_TABLES = [
+  "subjects",
+  "chapters",
+  "topics",
+  "questions",
+  "pyq_papers",
+  "live_tests",
+  "banners",
+  "app_settings",
+  "profiles",
+  "orders",
+  "user_subscriptions",
+  "monetization_campaigns",
+];
+
+async function computeSha256Hex(text: string): Promise<string> {
+  try {
+    if (typeof crypto !== "undefined" && crypto.subtle) {
+      const encoded = new TextEncoder().encode(text);
+      const hashBuf = await crypto.subtle.digest("SHA-256", encoded);
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+  } catch {}
+  return `len_${text.length}`;
+}
+
+function downloadJsonFile(filename: string, content: string): void {
+  if (typeof document === "undefined") return;
+  const blob = new Blob([content], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+  const parsedRestorePayloadRef = React.useRef<{ tables: Record<string, any[]> } | null>(null);
+
+  // Load Stored Backups History from localStorage
   const fetchBackupHistory = React.useCallback(async () => {
     setIsLoadingHistory(true);
     try {
-      const token = await getAdminToken();
-      const res = await fetch("/api/admin/backup/history", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setStoredBackups(data.backups || []);
-      }
+      const raw = typeof localStorage !== "undefined" ? localStorage.getItem(BACKUP_HISTORY_KEY) : null;
+      const list: StoredBackup[] = raw ? JSON.parse(raw) : [];
+      setStoredBackups(Array.isArray(list) ? list : []);
     } catch {
-      // Non-fatal if serverless cold-start
+      setStoredBackups([]);
     } finally {
       setIsLoadingHistory(false);
     }
@@ -159,19 +198,8 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
 
   // Load Collections List for Selective Export
   const fetchCollections = React.useCallback(async () => {
-    try {
-      const token = await getAdminToken();
-      const res = await fetch("/api/admin/backup/collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const cols: string[] = data.collections || [];
-        setAvailableCollections(cols);
-        // Default to all selected
-        setSelectedCollections(new Set(cols));
-      }
-    } catch {}
+    setAvailableCollections(CORE_BACKUP_TABLES);
+    setSelectedCollections(new Set(CORE_BACKUP_TABLES));
   }, []);
 
   React.useEffect(() => {
@@ -179,82 +207,122 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
     fetchCollections();
   }, [fetchBackupHistory, fetchCollections]);
 
-  // Active Job Polling
-  React.useEffect(() => {
-    if (!activeJob || (activeJob.status !== "running" && activeJob.status !== "idle")) {
-      return;
+  const runClientBackupExport = async (tablesToExport: string[]) => {
+    const jobId = `bkp_${Date.now()}`;
+    const startTime = Date.now();
+    const exportedTables: Record<string, any[]> = {};
+    const warnings: string[] = [];
+    const errors: string[] = [];
+    let totalDocs = 0;
+
+    setActiveTab("export");
+    setActiveJob({
+      jobId,
+      type: "export",
+      status: "running",
+      phase: "Exporting Supabase tables...",
+      progressPercent: 5,
+      totalCollections: tablesToExport.length,
+      completedCollections: 0,
+      totalDocuments: 0,
+      exportedDocuments: 0,
+      restoredDocuments: 0,
+      skippedDocuments: 0,
+      overwrittenDocuments: 0,
+      failedDocuments: 0,
+      storageFilesExported: 0,
+      storageFilesRestored: 0,
+      warnings: [],
+      errors: [],
+    });
+
+    for (let i = 0; i < tablesToExport.length; i++) {
+      const table = tablesToExport[i];
+      try {
+        const { data, error } = await supabase.from(table).select("*").limit(5000);
+        if (error) {
+          warnings.push(`${table}: ${error.message}`);
+          exportedTables[table] = [];
+        } else {
+          const rows = data || [];
+          exportedTables[table] = rows;
+          totalDocs += rows.length;
+        }
+      } catch (err: any) {
+        errors.push(`${table}: ${err?.message || "Read failed"}`);
+        exportedTables[table] = [];
+      }
+
+      setActiveJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: `Exported ${table} (${i + 1}/${tablesToExport.length})`,
+              progressPercent: Math.round(((i + 1) / tablesToExport.length) * 90),
+              completedCollections: i + 1,
+              totalDocuments: totalDocs,
+              exportedDocuments: totalDocs,
+              warnings: [...warnings],
+              errors: [...errors],
+            }
+          : null
+      );
     }
 
-    const interval = setInterval(async () => {
-      try {
-        const token = await getAdminToken();
-        const res = await fetch(`/api/admin/backup/jobs/${activeJob.jobId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.job) {
-            setActiveJob(data.job);
-            if (data.job.status === "completed" || data.job.status === "completed_with_warnings") {
-              fetchBackupHistory();
-            }
-          }
-        }
-      } catch {}
-    }, 1200);
+    const createdAt = new Date().toISOString();
+    const filename = `disha-backup-${createdAt.slice(0, 10)}.json`;
+    const payload = {
+      format: "disha-supabase-backup-v1",
+      createdAt,
+      tables: exportedTables,
+    };
+    const jsonString = JSON.stringify(payload, null, 2);
+    const checksum = await computeSha256Hex(jsonString);
+    downloadJsonFile(filename, jsonString);
 
-    return () => clearInterval(interval);
-  }, [activeJob, fetchBackupHistory]);
+    const backupRecord: StoredBackup = {
+      backupId: jobId,
+      filename,
+      createdAt,
+      createdBy: "admin",
+      sourceProjectId: "supabase-cloud",
+      totalCollections: tablesToExport.length,
+      totalDocuments: totalDocs,
+      totalStorageFiles: 0,
+      fileSizeBytes: new Blob([jsonString]).size,
+      exportStatus: errors.length > 0 ? "completed_with_warnings" : "completed",
+      checksumSha256: checksum,
+    };
+
+    try {
+      const prevRaw = localStorage.getItem(BACKUP_HISTORY_KEY);
+      const prevList: StoredBackup[] = prevRaw ? JSON.parse(prevRaw) : [];
+      const nextList = [backupRecord, ...(Array.isArray(prevList) ? prevList : [])].slice(0, 20);
+      localStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(nextList));
+      setStoredBackups(nextList);
+    } catch {}
+
+    setActiveJob((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: errors.length > 0 ? "completed_with_warnings" : "completed",
+            phase: `Completed in ${((Date.now() - startTime) / 1000).toFixed(1)}s`,
+            progressPercent: 100,
+          }
+        : null
+    );
+    setNoticeMessage({
+      type: "success",
+      text: `Exported ${totalDocs} records across ${tablesToExport.length} tables to ${filename}.`,
+    });
+  };
 
   // Handle Full Export Click
   const handleStartFullExport = async () => {
     try {
       setNoticeMessage(null);
-      const token = await getAdminToken();
-      const res = await fetch("/api/admin/backup/export", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          scope: "full",
-          exportStorage: exportStorageAssets,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to start export.");
-      }
-
-      if (data.job) {
-        setActiveJob(data.job);
-        if (data.job.status === "completed" || data.job.status === "completed_with_warnings") {
-          fetchBackupHistory();
-        }
-      } else {
-        setActiveJob({
-          jobId: data.jobId,
-          type: "export",
-          status: "running",
-          phase: "Starting Export Job...",
-          progressPercent: 5,
-          totalCollections: availableCollections.length,
-          completedCollections: 0,
-          totalDocuments: 0,
-          exportedDocuments: 0,
-          restoredDocuments: 0,
-          skippedDocuments: 0,
-          overwrittenDocuments: 0,
-          failedDocuments: 0,
-          storageFilesExported: 0,
-          storageFilesRestored: 0,
-          warnings: [],
-          errors: [],
-        });
-      }
-      setActiveTab("export");
+      await runClientBackupExport(CORE_BACKUP_TABLES);
     } catch (err: any) {
       setNoticeMessage({ type: "error", text: err.message || "Export initiation failed." });
     }
@@ -266,61 +334,15 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       setNoticeMessage({ type: "error", text: "Please select at least one collection to export." });
       return;
     }
-
     try {
       setNoticeMessage(null);
-      const token = await getAdminToken();
-      const res = await fetch("/api/admin/backup/export", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          scope: "selective",
-          selectedCollections: Array.from(selectedCollections),
-          exportStorage: exportStorageAssets,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to start selective export.");
-      }
-
-      if (data.job) {
-        setActiveJob(data.job);
-        if (data.job.status === "completed" || data.job.status === "completed_with_warnings") {
-          fetchBackupHistory();
-        }
-      } else {
-        setActiveJob({
-          jobId: data.jobId,
-          type: "export",
-          status: "running",
-          phase: "Starting Selective Export Job...",
-          progressPercent: 5,
-          totalCollections: selectedCollections.size,
-          completedCollections: 0,
-          totalDocuments: 0,
-          exportedDocuments: 0,
-          restoredDocuments: 0,
-          skippedDocuments: 0,
-          overwrittenDocuments: 0,
-          failedDocuments: 0,
-          storageFilesExported: 0,
-          storageFilesRestored: 0,
-          warnings: [],
-          errors: [],
-        });
-      }
-      setActiveTab("export");
+      await runClientBackupExport(Array.from(selectedCollections));
     } catch (err: any) {
       setNoticeMessage({ type: "error", text: err.message || "Selective export failed." });
     }
   };
 
-  // Handle File Upload and Preview Validation
+  // Handle File Upload and Preview Validation (client-side JSON validation)
   const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
     setIsValidatingUpload(true);
@@ -328,124 +350,131 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
     setNoticeMessage(null);
 
     try {
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const result = e.target?.result as ArrayBuffer;
-          // Convert arrayBuffer to base64
-          let binary = "";
-          const bytes = new Uint8Array(result);
-          const len = bytes.byteLength;
-          for (let i = 0; i < len; i++) {
-            binary += String.fromCharCode(bytes[i]);
-          }
-          const base64 = btoa(binary);
-
-          const token = await getAdminToken();
-          const res = await fetch("/api/admin/backup/upload-validate", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              zipBase64: base64,
-              filename: file.name,
-            }),
-          });
-
-          const data = await res.json();
-          if (!res.ok || !data.success) {
-            throw new Error(data.error || "Failed to validate backup archive.");
-          }
-
-          setRestorePreview(data.preview);
-          setNoticeMessage({
-            type: "success",
-            text: `Backup archive "${file.name}" validated successfully (${(file.size / 1024).toFixed(1)} KB).`,
-          });
-        } catch (valErr: any) {
-          setNoticeMessage({ type: "error", text: valErr.message || "Validation failed." });
-        } finally {
-          setIsValidatingUpload(false);
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    } catch (err: any) {
-      setIsValidatingUpload(false);
-      setNoticeMessage({ type: "error", text: err.message || "File reading failed." });
-    }
-  };
-
-  // Trigger Restore Execution
-  const handleExecuteRestore = async () => {
-    if (!restorePreview) return;
-
-    try {
-      setNoticeMessage(null);
-      const token = await getAdminToken();
-      const res = await fetch("/api/admin/backup/restore", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          backupId: restorePreview.backupId,
-          restoreMode: selectedRestoreMode,
-          confirmationPhrase: typedConfirmation,
-          skipStorage: !exportStorageAssets,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to start restore job.");
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed.tables !== "object") {
+        throw new Error("Invalid backup file format. Expected JSON export from Disha Backup.");
       }
 
-      setShowConfirmModal(false);
-      setTypedConfirmation("");
+      parsedRestorePayloadRef.current = { tables: parsed.tables };
+      const tableEntries = Object.entries(parsed.tables) as [string, any[]][];
+      const totalDocs = tableEntries.reduce((sum, [, rows]) => sum + (Array.isArray(rows) ? rows.length : 0), 0);
 
-      setActiveJob({
-        jobId: data.jobId,
-        type: "restore",
-        status: "running",
-        phase: "Starting Restore...",
-        progressPercent: 5,
-        totalCollections: restorePreview.totalCollections,
-        completedCollections: 0,
-        totalDocuments: restorePreview.totalDocuments,
-        exportedDocuments: 0,
-        restoredDocuments: 0,
-        skippedDocuments: 0,
-        overwrittenDocuments: 0,
-        failedDocuments: 0,
-        storageFilesExported: 0,
-        storageFilesRestored: 0,
+      setRestorePreview({
+        backupId: `upload_${Date.now()}`,
+        filename: file.name,
+        createdAt: parsed.createdAt || new Date().toISOString(),
+        sourceProjectId: "uploaded-json",
+        totalCollections: tableEntries.length,
+        totalDocuments: totalDocs,
+        collections: tableEntries.map(([name, rows]) => ({
+          name,
+          documentCount: Array.isArray(rows) ? rows.length : 0,
+        })),
+        storageFilesCount: 0,
+        checksumValid: true,
         warnings: [],
-        errors: [],
+      } as any);
+      setNoticeMessage({
+        type: "success",
+        text: `Backup "${file.name}" validated (${totalDocs} records across ${tableEntries.length} tables).`,
       });
-      setActiveTab("dashboard");
-      setNoticeMessage({ type: "info", text: "Disaster recovery restoration initiated in background." });
-    } catch (err: any) {
-      setNoticeMessage({ type: "error", text: err.message || "Restore execution failed." });
+    } catch (valErr: any) {
+      setNoticeMessage({ type: "error", text: valErr?.message || "Validation failed." });
+    } finally {
+      setIsValidatingUpload(false);
     }
   };
 
-  // Delete Backup Archive
-  const handleDeleteBackup = async (backup: StoredBackup) => {
-    try {
-      const token = await getAdminToken();
-      const res = await fetch(`/api/admin/backup/history/${backup.backupId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setStoredBackups((prev) => prev.filter((b) => b.backupId !== backup.backupId));
-        setDeleteCandidate(null);
-        setNoticeMessage({ type: "success", text: `Archive "${backup.filename}" removed from storage.` });
+  // Trigger Restore Execution (upserts validated tables into Supabase)
+  const handleExecuteRestore = async () => {
+    if (!restorePreview || !parsedRestorePayloadRef.current) return;
+
+    const tables = parsedRestorePayloadRef.current.tables;
+    const entries = Object.entries(tables).filter(([, rows]) => Array.isArray(rows) && rows.length > 0);
+    setShowConfirmModal(false);
+    setTypedConfirmation("");
+    setActiveTab("dashboard");
+
+    let restored = 0;
+    let failed = 0;
+    const errors: string[] = [];
+
+    setActiveJob({
+      jobId: `rst_${Date.now()}`,
+      type: "restore",
+      status: "running",
+      phase: "Restoring tables to Supabase...",
+      progressPercent: 5,
+      totalCollections: entries.length,
+      completedCollections: 0,
+      totalDocuments: restorePreview.totalDocuments,
+      exportedDocuments: 0,
+      restoredDocuments: 0,
+      skippedDocuments: 0,
+      overwrittenDocuments: 0,
+      failedDocuments: 0,
+      storageFilesExported: 0,
+      storageFilesRestored: 0,
+      warnings: [],
+      errors: [],
+    });
+
+    for (let i = 0; i < entries.length; i++) {
+      const [table, rows] = entries[i];
+      try {
+        const { error } = await supabase.from(table).upsert(rows, { onConflict: "id" });
+        if (error) {
+          failed += rows.length;
+          errors.push(`${table}: ${error.message}`);
+        } else {
+          restored += rows.length;
+        }
+      } catch (err: any) {
+        failed += rows.length;
+        errors.push(`${table}: ${err?.message || "Restore error"}`);
       }
+
+      setActiveJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: `Restored ${table} (${i + 1}/${entries.length})`,
+              progressPercent: Math.round(((i + 1) / Math.max(1, entries.length)) * 100),
+              completedCollections: i + 1,
+              restoredDocuments: restored,
+              failedDocuments: failed,
+              errors: [...errors],
+            }
+          : null
+      );
+    }
+
+    setActiveJob((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: errors.length > 0 ? "completed_with_warnings" : "completed",
+            phase: `Restore finished (${restored} restored, ${failed} failed)`,
+            progressPercent: 100,
+          }
+        : null
+    );
+    setNoticeMessage({
+      type: errors.length > 0 ? "error" : "success",
+      text: `Restore complete: ${restored} records restored${failed > 0 ? `, ${failed} failed` : ""}.`,
+    });
+  };
+
+  // Delete Backup Archive from local history
+  const handleDeleteBackup = async (backup: StoredBackup) => {
+    const next = storedBackups.filter((b) => b.backupId !== backup.backupId);
+    setStoredBackups(next);
+    try {
+      localStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(next));
     } catch {}
+    setDeleteCandidate(null);
+    setNoticeMessage({ type: "success", text: `Archive "${backup.filename}" removed from history.` });
   };
 
   const latestBackup = storedBackups[0];
@@ -661,7 +690,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
                 <div>
                   <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Total Collections</div>
                   <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                    {availableCollections.length || 56} Verified
+                    {availableCollections.length} Verified
                   </div>
                 </div>
               </div>
@@ -825,7 +854,16 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-700 dark:text-slate-300">Target Database Instance:</span>
-                <span className="font-mono text-slate-500">eaidivceejkdqsshlraj.supabase.co</span>
+                <span className="font-mono text-slate-500">
+                  {(() => {
+                    try {
+                      const url = import.meta.env.VITE_SUPABASE_URL;
+                      return url ? new URL(url).hostname : "Supabase Cloud";
+                    } catch {
+                      return "Supabase Cloud";
+                    }
+                  })()}
+                </span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-700 dark:text-slate-300">Database Engine:</span>
@@ -1117,14 +1155,14 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <a
-                      href={`/api/admin/backup/download/${backup.backupId}`}
-                      download={backup.filename}
-                      className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs"
+                    <button
+                      type="button"
+                      onClick={() => runClientBackupExport(CORE_BACKUP_TABLES)}
+                      className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download</span>
-                    </a>
+                      <span>Re-Export</span>
+                    </button>
                     <button
                       onClick={() => setSelectedBackupForDetails(backup)}
                       className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold"

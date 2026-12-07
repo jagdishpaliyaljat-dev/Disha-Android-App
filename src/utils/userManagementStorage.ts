@@ -290,13 +290,56 @@ export interface DailyUserVelocityMetrics {
   yesterdayQuestionsAttempted: number;
 }
 
+interface ActiveUserCandidate {
+  id?: string;
+  email?: string | null;
+  role?: string | null;
+  lastActiveAt?: string | null;
+  createdAt?: string | null;
+}
+
+/**
+ * Counts unique non-admin students active today vs yesterday using lastActiveAt
+ * (falling back only to createdAt, never updated_at) and deduplicating by email/id.
+ */
+function countUniqueActiveStudents(
+  rows: ActiveUserCandidate[],
+  startOfTodayMs: number,
+  startOfYesterdayMs: number
+): { todayActive: number; yesterdayActive: number } {
+  const todayUsers = new Set<string>();
+  const yesterdayUsers = new Set<string>();
+
+  for (const row of rows) {
+    if ((row.role || "").toLowerCase() === "admin") continue;
+    const tsRaw = row.lastActiveAt || row.createdAt;
+    if (!tsRaw) continue;
+    const ts = new Date(tsRaw).getTime();
+    if (!Number.isFinite(ts)) continue;
+
+    const normalizedEmail = (row.email || "").trim().toLowerCase();
+    const userKey = normalizedEmail || row.id || "";
+    if (!userKey) continue;
+
+    if (ts >= startOfTodayMs) {
+      todayUsers.add(userKey);
+    } else if (ts >= startOfYesterdayMs && ts < startOfTodayMs) {
+      yesterdayUsers.add(userKey);
+    }
+  }
+
+  return { todayActive: todayUsers.size, yesterdayActive: yesterdayUsers.size };
+}
+
 /**
  * Fetch real-time Daily User Velocity: Today vs Yesterday Registrations & Active Users
  */
 export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocityMetrics> {
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toISOString();
+  const todayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const yesterdayTimestamp = todayTimestamp - 86400000;
+  const startOfToday = new Date(todayTimestamp).toISOString();
+  const startOfYesterday = new Date(yesterdayTimestamp).toISOString();
 
   let todayRegistered = 0;
   let yesterdayRegistered = 0;
@@ -310,16 +353,17 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     const [
       todayRegRes,
       yestRegRes,
-      todayActRes,
-      yestActRes,
+      activeProfilesRes,
       totalRegRes,
       todayQRes,
       yestQRes,
     ] = await Promise.allSettled([
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).or(`last_active_at.gte.${startOfToday},and(last_active_at.is.null,updated_at.gte.${startOfToday})`),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).or(`and(last_active_at.gte.${startOfYesterday},last_active_at.lt.${startOfToday}),and(last_active_at.is.null,updated_at.gte.${startOfYesterday},updated_at.lt.${startOfToday})`),
+      supabase
+        .from("profiles")
+        .select("id, email, role, last_active_at, created_at")
+        .or(`last_active_at.gte.${startOfYesterday},and(last_active_at.is.null,created_at.gte.${startOfYesterday})`),
       supabase.from("profiles").select("*", { count: "exact", head: true }),
       supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
       supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
@@ -331,11 +375,20 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     if (yestRegRes.status === "fulfilled" && yestRegRes.value.count !== null) {
       yesterdayRegistered = yestRegRes.value.count;
     }
-    if (todayActRes.status === "fulfilled" && todayActRes.value.count !== null) {
-      todayActive = todayActRes.value.count;
-    }
-    if (yestActRes.status === "fulfilled" && yestActRes.value.count !== null) {
-      yesterdayActive = yestActRes.value.count;
+    if (activeProfilesRes.status === "fulfilled" && Array.isArray(activeProfilesRes.value.data)) {
+      const counts = countUniqueActiveStudents(
+        activeProfilesRes.value.data.map((row: any) => ({
+          id: row.id,
+          email: row.email,
+          role: row.role,
+          lastActiveAt: row.last_active_at,
+          createdAt: row.created_at,
+        })),
+        todayTimestamp,
+        yesterdayTimestamp
+      );
+      todayActive = counts.todayActive;
+      yesterdayActive = counts.yesterdayActive;
     }
     if (totalRegRes.status === "fulfilled" && totalRegRes.value.count !== null) {
       totalRegistered = totalRegRes.value.count;
@@ -355,8 +408,6 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
   if (localUsers.length > 0) {
     totalRegistered = Math.max(totalRegistered, localUsers.length);
     if (todayRegistered === 0 && yesterdayRegistered === 0) {
-      const todayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const yesterdayTimestamp = todayTimestamp - 86400000;
       todayRegistered = localUsers.filter(u => {
         const t = u.createdAt ? new Date(u.createdAt).getTime() : 0;
         return t >= todayTimestamp;
@@ -367,16 +418,19 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       }).length;
     }
     if (todayActive === 0 && yesterdayActive === 0) {
-      const todayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const yesterdayTimestamp = todayTimestamp - 86400000;
-      todayActive = localUsers.filter(u => {
-        const t = u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : ((u as any).updatedAt ? new Date((u as any).updatedAt).getTime() : 0);
-        return t >= todayTimestamp;
-      }).length;
-      yesterdayActive = localUsers.filter(u => {
-        const t = u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : ((u as any).updatedAt ? new Date((u as any).updatedAt).getTime() : 0);
-        return t >= yesterdayTimestamp && t < todayTimestamp;
-      }).length;
+      const localCounts = countUniqueActiveStudents(
+        localUsers.map((u) => ({
+          id: u.id,
+          email: u.email,
+          role: u.role,
+          lastActiveAt: u.lastLoginAt,
+          createdAt: u.createdAt,
+        })),
+        todayTimestamp,
+        yesterdayTimestamp
+      );
+      todayActive = localCounts.todayActive;
+      yesterdayActive = localCounts.yesterdayActive;
     }
   }
 

@@ -34,8 +34,8 @@ export const LeaderboardManagerSection: React.FC = () => {
     bannedUsersCount: 0,
   });
 
-  const loadData = () => {
-    const list = LeaderboardManagerService.getWeeklyLeaderboard(selectedWeek);
+  const loadData = async () => {
+    const list = await LeaderboardManagerService.fetchWeeklyLeaderboardAsync(selectedWeek);
     setEntries(list);
     setStats(LeaderboardManagerService.computeStats(list));
   };
@@ -44,20 +44,28 @@ export const LeaderboardManagerSection: React.FC = () => {
     loadData();
   }, [selectedWeek]);
 
-  const handleToggleBan = (userId: string, currentlyBanned: boolean) => {
-    LeaderboardManagerService.setBannedUser(userId, !currentlyBanned);
-    triggerAdminToast(
-      !currentlyBanned ? 'User banned from rankings' : 'User unbanned',
-      'success'
-    );
-    loadData();
+  const handleToggleBan = async (userId: string, currentlyBanned: boolean) => {
+    try {
+      await LeaderboardManagerService.setBannedUserAsync(userId, !currentlyBanned);
+      triggerAdminToast(
+        !currentlyBanned ? 'User banned from rankings' : 'User unbanned',
+        'success'
+      );
+      await loadData();
+    } catch (err: any) {
+      triggerAdminToast(err?.message || 'Failed to update ban status', 'error');
+    }
   };
 
-  const handleResetLeaderboard = () => {
+  const handleResetLeaderboard = async () => {
     if (confirm(`Are you sure you want to reset leaderboard for week ${selectedWeek}?`)) {
-      LeaderboardManagerService.saveWeeklyLeaderboard([], selectedWeek);
-      triggerAdminToast('Weekly leaderboard cleared', 'success');
-      loadData();
+      try {
+        await LeaderboardManagerService.resetWeeklyLeaderboardAsync(selectedWeek);
+        triggerAdminToast('Weekly leaderboard cleared', 'success');
+        await loadData();
+      } catch (err: any) {
+        triggerAdminToast(err?.message || 'Failed to clear leaderboard', 'error');
+      }
     }
   };
 

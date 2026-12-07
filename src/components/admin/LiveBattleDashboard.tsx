@@ -656,7 +656,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             </h2>
 
             <span className="text-xs text-stone-500 font-medium">
-              Auto-refreshes every 10 seconds
+              {autoRefreshIntervalSec > 0 ? `Auto-refreshes every ${autoRefreshIntervalSec}s` : "Auto-refresh paused"}
             </span>
           </div>
 

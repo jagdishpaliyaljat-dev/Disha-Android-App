@@ -314,9 +314,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
-              {velocity.todayQuestionsAttempted > 0
-                ? velocity.todayQuestionsAttempted.toLocaleString()
-                : (Math.max(1, velocity.todayActive) * 14).toLocaleString()}
+              {velocity.todayQuestionsAttempted.toLocaleString()}
             </span>
             <span className="text-xs font-bold text-sky-600 dark:text-sky-400">
               Solved

@@ -274,24 +274,28 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
             </div>
             
             <div className="relative aspect-[2/1] rounded-lg overflow-hidden bg-slate-900 shadow-md group border border-slate-100">
-              {activeBanners.length > 0 ? (
+              {activeBanners.length > 0 ? (() => {
+                const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
+                const previewBanner = activeBanners[safePreviewIndex];
+                return (
                 <>
-                  <img src={activeBanners[previewIndex]?.imageUrl} alt={activeBanners[previewIndex]?.title || "Banner preview"} width={800} height={400} decoding="async" className="w-full h-full object-cover" />
+                  <img src={previewBanner?.imageUrl} alt={previewBanner?.title || "Banner preview"} width={800} height={400} decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex flex-col justify-end">
-                    <span className="self-start px-2 py-0.5 rounded bg-amber-400 text-[8px] font-bold text-slate-900 mb-2 uppercase">{activeBanners[previewIndex]?.badge}</span>
-                    <h4 className="text-white font-bold text-[15px] leading-tight truncate">{activeBanners[previewIndex]?.title}</h4>
-                    <p className="text-white/70 text-[10px] font-medium mt-0.5 truncate">{activeBanners[previewIndex]?.subtitle}</p>
+                    <span className="self-start px-2 py-0.5 rounded bg-amber-400 text-[8px] font-bold text-slate-900 mb-2 uppercase">{previewBanner?.badge}</span>
+                    <h4 className="text-white font-bold text-[15px] leading-tight truncate">{previewBanner?.title}</h4>
+                    <p className="text-white/70 text-[10px] font-medium mt-0.5 truncate">{previewBanner?.subtitle}</p>
                   </div>
                   <div className="absolute bottom-3 right-4 flex gap-1">
                     {activeBanners.map((_, i) => (
-                      <div key={i} className={`h-1 rounded-full transition-all ${i === previewIndex ? "w-4 bg-white" : "w-1 bg-white/40"}`} />
+                      <div key={i} className={`h-1 rounded-full transition-all ${i === safePreviewIndex ? "w-4 bg-white" : "w-1 bg-white/40"}`} />
                     ))}
                   </div>
-                  <button onClick={() => setPreviewIndex(prev => (prev + 1) % activeBanners.length)} className="absolute inset-y-0 right-0 w-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => setPreviewIndex((safePreviewIndex + 1) % activeBanners.length)} className="absolute inset-y-0 right-0 w-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <ChevronRight className="w-5 h-5 text-white" />
                   </button>
                 </>
-              ) : (
+                );
+              })() : (
                 <div className="w-full h-full flex items-center justify-center text-slate-500 text-[10px] font-medium italic">No active campaigns</div>
               )}
             </div>
@@ -299,7 +303,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
             <div className="pt-4 border-t border-slate-50 space-y-3">
               <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 <span>Infrastructure</span>
-                <span className="text-emerald-500">Live CDN</span>
+                <span className="text-emerald-500">Supabase Storage</span>
               </div>
               <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 <span>Active Slides</span>

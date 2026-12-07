@@ -421,7 +421,7 @@ export function computeBattleSummaryFromRecords(records: LiveBattleRoomRecord[])
 
   // Calculate total participants across all played battles
   const totalParticipantsCount = completedBattles.reduce(
-    (sum, r) => sum + Math.max(1, r.totalPlayerCount || r.players?.length || 2),
+    (sum, r) => sum + (r.totalPlayerCount || r.players?.length || 0),
     0
   );
 
@@ -436,22 +436,25 @@ export function computeBattleSummaryFromRecords(records: LiveBattleRoomRecord[])
   });
   const todayBattlesCount = todayBattles.length;
   const todayParticipantsCount = todayBattles.reduce(
-    (sum, r) => sum + Math.max(1, r.totalPlayerCount || r.players?.length || 2),
+    (sum, r) => sum + (r.totalPlayerCount || r.players?.length || 0),
     0
   );
 
   // Average metrics
   const avgPlayersPerBattle = totalBattlesPlayed > 0
     ? Number((totalParticipantsCount / totalBattlesPlayed).toFixed(1))
-    : 2.0;
+    : 0;
 
-  const totalAcc = completedBattles.reduce(
-    (sum, r) => sum + (r.winnerAccuracy || 75),
+  const battlesWithAccuracy = completedBattles.filter(
+    (r) => typeof r.winnerAccuracy === "number" && r.winnerAccuracy > 0
+  );
+  const totalAcc = battlesWithAccuracy.reduce(
+    (sum, r) => sum + (r.winnerAccuracy || 0),
     0
   );
-  const avgAccuracyPercent = totalBattlesPlayed > 0
-    ? Math.round(totalAcc / totalBattlesPlayed)
-    : 78;
+  const avgAccuracyPercent = battlesWithAccuracy.length > 0
+    ? Math.round(totalAcc / battlesWithAccuracy.length)
+    : 0;
 
   // Category & question breakdowns
   const popularCategories: Record<string, number> = {};

@@ -5,7 +5,7 @@
  * penalizing/banning cheaters, seeding, and resetting weekly & all-time leaderboards.
  */
 
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export interface LeaderboardUserEntry {
   userId: string;
@@ -94,6 +94,85 @@ export class LeaderboardManagerService {
       const localKey = `disha2020_weekly_lb_${targetWeek}`;
       localStorage.setItem(localKey, JSON.stringify(entries));
     }
+  }
+
+  public static async fetchWeeklyLeaderboardAsync(weekId?: string): Promise<LeaderboardUserEntry[]> {
+    const targetWeek = weekId || this.getStartOfWeekId();
+    if (!isSupabaseConfigured()) {
+      return this.getWeeklyLeaderboard(targetWeek);
+    }
+
+    try {
+      const [entriesRes, bansRes] = await Promise.all([
+        supabase
+          .from('leaderboard_entries')
+          .select('*')
+          .eq('week_id', targetWeek)
+          .order('total_points', { ascending: false })
+          .limit(200),
+        supabase.from('leaderboard_bans').select('user_id'),
+      ]);
+
+      if (entriesRes.error) throw entriesRes.error;
+
+      const bannedSet = new Set<string>(
+        (bansRes.data || []).map((b: any) => b.user_id).filter(Boolean)
+      );
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(BANNED_USERS_KEY, JSON.stringify(Array.from(bannedSet)));
+      }
+
+      const mapped: LeaderboardUserEntry[] = (entriesRes.data || []).map((row: any) => ({
+        userId: row.user_id,
+        userName: row.user_name || 'Student',
+        userPhoto: row.user_photo || undefined,
+        email: row.email || undefined,
+        weekId: row.week_id,
+        totalAttempted: Number(row.total_attempted || 0),
+        totalCorrect: Number(row.total_correct || 0),
+        averageAccuracy: Number(row.average_accuracy || 0),
+        totalPoints: Number(row.total_points || 0),
+        streakDays: Number(row.streak_days || 0),
+        isBanned: bannedSet.has(row.user_id),
+        updatedAt: row.updated_at || new Date().toISOString(),
+      }));
+
+      this.saveWeeklyLeaderboard(mapped, targetWeek);
+      return mapped;
+    } catch (err) {
+      console.warn('[Leaderboard] Supabase fetch fallback to local:', err);
+      return this.getWeeklyLeaderboard(targetWeek);
+    }
+  }
+
+  public static async setBannedUserAsync(userId: string, ban: boolean): Promise<void> {
+    this.setBannedUser(userId, ban);
+    if (!isSupabaseConfigured()) return;
+
+    if (ban) {
+      const { error } = await supabase
+        .from('leaderboard_bans')
+        .upsert({ user_id: userId }, { onConflict: 'user_id' });
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await supabase
+        .from('leaderboard_bans')
+        .delete()
+        .eq('user_id', userId);
+      if (error) throw new Error(error.message);
+    }
+  }
+
+  public static async resetWeeklyLeaderboardAsync(weekId?: string): Promise<void> {
+    const targetWeek = weekId || this.getStartOfWeekId();
+    this.saveWeeklyLeaderboard([], targetWeek);
+    if (!isSupabaseConfigured()) return;
+
+    const { error } = await supabase
+      .from('leaderboard_entries')
+      .delete()
+      .eq('week_id', targetWeek);
+    if (error) throw new Error(error.message);
   }
 
   public static computeStats(entries: LeaderboardUserEntry[]): LeaderboardStats {

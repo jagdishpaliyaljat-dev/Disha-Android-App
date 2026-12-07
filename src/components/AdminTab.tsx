@@ -248,7 +248,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabAcademic, setSubTabAcademic] = React.useState<"syllabus" | "questions" | "import" | "qa">(
     initialNav.pillar === "academic" && initialNav.subTab ? (initialNav.subTab as any) : "syllabus"
   );
-  const [activeQATool, setActiveQATool] = React.useState<"duplicate" | "health" | "outdated" | "recycle" | "bulk">("health");
+  const [activeQATool, setActiveQATool] = React.useState<"duplicate" | "health" | "outdated" | "recycle" | "bulk">(() => {
+    const raw = (props.initialSection || (typeof window !== "undefined" ? window.location.pathname : "")).toLowerCase();
+    return raw.includes("outdated") || raw.includes("archiver") ? "outdated" : "health";
+  });
   const [subTabTests, setSubTabTests] = React.useState<"mock" | "battle">(
     initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "mock"
   );
@@ -431,7 +434,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       pyqTotal: pyq.length,
       pyqQuestionsTotal: pyqQCount,
     };
-  }, []);
+  }, [activePillar, subTabTests]);
 
   const staffRole = React.useMemo(() => getStaffRole(props.userProfile), [props.userProfile]);
   const isSuperAdmin = React.useMemo(() => isSuperAdminRole(props.userProfile), [props.userProfile]);

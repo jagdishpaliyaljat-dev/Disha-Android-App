@@ -421,7 +421,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           {/* Staff Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredStaff.map((member) => {
-              const roleConfig = ROLE_CONFIGS[member.role] || ROLE_CONFIGS.student;
+              const roleConfig = ROLE_CONFIGS[member.role] || (member.role === "admin" ? ROLE_CONFIGS.super_admin : ROLE_CONFIGS.student);
               const isSuper = member.role === "super_admin";
               const isCurrentSessionUser = currentProfile?.id === member.id;
 

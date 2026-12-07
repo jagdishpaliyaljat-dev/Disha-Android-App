@@ -572,7 +572,7 @@ export const AIApiManagementSection: React.FC = () => {
           { label: "Keys in Pool", value: configs.length, icon: Key, color: "text-indigo-600", bg: "bg-indigo-50" },
           { label: "Healthy", value: configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
           { label: "Cooldown", value: configs.filter(c => c.status === "rate_limited" || c.status === "temporarily_unavailable" || c.status === "quota_exhausted").length, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
-          { label: "Pool Uptime", value: `${telemetry?.successRate ?? 100}%`, icon: Activity, color: "text-blue-600", bg: "bg-blue-50" },
+          { label: "Pool Uptime", value: `${configs.length > 0 ? Math.round((configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length / configs.length) * 100) : 0}%`, icon: Activity, color: "text-blue-600", bg: "bg-blue-50" },
         ].map((card, i) => (
           <div key={i} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
@@ -594,7 +594,7 @@ export const AIApiManagementSection: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Database Instance: <span className="font-bold text-slate-700">eaidivceejkdqsshlraj</span></span>
+              <span>Database Instance: <span className="font-bold text-slate-700">{(() => { try { return new URL(SUPABASE_URL).hostname.split(".")[0]; } catch { return "Supabase"; } })()}</span></span>
             </div>
             <div className="flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5 text-emerald-500" />
@@ -618,26 +618,26 @@ export const AIApiManagementSection: React.FC = () => {
               <span className="text-[10px] font-mono text-slate-400">Live Telemetry</span>
             </div>
 
-            {(!telemetry?.recentFailovers || telemetry.recentFailovers.length === 0) ? (
+            {(!telemetry?.recentEvents || telemetry.recentEvents.length === 0) ? (
               <p className="py-6 text-center text-[11px] text-slate-400 italic">No recent failover events detected.</p>
             ) : (
               <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
-                {telemetry.recentFailovers.map((evt: any) => (
+                {telemetry.recentEvents.map((evt: any) => (
                   <div key={evt.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[10px] flex items-center justify-between gap-3 font-mono">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${
-                        evt.eventType === "failover" ? "bg-amber-100 text-amber-700" :
-                        evt.eventType === "cooldown_recovery" ? "bg-emerald-100 text-emerald-700" :
-                        "bg-indigo-100 text-indigo-700"
+                        evt.status === "rate_limited" ? "bg-amber-100 text-amber-700" :
+                        evt.status === "available" ? "bg-emerald-100 text-emerald-700" :
+                        "bg-rose-100 text-rose-700"
                       }`}>
-                        {evt.eventType}
+                        {evt.status || "event"}
                       </span>
                       <span className="text-slate-600 truncate">
-                        {evt.fromKeyName?.split(' ')[0]} ➔ {evt.toKeyName?.split(' ')[0]}
+                        {evt.id}: {evt.error}
                       </span>
                     </div>
                     <span className="text-slate-400 shrink-0">
-                      {new Date(evt.timestamp).toLocaleTimeString()}
+                      {evt.updatedAt ? new Date(evt.updatedAt).toLocaleTimeString() : ""}
                     </span>
                   </div>
                 ))}
@@ -741,7 +741,12 @@ export const AIApiManagementSection: React.FC = () => {
               const provider = (config.provider as AIProvider) || "gemini";
               const provMeta = PROVIDER_METADATA[provider] || PROVIDER_METADATA.gemini;
               const ProviderIcon = provMeta.icon;
-              const statusBadge = getStatusBadge(config.status, config.remainingCooldownSec);
+              const cooldownSec =
+                telemetry?.cooldowns?.[config.id] ??
+                (config.cooldownUntil
+                  ? Math.max(0, Math.ceil((new Date(config.cooldownUntil).getTime() - Date.now()) / 1000))
+                  : config.remainingCooldownSec);
+              const statusBadge = getStatusBadge(config.status, cooldownSec);
               const priorityNum = config.priority || (index + 1);
 
               return (
@@ -804,7 +809,7 @@ export const AIApiManagementSection: React.FC = () => {
                         <div className="mt-2 flex items-center gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
                           <div className="flex items-center gap-1.5">
                             <span className="text-slate-300">Requests</span>
-                            <span className="text-slate-600 tabular-nums">{config.requestsTotal || 0}</span>
+                            <span className="text-slate-600 tabular-nums">{(config as any).requestCount ?? config.requestsTotal ?? 0}</span>
                           </div>
                           {config.errorsTotal ? (
                             <div className="flex items-center gap-1.5">

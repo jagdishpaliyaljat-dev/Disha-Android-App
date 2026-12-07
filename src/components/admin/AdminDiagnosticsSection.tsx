@@ -118,7 +118,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
           supabase.from("subjects").select("id, name, hindi_name"),
           supabase.from("chapters").select("id, name, hindi_name, subject_id"),
           supabase.from("topics").select("id, name, hindi_name, chapter_id, subject_id"),
-          supabase.from("questions").select("id, subject_id, chapter_id, topic_id"),
+          supabase.from("questions").select("id, subject_id, chapter_id, topic_id, question, options, correct_answer").is("deleted_at", null),
         ]);
 
         subjectsList = subRes.data || [];

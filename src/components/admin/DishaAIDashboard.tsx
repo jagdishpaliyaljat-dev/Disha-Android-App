@@ -29,7 +29,7 @@ import {
 import {
   getAIUsageSummary,
   getAIUsageRecords,
-  clearAIUsageRecords,
+  clearAllAIUsageRecords,
   exportAITelemetryCsv,
   recordAIUsage,
   AIUsageRecord,
@@ -154,11 +154,12 @@ export const DishaAIDashboard: React.FC = () => {
         errorMessage: err?.message || String(err),
       });
 
+      const estInputTokens = Math.max(1, Math.ceil(prompt.length / 3.5));
       setTestResult({
         latencyMs,
-        inputTokens: 25,
+        inputTokens: estInputTokens,
         outputTokens: 0,
-        totalTokens: 25,
+        totalTokens: estInputTokens,
         model: creds.model,
         success: false,
       });
@@ -176,14 +177,14 @@ export const DishaAIDashboard: React.FC = () => {
   };
 
   // Handle Clear Logs (inline 2-step confirmation for WebView compatibility)
-  const handleClearLogs = () => {
+  const handleClearLogs = async () => {
     if (!confirmClearLogs) {
       setConfirmClearLogs(true);
       setTimeout(() => setConfirmClearLogs(false), 4000);
       return;
     }
     triggerHaptic("success");
-    clearAIUsageRecords();
+    await clearAllAIUsageRecords();
     setConfirmClearLogs(false);
     refreshData();
   };
@@ -383,12 +384,12 @@ export const DishaAIDashboard: React.FC = () => {
             </div>
             <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
               <span className="font-mono">${summary.totalCostUsd} USD</span>
-              <span className="text-[10px] text-slate-400">(Gemini Flash Lite Rates)</span>
+              <span className="text-[10px] text-slate-400 truncate">({summary.activeModel || summary.activeProvider} • Est. Tokens)</span>
             </div>
           </div>
           <div className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 mt-3 uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" />
-            <span>99.2% Cost-Efficient</span>
+            <span>{summary.totalMessages > 0 ? `${summary.successRate}% Success Rate` : "No AI Calls Yet"}</span>
           </div>
         </div>
 

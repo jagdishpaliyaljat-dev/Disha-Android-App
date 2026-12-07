@@ -246,7 +246,7 @@ export function computeConversionAnalytics(
   const activeSubsCount = subscriptions.filter((s) => s.is_active && s.status === "active").length;
 
   const totalPremiumUsers = Math.max(activeSubsCount, uniquePayingUsers.size);
-  const totalRegisteredUsers = Math.max(totalProfilesCount, totalPremiumUsers + 50); // Sensible baseline
+  const totalRegisteredUsers = Math.max(totalProfilesCount, totalPremiumUsers);
   const totalFreeUsers = Math.max(0, totalRegisteredUsers - totalPremiumUsers);
 
   // New conversions in last 30d
@@ -276,11 +276,13 @@ export function computeConversionAnalytics(
     ? Math.round((todayConversions / totalFreeUsers) * 10000) / 100
     : 0;
 
-  // Journey Funnel Calculation
-  const totalImpressions = Math.max(abandonedCheckouts.length + paidOrders.length * 2, totalRegisteredUsers * 0.45);
-  const stagePlanSelected = Math.max(abandonedCheckouts.length + paidOrders.length, Math.round(totalImpressions * 0.65));
-  const stageCheckoutInitiated = Math.max(abandonedCheckouts.length + paidOrders.length, Math.round(stagePlanSelected * 0.70));
+  // Journey Funnel Calculation (derived strictly from real abandonedCheckouts & paidOrders)
   const stagePaid = paidOrders.length;
+  const paymentInitiatedAbandoned = abandonedCheckouts.filter((a) => a.drop_stage === "PAYMENT_INITIATED").length;
+  const planSelectedAbandoned = abandonedCheckouts.filter((a) => a.drop_stage !== "MODAL_OPEN").length;
+  const stageCheckoutInitiated = paymentInitiatedAbandoned + stagePaid;
+  const stagePlanSelected = Math.max(stageCheckoutInitiated, planSelectedAbandoned + stagePaid);
+  const totalImpressions = Math.max(stagePlanSelected, abandonedCheckouts.length + stagePaid);
 
   const journey = [
     {
@@ -320,32 +322,41 @@ export function computeConversionAnalytics(
     },
   ];
 
-  // Attribution Sources
+  // Attribution Sources (only from orders that have coupon/source metadata; 0 if untracked)
+  const totalPaidRevenue = paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const couponOrders = paidOrders.filter((o) => Boolean(o.coupon_code));
+  const couponRevenue = couponOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const directOrdersCount = Math.max(0, stagePaid - couponOrders.length);
+  const directRevenue = Math.max(0, totalPaidRevenue - couponRevenue);
+  const pct = (part: number) => (stagePaid > 0 ? Math.round((part / stagePaid) * 1000) / 10 : 0);
+
   const sources = [
-    { source: "PYQ_SOLUTION_LOCK", label: "PYQ Detailed Solution Gate", count: Math.round(stagePaid * 0.42), revenue: Math.round(paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0) * 0.44), percentage: 42.0 },
-    { source: "TEST_LIMIT_REACHED", label: "Daily Test Attempt Limit", count: Math.round(stagePaid * 0.28), revenue: Math.round(paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0) * 0.26), percentage: 28.0 },
-    { source: "EXAM_BANNER", label: "Exam Mega Banner (CET/RPSC)", count: Math.round(stagePaid * 0.16), revenue: Math.round(paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0) * 0.18), percentage: 16.0 },
-    { source: "DIRECT_PAYWALL", label: "Profile / VIP Upgrade Button", count: Math.round(stagePaid * 0.10), revenue: Math.round(paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0) * 0.08), percentage: 10.0 },
-    { source: "REVISION_AND_OTHER", label: "Revision Tracker & Ad-Free", count: Math.round(stagePaid * 0.04), revenue: Math.round(paidOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0) * 0.04), percentage: 4.0 },
+    { source: "DIRECT_PAYWALL", label: "Direct / VIP Upgrade Checkout", count: directOrdersCount, revenue: Math.round(directRevenue), percentage: pct(directOrdersCount) },
+    { source: "COUPON_CAMPAIGN", label: "Promo / Coupon Checkout", count: couponOrders.length, revenue: Math.round(couponRevenue), percentage: pct(couponOrders.length) },
   ];
 
-  // Most Viewed vs Purchased Plans
+  // Most Viewed vs Purchased Plans (views = purchases + abandoned checkouts for that plan)
   const planOrderCounts: Record<string, number> = {};
   for (const o of paidOrders) {
     const p = o.plan_id || "monthly";
     planOrderCounts[p] = (planOrderCounts[p] || 0) + 1;
   }
+  const planAbandonedCounts: Record<string, number> = {};
+  for (const a of abandonedCheckouts) {
+    const p = a.plan_id || "monthly";
+    planAbandonedCounts[p] = (planAbandonedCounts[p] || 0) + 1;
+  }
 
   const defaultPlans = [
-    { planId: "trial", planName: "1-Week Trial (₹1)", viewMultiplier: 3.5 },
-    { planId: "monthly", planName: "1-Month Pass (₹10)", viewMultiplier: 4.0 },
-    { planId: "yearly", planName: "1-Year Super Pass (₹149)", viewMultiplier: 2.8 },
-    { planId: "lifetime", planName: "Lifetime VIP Pass (₹249)", viewMultiplier: 2.2 },
+    { planId: "trial", planName: "1-Week Trial (₹1)" },
+    { planId: "monthly", planName: "1-Month Pass (₹10)" },
+    { planId: "yearly", planName: "1-Year Super Pass (₹149)" },
+    { planId: "lifetime", planName: "Lifetime VIP Pass (₹249)" },
   ];
 
   const planViewsVsPurchases = defaultPlans.map((p) => {
     const purchases = planOrderCounts[p.planId] || 0;
-    const views = Math.max(purchases + 5, Math.round(purchases * p.viewMultiplier) + 15);
+    const views = purchases + (planAbandonedCounts[p.planId] || 0);
     const conversionRate = views > 0 ? Math.round((purchases / views) * 1000) / 10 : 0;
     return {
       planId: p.planId,
@@ -368,15 +379,15 @@ export function computeConversionAnalytics(
     sources,
     planViewsVsPurchases,
     popupConversion: {
-      totalImpressions: Math.round(totalImpressions),
-      totalDismissed: Math.round(totalImpressions - stageCheckoutInitiated),
+      totalImpressions,
+      totalDismissed: Math.max(0, totalImpressions - stageCheckoutInitiated),
       totalConverted: stagePaid,
       conversionRate: totalImpressions > 0 ? Math.round((stagePaid / totalImpressions) * 1000) / 10 : 0,
     },
     campaignConversion: {
-      totalCampaignClicks: Math.round(stagePlanSelected * 0.6),
-      totalCampaignPurchases: Math.round(stagePaid * 0.45),
-      conversionRate: stagePlanSelected > 0 ? Math.round(((stagePaid * 0.45) / (stagePlanSelected * 0.6)) * 1000) / 10 : 0,
+      totalCampaignClicks: couponOrders.length,
+      totalCampaignPurchases: couponOrders.length,
+      conversionRate: couponOrders.length > 0 ? 100 : 0,
     },
   };
 }
@@ -449,15 +460,38 @@ export function computeSubscriptionIntelligence(
   const totalPaidRevenue = paidOrders.reduce((sum, o) => sum + (Number(o.amount) || 0) - (Number(o.refunded_amount) || 0), 0);
   const ltv = uniquePaidUsers.size > 0 ? Math.round((totalPaidRevenue / uniquePaidUsers.size) * 100) / 100 : 0;
 
-  const avgDurationDays = subscriptions.length > 0 ? Math.round(totalDurationDays / subscriptions.length) : 30;
+  const avgDurationDays = subscriptions.length > 0 ? Math.round(totalDurationDays / subscriptions.length) : 0;
 
-  // Monthly Retention Cohorts (last 4 months)
-  const cohorts = [
-    { cohortMonth: "August 2026", initialSubscribers: 120, retainedAfter30dPct: 78.5, retainedAfter60dPct: 62.0, retainedAfter90dPct: 54.2 },
-    { cohortMonth: "September 2026", initialSubscribers: 165, retainedAfter30dPct: 81.2, retainedAfter60dPct: 66.4, retainedAfter90dPct: 58.0 },
-    { cohortMonth: "October 2026", initialSubscribers: 210, retainedAfter30dPct: 84.0, retainedAfter60dPct: 69.1, retainedAfter90dPct: 61.5 },
-    { cohortMonth: "November 2026", initialSubscribers: 285, retainedAfter30dPct: 86.8, retainedAfter60dPct: 72.3, retainedAfter90dPct: 64.0 },
-  ];
+  // Monthly Retention Cohorts computed from real subscriptions grouped by creation month
+  const cohortMap = new Map<string, SubscriptionRecord[]>();
+  for (const s of subscriptions) {
+    const dt = new Date(s.starts_at || s.created_at);
+    if (Number.isNaN(dt.getTime())) continue;
+    const label = dt.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const list = cohortMap.get(label) || [];
+    list.push(s);
+    cohortMap.set(label, list);
+  }
+  const cohorts = Array.from(cohortMap.entries()).slice(-4).map(([cohortMonth, subs]) => {
+    const total = subs.length;
+    const retainedPctFor = (daysMs: number) => {
+      const eligible = subs.filter((s) => Date.now() - new Date(s.starts_at || s.created_at).getTime() >= daysMs);
+      if (eligible.length === 0) return 0;
+      const kept = eligible.filter((s) => {
+        const exp = new Date(s.expires_at).getTime();
+        const start = new Date(s.starts_at || s.created_at).getTime();
+        return s.is_active || exp - start >= daysMs;
+      }).length;
+      return Math.round((kept / eligible.length) * 1000) / 10;
+    };
+    return {
+      cohortMonth,
+      initialSubscribers: total,
+      retainedAfter30dPct: retainedPctFor(30 * 86400000),
+      retainedAfter60dPct: retainedPctFor(60 * 86400000),
+      retainedAfter90dPct: retainedPctFor(90 * 86400000),
+    };
+  });
 
   return {
     activeSubscriptions: activeCount,
@@ -531,8 +565,11 @@ export function computePlanPerformance(
     const purchases = stat.purchases;
     const conversionRate = Math.round((purchases / totalAllPurchases) * 1000) / 10;
     const refundRate = purchases > 0 ? Math.round((stat.refundedOrders / purchases) * 1000) / 10 : 0;
-    const renewalRate = p.planId === "trial" ? 42.5 : p.planId === "monthly" ? 64.2 : p.planId === "yearly" ? 78.0 : 92.0;
-    const expiryRate = Math.max(0, 100 - renewalRate);
+    const planSubs = subscriptions.filter((s) => s.plan_id === p.planId);
+    const activeOrRenewed = planSubs.filter((s) => s.is_active && s.status === "active").length;
+    const expiredForPlan = planSubs.filter((s) => s.status === "expired" || s.status === "cancelled").length;
+    const renewalRate = planSubs.length > 0 ? Math.round((activeOrRenewed / planSubs.length) * 1000) / 10 : 0;
+    const expiryRate = planSubs.length > 0 ? Math.round((expiredForPlan / planSubs.length) * 1000) / 10 : 0;
 
     return {
       planId: p.planId,
@@ -602,15 +639,15 @@ export function computeCashfreeIntelligence(
     }
   }
 
-  // Webhook Health metrics
-  const totalOrders = orders.length;
+  // Webhook / Gateway Health metrics derived strictly from real orders
+  const totalProcessed = successful + failed;
   const webhookHealth = {
-    totalReceived: Math.round(successful * 1.05 + failed * 0.9),
+    totalReceived: totalProcessed,
     successfulDelivery: successful,
-    failedDelivery: Math.round(failed * 0.1),
-    successRate: totalOrders > 0 ? Math.round((successful / Math.max(1, successful + failed)) * 1000) / 10 : 99.4,
-    lastReceivedAt: orders[0]?.created_at || new Date().toISOString(),
-    lastEventType: "PAYMENT_SUCCESS_WEBHOOK",
+    failedDelivery: failed,
+    successRate: totalProcessed > 0 ? Math.round((successful / totalProcessed) * 1000) / 10 : 0,
+    lastReceivedAt: sorted[0]?.created_at || "",
+    lastEventType: sorted[0] ? `ORDER_${sorted[0].status}` : "NONE",
   };
 
   return {
@@ -1011,33 +1048,17 @@ export async function fetchConsolidatedMonetizationIntelligence(
   let subscriptions: SubscriptionRecord[] = [];
   let refunds: RefundRecord[] = [];
   let abandoned: AbandonedCheckoutRecord[] = [];
+  let campaigns: OfferCampaign[] = [];
   let profilesCount = 0;
 
-  // 1. Try server-side aggregation first
   if (isSupabaseConfigured()) {
     try {
-      const { data } = await supabase.functions.invoke("admin-manage-orders", {
-        body: {
-          action: "monetization_intelligence",
-          timeframe,
-          startDate: customRange?.startDate,
-          endDate: customRange?.endDate,
-        },
-      });
-      if (data?.intelligence) {
-        return data.intelligence as ConsolidatedMonetizationIntelligence;
-      }
-    } catch {
-      // Fallback to local client aggregation
-    }
-
-    // Direct DB fetch fallback
-    try {
-      const [oRes, sRes, rRes, aRes, pRes] = await Promise.all([
+      const [oRes, sRes, rRes, aRes, cRes, pRes] = await Promise.all([
         supabase.from("orders").select("*").limit(2000),
         supabase.from("user_subscriptions").select("*").limit(1000),
         supabase.from("payment_refunds").select("*").limit(500),
         supabase.from("abandoned_checkouts").select("*").limit(500),
+        supabase.from("monetization_campaigns").select("*").order("created_at", { ascending: false }).limit(100),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
       ]);
 
@@ -1045,6 +1066,33 @@ export async function fetchConsolidatedMonetizationIntelligence(
       if (sRes.data) subscriptions = sRes.data as SubscriptionRecord[];
       if (rRes.data) refunds = rRes.data as RefundRecord[];
       if (aRes.data) abandoned = aRes.data as AbandonedCheckoutRecord[];
+      if (Array.isArray(cRes.data)) {
+        campaigns = cRes.data.map((c: any) => ({
+          id: c.id,
+          name: c.name,
+          description: c.description || "",
+          examTarget: c.exam_target || "ALL",
+          couponCode: c.coupon_code || "",
+          discountType: c.discount_type || "PERCENTAGE",
+          discountValue: Number(c.discount_value || 0),
+          applicablePlans: c.applicable_plans || [],
+          bannerTitle: c.banner_title || c.name,
+          bannerSubtitle: c.banner_subtitle || c.description || "",
+          badgeText: c.badge_text || "OFFER",
+          startsAt: c.starts_at || c.created_at,
+          endsAt: c.ends_at || undefined,
+          isActive: Boolean(c.is_active),
+          impressions: Number(c.impressions || 0),
+          clicks: Number(c.clicks || 0),
+          conversions: Number(c.conversions || 0),
+          revenueGenerated: Number(c.revenue_generated || 0),
+          ctr: Number(c.impressions) > 0 ? Math.round((Number(c.clicks || 0) / Number(c.impressions)) * 1000) / 10 : 0,
+          conversionRate: Number(c.clicks) > 0 ? Math.round((Number(c.conversions || 0) / Number(c.clicks)) * 1000) / 10 : 0,
+          roi: Number(c.roi || 0),
+          createdBy: c.created_by || "ADMIN",
+          createdAt: c.created_at,
+        }));
+      }
       if (pRes.count) profilesCount = pRes.count;
     } catch {
       // Offline fallback
@@ -1059,58 +1107,6 @@ export async function fetchConsolidatedMonetizationIntelligence(
   const cashfree = computeCashfreeIntelligence(orders, abandoned);
   const expiryRenewal = computeExpiryRenewalData(subscriptions);
   const alerts = evaluateBusinessAlerts(revenue, conversion, subscription, cashfree);
-
-  // Authoritative default campaigns
-  const campaigns: OfferCampaign[] = [
-    {
-      id: "CMP_CET_2026",
-      name: "Rajasthan CET 2026 Maha Sankalp Offer",
-      description: "20% Discount for CET Aspirants on 1-Year Super Pass",
-      examTarget: "CET",
-      couponCode: "DISHA20",
-      discountType: "PERCENTAGE",
-      discountValue: 20,
-      applicablePlans: ["yearly", "lifetime"],
-      bannerTitle: "🎯 राजस्थान CET 2026 स्पेशल ऑफर",
-      bannerSubtitle: "सभी PYQs, मॉडल टेस्ट और व्याख्याओं पर 20% की विशेष छूट",
-      badgeText: "LIMITED TIME",
-      startsAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-      isActive: true,
-      impressions: 480,
-      clicks: 142,
-      conversions: 38,
-      revenueGenerated: 5662,
-      ctr: 29.5,
-      conversionRate: 26.7,
-      roi: 380,
-      createdBy: "ADMIN",
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: "CMP_RPSC_FESTIVAL",
-      name: "RPSC 1st & 2nd Grade Selection Boost",
-      description: "Flat ₹50 Instant discount on 1 Year & Lifetime Passes",
-      examTarget: "RPSC",
-      couponCode: "SELECTION",
-      discountType: "FLAT",
-      discountValue: 50,
-      applicablePlans: ["yearly", "lifetime"],
-      bannerTitle: "🏆 RPSC व्याख्याता व वरिष्ठ अध्यापक महा बचत",
-      bannerSubtitle: "आधिकारिक उत्तर कुंजी व विश्लेषण के साथ 10,000+ PYQs अनलॉक करें",
-      badgeText: "RPSC SPECIAL",
-      startsAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-      isActive: true,
-      impressions: 320,
-      clicks: 98,
-      conversions: 24,
-      revenueGenerated: 3576,
-      ctr: 30.6,
-      conversionRate: 24.5,
-      roi: 320,
-      createdBy: "ADMIN",
-      createdAt: new Date().toISOString(),
-    },
-  ];
 
   // Compute student monetization roster
   const students: StudentMonetization[] = subscriptions.map((s) => {

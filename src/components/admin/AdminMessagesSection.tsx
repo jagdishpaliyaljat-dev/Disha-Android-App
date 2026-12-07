@@ -181,6 +181,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ({
               <option value="new">New</option>
               <option value="read">Read</option>
               <option value="replied">Replied</option>
+              <option value="archived">Archived</option>
             </select>
           </div>
 

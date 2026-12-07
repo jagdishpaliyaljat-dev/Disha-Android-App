@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { OfferCampaign } from "../../../types/monetizationIntelligence";
 import { CouponRecord } from "../../../types/monetization";
+import { supabase, isSupabaseConfigured } from "../../../lib/supabase";
 
 interface OfferCampaignIntelligenceTabProps {
   campaigns: OfferCampaign[];
@@ -48,23 +49,108 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
     endsAt: "",
   });
 
-  const filteredCampaigns = campaigns.filter((c) => {
+  const [localCampaigns, setLocalCampaigns] = useState<OfferCampaign[]>(campaigns);
+  React.useEffect(() => {
+    setLocalCampaigns(campaigns);
+  }, [campaigns]);
+
+  const filteredCampaigns = localCampaigns.filter((c) => {
     if (activeTab === "active" && !c.isActive) return false;
     if (activeTab === "cet" && c.examTarget !== "CET") return false;
     if (activeTab === "rpsc" && c.examTarget !== "RPSC") return false;
     return true;
   });
 
-  const totalCampaignRevenue = campaigns.reduce((sum, c) => sum + c.revenueGenerated, 0);
-  const totalConversions = campaigns.reduce((sum, c) => sum + c.conversions, 0);
+  const totalCampaignRevenue = localCampaigns.reduce((sum, c) => sum + c.revenueGenerated, 0);
+  const totalConversions = localCampaigns.reduce((sum, c) => sum + c.conversions, 0);
+  const avgCtr = localCampaigns.length > 0
+    ? Math.round((localCampaigns.reduce((sum, c) => sum + (c.ctr || 0), 0) / localCampaigns.length) * 10) / 10
+    : 0;
+  const avgRoi = localCampaigns.length > 0
+    ? Math.round(localCampaigns.reduce((sum, c) => sum + (c.roi || 0), 0) / localCampaigns.length)
+    : 0;
 
-  const handleCreateCampaign = () => {
+  const handleCreateCampaign = async () => {
     if (!newCampaign.name.trim()) {
-      showToast("कृपया अभियान का नाम दर्ज करें", "error");
+      showToast("Please enter a campaign name", "error");
       return;
     }
-    showToast("नया अभियान सफलतापूर्वक बनाया गया!");
-    setShowCreateModal(false);
+    const row = {
+      name: newCampaign.name.trim(),
+      description: newCampaign.description.trim(),
+      exam_target: newCampaign.examTarget,
+      coupon_code: newCampaign.couponCode.trim().toUpperCase(),
+      discount_type: newCampaign.discountType,
+      discount_value: Number(newCampaign.discountValue) || 0,
+      banner_title: newCampaign.bannerTitle.trim() || newCampaign.name.trim(),
+      banner_subtitle: newCampaign.bannerSubtitle.trim(),
+      starts_at: newCampaign.startsAt || new Date().toISOString(),
+      ends_at: newCampaign.endsAt || null,
+      is_active: true,
+    };
+    try {
+      if (isSupabaseConfigured()) {
+        const { data, error } = await supabase
+          .from("monetization_campaigns")
+          .insert(row)
+          .select("*")
+          .single();
+        if (error) throw error;
+        if (data) {
+          setLocalCampaigns((prev) => [
+            {
+              id: data.id,
+              name: data.name,
+              description: data.description || "",
+              examTarget: data.exam_target || "ALL",
+              couponCode: data.coupon_code || "",
+              discountType: data.discount_type || "PERCENTAGE",
+              discountValue: Number(data.discount_value || 0),
+              applicablePlans: data.applicable_plans || [],
+              bannerTitle: data.banner_title || data.name,
+              bannerSubtitle: data.banner_subtitle || "",
+              badgeText: data.badge_text || "OFFER",
+              startsAt: data.starts_at,
+              endsAt: data.ends_at || undefined,
+              isActive: Boolean(data.is_active),
+              impressions: 0,
+              clicks: 0,
+              conversions: 0,
+              revenueGenerated: 0,
+              ctr: 0,
+              conversionRate: 0,
+              roi: 0,
+              createdBy: "ADMIN",
+              createdAt: data.created_at,
+            },
+            ...prev,
+          ]);
+        }
+      }
+      showToast("Campaign created successfully!");
+      setShowCreateModal(false);
+    } catch (err: any) {
+      showToast(err?.message || "Failed to save campaign", "error");
+    }
+  };
+
+  const handleToggleCampaign = async (camp: OfferCampaign) => {
+    const nextActive = !camp.isActive;
+    try {
+      if (isSupabaseConfigured()) {
+        const { error } = await supabase
+          .from("monetization_campaigns")
+          .update({ is_active: nextActive })
+          .eq("id", camp.id);
+        if (error) throw error;
+      }
+      setLocalCampaigns((prev) =>
+        prev.map((c) => (c.id === camp.id ? { ...c, isActive: nextActive } : c))
+      );
+      showToast(nextActive ? "Campaign activated" : "Campaign paused");
+    } catch (err: any) {
+      showToast(err?.message || "Failed to update campaign", "error");
+    }
   };
 
   return (
@@ -120,7 +206,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Average Promo CTR</div>
           <div className="text-2xl font-black text-blue-600 mt-1">
-            30.1%
+            {avgCtr}%
           </div>
           <div className="text-[11px] text-blue-600 font-semibold mt-1">
             Aspirant engagement rate
@@ -130,7 +216,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Marketing ROI</div>
           <div className="text-2xl font-black text-amber-500 mt-1">
-            350%
+            {avgRoi}%
           </div>
           <div className="text-[11px] text-amber-600 font-semibold mt-1">
             Revenue vs Discount cost
@@ -224,10 +310,10 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
               </div>
               <div className="flex items-center gap-1.5">
                 <button
-                  onClick={() => showToast("अभियान स्थिति अद्यतित की गई")}
+                  onClick={() => handleToggleCampaign(camp)}
                   className="px-2.5 py-1 bg-slate-100 dark:bg-[#251C48] text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
                 >
-                  Edit
+                  {camp.isActive ? "Pause" : "Activate"}
                 </button>
               </div>
             </div>

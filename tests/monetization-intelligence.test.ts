@@ -288,9 +288,8 @@ describe("Module 2: Free-to-Premium Conversion Analytics", () => {
   it("provides touchpoint conversion attribution sources", () => {
     const conv = computeConversionAnalytics(sampleOrders, sampleSubscriptions, 100, sampleAbandoned);
     expect(conv.sources.length).toBeGreaterThan(0);
-    const pyqSource = conv.sources.find((s) => s.source === "PYQ_SOLUTION_LOCK");
-    expect(pyqSource).toBeDefined();
-    expect(pyqSource?.percentage).toBe(42.0);
+    const totalPct = conv.sources.reduce((sum, s) => sum + s.percentage, 0);
+    expect(Math.round(totalPct)).toBe(100);
   });
 });
 

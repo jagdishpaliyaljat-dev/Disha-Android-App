@@ -236,6 +236,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         // Re-audit with updated store
         const freshSummary = auditQuestionBank(getCombinedQuestions(chapters, updatedStore), loadPerformanceStore());
         setSummary(freshSummary);
+        saveHealthAuditCache(freshSummary);
       } else {
         triggerAdminToast({
           type: "info",
@@ -320,17 +321,19 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       setLocalStore(updatedStore);
       onStoreUpdated?.(updatedStore);
 
+      const auditedItem = auditQuestionHealth(updatedQuestion, loadPerformanceStore());
+
       triggerAdminToast({
         type: "success",
-        title: "Correction Applied Live",
-        message: `Updated Question ${updatedQuestion.id}. Health score raised to 98.`,
+        title: "Correction Applied",
+        message: `Updated Question ${updatedQuestion.id}. Health score: ${auditedItem.healthScore}.`,
       });
 
       // Update in local summary
       if (summary) {
         const updatedQuestions = summary.questions.map((q) => {
           if (q.questionId === activeReviewItem.questionId) {
-            return auditQuestionHealth(updatedQuestion, loadPerformanceStore());
+            return auditedItem;
           }
           return q;
         });

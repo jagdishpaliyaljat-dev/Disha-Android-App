@@ -214,14 +214,10 @@ export async function saveBanner(banner: Partial<AppBanner>): Promise<string> {
   setLocalBanners(updatedList);
 
   if (isSupabaseConfigured()) {
-    try {
-      const row = mapBannerToRow(completeBanner);
-      const { error } = await supabase.from("banners").upsert(row);
-      if (error) {
-        console.warn("[BannerStorage] Cloud upsert notice:", error.message);
-      }
-    } catch (cloudErr) {
-      console.warn("[BannerStorage] Cloud save exception:", cloudErr);
+    const row = mapBannerToRow(completeBanner);
+    const { error } = await supabase.from("banners").upsert(row);
+    if (error) {
+      throw new Error(error.message || "Failed to save banner to Supabase");
     }
   }
 
@@ -235,13 +231,9 @@ export async function deleteBanner(bannerId: string): Promise<void> {
   addDeletedBannerId(bannerId);
 
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase.from("banners").delete().eq("id", bannerId);
-      if (error) {
-        console.warn("[BannerStorage] Cloud delete notice:", error.message);
-      }
-    } catch (cloudErr) {
-      console.warn("[BannerStorage] Cloud delete exception:", cloudErr);
+    const { error } = await supabase.from("banners").delete().eq("id", bannerId);
+    if (error) {
+      throw new Error(error.message || "Failed to delete banner from Supabase");
     }
   }
 }
