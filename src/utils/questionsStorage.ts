@@ -319,21 +319,42 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             const currentSubs = inMemoryQuestionsStore.customSubjects || [];
             const currentChaps = inMemoryQuestionsStore.customChapters || [];
             const currentTops = inMemoryQuestionsStore.customTopics || [];
+            const deletedQSet = new Set(inMemoryQuestionsStore.deletedQuestionIds || []);
 
-            const userSubs = currentSubs.filter(s => s.isUserAdded && !sbSubjects.some(sb => sb.id === s.id));
-            const userChaps = currentChaps.filter(c => c.isUserAdded && !sbChapters.some(cb => cb.id === c.id));
-            const userTops = currentTops.filter(t => t.isUserAdded && !sbTopics.some(tb => tb.id === t.id));
+            const userSubs = currentSubs.filter(s => (s.isUserAdded || s.syncStatus === "pending") && !sbSubjects.some(sb => sb.id === s.id));
+            const userChaps = currentChaps.filter(c => (c.isUserAdded || c.syncStatus === "pending") && !sbChapters.some(cb => cb.id === c.id));
+            const userTops = currentTops.filter(t => (t.isUserAdded || t.syncStatus === "pending") && !sbTopics.some(tb => tb.id === t.id));
+
+            const sbServerQs = (sbQuestions || []).filter(q => q && q.id && !deletedQSet.has(q.id) && !q.isUserAdded && q.syncStatus !== "pending");
+            const sbServerIds = new Set(sbServerQs.map(q => q.id));
+            const preservedCustomMap = new Map<string, Question>();
+            for (const q of inMemoryQuestionsStore.customQuestions || []) {
+              if (q && q.id && !deletedQSet.has(q.id) && !sbServerIds.has(q.id)) {
+                preservedCustomMap.set(q.id, q);
+              }
+            }
+            for (const q of sbQuestions || []) {
+              if (q && q.id && !deletedQSet.has(q.id) && (q.isUserAdded || q.syncStatus === "pending") && !sbServerIds.has(q.id)) {
+                preservedCustomMap.set(q.id, q);
+              }
+            }
+            for (const q of inMemoryQuestionsStore.cloudCacheQuestions || []) {
+              if (q && q.id && !deletedQSet.has(q.id) && (q.isUserAdded || q.syncStatus === "pending") && !sbServerIds.has(q.id)) {
+                preservedCustomMap.set(q.id, q);
+              }
+            }
 
             inMemoryQuestionsStore = {
               ...inMemoryQuestionsStore,
               customSubjects: [...sbSubjects, ...userSubs],
               customChapters: [...sbChapters, ...userChaps],
               customTopics: [...sbTopics, ...userTops],
-              cloudCacheQuestions: sbQuestions.length > 0 ? sbQuestions : (inMemoryQuestionsStore.cloudCacheQuestions || []),
+              customQuestions: Array.from(preservedCustomMap.values()),
+              cloudCacheQuestions: sbServerQs.length > 0 ? sbServerQs : (inMemoryQuestionsStore.cloudCacheQuestions || []),
             };
             isMemoryStoreHydrated = true;
             restored = true;
-            restoredCount = inMemoryQuestionsStore.cloudCacheQuestions.length;
+            restoredCount = inMemoryQuestionsStore.cloudCacheQuestions.length + inMemoryQuestionsStore.customQuestions.length;
             dispatchStoreUpdated(inMemoryQuestionsStore);
           }
         }
@@ -627,24 +648,31 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
     // For localStorage: keep curriculum metadata lean and cap questions cache to avoid QuotaExceededError
     // IndexedDB above already persists the complete unconstrained set of questions
     const maxLocalQuestions = 150;
+    const stripHeavyInlineAssets = (q: Question): Question => {
+      const copy: any = { ...q };
+      if (copy.imageUrl && typeof copy.imageUrl === "string" && copy.imageUrl.length > 25 * 1024) {
+        delete copy.imageUrl;
+      }
+      if (copy.image && typeof copy.image === "object" && copy.image.dataUrl && copy.image.dataUrl.length > 25 * 1024) {
+        copy.image = { ...copy.image, dataUrl: "" };
+      }
+      return copy as Question;
+    };
+    const leanCustomQuestions = (cleanStore.customQuestions || []).map(stripHeavyInlineAssets);
     const storeForLocalStorage = {
       ...cleanStore,
-      cloudCacheQuestions: (cleanStore.cloudCacheQuestions || []).slice(0, maxLocalQuestions).map(q => {
-        const copy: any = { ...q };
-        if (copy.imageUrl && typeof copy.imageUrl === "string" && copy.imageUrl.length > 25 * 1024) {
-          delete copy.imageUrl;
-        }
-        if (copy.image && typeof copy.image === "object" && copy.image.dataUrl && copy.image.dataUrl.length > 25 * 1024) {
-          copy.image = { ...copy.image, dataUrl: "" };
-        }
-        return copy as Question;
-      }),
+      customQuestions: leanCustomQuestions,
+      cloudCacheQuestions: (cleanStore.cloudCacheQuestions || []).slice(0, maxLocalQuestions).map(stripHeavyInlineAssets),
     };
 
     safeSetLocalStorageItem(
       USER_QUESTIONS_KEY,
       JSON.stringify(storeForLocalStorage),
-      () => JSON.stringify({ ...cleanStore, cloudCacheQuestions: [] })
+      () => JSON.stringify({
+        ...cleanStore,
+        customQuestions: leanCustomQuestions.slice(0, maxLocalQuestions),
+        cloudCacheQuestions: [],
+      })
     );
     recordLocalChange();
   } catch (e) {

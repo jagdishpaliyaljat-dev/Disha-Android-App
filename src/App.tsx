@@ -2437,23 +2437,40 @@ function AppContent({
             // 4. Server questions take authoritative place in cloudCacheQuestions, respecting local deletions
             const deletedSet = new Set(prev.deletedQuestionIds || []);
             const serverMcqsMap = new Map<string, Question>();
+            const pendingCustomMap = new Map<string, Question>();
             (mcqs || []).forEach(q => {
-              if (q && q.id && !deletedSet.has(q.id)) serverMcqsMap.set(q.id, q);
-            });
-            (prev.cloudCacheQuestions || []).forEach(q => {
-              if (q && q.id && !deletedSet.has(q.id) && !serverMcqsMap.has(q.id)) {
+              if (!q || !q.id || deletedSet.has(q.id)) return;
+              if (q.isUserAdded || q.syncStatus === "pending") {
+                pendingCustomMap.set(q.id, q);
+              } else {
                 serverMcqsMap.set(q.id, q);
               }
             });
+            (prev.customQuestions || []).forEach(q => {
+              if (q && q.id && !deletedSet.has(q.id) && !serverMcqsMap.has(q.id)) {
+                pendingCustomMap.set(q.id, q);
+              }
+            });
+            (prev.cloudCacheQuestions || []).forEach(q => {
+              if (q && q.id && !deletedSet.has(q.id) && !serverMcqsMap.has(q.id)) {
+                if (q.syncStatus === "pending" || q.isUserAdded) {
+                  pendingCustomMap.set(q.id, { ...q, isUserAdded: true, syncStatus: q.syncStatus || "pending" });
+                } else {
+                  serverMcqsMap.set(q.id, q);
+                }
+              }
+            });
             const mergedMcqs = Array.from(serverMcqsMap.values());
+            const mergedCustomQs = Array.from(pendingCustomMap.values());
 
             // 5. Shallow comparison to avoid redundant re-renders and loops
             const subsEqual = mergedSubs.length === (prev.customSubjects || []).length;
             const chapsEqual = mergedChaps.length === (prev.customChapters || []).length;
             const topsEqual = mergedTops.length === (prev.customTopics || []).length;
             const mcqsEqual = mergedMcqs.length === (prev.cloudCacheQuestions || []).length;
+            const customQsEqual = mergedCustomQs.length === (prev.customQuestions || []).length;
 
-            if (subsEqual && chapsEqual && topsEqual && mcqsEqual) {
+            if (subsEqual && chapsEqual && topsEqual && mcqsEqual && customQsEqual) {
               return prev; // No state change -> prevents re-render cascade
             }
 
@@ -2462,6 +2479,7 @@ function AppContent({
               customSubjects: mergedSubs,
               customChapters: mergedChaps,
               customTopics: mergedTops,
+              customQuestions: mergedCustomQs,
               cloudCacheQuestions: mergedMcqs,
             };
             saveUserQuestionsStore(next);
@@ -2833,26 +2851,32 @@ function AppContent({
 
   // Curriculum handlers are now managed by useCurriculumManager
 
-  const handleImportQuestions = async (newQuestions: Question[], alreadyCommitted: boolean = false) => {
-    if (alreadyCommitted) {
-      // If already in Firestore, we put them in cloudCacheQuestions to avoid "Double Write" in next Sync
-      const currentCache = questionsStore.cloudCacheQuestions || [];
-      const cacheMap = new Map<string, Question>();
-      currentCache.forEach((q) => cacheMap.set(q.id, q));
-      newQuestions.forEach((q) => cacheMap.set(q.id, q));
-      const dedupedCache = Array.from(cacheMap.values());
+  const handleImportQuestions = async (newQuestions: Question[], alreadyCommitted: boolean = false, cloudSynced?: boolean) => {
+    const isConfirmedCloudSynced =
+      alreadyCommitted &&
+      cloudSynced !== false &&
+      newQuestions.every((q) => q.syncStatus !== "pending");
 
-      // Also remove any matching IDs from customQuestions to prevent double-counting
-      const newIds = new Set(newQuestions.map((q) => q.id));
-      const updatedCustom = (questionsStore.customQuestions || []).filter((q) => !newIds.has(q.id));
+    if (isConfirmedCloudSynced) {
+      // Confirmed in Supabase: place in cloudCacheQuestions and remove from customQuestions
+      setQuestionsStore((prev) => {
+        const currentCache = prev.cloudCacheQuestions || [];
+        const cacheMap = new Map<string, Question>();
+        currentCache.forEach((q) => cacheMap.set(q.id, q));
+        newQuestions.forEach((q) => cacheMap.set(q.id, { ...q, syncStatus: "synced" }));
+        const dedupedCache = Array.from(cacheMap.values());
 
-      const nextStore = {
-        ...questionsStore,
-        cloudCacheQuestions: dedupedCache,
-        customQuestions: updatedCustom,
-      };
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
+        const newIds = new Set(newQuestions.map((q) => q.id));
+        const updatedCustom = (prev.customQuestions || []).filter((q) => !newIds.has(q.id));
+
+        const nextStore = {
+          ...prev,
+          cloudCacheQuestions: dedupedCache,
+          customQuestions: updatedCustom,
+        };
+        saveUserQuestionsStore(nextStore);
+        return nextStore;
+      });
       addToast('success', 'Import Success', `${newQuestions.length} question(s) added and synced!`);
       triggerDatabaseSavedToast({
         type: "add",
@@ -2863,18 +2887,66 @@ function AppContent({
       return;
     }
 
-    const currentCustom = questionsStore.customQuestions || [];
-    const nextStore = {
-      ...questionsStore,
-      customQuestions: [...currentCustom, ...newQuestions],
-    };
-    setQuestionsStore(nextStore);
-    saveUserQuestionsStore(nextStore);
+    if (alreadyCommitted) {
+      // Committed locally ONLY (cloudSynced === false): keep safely in customQuestions so sync never wipes them
+      const pendingQuestions: Question[] = newQuestions.map((q) => ({
+        ...q,
+        isUserAdded: true,
+        syncStatus: "pending",
+      }));
+      setQuestionsStore((prev) => {
+        const customMap = new Map<string, Question>();
+        (prev.customQuestions || []).forEach((q) => q?.id && customMap.set(q.id, q));
+        pendingQuestions.forEach((q) => q?.id && customMap.set(q.id, q));
+        const nextStore = {
+          ...prev,
+          customQuestions: Array.from(customMap.values()),
+        };
+        saveUserQuestionsStore(nextStore);
+        return nextStore;
+      });
+      addToast(
+        'info',
+        'Saved Locally (Pending Cloud Sync)',
+        `${newQuestions.length} question(s) saved locally. Use Cloud Sync when connected to upload to Supabase.`
+      );
+      return;
+    }
+
+    const pendingDrafts: Question[] = newQuestions.map((q) => ({
+      ...q,
+      isUserAdded: true,
+      syncStatus: "pending",
+    }));
+    setQuestionsStore((prev) => {
+      const customMap = new Map<string, Question>();
+      (prev.customQuestions || []).forEach((q) => q?.id && customMap.set(q.id, q));
+      pendingDrafts.forEach((q) => q?.id && customMap.set(q.id, q));
+      const nextStore = {
+        ...prev,
+        customQuestions: Array.from(customMap.values()),
+      };
+      saveUserQuestionsStore(nextStore);
+      return nextStore;
+    });
 
     try {
       const { upsertQuestionsToSupabase } = await import('./utils/supabaseSyncService');
-      const commitRes = await upsertQuestionsToSupabase(newQuestions);
-      if (commitRes.success) {
+      const commitRes = await upsertQuestionsToSupabase(pendingDrafts);
+      if (commitRes.success && commitRes.cloudSynced) {
+        setQuestionsStore((prev) => {
+          const newIds = new Set(pendingDrafts.map((q) => q.id));
+          const cacheMap = new Map<string, Question>();
+          (prev.cloudCacheQuestions || []).forEach((q) => q?.id && cacheMap.set(q.id, q));
+          pendingDrafts.forEach((q) => q?.id && cacheMap.set(q.id, { ...q, syncStatus: "synced" }));
+          const nextStore = {
+            ...prev,
+            cloudCacheQuestions: Array.from(cacheMap.values()),
+            customQuestions: (prev.customQuestions || []).filter((q) => !newIds.has(q.id)),
+          };
+          saveUserQuestionsStore(nextStore);
+          return nextStore;
+        });
         addToast('success', 'Backend Sync Success', commitRes.message);
         triggerDatabaseSavedToast({
           type: "add",
@@ -2882,6 +2954,8 @@ function AppContent({
           message: `${newQuestions.length} new question(s) saved to Supabase and live in the app.`,
           count: newQuestions.length,
         });
+      } else if (commitRes.success) {
+        addToast('info', 'Saved Locally (Pending Cloud Sync)', commitRes.message || 'Saved locally; run Cloud Sync to upload.');
       } else {
         addToast('error', 'Save Notice', commitRes.message || 'Failed to save questions');
       }
@@ -4094,7 +4168,9 @@ function AppContent({
             initialTopicId={addQuestionsTopicId}
             initialMethod={addQuestionsMethod}
             onClose={() => setIsAddQuestionsOpen(false)}
-            onImportQuestions={(questions: any, committed?: boolean) => handleImportQuestions(questions, !!committed)}
+            onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
+              handleImportQuestions(questions, !!committed, cloudSynced)
+            }
           />
         </OverlayErrorBoundary>
       )}
@@ -4135,7 +4211,9 @@ function AppContent({
             initialChapterId={htmlImportChapterId}
             initialTopicId={htmlImportTopicId}
             onClose={() => setIsHTMLImportOpen(false)}
-            onImportQuestions={(questions: any, committed?: boolean) => handleImportQuestions(questions, !!committed)}
+            onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
+              handleImportQuestions(questions, !!committed, cloudSynced)
+            }
           />
         </OverlayErrorBoundary>
       )}
@@ -4154,7 +4232,9 @@ function AppContent({
             chapters={combinedChapters}
             subjects={combinedSubjects}
             onClose={() => setIsAIImportOpen(false)}
-            onImportQuestions={(questions: any, committed?: boolean) => handleImportQuestions(questions, !!committed)}
+            onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
+              handleImportQuestions(questions, !!committed, cloudSynced)
+            }
           />
         </OverlayErrorBoundary>
       )}

@@ -560,22 +560,43 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     }
   };
 
-  const handleEditSubject = (subj: Subject) => {
+  const handleEditSubject = async (subj: Subject) => {
     const nextStore = editSubject(props.questionsStore, subj);
     saveUserQuestionsStore(nextStore);
     props.onStoreUpdated?.(nextStore);
+    try {
+      const { saveSubjectToSupabase } = await import("../utils/supabaseSyncService");
+      const res = await saveSubjectToSupabase(subj);
+      if (!res.cloudSynced) {
+        triggerAdminToast("info", "Saved Locally", res.message);
+      }
+    } catch {}
   };
 
-  const handleEditChapter = (chap: Chapter) => {
+  const handleEditChapter = async (chap: Chapter) => {
     const nextStore = editChapter(props.questionsStore, chap);
     saveUserQuestionsStore(nextStore);
     props.onStoreUpdated?.(nextStore);
+    try {
+      const { saveChapterToSupabase } = await import("../utils/supabaseSyncService");
+      const res = await saveChapterToSupabase(chap);
+      if (!res.cloudSynced) {
+        triggerAdminToast("info", "Saved Locally", res.message);
+      }
+    } catch {}
   };
 
-  const handleEditTopic = (top: Topic) => {
+  const handleEditTopic = async (top: Topic) => {
     const nextStore = editTopic(props.questionsStore, top);
     saveUserQuestionsStore(nextStore);
     props.onStoreUpdated?.(nextStore);
+    try {
+      const { saveTopicToSupabase } = await import("../utils/supabaseSyncService");
+      const res = await saveTopicToSupabase(top);
+      if (!res.cloudSynced) {
+        triggerAdminToast("info", "Saved Locally", res.message);
+      }
+    } catch {}
   };
 
   // 6 Executive Pillars
@@ -1786,9 +1807,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             subjects={combinedSubjectsList}
             chapters={combinedChaptersList}
             onClose={() => setShowExcelCsvImporter(false)}
-            onImportQuestions={(newQuestions: any[], newTopic?: any) => {
+            onImportQuestions={async (newQuestions: any[], newTopic?: any) => {
               if (props.onStoreUpdated && props.questionsStore) {
                 const currentCustom = props.questionsStore.customQuestions || [];
+                const currentCache = props.questionsStore.cloudCacheQuestions || [];
                 const currentTopics = props.questionsStore.customTopics || [];
                 const currentChapters = props.questionsStore.customChapters || [];
 
@@ -1811,19 +1833,59 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   }
                 }
 
-                const updatedStore: UserQuestionsStore = {
+                // Persist locally immediately as pending drafts
+                const pendingQuestions = (newQuestions || []).map((q: any) => ({
+                  ...q,
+                  isUserAdded: true,
+                  syncStatus: "pending" as const,
+                }));
+                const initialStore: UserQuestionsStore = {
                   ...props.questionsStore,
-                  customQuestions: [...currentCustom, ...newQuestions],
+                  customQuestions: [...currentCustom, ...pendingQuestions],
                   customTopics: updatedTopics,
                   customChapters: updatedChapters
                 };
-                props.onStoreUpdated(updatedStore);
-                saveUserQuestionsStore(updatedStore);
-                triggerAdminToast(
-                  "success",
-                  "Excel Import Complete",
-                  `${newQuestions.length} questions successfully imported and saved!`
-                );
+                props.onStoreUpdated(initialStore);
+                saveUserQuestionsStore(initialStore);
+
+                // Sync newTopic & questions to Supabase
+                try {
+                  const { saveTopicToSupabase, upsertQuestionsToSupabase } = await import("../utils/supabaseSyncService");
+                  if (newTopic) {
+                    await saveTopicToSupabase(newTopic);
+                  }
+                  const syncRes = await upsertQuestionsToSupabase(pendingQuestions);
+                  if (syncRes.success && syncRes.cloudSynced) {
+                    const syncedIds = new Set(pendingQuestions.map((q: any) => q.id));
+                    const cacheMap = new Map<string, any>();
+                    currentCache.forEach((q: any) => q?.id && cacheMap.set(q.id, q));
+                    pendingQuestions.forEach((q: any) => q?.id && cacheMap.set(q.id, { ...q, syncStatus: "synced" }));
+                    const syncedStore: UserQuestionsStore = {
+                      ...initialStore,
+                      customQuestions: (initialStore.customQuestions || []).filter((q: any) => !syncedIds.has(q.id)),
+                      cloudCacheQuestions: Array.from(cacheMap.values()),
+                    };
+                    props.onStoreUpdated(syncedStore);
+                    saveUserQuestionsStore(syncedStore);
+                    triggerAdminToast(
+                      "success",
+                      "Excel Import Complete",
+                      `${syncRes.count} questions imported and synced to Supabase!`
+                    );
+                  } else {
+                    triggerAdminToast(
+                      "info",
+                      "Saved Locally (Cloud Sync Pending)",
+                      syncRes.cloudErrorMessage || syncRes.message || `${pendingQuestions.length} questions saved locally. Run Cloud Sync to upload.`
+                    );
+                  }
+                } catch (syncErr: any) {
+                  triggerAdminToast(
+                    "info",
+                    "Saved Locally (Cloud Sync Pending)",
+                    syncErr?.message || `${pendingQuestions.length} questions saved locally. Run Cloud Sync to upload.`
+                  );
+                }
               }
             }}
           />

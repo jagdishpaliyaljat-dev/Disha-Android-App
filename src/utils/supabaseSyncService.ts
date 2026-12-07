@@ -198,19 +198,25 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           updatedAt: q.created_at,
         });
       }
-      // Authoritative Reconcile MCQs: Prune any local MCQs not present on server or marked as mock
+      // Authoritative Reconcile MCQs: Prune any stale server-originated local MCQs not present on server or marked as mock
       const serverQuestionIds = new Set(serverQuestions.map((q: any) => q.id));
       const localMCQs = await idbGetAll<any>(STORES.MCQS);
+      const pendingLocalMcqsMap = new Map<string, Question>();
       for (const q of localMCQs) {
         if (!q || !q.id) continue;
-        if (isUserDraftOrCustom(q)) continue; // Preserve user custom questions
+        if (isUserDraftOrCustom(q) || q.syncStatus === "pending") {
+          if (!serverQuestionIds.has(q.id) && !deletedQSet.has(q.id)) {
+            pendingLocalMcqsMap.set(q.id, q);
+          }
+          continue; // Preserve user custom / pending questions
+        }
         if (!serverQuestionIds.has(q.id) || deletedQSet.has(q.id) || (typeof q.id === "string" && (q.id.startsWith("q_pilot_") || q.id.startsWith("usr-q-topic_c60f80e6") || q.id.startsWith("usr-q-topic_7eef8754")))) {
           await idbDelete(STORES.MCQS, q.id);
         }
       }
 
       if (mcqsToBatch.length > 0) {
-        await idbPutBatch(STORES.MCQS, mcqsToBatch);
+        await idbPutBatch(STORES.MCQS, mcqsToBatch.map((q) => ({ ...q, syncStatus: "synced" })));
       }
 
       const serverSubjIds = new Set(serverSubjects.map(s => s.id));
@@ -329,18 +335,39 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       // 5. Update in-memory curriculum cache and persistent store immediately
       try {
         const { saveCachedCurriculum } = await import("./indexedDbCache");
-        await saveCachedCurriculum(subjectsToBatch, chaptersToBatch, topicsToBatch, mcqsToBatch).catch(() => {});
-        
         const { saveUserQuestionsStore } = await import("./questionsStorage");
-        const existingCustomSubs = (currentQuestionsStore.customSubjects || []).filter(s => s.isUserAdded && !subjectsToBatch.some(sb => sb.id === s.id));
-        const existingCustomChaps = (currentQuestionsStore.customChapters || []).filter(c => c.isUserAdded && !chaptersToBatch.some(cb => cb.id === c.id));
-        const existingCustomTops = (currentQuestionsStore.customTopics || []).filter(t => t.isUserAdded && !topicsToBatch.some(tb => tb.id === t.id));
+        const existingCustomSubs = (currentQuestionsStore.customSubjects || []).filter(
+          (s) => (s.isUserAdded || s.syncStatus === "pending") && !subjectsToBatch.some((sb) => sb.id === s.id)
+        );
+        const existingCustomChaps = (currentQuestionsStore.customChapters || []).filter(
+          (c) => (c.isUserAdded || c.syncStatus === "pending") && !chaptersToBatch.some((cb) => cb.id === c.id)
+        );
+        const existingCustomTops = (currentQuestionsStore.customTopics || []).filter(
+          (t) => (t.isUserAdded || t.syncStatus === "pending") && !topicsToBatch.some((tb) => tb.id === t.id)
+        );
+
+        // Preserve unsynced local questions from customQuestions, pending cloudCacheQuestions, and STORES.MCQS
+        const preservedCustomMap = new Map<string, Question>(pendingLocalMcqsMap);
+        for (const q of currentQuestionsStore.customQuestions || []) {
+          if (q && q.id && !deletedQSet.has(q.id) && !serverQuestionIds.has(q.id)) {
+            preservedCustomMap.set(q.id, q);
+          }
+        }
+        for (const q of currentQuestionsStore.cloudCacheQuestions || []) {
+          if (q && q.id && !deletedQSet.has(q.id) && !serverQuestionIds.has(q.id) && (q.syncStatus === "pending" || q.isUserAdded === true)) {
+            preservedCustomMap.set(q.id, { ...q, isUserAdded: true, syncStatus: q.syncStatus || "pending" });
+          }
+        }
+        const nextCustomQuestions = Array.from(preservedCustomMap.values());
+
+        await saveCachedCurriculum(subjectsToBatch, chaptersToBatch, topicsToBatch, mcqsToBatch, nextCustomQuestions).catch(() => {});
 
         const nextStore = {
           ...currentQuestionsStore,
           customSubjects: [...subjectsToBatch, ...existingCustomSubs],
           customChapters: [...chaptersToBatch, ...existingCustomChaps],
           customTopics: [...topicsToBatch, ...existingCustomTops],
+          customQuestions: nextCustomQuestions,
           cloudCacheQuestions: mcqsToBatch,
         };
         saveUserQuestionsStore(nextStore);
@@ -715,9 +742,9 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
 // ADMIN OPERATIONS (WRITE / MUTATIONS)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function isUserDraftOrCustom(item: { id?: string; isUserAdded?: boolean } | null | undefined): boolean {
+function isUserDraftOrCustom(item: { id?: string; isUserAdded?: boolean; syncStatus?: string } | null | undefined): boolean {
   if (!item) return false;
-  if (item.isUserAdded === true) return true;
+  if (item.isUserAdded === true || item.syncStatus === 'pending') return true;
   const id = String(item.id || '');
   return id.startsWith('draft-') || id.startsWith('qa-') || id.startsWith('qa_') || id.includes('admin_crud') || id.startsWith('subj-') || id.startsWith('custom-');
 }
@@ -1159,17 +1186,33 @@ export async function deleteTopicFromSupabase(topicId: string): Promise<{ succes
   };
 }
 
-export async function upsertQuestionsToSupabase(questions: Question[]): Promise<{ success: boolean; count: number; cloudSynced: boolean; message: string }> {
+export async function upsertQuestionsToSupabase(questions: Question[]): Promise<{
+  success: boolean;
+  count: number;
+  cloudSynced: boolean;
+  message: string;
+  cloudErrorCode?: string;
+  cloudErrorMessage?: string;
+}> {
   if (!questions || questions.length === 0) {
     return { success: true, count: 0, cloudSynced: true, message: 'No questions to save' };
   }
+
+  // Deduplicate by ID (last wins) so PostgreSQL ON CONFLICT (id) DO UPDATE never receives duplicate IDs in one batch
+  const dedupedById = new Map<string, Question>();
+  for (const q of questions) {
+    if (q && q.id) {
+      dedupedById.set(q.id, q);
+    }
+  }
+  const uniqueQuestions = Array.from(dedupedById.values());
 
   await openLocalDatabase();
 
   // Always save locally to IndexedDB immediately so all imported questions are available offline
   try {
-    for (const q of questions) {
-      await idbPut(STORES.MCQS, { ...q, isUserAdded: true });
+    for (const q of uniqueQuestions) {
+      await idbPut(STORES.MCQS, { ...q, isUserAdded: true, syncStatus: q.syncStatus || 'pending' });
     }
   } catch (idbErr) {
     console.warn('[LocalDB] Failed to save questions locally:', idbErr);
@@ -1178,7 +1221,7 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
   try {
     const { invalidateTopicCache } = await import('./questionBankCache');
     const affectedTopics = new Set<string>();
-    for (const q of questions) {
+    for (const q of uniqueQuestions) {
       if (q.topicId) affectedTopics.add(q.topicId);
     }
     for (const tid of affectedTopics) {
@@ -1186,92 +1229,150 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
     }
   } catch (_) {}
 
+  const normalizeFkId = (val?: string | null): string | null => {
+    const trimmed = typeof val === 'string' ? val.trim() : '';
+    if (!trimmed || trimmed === 'gen') return null;
+    return trimmed;
+  };
+
+  const clampCorrectIndex = (val: unknown): number => {
+    const n = typeof val === 'number' ? val : parseInt(String(val ?? '0'), 10);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(10, Math.trunc(n)));
+  };
+
+  const ensureParentsSyncedForChunk = async (chunk: Question[]) => {
+    try {
+      const { loadUserQuestionsStore, getCombinedSubjects, getCombinedChapters } = await import('./questionsStorage');
+      const store = loadUserQuestionsStore();
+      const allSubs = getCombinedSubjects(store);
+      const allChaps = getCombinedChapters(store);
+      const allTops = [...(store.customTopics || []), ...allChaps.flatMap(c => c.topics || [])];
+
+      const subIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.subjectId)).filter((x): x is string => Boolean(x))));
+      const chapIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.chapterId)).filter((x): x is string => Boolean(x))));
+      const topIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.topicId)).filter((x): x is string => Boolean(x))));
+
+      for (const sId of subIds) {
+        const sub = allSubs.find(s => s.id === sId) || await idbGet<Subject>(STORES.SUBJECTS, sId);
+        if (sub) await saveSubjectToSupabase(sub);
+      }
+      for (const cId of chapIds) {
+        const chap = allChaps.find(c => c.id === cId) || await idbGet<Chapter>(STORES.CHAPTERS, cId);
+        if (chap) await saveChapterToSupabase(chap);
+      }
+      for (const tId of topIds) {
+        const top = allTops.find(t => t.id === tId) || await idbGet<Topic>(STORES.TOPICS, tId);
+        if (top) await saveTopicToSupabase(top);
+      }
+    } catch (parentSyncErr) {
+      console.warn('[Supabase] Parent curriculum auto-sync notice:', parentSyncErr);
+    }
+  };
+
   let cloudSynced = false;
   let cloudErrorMsg = '';
+  let cloudErrorCode = '';
   let uploadedCount = 0;
 
   if (isSupabaseConfigured()) {
     try {
       const BATCH_SIZE = 100;
-      for (let i = 0; i < questions.length; i += BATCH_SIZE) {
-        const chunk = questions.slice(i, i + BATCH_SIZE);
-        const rows = chunk.map(q => ({
-          id: q.id,
-          subject_id: q.subjectId || null,
-          chapter_id: q.chapterId || null,
-          topic_id: q.topicId || null,
-          question: q.text,
-          options: Array.isArray(q.options) ? q.options : [],
-          correct_answer: typeof q.correctIndex === 'number' ? q.correctIndex : 0,
-          explanation: q.explanation || '',
-          exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
-          year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
-          level: q.difficulty || 'medium',
-          verified: true,
-          approval_status: q.approvalStatus || (q as any).approval_status || 'published',
-          submitted_by: q.submittedBy || (q as any).submitted_by || null,
-          submitted_at: q.submittedAt || (q as any).submitted_at || null,
-          reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
-          reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
-          review_notes: q.reviewNotes || (q as any).review_notes || null,
-          updated_at: new Date().toISOString(),
-          deleted_at: q.deleted_at || q.deletedAt || null
-        }));
+      for (let i = 0; i < uniqueQuestions.length; i += BATCH_SIZE) {
+        const chunk = uniqueQuestions.slice(i, i + BATCH_SIZE);
+        const buildRows = (includeExtended: boolean) =>
+          chunk.map(q => {
+            const base = {
+              id: q.id,
+              subject_id: normalizeFkId(q.subjectId),
+              chapter_id: normalizeFkId(q.chapterId),
+              topic_id: normalizeFkId(q.topicId),
+              question: q.text,
+              options: Array.isArray(q.options) ? q.options : [],
+              correct_answer: clampCorrectIndex(q.correctIndex),
+              explanation: q.explanation || '',
+              exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
+              year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
+              level: q.difficulty || 'medium',
+              verified: true,
+              updated_at: new Date().toISOString(),
+            };
+            if (!includeExtended) return base;
+            return {
+              ...base,
+              approval_status: q.approvalStatus || (q as any).approval_status || 'published',
+              submitted_by: q.submittedBy || (q as any).submitted_by || null,
+              submitted_at: q.submittedAt || (q as any).submitted_at || null,
+              reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
+              reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
+              review_notes: q.reviewNotes || (q as any).review_notes || null,
+              deleted_at: q.deleted_at || q.deletedAt || null,
+            };
+          });
 
-        let { error } = await supabase.from('questions').upsert(rows, { onConflict: 'id' });
+        let useExtended = true;
+        let { error } = await supabase.from('questions').upsert(buildRows(true), { onConflict: 'id' });
         if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
-          // Schema fallback: retry with core schema fields only
+          useExtended = false;
           console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
-          const coreRows = chunk.map(q => ({
-            id: q.id,
-            subject_id: q.subjectId || null,
-            chapter_id: q.chapterId || null,
-            topic_id: q.topicId || null,
-            question: q.text,
-            options: Array.isArray(q.options) ? q.options : [],
-            correct_answer: typeof q.correctIndex === 'number' ? q.correctIndex : 0,
-            explanation: q.explanation || '',
-            exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
-            year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
-            level: q.difficulty || 'medium',
-            verified: true,
-            updated_at: new Date().toISOString(),
-          }));
-          const retryRes = await supabase.from('questions').upsert(coreRows, { onConflict: 'id' });
+          const retryRes = await supabase.from('questions').upsert(buildRows(false), { onConflict: 'id' });
           error = retryRes.error;
+        }
+        // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
+        if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
+          await ensureParentsSyncedForChunk(chunk);
+          const fkRetryRes = await supabase.from('questions').upsert(buildRows(useExtended), { onConflict: 'id' });
+          error = fkRetryRes.error;
         }
         if (error) {
           throw error;
         }
-        uploadedCount += rows.length;
+        uploadedCount += chunk.length;
       }
       cloudSynced = true;
     } catch (err: any) {
       cloudErrorMsg = err?.message || 'Cloud sync error';
+      cloudErrorCode = String(err?.code || err?.status || '');
       console.warn('[Supabase] Failed to upsert questions to cloud:', err);
     }
   } else {
-    uploadedCount = questions.length;
+    uploadedCount = uniqueQuestions.length;
   }
 
+  // Update local IDB syncStatus accurately
+  try {
+    await idbPutBatch(
+      STORES.MCQS,
+      uniqueQuestions.map(q => ({
+        ...q,
+        isUserAdded: cloudSynced ? Boolean(q.isUserAdded) : true,
+        syncStatus: cloudSynced ? 'synced' : 'pending',
+      }))
+    );
+  } catch {}
+
   if (cloudSynced) {
-    return { 
-      success: true, 
-      count: uploadedCount, 
+    return {
+      success: true,
+      count: uploadedCount,
       cloudSynced: true,
-      message: `${uploadedCount} question(s) saved to Supabase!` 
+      message: `${uploadedCount} question(s) saved to Supabase!`
     };
   }
 
-  // Offline / local persistence fallback: questions are safely stored in IndexedDB
-  const isAuthErr = cloudErrorMsg.toLowerCase().includes('permission') || cloudErrorMsg.toLowerCase().includes('jwt') || cloudErrorMsg.toLowerCase().includes('policy') || cloudErrorMsg.toLowerCase().includes('42501');
+  // Offline / local persistence fallback: questions are safely stored in IndexedDB with syncStatus='pending'
+  const isAuthErr = cloudErrorMsg.toLowerCase().includes('permission') || cloudErrorMsg.toLowerCase().includes('jwt') || cloudErrorMsg.toLowerCase().includes('policy') || cloudErrorMsg.toLowerCase().includes('42501') || cloudErrorCode === '42501';
   return {
     success: true,
-    count: questions.length,
+    count: uniqueQuestions.length,
     cloudSynced: false,
+    cloudErrorCode: cloudErrorCode || undefined,
+    cloudErrorMessage: cloudErrorMsg || undefined,
     message: isAuthErr
-      ? `${questions.length} question(s) saved locally! Sign in with Admin Google Account (jagdishpaliyaljat@gmail.com) to sync to cloud.`
-      : `${questions.length} question(s) saved locally! Will sync when connected.`
+      ? `${uniqueQuestions.length} question(s) saved locally! Sign in with Admin Google Account (jagdishpaliyaljat@gmail.com) to sync to cloud.`
+      : (cloudErrorMsg
+          ? `${uniqueQuestions.length} question(s) saved locally (cloud sync pending: ${cloudErrorMsg}).`
+          : `${uniqueQuestions.length} question(s) saved locally! Will sync when connected.`)
   };
 }
 
@@ -2805,6 +2906,7 @@ export async function executeSupabaseBulkSync(
     const topics: Topic[] = [];
     const questions: Question[] = [
       ...(store.customQuestions || []),
+      ...((store.cloudCacheQuestions || []).filter((q: Question) => q && (q.syncStatus === "pending" || q.isUserAdded === true))),
       ...Object.values(store.editedQuestions || {}) as Question[]
     ];
 
@@ -2844,8 +2946,10 @@ export async function executeSupabaseBulkSync(
       errorDetails: []
     });
 
+    const syncErrors: string[] = [];
     for (const s of subjects) {
-      await saveSubjectToSupabase(s);
+      const sRes = await saveSubjectToSupabase(s);
+      if (!sRes.success || !sRes.cloudSynced) syncErrors.push(`Subject "${s.name}": ${sRes.message}`);
     }
 
     onProgress?.({
@@ -2857,19 +2961,21 @@ export async function executeSupabaseBulkSync(
       uploadedRecords: subjects.length,
       updatedRecords: 0,
       skippedRecords: 0,
-      failedRecords: 0,
+      failedRecords: syncErrors.length,
       currentBatch: 2,
       totalBatches: 4,
       progressPercentage: 55,
       currentStatusMessage: `Syncing ${chapters.length} chapters & ${topics.length} topics...`,
-      errorDetails: []
+      errorDetails: [...syncErrors]
     });
 
     for (const c of chapters) {
-      await saveChapterToSupabase(c);
+      const cRes = await saveChapterToSupabase(c);
+      if (!cRes.success || !cRes.cloudSynced) syncErrors.push(`Chapter "${c.title}": ${cRes.message}`);
     }
     for (const t of topics) {
-      await saveTopicToSupabase(t);
+      const tRes = await saveTopicToSupabase(t);
+      if (!tRes.success || !tRes.cloudSynced) syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
     }
 
     onProgress?.({
@@ -2881,20 +2987,50 @@ export async function executeSupabaseBulkSync(
       uploadedRecords: subjects.length + chapters.length + topics.length,
       updatedRecords: 0,
       skippedRecords: 0,
-      failedRecords: 0,
+      failedRecords: syncErrors.length,
       currentBatch: 3,
       totalBatches: 4,
       progressPercentage: 80,
       currentStatusMessage: `Syncing ${uniqueQuestions.length} MCQs in PostgreSQL batches...`,
-      errorDetails: []
+      errorDetails: [...syncErrors]
     });
 
     if (uniqueQuestions.length > 0) {
-      await upsertQuestionsToSupabase(uniqueQuestions);
+      const qRes = await upsertQuestionsToSupabase(uniqueQuestions);
+      if (!qRes.success || !qRes.cloudSynced) {
+        syncErrors.push(qRes.cloudErrorMessage || qRes.message);
+      }
     }
 
     if (store.deletedQuestionIds && store.deletedQuestionIds.length > 0) {
-      await deleteQuestionsBulkFromSupabase(store.deletedQuestionIds);
+      const delRes = await deleteQuestionsBulkFromSupabase(store.deletedQuestionIds);
+      if (!delRes.success || !delRes.cloudSynced) {
+        syncErrors.push(delRes.message || "Failed to sync deleted questions");
+      }
+    }
+
+    if (syncErrors.length > 0) {
+      onProgress?.({
+        status: "error",
+        totalRecords: totalOps,
+        validRecords: totalOps,
+        invalidRecords: 0,
+        existingRecords: 0,
+        uploadedRecords: Math.max(0, totalOps - syncErrors.length),
+        updatedRecords: 0,
+        skippedRecords: 0,
+        failedRecords: syncErrors.length,
+        currentBatch: 4,
+        totalBatches: 4,
+        progressPercentage: 100,
+        currentStatusMessage: `Sync completed with ${syncErrors.length} cloud error(s).`,
+        errorDetails: syncErrors
+      });
+      return {
+        success: false,
+        totalImported: totalOps,
+        errorDetails: syncErrors
+      };
     }
 
     onProgress?.({

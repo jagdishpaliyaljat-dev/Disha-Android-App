@@ -44,7 +44,17 @@ import { ensureStableUniqueDocId } from "../../utils/permanentDataIntegrity";
 import { fetchLiveTests, loadLocalLiveTests, saveLiveTest } from "../../utils/liveTestStorage";
 import { fetchPYQPapers, loadLocalPYQPapers, savePYQPaper } from "../../utils/pyqStorage";
 import { fetchExamCategories } from "../../utils/categoryStorage";
-import { deduplicateQuestions } from "../../utils/questionsStorage";
+import {
+  deduplicateQuestions,
+  loadUserQuestionsStore,
+  saveUserQuestionsStore,
+  addTopic as addTopicToStore,
+} from "../../utils/questionsStorage";
+import {
+  saveSubjectToSupabase,
+  saveChapterToSupabase,
+  saveTopicToSupabase,
+} from "../../utils/supabaseSyncService";
 
 export type HTMLImportDestination = "question_bank" | "live_test" | "pyq_paper";
 
@@ -60,7 +70,7 @@ export interface HTMLImportMCQModalProps {
   initialTargetType?: HTMLImportDestination;
   initialLiveTestId?: string;
   initialPaperId?: string;
-  onImportQuestions: (questions: Question[], alreadyCommitted: boolean) => void | Promise<void>;
+  onImportQuestions: (questions: Question[], alreadyCommitted: boolean, cloudSynced?: boolean) => void | Promise<void>;
   onImportToLiveTest?: (questions: Question[], testId?: string, newTestTitle?: string) => void | Promise<void>;
   onImportToPYQPaper?: (questions: Question[], paperId?: string, newPaperTitle?: string) => void | Promise<void>;
 }
@@ -151,8 +161,15 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
     count: number;
     batchId: string;
     destinationName?: string;
+    cloudSynced?: boolean;
+    warningMessage?: string;
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
+  const [localCreatedTopics, setLocalCreatedTopics] = useState<Topic[]>([]);
+  const [showAddTopicInput, setShowAddTopicInput] = useState(false);
+  const [newTopicTitle, setNewTopicTitle] = useState("");
+  const [isSavingNewTopic, setIsSavingNewTopic] = useState(false);
+  const [addTopicError, setAddTopicError] = useState<string | null>(null);
 
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{
@@ -305,8 +322,75 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const availableTopics = useMemo(() => {
     if (!selectedChapterId) return [];
     const ch = chapters.find((c) => c.id === selectedChapterId);
-    return ch?.topics || [];
-  }, [chapters, selectedChapterId]);
+    const map = new Map<string, Topic>();
+    (ch?.topics || []).forEach((t) => {
+      if (t && t.id) map.set(t.id, t);
+    });
+    localCreatedTopics
+      .filter((t) => t.chapterId === selectedChapterId)
+      .forEach((t) => {
+        if (t && t.id) map.set(t.id, t);
+      });
+    return Array.from(map.values());
+  }, [chapters, selectedChapterId, localCreatedTopics]);
+
+  const chaptersWithLocalTopics = useMemo(
+    () =>
+      chapters.map((c) => {
+        const extra = localCreatedTopics.filter((t) => t.chapterId === c.id);
+        if (extra.length === 0) return c;
+        const tMap = new Map<string, Topic>();
+        (c.topics || []).forEach((t) => t?.id && tMap.set(t.id, t));
+        extra.forEach((t) => t?.id && tMap.set(t.id, t));
+        return { ...c, topics: Array.from(tMap.values()) };
+      }),
+    [chapters, localCreatedTopics]
+  );
+
+  const handleCreateTopic = async () => {
+    const title = newTopicTitle.trim();
+    if (!title) {
+      setAddTopicError("Please enter a topic name.");
+      return;
+    }
+    if (!selectedChapterId) {
+      setAddTopicError("Please select a chapter first.");
+      return;
+    }
+    setIsSavingNewTopic(true);
+    setAddTopicError(null);
+    try {
+      const topicId = `custom-topic-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const ch = chapters.find((c) => c.id === selectedChapterId);
+      const subId = selectedSubjectId || ch?.subjectId || subjects[0]?.id || "";
+      const newTopic: Topic = {
+        id: topicId,
+        chapterId: selectedChapterId,
+        subjectId: subId,
+        title,
+        hindiTitle: title,
+        number: (availableTopics.length || 0) + 1,
+        questions: [],
+        isUserAdded: true,
+      };
+      const res = await saveTopicToSupabase(newTopic);
+      const syncedTopic: Topic = {
+        ...newTopic,
+        syncStatus: res.cloudSynced ? "synced" : "pending",
+      };
+      const store = loadUserQuestionsStore();
+      const nextStore = addTopicToStore(store, syncedTopic, selectedChapterId);
+      saveUserQuestionsStore(nextStore);
+      setLocalCreatedTopics((prev) => [...prev.filter((t) => t.id !== topicId), syncedTopic]);
+      setSelectedTopicId(topicId);
+      setNewTopicTitle("");
+      setShowAddTopicInput(false);
+    } catch (err: any) {
+      setAddTopicError(err?.message || "Failed to create topic.");
+    } finally {
+      setIsSavingNewTopic(false);
+    }
+  };
 
   const selectedTopic = useMemo(
     () => availableTopics.find((t) => t.id === selectedTopicId),
@@ -561,12 +645,22 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       const activeChapter = chapters.find((c) => c.id === effectiveChapterId);
       const effectiveSubjectId = selectedSubjectId || activeChapter?.subjectId || subjects[0]?.id;
       const activeSubject = subjects.find((s) => s.id === effectiveSubjectId);
-      const effectiveTopicId = selectedTopicId || activeChapter?.topics?.[0]?.id || "gen";
-      const activeTopic = activeChapter?.topics?.find((t) => t.id === effectiveTopicId);
+      const effectiveTopicId =
+        selectedTopicId ||
+        availableTopics[0]?.id ||
+        activeChapter?.topics?.[0]?.id ||
+        "";
+      const activeTopic =
+        availableTopics.find((t) => t.id === effectiveTopicId) ||
+        activeChapter?.topics?.find((t) => t.id === effectiveTopicId);
+
+      if (targetDestination === "question_bank" && (!effectiveSubjectId || !effectiveChapterId || !effectiveTopicId)) {
+        throw new Error("Please select or create a Subject, Chapter, and Topic before importing to Question Bank.");
+      }
 
       // Convert ParsedHtmlMCQs to standard Question entities
       const now = new Date().toISOString();
-      const targetQuestions = selectedList.map((q) => {
+      const rawTargetQuestions = selectedList.map((q) => {
         const detection = detectQuestionExams(q);
         const partialQ: Partial<Question> = {
           subjectId: effectiveSubjectId || undefined,
@@ -598,7 +692,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           updatedAt: now,
         };
 
-        const docId = ensureStableUniqueDocId(partialQ, effectiveTopicId);
+        const docId = ensureStableUniqueDocId(partialQ, effectiveTopicId || "general");
         return {
           ...partialQ,
           id: docId,
@@ -608,6 +702,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           topic: activeTopic?.title,
         } as Question;
       });
+      const targetQuestions = deduplicateQuestions(rawTargetQuestions);
 
       const batchId = `html_import_${Date.now()}`;
 
@@ -733,6 +828,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           destinationName: `PYQ Paper: "${targetPaperTitle}"`,
         });
       } else {
+        // Ensure parent subject/chapter/topic are synced to Supabase if created/edited locally
+        if (activeSubject && (activeSubject.isUserAdded || activeSubject.syncStatus === "pending")) {
+          await saveSubjectToSupabase(activeSubject).catch(() => {});
+        }
+        if (activeChapter && (activeChapter.isUserAdded || activeChapter.syncStatus === "pending")) {
+          await saveChapterToSupabase(activeChapter).catch(() => {});
+        }
+        if (activeTopic && (activeTopic.isUserAdded || activeTopic.syncStatus === "pending")) {
+          await saveTopicToSupabase(activeTopic).catch(() => {});
+        }
+
         // Question Bank (Default)
         const result = await commitQuestions(targetQuestions, batchId, (prog) => {
           setCommitProgress(prog);
@@ -742,20 +848,32 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           throw new Error(result.error || "Failed to commit questions to the database.");
         }
 
+        const syncedToCloud = Boolean(result.cloudSynced);
+        const questionsForStore: Question[] = targetQuestions.map((q) => ({
+          ...q,
+          isUserAdded: syncedToCloud ? q.isUserAdded : true,
+          syncStatus: syncedToCloud ? "synced" : "pending",
+        }));
+
         // Update local store via App.tsx handler if new questions were committed
         if (result.committedCount > 0) {
-          await onImportQuestions(targetQuestions, true);
+          await onImportQuestions(questionsForStore, true, syncedToCloud);
         }
 
         const subjName = activeSubject?.name || "General";
         const chapName = activeChapter?.title || "General";
+        const topName = activeTopic?.hindiTitle || activeTopic?.title || "";
         setCommitSuccessInfo({
           count: result.committedCount,
           batchId: result.batchId || batchId,
+          cloudSynced: syncedToCloud,
+          warningMessage: syncedToCloud
+            ? undefined
+            : (result.cloudError || result.message || "Saved locally only. Check admin sign-in / internet and tap Cloud Sync."),
           destinationName:
             result.committedCount === 0 && (result.skippedCount ?? 0) > 0
-              ? `Question Bank (${subjName} > ${chapName}) — ${result.skippedCount} duplicate(s) skipped, 0 writes`
-              : `Question Bank (${subjName} > ${chapName})`,
+              ? `Question Bank (${subjName} > ${chapName}${topName ? ` > ${topName}` : ""}) — ${result.skippedCount} duplicate(s) skipped, 0 writes`
+              : `Question Bank (${subjName} > ${chapName}${topName ? ` > ${topName}` : ""})`,
         });
       }
 
@@ -810,19 +928,42 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           </button>
         </div>
 
-        {/* Success Screen */}
+        {/* Success / Local Pending Screen */}
         {commitSuccessInfo ? (
           <div className="p-8 flex flex-col items-center justify-center text-center space-y-4 my-auto">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-sm">
-              <CheckCircle2 className="w-9 h-9" />
-            </div>
+            {commitSuccessInfo.cloudSynced === false ? (
+              <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm">
+                <AlertTriangle className="w-9 h-9" />
+              </div>
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-sm">
+                <CheckCircle2 className="w-9 h-9" />
+              </div>
+            )}
             <div className="space-y-1">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                Import Completed Successfully!
+                {commitSuccessInfo.cloudSynced === false
+                  ? "Saved Locally Only (Cloud Sync Pending)"
+                  : "Import Completed Successfully!"}
               </h3>
               <p className="text-sm text-slate-500 max-w-md">
-                Successfully saved <span className="font-bold text-emerald-600">{commitSuccessInfo.count} MCQs</span> directly to {commitSuccessInfo.destinationName || "your Question Bank"}.
+                {commitSuccessInfo.cloudSynced === false ? (
+                  <>
+                    Saved <span className="font-bold text-amber-600">{commitSuccessInfo.count} MCQs</span> locally in{" "}
+                    {commitSuccessInfo.destinationName || "your Question Bank"}, but Supabase cloud sync did not complete.
+                  </>
+                ) : (
+                  <>
+                    Successfully saved <span className="font-bold text-emerald-600">{commitSuccessInfo.count} MCQs</span> directly to{" "}
+                    {commitSuccessInfo.destinationName || "your Question Bank"}.
+                  </>
+                )}
               </p>
+              {commitSuccessInfo.warningMessage && (
+                <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl px-3 py-2 max-w-md mx-auto mt-2">
+                  {commitSuccessInfo.warningMessage}
+                </p>
+              )}
               <p className="text-xs text-slate-400 font-mono pt-1">
                 Batch ID: {commitSuccessInfo.batchId}
               </p>
@@ -959,20 +1100,60 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                   {/* Topic */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                      Topic
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => openSelectionModal("topic")}
-                      disabled={!selectedChapterId && availableTopics.length === 0}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium hover:border-orange-400/50 transition-colors disabled:opacity-50 min-h-[38px]"
-                    >
-                      <span className="truncate">
-                        {selectedTopic?.hindiTitle || selectedTopic?.title || "Select Topic"}
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
-                    </button>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        Topic
+                      </label>
+                      {selectedChapterId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddTopicInput((v) => !v);
+                            setAddTopicError(null);
+                          }}
+                          className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>{showAddTopicInput ? "Cancel" : "New Topic"}</span>
+                        </button>
+                      )}
+                    </div>
+                    {showAddTopicInput ? (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={newTopicTitle}
+                            onChange={(e) => setNewTopicTitle(e.target.value)}
+                            placeholder="Enter new topic name..."
+                            className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[38px]"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleCreateTopic}
+                            disabled={isSavingNewTopic}
+                            className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
+                          >
+                            {isSavingNewTopic ? "..." : "Add"}
+                          </button>
+                        </div>
+                        {addTopicError && (
+                          <p className="text-[11px] text-rose-600">{addTopicError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openSelectionModal("topic")}
+                        disabled={!selectedChapterId && availableTopics.length === 0}
+                        className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium hover:border-orange-400/50 transition-colors disabled:opacity-50 min-h-[38px]"
+                      >
+                        <span className="truncate">
+                          {selectedTopic?.hindiTitle || selectedTopic?.title || (availableTopics.length === 0 && selectedChapterId ? "No Topic — Click + New Topic" : "Select Topic")}
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -1280,12 +1461,20 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 </div>
               )}
 
-              {/* Error Banner */}
+              {/* Error Banners */}
               {parseError && (
                 <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <span className="font-bold">Parsing Notice:</span> {parseError}
+                  </div>
+                </div>
+              )}
+              {commitError && (
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <span className="font-bold">Import Error:</span> {commitError}
                   </div>
                 </div>
               )}
@@ -1589,7 +1778,16 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
         {/* Footer with Selection Summary & Commit Action */}
         {!commitSuccessInfo && (
-          <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 space-y-2.5">
+            {commitError && (
+              <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2 text-rose-700 dark:text-rose-300 text-xs">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <span className="font-bold">Save Failed:</span> {commitError}
+                </div>
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs text-slate-600 dark:text-slate-400">
               <span className="font-bold text-slate-900 dark:text-white">
                 {selectedTempIds.size}
@@ -1625,6 +1823,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   </>
                 )}
               </button>
+            </div>
             </div>
           </div>
         )}
@@ -1721,7 +1920,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         onClose={() => setIsSyllabusSheetOpen(false)}
         type={selectingField}
         subjects={subjects}
-        chapters={chapters}
+        chapters={chaptersWithLocalTopics}
         selectedSubjectId={selectedSubjectId}
         selectedChapterId={selectedChapterId}
         selectedTopicId={selectedTopicId}

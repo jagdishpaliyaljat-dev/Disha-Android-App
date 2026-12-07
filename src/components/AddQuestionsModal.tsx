@@ -122,7 +122,7 @@ interface AddQuestionsModalProps {
   initialChapterId?: string;
   initialTopicId?: string;
   onClose: () => void;
-  onImportQuestions: (newQuestions: Question[], alreadyCommitted?: boolean) => void | Promise<void>;
+  onImportQuestions: (newQuestions: Question[], alreadyCommitted?: boolean, cloudSynced?: boolean) => void | Promise<void>;
   onUndoImportQuestions?: (questionIds: string[]) => void;
   initialMethod?: InputMethod;
 }
@@ -1398,7 +1398,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           examHistory: finalExamHistory,
           questionClassification: finalClassification,
           isPYQ: finalIsPYQ,
-          approvalStatus: (isUserAdmin(userProfile) && (userProfile?.role === "super_admin" || userProfile?.role === "content_reviewer" || userProfile?.staffRole === "content_reviewer" || ADMIN_EMAILS.includes((userProfile?.email || "").toLowerCase()))) ? "published" : "pending_review",
+          approvalStatus: (isUserAdmin(userProfile) && (userProfile?.role === "super_admin" || userProfile?.role === "admin" || userProfile?.role === "content_reviewer" || userProfile?.staffRole === "content_reviewer" || userProfile?.staffRole === "content_manager" || ADMIN_EMAILS.includes((userProfile?.email || "").toLowerCase()))) ? "published" : "pending_review",
           submittedBy: userProfile?.id,
           submittedAt: new Date().toISOString(),
           image: d.image,
@@ -1472,9 +1472,16 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
 
       console.log(`[MCQ Import] [Step: Finished] Successfully committed ${commitResult.committedCount} questions.`);
 
-      // Success confirmed by Supabase! Update local store
+      const syncedToCloud = Boolean(commitResult.cloudSynced);
+      const committedQuestionsForStore: Question[] = nonDuplicateQuestions.map((q) => ({
+        ...q,
+        isUserAdded: syncedToCloud ? q.isUserAdded : true,
+        syncStatus: syncedToCloud ? "synced" : "pending",
+      }));
+
+      // Update local store with accurate cloudSynced flag
       try {
-        await onImportQuestions(finalQuestions, true);
+        await onImportQuestions(committedQuestionsForStore, true, syncedToCloud);
       } catch (storeErr) {
         console.warn("[MCQ Import] Local store update warning:", storeErr);
       }

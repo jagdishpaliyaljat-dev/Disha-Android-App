@@ -72,7 +72,7 @@ interface AIImportModalProps {
   questionsStore: UserQuestionsStore;
   subjects?: Subject[];
   chapters: Chapter[];
-  onImportQuestions: (newQuestions: Question[], alreadyCommitted?: boolean) => Promise<void> | void;
+  onImportQuestions: (newQuestions: Question[], alreadyCommitted?: boolean, cloudSynced?: boolean) => Promise<void> | void;
   initialSubjectId?: string;
   initialChapterId?: string;
   initialTopicId?: string;
@@ -1351,7 +1351,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         const isStandalonePaperOrTest = importDestination === "pyq" || importDestination === "live";
         const tId = isStandalonePaperOrTest
           ? ""
-          : (resolvedTopicId || selectedTopicId || (availableTopics[0]?.id) || (allCurriculumTopics[0]?.id) || "top_inscriptions");
+          : (resolvedTopicId || selectedTopicId || (availableTopics[0]?.id) || (allCurriculumTopics[0]?.id) || "");
+        if (!isStandalonePaperOrTest && !tId) {
+          throw new Error("Please select or create a Topic before importing to Question Bank.");
+        }
         
         // Requirement: Stable deterministic ID for idempotency and duplicate prevention
         const contentHash = d.hash || generateQuestionHash({
@@ -1564,32 +1567,41 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         } catch (_) {}
       }
 
-      console.log(`[MCQ Import] [Step: Batch Commit] Initiating writeBatch for ${finalQuestions.length} questions...`);
+      const dedupedFinalQuestions = deduplicateQuestions(finalQuestions);
+      console.log(`[MCQ Import] [Step: Batch Commit] Initiating writeBatch for ${dedupedFinalQuestions.length} questions...`);
       setProcessingStatus("Connecting to database and committing questions...");
 
       const batchId = `batch_${Date.now()}`;
-      const commitResult = await commitQuestions(finalQuestions, batchId, (progress) => {
+      const commitResult = await commitQuestions(dedupedFinalQuestions, batchId, (progress) => {
         console.log(`[MCQ Import] [Step: Batch Commit] Progress: ${progress.progressText} (${progress.committedCount}/${progress.totalCount} docs saved)`);
         setCommitProgressText(progress.progressText);
         setProcessingStatus(`Saving to database: ${progress.progressText}`);
       });
 
       if (commitResult.success) {
+        const syncedToCloud = Boolean(commitResult.cloudSynced);
         if (commitResult.committedCount > 0) {
-          console.log(`[MCQ Import] [Step: Finished] Successfully imported ${commitResult.committedCount} questions to database.`);
-          const successful = commitResult.failedCount === 0
-            ? finalQuestions
-            : finalQuestions.filter((q) => !commitResult.failedQuestionIds.includes(q.id));
-          await onImportQuestions(successful, true);
+          console.log(`[MCQ Import] [Step: Finished] Successfully imported ${commitResult.committedCount} questions (cloudSynced=${syncedToCloud}).`);
+          const baseSuccessful = commitResult.failedCount === 0
+            ? dedupedFinalQuestions
+            : dedupedFinalQuestions.filter((q) => !commitResult.failedQuestionIds.includes(q.id));
+          const successful: Question[] = baseSuccessful.map((q) => ({
+            ...q,
+            isUserAdded: syncedToCloud ? q.isUserAdded : true,
+            syncStatus: syncedToCloud ? "synced" : "pending",
+          }));
+          await onImportQuestions(successful, true, syncedToCloud);
         } else {
-          console.log(`[MCQ Import] [Step: Finished] All ${commitResult.skippedCount ?? finalQuestions.length} questions already exist (0 writes).`);
+          console.log(`[MCQ Import] [Step: Finished] All ${commitResult.skippedCount ?? dedupedFinalQuestions.length} questions already exist (0 writes).`);
         }
         setCommitSummary({
           importedCount: commitResult.committedCount,
           failedCount: commitResult.failedCount,
           batchId: commitResult.batchId || batchId,
-          cloudSynced: commitResult.cloudSynced,
-          message: commitResult.message,
+          cloudSynced: syncedToCloud,
+          message: syncedToCloud
+            ? commitResult.message
+            : (commitResult.cloudError || commitResult.message || "Saved locally only. Check admin login / internet and run Cloud Sync."),
           errors: commitResult.batchErrors || [],
         });
         setActiveStep("summary");

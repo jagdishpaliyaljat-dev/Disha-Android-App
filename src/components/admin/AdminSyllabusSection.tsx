@@ -40,6 +40,11 @@ import {
   editTopic,
 } from "../../utils/questionsStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
+import {
+  saveSubjectToSupabase,
+  saveChapterToSupabase,
+  saveTopicToSupabase,
+} from "../../utils/supabaseSyncService";
 
 export interface AdminSyllabusSectionProps {
   subjects: Subject[];
@@ -254,6 +259,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore);
         onStoreUpdated(nextStore);
+        Promise.all(reordered.map((s) => saveSubjectToSupabase(s).catch(() => {}))).catch(() => {});
         triggerAdminToast("update", "Subject Order Updated", `Moved "${getSubjectDisplayName(moved)}" ${direction}.`);
       } else {
         triggerAdminToast("update", "Subject Order Updated", `New order assigned.`);
@@ -295,6 +301,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore);
         onStoreUpdated(nextStore);
+        Promise.all(reordered.map((c) => saveChapterToSupabase(c).catch(() => {}))).catch(() => {});
         triggerAdminToast("update", "Chapter Order Updated", `Moved "${getChapterDisplayName(moved)}" ${direction}.`);
       }
     } catch (err: any) {
@@ -325,6 +332,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         saveUserQuestionsStore(nextStore);
         onStoreUpdated(nextStore);
       }
+      Promise.all(reordered.map((t) => saveTopicToSupabase(t).catch(() => {}))).catch(() => {});
       triggerAdminToast("update", "Topic Order Updated", `Moved "${getTopicDisplayName(moved)}" ${direction}.`);
     } catch (err: any) {
       console.error("[AdminSyllabusSection] handleMoveTopic error:", err);
