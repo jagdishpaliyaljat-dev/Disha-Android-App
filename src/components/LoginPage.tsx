@@ -69,6 +69,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
   }, []);
 
   const switchMode = (nextMode: AuthMode) => {
+    if (activeActionRef.current !== null) return;
     setAuthMode(nextMode);
     setConfigNotice(null);
     setSuccessNotice(null);
@@ -93,57 +94,48 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       emailLocalName ||
       "Student";
 
+    let authoritativeRole: "admin" | "student" = "student";
     try {
       const { isSuperAdmin } = await import("../utils/userProfileStorage");
       const isSuper = isSuperAdmin(session.user.email) || isSuperAdmin(session.user.id);
       const isAppMetaAdmin =
         session.user.app_metadata?.role === "admin" ||
         session.user.app_metadata?.role === "super_admin";
-      const authoritativeRole = isSuper || isAppMetaAdmin ? "admin" : "student";
+      authoritativeRole = isSuper || isAppMetaAdmin ? "admin" : "student";
+    } catch {
+      authoritativeRole = "student";
+    }
 
-      const profile: UserProfile = {
-        id: session.user.id,
-        email: session.user.email || "",
-        name: resolvedName,
-        photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
-        role: authoritativeRole,
-        status: "active",
-        createdAt: session.user.created_at || new Date().toISOString(),
-      };
+    const profile: UserProfile = {
+      id: session.user.id,
+      email: session.user.email || "",
+      name: resolvedName,
+      photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
+      role: authoritativeRole,
+      status: "active",
+      createdAt: session.user.created_at || new Date().toISOString(),
+    };
 
+    try {
       if (isNewSignup) {
         trackSignup(method, authoritativeRole === "admin");
       } else {
         trackLogin(method, authoritativeRole === "admin");
       }
       onLoginSuccessRef.current(profile);
-      setActionState(null);
-    } catch {
-      const profile: UserProfile = {
-        id: session.user.id,
-        email: session.user.email || "",
-        name: resolvedName,
-        role: "student",
-        status: "active",
-        createdAt: session.user.created_at || new Date().toISOString(),
-      };
-      if (isNewSignup) {
-        trackSignup(method, false);
-      } else {
-        trackLogin(method, false);
-      }
-      onLoginSuccessRef.current(profile);
+    } finally {
       setActionState(null);
     }
   };
 
-  // Listen for mobile deep links when Google OAuth completes in external browser
+  // Listen for mobile deep links when OAuth or email verification completes in external browser
   useEffect(() => {
     const cleanup = registerMobileDeepLinkListener(
       async (session) => {
         if (session?.user) {
+          const provider = session.user.app_metadata?.provider === "email" ? "email" : "google";
           setSuccessNotice("Login successful! Welcome back.");
-          await syncProfileFromSession(session, "google");
+          await syncProfileFromSession(session, provider);
         }
       },
       (errorMsg) => {
@@ -233,7 +225,13 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
           return;
         }
 
-        setSuccessNotice("Account created! Please check your email to verify your address.");
+        if (data?.user) {
+          setSuccessNotice("Account created! Please check your email to verify your address.");
+          setActionState(null);
+          return;
+        }
+
+        setConfigNotice("Unable to create account. Please try again.");
         setActionState(null);
         return;
       }
@@ -397,7 +395,8 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              disabled={isLoading}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>Skip</span>
               <X className="w-3.5 h-3.5" />
@@ -441,8 +440,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   type="button"
                   role="tab"
                   aria-selected={authMode === "signin"}
+                  disabled={isLoading}
                   onClick={() => switchMode("signin")}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signin"
                       ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -454,8 +454,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   type="button"
                   role="tab"
                   aria-selected={authMode === "signup"}
+                  disabled={isLoading}
                   onClick={() => switchMode("signup")}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signup"
                       ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -467,8 +468,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
             ) : (
               <button
                 type="button"
+                disabled={isLoading}
                 onClick={() => switchMode("signin")}
-                className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
+                className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
@@ -536,8 +538,9 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                     {authMode === "signin" && (
                       <button
                         type="button"
+                        disabled={isLoading}
                         onClick={() => switchMode("reset")}
-                        className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
+                        className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
                       >
                         Forgot password?
                       </button>

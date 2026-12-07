@@ -482,7 +482,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('Supabase credentials not configured in environment.');
   });
 
-  test('clears stale error notices when switching between Sign In, Create Account, and Forgot password', async () => {
+  test('clears stale config/success notices and resets showPassword when switching modes', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
@@ -491,17 +491,45 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
-
     expect(container.textContent).toContain('valid email');
 
     await act(async () => {
       findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-
     expect(container.textContent).not.toContain('valid email');
+
+    // Toggle showPassword on in Sign In, then enter Forgot password? -> showPassword resets when returning
+    await act(async () => {
+      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const showBtn = container.querySelector('button[aria-label="Show password"]') as HTMLButtonElement;
+    expect(showBtn).toBeTruthy();
+    await act(async () => {
+      showBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect((container.querySelector('#login-password') as HTMLInputElement).type).toBe('text');
+
+    await act(async () => {
+      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    await act(async () => {
+      setInputValue(emailInput, 'reset@disha.test');
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(container.textContent?.toLowerCase()).toContain('reset link');
+
+    await act(async () => {
+      findButton(container, 'Back to Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(container.textContent?.toLowerCase()).not.toContain('reset link');
+    expect((container.querySelector('#login-password') as HTMLInputElement).type).toBe('password');
   });
 
-  test('prevents duplicate submissions while an email sign-in request is in flight', async () => {
+  test('blocks mode switching, disables controls, and prevents duplicate or cross-provider submits while in flight', async () => {
     let resolveLogin!: (val: any) => void;
     mockSignInWithPassword.mockImplementationOnce(
       () =>
@@ -512,7 +540,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     const onLoginSuccessMock = vi.fn();
     await act(async () => {
-      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} onClose={vi.fn()} isMandatory={false} />);
     });
 
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
@@ -531,6 +559,22 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(mockSignInWithPassword).toHaveBeenCalledTimes(1);
 
+    // Controls including mode tabs, Forgot password?, Google, Guest, and Skip must be disabled in flight
+    expect(findButton(container, 'Create Account')!.disabled).toBe(true);
+    expect(findButton(container, 'Sign In')!.disabled).toBe(true);
+    expect(findButton(container, 'Forgot password?')!.disabled).toBe(true);
+    expect(findButton(container, 'Continue with Google')!.disabled).toBe(true);
+    expect(findButton(container, 'Continue as Guest')!.disabled).toBe(true);
+    expect(findButton(container, 'Skip')!.disabled).toBe(true);
+
+    // Attempting to click Create Account or Google while email is in flight does nothing
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(container.querySelector('#login-fullname')).toBeNull();
+    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
+
     await act(async () => {
       resolveLogin({
         data: {
@@ -541,6 +585,101 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       });
       await new Promise((r) => setTimeout(r, 50));
     });
+  });
+
+  test('shows error notice when signUp returns neither session nor user, and surfaces auth errors', async () => {
+    mockSignUp.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: null,
+    } as any);
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+
+    await act(async () => {
+      setInputValue(emailInput, 'ghost@disha.test');
+      setInputValue(passwordInput, 'SecurePass99');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    expect(onLoginSuccessMock).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Unable to create account. Please try again.');
+
+    // Sign in error response
+    await act(async () => {
+      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(container.textContent).toContain('Invalid login credentials');
+  });
+
+  test('blocks Create Account, Reset Password, and Google when Supabase is unconfigured and handles Skip button', async () => {
+    supabaseConfigured = false;
+    const onCloseMock = vi.fn();
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={onCloseMock} isMandatory={false} />);
+    });
+
+    // Google unconfigured
+    await act(async () => {
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Supabase credentials not configured in environment.');
+
+    // Create Account unconfigured
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await act(async () => {
+      setInputValue(container.querySelector('input[type="email"]') as HTMLInputElement, 'a@b.co');
+      setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Password123');
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(mockSignUp).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Supabase credentials not configured in environment.');
+
+    // Reset unconfigured
+    await act(async () => {
+      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await act(async () => {
+      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Supabase credentials not configured in environment.');
+
+    // Skip calls onClose
+    await act(async () => {
+      findButton(container, 'Skip')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(onCloseMock).toHaveBeenCalledTimes(1);
   });
 
   test('continues as guest when clicking Continue as Guest', async () => {
