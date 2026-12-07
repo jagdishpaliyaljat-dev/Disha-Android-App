@@ -525,3 +525,70 @@ export const getAppDeepLinkFromSession = (
   return `${NATIVE_CUSTOM_SCHEME}#access_token=${encodeURIComponent(accessToken)}&refresh_token=${encodeURIComponent(refreshToken)}&type=recovery`;
 };
 
+/**
+ * Save Email & Password securely in Android Google Password Manager (via native PasswordVault CredentialManager plugin)
+ * or Web Credential Management API when available. Never writes plaintext passwords to localStorage.
+ */
+export const saveNativeOrWebPassword = async (
+  email: string,
+  password: string,
+  name?: string
+): Promise<boolean> => {
+  const cleanEmail = email.trim();
+  if (!cleanEmail || !password) return false;
+
+  if (isNativePlatform()) {
+    try {
+      const vault = (window as any).Capacitor?.Plugins?.PasswordVault;
+      if (vault && typeof vault.savePassword === 'function') {
+        const res = await vault.savePassword({ email: cleanEmail, password });
+        return Boolean(res?.saved);
+      }
+    } catch (err) {
+      console.warn('[MobileAuth] PasswordVault.savePassword warning:', err);
+    }
+    return false;
+  }
+
+  try {
+    if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
+      const PasswordCredCtor = (window as any).PasswordCredential;
+      const creds = (navigator as any).credentials;
+      if (typeof PasswordCredCtor === 'function' && typeof creds?.store === 'function') {
+        const cred = new PasswordCredCtor({
+          id: cleanEmail,
+          password,
+          ...(name ? { name } : {}),
+        });
+        await creds.store(cred);
+        return true;
+      }
+    }
+  } catch {
+    // Optional browser API
+  }
+  return false;
+};
+
+/**
+ * Retrieve saved Email & Password from Android Google Password Manager via native PasswordVault plugin.
+ */
+export const getNativeSavedPassword = async (): Promise<{
+  email: string;
+  password: string;
+} | null> => {
+  if (!isNativePlatform()) return null;
+  try {
+    const vault = (window as any).Capacitor?.Plugins?.PasswordVault;
+    if (vault && typeof vault.getSavedPassword === 'function') {
+      const res = await vault.getSavedPassword();
+      if (res?.found && typeof res.email === 'string' && typeof res.password === 'string' && res.email && res.password) {
+        return { email: res.email, password: res.password };
+      }
+    }
+  } catch (err) {
+    console.warn('[MobileAuth] PasswordVault.getSavedPassword warning:', err);
+  }
+  return null;
+};
+

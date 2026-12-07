@@ -17,6 +17,8 @@ const {
   mockUpdateUser,
   mockOpenOAuthBrowser,
   mockPerformNativeGoogleLogin,
+  mockSaveNativeOrWebPassword,
+  mockGetNativeSavedPassword,
 } = vi.hoisted(() => ({
   mockSignInWithOAuth: vi.fn(async () => ({
     data: { url: 'https://eaidivceejkdqsshlraj.supabase.co/auth/v1/authorize?provider=google&redirect_to=com.rajexam.prep%3A%2F%2Fauth-callback' },
@@ -69,6 +71,8 @@ const {
     error: 'Fallback to browser OAuth',
     isNative: true,
   })),
+  mockSaveNativeOrWebPassword: vi.fn(async () => true),
+  mockGetNativeSavedPassword: vi.fn(async () => null as { email: string; password: string } | null),
 }));
 
 vi.mock('../src/lib/supabase', () => ({
@@ -90,6 +94,8 @@ vi.mock('../src/utils/mobileAuthService', () => ({
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
   openOAuthBrowser: mockOpenOAuthBrowser,
   performNativeGoogleLogin: mockPerformNativeGoogleLogin,
+  saveNativeOrWebPassword: mockSaveNativeOrWebPassword,
+  getNativeSavedPassword: mockGetNativeSavedPassword,
   registerMobileDeepLinkListener: (cb: (session: any) => void, onError?: (message: string) => void) => {
     deepLinkCallback = cb;
     deepLinkErrorCallback = onError || null;
@@ -959,62 +965,66 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('This email is already registered.');
   });
 
-  test('persists last login email, exposes autofill attributes, and invokes PasswordCredential store on login', async () => {
-    const mockStore = vi.fn(async () => {});
-    const origCreds = (navigator as any).credentials;
-    const origPwdCred = (window as any).PasswordCredential;
-    (window as any).PasswordCredential = function MockPasswordCredential(data: any) {
-      return data;
-    };
-    Object.defineProperty(navigator, 'credentials', {
-      configurable: true,
-      value: { store: mockStore },
+  test('persists last login email, exposes autofill attributes, and invokes saveNativeOrWebPassword on login', async () => {
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
 
-    try {
-      await act(async () => {
-        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-      });
+    const form = container.querySelector('form') as HTMLFormElement;
+    const emailInput = container.querySelector('#login-email') as HTMLInputElement;
+    const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
 
-      const form = container.querySelector('form') as HTMLFormElement;
-      const emailInput = container.querySelector('#login-email') as HTMLInputElement;
-      const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+    expect(form.getAttribute('method')).toBe('post');
+    expect(emailInput.getAttribute('name')).toBe('email');
+    expect(emailInput.getAttribute('autocomplete')).toBe('username');
+    expect(passwordInput.getAttribute('name')).toBe('password');
+    expect(passwordInput.getAttribute('autocomplete')).toBe('current-password');
 
-      expect(form.getAttribute('method')).toBe('post');
-      expect(emailInput.getAttribute('name')).toBe('email');
-      expect(emailInput.getAttribute('autocomplete')).toBe('username');
-      expect(passwordInput.getAttribute('name')).toBe('password');
-      expect(passwordInput.getAttribute('autocomplete')).toBe('current-password');
+    await act(async () => {
+      setInputValue(emailInput, 'saved@disha.test');
+      setInputValue(passwordInput, 'SavedPass123');
+    });
 
-      await act(async () => {
-        setInputValue(emailInput, 'saved@disha.test');
-        setInputValue(passwordInput, 'SavedPass123');
-      });
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 40));
+    });
 
-      await act(async () => {
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        await new Promise((r) => setTimeout(r, 40));
-      });
+    expect(window.localStorage.getItem('disha_last_login_email')).toBe('saved@disha.test');
+    expect(mockSaveNativeOrWebPassword).toHaveBeenCalledWith('saved@disha.test', 'SavedPass123');
 
-      expect(window.localStorage.getItem('disha_last_login_email')).toBe('saved@disha.test');
-      expect(mockStore).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'saved@disha.test', password: 'SavedPass123' })
-      );
+    // Re-mount LoginPage: last email is pre-filled
+    await act(async () => {
+      root.unmount();
+      root = ReactDOM.createRoot(container);
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
 
-      // Re-mount LoginPage: last email is pre-filled
-      await act(async () => {
-        root.unmount();
-        root = ReactDOM.createRoot(container);
-        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-      });
+    expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('saved@disha.test');
+  });
 
-      expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('saved@disha.test');
-    } finally {
-      (window as any).PasswordCredential = origPwdCred;
-      Object.defineProperty(navigator, 'credentials', {
-        configurable: true,
-        value: origCreds,
-      });
-    }
+  test('auto-signs in when Android PasswordVault returns saved credentials on mount', async () => {
+    mockGetNativeSavedPassword.mockResolvedValueOnce({
+      email: 'vault@disha.test',
+      password: 'VaultPassword99',
+    });
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+      await new Promise((r) => setTimeout(r, 60));
+    });
+
+    expect(mockGetNativeSavedPassword).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithPassword).toHaveBeenCalledWith({
+      email: 'vault@disha.test',
+      password: 'VaultPassword99',
+    });
+    expect(onLoginSuccessMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'email-user-1',
+        email: 'student@disha.test',
+      })
+    );
   });
 });

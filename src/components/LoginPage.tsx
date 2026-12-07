@@ -23,6 +23,8 @@ import {
   openOAuthBrowser,
   performNativeGoogleLogin,
   registerMobileDeepLinkListener,
+  saveNativeOrWebPassword,
+  getNativeSavedPassword,
 } from "../utils/mobileAuthService";
 import { createGuestUserProfile } from "../utils/guestManager";
 import { triggerHaptic } from "../utils/audioFeedback";
@@ -62,24 +64,6 @@ function persistLastLoginEmail(email: string): void {
   }
 }
 
-async function offerSavePasswordCredential(email: string, password: string, name?: string): Promise<void> {
-  try {
-    if (typeof window === "undefined" || typeof navigator === "undefined") return;
-    const PasswordCredCtor = (window as any).PasswordCredential;
-    const creds = (navigator as any).credentials;
-    if (typeof PasswordCredCtor === "function" && typeof creds?.store === "function") {
-      const cred = new PasswordCredCtor({
-        id: email,
-        password,
-        ...(name ? { name } : {}),
-      });
-      await creds.store(cred);
-    }
-  } catch {
-    // Credential Management API is optional across WebViews/browsers
-  }
-}
-
 function isInvalidCredentialsError(message?: string): boolean {
   if (!message) return false;
   if (/email not confirmed/i.test(message)) return false;
@@ -107,6 +91,7 @@ export function LoginPage({
   const activeActionRef = React.useRef<ActiveAuthAction>(null);
   const fullNameInputRef = React.useRef<HTMLInputElement | null>(null);
   const autoSwitchedFromSignInRef = React.useRef(false);
+  const didAttemptSavedPasswordRef = React.useRef(false);
   const setActionState = (next: ActiveAuthAction) => {
     activeActionRef.current = next;
     setActiveAction(next);
@@ -132,6 +117,55 @@ export function LoginPage({
     setAuthMode(initialMode);
     setConfigNotice(null);
     setSuccessNotice(null);
+  }, [initialMode]);
+
+  // Offer 1-tap login from Android Google Password Manager on Sign In screen
+  useEffect(() => {
+    if (initialMode !== "signin" || didAttemptSavedPasswordRef.current) return;
+    if (!isNativePlatform() || !isSupabaseConfigured()) return;
+    didAttemptSavedPasswordRef.current = true;
+    let isCancelled = false;
+
+    (async () => {
+      const saved = await getNativeSavedPassword();
+      if (isCancelled || !saved || activeActionRef.current !== null) return;
+      setEmail(saved.email);
+      setPassword(saved.password);
+      persistLastLoginEmail(saved.email);
+      setConfigNotice(null);
+      setSuccessNotice("Signing in with saved credentials...");
+      setActionState("email");
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: saved.email,
+          password: saved.password,
+        });
+        if (isCancelled) return;
+        if (error) {
+          setSuccessNotice(null);
+          setConfigNotice(error.message || "Saved password sign-in failed.");
+          setActionState(null);
+          return;
+        }
+        if (data?.session?.user) {
+          setSuccessNotice("Login successful! Welcome back.");
+          await syncProfileFromSession(data.session, "email");
+          return;
+        }
+        setSuccessNotice(null);
+        setActionState(null);
+      } catch (err: any) {
+        if (!isCancelled) {
+          setSuccessNotice(null);
+          setConfigNotice(err?.message || "Saved password sign-in failed.");
+          setActionState(null);
+        }
+      }
+    })();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [initialMode]);
 
   const switchMode = (nextMode: AuthMode) => {
@@ -304,8 +338,11 @@ export function LoginPage({
 
         if (data?.session?.user) {
           persistLastLoginEmail(trimmedEmail);
-          void offerSavePasswordCredential(trimmedEmail, password);
           setSuccessNotice("Login successful! Welcome back.");
+          await Promise.race([
+            saveNativeOrWebPassword(trimmedEmail, password),
+            new Promise<void>((r) => setTimeout(r, 12000)),
+          ]);
           await syncProfileFromSession(data.session, "email");
           return;
         }
@@ -354,15 +391,18 @@ export function LoginPage({
 
         if (data?.session?.user) {
           persistLastLoginEmail(trimmedEmail);
-          void offerSavePasswordCredential(trimmedEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Welcome to DISHA PYQ.");
+          await Promise.race([
+            saveNativeOrWebPassword(trimmedEmail, password, trimmedName || undefined),
+            new Promise<void>((r) => setTimeout(r, 12000)),
+          ]);
           await syncProfileFromSession(data.session, "email", true, trimmedName);
           return;
         }
 
         if (data?.user) {
           persistLastLoginEmail(trimmedEmail);
-          void offerSavePasswordCredential(trimmedEmail, password, trimmedName || undefined);
+          void saveNativeOrWebPassword(trimmedEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Please check your email to verify your address.");
           setActionState(null);
           return;
