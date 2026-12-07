@@ -100,6 +100,9 @@ const createSafeClient = (): SupabaseClient => {
           getSession: () => Promise.resolve({ data: { session: null }, error: null }),
           onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
           signInWithOAuth: emptyPromise,
+          signInWithPassword: emptyPromise,
+          signUp: emptyPromise,
+          resetPasswordForEmail: emptyPromise,
           signOut: emptyPromise,
         };
       }
