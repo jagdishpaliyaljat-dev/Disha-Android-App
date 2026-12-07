@@ -30,11 +30,7 @@ const CORE_ROUTES = [
   { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
 ];
 
-const FALLBACK_ARTICLE_SLUGS = [
-  "how-to-study-efficiently-for-10-hours-daily",
-  "rajasthan-cet-2026-exam-date-syllabus-admit-card",
-  "about-disha-20-20",
-];
+const FALLBACK_ARTICLE_SLUGS = [];
 
 function escapeXml(str) {
   return String(str || "")
