@@ -269,6 +269,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isDark, setIsDark] = React.useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("disha_theme");
+        if (saved === "dark" || saved === "light") {
+          const dark = saved === "dark";
+          document.documentElement.classList.toggle("dark", dark);
+          return dark;
+        }
+      } catch {}
+    }
     if (typeof document !== "undefined") {
       return document.documentElement.classList.contains("dark");
     }

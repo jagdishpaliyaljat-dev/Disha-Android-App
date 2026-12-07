@@ -276,14 +276,18 @@ export async function sendBroadcastNotification(
       }
 
       // Best-effort background FCM push for Android devices
-      supabase.functions.invoke("send-fcm-push", {
-        body: {
-          mode: "broadcast",
-          title: record.hindiTitle || record.title,
-          message: record.hindiMessage || record.message,
-          actionUrl: record.actionUrl || undefined,
-        },
-      }).catch(() => {});
+      try {
+        supabase.functions?.invoke?.("send-fcm-push", {
+          body: {
+            mode: "broadcast",
+            title: record.hindiTitle || record.title,
+            message: record.hindiMessage || record.message,
+            actionUrl: record.actionUrl || undefined,
+          },
+        })?.catch?.(() => {});
+      } catch {
+        // Ignore best-effort push failures
+      }
     } catch (err: any) {
       if (isAbortLikeError(err)) {
         const fallbackRes = await directRestBroadcastRequest("broadcast_notifications", {

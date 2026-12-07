@@ -100,9 +100,14 @@ export async function fetchContactMessages(): Promise<ContactMessage[]> {
       );
       if (result && !result.error && Array.isArray(result.data)) {
         const msgs = result.data.map(rowToMessage);
-        // Cache locally for offline admin access
-        saveContactMessages(msgs);
-        return msgs;
+        const serverIds = new Set(msgs.map((m) => m.id));
+        const unsyncedLocal = loadContactMessages().filter(
+          (m) => !serverIds.has(m.id) && m.id.startsWith("local_")
+        );
+        const merged = [...unsyncedLocal, ...msgs];
+        // Cache locally for offline admin access while preserving unsynced local entries
+        saveContactMessages(merged);
+        return merged;
       }
       if (!result) {
         console.warn("Supabase contact fetch timed out; using local cache.");
@@ -145,10 +150,12 @@ export async function updateContactMessageStatus(
         return false;
       }
       if (!result) {
-        console.warn("Contact status update timed out; using local cache.");
+        console.warn("Contact status update timed out.");
       }
+      return false;
     } catch (err) {
       console.warn("Supabase status update failed:", err);
+      return false;
     }
   }
   // Local fallback
@@ -183,10 +190,12 @@ export async function deleteContactMessage(id: string): Promise<boolean> {
         return false;
       }
       if (!result) {
-        console.warn("Contact delete timed out; using local cache.");
+        console.warn("Contact delete timed out.");
       }
+      return false;
     } catch (err) {
       console.warn("Supabase delete failed:", err);
+      return false;
     }
   }
   // Local fallback

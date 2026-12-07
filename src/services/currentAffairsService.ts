@@ -78,18 +78,23 @@ export function toGoogleDrivePreviewUrl(rawUrl: string): string | null {
 
 export function mapCAMcqsToSessionQuestions(mcqs: CAMcq[], subTopicTitle: string): Question[] {
   const optionOrder = ["A", "B", "C", "D"] as const;
-  return mcqs.map((m) => ({
-    id: `ca_${m.id}`,
-    chapterId: m.subtopic_id,
-    topicId: m.subtopic_id,
-    text: m.question,
-    question: m.question,
-    options: [m.option_a, m.option_b, m.option_c, m.option_d],
-    correctIndex: Math.max(0, optionOrder.indexOf(m.correct_option)),
-    explanation: m.explanation || "",
-    exam: m.exam_tag || subTopicTitle || "Current Affairs",
-    examName: m.exam_tag || subTopicTitle || "Current Affairs",
-  }));
+  return mcqs.map((m) => {
+    const idx = Math.max(0, optionOrder.indexOf(m.correct_option));
+    return {
+      id: `ca_${m.id}`,
+      chapterId: m.subtopic_id,
+      topicId: m.subtopic_id,
+      text: m.question,
+      question: m.question,
+      options: [m.option_a, m.option_b, m.option_c, m.option_d],
+      correctIndex: idx,
+      correctAnswer: optionOrder[idx],
+      explanation: m.explanation || "",
+      exam: m.exam_tag || subTopicTitle || "Current Affairs",
+      examName: m.exam_tag || subTopicTitle || "Current Affairs",
+      examSource: m.exam_tag || subTopicTitle || "Current Affairs",
+    };
+  });
 }
 
 // ── Chapters ────────────────────────────────────────────────────────────────

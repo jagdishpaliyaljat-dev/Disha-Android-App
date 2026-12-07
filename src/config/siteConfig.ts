@@ -3,17 +3,28 @@
  * Single source of truth for site domain, metadata, and search console verification.
  */
 
+function readSiteEnv(key: string): string {
+  const metaEnv = (typeof import.meta !== "undefined" && (import.meta as any).env) || undefined;
+  if (metaEnv && typeof metaEnv[key] === "string" && metaEnv[key]) {
+    return metaEnv[key];
+  }
+  if (typeof process !== "undefined" && process.env && typeof process.env[key] === "string" && process.env[key]) {
+    return process.env[key] as string;
+  }
+  return "";
+}
+
 export const SITE_CONFIG = {
   domain: "https://dishapyq.online",
   siteName: "DishaPYQ",
   hindiName: "DishaPYQ",
   tagline: "Previous Year Questions & Precision Learning",
   englishTagline: "Previous Year Questions & Precision Learning",
-  googleSiteVerification: process.env.VITE_GOOGLE_SITE_VERIFICATION || "",
-  bingSiteVerification: process.env.VITE_BING_SITE_VERIFICATION || "",
-  gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || "G-4FG18C4EE5",
-  telegramChannelUrl: process.env.VITE_TELEGRAM_CHANNEL_URL || "https://t.me/disha2020_official",
-  vapidPublicKey: process.env.VITE_VAPID_PUBLIC_KEY || "BIYcRSVpjKjM34DscUZB8BGLWstM9qqoW_f3ROUBrYSB3VSXeEbhjTTLHxO6fYLR6jVF2f0lwfPrYlCZD7CjD-U",
+  googleSiteVerification: readSiteEnv("VITE_GOOGLE_SITE_VERIFICATION"),
+  bingSiteVerification: readSiteEnv("VITE_BING_SITE_VERIFICATION"),
+  gaMeasurementId: readSiteEnv("VITE_GA_MEASUREMENT_ID") || "G-4FG18C4EE5",
+  telegramChannelUrl: readSiteEnv("VITE_TELEGRAM_CHANNEL_URL") || "https://t.me/disha2020_official",
+  vapidPublicKey: readSiteEnv("VITE_VAPID_PUBLIC_KEY") || "BIYcRSVpjKjM34DscUZB8BGLWstM9qqoW_f3ROUBrYSB3VSXeEbhjTTLHxO6fYLR6jVF2f0lwfPrYlCZD7CjD-U",
 };
 
 /**
