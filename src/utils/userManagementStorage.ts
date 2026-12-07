@@ -219,6 +219,14 @@ export async function fetchRegisteredUsers(lastDoc?: any, pageSize = 50): Promis
     const pageRows = hasMore ? rows.slice(0, safePageSize) : rows;
     const users: UserProfile[] = pageRows.map(mapRowToUserProfile);
 
+    // Avoid wiping cached directory with an empty RLS-filtered result when unauthenticated.
+    if (offset === 0 && users.length === 0) {
+      const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (!sessionData?.session?.user) {
+        return { users: getLocalUsersDirectory(), lastVisible: null, hasMore: false };
+      }
+    }
+
     // Only page 1 replaces the directory; later pages extend it so the
     // in-memory list stays usable when the admin closes the panel.
     setLocalUsersDirectory(offset > 0 ? [...getLocalUsersDirectory(), ...users] : users);
