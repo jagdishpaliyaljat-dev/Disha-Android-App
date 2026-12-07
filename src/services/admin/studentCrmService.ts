@@ -250,6 +250,19 @@ export async function searchStudentDirectory(
         };
       }
       if (Array.isArray(data)) {
+        if (data.length === 0 && offset === 0) {
+          const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+          if (!sessionData?.session?.user) {
+            return {
+              students: [],
+              total: 0,
+              page: query.page,
+              pageSize: query.pageSize,
+              piiMasked: !canViewPii,
+              error: 'Cloud session missing or expired — please sign in with your Admin account to load student records.',
+            };
+          }
+        }
         const mapped: StudentDirectoryRow[] = data.map((r: any) => ({
           id: r.id,
           displayName: r.display_name || 'Aspirant',
