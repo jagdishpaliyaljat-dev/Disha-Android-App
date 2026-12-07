@@ -32,18 +32,25 @@ interface LoginPageProps {
   onLoginSuccess: (profile: UserProfile) => void;
   onClose?: () => void;
   isMandatory?: boolean;
+  initialMode?: AuthMode;
 }
 
-type AuthMode = "signin" | "signup" | "reset";
+type AuthMode = "signin" | "signup" | "reset" | "update-password";
 type ActiveAuthAction = "email" | "google" | null;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: LoginPageProps) {
-  const [authMode, setAuthMode] = useState<AuthMode>("signin");
+export function LoginPage({
+  onLoginSuccess,
+  onClose,
+  isMandatory = false,
+  initialMode = "signin",
+}: LoginPageProps) {
+  const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [activeAction, setActiveAction] = useState<ActiveAuthAction>(null);
   const activeActionRef = React.useRef<ActiveAuthAction>(null);
@@ -67,6 +74,12 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       initNativeSocialLogin().catch(() => {});
     }
   }, []);
+
+  useEffect(() => {
+    setAuthMode(initialMode);
+    setConfigNotice(null);
+    setSuccessNotice(null);
+  }, [initialMode]);
 
   const switchMode = (nextMode: AuthMode) => {
     if (activeActionRef.current !== null) return;
@@ -148,7 +161,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
     return cleanup;
   }, []);
 
-  // Email & Password Sign In / Sign Up / Password Reset handler
+  // Email & Password Sign In / Sign Up / Password Reset / Password Update handler
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (activeActionRef.current !== null) return;
@@ -158,6 +171,41 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
 
     setConfigNotice(null);
     setSuccessNotice(null);
+
+    if (authMode === "update-password") {
+      if (password.length < 6) {
+        setConfigNotice("Password must be at least 6 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setConfigNotice("Passwords do not match.");
+        return;
+      }
+      if (!isSupabaseConfigured()) {
+        setConfigNotice("Supabase credentials not configured in environment.");
+        return;
+      }
+
+      setActionState("email");
+      triggerHaptic("light");
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          setConfigNotice(error.message || "Unable to update password.");
+          setActionState(null);
+          return;
+        }
+        setSuccessNotice("Password updated successfully!");
+        setPassword("");
+        setConfirmPassword("");
+        setActionState(null);
+        onClose?.();
+      } catch (err: any) {
+        setConfigNotice(err?.message || "Unable to update password.");
+        setActionState(null);
+      }
+      return;
+    }
 
     if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
       setConfigNotice("Please enter a valid email address.");
@@ -366,11 +414,15 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       ? "Create your account"
       : authMode === "reset"
       ? "Reset your password"
+      : authMode === "update-password"
+      ? "Set a new password"
       : "Sign in to DISHA PYQ";
 
   const subtitleText =
     authMode === "reset"
       ? "Enter your email to receive a password reset link"
+      : authMode === "update-password"
+      ? "Choose a strong password for your DISHA PYQ account"
       : "Official PYQ Practice & Mock Test Portal";
 
   const submitLabel =
@@ -378,6 +430,8 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
       ? "Create Account"
       : authMode === "reset"
       ? "Send Reset Link"
+      : authMode === "update-password"
+      ? "Update Password"
       : "Sign In";
 
   return (
@@ -390,13 +444,13 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
 
       <div className="relative z-10 min-h-full flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-8">
         {/* Top Skip Bar */}
-        <div className="w-full max-w-[400px] mx-auto flex justify-end items-center min-h-[40px]">
+        <div className="w-full max-w-[400px] mx-auto flex justify-end items-center min-h-[44px]">
           {!isMandatory && onClose && (
             <button
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>Skip</span>
               <X className="w-3.5 h-3.5" />
@@ -430,11 +484,11 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
           {/* Primary Surface Card */}
           <section className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4">
             {/* Mode Switcher */}
-            {authMode !== "reset" ? (
+            {authMode === "signin" || authMode === "signup" ? (
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]"
               >
                 <button
                   type="button"
@@ -442,7 +496,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   aria-selected={authMode === "signin"}
                   disabled={isLoading}
                   onClick={() => switchMode("signin")}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signin"
                       ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -456,7 +510,7 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   aria-selected={authMode === "signup"}
                   disabled={isLoading}
                   onClick={() => switchMode("signup")}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signup"
                       ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -465,17 +519,17 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   Create Account
                 </button>
               </div>
-            ) : (
+            ) : authMode === "reset" ? (
               <button
                 type="button"
                 disabled={isLoading}
                 onClick={() => switchMode("signin")}
-                className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
               </button>
-            )}
+            ) : null}
 
             {/* Email & Password Form */}
             <form onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
@@ -497,50 +551,52 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your full name"
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26]/70 border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </div>
               )}
 
-              <div>
-                <label
-                  htmlFor="login-email"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                >
-                  Email address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="login-email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@example.com"
-                    disabled={isLoading}
-                    className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26]/70 border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
-                  />
+              {authMode !== "update-password" && (
+                <div>
+                  <label
+                    htmlFor="login-email"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="student@example.com"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {authMode !== "reset" && (
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center justify-between mb-1">
                     <label
-                      htmlFor="login-password"
+                      htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                      Password
+                      {authMode === "update-password" ? "New Password" : "Password"}
                     </label>
                     {authMode === "signin" && (
                       <button
                         type="button"
                         disabled={isLoading}
                         onClick={() => switchMode("reset")}
-                        className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
+                        className="min-h-[44px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
                       >
                         Forgot password?
                       </button>
@@ -549,24 +605,50 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
                   <div className="relative">
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      id="login-password"
+                      id={authMode === "update-password" ? "login-new-password" : "login-password"}
                       type={showPassword ? "text" : "password"}
-                      autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                      autoComplete={authMode === "signin" ? "current-password" : "new-password"}
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-11 rounded-xl bg-slate-50/70 dark:bg-[#130E26]/70 border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                     <button
                       type="button"
+                      disabled={isLoading}
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {authMode === "update-password" && (
+                <div>
+                  <label
+                    htmlFor="login-confirm-password"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-confirm-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your new password"
+                      disabled={isLoading}
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                    />
                   </div>
                 </div>
               )}
@@ -606,64 +688,70 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
               )}
             </div>
 
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                or
-              </span>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
-            </div>
-
-            {/* Continue with Google Button */}
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={isLoading}
-              className="w-full min-h-[46px] py-2.5 px-4 bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 hover:bg-slate-50 dark:hover:bg-[#31275E]/70 text-slate-800 dark:text-slate-100 rounded-xl flex items-center justify-center gap-3 shadow-2xs active:scale-[0.99] transition-all cursor-pointer font-bold text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              {activeAction === "google" ? (
-                <div className="w-5 h-5 border-2 border-[#7045D8] dark:border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 p-0.5">
-                    <svg className="w-full h-full" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 1.2-4.53z"
-                      />
-                    </svg>
+            {authMode !== "update-password" && (
+              <>
+                {/* Divider */}
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    or
                   </span>
-                  <span>Continue with Google</span>
-                </>
-              )}
-            </button>
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
+                </div>
+
+                {/* Continue with Google Button */}
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={isLoading}
+                  className="w-full min-h-[46px] py-2.5 px-4 bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 hover:bg-slate-50 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 rounded-xl flex items-center justify-center gap-3 shadow-2xs active:scale-[0.99] transition-all cursor-pointer font-bold text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                >
+                  {activeAction === "google" ? (
+                    <div className="w-5 h-5 border-2 border-[#7045D8] dark:border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 p-0.5">
+                        <svg className="w-full h-full" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 1.2-4.53z"
+                          />
+                        </svg>
+                      </span>
+                      <span>Continue with Google</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </section>
 
           {/* Guest Mode & Legal Footer */}
           <div className="mt-4 space-y-3">
-            <button
-              type="button"
-              onClick={handleContinueAsGuest}
-              disabled={isLoading}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-[#1B1536]/70 hover:bg-white dark:hover:bg-[#1B1536] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#31275E] transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
-              <span>Continue as Guest</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            </button>
+            {authMode !== "update-password" && (
+              <button
+                type="button"
+                onClick={handleContinueAsGuest}
+                disabled={isLoading}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-[#1B1536] hover:bg-white dark:hover:bg-[#241D48] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#31275E] transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              >
+                <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <span>Continue as Guest</span>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </button>
+            )}
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -675,7 +763,6 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
               <button
                 type="button"
                 onClick={() => {
-                  if (onClose) onClose();
                   window.location.href = "/terms-of-service";
                 }}
                 className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
@@ -686,7 +773,6 @@ export function LoginPage({ onLoginSuccess, onClose, isMandatory = false }: Logi
               <button
                 type="button"
                 onClick={() => {
-                  if (onClose) onClose();
                   window.location.href = "/privacy-policy";
                 }}
                 className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"

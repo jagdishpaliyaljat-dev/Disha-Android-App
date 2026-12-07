@@ -166,6 +166,18 @@ describe('Task 1: Native Android Stability', () => {
       expect(content).toContain('Continue as Guest');
       expect(content).not.toContain('बिना लॉगिन जारी रखें');
     });
+
+    it('wires PASSWORD_RECOVERY handling in App.tsx and complete auth stubs in supabase.ts', () => {
+      const appPath = path.resolve(import.meta.dirname, '../src/App.tsx');
+      const appContent = fs.readFileSync(appPath, 'utf8');
+      expect(appContent).toContain('PASSWORD_RECOVERY');
+      expect(appContent).toContain('update-password');
+
+      const supabasePath = path.resolve(import.meta.dirname, '../src/lib/supabase.ts');
+      const supabaseContent = fs.readFileSync(supabasePath, 'utf8');
+      expect(supabaseContent).toContain('updateUser:');
+      expect(supabaseContent).toContain('user: null, session: null');
+    });
   });
 
   describe('Deep Linking and Manifest Configuration', () => {

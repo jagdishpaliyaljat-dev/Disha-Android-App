@@ -14,6 +14,7 @@ const {
   mockSignInWithPassword,
   mockSignUp,
   mockResetPasswordForEmail,
+  mockUpdateUser,
   mockOpenOAuthBrowser,
   mockPerformNativeGoogleLogin,
 } = vi.hoisted(() => ({
@@ -58,6 +59,10 @@ const {
     data: {},
     error: null,
   })),
+  mockUpdateUser: vi.fn(async () => ({
+    data: { user: { id: 'email-user-1', email: 'student@disha.test' } },
+    error: null,
+  })),
   mockOpenOAuthBrowser: vi.fn(async () => {}),
   mockPerformNativeGoogleLogin: vi.fn(async () => ({
     success: false,
@@ -74,6 +79,7 @@ vi.mock('../src/lib/supabase', () => ({
       signInWithPassword: mockSignInWithPassword,
       signUp: mockSignUp,
       resetPasswordForEmail: mockResetPasswordForEmail,
+      updateUser: mockUpdateUser,
     },
   },
 }));
@@ -701,5 +707,97 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         role: 'student',
       })
     );
+  });
+
+  test('supports update-password recovery mode with confirmation validation and calls supabase.auth.updateUser', async () => {
+    const onCloseMock = vi.fn();
+    await act(async () => {
+      root.render(
+        <LoginPage
+          onLoginSuccess={vi.fn()}
+          onClose={onCloseMock}
+          initialMode="update-password"
+        />
+      );
+    });
+
+    expect(container.textContent).toContain('Set a new password');
+    const newPassInput = container.querySelector('#login-new-password') as HTMLInputElement;
+    const confirmPassInput = container.querySelector('#login-confirm-password') as HTMLInputElement;
+    expect(newPassInput).toBeTruthy();
+    expect(confirmPassInput).toBeTruthy();
+
+    // Mismatching passwords should be rejected without calling updateUser
+    await act(async () => {
+      setInputValue(newPassInput, 'NewPassword123');
+      setInputValue(confirmPassInput, 'DifferentPass123');
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(mockUpdateUser).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Passwords do not match');
+
+    // Matching valid passwords should call updateUser and close modal
+    await act(async () => {
+      setInputValue(confirmPassInput, 'NewPassword123');
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(mockUpdateUser).toHaveBeenCalledWith({ password: 'NewPassword123' });
+    expect(container.textContent).toContain('Password updated successfully');
+    expect(onCloseMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('does not invoke onClose (guest activation) when clicking Terms of Service or Privacy Policy', async () => {
+    const onCloseMock = vi.fn();
+    const originalLocation = window.location;
+    const mockHrefSetter = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        get href() { return ''; },
+        set href(val: string) { mockHrefSetter(val); },
+      },
+    });
+
+    try {
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={onCloseMock} isMandatory={false} />);
+      });
+
+      await act(async () => {
+        findButton(container, 'Terms of Service')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        findButton(container, 'Privacy Policy')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+
+      expect(onCloseMock).not.toHaveBeenCalled();
+      expect(mockHrefSetter).toHaveBeenCalledWith('/terms-of-service');
+      expect(mockHrefSetter).toHaveBeenCalledWith('/privacy-policy');
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
+
+  test('enforces 44px+ touch targets on secondary controls and solid AMOLED-compatible dark classes', async () => {
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={vi.fn()} isMandatory={false} />);
+    });
+
+    expect(findButton(container, 'Skip')!.className).toContain('min-h-[44px]');
+    expect(findButton(container, 'Sign In')!.className).toContain('min-h-[44px]');
+    expect(findButton(container, 'Create Account')!.className).toContain('min-h-[44px]');
+    expect(findButton(container, 'Forgot password?')!.className).toContain('min-h-[44px]');
+    const eyeBtn = container.querySelector('button[aria-label="Show password"]') as HTMLButtonElement;
+    expect(eyeBtn.className).toContain('w-11');
+    expect(eyeBtn.className).toContain('h-11');
+    expect(container.innerHTML).not.toContain('dark:bg-[#130E26]/70');
+    expect(container.innerHTML).not.toContain('dark:bg-[#1B1536]/70');
+    expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');
   });
 });
