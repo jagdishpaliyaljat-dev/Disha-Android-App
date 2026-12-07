@@ -31,5 +31,8 @@ jobs:
       - name: Typecheck
         run: pnpm run lint
 
+      - name: Core Regression Tests
+        run: npx vitest run tests/monetization-system.test.ts tests/current-affairs.test.ts tests/webapp-improvements.test.tsx tests/e2e-comprehensive-audit-fixes.test.ts tests/user-panel-e2e-journeys.test.ts tests/admob-pause-sync.test.ts
+
       - name: Build project
         run: pnpm run build
