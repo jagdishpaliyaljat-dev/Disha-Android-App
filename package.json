@@ -1,7 +1,7 @@
 {
   "name": "disha-20-20-exam-prep",
   "private": true,
-  "version": "1.0.146",
+  "version": "1.0.147",
   "type": "module",
   "scripts": {
     "dev": "vite",

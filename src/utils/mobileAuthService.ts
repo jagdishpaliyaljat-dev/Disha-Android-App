@@ -82,7 +82,7 @@ export const performNativeGoogleLogin = async (): Promise<{
       return {
         success: false,
         error: bottomMsg.includes('[16]') || bottomMsg.toLowerCase().includes('reauth')
-          ? 'Google account verification pending for this build. Use Instant 1-Click Login or Email OTP below.'
+          ? 'Google One-Tap is unavailable on this build. Opening browser Google Sign-In, or sign in with Email & Password.'
           : bottomMsg || 'Google Sign-In could not complete on this device.',
         isNative: true,
       };
@@ -244,7 +244,7 @@ export const openOAuthBrowser = async (url: string): Promise<void> => {
       return;
     } catch (err) {
       console.warn('[MobileAuth] Browser.open failed on native platform:', err);
-      return;
+      throw err;
     }
   }
 

@@ -800,4 +800,42 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.innerHTML).not.toContain('dark:bg-[#1B1536]/70');
     expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');
   });
+
+  test('falls back cleanly to browser OAuth without displaying stale native error banner', async () => {
+    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
+      success: false,
+      error: 'Google One-Tap is unavailable on this build. Opening browser Google Sign-In, or sign in with Email & Password.',
+      isNative: true,
+    });
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    expect(mockSignInWithOAuth).toHaveBeenCalledTimes(1);
+    expect(mockOpenOAuthBrowser).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain('Native Google Sign-In note:');
+    expect(container.textContent).not.toContain('Instant 1-Click Login');
+    expect(container.textContent).not.toContain('Email OTP');
+  });
+
+  test('surfaces error when browser OAuth fallback fails to launch', async () => {
+    mockOpenOAuthBrowser.mockRejectedValueOnce(new Error('No browser available'));
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    expect(container.textContent).toContain('Login error: No browser available');
+  });
 });

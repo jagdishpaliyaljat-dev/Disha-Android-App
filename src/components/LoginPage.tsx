@@ -304,10 +304,8 @@ export function LoginPage({
   };
 
   // Start Google Sign-In via In-App Chrome Custom Tab / Web OAuth Flow
-  const startBrowserOAuth = async (preserveNotice = false) => {
-    if (!preserveNotice) {
-      setConfigNotice(null);
-    }
+  const startBrowserOAuth = async () => {
+    setConfigNotice(null);
     setSuccessNotice("Connecting to Google Sign-In...");
     setActionState("google");
 
@@ -386,10 +384,7 @@ export function LoginPage({
 
         // Fallback to In-App Chrome Custom Tab OAuth if native bottom-sheet failed or lacked Supabase session
         console.info("[LoginPage] Falling back to Chrome Custom Tab OAuth:", nativeRes.error || "no session");
-        if (nativeRes.error) {
-          setConfigNotice(`Native Google Sign-In note: ${nativeRes.error}`);
-        }
-        await startBrowserOAuth(Boolean(nativeRes.error));
+        await startBrowserOAuth();
         return;
       }
 
