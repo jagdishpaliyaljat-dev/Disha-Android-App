@@ -452,11 +452,58 @@
       animation: none;
       display: none;
     }
+    .disha-splash-stage,
+    .disha-splash-float,
+    .disha-splash-glow {
+      animation: none;
+      transform: none;
+    }
     .disha-splash-bar {
       animation: none;
       width: 100%;
       transform: none;
     }
+  }
+
+  /* Smooth Boot Splash Logo Entrance, Float & Glow */
+  @keyframes disha-splash-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  @keyframes disha-splash-float {
+    0%, 100% {
+      transform: translateY(0px) scale(1);
+    }
+    50% {
+      transform: translateY(-3px) scale(1.015);
+    }
+  }
+  @keyframes disha-splash-glow {
+    0%, 100% {
+      opacity: 0.55;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.08);
+    }
+  }
+  .disha-splash-stage {
+    animation: disha-splash-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .disha-splash-float {
+    animation: disha-splash-float 2.8s ease-in-out infinite;
+    will-change: transform;
+  }
+  .disha-splash-glow {
+    animation: disha-splash-glow 2.8s ease-in-out infinite;
+    will-change: transform, opacity;
   }
 
   /* Smooth Indeterminate Boot Splash Progress Bar */

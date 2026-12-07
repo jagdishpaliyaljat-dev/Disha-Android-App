@@ -8,43 +8,9 @@ export interface BootSplashScreenProps {
 }
 
 /**
- * Instant Zero-Asset DishaPYQ Brand Emblem for Boot & Auth Splash Screens.
- * Renders immediately in JS/SVG without waiting on external image decoding.
- */
-const DishaSplashEmblem: React.FC = () => (
-  <svg
-    width="36"
-    height="36"
-    viewBox="0 0 36 36"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-    className="shrink-0"
-  >
-    <defs>
-      <linearGradient id="disha-splash-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#7045D8" />
-        <stop offset="1" stopColor="#A78BFA" />
-      </linearGradient>
-    </defs>
-    <rect x="3" y="3" width="30" height="30" rx="9" fill="url(#disha-splash-grad)" />
-    <path
-      d="M11 11.5C11 10.6716 11.6716 10 12.5 10H19C23.4183 10 26 12.6863 26 18C26 23.3137 23.4183 26 19 26H12.5C11.6716 26 11 25.3284 11 24.5V11.5Z"
-      stroke="white"
-      strokeWidth="2.4"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M15.5 14.5H18.8C20.7 14.5 21.8 15.8 21.8 18C21.8 20.2 20.7 21.5 18.8 21.5H15.5V14.5Z"
-      fill="white"
-      fillOpacity="0.92"
-    />
-  </svg>
-);
-
-/**
  * Seamless Full-Screen App Boot & Session Splash Screen
- * Visually matches index.html #initial-app-splash so HTML -> React hydration has zero flash.
+ * Renders the unmodified DishaPYQ branded logo with smooth GPU-accelerated animation,
+ * visually matching index.html #initial-app-splash for zero-flash hydration.
  */
 export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
   message = "Preparing your study workspace...",
@@ -67,17 +33,28 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
       aria-live="polite"
       className="fixed inset-0 z-[999] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none"
     >
-      <div className="relative flex flex-col items-center max-w-xs w-full">
+      <div className="relative flex flex-col items-center max-w-xs w-full disha-splash-stage">
         <div
           aria-hidden="true"
-          className="absolute -top-6 w-28 h-28 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/15 blur-2xl pointer-events-none"
+          className="absolute -top-5 w-32 h-32 rounded-full bg-[#7045D8]/20 dark:bg-[#A78BFA]/25 blur-xl pointer-events-none disha-splash-glow"
         />
 
-        <div className="relative w-16 h-16 rounded-2xl bg-white dark:bg-[#1E173B] shadow-lg shadow-[#7045D8]/10 dark:shadow-black/40 flex items-center justify-center mb-4 border border-slate-200/80 dark:border-[#31275E]">
-          <DishaSplashEmblem />
+        <div className="relative w-24 h-24 rounded-3xl bg-white p-2 shadow-[0_14px_32px_-8px_rgba(112,69,216,0.16),0_4px_12px_-2px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.55),0_0_24px_-4px_rgba(167,139,250,0.22)] flex items-center justify-center mb-4 border border-slate-200/90 dark:border-white/15 disha-splash-float">
+          <picture className="w-full h-full flex items-center justify-center">
+            <source srcSet="/brand-logo.avif" type="image/avif" />
+            <source srcSet="/brand-logo.webp" type="image/webp" />
+            <img
+              src="/brand-logo.png"
+              alt="DishaPYQ"
+              width={80}
+              height={80}
+              decoding="sync"
+              className="w-full h-full object-contain block"
+            />
+          </picture>
         </div>
 
-        <div className="flex items-center gap-1.5 leading-none mb-2">
+        <div className="flex items-center gap-1.5 leading-none mb-2.5">
           <span className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             DISHA
           </span>
@@ -100,7 +77,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
             onClick={onContinue}
             className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 hover:bg-[#7045D8]/15 transition-all cursor-pointer"
           >
-            बिना प्रतीक्षा जारी रखें (Continue) →
+            Continue without waiting →
           </button>
         )}
       </div>

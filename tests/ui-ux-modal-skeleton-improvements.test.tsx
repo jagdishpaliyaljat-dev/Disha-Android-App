@@ -111,7 +111,7 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
       expect(status?.textContent).toContain("DISHA");
       expect(status?.textContent).toContain("PYQ");
       expect(status?.textContent).toContain("Preparing your study workspace...");
-      expect(container.querySelector("svg")).not.toBeNull();
+      expect(container.querySelector('img[src="/brand-logo.png"]')).not.toBeNull();
       // Should NOT show Skip/Continue button immediately at 0ms
       expect(container.querySelector("button")).toBeNull();
 

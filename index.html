@@ -354,22 +354,53 @@
         background-color: #130E26;
         color: #F8FAFC;
       }
+      #initial-app-splash .splash-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: disha-html-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #initial-app-splash .splash-glow {
+        position: absolute;
+        top: -18px;
+        width: 128px;
+        height: 128px;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(112, 69, 216, 0.22) 0%, rgba(167, 139, 250, 0) 70%);
+        filter: blur(14px);
+        pointer-events: none;
+        animation: disha-html-glow 2.8s ease-in-out infinite;
+      }
+      html.dark #initial-app-splash .splash-glow {
+        background: radial-gradient(circle, rgba(167, 139, 250, 0.28) 0%, rgba(112, 69, 216, 0) 70%);
+      }
       #initial-app-splash .splash-card {
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
+        position: relative;
+        width: 96px;
+        height: 96px;
+        border-radius: 24px;
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.85);
-        box-shadow: 0 10px 25px -5px rgba(112, 69, 216, 0.12);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 14px 32px -8px rgba(112, 69, 216, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 8px;
         margin-bottom: 16px;
+        animation: disha-html-float 2.8s ease-in-out infinite;
+        will-change: transform;
       }
       html.dark #initial-app-splash .splash-card {
-        background: #1E173B;
-        border-color: #31275E;
-        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+        background: #FFFFFF;
+        border-color: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 0 24px -4px rgba(167, 139, 250, 0.22);
+      }
+      #initial-app-splash .splash-logo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
       }
       #initial-app-splash .splash-brand {
         display: flex;
@@ -418,12 +449,27 @@
       html.dark #initial-app-splash .splash-sub {
         color: #A39DBE;
       }
+      @keyframes disha-html-enter {
+        from { opacity: 0; transform: scale(0.94) translateY(6px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes disha-html-float {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-3px) scale(1.015); }
+      }
+      @keyframes disha-html-glow {
+        0%, 100% { opacity: 0.55; transform: scale(0.95); }
+        50% { opacity: 0.95; transform: scale(1.08); }
+      }
       @keyframes disha-html-slide {
         0% { transform: translateX(-100%); }
         50% { transform: translateX(85%); }
         100% { transform: translateX(220%); }
       }
       @media (prefers-reduced-motion: reduce) {
+        #initial-app-splash .splash-stage,
+        #initial-app-splash .splash-glow,
+        #initial-app-splash .splash-card { animation: none; transform: none; }
         #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
       }
     </style>
@@ -532,25 +578,22 @@
     <div id="root">
       <!-- Instant Pre-React Boot Splash (automatically replaced when React hydrates, eliminating white flash) -->
       <div id="initial-app-splash" aria-hidden="true">
-        <div class="splash-card">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="html-splash-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#7045D8" />
-                <stop offset="1" stop-color="#A78BFA" />
-              </linearGradient>
-            </defs>
-            <rect x="3" y="3" width="30" height="30" rx="9" fill="url(#html-splash-grad)" />
-            <path d="M11 11.5C11 10.6716 11.6716 10 12.5 10H19C23.4183 10 26 12.6863 26 18C26 23.3137 23.4183 26 19 26H12.5C11.6716 26 11 25.3284 11 24.5V11.5Z" stroke="white" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M15.5 14.5H18.8C20.7 14.5 21.8 15.8 21.8 18C21.8 20.2 20.7 21.5 18.8 21.5H15.5V14.5Z" fill="white" fill-opacity="0.92" />
-          </svg>
+        <div class="splash-stage">
+          <div class="splash-glow"></div>
+          <div class="splash-card">
+            <picture style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+              <source srcset="/brand-logo.avif" type="image/avif" />
+              <source srcset="/brand-logo.webp" type="image/webp" />
+              <img src="/brand-logo.png" alt="DishaPYQ" width="80" height="80" decoding="sync" fetchpriority="high" class="splash-logo" />
+            </picture>
+          </div>
+          <div class="splash-brand">
+            <span class="splash-title">DISHA</span>
+            <span class="splash-pill">PYQ</span>
+          </div>
+          <div class="splash-track"><div class="splash-bar"></div></div>
+          <p class="splash-sub">Preparing your study workspace...</p>
         </div>
-        <div class="splash-brand">
-          <span class="splash-title">DISHA</span>
-          <span class="splash-pill">PYQ</span>
-        </div>
-        <div class="splash-track"><div class="splash-bar"></div></div>
-        <p class="splash-sub">Preparing your study workspace...</p>
       </div>
       <!-- Semantic Crawler & Accessibility Fallback Shell (Hidden from visual viewport to prevent pre-splash flash) -->
       <div id="crawler-fallback-shell" style="display: none;" aria-hidden="true">
