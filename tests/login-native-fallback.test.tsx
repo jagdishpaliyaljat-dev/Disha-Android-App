@@ -120,6 +120,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage?.removeItem('disha_last_login_email');
     supabaseConfigured = true;
     deepLinkCallback = null;
     deepLinkErrorCallback = null;
@@ -624,19 +625,19 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(onLoginSuccessMock).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Unable to create account. Please try again.');
 
-    // Sign in error response
+    // Sign in non-credential error response surfaces directly
     await act(async () => {
       findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
-      error: { message: 'Invalid login credentials' },
+      error: { message: 'Email not confirmed' },
     } as any);
     await act(async () => {
       container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       await new Promise((r) => setTimeout(r, 30));
     });
-    expect(container.textContent).toContain('Invalid login credentials');
+    expect(container.textContent).toContain('Email not confirmed');
   });
 
   test('blocks Create Account, Reset Password, and Google when Supabase is unconfigured and handles Skip button', async () => {
@@ -837,5 +838,183 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
 
     expect(container.textContent).toContain('Login error: No browser available');
+  });
+
+  test('auto-switches from Sign In to Create Account preserving Email & Password when account does not exist, then completes login with Full Name', async () => {
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: {
+          id: 'new-auto-user-1',
+          email: 'freshuser@disha.test',
+          user_metadata: { full_name: 'Kiran Rathore' },
+          created_at: '2026-12-07T00:00:00.000Z',
+        },
+        session: {
+          user: {
+            id: 'new-auto-user-1',
+            email: 'freshuser@disha.test',
+            user_metadata: { full_name: 'Kiran Rathore' },
+            created_at: '2026-12-07T00:00:00.000Z',
+          },
+          access_token: 'auto_access',
+          refresh_token: 'auto_refresh',
+        },
+      },
+      error: null,
+    } as any);
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+    });
+
+    const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+
+    await act(async () => {
+      setInputValue(emailInput, 'freshuser@disha.test');
+      setInputValue(passwordInput, 'MyPass123');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    // Switched cleanly to Create Account with Email & Password preserved and Full Name visible
+    const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
+    expect(fullNameInput).toBeTruthy();
+    expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('freshuser@disha.test');
+    expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('MyPass123');
+    expect(container.textContent).toContain('New account? Enter your full name below to continue.');
+
+    await act(async () => {
+      setInputValue(fullNameInput, 'Kiran Rathore');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 40));
+    });
+
+    expect(mockSignUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'freshuser@disha.test',
+        password: 'MyPass123',
+        options: expect.objectContaining({ data: { full_name: 'Kiran Rathore' } }),
+      })
+    );
+    expect(onLoginSuccessMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'new-auto-user-1',
+        email: 'freshuser@disha.test',
+        name: 'Kiran Rathore',
+      })
+    );
+  });
+
+  test('switches back to Sign In with clear error when auto-switched signup detects an already registered email', async () => {
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: { id: 'existing-id', email: 'taken@disha.test', identities: [] },
+        session: null,
+      },
+      error: null,
+    } as any);
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      setInputValue(container.querySelector('input[type="email"]') as HTMLInputElement, 'taken@disha.test');
+      setInputValue(container.querySelector('input[type="password"]') as HTMLInputElement, 'WrongPass123');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    expect(container.querySelector('#login-fullname')).toBeTruthy();
+
+    await act(async () => {
+      setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Test User');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    expect(container.querySelector('#login-fullname')).toBeNull();
+    expect(container.textContent).toContain('This email is already registered.');
+  });
+
+  test('persists last login email, exposes autofill attributes, and invokes PasswordCredential store on login', async () => {
+    const mockStore = vi.fn(async () => {});
+    const origCreds = (navigator as any).credentials;
+    const origPwdCred = (window as any).PasswordCredential;
+    (window as any).PasswordCredential = function MockPasswordCredential(data: any) {
+      return data;
+    };
+    Object.defineProperty(navigator, 'credentials', {
+      configurable: true,
+      value: { store: mockStore },
+    });
+
+    try {
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+      });
+
+      const form = container.querySelector('form') as HTMLFormElement;
+      const emailInput = container.querySelector('#login-email') as HTMLInputElement;
+      const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+
+      expect(form.getAttribute('method')).toBe('post');
+      expect(emailInput.getAttribute('name')).toBe('email');
+      expect(emailInput.getAttribute('autocomplete')).toBe('username');
+      expect(passwordInput.getAttribute('name')).toBe('password');
+      expect(passwordInput.getAttribute('autocomplete')).toBe('current-password');
+
+      await act(async () => {
+        setInputValue(emailInput, 'saved@disha.test');
+        setInputValue(passwordInput, 'SavedPass123');
+      });
+
+      await act(async () => {
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 40));
+      });
+
+      expect(window.localStorage.getItem('disha_last_login_email')).toBe('saved@disha.test');
+      expect(mockStore).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'saved@disha.test', password: 'SavedPass123' })
+      );
+
+      // Re-mount LoginPage: last email is pre-filled
+      await act(async () => {
+        root.unmount();
+        root = ReactDOM.createRoot(container);
+        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+      });
+
+      expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('saved@disha.test');
+    } finally {
+      (window as any).PasswordCredential = origPwdCred;
+      Object.defineProperty(navigator, 'credentials', {
+        configurable: true,
+        value: origCreds,
+      });
+    }
   });
 });

@@ -39,6 +39,57 @@ type AuthMode = "signin" | "signup" | "reset" | "update-password";
 type ActiveAuthAction = "email" | "google" | null;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LAST_LOGIN_EMAIL_KEY = "disha_last_login_email";
+
+function readLastLoginEmail(): string {
+  try {
+    if (typeof window === "undefined") return "";
+    return window.localStorage?.getItem(LAST_LOGIN_EMAIL_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function persistLastLoginEmail(email: string): void {
+  try {
+    if (typeof window === "undefined") return;
+    const clean = email.trim();
+    if (clean) {
+      window.localStorage?.setItem(LAST_LOGIN_EMAIL_KEY, clean);
+    }
+  } catch {
+    // Ignore storage errors in private contexts
+  }
+}
+
+async function offerSavePasswordCredential(email: string, password: string, name?: string): Promise<void> {
+  try {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return;
+    const PasswordCredCtor = (window as any).PasswordCredential;
+    const creds = (navigator as any).credentials;
+    if (typeof PasswordCredCtor === "function" && typeof creds?.store === "function") {
+      const cred = new PasswordCredCtor({
+        id: email,
+        password,
+        ...(name ? { name } : {}),
+      });
+      await creds.store(cred);
+    }
+  } catch {
+    // Credential Management API is optional across WebViews/browsers
+  }
+}
+
+function isInvalidCredentialsError(message?: string): boolean {
+  if (!message) return false;
+  if (/email not confirmed/i.test(message)) return false;
+  return /invalid login credentials|invalid_credentials|user not found/i.test(message);
+}
+
+function isExistingAccountError(message?: string): boolean {
+  if (!message) return false;
+  return /already registered|already exists|user already/i.test(message);
+}
 
 export function LoginPage({
   onLoginSuccess,
@@ -48,12 +99,14 @@ export function LoginPage({
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => (initialMode === "update-password" ? "" : readLastLoginEmail()));
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [activeAction, setActiveAction] = useState<ActiveAuthAction>(null);
   const activeActionRef = React.useRef<ActiveAuthAction>(null);
+  const fullNameInputRef = React.useRef<HTMLInputElement | null>(null);
+  const autoSwitchedFromSignInRef = React.useRef(false);
   const setActionState = (next: ActiveAuthAction) => {
     activeActionRef.current = next;
     setActiveAction(next);
@@ -83,6 +136,7 @@ export function LoginPage({
 
   const switchMode = (nextMode: AuthMode) => {
     if (activeActionRef.current !== null) return;
+    autoSwitchedFromSignInRef.current = false;
     setAuthMode(nextMode);
     setConfigNotice(null);
     setSuccessNotice(null);
@@ -234,12 +288,23 @@ export function LoginPage({
         });
 
         if (error) {
+          if (isInvalidCredentialsError(error.message)) {
+            autoSwitchedFromSignInRef.current = true;
+            setAuthMode("signup");
+            setConfigNotice(null);
+            setSuccessNotice("New account? Enter your full name below to continue.");
+            setActionState(null);
+            setTimeout(() => fullNameInputRef.current?.focus(), 0);
+            return;
+          }
           setConfigNotice(error.message || "Invalid email or password.");
           setActionState(null);
           return;
         }
 
         if (data?.session?.user) {
+          persistLastLoginEmail(trimmedEmail);
+          void offerSavePasswordCredential(trimmedEmail, password);
           setSuccessNotice("Login successful! Welcome back.");
           await syncProfileFromSession(data.session, "email");
           return;
@@ -251,6 +316,8 @@ export function LoginPage({
       }
 
       if (authMode === "signup") {
+        const wasAutoSwitched = autoSwitchedFromSignInRef.current;
+        autoSwitchedFromSignInRef.current = false;
         const redirectTo = getOAuthRedirectUrl();
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
@@ -262,18 +329,40 @@ export function LoginPage({
         });
 
         if (error) {
-          setConfigNotice(error.message || "Unable to create account.");
+          if (wasAutoSwitched && isExistingAccountError(error.message)) {
+            setAuthMode("signin");
+            setConfigNotice("This email is already registered. Check your password or tap Forgot password?");
+          } else {
+            setConfigNotice(error.message || "Unable to create account.");
+          }
+          setActionState(null);
+          return;
+        }
+
+        const isObfuscatedExistingUser =
+          Boolean(data?.user) &&
+          !data?.session &&
+          Array.isArray((data.user as any).identities) &&
+          (data.user as any).identities.length === 0;
+
+        if (isObfuscatedExistingUser) {
+          setAuthMode("signin");
+          setConfigNotice("This email is already registered. Check your password or tap Forgot password?");
           setActionState(null);
           return;
         }
 
         if (data?.session?.user) {
+          persistLastLoginEmail(trimmedEmail);
+          void offerSavePasswordCredential(trimmedEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Welcome to DISHA PYQ.");
           await syncProfileFromSession(data.session, "email", true, trimmedName);
           return;
         }
 
         if (data?.user) {
+          persistLastLoginEmail(trimmedEmail);
+          void offerSavePasswordCredential(trimmedEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Please check your email to verify your address.");
           setActionState(null);
           return;
@@ -527,7 +616,7 @@ export function LoginPage({
             ) : null}
 
             {/* Email & Password Form */}
-            <form onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
+            <form method="post" action="#" onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
               {authMode === "signup" && (
                 <div>
                   <label
@@ -539,7 +628,9 @@ export function LoginPage({
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      ref={fullNameInputRef}
                       id="login-fullname"
+                      name="name"
                       type="text"
                       autoComplete="name"
                       value={fullName}
@@ -564,9 +655,10 @@ export function LoginPage({
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="login-email"
+                      name="email"
                       type="email"
                       inputMode="email"
-                      autoComplete="email"
+                      autoComplete="username"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="student@example.com"
@@ -601,6 +693,7 @@ export function LoginPage({
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id={authMode === "update-password" ? "login-new-password" : "login-password"}
+                      name="password"
                       type={showPassword ? "text" : "password"}
                       autoComplete={authMode === "signin" ? "current-password" : "new-password"}
                       minLength={6}
