@@ -61,7 +61,7 @@ export const performNativeGoogleLogin = async (): Promise<{
       response = await SocialLogin.login({
         provider: 'google',
         options: {
-          style: 'bottom',
+          style: 'standard',
           filterByAuthorizedAccounts: false,
           autoSelectEnabled: false,
         },

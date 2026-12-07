@@ -194,5 +194,12 @@ describe('Task 1: Native Android Stability', () => {
       expect(config).toContain('dishapyq.online');
       expect(config).toContain('www.dishapyq.online');
     });
+
+    it('uses standard Google account picker style so all device Gmail accounts appear', () => {
+      const mobileAuthPath = path.resolve(import.meta.dirname, '../src/utils/mobileAuthService.ts');
+      const content = fs.readFileSync(mobileAuthPath, 'utf8');
+      expect(content).toContain("style: 'standard'");
+      expect(content).not.toContain("style: 'bottom'");
+    });
   });
 });
