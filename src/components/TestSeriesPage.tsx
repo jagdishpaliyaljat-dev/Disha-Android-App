@@ -39,6 +39,7 @@ interface TestSeriesPageProps {
   onNavigate: (coachingId?: string | null, examId?: string | null, seriesId?: string | null) => void;
   onStartSession: (session: MCQSession) => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
   userProfile?: UserProfile | null;
@@ -51,6 +52,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   onNavigate,
   onStartSession,
   onNavigateTab,
+  onBack,
 }) => {
   // Data State
   const [coachings, setCoachings] = useState<Coaching[]>([]);
@@ -504,11 +506,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         <div className="w-full max-w-4xl mx-auto p-3.5 sm:p-4 space-y-4">
           <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              {onNavigateTab && (
+              {(onBack || onNavigateTab) && (
                 <button
                   onClick={() => {
                     triggerHaptic("light");
-                    onNavigateTab("home");
+                    if (onBack) onBack();
+                    else onNavigateTab?.("home");
                   }}
                   className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
                   aria-label="Back to Home"

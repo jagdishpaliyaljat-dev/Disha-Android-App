@@ -38,6 +38,7 @@ import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
 import { loadUserProfile } from "../utils/userProfileStorage";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface WrongTabProps {
   progressStore: ProgressStore;
@@ -65,6 +66,9 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportingQuestion, setReportingQuestion] = useState<Question | null>(null);
+
+  useBackHandler(showScheduleModal, () => setShowScheduleModal(false));
+  useBackHandler(showReportModal, () => setShowReportModal(false));
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [hydratedQuestions, setHydratedQuestions] = useState<Question[]>([]);
   const todayStr = getTodayDateString();

@@ -29,6 +29,7 @@ import { getCombinedSubjects } from "../utils/questionsStorage";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { triggerHaptic } from "../utils/audioFeedback";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface ChapterDetailViewProps {
   chapterId: string;
@@ -104,6 +105,12 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
     isOpen: false,
     data: { title: "", url: "" },
   });
+
+  useBackHandler(showAddTopicModal, () => setShowAddTopicModal(false));
+  useBackHandler(Boolean(localTopicForModal), () => setLocalTopicForModal(null));
+  useBackHandler(shareModalConfig.isOpen, () =>
+    setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
+  );
 
   const handleShareChapter = () => {
     if (!chapter) return;

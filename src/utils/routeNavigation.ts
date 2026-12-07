@@ -286,6 +286,9 @@ export function buildCanonicalPath(
   };
   const canonicalName = TAB_TO_CLEAN_SLUG[tab] || tab;
   const params = new URLSearchParams();
+  if (tab === "wrong" && chapterId) {
+    params.set("chapter", chapterId);
+  }
   if (hasSession) {
     params.set("session", "1");
   }

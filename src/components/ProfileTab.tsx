@@ -51,6 +51,7 @@ import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
 import { AppLogo } from "./AppLogo";
 import { UserAvatar } from "./ui/UserAvatar";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface ProfileTabProps {
   user?: UserProfile | null;
@@ -63,6 +64,7 @@ interface ProfileTabProps {
   onUpdateProfile?: (profile: UserProfile) => void;
   onResetProgress: () => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onBack?: () => void;
   onLogout?: () => void;
   onOpenPremium?: () => void;
 }
@@ -89,6 +91,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   onUpdateProfile = () => {},
   onResetProgress,
   onNavigateTab,
+  onBack,
   onLogout,
   onOpenPremium,
 }) => {
@@ -103,6 +106,18 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [shareData, setShareData] = useState<ShareData | null>(null);
+
+  useBackHandler(showEditProfileModal, () => setShowEditProfileModal(false));
+  useBackHandler(showSettingsModal, () => setShowSettingsModal(false));
+  useBackHandler(showAboutModal, () => setShowAboutModal(false));
+  useBackHandler(showDeleteAccountModal, () => setShowDeleteAccountModal(false));
+  useBackHandler(showReviewModal, () => setShowReviewModal(false));
+  useBackHandler(showCacheResetConfirm, () => setShowCacheResetConfirm(false));
+  useBackHandler(showResetConfirm, () => {
+    setShowResetConfirm(false);
+    setResetConfirmText("");
+  });
+  useBackHandler(Boolean(shareData), () => setShareData(null));
   const [isLegalExpanded, setIsLegalExpanded] = useState(false);
   const [isDataControlsExpanded, setIsDataControlsExpanded] = useState(false);
 
@@ -264,7 +279,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               type="button"
               onClick={() => {
                 triggerHaptic("light");
-                if (typeof onNavigateTab === "function") {
+                if (typeof onBack === "function") {
+                  onBack();
+                } else if (typeof onNavigateTab === "function") {
                   onNavigateTab("home");
                 } else if (typeof window !== "undefined" && window.history.length > 1) {
                   window.history.back();

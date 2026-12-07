@@ -39,10 +39,12 @@ import ShareModal, { ShareData } from "./ShareModal";
 import { buildPYQShareData } from "../utils/shareService";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { showAppToast } from "../utils/adminToast";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface PYQVaultTabProps {
   onStartSession: (session: MCQSession) => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
 }
@@ -50,6 +52,7 @@ interface PYQVaultTabProps {
 export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   onStartSession,
   onNavigateTab,
+  onBack,
   isAdmin = false,
   onOpenAdminManage,
 }) => {
@@ -71,6 +74,11 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     isOpen: false,
     data: { title: "", url: "" },
   });
+
+  useBackHandler(Boolean(viewingSolutionPaper), () => setViewingSolutionPaper(null));
+  useBackHandler(shareModalConfig.isOpen, () =>
+    setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
+  );
 
   const handleSharePYQ = (paper: PYQPaper) => {
     triggerHaptic("light");
@@ -310,12 +318,13 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-3 sm:px-4 py-2.5 sm:py-3 min-h-[56px] sm:min-h-[64px] flex items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            {onNavigateTab && (
+            {(onBack || onNavigateTab) && (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic("light");
-                  onNavigateTab("home");
+                  if (onBack) onBack();
+                  else onNavigateTab?.("home");
                 }}
                 className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Back to home"

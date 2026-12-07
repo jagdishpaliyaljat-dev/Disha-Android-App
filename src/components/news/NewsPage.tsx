@@ -72,6 +72,7 @@ import {
   GfmMarkdown,
 } from "./ArticleTable";
 import { RawHtmlArticleViewer } from "./RawHtmlArticleViewer";
+import { useBackHandler } from "../../hooks/useBackHandler";
 
 interface NewsPageProps {
   initialSlug?: string | null;
@@ -120,6 +121,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
   const [fontScale, setFontScale] = useState<"sm" | "md" | "lg">("md");
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
+  useBackHandler(Boolean(zoomedImage), () => setZoomedImage(null));
+  useBackHandler(Boolean(shareData), () => setShareData(null));
 
   const handleCopyArticleLink = (art: NewsArticle) => {
     try {

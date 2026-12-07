@@ -74,6 +74,7 @@ import { showAppToast } from "../utils/adminToast";
 import { getLocalLiveConfiguration, fetchLiveAppConfiguration } from "../services/admin/appConfigCenterService";
 import { canAccess } from "../services/payment/featureAccessService";
 import type { AppConfigurationPayload } from "../types/appConfigCenter";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 const CreateTestModal = React.lazy(() => import("./CreateTestModal"));
 const ShareModal = React.lazy(() => import("./ShareModal"));
@@ -140,6 +141,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 }) => {
   const [showCreateTestModal, setShowCreateTestModal] = useState(false);
   const [shareData, setShareData] = useState<ShareData | null>(null);
+
+  useBackHandler(showCreateTestModal, () => setShowCreateTestModal(false));
+  useBackHandler(Boolean(shareData), () => setShareData(null));
 
   const handleOpenMenu = () => {
     if (onOpenMenu) {

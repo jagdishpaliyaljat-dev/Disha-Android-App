@@ -100,7 +100,13 @@ import {
   registerMobileDeepLinkListener, 
   checkLaunchUrlForAuth 
 } from './utils/mobileAuthService';
-import { registerCapacitorBackListener } from './utils/hardwareBackButton';
+import {
+  registerCapacitorBackListener,
+  hasActiveLocalBackHandler,
+  consumeTopLocalBackHandler,
+  markIgnoreNextSentinelPop,
+  consumeIgnoreNextSentinelPop,
+} from './utils/hardwareBackButton';
 import { prefetchCoreRoutes } from './utils/routePrefetcher';
 import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage, saveProgressToStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage, saveStudyHistoryToStorage, mergeRealtimeProgressDelta } from './utils/storage';
 import { clearNotificationsStorage, loadNotifications, saveNotifications } from './utils/notificationsStorage';
@@ -323,16 +329,38 @@ function AppContent({
 
   const isPopStateRef = React.useRef(false);
   const isInitialMountRef = React.useRef(true);
+  const pendingSessionUrlCleanupRef = React.useRef<string | null>(null);
   const tabHistoryRef = React.useRef<ActiveTab[]>([initialNavState.tab || 'home']);
 
-  // Keep track of visited tabs for native Android and browser back navigation
+  // Keep track of visited tabs for native Android and browser back navigation.
+  // Returning to 'home' resets the stack so Home always acts as the clean root exit point.
   React.useEffect(() => {
+    if (activeTab === 'home') {
+      tabHistoryRef.current = ['home'];
+      return;
+    }
     const history = tabHistoryRef.current;
     const last = history[history.length - 1];
     if (last !== activeTab) {
       tabHistoryRef.current = [...history.slice(-19), activeTab];
     }
   }, [activeTab]);
+
+  const handleNavigateBackTab = React.useCallback(() => {
+    const history = tabHistoryRef.current;
+    if (history.length > 1) {
+      const newHistory = history.slice(0, -1);
+      const previousTab = newHistory[newHistory.length - 1];
+      tabHistoryRef.current = newHistory;
+      React.startTransition(() => {
+        setActiveTab(previousTab);
+      });
+    } else {
+      React.startTransition(() => {
+        setActiveTab('home');
+      });
+    }
+  }, [setActiveTab]);
 
   const premium = usePremium(userProfile);
   const [, setConfigSyncTick] = React.useState(0);
@@ -1500,8 +1528,6 @@ function AppContent({
     import('./utils/admobService').then(({ recordQuizCompletionAndMaybeShowAd }) => {
       recordQuizCompletionAndMaybeShowAd(isPro).catch(() => {});
     });
-    setActiveSession(null);
-    setSelectedTopicId(null);
 
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
@@ -1512,18 +1538,52 @@ function AppContent({
       // Strip trailing topic slug so back navigation returns cleanly to chapter
       const cleanPath = url.pathname.replace(/\/topic_[^/?#]+|\/custom-topic-[^/?#]+/, '');
       const cleanUrl = cleanPath + (cleanSearch ? `?${cleanSearch}` : '');
+
+      if (window.history.state?.dishaTestActive || window.history.state?.quizProTestActive) {
+        // Pop the extra in-exam sentinel entry so no duplicate URL entry remains in history
+        isPopStateRef.current = true;
+        pendingSessionUrlCleanupRef.current = cleanUrl;
+        setActiveSession(null);
+        setSelectedTopicId(null);
+        try {
+          window.history.back();
+        } catch {
+          pendingSessionUrlCleanupRef.current = null;
+          window.history.replaceState(
+            { ...window.history.state, hasSession: false, topicId: null, dishaTestActive: false, quizProTestActive: false },
+            '',
+            cleanUrl
+          );
+        }
+        return;
+      }
+
+      setActiveSession(null);
+      setSelectedTopicId(null);
       window.history.replaceState(
         { ...window.history.state, hasSession: false, topicId: null, dishaTestActive: false, quizProTestActive: false },
         '',
         cleanUrl
       );
+      return;
+    }
+
+    setActiveSession(null);
+    setSelectedTopicId(null);
+  }, [premium.isPremium, setActiveSession, setSelectedTopicId]);
+
+  const closeSeoLandingQuestion = React.useCallback(() => {
+    setSeoLandingQuestion(null);
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/question/')) {
+      window.history.replaceState({}, document.title, '/topics');
     }
   }, []);
 
   const isAnyModalOpen = Boolean(
+    seoLandingQuestion ||
     isAITutorOpen || isStudentDrawerOpen || isLeaderboardOpen || isLoginOpen || isSettingsOpen || isApiSettingsOpen || isPDFOpen ||
-    isFullExamOpen || isCustomTestOpen || isExamAnalyzerOpen ||
-    isLiveBattleOpen || isAddSubjectOpen || isAddChapterOpen ||
+    isFullExamOpen || isCustomTestOpen || isExamAnalyzerOpen || activeTab === 'analyzer' ||
+    isLiveBattleOpen || isPremiumModalOpen || isAddSubjectOpen || isAddChapterOpen ||
     isAddTopicOpen || isAddQuestionsOpen || isManageSyllabusOpen || isManageQuestionsOpen ||
     isManageCategoriesOpen || isManagePYQVaultOpen || isManageLiveTestsOpen ||
     isAIImportOpen || isHTMLImportOpen || isGlobalSearchOpen || isKeyboardShortcutsOpen
@@ -1545,6 +1605,7 @@ function AppContent({
         modalHistoryPushedRef.current = false;
         if (window.history.state?.dishaModalOpen) {
           try {
+            markIgnoreNextSentinelPop();
             window.history.back();
           } catch (_) {}
         }
@@ -1552,59 +1613,143 @@ function AppContent({
     }
   }, [isAnyModalOpen]);
 
+  const popStateContextRef = React.useRef<any>(null);
+  popStateContextRef.current = {
+    activeTab,
+    activeSession,
+    seoLandingQuestion,
+    isStudentDrawerOpen,
+    isLeaderboardOpen,
+    isAITutorOpen,
+    isLoginOpen,
+    isSettingsOpen,
+    isApiSettingsOpen,
+    isPDFOpen,
+    isFullExamOpen,
+    isCustomTestOpen,
+    isExamAnalyzerOpen,
+    isLiveBattleOpen,
+    isPremiumModalOpen,
+    isAddSubjectOpen,
+    isAddChapterOpen,
+    isAddTopicOpen,
+    isAddQuestionsOpen,
+    isManageSyllabusOpen,
+    isManageQuestionsOpen,
+    isManageCategoriesOpen,
+    isManagePYQVaultOpen,
+    isManageLiveTestsOpen,
+    isAIImportOpen,
+    isHTMLImportOpen,
+    isGlobalSearchOpen,
+    isKeyboardShortcutsOpen,
+  };
+
   // Handle Android Back button, browser Back button and gesture PopState navigation
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const handlePopState = (event: PopStateEvent) => {
+      // Programmatic sentinel cleanup (e.g., modal closed via UI 'X' or hardware back)
+      if (consumeIgnoreNextSentinelPop()) {
+        return;
+      }
+
+      // Deferred cleanup of MCQSessionModal's dishaTestActive sentinel
+      if (pendingSessionUrlCleanupRef.current !== null) {
+        const cleanUrl = pendingSessionUrlCleanupRef.current;
+        pendingSessionUrlCleanupRef.current = null;
+        window.history.replaceState(
+          { ...window.history.state, hasSession: false, topicId: null, dishaTestActive: false, quizProTestActive: false },
+          '',
+          cleanUrl
+        );
+        return;
+      }
+
       isPopStateRef.current = true;
-      if (modalHistoryPushedRef.current) {
+      if (modalHistoryPushedRef.current && !window.history.state?.dishaModalOpen) {
         modalHistoryPushedRef.current = false;
       }
 
+      const s = popStateContextRef.current;
       const path = window.location.pathname;
       const searchParams = new URLSearchParams(window.location.search);
       const hasSessionParam = searchParams.get('session') === '1';
-      const wasSessionActive = Boolean(activeSession);
+      const wasSessionActive = Boolean(s.activeSession);
 
-      // 1. If URL no longer has session=1, clear activeSession immediately
-      if (!hasSessionParam && activeSession) {
-        setActiveSession(null);
-        setSelectedTopicId(null);
+      // If MCQSessionModal is actively running with ?session=1 still in URL,
+      // an in-session sentinel was popped; let MCQSessionModal's own popstate handler decide.
+      if (s.activeSession && hasSessionParam) {
+        return;
       }
 
-      // 2. If this is a sentinel state from MCQSessionModal (Back button protection),
+      // 1. If URL no longer has session=1, clear activeSession immediately
+      if (!hasSessionParam && s.activeSession) {
+        setActiveSession(null);
+        setSelectedTopicId(null);
+        return;
+      }
+
+      // 2. If this is a sentinel state from MCQSessionModal (Back button protection)
       if (event.state && (event.state.dishaTestActive || event.state.quizProTestActive)) {
         return;
       }
 
-      // 3. Close open modal overlays first to prevent unwanted page navigation
-      if (isStudentDrawerOpen) { setIsStudentDrawerOpen(false); return; }
-      if (isLeaderboardOpen) { setIsLeaderboardOpen(false); return; }
-      if (isAITutorOpen) { setIsAITutorOpen(false); setAiTutorContextQuestion(null); return; }
-      if (isLoginOpen) { setIsLoginOpen(false); return; }
-      if (isSettingsOpen) { setIsSettingsOpen(false); return; }
-      if (isApiSettingsOpen) { setIsApiSettingsOpen(false); return; }
-      if (isPDFOpen) { setIsPDFOpen(false); return; }
-      if (isFullExamOpen) { setIsFullExamOpen(false); return; }
-      if (isCustomTestOpen) { setIsCustomTestOpen(false); return; }
-      if (isExamAnalyzerOpen) { setIsExamAnalyzerOpen(false); return; }
-      if (isLiveBattleOpen) { setIsLiveBattleOpen(false); return; }
-      if (isAddSubjectOpen) { setIsAddSubjectOpen(false); return; }
-      if (isAddChapterOpen) { setIsAddChapterOpen(false); return; }
-      if (isAddTopicOpen) { setIsAddTopicOpen(false); return; }
-      if (isAddQuestionsOpen) { setIsAddQuestionsOpen(false); return; }
-      if (isManageSyllabusOpen) { setIsManageSyllabusOpen(false); return; }
-      if (isManageQuestionsOpen) { setIsManageQuestionsOpen(false); return; }
-      if (isManageCategoriesOpen) { setIsManageCategoriesOpen(false); return; }
-      if (isManagePYQVaultOpen) { setIsManagePYQVaultOpen(false); return; }
-      if (isManageLiveTestsOpen) { setIsManageLiveTestsOpen(false); return; }
-      if (isAIImportOpen) { setIsAIImportOpen(false); return; }
-      if (isHTMLImportOpen) { setIsHTMLImportOpen(false); return; }
-      if (isGlobalSearchOpen) { setIsGlobalSearchOpen(false); return; }
-      if (isKeyboardShortcutsOpen) { setIsKeyboardShortcutsOpen(false); return; }
+      // 3. Close open global modal overlays first to prevent unwanted page navigation
+      if (s.seoLandingQuestion) { closeSeoLandingQuestion(); return; }
+      if (s.isFullExamOpen) {
+        window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
+        // Re-push modal sentinel in case FullExamModal opened exit confirmation and stayed mounted
+        try {
+          window.history.pushState({ dishaModalOpen: true }, '', window.location.href);
+          modalHistoryPushedRef.current = true;
+        } catch {}
+        return;
+      }
+      if (s.isLiveBattleOpen) {
+        window.dispatchEvent(new CustomEvent('disha:battleHardwareBack'));
+        try {
+          window.history.pushState({ dishaModalOpen: true }, '', window.location.href);
+          modalHistoryPushedRef.current = true;
+        } catch {}
+        return;
+      }
+      if (s.isPremiumModalOpen) { setIsPremiumModalOpen(false); return; }
+      if (s.isLoginOpen) { setIsLoginOpen(false); return; }
+      if (s.isGlobalSearchOpen) { setIsGlobalSearchOpen(false); setGlobalSearchInitialQuery(''); return; }
+      if (s.isAITutorOpen) { setIsAITutorOpen(false); setAiTutorContextQuestion(null); return; }
+      if (s.isLeaderboardOpen) { setIsLeaderboardOpen(false); return; }
+      if (s.isSettingsOpen) { setIsSettingsOpen(false); return; }
+      if (s.isApiSettingsOpen) { setIsApiSettingsOpen(false); return; }
+      if (s.isKeyboardShortcutsOpen) { setIsKeyboardShortcutsOpen(false); return; }
+      if (s.isPDFOpen) { setIsPDFOpen(false); return; }
+      if (s.isCustomTestOpen) { setIsCustomTestOpen(false); return; }
+      if (s.isExamAnalyzerOpen || s.activeTab === 'analyzer') {
+        setIsExamAnalyzerOpen(false);
+        if (s.activeTab === 'analyzer') handleNavigateBackTab();
+        return;
+      }
+      if (s.isAddSubjectOpen) { setIsAddSubjectOpen(false); return; }
+      if (s.isAddChapterOpen) { setIsAddChapterOpen(false); return; }
+      if (s.isAddTopicOpen) { setIsAddTopicOpen(false); return; }
+      if (s.isAddQuestionsOpen) { setIsAddQuestionsOpen(false); return; }
+      if (s.isManageSyllabusOpen) { setIsManageSyllabusOpen(false); return; }
+      if (s.isManageQuestionsOpen) { setIsManageQuestionsOpen(false); return; }
+      if (s.isManageCategoriesOpen) { setIsManageCategoriesOpen(false); return; }
+      if (s.isManagePYQVaultOpen) { setIsManagePYQVaultOpen(false); return; }
+      if (s.isManageLiveTestsOpen) { setIsManageLiveTestsOpen(false); return; }
+      if (s.isAIImportOpen) { setIsAIImportOpen(false); return; }
+      if (s.isHTMLImportOpen) { setIsHTMLImportOpen(false); return; }
 
-      // 4. Parse new URL after back/forward action using centralized resolver
+      // 4. Close component-local modals/subviews registered via useBackHandler
+      if (hasActiveLocalBackHandler() && consumeTopLocalBackHandler()) {
+        return;
+      }
+
+      if (s.isStudentDrawerOpen) { setIsStudentDrawerOpen(false); return; }
+
+      // 5. Parse new URL after back/forward action using centralized resolver
       const parsed = resolvePathToNavigationState(path, searchParams);
       setActiveTab(parsed.tab);
       setSelectedArticleSlug(parsed.articleSlug);
@@ -1625,16 +1770,9 @@ function AppContent({
       }
     };
 
-
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [
-    activeSession, isStudentDrawerOpen, isLeaderboardOpen, isLoginOpen, isSettingsOpen, isApiSettingsOpen, isPDFOpen, isFullExamOpen,
-    isCustomTestOpen, isExamAnalyzerOpen, isLiveBattleOpen, isAddSubjectOpen, isAddChapterOpen,
-    isAddTopicOpen, isAddQuestionsOpen, isManageSyllabusOpen, isManageQuestionsOpen,
-    isManageCategoriesOpen, isManagePYQVaultOpen, isManageLiveTestsOpen,
-    isAIImportOpen, isHTMLImportOpen
-  ]);
+  }, [closeSeoLandingQuestion, handleNavigateBackTab, setActiveSession, setActiveTab, setSelectedArticleSlug, setSelectedChapterId, setSelectedCoachingId, setSelectedExamId, setSelectedSeriesId, setSelectedSubjectId, setSelectedTopicId]);
 
   React.useEffect(() => {
     const handleStoreUpdated = (event: any) => {
@@ -2098,6 +2236,7 @@ function AppContent({
     return registerCapacitorBackListener(() => {
       let activeModal: string | null = null;
       if (activeSession) activeModal = 'activeSession';
+      else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
       else if (isLoginOpen) activeModal = 'isLoginOpen';
       else if (isSettingsOpen) activeModal = 'isSettingsOpen';
       else if (isApiSettingsOpen) activeModal = 'isApiSettingsOpen';
@@ -2106,7 +2245,7 @@ function AppContent({
       else if (isPDFOpen) activeModal = 'isPDFOpen';
       else if (isFullExamOpen) activeModal = 'isFullExamOpen';
       else if (isCustomTestOpen) activeModal = 'isCustomTestOpen';
-      else if (isExamAnalyzerOpen) activeModal = 'isExamAnalyzerOpen';
+      else if (isExamAnalyzerOpen || activeTab === 'analyzer') activeModal = 'isExamAnalyzerOpen';
       else if (isLiveBattleOpen) activeModal = 'isLiveBattleOpen';
       else if (isAITutorOpen) activeModal = 'isAITutorOpen';
       else if (isLeaderboardOpen) activeModal = 'isLeaderboardOpen';
@@ -2127,7 +2266,7 @@ function AppContent({
         (activeTab === 'topics' && (selectedTopicId || selectedChapterId || selectedSubjectId)) ||
         (activeTab === 'news' && selectedArticleSlug) ||
         (activeTab === 'test_series' && (selectedSeriesId || selectedExamId || selectedCoachingId)) ||
-        (activeTab === 'wrong' && selectedChapterId)
+        (activeTab !== 'topics' && selectedChapterId)
       );
 
       const onBackSubView = () => {
@@ -2162,30 +2301,20 @@ function AppContent({
             setSelectedCoachingId(null);
             return true;
           }
-        } else if (activeTab === 'wrong') {
-          if (selectedChapterId) {
-            setSelectedChapterId(null);
-            return true;
-          }
+        } else if (selectedChapterId) {
+          setSelectedTopicId(null);
+          setSelectedChapterId(null);
+          return true;
         }
         return false;
       };
 
       const canGoBackTab = tabHistoryRef.current.length > 1;
-      const onNavigateBackTab = () => {
-        const history = tabHistoryRef.current;
-        if (history.length > 1) {
-          const newHistory = history.slice(0, -1);
-          const previousTab = newHistory[newHistory.length - 1];
-          tabHistoryRef.current = newHistory;
-          setActiveTab(previousTab);
-        } else {
-          setActiveTab('home');
-        }
-      };
+      const onNavigateBackTab = handleNavigateBackTab;
 
       return {
         activeModal,
+        hasLocalBack: hasActiveLocalBackHandler(),
         isDrawerOpen: isStudentDrawerOpen,
         activeTab,
         hasSubView,
@@ -2193,6 +2322,8 @@ function AppContent({
         onCloseModal: (modalName: string) => {
           if (modalName === 'activeSession') {
             window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
+          } else if (modalName === 'seoLandingQuestion') {
+            closeSeoLandingQuestion();
           } else if (modalName === 'isLiveBattleOpen') {
             window.dispatchEvent(new CustomEvent('disha:battleHardwareBack'));
           } else if (modalName === 'isLoginOpen') {
@@ -2205,6 +2336,7 @@ function AppContent({
             setIsKeyboardShortcutsOpen(false);
           } else if (modalName === 'isGlobalSearchOpen') {
             setIsGlobalSearchOpen(false);
+            setGlobalSearchInitialQuery('');
           } else if (modalName === 'isPDFOpen') {
             setIsPDFOpen(false);
           } else if (modalName === 'isFullExamOpen') {
@@ -2213,6 +2345,7 @@ function AppContent({
             setIsCustomTestOpen(false);
           } else if (modalName === 'isExamAnalyzerOpen') {
             setIsExamAnalyzerOpen(false);
+            if (activeTab === 'analyzer') handleNavigateBackTab();
           } else if (modalName === 'isAITutorOpen') {
             setIsAITutorOpen(false);
             setAiTutorContextQuestion(null);
@@ -2244,6 +2377,7 @@ function AppContent({
             setIsHTMLImportOpen(false);
           }
         },
+        onLocalBack: consumeTopLocalBackHandler,
         onCloseDrawer: () => setIsStudentDrawerOpen(false),
         onBackSubView,
         onNavigateBackTab,
@@ -2255,6 +2389,7 @@ function AppContent({
     });
   }, [
     activeSession,
+    seoLandingQuestion,
     isLoginOpen,
     isSettingsOpen,
     isApiSettingsOpen,
@@ -2289,6 +2424,8 @@ function AppContent({
     selectedExamId,
     selectedCoachingId,
     addToast,
+    closeSeoLandingQuestion,
+    handleNavigateBackTab,
     setSelectedTopicId,
     setSelectedChapterId,
     setSelectedSubjectId,
@@ -3439,7 +3576,9 @@ function AppContent({
             onOpenLogin={() => setIsLoginOpen(true)}
             onStartSession={handleStartSession}
             onNavigateToChapter={(chapId) => {
+              const targetChapter = combinedChapters.find((c) => c.id === chapId);
               React.startTransition(() => {
+                setSelectedSubjectId(targetChapter?.subjectId || null);
                 setSelectedChapterId(chapId);
                 setActiveTab('topics');
               });
@@ -3531,15 +3670,8 @@ function AppContent({
                 setSelectedChapterId(null);
               } else if (selectedSubjectId) {
                 setSelectedSubjectId(null);
-              } else if (tabHistoryRef.current.length > 1) {
-                const newHistory = tabHistoryRef.current.slice(0, -1);
-                const prevTab = newHistory[newHistory.length - 1];
-                tabHistoryRef.current = newHistory;
-                setActiveTab(prevTab);
-              } else if (typeof window !== 'undefined' && window.history.length > 1) {
-                window.history.back();
               } else {
-                setActiveTab('home');
+                handleNavigateBackTab();
               }
             }}
           />
@@ -3549,6 +3681,7 @@ function AppContent({
           <PYQVaultTab
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setIsManagePYQVaultOpen(true)}
           />
@@ -3567,6 +3700,7 @@ function AppContent({
           <LiveTestsTab
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setIsManageLiveTestsOpen(true)}
             userProfile={userProfile}
@@ -3585,6 +3719,7 @@ function AppContent({
             }}
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setIsManageLiveTestsOpen(true)}
             userProfile={userProfile}
@@ -3618,6 +3753,7 @@ function AppContent({
             onResetProgress={() => updateProgress(() => ({}))}
             onLogout={handleLogout}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
             onOpenPremium={() => {
               setPremiumFeatureTrigger('profile');
               setIsPremiumModalOpen(true);
@@ -3681,7 +3817,7 @@ function AppContent({
             notifications={notifications}
             onUpdateNotifications={handleUpdateNotifications}
             onRefresh={syncAllNotifications}
-            onBack={() => setActiveTab('home')}
+            onBack={handleNavigateBackTab}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onStartSession={handleStartSession}
             onOpenFullExam={() => setIsFullExamOpen(true)}
@@ -3698,6 +3834,7 @@ function AppContent({
             userProfile={userProfile}
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
           />
         )}
 
@@ -4067,20 +4204,22 @@ function AppContent({
           viewName="Exam Paper Analyzer"
           onClose={() => {
             setIsExamAnalyzerOpen(false);
-            if (activeTab === 'analyzer') setActiveTab('home');
+            if (activeTab === 'analyzer') handleNavigateBackTab();
           }}
         >
           <ExamPaperAnalyzerModal
             isOpen={true}
             onClose={() => {
               setIsExamAnalyzerOpen(false);
-              if (activeTab === 'analyzer') setActiveTab('home');
+              if (activeTab === 'analyzer') handleNavigateBackTab();
             }}
             subjects={combinedSubjects}
             chapters={combinedChapters}
             questions={combinedQuestions}
             onStartSession={handleStartSession}
             onNavigateToChapter={(chapId: string) => {
+              const targetChapter = combinedChapters.find((c) => c.id === chapId);
+              setSelectedSubjectId(targetChapter?.subjectId || null);
               setSelectedChapterId(chapId);
               setIsExamAnalyzerOpen(false);
               if (activeTab === 'analyzer') setActiveTab('topics');
@@ -4447,12 +4586,7 @@ function AppContent({
       {seoLandingQuestion && (
         <QuestionLandingModal
           question={seoLandingQuestion}
-          onClose={() => {
-            setSeoLandingQuestion(null);
-            if (typeof window !== "undefined" && window.location.pathname.startsWith("/question/")) {
-              window.history.replaceState({}, document.title, "/topics");
-            }
-          }}
+          onClose={closeSeoLandingQuestion}
           onExplainWithAI={(q) => {
             setAiTutorContextQuestion(q);
             setIsAITutorOpen(true);

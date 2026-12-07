@@ -25,6 +25,7 @@ import {
 import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
+import { useBackHandler } from "../hooks/useBackHandler";
 import { 
   getStaffRole, 
   isSuperAdminRole
@@ -304,6 +305,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [showDuplicateHubModal, setShowDuplicateHubModal] = React.useState(false);
   const [isAdminMenuOpen, setIsAdminMenuOpen] = React.useState(false);
   const adminMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useBackHandler(activePillar !== "dashboard", () => handleSelectPillar("dashboard"));
+  useBackHandler(isSidebarOpen, () => setIsSidebarOpen(false));
+  useBackHandler(isAdminMenuOpen, () => setIsAdminMenuOpen(false));
+  useBackHandler(showCoachingHierarchyModal, () => setShowCoachingHierarchyModal(false));
+  useBackHandler(showExcelCsvImporter, () => setShowExcelCsvImporter(false));
+  useBackHandler(showBulkDeleteModal, () => setShowBulkDeleteModal(false));
+  useBackHandler(showRecycleBinModal, () => setShowRecycleBinModal(false));
+  useBackHandler(showDuplicateHubModal, () => setShowDuplicateHubModal(false));
 
   const [cloudAuthState, setCloudAuthState] = React.useState<{
     checked: boolean;

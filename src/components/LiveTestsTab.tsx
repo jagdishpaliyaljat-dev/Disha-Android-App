@@ -41,10 +41,12 @@ import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/pre
 import { canAccess, consumeFeatureQuota, applyTestHistoryRetentionFilter, isUserActivePremium } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
 import { showAppToast } from "../utils/adminToast";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface LiveTestsTabProps {
   onStartSession: (session: MCQSession) => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
   userProfile?: UserProfile | null;
@@ -53,6 +55,7 @@ interface LiveTestsTabProps {
 export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   onStartSession,
   onNavigateTab,
+  onBack,
   isAdmin = false,
   onOpenAdminManage,
   userProfile,
@@ -103,6 +106,12 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     isOpen: false,
     data: { title: "", url: "" },
   });
+
+  useBackHandler(activeSubTab !== "live", () => setActiveSubTab("live"));
+  useBackHandler(Boolean(pendingDeleteLiveTestId), () => setPendingDeleteLiveTestId(null));
+  useBackHandler(shareModalConfig.isOpen, () =>
+    setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
+  );
 
   const handleShareLiveTest = (test: LiveTest) => {
     triggerHaptic("light");
@@ -282,12 +291,13 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         <div className="px-3.5 sm:px-4 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
           {/* Back & Title */}
           <div className="flex items-center gap-2.5 min-w-0">
-            {onNavigateTab && (
+            {(onBack || onNavigateTab) && (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic("light");
-                  onNavigateTab("home");
+                  if (onBack) onBack();
+                  else onNavigateTab?.("home");
                 }}
                 className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Back to home"

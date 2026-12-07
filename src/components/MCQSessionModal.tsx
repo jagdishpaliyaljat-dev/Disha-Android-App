@@ -610,102 +610,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     };
   }, []);
 
-  // Keep latest modal/overlay state in a ref so hardware-back and popstate handlers
-  // never re-register or push duplicate history sentinel entries on every state toggle.
-  const backStateRef = useRef({
-    isExamMode,
-    isCompleted,
-    showExitConfirm,
-    showPalette,
-    showSettingsModal,
-    showSubmitConfirm,
-    onClose,
-  });
-  backStateRef.current = {
-    isExamMode,
-    isCompleted,
-    showExitConfirm,
-    showPalette,
-    showSettingsModal,
-    showSubmitConfirm,
-    onClose,
-  };
-
   const sentinelPushedRef = useRef(false);
-
-  // Unified Back Navigation handler (Android hardware Back + Mobile browser popstate)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const pushSentinelOnce = () => {
-      try {
-        window.history.pushState(
-          { dishaTestActive: true, quizProTestActive: true, timestamp: Date.now() },
-          "",
-          window.location.href
-        );
-        sentinelPushedRef.current = true;
-      } catch {}
-    };
-
-    if (isExamMode && !isCompleted && !sentinelPushedRef.current) {
-      pushSentinelOnce();
-    }
-
-    const handleSessionBack = (isPopStateEvent: boolean) => {
-      const s = backStateRef.current;
-
-      // 1. Close internal drawers/modals first
-      if (s.showPalette) {
-        setShowPalette(false);
-        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
-        return;
-      }
-      if (s.showSettingsModal) {
-        setShowSettingsModal(false);
-        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
-        return;
-      }
-      if (s.showSubmitConfirm) {
-        setShowSubmitConfirm(false);
-        if (isPopStateEvent && s.isExamMode && !s.isCompleted) pushSentinelOnce();
-        return;
-      }
-
-      // 2. Active timed test/exam mode: 1st back asks confirmation, 2nd back exits cleanly
-      if (s.isExamMode && !s.isCompleted) {
-        if (s.showExitConfirm) {
-          setShowExitConfirm(false);
-          sentinelPushedRef.current = false;
-          s.onClose();
-          return;
-        }
-        setShowExitConfirm(true);
-        if (isPopStateEvent) pushSentinelOnce();
-        return;
-      }
-
-      // 3. Practice mode or Completed Result screen: exit immediately on Back
-      sentinelPushedRef.current = false;
-      s.onClose();
-    };
-
-    const onHardwareBack = () => handleSessionBack(false);
-    const onPopState = () => {
-      // Only intercept popstate as a test-guard when actively in exam mode
-      const s = backStateRef.current;
-      if (s.isExamMode && !s.isCompleted) {
-        handleSessionBack(true);
-      }
-    };
-
-    window.addEventListener("disha:sessionHardwareBack", onHardwareBack);
-    window.addEventListener("popstate", onPopState);
-    return () => {
-      window.removeEventListener("disha:sessionHardwareBack", onHardwareBack);
-      window.removeEventListener("popstate", onPopState);
-    };
-  }, [isExamMode, isCompleted]);
 
   // Stable unique session identity key
   const sessionKey = useMemo(() => {
@@ -771,6 +676,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     setShowSubmitConfirm(false);
     setAnalyticsFilter("all");
     hasSubmittedRef.current = false;
+    sentinelPushedRef.current = false;
     sessionStartTimeRef.current = willStart ? Date.now() : null;
     questionStartTimeRef.current = Date.now();
     questionElapsedBeforeInactiveRef.current = 0;
@@ -840,6 +746,146 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     return [];
   }, [activeQuestionIds, effectiveQuestionsMap, questionsMap, session.extraQuestions]);
+
+  // Keep latest modal/overlay state in a ref so hardware-back and popstate handlers
+  // never re-register or push duplicate history sentinel entries on every state toggle.
+  const backStateRef = useRef({
+    isExamMode,
+    isStarted,
+    isCompleted,
+    hasQuestions: questions.length > 0,
+    showExitConfirm,
+    showPalette,
+    showSettingsModal,
+    showSubmitConfirm,
+    showMoreMenu,
+    showReportModal,
+    onClose,
+  });
+  backStateRef.current = {
+    isExamMode,
+    isStarted,
+    isCompleted,
+    hasQuestions: questions.length > 0,
+    showExitConfirm,
+    showPalette,
+    showSettingsModal,
+    showSubmitConfirm,
+    showMoreMenu,
+    showReportModal,
+    onClose,
+  };
+
+  // Unified Back Navigation handler (Android hardware Back + Mobile browser popstate)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const pushSentinelOnce = () => {
+      try {
+        const sentinelUrl = new URL(window.location.href);
+        sentinelUrl.searchParams.set("session", "1");
+        window.history.pushState(
+          { dishaTestActive: true, quizProTestActive: true, timestamp: Date.now() },
+          "",
+          sentinelUrl.toString()
+        );
+        sentinelPushedRef.current = true;
+      } catch {}
+    };
+
+    let sentinelTimer: ReturnType<typeof setTimeout> | null = null;
+    const shouldGuardBack = isStarted && !isCompleted && questions.length > 0;
+    if (shouldGuardBack && !sentinelPushedRef.current) {
+      // Schedule after parent App URL-sync pushState so ?session=1 entry sits cleanly underneath the sentinel.
+      sentinelTimer = setTimeout(() => {
+        if (!sentinelPushedRef.current && backStateRef.current.isStarted && !backStateRef.current.isCompleted && backStateRef.current.hasQuestions) {
+          pushSentinelOnce();
+        }
+      }, 0);
+    }
+
+    const handleSessionBack = (isPopStateEvent: boolean) => {
+      const s = backStateRef.current;
+      const isActiveGuard = s.isStarted && !s.isCompleted && s.hasQuestions;
+
+      // 1. Close internal drawers/modals first
+      if (s.showReportModal) {
+        setShowReportModal(false);
+        setReportingQuestion(null);
+        if (isPopStateEvent && isActiveGuard) pushSentinelOnce();
+        return;
+      }
+      if (s.showPalette) {
+        setShowPalette(false);
+        if (isPopStateEvent && isActiveGuard) pushSentinelOnce();
+        return;
+      }
+      if (s.showSettingsModal) {
+        setShowSettingsModal(false);
+        if (isPopStateEvent && isActiveGuard) pushSentinelOnce();
+        return;
+      }
+      if (s.showSubmitConfirm) {
+        setShowSubmitConfirm(false);
+        if (isPopStateEvent && isActiveGuard) pushSentinelOnce();
+        return;
+      }
+      if (s.showMoreMenu) {
+        setShowMoreMenu(false);
+        if (isPopStateEvent && isActiveGuard) pushSentinelOnce();
+        return;
+      }
+
+      // 2. Active session guard
+      if (isActiveGuard) {
+        if (s.isExamMode) {
+          // Active timed test/exam mode: 1st back asks confirmation, 2nd back exits cleanly
+          if (s.showExitConfirm) {
+            setShowExitConfirm(false);
+            sentinelPushedRef.current = false;
+            s.onClose();
+            return;
+          }
+          setShowExitConfirm(true);
+          if (isPopStateEvent) pushSentinelOnce();
+          return;
+        }
+
+        // Active Practice mode: require Submit before exiting (Back opens/toggles Submit prompt, never exits unsubmitted)
+        if (s.showExitConfirm) {
+          setShowExitConfirm(false);
+          if (isPopStateEvent) pushSentinelOnce();
+          return;
+        }
+        setShowExitConfirm(true);
+        if (isPopStateEvent) pushSentinelOnce();
+        return;
+      }
+
+      // 3. Completed Result screen, Setup view, or empty session: exit cleanly on Back
+      sentinelPushedRef.current = false;
+      s.onClose();
+    };
+
+    const onHardwareBack = () => handleSessionBack(false);
+    const onPopState = () => {
+      const s = backStateRef.current;
+      if (s.isStarted && !s.isCompleted && s.hasQuestions) {
+        handleSessionBack(true);
+      } else if (s.isCompleted) {
+        sentinelPushedRef.current = false;
+        s.onClose();
+      }
+    };
+
+    window.addEventListener("disha:sessionHardwareBack", onHardwareBack);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      if (sentinelTimer) clearTimeout(sentinelTimer);
+      window.removeEventListener("disha:sessionHardwareBack", onHardwareBack);
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [isExamMode, isStarted, isCompleted, questions.length]);
 
   // Trigger Framer-Motion Confetti celebration when a student completes a full MCQ session with 100% accuracy
   useEffect(() => {
@@ -1017,7 +1063,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     setCurrentIndex(0);
     setSelectedOptionIndex(null);
     setIsSubmitted(false);
+    setShowExitConfirm(false);
+    setShowSubmitConfirm(false);
     hasSubmittedRef.current = false;
+    sentinelPushedRef.current = false;
     sessionStartTimeRef.current = Date.now();
     questionStartTimeRef.current = Date.now();
     questionElapsedBeforeInactiveRef.current = 0;
@@ -1532,6 +1581,51 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     }
   };
 
+  // Finish/Submit Practice Mode and show Analysis Report
+  const handleConfirmSubmitPractice = () => {
+    if (hasSubmittedRef.current) return;
+    hasSubmittedRef.current = true;
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+    if (autoAdvanceTimeoutRef.current) {
+      clearTimeout(autoAdvanceTimeoutRef.current);
+      autoAdvanceTimeoutRef.current = null;
+    }
+
+    setShowSubmitConfirm(false);
+    setShowExitConfirm(false);
+    setShowPalette(false);
+    setShowMoreMenu(false);
+    setIsCompleted(true);
+    sentinelPushedRef.current = false;
+
+    if (
+      typeof window !== "undefined" &&
+      window.history.state &&
+      (window.history.state.dishaTestActive || window.history.state.quizProTestActive)
+    ) {
+      window.history.replaceState(
+        { dishaTestCompleted: true, quizProTestCompleted: true },
+        "",
+        window.location.href
+      );
+    }
+
+    flushStudentWriteBuffer({
+      trigger: "session_complete",
+      userProfile,
+      sessionMeta: {
+        testId: session.testId,
+        testTitle: session.title,
+        testType: session.testType || (session.source as string),
+        timeSpentSeconds: elapsedSeconds,
+        isAdminPreview: session.isAdminPreview,
+      },
+    }).catch(() => {});
+  };
+
   const handleNextQuestionPractice = () => {
     if (isNavigatingRef.current) return;
     isNavigatingRef.current = true;
@@ -1561,23 +1655,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         }
       }, 30);
     } else {
-      if (timerIntervalRef.current) {
-        clearInterval(timerIntervalRef.current);
-        timerIntervalRef.current = null;
-      }
-      hasSubmittedRef.current = true;
-      setIsCompleted(true);
-      flushStudentWriteBuffer({
-        trigger: "session_complete",
-        userProfile,
-        sessionMeta: {
-          testId: session.testId,
-          testTitle: session.title,
-          testType: session.testType || (session.source as string),
-          timeSpentSeconds: elapsedSeconds,
-          isAdminPreview: session.isAdminPreview,
-        },
-      }).catch(() => {});
+      handleConfirmSubmitPractice();
     }
   };
 
@@ -1677,8 +1755,27 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
       if (e.key === "Escape") {
         e.preventDefault();
-        if (isTestMode && isStarted && !isCompleted) {
-          setShowExitConfirm(true);
+        if (showReportModal) {
+          setShowReportModal(false);
+          setReportingQuestion(null);
+        } else if (showPalette) {
+          setShowPalette(false);
+        } else if (showSettingsModal) {
+          setShowSettingsModal(false);
+        } else if (showSubmitConfirm) {
+          setShowSubmitConfirm(false);
+        } else if (showMoreMenu) {
+          setShowMoreMenu(false);
+        } else if (isStarted && !isCompleted && questions.length > 0) {
+          if (isTestMode) {
+            if (showExitConfirm) {
+              onClose();
+            } else {
+              setShowExitConfirm(true);
+            }
+          } else {
+            setShowExitConfirm((prev) => !prev);
+          }
         } else {
           onClose();
         }
@@ -2967,10 +3064,16 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           <div className="flex items-center gap-2 min-w-0 flex-1 mr-1">
             <button
               type="button"
-              onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-              title="Exit Practice"
-              aria-label="Exit Practice"
+              onClick={() => {
+                if (!isCompleted) {
+                  setShowExitConfirm(true);
+                } else {
+                  onClose();
+                }
+              }}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              title="Submit & Exit Practice"
+              aria-label="Submit & Exit Practice"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
@@ -2985,7 +3088,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="min-h-[36px] flex items-center gap-1.5 px-2 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
+            <div className="min-h-[36px] flex items-center gap-1 px-2 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
               <Clock className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
               <span className="text-xs font-black text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                 {formatTime(elapsedSeconds)}
@@ -2994,8 +3097,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
             <button
               type="button"
+              onClick={() => setShowSubmitConfirm(true)}
+              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Submit Practice"
+              aria-label="Submit Practice"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Submit</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowPalette(!showPalette)}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 showPalette
                   ? "bg-[#7045D8] border-[#7045D8] text-white shadow-lg shadow-[#7045D8]/25"
                   : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -3011,7 +3125,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMoreMenu((prev) => !prev)}
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   showMoreMenu
                     ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md"
                     : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -3526,64 +3640,81 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         )}
       </div>
 
-      {/* CONFIRM EXIT TEST MODAL */}
+      {/* CONFIRM EXIT / SUBMIT BEFORE EXIT MODAL */}
       {showExitConfirm && (
         <div className="fixed inset-0 z-[200] bg-[#0F172A]/80 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
             <div className="w-12 h-12 rounded-2xl bg-[#D97706]/10 text-[#D97706] flex items-center justify-center mx-auto">
               <AlertCircle size={24} />
             </div>
             <div>
-              <h4 className="text-lg font-bold text-[#202838]">Quit Test?</h4>
-              <p className="text-sm text-[#687386] mt-1">You have answered {answeredCountInTest} of {totalQuestions} questions. Progress will be saved.</p>
+              <h4 className="text-lg font-bold text-[#202838] dark:text-slate-50">
+                {isTestMode ? "Quit Test?" : "Submit Practice?"}
+              </h4>
+              <p className="text-sm text-[#687386] dark:text-slate-300 mt-1">
+                {isTestMode
+                  ? `You have answered ${answeredCountInTest} of ${totalQuestions} questions. Progress will be saved.`
+                  : `You have answered ${answeredCountInTest} of ${totalQuestions} questions. Please submit your practice session to view your result before exiting.`}
+              </p>
             </div>
             <div className="space-y-3 pt-2">
               <button
-                onClick={() => handleConfirmSubmitTest()}
-                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-[#7045D8]/20"
+                type="button"
+                onClick={() => (isTestMode ? handleConfirmSubmitTest() : handleConfirmSubmitPractice())}
+                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-[#7045D8]/20 cursor-pointer"
               >
-                Submit & Exit
+                {isTestMode ? "Submit & Exit" : "Submit & View Result"}
               </button>
               <button
+                type="button"
                 onClick={() => setShowExitConfirm(false)}
-                className="w-full py-3.5 bg-[#F6F8FC] text-[#202838] text-sm font-bold rounded-2xl active:scale-95 transition-all"
+                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-all cursor-pointer"
               >
-                Continue Answering
+                {isTestMode ? "Continue Answering" : "Continue Practice"}
               </button>
-              <button
-                onClick={onClose}
-                className="w-full py-2 text-[#DC2626] text-xs font-bold"
-              >
-                Discard & Close
-              </button>
+              {isTestMode && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-2 text-[#DC2626] text-xs font-bold cursor-pointer"
+                >
+                  Discard & Close
+                </button>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* CONFIRM SUBMIT TEST MODAL */}
+      {/* CONFIRM SUBMIT TEST / PRACTICE MODAL */}
       {showSubmitConfirm && (
         <div className="fixed inset-0 z-[200] bg-[#0F172A]/80 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-[#15803D]/10 text-[#15803D] flex items-center justify-center mx-auto">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-[#15803D]/10 text-[#15803D] dark:text-emerald-400 flex items-center justify-center mx-auto">
               <CheckCircle2 size={24} />
             </div>
             <div>
-              <h4 className="text-lg font-bold text-[#202838]">Final Submission</h4>
-              <p className="text-sm text-[#687386] mt-1">Ready to submit? You have answered {answeredCountInTest} out of {totalQuestions} questions.</p>
+              <h4 className="text-lg font-bold text-[#202838] dark:text-slate-50">
+                {isTestMode ? "Final Submission" : "Submit Practice?"}
+              </h4>
+              <p className="text-sm text-[#687386] dark:text-slate-300 mt-1">
+                Ready to submit? You have answered {answeredCountInTest} out of {totalQuestions} questions.
+              </p>
             </div>
             <div className="space-y-3 pt-2">
               <button
-                onClick={() => handleConfirmSubmitTest()}
-                className="w-full py-3.5 bg-[#15803D] text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-emerald-500/20"
+                type="button"
+                onClick={() => (isTestMode ? handleConfirmSubmitTest() : handleConfirmSubmitPractice())}
+                className="w-full py-3.5 bg-[#15803D] hover:bg-emerald-700 text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
               >
                 Yes, Submit Now
               </button>
               <button
+                type="button"
                 onClick={() => setShowSubmitConfirm(false)}
-                className="w-full py-3.5 bg-[#F6F8FC] text-[#202838] text-sm font-bold rounded-2xl active:scale-95 transition-all"
+                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-all cursor-pointer"
               >
-                Go Back
+                {isTestMode ? "Go Back" : "Continue Practice"}
               </button>
             </div>
           </div>

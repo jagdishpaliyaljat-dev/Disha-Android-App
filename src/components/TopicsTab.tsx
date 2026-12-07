@@ -2,6 +2,7 @@ import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { useBackHandler } from "../hooks/useBackHandler";
 import {
   Chapter,
   ProgressStore,
@@ -134,6 +135,11 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   const [shareData, setShareData] = React.useState<ShareData | null>(null);
   const [internalSelectedTopicId, setInternalSelectedTopicId] = React.useState<string | null>(null);
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
+
+  useBackHandler(Boolean(shareData), () => setShareData(null));
+  useBackHandler(Boolean(internalSelectedTopicId && selectedTopicId === undefined), () =>
+    setInternalSelectedTopicId(null)
+  );
 
   React.useEffect(() => {
     const sync = () => setVipEnabled(isVipProgramEnabled());

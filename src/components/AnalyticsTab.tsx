@@ -37,6 +37,7 @@ import {
 } from "../services/aiWeaknessPrescriptionService";
 import { canAccess } from "../services/payment/featureAccessService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface AnalyticsTabProps {
   progressStore: ProgressStore;
@@ -48,6 +49,7 @@ interface AnalyticsTabProps {
   userProfile?: UserProfile | null;
   onStartSession?: (session: MCQSession) => void;
   onNavigateTab: (tab: ActiveTab) => void;
+  onBack?: () => void;
 }
 
 export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
@@ -60,11 +62,13 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
   userProfile,
   onStartSession,
   onNavigateTab,
+  onBack,
 }) => {
   const todayStr = settings.todayDate || getTodayDateString();
   const [activeTab, setActiveTab] = useState<"overview" | "weakness" | "subjects">("overview");
   const [subjectFilter, setSubjectFilter] = useState<"all" | "weak" | "strong">("all");
   const [shareData, setShareData] = useState<ShareData | null>(null);
+  useBackHandler(Boolean(shareData), () => setShareData(null));
   const [vipEnabled, setVipEnabled] = useState<boolean>(() => isVipProgramEnabled());
 
   useEffect(() => {
@@ -414,7 +418,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
               type="button"
               onClick={() => {
                 triggerHaptic("light");
-                onNavigateTab("home");
+                if (onBack) onBack();
+                else onNavigateTab("home");
               }}
               className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
               aria-label="Back to Home"

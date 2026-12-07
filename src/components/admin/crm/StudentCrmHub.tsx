@@ -7,6 +7,7 @@ import { StudentProfile360View } from './StudentProfile360View';
 import { SupportDeskTab } from './SupportDeskTab';
 import { SegmentsAutomationTab } from './SegmentsAutomationTab';
 import { CrmGovernanceTab } from './CrmGovernanceTab';
+import { useBackHandler } from '../../../hooks/useBackHandler';
 
 interface Props {
   userProfile?: UserProfile | null;
@@ -26,6 +27,8 @@ export const StudentCrmHub: React.FC<Props> = ({ userProfile, adminEmail = 'admi
   const role = resolveCrmRole(userProfile);
   const [activeTab, setActiveTab] = useState<CrmTabId>('directory');
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+
+  useBackHandler(Boolean(selectedStudentId), () => setSelectedStudentId(null));
 
   return (
     <div className="space-y-3.5">
