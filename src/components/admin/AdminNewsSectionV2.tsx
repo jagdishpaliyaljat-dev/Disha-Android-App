@@ -1,7 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { apiFetch } from "../../utils/api";
-import { getActiveAICredentials } from "../../utils/aiApiStorage";
+import { getActiveAICredentials } from "../../utils/aiTutorService";
 import { executeAICompletion } from "../../utils/aiProviderService";
 import {
   Newspaper,
@@ -457,7 +457,7 @@ export function AdminNewsSection({
     }
     setAiGenerating(true);
     try {
-      const creds = await getActiveAICredentials();
+      const creds = getActiveAICredentials();
       if (!creds.isConfigured) {
         throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
@@ -514,7 +514,7 @@ Return ONLY valid JSON with keys: title, excerpt, content (HTML or markdown para
     }
     setAiGenerating(true);
     try {
-      const creds = await getActiveAICredentials();
+      const creds = getActiveAICredentials();
       if (!creds.isConfigured) {
         throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
