@@ -341,7 +341,7 @@ export function LoginPage({
           setSuccessNotice("Login successful! Welcome back.");
           await Promise.race([
             saveNativeOrWebPassword(trimmedEmail, password),
-            new Promise<void>((r) => setTimeout(r, 12000)),
+            new Promise<void>((r) => setTimeout(r, isNativePlatform() ? 12000 : 500)),
           ]);
           await syncProfileFromSession(data.session, "email");
           return;
@@ -444,6 +444,7 @@ export function LoginPage({
         provider: "google",
         options: {
           redirectTo,
+          skipBrowserRedirect: true,
           queryParams: {
             access_type: "offline",
             prompt: "select_account",
@@ -462,7 +463,13 @@ export function LoginPage({
         }
       } else if (data?.url) {
         await openOAuthBrowser(data.url);
-        setActionState(null);
+        if (isNativePlatform()) {
+          setActionState(null);
+        } else {
+          setTimeout(() => {
+            if (activeActionRef.current === "google") setActionState(null);
+          }, 5000);
+        }
         setTimeout(() => {
           setSuccessNotice((prev) => (prev === "Connecting to Google Sign-In..." ? null : prev));
         }, 4000);

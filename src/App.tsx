@@ -98,7 +98,8 @@ import {
   isMobileBrowser, 
   getAppDeepLinkFromSession, 
   registerMobileDeepLinkListener, 
-  checkLaunchUrlForAuth 
+  checkLaunchUrlForAuth,
+  parseAuthTokensFromUrl
 } from './utils/mobileAuthService';
 import {
   registerCapacitorBackListener,
@@ -948,6 +949,16 @@ function AppContent({
 
     // Keep /question/:id clean permalink intact while viewing a question landing page
     if (seoLandingQuestion && /^\/question\/[^/]+\/?$/i.test(window.location.pathname)) {
+      return;
+    }
+
+    // Preserve OAuth callback parameters (?code= / #access_token=) until Supabase finishes session exchange
+    if (
+      window.location.search.includes('code=') ||
+      window.location.hash.includes('access_token=') ||
+      window.location.search.includes('error_description=') ||
+      window.location.hash.includes('error_description=')
+    ) {
       return;
     }
 
@@ -2191,13 +2202,61 @@ function AppContent({
         });
       } catch {}
 
+      const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+      const hasOAuthCallbackParams = Boolean(
+        currentUrl &&
+        (currentUrl.includes('code=') ||
+          currentUrl.includes('access_token=') ||
+          currentUrl.includes('error_description='))
+      );
+
+      if (hasOAuthCallbackParams && currentUrl.includes('error_description=')) {
+        const parsedErr = parseAuthTokensFromUrl(currentUrl);
+        if (parsedErr.errorDescription) {
+          addToast('error', 'Google Sign-In Failed', parsedErr.errorDescription);
+          setIsLoginOpen(true);
+        }
+      }
+
       const sessionTimeout = new Promise<{ data: { session: null } }>((resolve) =>
-        setTimeout(() => resolve({ data: { session: null } }), 1200)
+        setTimeout(() => resolve({ data: { session: null } }), hasOAuthCallbackParams ? 8000 : 1200)
       );
 
       Promise.race([supabase.auth.getSession(), sessionTimeout])
-        .then(({ data: { session } }: any) => {
-          processSession(session).catch(() => {});
+        .then(async ({ data: { session } }: any) => {
+          let resolvedSession = session;
+          if (!resolvedSession && hasOAuthCallbackParams && currentUrl) {
+            try {
+              const parsed = parseAuthTokensFromUrl(currentUrl);
+              if (parsed.code) {
+                const { data: exData, error: exErr } = await supabase.auth.exchangeCodeForSession(parsed.code);
+                if (exErr) addToast('error', 'Google Sign-In Failed', exErr.message);
+                else if (exData?.session) resolvedSession = exData.session;
+              } else if (parsed.accessToken && parsed.refreshToken) {
+                const { data: setData, error: setErr } = await supabase.auth.setSession({
+                  access_token: parsed.accessToken,
+                  refresh_token: parsed.refreshToken,
+                });
+                if (setErr) addToast('error', 'Google Sign-In Failed', setErr.message);
+                else if (setData?.session) resolvedSession = setData.session;
+              }
+            } catch {}
+          }
+          await processSession(resolvedSession).catch(() => {});
+          if (resolvedSession?.user && hasOAuthCallbackParams && typeof window !== 'undefined') {
+            try {
+              const cleanUrl = new URL(window.location.href);
+              cleanUrl.searchParams.delete('code');
+              cleanUrl.searchParams.delete('state');
+              cleanUrl.searchParams.delete('error');
+              cleanUrl.searchParams.delete('error_description');
+              window.history.replaceState(
+                window.history.state,
+                document.title,
+                cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : '')
+              );
+            } catch {}
+          }
         })
         .catch(() => {
           setIsAuthReady(true);
