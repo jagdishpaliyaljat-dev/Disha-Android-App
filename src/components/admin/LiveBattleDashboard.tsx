@@ -604,7 +604,12 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                           <button
                             type="button"
                             onClick={async () => {
-                              await updateScheduledBattleStatus(sb.id, "live");
+                              const res = await updateScheduledBattleStatus(sb.id, "live");
+                              if (!res.success) {
+                                triggerAdminToast(res.error || "Failed to start battle", "error");
+                              } else {
+                                triggerAdminToast(`Battle #${sb.roomCode} started live!`, "success");
+                              }
                               loadScheduled();
                             }}
                             className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
@@ -616,7 +621,12 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                           <button
                             type="button"
                             onClick={async () => {
-                              await updateScheduledBattleStatus(sb.id, "completed");
+                              const res = await updateScheduledBattleStatus(sb.id, "completed");
+                              if (!res.success) {
+                                triggerAdminToast(res.error || "Failed to end battle", "error");
+                              } else {
+                                triggerAdminToast(`Battle #${sb.roomCode} marked ended.`, "info");
+                              }
                               loadScheduled();
                             }}
                             className="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold cursor-pointer"
@@ -627,7 +637,12 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                         <button
                           type="button"
                           onClick={async () => {
-                            await deleteScheduledBattle(sb.id);
+                            const res = await deleteScheduledBattle(sb.id);
+                            if (!res.success) {
+                              triggerAdminToast(res.error || "Failed to delete battle", "error");
+                            } else {
+                              triggerAdminToast(`Scheduled battle #${sb.roomCode} deleted.`, "info");
+                            }
                             loadScheduled();
                           }}
                           className="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 text-[10px] font-bold cursor-pointer ml-auto"

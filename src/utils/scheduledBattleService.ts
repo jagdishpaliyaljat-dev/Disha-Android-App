@@ -37,6 +37,8 @@ export interface ScheduledBattlePosition {
 
 const LOCAL_SCHEDULE_KEY = "disha2020_scheduled_battles_v1";
 export const REVEAL_WINDOW_SEC = 4; // matches ~3.5s reveal + transition buffer
+const PUBLIC_SCHEDULED_BATTLE_COLUMNS =
+  "id, room_code, title, category, question_source, subject_id, chapter_id, topic_id, question_count, time_per_question_sec, questions, scheduled_at, status, allow_late_join, started_at, ended_at, created_at, updated_at";
 
 function mapDbRow(row: any): ScheduledBattle {
   return {
@@ -185,10 +187,10 @@ export async function fetchScheduledBattles(): Promise<ScheduledBattle[]> {
         return mapped;
       }
 
-      // Direct table fallback if RPC is not yet deployed
+      // Direct table fallback if RPC is not yet deployed (explicit public columns; never expose created_by_email)
       const { data: rows, error: selErr } = await supabase
         .from("scheduled_battles")
-        .select("*")
+        .select(PUBLIC_SCHEDULED_BATTLE_COLUMNS)
         .in("status", ["scheduled", "live", "completed"])
         .order("scheduled_at", { ascending: true })
         .limit(40);
@@ -205,6 +207,20 @@ export async function fetchScheduledBattles(): Promise<ScheduledBattle[]> {
   const local = applyTimeTransitions(loadLocalScheduledBattles());
   saveLocalScheduledBattles(local);
   return local;
+}
+
+/**
+ * Look up a non-ended scheduled battle by its room code (checks live RPC + local cache).
+ */
+export async function fetchScheduledBattleByRoomCode(roomCode: string): Promise<ScheduledBattle | null> {
+  const normalized = (roomCode || "").toUpperCase().trim();
+  if (!normalized || normalized.length < 4) return null;
+  const list = await fetchScheduledBattles();
+  return (
+    list.find(
+      (b) => b.roomCode === normalized && (b.status === "scheduled" || b.status === "live")
+    ) || null
+  );
 }
 
 export async function createScheduledBattle(params: {
@@ -266,9 +282,9 @@ export async function createScheduledBattle(params: {
           started_at: isAlreadyDue ? params.scheduledAt : null,
           allow_late_join: params.allowLateJoin !== false,
           created_by: userRes?.user?.id || null,
-          created_by_email: params.createdByEmail || userRes?.user?.email || "admin",
+          created_by_email: params.createdByEmail || "Admin",
         })
-        .select()
+        .select(PUBLIC_SCHEDULED_BATTLE_COLUMNS)
         .single();
 
       if (error) {

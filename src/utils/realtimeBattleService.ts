@@ -623,6 +623,22 @@ export function formatToBattleQuestion(raw: any, fallbackIdPrefix = "q"): Battle
   };
 }
 
+const BATTLE_CATEGORY_KEYWORDS: Record<Exclude<BattleCategory, "all">, string[]> = {
+  history: ["history", "इतिहास", "ancient", "medieval", "modern", "राजवंश", "सभ्यता"],
+  geography: ["geography", "भूगोल", "river", "नदी", "climate", "जलवायु", "soil"],
+  culture: ["culture", "art", "कला", "संस्कृति", "heritage", "मेला", "लोक", "festival"],
+  polity: ["polity", "संविधान", "राजव्यवस्था", "constitution", "parliament", "पञ्चायत", "पंचायती"],
+  economy: ["economy", "economics", "अर्थव्यवस्था", "अर्थशास्त्र", "budget", "gdp", "gst"],
+};
+
+function matchesBattleCategory(question: BattleQuestion, category: BattleCategory): boolean {
+  if (category === "all") return true;
+  const rawCat = String(question.category || "").toLowerCase();
+  if (rawCat === category) return true;
+  const keywords = BATTLE_CATEGORY_KEYWORDS[category] || [];
+  return keywords.some((kw) => rawCat.includes(kw));
+}
+
 // Get Battle Questions based on Category, Source, Chapter, Topic, or specific selection
 export function getBattleQuestions(
   optionsOrCategory: BattleCategory | GetBattleQuestionsOptions = "all",
@@ -758,10 +774,10 @@ export function getBattleQuestions(
     }
   }
 
-  // Mode 6: Default Curated Rajasthan GK Bank
+  // Mode 6: Default Curated Rajasthan GK + Categorized Bank
   let filteredFallback = FALLBACK_BATTLE_QUESTIONS;
   if (category !== "all") {
-    const matched = FALLBACK_BATTLE_QUESTIONS.filter((q) => q.category === category);
+    const matched = FALLBACK_BATTLE_QUESTIONS.filter((q) => matchesBattleCategory(q, category));
     if (matched.length > 0) {
       filteredFallback = matched;
     }
@@ -769,7 +785,13 @@ export function getBattleQuestions(
 
   let pool: BattleQuestion[] = [...filteredFallback];
   if (allCombinedQuestions.length > 0) {
-    pool = [...pool, ...allCombinedQuestions];
+    const filteredCombined =
+      category === "all"
+        ? allCombinedQuestions
+        : allCombinedQuestions.filter((q) => matchesBattleCategory(q, category));
+    if (filteredCombined.length > 0) {
+      pool = [...pool, ...filteredCombined];
+    }
   }
 
   // Fallback if pool is empty

@@ -26,6 +26,11 @@ CREATE TABLE IF NOT EXISTS public.scheduled_battles (
 CREATE INDEX IF NOT EXISTS idx_scheduled_battles_status_time
   ON public.scheduled_battles (status, scheduled_at ASC);
 
+CREATE INDEX IF NOT EXISTS idx_scheduled_battles_created_by
+  ON public.scheduled_battles (created_by);
+
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.scheduled_battles FROM anon;
+
 ALTER TABLE public.scheduled_battles ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view scheduled battles" ON public.scheduled_battles;
@@ -40,12 +45,27 @@ CREATE POLICY "Anyone can view scheduled battles"
   );
 
 DROP POLICY IF EXISTS "Admins manage scheduled battles" ON public.scheduled_battles;
-CREATE POLICY "Admins manage scheduled battles"
+DROP POLICY IF EXISTS "Admins insert scheduled battles" ON public.scheduled_battles;
+CREATE POLICY "Admins insert scheduled battles"
   ON public.scheduled_battles
-  FOR ALL
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins update scheduled battles" ON public.scheduled_battles;
+CREATE POLICY "Admins update scheduled battles"
+  ON public.scheduled_battles
+  FOR UPDATE
   TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins delete scheduled battles" ON public.scheduled_battles;
+CREATE POLICY "Admins delete scheduled battles"
+  ON public.scheduled_battles
+  FOR DELETE
+  TO authenticated
+  USING (public.is_admin());
 
 DO $$
 BEGIN
@@ -60,13 +80,31 @@ BEGIN
   END IF;
 END $$;
 
+-- Automatically updates updated_at on direct row modifications
+CREATE OR REPLACE FUNCTION public.set_scheduled_battles_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_scheduled_battles_updated_at ON public.scheduled_battles;
+CREATE TRIGGER trg_scheduled_battles_updated_at
+  BEFORE UPDATE ON public.scheduled_battles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.set_scheduled_battles_updated_at();
+
 -- Automatically transitions scheduled -> live when scheduled_at <= now(),
 -- and live -> completed once all question slots have elapsed.
 CREATE OR REPLACE FUNCTION public.sync_and_get_scheduled_battles()
 RETURNS SETOF public.scheduled_battles
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
   UPDATE public.scheduled_battles
@@ -106,8 +144,8 @@ BEGIN
     sb.scheduled_at,
     sb.status,
     sb.allow_late_join,
-    sb.created_by,
-    sb.created_by_email,
+    CASE WHEN public.is_admin() THEN sb.created_by ELSE NULL::uuid END AS created_by,
+    CASE WHEN public.is_admin() THEN sb.created_by_email ELSE NULL::text END AS created_by_email,
     sb.started_at,
     sb.ended_at,
     sb.created_at,
@@ -126,3 +164,10 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.sync_and_get_scheduled_battles() TO anon, authenticated, service_role;
+
+-- Rollback plan:
+-- REVOKE EXECUTE ON FUNCTION public.sync_and_get_scheduled_battles() FROM anon, authenticated, service_role;
+-- DROP FUNCTION IF EXISTS public.sync_and_get_scheduled_battles();
+-- DROP TRIGGER IF EXISTS trg_scheduled_battles_updated_at ON public.scheduled_battles;
+-- DROP FUNCTION IF EXISTS public.set_scheduled_battles_updated_at();
+-- DROP TABLE IF EXISTS public.scheduled_battles;
