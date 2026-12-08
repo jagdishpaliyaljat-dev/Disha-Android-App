@@ -63,7 +63,7 @@ export const performNativeGoogleLogin = async (): Promise<{
       response = await SocialLogin.login({
         provider: 'google',
         options: {
-          style: 'standard',
+          style: 'bottom',
           filterByAuthorizedAccounts: false,
           autoSelectEnabled: false,
         },
@@ -84,8 +84,8 @@ export const performNativeGoogleLogin = async (): Promise<{
       return {
         success: false,
         error: bottomMsg.includes('[16]') || bottomMsg.toLowerCase().includes('reauth')
-          ? 'Google One-Tap is unavailable on this build. Opening browser Google Sign-In, or sign in with Email & Password.'
-          : bottomMsg || 'Google Sign-In could not complete on this device.',
+          ? 'Google Sign-In is unavailable on this build. Please install the Play Store / official release APK or sign in with Email & Password.'
+          : bottomMsg || 'Google Sign-In could not complete inside the app on this device.',
         isNative: true,
       };
     }

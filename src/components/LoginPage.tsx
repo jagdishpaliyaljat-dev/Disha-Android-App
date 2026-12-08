@@ -524,9 +524,14 @@ export function LoginPage({
           return;
         }
 
-        // Fallback to In-App Chrome Custom Tab OAuth if native bottom-sheet failed or lacked Supabase session
-        console.info("[LoginPage] Falling back to Chrome Custom Tab OAuth:", nativeRes.error || "no session");
-        await startBrowserOAuth(nativeRes.email);
+        // Strictly keep Google Sign-In 100% inside the native app — no external Chrome/website OAuth fallback
+        console.warn("[LoginPage] Native Google Sign-In did not complete:", nativeRes.error || "no session");
+        setSuccessNotice(null);
+        setConfigNotice(
+          nativeRes.error ||
+            "Google Sign-In could not complete inside the app. Please ensure a Google account is active on this device or use Email & Password."
+        );
+        setActionState(null);
         return;
       }
 

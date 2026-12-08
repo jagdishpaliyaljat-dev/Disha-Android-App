@@ -8,6 +8,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 let deepLinkCallback: ((session: any) => void) | null = null;
 let deepLinkErrorCallback: ((message: string) => void) | null = null;
 let supabaseConfigured = true;
+let nativePlatformFlag = true;
 
 const {
   mockSignInWithOAuth,
@@ -89,7 +90,7 @@ vi.mock('../src/lib/supabase', () => ({
 }));
 
 vi.mock('../src/utils/mobileAuthService', () => ({
-  isNativePlatform: () => true,
+  isNativePlatform: () => nativePlatformFlag,
   initNativeSocialLogin: vi.fn(async () => true),
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
   openOAuthBrowser: mockOpenOAuthBrowser,
@@ -128,6 +129,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     vi.clearAllMocks();
     window.localStorage?.removeItem('disha_last_login_email');
     supabaseConfigured = true;
+    nativePlatformFlag = true;
     deepLinkCallback = null;
     deepLinkErrorCallback = null;
     container = document.createElement('div');
@@ -142,7 +144,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     container.remove();
   });
 
-  test('clicking "Continue with Google" triggers Supabase OAuth with custom scheme redirect and opens browser', async () => {
+  test('clicking "Continue with Google" on native app never falls back to browser/website OAuth when native login fails', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
@@ -155,18 +157,10 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
 
-    expect(mockSignInWithOAuth).toHaveBeenCalledWith(
-      expect.objectContaining({
-        provider: 'google',
-        options: expect.objectContaining({
-          redirectTo: 'com.rajexam.prep://auth-callback',
-        }),
-      })
-    );
-
-    expect(mockOpenOAuthBrowser).toHaveBeenCalledWith(
-      'https://eaidivceejkdqsshlraj.supabase.co/auth/v1/authorize?provider=google&redirect_to=com.rajexam.prep%3A%2F%2Fauth-callback'
-    );
+    expect(mockPerformNativeGoogleLogin).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
+    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Fallback to browser OAuth');
   });
 
   test('completes in-app login immediately when native Google bottom-sheet returns a valid session', async () => {
@@ -808,10 +802,10 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');
   });
 
-  test('falls back cleanly to browser OAuth without displaying stale native error banner', async () => {
+  test('surfaces clean in-app notice on native Google error without opening browser/website OAuth', async () => {
     mockPerformNativeGoogleLogin.mockResolvedValueOnce({
       success: false,
-      error: 'Google One-Tap is unavailable on this build. Opening browser Google Sign-In, or sign in with Email & Password.',
+      error: 'Google Sign-In is unavailable on this build. Please install the Play Store / official release APK or sign in with Email & Password.',
       isNative: true,
     });
 
@@ -824,14 +818,32 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
 
-    expect(mockSignInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(mockOpenOAuthBrowser).toHaveBeenCalledTimes(1);
-    expect(container.textContent).not.toContain('Native Google Sign-In note:');
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
+    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Google Sign-In is unavailable on this build.');
+    expect(container.textContent).not.toContain('Opening browser Google Sign-In');
     expect(container.textContent).not.toContain('Instant 1-Click Login');
-    expect(container.textContent).not.toContain('Email OTP');
   });
 
-  test('surfaces error when browser OAuth fallback fails to launch', async () => {
+  test('uses browser OAuth on web platform only (when not native Capacitor)', async () => {
+    nativePlatformFlag = false;
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
+    expect(mockSignInWithOAuth).toHaveBeenCalledTimes(1);
+    expect(mockOpenOAuthBrowser).toHaveBeenCalledTimes(1);
+  });
+
+  test('surfaces error when web OAuth fails to launch on non-native browser', async () => {
+    nativePlatformFlag = false;
     mockOpenOAuthBrowser.mockRejectedValueOnce(new Error('No browser available'));
 
     await act(async () => {
@@ -1028,7 +1040,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('passes login_hint without prompt=select_account when native Google login returns email before OAuth fallback', async () => {
+  test('keeps failed native token exchange in-app with error notice instead of opening website OAuth', async () => {
     mockPerformNativeGoogleLogin.mockResolvedValueOnce({
       success: false,
       idToken: 'mock.id.token',
@@ -1046,16 +1058,8 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
 
-    expect(mockSignInWithOAuth).toHaveBeenCalledWith(
-      expect.objectContaining({
-        provider: 'google',
-        options: expect.objectContaining({
-          queryParams: {
-            access_type: 'offline',
-            login_hint: 'student@gmail.com',
-          },
-        }),
-      })
-    );
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
+    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Audience mismatch');
   });
 });

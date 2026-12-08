@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.165",
+  "version": "1.0.166",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -29,7 +29,7 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "5a960abfde10b6ff602788c6f8018c959f95062fc78c21426ceafe1c0475ae69",
+    "android/app/build.gradle": "1fa9bc777b70cb973af64b9ea52f5c9eb09be0a7b6a72bb3b08e9ab7f5cd7d8a",
     "android/app/capacitor.build.gradle": "bb3d07220f39958764114bfe08769a33f3c4e289f5476efc5c673dd4ca8de334",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "1aba1bce8caeb431eab64aa9ad366538ffdfa68567aacf2e050c10c0352988bb",
@@ -147,7 +147,7 @@
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "index.html": "edf4b453cdb97464e635eefa0c6201090370ae6dd0f30a9f71745844f9236b0b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "c7e1dc6a20497dca301f848f004b7f3f4205cf7673b18d34e4328ae9ece2c44f",
+    "package.json": "74c2b4cb8ebce083faef50c6f9d995aa4f8b6493ab30e6e61090dff0388c4252",
     "pnpm-lock.yaml": "34045a716d6ad966881cfe42f2696ff5f79b0b68db8f33f1bf4a48a59973feee",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ai-catalog.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -388,7 +388,7 @@
     "src/components/HomeTab.tsx": "77097622955ef8577b6bfe2608b02ee4d52f9776c813cbaf1c310541b9e02935",
     "src/components/KeyboardShortcutsModal.tsx": "ed4be652cba4b48b7a55dc9644476fbdc0c14c674c43c0be4ceb3cf028e4b7a7",
     "src/components/LiveTestsTab.tsx": "0b4cbb5b658c62c7985008473ce3973addc3761ebe3c8a73115522b8fce2da64",
-    "src/components/LoginPage.tsx": "1b59486e18c4dd9045951c78003ec0c51761a8c55109ad0cb9bf54ec8a6ecae4",
+    "src/components/LoginPage.tsx": "8a55db086dfc3a1bb53c5edff71cd1bd713b937723d9838ef5db7917050f0339",
     "src/components/MCQQuestionBlocks.tsx": "74c6f3c3d6a043ca36fdac313d39d9ffda16360482444cdc293bb3fd6d579148",
     "src/components/MCQSessionModal.tsx": "1deb01e1e00aa1ac46275a51e0b4c251179988a9a1b8ec8c3cf46b887eeda65b",
     "src/components/ManageExamCategoriesModal.tsx": "610990eafe0c9a41aa54f8c68548beaf753c8f2fd92642741e4fc81b94cfbef6",
@@ -714,7 +714,7 @@
     "src/utils/liveTestStorage.ts": "f5642ff665535f174235c0de96ea586bc7a63c8bdcd9dd6661de6a6441954317",
     "src/utils/localDatabaseEngine.ts": "5e6e99b989276d7c35a7a186517a2c28e2452ffb1076222bf4e1d7f3c943f658",
     "src/utils/mcqSampleFormats.ts": "2662d76a7c584c413bffd2c3035f4878e66828fbe55fc3e28ba472bcbdb5d09b",
-    "src/utils/mobileAuthService.ts": "33c70c0f4efecf15a5f10e65ca3912b5906f4ba23fd8b04c3ca0f3c90373f662",
+    "src/utils/mobileAuthService.ts": "9d0ed0e740fa1d173c03096f7e815ed2bd9aa17769cbc7142b121f9b5955b350",
     "src/utils/nativePushService.ts": "8d3ab3ed5f6c2c27fe7c84efdf836940bfd03d38c4a363c5abd8941ea2b129e1",
     "src/utils/notificationsStorage.ts": "656c1c89e9f92ae85cda41ba2883a535330aff153e706f37664eb066e566e72c",
     "src/utils/pdfConfigService.ts": "ed73cec59463f06b30bcf3b38348ea0834b231b4a1ab32f78628cfc06bbf77f7",
@@ -922,7 +922,7 @@
     "tests/import-sync-data-loss-regression.test.ts": "e2a818e4b4a5f02702609da6bfb18c5646ef38022986c35bd06e3a2c2825b13c",
     "tests/live-student-admin-session.test.ts": "1ef43f960ea14c2d811b564623dc75f69a58feab75892bd52ae25a38ee4d34e7",
     "tests/live-students-presence.test.ts": "4ac75763e717a0aa8fd74e0be1ac65e47e7e7ee56fdc56b3d2ac22b9bac627f1",
-    "tests/login-native-fallback.test.tsx": "6dbf63099db0e13d6b53ec2660d794f532169399bb49cf765ffe5961f4fc452d",
+    "tests/login-native-fallback.test.tsx": "d50f64e47834af97e9966728c6b15f220403ecae14babd768af19cf217e11b7f",
     "tests/login-system.test.ts": "6ce726cffbe8298a1ede7f7a11ac8b4a434e26582bb97bd837aef49cf54309a2",
     "tests/mandatory-login-gate.test.ts": "71c048976e9ed7eb33cb727126714d6a03410421b9a3d662ac93a2d198022a9c",
     "tests/mcq-micro-delights.test.ts": "559e4655818f192d51945fca018a38fdabed6ded4ddf654a90e32e00b576a9c2",
@@ -992,5 +992,5 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T17:41:50.898Z"
+  "lastSealedAt": "2026-12-08T18:48:39.159Z"
 }
