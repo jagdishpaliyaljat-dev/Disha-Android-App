@@ -172,6 +172,44 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     expect(loginVerify.lockedGroupViolations).toEqual([]);
   });
 
+  it('completely locks the dishaAiSystem group in repo manifest and verifies SHA-256 integrity', () => {
+    const manifest = loadManifest(REPO_ROOT, false);
+    const aiGroup = manifest.lockedGroups?.dishaAiSystem;
+    expect(aiGroup).toBeDefined();
+    expect(aiGroup.files).toEqual(
+      expect.arrayContaining([
+        'api/ai-proxy.js',
+        'src/components/AIMessageRenderer.tsx',
+        'src/components/DishaAIIcon.tsx',
+        'src/components/DishaAITutorModal.tsx',
+        'src/components/FloatingAIAssistant.tsx',
+        'src/components/admin/AIApiManagementSection.tsx',
+        'src/components/admin/ApiSettingsModal.tsx',
+        'src/components/admin/DishaAIDashboard.tsx',
+        'src/services/aiWeaknessPrescriptionService.ts',
+        'src/utils/aiFormatter.ts',
+        'src/utils/aiMultiProviderService.ts',
+        'src/utils/aiProviderService.ts',
+        'src/utils/aiTutorService.ts',
+        'src/utils/aiUsageTracker.ts',
+        'supabase/functions/ai-gateway/index.ts',
+        'supabase/migrations/20261203_admin_ai_keys_vault.sql',
+        'tests/ai-message-renderer.test.tsx',
+        'tests/ai-weakness-prescription.test.ts',
+        'tests/disha-ai-android10-and-ui.test.tsx',
+        'tests/disha-ai-hindi-default.test.ts',
+        'tests/mobile-header-and-disha-ai-icon.test.tsx',
+      ])
+    );
+
+    const aiVerify = verifyLock({ rootDir: REPO_ROOT, group: 'dishaAiSystem' });
+    expect(aiVerify.ok).toBe(true);
+    expect(aiVerify.modified).toEqual([]);
+    expect(aiVerify.missing).toEqual([]);
+    expect(aiVerify.unsealed).toEqual([]);
+    expect(aiVerify.lockedGroupViolations).toEqual([]);
+  });
+
   it('blocks --allow bypass and sealFiles on frozen lockedGroups unless explicitly unlocked', () => {
     const repo = makeTempRepo();
     initLock({ rootDir: repo });

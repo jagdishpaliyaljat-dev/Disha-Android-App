@@ -148,7 +148,7 @@
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "index.html": "1f3ee25d2469a2ce6a53161a8accdf0098317dd38e7f4e5699b3fe0d66c4b78b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "7351f327a492c5687feda4167e15dba83cc70347c5cc6309bd5e90b51686726b",
+    "package.json": "b471ca850dd7463f039546cfc499e2c7f37b43c5290d6399136c83449d2deb6c",
     "pnpm-lock.yaml": "34045a716d6ad966881cfe42f2696ff5f79b0b68db8f33f1bf4a48a59973feee",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ai-catalog.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -890,7 +890,7 @@
     "tests/bulk-import-offline-resilience.test.ts": "437507d9f601b244c15d38000d8a1f2bd9ce13f81cbec9ae3536ba2133b45ec0",
     "tests/cashfree-in-app-checkout.test.ts": "00fb1b78cbbbda9895bf61e979ed37661ad8a715b6369cb7c3fafb605f8ca06d",
     "tests/cloud-sync-recovery.test.ts": "7d3055e2ece90c623236b8a99079b9093ea390c68532009fc5fdba551a1e826f",
-    "tests/code-lock.test.ts": "7c911d8a5245d6a402a43ca3f76ec57fca0bf8b0d21889a1f85af78552d06944",
+    "tests/code-lock.test.ts": "ff2d428cac65df09512b03215f02262817a9adad5e4d73e202e423723aa28d28",
     "tests/compact-toast-manager.test.ts": "abe49bc332e87f005a77d19db23d9c429a23fbfe1d350b8f5e4ce7c6749de2d9",
     "tests/concurrency_1000_users_stress_test.ts": "1fe19a30b7b6854adec1d9e5aa521458f6a5dbbb04c001a36389c7179a32d5ea",
     "tests/contact-submission.test.ts": "2767253ab4c13f339edd7c7fe50eda29d1ef3b2a3f5b9e2d19fe488553730a1f",
@@ -994,7 +994,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T21:35:43.882Z",
+  "lastSealedAt": "2026-12-08T21:45:13.145Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1019,6 +1019,34 @@
         "tests/mandatory-login-gate.test.ts",
         "tests/mobile-auth-redirect-and-retry.test.ts",
         "tests/phase8-rls-auth-verification.test.ts"
+      ]
+    },
+    "dishaAiSystem": {
+      "policy": "COMPLETELY FROZEN (dishaAiSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
+      "tag": "locked-disha-ai-v1.0.170",
+      "lockedAt": "2026-12-08T21:44:38.403Z",
+      "files": [
+        "api/ai-proxy.js",
+        "src/components/AIMessageRenderer.tsx",
+        "src/components/DishaAIIcon.tsx",
+        "src/components/DishaAITutorModal.tsx",
+        "src/components/FloatingAIAssistant.tsx",
+        "src/components/admin/AIApiManagementSection.tsx",
+        "src/components/admin/ApiSettingsModal.tsx",
+        "src/components/admin/DishaAIDashboard.tsx",
+        "src/services/aiWeaknessPrescriptionService.ts",
+        "src/utils/aiFormatter.ts",
+        "src/utils/aiMultiProviderService.ts",
+        "src/utils/aiProviderService.ts",
+        "src/utils/aiTutorService.ts",
+        "src/utils/aiUsageTracker.ts",
+        "supabase/functions/ai-gateway/index.ts",
+        "supabase/migrations/20261203_admin_ai_keys_vault.sql",
+        "tests/ai-message-renderer.test.tsx",
+        "tests/ai-weakness-prescription.test.ts",
+        "tests/disha-ai-android10-and-ui.test.tsx",
+        "tests/disha-ai-hindi-default.test.ts",
+        "tests/mobile-header-and-disha-ai-icon.test.tsx"
       ]
     }
   }
