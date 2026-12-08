@@ -135,4 +135,31 @@ describe('AdMob Single-Flight App Open Guard & Banner Nav Clearance', () => {
     await showBannerAd('home', false);
     expect(mockShowBanner).toHaveBeenCalledWith(expect.objectContaining({ margin: 76 }));
   });
+
+  it('prevents 200% font header/banner clipping, keeps Disha AI UI English-only, and defers startup native bridges', () => {
+    const appLogoSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/AppLogo.tsx'), 'utf-8');
+    const homeTabSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/HomeTab.tsx'), 'utf-8');
+    const bannerSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/BannerSlides.tsx'), 'utf-8');
+    const aiModalSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/DishaAITutorModal.tsx'), 'utf-8');
+    const appSrc = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf-8');
+
+    // Home header + horizontal logo allow shrinking inside flex-1 min-w-0 so Sign In & actions never overlap brand
+    expect(appLogoSrc).toContain('min-w-0 max-w-full shrink whitespace-nowrap');
+    expect(homeTabSrc).toContain('flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden');
+
+    // BannerSlides expands vertically for text-only gradient cards at 200% font instead of hard 172px crop
+    expect(bannerSrc).toContain('activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"');
+    expect(bannerSrc).toContain('banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"');
+
+    // Disha AI Tutor header constrains title/subtitle and renders English-only dashboard/action labels
+    expect(aiModalSrc).toContain('flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1');
+    expect(aiModalSrc).toContain('Smart Suggestions Based on Your Data');
+    expect(aiModalSrc).toContain('AI Weakness Diagnosis');
+    expect(aiModalSrc).not.toContain('आपके डेटा के अनुसार स्मार्ट सुझाव');
+    expect(aiModalSrc).not.toContain('कुल अभ्यास');
+
+    // App.tsx defers heavy Push + AdMob/cloud startup init past first paint to avoid TalkBack/WebView cold-boot ANR
+    expect(appSrc).toContain('const pushInitTimer = setTimeout(');
+    expect(appSrc).toContain('const startupSyncTimer = setTimeout(');
+  });
 });

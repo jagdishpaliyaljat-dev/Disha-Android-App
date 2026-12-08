@@ -258,13 +258,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     >
       {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: fixed 64px inner height to prevent CLS) */}
       <header className="sticky top-0 z-40 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none md:hidden w-full max-w-full overflow-hidden shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
-        <div className="h-16 px-2.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
+        <div className="min-h-16 py-1 px-2.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
           {/* Left Brand Identity: Drawer Trigger + App Name (Icon removed per user request) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all shrink-0 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all shrink-0 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Open menu drawer"
             >
               <Menu className="w-5 h-5" />
@@ -277,28 +277,28 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Notifications"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] ring-2 ring-white dark:ring-[#171329]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] ring-2 ring-white dark:ring-[#171329]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-[#A78BFA] active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-[#A78BFA] active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label={!settings.darkMode ? "Light Mode" : !settings.amoledBlack ? "Charcoal Dark" : "AMOLED Black"}
               title={!settings.darkMode ? "Light Mode (Tap for Charcoal Dark)" : !settings.amoledBlack ? "Charcoal Dark (Tap for AMOLED Black)" : "AMOLED Black (Tap for Light)"}
             >
               {!settings.darkMode ? (
-                <Moon className="w-5 h-5 text-[#7045D8]" />
+                <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#7045D8]" />
               ) : settings.amoledBlack ? (
-                <Sparkles className="w-5 h-5 text-amber-400" />
+                <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400" />
               ) : (
-                <Sun className="w-5 h-5 text-amber-400" />
+                <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400" />
               )}
             </button>
 
@@ -306,10 +306,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="flex items-center gap-1 min-h-[38px] sm:min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-[11px] sm:text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Login to DishaPYQ"
               >
-                <LogIn className="w-4 h-4 shrink-0" />
+                <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>Sign In</span>
               </button>
             ) : (

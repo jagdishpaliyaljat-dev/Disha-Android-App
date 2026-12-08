@@ -65,9 +65,13 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
   const swipeConfidenceThreshold = 10000;
   const swipePower = (offset: number, velocity: number) => Math.abs(offset) * velocity;
 
+  const activeBanner = displayBanners[safeCurrentIndex];
+
   return (
     <section
-      className="relative w-full overflow-hidden rounded-2xl min-h-[168px] sm:min-h-[188px] h-[172px] sm:h-[192px] touch-pan-y border border-slate-200 dark:border-[#31275E] shadow-xs select-none"
+      className={`relative w-full overflow-hidden rounded-2xl min-h-[172px] sm:min-h-[192px] ${
+        activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
+      } touch-pan-y border border-slate-200 dark:border-[#31275E] shadow-xs select-none`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -96,7 +100,9 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   duration: 0.3,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className={`absolute inset-0 bg-gradient-to-br ${banner.color || "from-[#7045D8] to-[#3B0613]"} cursor-pointer overflow-hidden`}
+                className={`relative w-full ${
+                  banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
+                } bg-gradient-to-br ${banner.color || "from-[#7045D8] to-[#3B0613]"} cursor-pointer overflow-hidden`}
               >
                 {banner.imageUrl ? (
                   <img
@@ -113,7 +119,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col justify-center px-4 sm:px-8 py-3.5 sm:py-5 text-white select-none relative z-10">
+                  <div className="w-full min-h-[172px] sm:min-h-[192px] flex flex-col justify-center px-4 sm:px-8 pt-4 pb-10 sm:py-5 text-white select-none relative z-10">
                     {/* Subtle geometric compass arch motif in corner */}
                     <svg
                       viewBox="0 0 120 120"
@@ -134,11 +140,11 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 max-w-[92%]">
+                    <h2 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug max-w-[95%]">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
-                      <p className="text-xs sm:text-sm font-medium text-white/90 line-clamp-2 mt-1 font-hindi max-w-[92%] leading-tight">
+                      <p className="text-xs sm:text-sm font-medium text-white/90 mt-1 max-w-[95%] leading-snug">
                         {banner.subtitle}
                       </p>
                     )}

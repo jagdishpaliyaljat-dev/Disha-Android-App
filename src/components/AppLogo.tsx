@@ -119,28 +119,28 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 
   // Horizontal lockup (default for top bars & cards)
   return (
-    <div className={`inline-flex items-center ${showIcon ? "gap-2.5" : "gap-0"} select-none min-w-0 shrink-0 whitespace-nowrap ${className}`}>
+    <div className={`inline-flex items-center ${showIcon ? "gap-2.5" : "gap-0"} select-none min-w-0 max-w-full shrink whitespace-nowrap ${className}`}>
       {showIcon && (
         <div className={`${sizeMap[size]} shrink-0 flex items-center justify-center`}>
           {renderMark()}
         </div>
       )}
-      <div className="flex flex-col min-w-0 shrink-0">
-        <div className="flex items-center gap-1.5 leading-none shrink-0 whitespace-nowrap">
+      <div className="flex flex-col min-w-0 shrink">
+        <div className="flex items-center gap-1.5 leading-none min-w-0 whitespace-nowrap">
           <span
-            className={`font-black tracking-tight shrink-0 whitespace-nowrap ${titleClasses} ${
+            className={`font-black tracking-tight truncate ${titleClasses} ${
               size === "hero"
                 ? "text-2xl"
                 : size === "xl"
                 ? "text-xl"
                 : size === "lg"
                 ? "text-lg"
-                : "text-[15px] sm:text-base"
+                : "text-sm sm:text-base"
             }`}
           >
             DISHA
           </span>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white font-black text-xs tracking-wide shadow-2xs whitespace-nowrap">
+          <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white font-black text-[11px] sm:text-xs tracking-wide shadow-2xs shrink-0 whitespace-nowrap">
             PYQ
           </span>
         </div>

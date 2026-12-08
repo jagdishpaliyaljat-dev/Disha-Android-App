@@ -60,10 +60,10 @@ interface DishaAITutorModalProps {
 }
 
 const QUICK_MODE_PILLS = [
-  { label: "📊 मेरी परफॉर्मेंस", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
-  { label: "🎯 कमज़ोर टॉपिक", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
-  { label: "📝 पिछला टेस्ट", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
-  { label: "💡 ट्रिक बताओ", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
+  { label: "📊 My Performance", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
+  { label: "🎯 Weak Topics", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
+  { label: "📝 Last Test", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
+  { label: "💡 Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
 ];
 
 export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
@@ -661,30 +661,30 @@ ${stepsMarkdown}
     >
       <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26] md:border-x md:border-slate-200/80 dark:md:border-[#31275E]">
         {/* Header */}
-        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
+        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#A78BFA] via-[#7045D8] to-[#A78BFA]" />
           
-          <div className="flex items-center gap-3">
-            <div className="relative">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="relative shrink-0">
               <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-[#A78BFA]/40 flex items-center justify-center text-white shadow-xs">
                 <DishaAIIcon size={22} glow />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#7045D8] rounded-full animate-pulse" />
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-black text-sm tracking-tight text-white flex items-center gap-1">
-                  <span>Disha AI Tutor</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h3 className="font-black text-sm tracking-tight text-white flex items-center gap-1 min-w-0">
+                  <span className="truncate">Disha AI Tutor</span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 </h3>
               </div>
-              <p className="text-[11px] text-slate-200 font-bold">
+              <p className="text-[11px] text-slate-200 font-bold truncate">
                 24×7 Rajasthan Exam AI Mentor
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               onClick={handleResetChat}
               title="Reset Chat"
@@ -774,31 +774,31 @@ ${stepsMarkdown}
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">कुल अभ्यास</p>
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Total Practice</p>
                     <p className="text-sm font-black text-slate-900 dark:text-white mt-0.5">
-                      {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "नया सत्र"}
+                      {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">सटीकता (Accuracy)</p>
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Accuracy</p>
                     <p className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">पिछला टेस्ट</p>
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Last Test</p>
                     <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
-                        : "कोई टेस्ट नहीं"}
+                        : "No Tests Yet"}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">कमज़ोर टॉपिक</p>
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Weak Topic</p>
                     <p className="text-xs font-black text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
-                        : "अभी डेटा नहीं"}
+                        : "No Data Yet"}
                     </p>
                   </div>
                 </div>
@@ -807,7 +807,7 @@ ${stepsMarkdown}
               {/* 2-Column Smart Personal Action Grid */}
               <div className="space-y-2">
                 <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
-                  आपके डेटा के अनुसार स्मार्ट सुझाव
+                  Smart Suggestions Based on Your Data
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
@@ -820,12 +820,12 @@ ${stepsMarkdown}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
-                        AI कमज़ोरी पोस्टमॉर्टम
+                        AI Weakness Diagnosis
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.weakest
-                          ? `${liveSummary.weakest.name} व अन्य कमजोरियाँ जांचें`
-                          : "आपके अभ्यास डेटा का पूरा विश्लेषण"}
+                          ? `Analyze ${liveSummary.weakest.name} & key gaps`
+                          : "Full breakdown of your practice data"}
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
@@ -847,12 +847,12 @@ ${stepsMarkdown}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
-                        पिछले टेस्ट की समीक्षा
+                        Review Last Test
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.lastTest
-                          ? `स्कोर ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% सटीकता`
-                          : "टेस्ट स्कोर और सटीकता सुधार टिप्स"}
+                          ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% accuracy`
+                          : "Test score & accuracy improvement tips"}
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
@@ -872,12 +872,12 @@ ${stepsMarkdown}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
-                        गलत प्रश्नों का सुधार प्लान
+                        Wrong Questions Fix Plan
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.totalWrong > 0
-                          ? `${liveSummary.totalWrong} गलत प्रश्नों को ठीक करने की रणनीति`
-                          : "1/3 नेगेटिव मार्किंग व Option E रणनीति"}
+                          ? `Strategy for ${liveSummary.totalWrong} wrong questions`
+                          : "1/3 Negative Marking & Option E Strategy"}
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
@@ -897,10 +897,10 @@ ${stepsMarkdown}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
-                        मेरा 7-दिन रिवीजन प्लान
+                        My 7-Day Revision Plan
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {liveSummary.targetExam} के लिए पर्सनल दैनिक शेड्यूल
+                        Daily study schedule for {liveSummary.targetExam}
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
@@ -912,7 +912,7 @@ ${stepsMarkdown}
               {liveSummary.weakTopics.length > 0 && (
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
-                    आपके कमज़ोर टॉपिक्स पर तुरंत मदद
+                    Instant Help on Weak Topics
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {liveSummary.weakTopics.map((topic) => (

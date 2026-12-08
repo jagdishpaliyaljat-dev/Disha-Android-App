@@ -538,32 +538,36 @@ function AppContent({
       .catch(() => {});
   }, [isAuthenticated, userProfile?.id]);
 
-  // Register Android FCM background push notifications once on native boot
+  // Register Android FCM background push notifications once on native boot (deferred past first paint to avoid TalkBack/WebView ANR)
   React.useEffect(() => {
     let cancelled = false;
     let cleanup: (() => void) | undefined;
-    import("./utils/nativePushService")
-      .then(({ initNativePushNotifications }) =>
-        initNativePushNotifications({
-          userId: isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null,
-          onForegroundNotification: () => {
-            syncAllNotifications().catch(() => {});
-          },
-          onNotificationTap: () => {
-            setActiveTab("notifications");
-          },
+    const pushInitTimer = setTimeout(() => {
+      if (cancelled) return;
+      import("./utils/nativePushService")
+        .then(({ initNativePushNotifications }) =>
+          initNativePushNotifications({
+            userId: isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null,
+            onForegroundNotification: () => {
+              syncAllNotifications().catch(() => {});
+            },
+            onNotificationTap: () => {
+              setActiveTab("notifications");
+            },
+          })
+        )
+        .then((fn) => {
+          if (cancelled) {
+            fn?.();
+          } else {
+            cleanup = fn;
+          }
         })
-      )
-      .then((fn) => {
-        if (cancelled) {
-          fn?.();
-        } else {
-          cleanup = fn;
-        }
-      })
-      .catch(() => {});
+        .catch(() => {});
+    }, 1400);
     return () => {
       cancelled = true;
+      clearTimeout(pushInitTimer);
       cleanup?.();
     };
   }, []);
@@ -741,96 +745,102 @@ function AppContent({
     let settingsChannel: any = null;
     let removeListener: (() => void) | null = null;
 
-    (async () => {
-      // Google AdMob cloud config sync FIRST, then SDK initialization (prevents paused ads flashing at boot)
-      try {
-        const { initializeAdMob, fetchAdMobConfigFromCloud } = await import("./utils/admobService");
-        await fetchAdMobConfigFromCloud();
-        const isPro = isAdFreeEntitled(userProfile);
-        await initializeAdMob(isPro);
-      } catch (err) {
-        console.warn("[App] AdMob background init error:", err);
-      } finally {
-        if (!isCancelled) {
-          setIsAdMobConfigReady(true);
-        }
-      }
-
-      // Sync Admin-controlled Free Plan, Premium Plans & Feature Access Rules from Supabase Cloud
-      try {
-        await Promise.all([
-          fetchFreePlanConfig().catch(() => {}),
-          fetchSubscriptionPlans().catch(() => {}),
-          fetchFeatureRulesFromCloud().catch(() => {}),
-          syncEntitlementSnapshotFromServer().catch(() => {}),
-          fetchPremiumConfigFromCloud().catch(() => {}),
-          fetchMonetizationConfigFromCloud().catch(() => {}),
-        ]);
-      } catch (err) {
-        console.warn("[App] Cloud feature rules sync note:", err);
-      }
-    })();
-
-    // Realtime listener for instant sync when Admin modifies AdMob config, feature access, free plan, or premium plans
-    import("./lib/supabase").then(({ supabase: sb, isSupabaseConfigured: isConfigured }) => {
+    // Defer heavy AdMob native SDK init + cloud sync briefly past initial render & Guest transition to prevent cold-start ANR on low-end / TalkBack devices
+    const startupSyncTimer = setTimeout(() => {
       if (isCancelled) return;
-      if (isConfigured() && typeof (sb as any)?.channel === "function") {
-        try {
-          settingsChannel = sb
-            .channel(`app_live_config_${Date.now()}`)
-            .on(
-              "postgres_changes",
-              { event: "*", schema: "public", table: "app_settings" },
-              () => {
-                import("./utils/admobService")
-                  .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
-                  .catch(() => {});
-                fetchFreePlanConfig().catch(() => {});
-                fetchFeatureRulesFromCloud().catch(() => {});
-                syncEntitlementSnapshotFromServer().catch(() => {});
-                fetchPremiumConfigFromCloud().catch(() => {});
-                fetchMonetizationConfigFromCloud().catch(() => {});
-              }
-            )
-            .on(
-              "postgres_changes",
-              { event: "*", schema: "public", table: "feature_access" },
-              () => {
-                fetchFeatureRulesFromCloud().catch(() => {});
-                syncEntitlementSnapshotFromServer().catch(() => {});
-              }
-            )
-            .on(
-              "postgres_changes",
-              { event: "*", schema: "public", table: "free_plan_versions" },
-              () => {
-                fetchFreePlanConfig().catch(() => {});
-                syncEntitlementSnapshotFromServer().catch(() => {});
-              }
-            )
-            .on(
-              "postgres_changes",
-              { event: "*", schema: "public", table: "subscription_plans" },
-              () => {
-                fetchSubscriptionPlans().catch(() => {});
-                syncEntitlementSnapshotFromServer().catch(() => {});
-              }
-            )
-            .subscribe();
 
-          removeListener = () => {
-            if (settingsChannel && typeof (sb as any)?.removeChannel === "function") {
-              sb.removeChannel(settingsChannel);
-            }
-          };
+      (async () => {
+        // Google AdMob cloud config sync FIRST, then SDK initialization (prevents paused ads flashing at boot)
+        try {
+          const { initializeAdMob, fetchAdMobConfigFromCloud } = await import("./utils/admobService");
+          await fetchAdMobConfigFromCloud();
+          const isPro = isAdFreeEntitled(userProfile);
+          await initializeAdMob(isPro);
         } catch (err) {
-          console.warn("[App] Realtime config sync channel error:", err);
+          console.warn("[App] AdMob background init error:", err);
+        } finally {
+          if (!isCancelled) {
+            setIsAdMobConfigReady(true);
+          }
         }
-      }
-    }).catch(() => {});
+
+        // Sync Admin-controlled Free Plan, Premium Plans & Feature Access Rules from Supabase Cloud
+        try {
+          await Promise.all([
+            fetchFreePlanConfig().catch(() => {}),
+            fetchSubscriptionPlans().catch(() => {}),
+            fetchFeatureRulesFromCloud().catch(() => {}),
+            syncEntitlementSnapshotFromServer().catch(() => {}),
+            fetchPremiumConfigFromCloud().catch(() => {}),
+            fetchMonetizationConfigFromCloud().catch(() => {}),
+          ]);
+        } catch (err) {
+          console.warn("[App] Cloud feature rules sync note:", err);
+        }
+      })();
+
+      // Realtime listener for instant sync when Admin modifies AdMob config, feature access, free plan, or premium plans
+      import("./lib/supabase").then(({ supabase: sb, isSupabaseConfigured: isConfigured }) => {
+        if (isCancelled) return;
+        if (isConfigured() && typeof (sb as any)?.channel === "function") {
+          try {
+            settingsChannel = sb
+              .channel(`app_live_config_${Date.now()}`)
+              .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "app_settings" },
+                () => {
+                  import("./utils/admobService")
+                    .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
+                    .catch(() => {});
+                  fetchFreePlanConfig().catch(() => {});
+                  fetchFeatureRulesFromCloud().catch(() => {});
+                  syncEntitlementSnapshotFromServer().catch(() => {});
+                  fetchPremiumConfigFromCloud().catch(() => {});
+                  fetchMonetizationConfigFromCloud().catch(() => {});
+                }
+              )
+              .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "feature_access" },
+                () => {
+                  fetchFeatureRulesFromCloud().catch(() => {});
+                  syncEntitlementSnapshotFromServer().catch(() => {});
+                }
+              )
+              .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "free_plan_versions" },
+                () => {
+                  fetchFreePlanConfig().catch(() => {});
+                  syncEntitlementSnapshotFromServer().catch(() => {});
+                }
+              )
+              .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "subscription_plans" },
+                () => {
+                  fetchSubscriptionPlans().catch(() => {});
+                  syncEntitlementSnapshotFromServer().catch(() => {});
+                }
+              )
+              .subscribe();
+
+            removeListener = () => {
+              if (settingsChannel && typeof (sb as any)?.removeChannel === "function") {
+                sb.removeChannel(settingsChannel);
+              }
+            };
+          } catch (err) {
+            console.warn("[App] Realtime config sync channel error:", err);
+          }
+        }
+      }).catch(() => {});
+    }, 900);
 
     return () => {
       isCancelled = true;
+      clearTimeout(startupSyncTimer);
       if (removeListener) removeListener();
     };
   }, [userProfile?.id, userProfile?.isPremium]);
