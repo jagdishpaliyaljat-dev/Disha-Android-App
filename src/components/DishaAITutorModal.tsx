@@ -66,6 +66,16 @@ const QUICK_MODE_PILLS = [
   { label: "💡 Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
 ];
 
+function buildAIErrorSuggestedAction(isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
+  if (isAuthIssue) {
+    return { label: "Sign In on Profile", tab: "profile" };
+  }
+  if (isApiKeyIssue) {
+    return { label: "Check / Add API Key", action: "open_settings" };
+  }
+  return undefined;
+}
+
 export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   isOpen,
   onClose,
@@ -115,6 +125,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   // Live personalized student snapshot from app progress & test history
   const liveSummary = useMemo(() => {
     const profile = loadUserProfile();
+    const rawTargetExam = (profile?.targetExam || "RPSC / RSMSSB").trim();
+    const targetExam = rawTargetExam
+      .replace(/राजस्थान प्रतियोगी परीक्षाएं/g, "Rajasthan Competitive Exams")
+      .trim() || "RPSC / RSMSSB";
     const effectiveProgress = progressStore || loadProgressFromStorage() || {};
     const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress);
     const testHistory = loadSmartTestHistory().filter((t) => t && t.status === "completed");
@@ -122,7 +136,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     const weakTopics = [...diagnosis.criticalWeakTopics, ...diagnosis.borderlineTopics].slice(0, 3);
     const weakest = weakTopics[0] || null;
     return {
-      targetExam: profile?.targetExam || "RPSC / RSMSSB",
+      targetExam,
       totalPracticed: diagnosis.totalPracticed,
       totalWrong: diagnosis.totalWrong,
       overallAccuracy: diagnosis.overallAccuracy,
@@ -199,13 +213,13 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         })
         .catch((err) => {
           if (isCancelled) return;
-          const { message, isApiKeyIssue } = formatFriendlyAIError(err);
+          const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
           const errorMsg: ChatMessage = {
             id: `ai_err_${Date.now()}`,
             role: "assistant",
             content: message,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            suggestedAction: isApiKeyIssue ? { label: "⚙️ Check / Add API Key", action: "open_settings" } : undefined,
+            suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
           };
           setMessages((prev) => [...prev, errorMsg]);
         })
@@ -345,7 +359,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
             {
               id: `ai_${Date.now()}`,
               role: "assistant",
-              content: `🎁 **बधाई हो!** आपने वीडियो विज्ञापन देखकर **+${amount} फ्री AI डाउट्स** अनलॉक कर लिए हैं। अब आप अपने सवाल पूछ सकते हैं!`,
+              content: `🎁 **Reward Unlocked!** You watched a video ad and earned **+${amount} Free AI Doubts**. Ask your questions now!`,
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             },
           ]);
@@ -368,12 +382,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           id: `ai_${Date.now()}`,
           role: "assistant",
           content: isLimit
-            ? `⚠️ **आज की मुफ़्त AI डाउट सीमा समाप्त (${access.usedToday}/${access.freeDailyLimit})**\n\nआप आज के अपने मुफ़्त डाउट्स पूछ चुके हैं। असीमित 24x7 AI डाउट सॉल्विंग के लिए **Disha VIP Pass** प्राप्त करें।`
-            : `🔒 **Disha AI Tutor केवल VIP पास धारकों के लिए उपलब्ध है।**\n\nअनलिमिटेड AI डाउट सॉल्यूशन और व्यक्तिगत मेंटरशिप के लिए VIP पास अनलॉक करें।`,
+            ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
+            : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           suggestedAction: isVipProgramEnabled()
             ? {
-                label: "👑 Unlock VIP Pass (₹10 से)",
+                label: "Unlock VIP Pass (from ₹10)",
                 action: "open_premium_modal",
               }
             : undefined,
@@ -450,17 +464,17 @@ ${stepsMarkdown}
           content: postmortemContent,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           suggestedAction: onStartSession && remedialSession.questionIds.length > 0 ? {
-            label: `🔥 15 प्रश्नों का उपचारात्मक टेस्ट शुरू करें (${remedialSession.questionIds.length} Qs)`,
+            label: `Start 15-MCQ Remedial Test (${remedialSession.questionIds.length} Qs)`,
             action: "start_remedial_session",
           } : {
-            label: "📊 एनालिटिक्स में विस्तृत रिपोर्ट देखें",
+            label: "View Detailed Report in Analytics",
             tab: "analytics",
           },
         };
 
         setMessages((prev) => [...prev, aiMsg]);
       } catch (err: any) {
-        const { message, isApiKeyIssue } = formatFriendlyAIError(err);
+        const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
         setMessages((prev) => [
           ...prev,
           {
@@ -468,7 +482,7 @@ ${stepsMarkdown}
             role: "assistant",
             content: message,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            suggestedAction: isApiKeyIssue ? { label: "⚙️ Check / Add API Key", action: "open_settings" } : undefined,
+            suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
           },
         ]);
       } finally {
@@ -580,7 +594,7 @@ ${stepsMarkdown}
       streamDone = true;
       if (canOfferRemedial) {
         pendingSuggestedAction = {
-          label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
+          label: "Start 15-MCQ Weak Topics Test",
           action: "start_remedial_session",
         };
       }
@@ -607,7 +621,7 @@ ${stepsMarkdown}
           ...(canOfferRemedial
             ? {
                 suggestedAction: {
-                  label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
+                  label: "Start 15-MCQ Weak Topics Test",
                   action: "start_remedial_session",
                 },
               }
@@ -625,13 +639,13 @@ ${stepsMarkdown}
         clearInterval(typeTimer);
         typeTimer = null;
       }
-      const { message, isApiKeyIssue } = formatFriendlyAIError(err);
+      const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
       const errorMsg: ChatMessage = {
         id: `ai_err_${Date.now()}`,
         role: "assistant",
         content: message,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        suggestedAction: isApiKeyIssue ? { label: "⚙️ Check / Add API Key", action: "open_settings" } : undefined,
+        suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {

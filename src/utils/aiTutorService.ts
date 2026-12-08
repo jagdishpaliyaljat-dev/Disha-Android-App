@@ -391,15 +391,19 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
 }
 
 /**
- * Parses technical API errors into human-readable Hindi explanations
- * and detects whether the user needs to inspect or update their API key.
+ * Parses technical AI errors into clean English UI explanations
+ * and detects whether the user needs to sign in or inspect their API key.
  */
-export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssue: boolean } {
+export function formatFriendlyAIError(err: any): {
+  message: string;
+  isApiKeyIssue: boolean;
+  isAuthIssue?: boolean;
+} {
   const rawMsg = err?.message || String(err || "");
-  
+
   if (rawMsg === "NO_API_KEY") {
     return {
-      message: "नमस्ते! Disha AI ट्यूटर से बात करने के लिए कृपया सेटिंग्स में अपनी मुफ़्त Google Gemini या OpenRouter API कुंजी जोड़ें। इसमें 1 मिनट से भी कम समय लगता है।",
+      message: "Add a free Google Gemini or OpenRouter API key in AI Settings to chat with Disha AI Tutor. Setup takes under 1 minute.",
       isApiKeyIssue: true,
     };
   }
@@ -419,6 +423,20 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
   const lower = parsedMessage.toLowerCase();
 
   if (
+    lower.includes("valid signed-in account required") ||
+    lower.includes("signed-in account") ||
+    lower.includes("sign in required") ||
+    lower.includes("not authenticated") ||
+    lower.includes("authentication required")
+  ) {
+    return {
+      message: "Please sign in to your Disha account to use the cloud AI Tutor, or add your personal Gemini / OpenRouter API key in AI Settings.",
+      isApiKeyIssue: true,
+      isAuthIssue: true,
+    };
+  }
+
+  if (
     lower.includes("api_key_invalid") ||
     lower.includes("api key not valid") ||
     lower.includes("permission_denied") ||
@@ -427,7 +445,7 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
     lower.includes("403")
   ) {
     return {
-      message: "दर्ज की गई API कुंजी अमान्य है या अनुमति नहीं है। कृपया सेटिंग्स में जाकर अपनी Google Gemini या OpenRouter कुंजी जांचें।",
+      message: "Your API key appears invalid or lacks permission. Please verify your Google Gemini or OpenRouter key in AI Settings.",
       isApiKeyIssue: true,
     };
   }
@@ -439,7 +457,7 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
     lower.includes("429")
   ) {
     return {
-      message: "आपकी API कुंजी की दैनिक सीमा (Quota) पूरी हो चुकी है। कृपया कुछ देर बाद प्रयास करें या सेटिंग्स में दूसरी API कुंजी जोड़ें।",
+      message: "Daily API quota limit reached. Please retry shortly or add another personal API key in AI Settings.",
       isApiKeyIssue: true,
     };
   }
@@ -451,7 +469,7 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
     lower.includes("failed to fetch")
   ) {
     return {
-      message: "नेटवर्क अनुरोध का समय समाप्त हो गया। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+      message: "Network request timed out. Please check your internet connection and try again.",
       isApiKeyIssue: false,
     };
   }
@@ -470,7 +488,7 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
     lower.includes("2.5")
   ) {
     return {
-      message: "बेहतर गति के लिए AI मॉडल को स्वतः अपडेट किया गया है। कृपया अपना प्रश्न एक बार फिर पूछें।",
+      message: "The AI engine has been refreshed for better speed. Please ask your question again.",
       isApiKeyIssue: false,
     };
   }
@@ -485,8 +503,8 @@ export function formatFriendlyAIError(err: any): { message: string; isApiKeyIssu
 
   return {
     message: cleanDisplay
-      ? `क्षमा करें, उत्तर तैयार करने में समस्या आई: ${cleanDisplay.slice(0, 160)}। कृपया पुनः प्रयास करें।`
-      : "क्षमा करें, अभी उत्तर तैयार नहीं हो सका। कृपया पुनः प्रयास करें।",
+      ? `Unable to generate a response right now: ${cleanDisplay.slice(0, 160)}. Please try again.`
+      : "Unable to generate a response right now. Please try again.",
     isApiKeyIssue: false,
   };
 }
