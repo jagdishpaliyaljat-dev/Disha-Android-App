@@ -133,6 +133,25 @@ async function isAuthorizedAdmin(adminClient: any, req: Request): Promise<{ ok: 
   return { ok: true, status: 200, user };
 }
 
+const PROVIDER_SPEED_RANK: Record<string, number> = {
+  groq: 0,
+  gemini: 1,
+  openai: 2,
+  claude: 3,
+  openrouter: 4,
+};
+
+function extractOpenAIText(data: any): string {
+  const content = data?.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part: any) => (typeof part?.text === "string" ? part.text : ""))
+      .join("");
+  }
+  return "";
+}
+
 export async function callProviderChat(params: {
   provider: string;
   apiKey: string;
@@ -226,6 +245,8 @@ export async function callProviderChat(params: {
       if (text.trim()) {
         return { text, model: mName };
       }
+      lastStatus = 502;
+      lastMsg = `Gemini (${mName}) returned an empty response`;
     }
 
     const err: any = new Error(lastMsg);
@@ -256,7 +277,16 @@ export async function callProviderChat(params: {
       err.status = res.status;
       throw err;
     }
-    const text = data?.content?.[0]?.text || "";
+    const text = Array.isArray(data?.content)
+      ? data.content
+          .map((block: any) => (typeof block?.text === "string" ? block.text : ""))
+          .join("")
+      : String(data?.content?.[0]?.text || "");
+    if (!text.trim()) {
+      const err: any = new Error("Claude returned an empty response");
+      err.status = 502;
+      throw err;
+    }
     return { text, model: model || "claude-3-5-haiku-20241022" };
   }
 
@@ -300,13 +330,19 @@ export async function callProviderChat(params: {
     }),
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok) {
+  if (!res.ok || data?.error) {
+    const parsedErrStatus = Number(data?.error?.code || res.status || 502);
     const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
-    err.status = res.status;
+    err.status = Number.isFinite(parsedErrStatus) && parsedErrStatus >= 400 ? parsedErrStatus : 502;
     throw err;
   }
-  const text = data?.choices?.[0]?.message?.content || "";
-  return { text, model };
+  const text = extractOpenAIText(data);
+  if (!text.trim()) {
+    const err: any = new Error(`${provider} returned an empty response`);
+    err.status = 502;
+    throw err;
+  }
+  return { text, model: data?.model || model };
 }
 
 Deno.serve(async (req: Request) => {
@@ -401,6 +437,13 @@ Deno.serve(async (req: Request) => {
         .update({ rr_index: (startIdx + 1) % activePool.length, updated_at: nowIso })
         .eq("id", "default")
         .then(() => {}, () => {});
+    } else if (activePool.length > 1) {
+      // Break priority ties in favor of faster direct providers so students don't wait 14s on slower gateways
+      activePool.sort((a: any, b: any) => {
+        const pDiff = Number(a.priority ?? 99) - Number(b.priority ?? 99);
+        if (pDiff !== 0) return pDiff;
+        return (PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9);
+      });
     }
 
     // Fallback to env GEMINI_API_KEY if no keys exist in vault
@@ -434,6 +477,12 @@ Deno.serve(async (req: Request) => {
           jsonMode,
         });
 
+        if (!String(result?.text || "").trim()) {
+          const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
+          emptyErr.status = 502;
+          throw emptyErr;
+        }
+
         if (!candidate._ephemeral) {
           void adminClient
             .from("admin_ai_keys")
@@ -461,7 +510,7 @@ Deno.serve(async (req: Request) => {
             nextStatus = "auth_failed";
             cooldownMs = 3_600_000;
           }
-          await adminClient
+          void adminClient
             .from("admin_ai_keys")
             .update({
               status: nextStatus,
@@ -469,7 +518,8 @@ Deno.serve(async (req: Request) => {
               last_error: String(err?.message || "Request failed").slice(0, 240),
               updated_at: new Date().toISOString(),
             })
-            .eq("id", candidate.id);
+            .eq("id", candidate.id)
+            .then(() => {}, () => {});
         }
       }
     }

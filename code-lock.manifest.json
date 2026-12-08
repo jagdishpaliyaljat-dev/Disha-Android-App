@@ -774,7 +774,7 @@
     "supabase/functions/admin-crm-config/index.ts": "d8888dde3be92d30070a3c966c5c45dec48d22d30063a5bdb3fee08a60bb93a5",
     "supabase/functions/admin-manage-orders/index.ts": "97d0289edb0d17d40514505eeba0a4598a8c7af6508ce0448c754aa5a93d9750",
     "supabase/functions/admob-reporting-sync/index.ts": "21e142c113c165274f173fff4416148ea4457daad34ddd064ac49dddcc7317ee",
-    "supabase/functions/ai-gateway/index.ts": "9868f3971a9ca6b3e67f18fcb8ab5ecede84a96bdecdaa21029ba273047e6d86",
+    "supabase/functions/ai-gateway/index.ts": "dab9bb533cb569ac0dfed4129b8eac0664e987f5581a698d05cad743dc2cb7e5",
     "supabase/functions/cashfree-activate-premium/index.ts": "67a19b112dd46ee42a2edd3269a2c12b04b516b8746fb58467eac8b7f1c44373",
     "supabase/functions/cashfree-reconcile/index.ts": "b053ee6cda60c65f249b60202e5c978e6870d8555b32074b9d88a61f011ae661",
     "supabase/functions/cashfree-subscription/index.ts": "50df03ad30823099e0b5b4556bf09517d3b059c45469eeb1fe0a05b143f82cdd",
@@ -903,7 +903,7 @@
     "tests/dau-deduplication.test.ts": "4d31341338d50d275d9b8ec840b8063a2a85c7dd151494e12b4e464ff975eb62",
     "tests/dau-history.test.ts": "5901de1f9b0a3df6cb3061405b35043cc7a83cf0bb9506b5edebf522415a6f8e",
     "tests/direct-notification.test.ts": "80d520cd17e1be75a18b92f37104ccb2d7dc085ba38f38572c209c4e1b5fb03f",
-    "tests/disha-ai-android10-and-ui.test.tsx": "ce0483c1de5c0ff89405ec64befadb5935c03bdeda259d0611f6fe77851d4772",
+    "tests/disha-ai-android10-and-ui.test.tsx": "63d8588927c95c06763ba52682421467dd52d31a283520edac2400ed325cb712",
     "tests/disha-ai-hindi-default.test.ts": "712c8d8f3e6052bca86e3c947111191706e05ff8dd9325fed6ed96a83aefba75",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
@@ -994,7 +994,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T21:16:40.665Z",
+  "lastSealedAt": "2026-12-08T21:35:43.882Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

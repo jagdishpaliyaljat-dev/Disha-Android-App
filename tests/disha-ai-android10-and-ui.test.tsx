@@ -164,4 +164,13 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     expect(rxSrc).toContain('diagnosis.totalPracticed > 0');
     expect(rxSrc).toContain('timeoutMs: 8000');
   });
+
+  it('prevents empty AI Gateway 200 responses and prioritizes faster providers on equal priority', () => {
+    const gatewaySrc = fs.readFileSync(path.join(REPO_ROOT, 'supabase/functions/ai-gateway/index.ts'), 'utf8');
+    expect(gatewaySrc).toContain('PROVIDER_SPEED_RANK');
+    expect(gatewaySrc).toContain('extractOpenAIText');
+    expect(gatewaySrc).toContain('!res.ok || data?.error');
+    expect(gatewaySrc).toContain('returned an empty response');
+    expect(gatewaySrc).toContain('!String(result?.text || "").trim()');
+  });
 });
