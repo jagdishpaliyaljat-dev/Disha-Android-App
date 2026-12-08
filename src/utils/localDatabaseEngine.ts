@@ -3,6 +3,7 @@ import type {
   Subject, 
   Chapter, 
   Topic, 
+  SubTopic,
   PYQPaper, 
   QuestionProgress, 
   DailyStudyHistory, 
@@ -25,13 +26,14 @@ import type {
 
 export const LOCAL_DB_NAME = "disha2020-db-v1";
 export const LEGACY_DB_NAME = "quizpro-db-v4";
-export const LOCAL_DB_VERSION = 2;
+export const LOCAL_DB_VERSION = 3;
 
-// 17 Unified Stores
+// 18 Unified Stores
 export const STORES = {
   SUBJECTS: "subjects",
   CHAPTERS: "chapters",
   TOPICS: "topics",
+  SUBTOPICS: "subtopics",
   MCQS: "mcqs",
   PYQS: "pyqs",
   EXAMS: "exams",
@@ -224,14 +226,33 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
           s.createIndex("by_subjectId", "subjectId", { unique: false });
         }
 
+        // 3b. subtopics (v3)
+        if (!db.objectStoreNames.contains(STORES.SUBTOPICS)) {
+          const s = db.createObjectStore(STORES.SUBTOPICS, { keyPath: "id" });
+          s.createIndex("by_topicId", "topicId", { unique: false });
+          s.createIndex("by_chapterId", "chapterId", { unique: false });
+          s.createIndex("by_subjectId", "subjectId", { unique: false });
+          s.createIndex("by_order", "number", { unique: false });
+        }
+
         // 4. mcqs
         if (!db.objectStoreNames.contains(STORES.MCQS)) {
           const s = db.createObjectStore(STORES.MCQS, { keyPath: "id" });
           s.createIndex("by_topicId", "topicId", { unique: false });
+          s.createIndex("by_subtopicId", "subtopicId", { unique: false });
           s.createIndex("by_chapterId", "chapterId", { unique: false });
           s.createIndex("by_subjectId", "subjectId", { unique: false });
           s.createIndex("by_paperId", "paperId", { unique: false });
           s.createIndex("by_updatedAt", "updatedAt", { unique: false });
+        } else if (tx) {
+          try {
+            const mcqStore = tx.objectStore(STORES.MCQS);
+            if (!mcqStore.indexNames.contains("by_subtopicId")) {
+              mcqStore.createIndex("by_subtopicId", "subtopicId", { unique: false });
+            }
+          } catch {
+            // Ignore if upgrade transaction cannot inspect store
+          }
         }
 
         // 5. pyqs
@@ -650,6 +671,16 @@ export async function getLocalMCQsByTopic(topicId: string): Promise<Question[]> 
   );
 }
 
+export async function getLocalMCQsBySubTopic(subtopicId: string): Promise<Question[]> {
+  const direct = await idbGetByIndex<Question>(STORES.MCQS, "by_subtopicId", subtopicId);
+  if (direct.length > 0) return direct;
+
+  // Fallback: Check memory store or case-insensitive ID match
+  const all = await idbGetAll<Question>(STORES.MCQS);
+  const stLower = (subtopicId || "").toLowerCase();
+  return all.filter((q) => q.subtopicId && q.subtopicId.toLowerCase() === stLower);
+}
+
 export async function getLocalMCQsByChapter(chapterId: string): Promise<Question[]> {
   const direct = await idbGetByIndex<Question>(STORES.MCQS, "by_chapterId", chapterId);
   if (direct.length > 0) return direct;
@@ -727,6 +758,26 @@ export async function getLocalTopics(chapterId?: string): Promise<Topic[]> {
 
 export async function saveLocalTopics(topics: Topic[]): Promise<void> {
   await idbPutBatch(STORES.TOPICS, topics);
+}
+
+export async function getLocalSubTopics(topicId?: string): Promise<SubTopic[]> {
+  if (topicId) {
+    const direct = await idbGetByIndex<SubTopic>(STORES.SUBTOPICS, "by_topicId", topicId);
+    if (direct.length > 0) {
+      return direct.sort((a, b) => (a.number || 0) - (b.number || 0));
+    }
+    const all = await idbGetAll<SubTopic>(STORES.SUBTOPICS);
+    const tLower = topicId.toLowerCase();
+    return all
+      .filter((st) => st.topicId && st.topicId.toLowerCase() === tLower)
+      .sort((a, b) => (a.number || 0) - (b.number || 0));
+  }
+  const list = await idbGetAll<SubTopic>(STORES.SUBTOPICS);
+  return list.sort((a, b) => (a.number || 0) - (b.number || 0));
+}
+
+export async function saveLocalSubTopics(subTopics: SubTopic[]): Promise<void> {
+  await idbPutBatch(STORES.SUBTOPICS, subTopics);
 }
 
 export async function getLocalPYQPapers(): Promise<PYQPaper[]> {

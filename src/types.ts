@@ -1,6 +1,7 @@
 export interface Question {
   id: string;
   topicId: string;
+  subtopicId?: string;
   chapterId: string;
   sectionId?: string; // Mapped to Chapter / Section
   subjectId?: string; // Always Economics
@@ -139,6 +140,23 @@ export interface Subject {
   isPremium?: boolean;
 }
 
+export interface SubTopic {
+  id: string;
+  topicId: string;
+  chapterId: string;
+  subjectId?: string;
+  title: string;
+  hindiTitle: string;
+  number?: number;
+  slug?: string;
+  questions: Question[];
+  questionCount?: number;
+  isUserAdded?: boolean;
+  syncStatus?: "pending" | "synced";
+  /** When true, only premium users can access this sub-topic's content. */
+  isPremium?: boolean;
+}
+
 export interface Topic {
   id: string;
   chapterId: string;
@@ -147,6 +165,7 @@ export interface Topic {
   hindiTitle: string;
   number?: number;
   slug?: string;
+  subTopics?: SubTopic[];
   questions: Question[];
   questionCount?: number;
   seoTitle?: string;
@@ -597,6 +616,7 @@ export interface MCQSession {
     | "smart-priority"
     | "full-exam";
   topicId?: string;
+  subtopicId?: string;
   chapterId?: string;
   subjectId?: string;
   shuffleQuestions?: boolean;
@@ -730,6 +750,9 @@ export interface UserQuestionsStore {
   customTopics?: Topic[];
   editedTopics?: Record<string, Topic>;
   deletedTopicIds?: string[];
+  customSubTopics?: SubTopic[];
+  editedSubTopics?: Record<string, Partial<SubTopic>>;
+  deletedSubTopicIds?: string[];
   cloudCacheQuestions?: Question[];
   syncedTopicIds?: string[];
   syncedTopicVersions?: Record<string, number>;

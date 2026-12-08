@@ -1,4 +1,4 @@
-import type { Question, Subject, Chapter, Topic } from "../types";
+import type { Question, Subject, Chapter, Topic, SubTopic } from "../types";
 
 const DB_NAME = "disha2020_persistent_cache_v1";
 const LEGACY_DB_NAME = "quizpro_persistent_cache_v1";
@@ -29,6 +29,7 @@ export interface CachedCurriculumRecord {
   subjects: Subject[];
   chapters: Chapter[];
   topics: Topic[];
+  subTopics?: SubTopic[];
   questions?: Question[];
   customQuestions?: Question[];
   cachedAt: number;
@@ -344,6 +345,7 @@ export async function getCachedCurriculum(maxAgeMs = DEFAULT_BUNDLE_TTL_MS): Pro
           !Array.isArray(record.subjects) ||
           !Array.isArray(record.chapters) ||
           !Array.isArray(record.topics) ||
+          (record.subTopics !== undefined && !Array.isArray(record.subTopics)) ||
           (record.questions !== undefined && !Array.isArray(record.questions))
         ) {
           resolve(null);
@@ -374,7 +376,8 @@ export async function saveCachedCurriculum(
   chapters: Chapter[], 
   topics: Topic[],
   questions?: Question[],
-  customQuestions?: Question[]
+  customQuestions?: Question[],
+  subTopics?: SubTopic[]
 ): Promise<void> {
   const db = await getQuizProDB();
   if (!db) return;
@@ -391,6 +394,7 @@ export async function saveCachedCurriculum(
           subjects: subjects || existing?.subjects || [],
           chapters: chapters || existing?.chapters || [],
           topics: topics || existing?.topics || [],
+          subTopics: subTopics !== undefined ? subTopics : (existing?.subTopics || []),
           questions: questions !== undefined ? questions : (existing?.questions || []),
           customQuestions: customQuestions !== undefined ? customQuestions : (existing?.customQuestions || []),
           cachedAt: Date.now()
@@ -403,6 +407,7 @@ export async function saveCachedCurriculum(
           subjects: subjects || [],
           chapters: chapters || [],
           topics: topics || [],
+          subTopics: subTopics || [],
           questions: questions || [],
           customQuestions: customQuestions || [],
           cachedAt: Date.now()

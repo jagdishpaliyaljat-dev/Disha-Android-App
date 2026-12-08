@@ -1,4 +1,4 @@
-import { Subject, Chapter, Topic } from "../types";
+import { Subject, Chapter, Topic, SubTopic } from "../types";
 
 /**
  * Checks if a string is a generic system placeholder (e.g. "Topic 1", "Chapter 2", "ch-1")
@@ -18,6 +18,10 @@ export function isGenericPlaceholder(text?: string | null): boolean {
     t === "quiz" ||
     t === "untitled" ||
     t === "untitled topic" ||
+    t === "unnamed subtopic" ||
+    t === "unnamed sub-topic" ||
+    t === "untitled subtopic" ||
+    t === "untitled sub-topic" ||
     /^mcq\s*\d*$/i.test(t) ||
     /^practice\s*\d*$/i.test(t) ||
     /^test\s*\d*$/i.test(t) ||
@@ -66,7 +70,7 @@ export function stripLeadingSerial(text?: string | null): string {
   while (str !== prev && iters < 3) {
     prev = str;
     str = str
-      .replace(/^(?:(?:chapter|ch\.?|topic|अध्याय|प्रकरण)\s*\d+[\s\.\:\-\–\—\)]*)+/i, "")
+      .replace(/^(?:(?:chapter|ch\.?|topic|sub[\s\-]?topic|अध्याय|प्रकरण|सब[\s\-]?टॉपिक|उप[\s\-]?टॉपिक)\s*\d+[\s\.\:\-\–\—\)]*)+/i, "")
       .replace(/^(?:\d+[\s]*[\.\:\-\–\—\)\/]+\s*)+/, "")
       .trim();
     iters++;
@@ -136,6 +140,40 @@ export function getTopicSecondaryTitle(topic?: Partial<Topic> | null): string | 
   const primary = getTopicDisplayName(topic);
   const hindi = stripLeadingSerial((topic.hindiTitle || "").trim());
   const eng = stripLeadingSerial((topic.title || (topic as any).name || "").trim());
+
+  if (hindi && hindi !== primary && !isGenericPlaceholder(hindi)) return hindi;
+  if (eng && eng !== primary && !isGenericPlaceholder(eng)) return eng;
+  return null;
+}
+
+/**
+ * Standardized SubTopic Title Resolver
+ * Guarantees 100% identical naming across Admin Panel, Student User App, PDF Exports, and Modals.
+ * Strips redundant leading serial numbers to prevent repeated numbering in UI cards.
+ */
+export function getSubTopicDisplayName(subTopic?: Partial<SubTopic> | null): string {
+  if (!subTopic) return "Sub-Topic";
+
+  const title = (subTopic.title || (subTopic as any).name || "").trim();
+  const hindiTitle = (subTopic.hindiTitle || "").trim();
+
+  let resolved = "Untitled Sub-Topic";
+  if (title && !isGenericPlaceholder(title)) {
+    resolved = title;
+  } else if (hindiTitle && !isGenericPlaceholder(hindiTitle)) {
+    resolved = hindiTitle;
+  } else {
+    resolved = title || hindiTitle || "Untitled Sub-Topic";
+  }
+
+  return stripLeadingSerial(resolved);
+}
+
+export function getSubTopicSecondaryTitle(subTopic?: Partial<SubTopic> | null): string | null {
+  if (!subTopic) return null;
+  const primary = getSubTopicDisplayName(subTopic);
+  const hindi = stripLeadingSerial((subTopic.hindiTitle || "").trim());
+  const eng = stripLeadingSerial((subTopic.title || (subTopic as any).name || "").trim());
 
   if (hindi && hindi !== primary && !isGenericPlaceholder(hindi)) return hindi;
   if (eng && eng !== primary && !isGenericPlaceholder(eng)) return eng;
