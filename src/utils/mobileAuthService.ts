@@ -6,6 +6,7 @@ export const GOOGLE_WEB_CLIENT_ID = '38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vba
 export const NATIVE_CUSTOM_SCHEME = 'com.rajexam.prep://auth-callback';
 export const NATIVE_FALLBACK_SCHEME = 'disha2020://auth-callback';
 export const PRODUCTION_WEB_ORIGIN = 'https://dishapyq.online';
+export const WEB_AUTH_CALLBACK_URL = `${PRODUCTION_WEB_ORIGIN}/auth-callback`;
 
 let isSocialLoginInitialized = false;
 
@@ -43,6 +44,7 @@ export const performNativeGoogleLogin = async (): Promise<{
   session?: any;
   profile?: any;
   idToken?: string;
+  email?: string;
   error?: string;
   cancelled?: boolean;
   isNative: boolean;
@@ -101,22 +103,39 @@ export const performNativeGoogleLogin = async (): Promise<{
     let exchangeError: string | null = null;
 
     if (idToken && isSupabaseConfigured() && supabase) {
-      try {
-        console.info('[MobileAuth] Exchanging Google ID Token with Supabase signInWithIdToken...');
-        const { data, error } = await supabase.auth.signInWithIdToken({
-          provider: 'google',
-          token: idToken,
-        });
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          console.info(`[MobileAuth] Exchanging Google ID Token with Supabase signInWithIdToken (attempt ${attempt})...`);
+          const { data, error } = await supabase.auth.signInWithIdToken({
+            provider: 'google',
+            token: idToken,
+          });
 
-        if (error) {
-          exchangeError = error.message;
-          console.warn('[MobileAuth] Supabase signInWithIdToken warning:', error.message);
-        } else if (data?.session) {
-          session = data.session;
+          if (!error && data?.session) {
+            session = data.session;
+            break;
+          }
+
+          if (error) {
+            exchangeError = error.message;
+            console.warn('[MobileAuth] Supabase signInWithIdToken warning:', error.message);
+            const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(error.message);
+            if (isTransient && attempt < 2) {
+              await new Promise((r) => setTimeout(r, 400));
+              continue;
+            }
+            break;
+          }
+        } catch (ex: any) {
+          exchangeError = ex?.message || 'Token exchange failed';
+          console.warn('[MobileAuth] Supabase exchange exception:', ex);
+          const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(exchangeError);
+          if (isTransient && attempt < 2) {
+            await new Promise((r) => setTimeout(r, 400));
+            continue;
+          }
+          break;
         }
-      } catch (ex: any) {
-        exchangeError = ex?.message || 'Token exchange failed';
-        console.warn('[MobileAuth] Supabase exchange exception:', ex);
       }
     }
 
@@ -156,6 +175,7 @@ export const performNativeGoogleLogin = async (): Promise<{
       return {
         success: false,
         idToken,
+        email: parsedEmail.trim(),
         error: exchangeError || 'Failed to verify Google sign-in with Supabase.',
         isNative: true,
       };
@@ -163,6 +183,7 @@ export const performNativeGoogleLogin = async (): Promise<{
 
     return {
       success: false,
+      ...(idToken ? { idToken } : {}),
       error: exchangeError || 'Unable to verify account credentials.',
       isNative: true,
     };
@@ -205,7 +226,7 @@ export const isMobileBrowser = (): boolean => {
  */
 export const getOAuthRedirectUrl = (): string => {
   if (isNativePlatform()) {
-    return NATIVE_CUSTOM_SCHEME;
+    return WEB_AUTH_CALLBACK_URL;
   }
   if (typeof window !== 'undefined' && window.location.origin && window.location.origin.startsWith('http')) {
     return window.location.origin;
@@ -283,7 +304,7 @@ export const parseAuthTokensFromUrl = (url: string): {
 };
 
 let activeExchangePromise: Promise<boolean> | null = null;
-let lastHandledAuthUrl = '';
+let lastHandledAuthKey = '';
 let lastHandledSession: any = null;
 let lastHandledError: string | null = null;
 
@@ -299,9 +320,16 @@ export const handleIncomingAuthUrl = async (
     return false;
   }
 
-  // Deduplicate concurrent triggers for the exact same callback URL across listeners,
+  const parsedPreview = parseAuthTokensFromUrl(rawUrl);
+  const authDedupKey =
+    parsedPreview.accessToken ||
+    parsedPreview.code ||
+    parsedPreview.errorDescription ||
+    rawUrl;
+
+  // Deduplicate concurrent triggers for the same auth payload across listeners or scheme retries,
   // while still delivering the resolved session or error to the secondary listener.
-  if (rawUrl === lastHandledAuthUrl && activeExchangePromise) {
+  if (authDedupKey === lastHandledAuthKey && activeExchangePromise) {
     const ok = await activeExchangePromise;
     if (ok && lastHandledSession) {
       onSessionEstablished?.(lastHandledSession);
@@ -311,7 +339,7 @@ export const handleIncomingAuthUrl = async (
     return ok;
   }
 
-  lastHandledAuthUrl = rawUrl;
+  lastHandledAuthKey = authDedupKey;
   lastHandledSession = null;
   lastHandledError = null;
   activeExchangePromise = (async () => {

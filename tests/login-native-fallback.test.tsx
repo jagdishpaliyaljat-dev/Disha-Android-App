@@ -1027,4 +1027,35 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       })
     );
   });
+
+  test('passes login_hint without prompt=select_account when native Google login returns email before OAuth fallback', async () => {
+    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
+      success: false,
+      idToken: 'mock.id.token',
+      email: 'student@gmail.com',
+      error: 'Audience mismatch',
+      isNative: true,
+    });
+
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    expect(mockSignInWithOAuth).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'google',
+        options: expect.objectContaining({
+          queryParams: {
+            access_type: 'offline',
+            login_hint: 'student@gmail.com',
+          },
+        }),
+      })
+    );
+  });
 });
