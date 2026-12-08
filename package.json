@@ -16,7 +16,11 @@
     "test": "vitest run --fileParallelism=false",
     "app:sync": "cap sync android",
     "app:build": "vite build && cap sync android",
-    "app:open": "cap open android"
+    "app:open": "cap open android",
+    "lock:verify": "node scripts/code_lock.mjs verify",
+    "lock:status": "node scripts/code_lock.mjs status",
+    "lock:seal": "node scripts/code_lock.mjs seal",
+    "lock:install-hook": "node scripts/code_lock.mjs install-hook"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.0",

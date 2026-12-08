@@ -302,6 +302,12 @@ Last updated: 2026-12-01 02:35 by Monetization & Revenue Intelligence Specialist
   2. `src/components/LoginPage.tsx`: Passed `loginHint` (`nativeRes.email`) into `startBrowserOAuth(loginHint)` when falling back after native account selection, using `login_hint` instead of forcing `prompt: "select_account"`.
   3. `public/auth-callback.html`: Converted handover page to English-only (`Google Sign-In Successful`, `Open Disha PYQ App`), handled error params cleanly, and added Android `intent://auth-callback...#Intent;scheme=com.rajexam.prep;package=com.rajexam.prep;end` handover fallback alongside `com.rajexam.prep://` and `disha2020://`.
   4. `tests/login-native-fallback.test.tsx` & `tests/mobile-auth-redirect-and-retry.test.ts`: Verified `esbuild` syntax check and `5/5` auth Vitest suites (`55/55` tests passed).
+- 2026-12-08 (Full Codebase Lock & Integrity Enforcement — Baseline `v1.0.165` / `locked-v1.0.165`): Verified pre-lock `v1.0.165` (`18588b4`) with `tsc --noEmit --skipLibCheck` (`TSC_OK`, 0 errors) and 8/8 core Vitest suites (`100/100` tests passed), then locked all 978 tracked repository files:
+  1. Git tag `locked-v1.0.165` created on `18588b4fe44a7e066d2ddb36d156a02e7fbd84c0`.
+  2. `scripts/code_lock.mjs` & `code-lock.manifest.json`: SHA-256 lock manifest covering all 978 tracked files (`init`, `verify [--staged] [--allow]`, `status`, `seal`, `install-hook`), treating only `STATE.md` and `code-lock.manifest.json` as living metadata files.
+  3. `package.json`: Added `lock:verify`, `lock:status`, `lock:seal`, and `lock:install-hook` scripts.
+  4. `.git/hooks/pre-commit`: Installed executable pre-commit hook running `node scripts/code_lock.mjs verify --staged` to block commits touching locked files without explicit sealing/allowance.
+  5. `.agent/rules/20-codebase-lock.md` & `tests/code-lock.test.ts`: Added mandatory agent rule and automated test suite verifying tamper detection, `--allow` scoped verification, missing/unsealed detection, and staged `seal` workflow.
 
 ## Open questions for user
 - Run a quick end-to-end Live Battle smoke check on Android (`v1.0.161` / `versionCode 145`) after installing the signed release APK.
