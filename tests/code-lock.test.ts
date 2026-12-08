@@ -8,6 +8,7 @@ import {
   initLock,
   installPreCommitHook,
   loadManifest,
+  lockGroup,
   sealFiles,
   verifyLock,
 } from '../scripts/code_lock.mjs';
@@ -46,8 +47,9 @@ afterEach(() => {
 describe('Disha Codebase Lock & Integrity Guard', () => {
   it('repo manifest exists, locks core production files, and passes verifyLock', () => {
     const manifest = loadManifest(REPO_ROOT, false);
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
     expect(manifest.schemaVersion).toBe(1);
-    expect(manifest.version).toBe('1.0.165');
+    expect(manifest.version).toBe(pkg.version);
     expect(manifest.baselineCommit).toMatch(/^[0-9a-f]{40}$/);
 
     for (const criticalFile of [
@@ -133,5 +135,71 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
 
     const stagedPass = verifyLock({ rootDir: repo, staged: true });
     expect(stagedPass.ok).toBe(true);
+  });
+
+  it('completely locks the loginSystem group in repo manifest and verifies SHA-256 integrity', () => {
+    const manifest = loadManifest(REPO_ROOT, false);
+    const loginGroup = manifest.lockedGroups?.loginSystem;
+    expect(loginGroup).toBeDefined();
+    expect(loginGroup.files).toEqual(
+      expect.arrayContaining([
+        'src/components/LoginPage.tsx',
+        'src/components/GuestLoginPromptModal.tsx',
+        'src/utils/mobileAuthService.ts',
+        'src/utils/userProfileStorage.ts',
+        'src/utils/guestManager.ts',
+        'src/lib/supabase.ts',
+        'public/auth-callback.html',
+        'android/app/src/main/java/com/rajexam/prep/MainActivity.java',
+        'android/app/src/main/java/com/rajexam/prep/NativeGoogleSignInPlugin.java',
+        'android/app/src/main/java/com/rajexam/prep/PasswordVaultPlugin.java',
+        'android/app/proguard-rules.pro',
+        'android/app/src/main/AndroidManifest.xml',
+        'android/app/src/main/res/values/strings.xml',
+        'tests/login-native-fallback.test.tsx',
+        'tests/mobile-auth-redirect-and-retry.test.ts',
+        'tests/login-system.test.ts',
+        'tests/mandatory-login-gate.test.ts',
+        'tests/phase8-rls-auth-verification.test.ts',
+      ])
+    );
+
+    const loginVerify = verifyLock({ rootDir: REPO_ROOT, group: 'loginSystem' });
+    expect(loginVerify.ok).toBe(true);
+    expect(loginVerify.modified).toEqual([]);
+    expect(loginVerify.missing).toEqual([]);
+    expect(loginVerify.unsealed).toEqual([]);
+    expect(loginVerify.lockedGroupViolations).toEqual([]);
+  });
+
+  it('blocks --allow bypass and sealFiles on frozen lockedGroups unless explicitly unlocked', () => {
+    const repo = makeTempRepo();
+    initLock({ rootDir: repo });
+    lockGroup({
+      rootDir: repo,
+      group: 'loginSystem',
+      files: ['src/lockedA.ts'],
+      tag: 'locked-login-test',
+    });
+
+    // Simulate unauthorized edit to frozen login file
+    fs.writeFileSync(path.join(repo, 'src/lockedA.ts'), 'export const a = 999;\n');
+
+    // Even --allow src/lockedA.ts MUST NOT bypass a lockedGroup
+    const bypassAttempt = verifyLock({ rootDir: repo, allow: ['src/lockedA.ts'] });
+    expect(bypassAttempt.ok).toBe(false);
+    expect(bypassAttempt.modified).toEqual(['src/lockedA.ts']);
+    expect(bypassAttempt.lockedGroupViolations).toEqual([
+      { file: 'src/lockedA.ts', groups: ['loginSystem'] },
+    ]);
+
+    // sealFiles MUST refuse to re-seal without explicit unlockGroup
+    expect(() => sealFiles({ rootDir: repo, files: ['src/lockedA.ts'] })).toThrow(/frozen group file/i);
+    expect(() => sealFiles({ rootDir: repo, all: true })).toThrow(/frozen group file/i);
+
+    // Explicit unlockGroup allows deliberate authorized update
+    const sealed = sealFiles({ rootDir: repo, files: ['src/lockedA.ts'], unlockGroup: 'loginSystem' });
+    expect(sealed.updated).toEqual(['src/lockedA.ts']);
+    expect(verifyLock({ rootDir: repo, group: 'loginSystem' }).ok).toBe(true);
   });
 });

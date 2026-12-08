@@ -18,6 +18,7 @@
     "app:build": "vite build && cap sync android",
     "app:open": "cap open android",
     "lock:verify": "node scripts/code_lock.mjs verify",
+    "lock:verify-login": "node scripts/code_lock.mjs verify --group loginSystem",
     "lock:status": "node scripts/code_lock.mjs status",
     "lock:seal": "node scripts/code_lock.mjs seal",
     "lock:install-hook": "node scripts/code_lock.mjs install-hook"

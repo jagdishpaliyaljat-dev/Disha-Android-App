@@ -148,7 +148,7 @@
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "index.html": "edf4b453cdb97464e635eefa0c6201090370ae6dd0f30a9f71745844f9236b0b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "99561aeeccb08be8619eae01dff919de8fc49b5512d215913f5b091ec1a588f8",
+    "package.json": "6bf6fa9e8efd963382035c259ecfc0de8c3402b05e924d48c33be187f5c0449f",
     "pnpm-lock.yaml": "34045a716d6ad966881cfe42f2696ff5f79b0b68db8f33f1bf4a48a59973feee",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ai-catalog.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -229,7 +229,7 @@
     "scripts/build_and_publish_snapshot.py": "47a90aaa19bffac5c7ae44e988af441dd7e4126848fad3fe7bc36812e83763a4",
     "scripts/check_bharatpur_indices.ts": "a90a6264a59535d26697626ceb95849a4d43b9869023c847eca7c30a43202fd8",
     "scripts/chrome74CssCompat.ts": "6cc656d42b93718dc5e485c21b47c59487786f8e70d784aac3e49d61b369d442",
-    "scripts/code_lock.mjs": "2d55980d1de9ca65a72fda6c730ba65e5458ed465915a36284b9e721fceb12e9",
+    "scripts/code_lock.mjs": "de375b04e68120cc9f79c3fd396340843a42f7d5e885becfa002dd12db5673ac",
     "scripts/count_regions.ts": "8e3761174b63249c5a01c874d25b5d020255304bee7846dd3513cb32fbc1cb73",
     "scripts/create_phase2_backup.ts": "e00915faad3611b87a10ae4e9d897794690445fe27059e098d4d7b07c81de84c",
     "scripts/curated_seeds.json": "d455cfc6c6a78155a92ca6db5e80463656ef229c943d97e807e839b77b9494eb",
@@ -890,7 +890,7 @@
     "tests/bulk-import-offline-resilience.test.ts": "437507d9f601b244c15d38000d8a1f2bd9ce13f81cbec9ae3536ba2133b45ec0",
     "tests/cashfree-in-app-checkout.test.ts": "00fb1b78cbbbda9895bf61e979ed37661ad8a715b6369cb7c3fafb605f8ca06d",
     "tests/cloud-sync-recovery.test.ts": "7d3055e2ece90c623236b8a99079b9093ea390c68532009fc5fdba551a1e826f",
-    "tests/code-lock.test.ts": "3dd1a622f49976e4303d16ef0cf21ed8362a9545943416317f5fbc434483448f",
+    "tests/code-lock.test.ts": "7c911d8a5245d6a402a43ca3f76ec57fca0bf8b0d21889a1f85af78552d06944",
     "tests/compact-toast-manager.test.ts": "abe49bc332e87f005a77d19db23d9c429a23fbfe1d350b8f5e4ce7c6749de2d9",
     "tests/concurrency_1000_users_stress_test.ts": "1fe19a30b7b6854adec1d9e5aa521458f6a5dbbb04c001a36389c7179a32d5ea",
     "tests/contact-submission.test.ts": "2767253ab4c13f339edd7c7fe50eda29d1ef3b2a3f5b9e2d19fe488553730a1f",
@@ -993,5 +993,32 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T19:22:31.589Z"
+  "lastSealedAt": "2026-12-08T19:52:00.810Z",
+  "lockedGroups": {
+    "loginSystem": {
+      "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
+      "tag": "locked-login-v1.0.167",
+      "lockedAt": "2026-12-08T19:52:01.627Z",
+      "files": [
+        "android/app/proguard-rules.pro",
+        "android/app/src/main/AndroidManifest.xml",
+        "android/app/src/main/java/com/rajexam/prep/MainActivity.java",
+        "android/app/src/main/java/com/rajexam/prep/NativeGoogleSignInPlugin.java",
+        "android/app/src/main/java/com/rajexam/prep/PasswordVaultPlugin.java",
+        "android/app/src/main/res/values/strings.xml",
+        "public/auth-callback.html",
+        "src/components/GuestLoginPromptModal.tsx",
+        "src/components/LoginPage.tsx",
+        "src/lib/supabase.ts",
+        "src/utils/guestManager.ts",
+        "src/utils/mobileAuthService.ts",
+        "src/utils/userProfileStorage.ts",
+        "tests/login-native-fallback.test.tsx",
+        "tests/login-system.test.ts",
+        "tests/mandatory-login-gate.test.ts",
+        "tests/mobile-auth-redirect-and-retry.test.ts",
+        "tests/phase8-rls-auth-verification.test.ts"
+      ]
+    }
+  }
 }

@@ -7,9 +7,10 @@
  *
  * Commands:
  *   node scripts/code_lock.mjs init [--version <v>] [--root <dir>]
- *   node scripts/code_lock.mjs verify [--staged] [--allow f1,f2] [--root <dir>]
- *   node scripts/code_lock.mjs status [--root <dir>]
- *   node scripts/code_lock.mjs seal [--remove] <file1> [file2...]
+ *   node scripts/code_lock.mjs verify [--staged] [--allow f1,f2] [--group <name>] [--unlock-group <name>] [--root <dir>]
+ *   node scripts/code_lock.mjs status [--group <name>] [--root <dir>]
+ *   node scripts/code_lock.mjs seal [--remove] [--unlock-group <name>] <file1> [file2...]
+ *   node scripts/code_lock.mjs lock-group <name> [--tag <tag>] <file1> [file2...]
  *   node scripts/code_lock.mjs install-hook [--root <dir>]
  */
 
@@ -117,6 +118,7 @@ export function initLock({ rootDir = process.cwd(), version, baselineCommit } = 
     lockedAt: new Date().toISOString(),
     livingFiles: Array.from(LIVING_FILES).sort(),
     unlockedFiles: [],
+    lockedGroups: {},
     files,
   };
 
@@ -124,8 +126,35 @@ export function initLock({ rootDir = process.cwd(), version, baselineCommit } = 
   return { fileCount: Object.keys(files).length, manifest };
 }
 
-export function verifyLock({ rootDir = process.cwd(), staged = false, allow = [] } = {}) {
+function getGroupFileList(groupDef) {
+  const raw = Array.isArray(groupDef) ? groupDef : groupDef?.files || [];
+  return Array.from(new Set(raw.map(normalizeRelPath).filter(Boolean))).sort();
+}
+
+function findLockedGroupMembership(manifest) {
+  const membership = new Map();
+  const groups = manifest.lockedGroups || {};
+  for (const [groupName, groupDef] of Object.entries(groups)) {
+    for (const rel of getGroupFileList(groupDef)) {
+      if (!membership.has(rel)) membership.set(rel, []);
+      membership.get(rel).push(groupName);
+    }
+  }
+  return membership;
+}
+
+function resolveUnlockGroups(unlockGroup) {
+  const envUnlock = (process.env.CODE_LOCK_UNLOCK_GROUP || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return new Set([...(unlockGroup ? [unlockGroup.trim()] : []), ...envUnlock].filter(Boolean));
+}
+
+export function verifyLock({ rootDir = process.cwd(), staged = false, allow = [], group, unlockGroup } = {}) {
   const manifest = loadManifest(rootDir, staged);
+  const groupMembership = findLockedGroupMembership(manifest);
+  const unlockGroupsSet = resolveUnlockGroups(unlockGroup);
   const envAllow = (process.env.CODE_LOCK_ALLOW || '')
     .split(',')
     .map((s) => normalizeRelPath(s.trim()))
@@ -136,9 +165,33 @@ export function verifyLock({ rootDir = process.cwd(), staged = false, allow = []
     ...envAllow,
   ]);
 
+  let targetGroupFiles = null;
+  if (group) {
+    const groupDef = manifest.lockedGroups?.[group];
+    if (!groupDef) {
+      throw new Error(`Locked group "${group}" not found in ${MANIFEST_FILENAME}.`);
+    }
+    targetGroupFiles = getGroupFileList(groupDef);
+  }
+  const targetGroupSet = targetGroupFiles ? new Set(targetGroupFiles) : null;
+
+  const isAllowedNonGroup = (relPath) => {
+    const blockedGroups = (groupMembership.get(relPath) || []).filter((g) => !unlockGroupsSet.has(g));
+    if (blockedGroups.length > 0) return false;
+    return allowedSet.has(relPath);
+  };
+
   const modified = [];
   const missing = [];
   const unsealed = [];
+  const lockedGroupViolations = [];
+
+  const recordGroupViolationIfAny = (relPath) => {
+    const blockedGroups = (groupMembership.get(relPath) || []).filter((g) => !unlockGroupsSet.has(g));
+    if (blockedGroups.length > 0) {
+      lockedGroupViolations.push({ file: relPath, groups: blockedGroups });
+    }
+  };
 
   if (staged) {
     const stagedChanged = git(rootDir, ['diff', '--cached', '--name-only', '--diff-filter=ACMRTUXB'])
@@ -151,62 +204,108 @@ export function verifyLock({ rootDir = process.cwd(), staged = false, allow = []
       .filter(Boolean);
 
     for (const relPath of stagedDeleted) {
-      if (LIVING_FILES.has(relPath) || allowedSet.has(relPath)) continue;
+      if (targetGroupSet && !targetGroupSet.has(relPath)) continue;
+      if (LIVING_FILES.has(relPath) || isAllowedNonGroup(relPath)) continue;
       if (Object.prototype.hasOwnProperty.call(manifest.files, relPath)) {
         missing.push(relPath);
+        recordGroupViolationIfAny(relPath);
       }
     }
 
     for (const relPath of stagedChanged) {
-      if (LIVING_FILES.has(relPath) || allowedSet.has(relPath)) continue;
+      if (targetGroupSet && !targetGroupSet.has(relPath)) continue;
+      if (LIVING_FILES.has(relPath) || isAllowedNonGroup(relPath)) continue;
       const expected = manifest.files[relPath];
       if (!expected) {
         unsealed.push(relPath);
+        recordGroupViolationIfAny(relPath);
         continue;
       }
       const actual = sha256Buffer(readStagedBlob(rootDir, relPath));
       if (actual !== expected) {
         modified.push(relPath);
+        recordGroupViolationIfAny(relPath);
       }
     }
-  } else {
-    for (const [relPath, expectedHash] of Object.entries(manifest.files)) {
-      if (LIVING_FILES.has(relPath) || allowedSet.has(relPath)) continue;
+
+    if (targetGroupFiles) {
+      for (const relPath of targetGroupFiles) {
+        if (!Object.prototype.hasOwnProperty.call(manifest.files, relPath)) {
+          unsealed.push(relPath);
+          recordGroupViolationIfAny(relPath);
+        }
+      }
+    }
+  } else if (targetGroupFiles) {
+    for (const relPath of targetGroupFiles) {
+      const expectedHash = manifest.files[relPath];
+      if (!expectedHash) {
+        unsealed.push(relPath);
+        recordGroupViolationIfAny(relPath);
+        continue;
+      }
+      if (unlockGroupsSet.has(group)) continue;
       const absPath = path.join(rootDir, relPath);
       if (!fs.existsSync(absPath)) {
         missing.push(relPath);
+        recordGroupViolationIfAny(relPath);
         continue;
       }
       const actualHash = sha256Buffer(fs.readFileSync(absPath));
       if (actualHash !== expectedHash) {
         modified.push(relPath);
+        recordGroupViolationIfAny(relPath);
+      }
+    }
+  } else {
+    for (const [relPath, expectedHash] of Object.entries(manifest.files)) {
+      if (LIVING_FILES.has(relPath) || isAllowedNonGroup(relPath)) continue;
+      const absPath = path.join(rootDir, relPath);
+      if (!fs.existsSync(absPath)) {
+        missing.push(relPath);
+        recordGroupViolationIfAny(relPath);
+        continue;
+      }
+      const actualHash = sha256Buffer(fs.readFileSync(absPath));
+      if (actualHash !== expectedHash) {
+        modified.push(relPath);
+        recordGroupViolationIfAny(relPath);
       }
     }
 
     const tracked = listTrackedFiles(rootDir);
     for (const relPath of tracked) {
-      if (LIVING_FILES.has(relPath) || allowedSet.has(relPath)) continue;
+      if (LIVING_FILES.has(relPath) || isAllowedNonGroup(relPath)) continue;
       if (!Object.prototype.hasOwnProperty.call(manifest.files, relPath)) {
         unsealed.push(relPath);
+        recordGroupViolationIfAny(relPath);
       }
     }
   }
 
-  const ok = modified.length === 0 && missing.length === 0 && unsealed.length === 0;
+  const ok =
+    modified.length === 0 &&
+    missing.length === 0 &&
+    unsealed.length === 0 &&
+    lockedGroupViolations.length === 0;
   return {
     ok,
     version: manifest.version,
     baselineCommit: manifest.baselineCommit,
-    totalLocked: Object.keys(manifest.files).length,
+    group: group || null,
+    totalLocked: targetGroupFiles ? targetGroupFiles.length : Object.keys(manifest.files).length,
     allowed: Array.from(allowedSet),
     modified,
     missing,
     unsealed,
+    lockedGroupViolations,
   };
 }
 
-export function sealFiles({ rootDir = process.cwd(), files = [], remove = false, all = false } = {}) {
+export function sealFiles({ rootDir = process.cwd(), files = [], remove = false, all = false, unlockGroup } = {}) {
   const manifest = loadManifest(rootDir, false);
+  const groupMembership = findLockedGroupMembership(manifest);
+  const unlockGroupsSet = resolveUnlockGroups(unlockGroup);
   const targets = all ? listTrackedFiles(rootDir) : files.map(normalizeRelPath).filter(Boolean);
 
   if (targets.length === 0) {
@@ -219,6 +318,19 @@ export function sealFiles({ rootDir = process.cwd(), files = [], remove = false,
   for (const relPath of targets) {
     if (LIVING_FILES.has(relPath)) continue;
     const absPath = path.join(rootDir, relPath);
+    const blockedGroups = (groupMembership.get(relPath) || []).filter((g) => !unlockGroupsSet.has(g));
+    if (blockedGroups.length > 0) {
+      const exists = fs.existsSync(absPath);
+      const expected = manifest.files[relPath];
+      const changed = remove || !exists || !expected || sha256Buffer(fs.readFileSync(absPath)) !== expected;
+      if (changed) {
+        throw new Error(
+          `Cannot modify or remove frozen group file "${relPath}" (group: ${blockedGroups.join(', ')}). Explicit user unlock permission and --unlock-group ${blockedGroups[0]} required.`
+        );
+      }
+      continue;
+    }
+
     if (remove || !fs.existsSync(absPath)) {
       if (Object.prototype.hasOwnProperty.call(manifest.files, relPath)) {
         delete manifest.files[relPath];
@@ -234,6 +346,44 @@ export function sealFiles({ rootDir = process.cwd(), files = [], remove = false,
   manifest.lastSealedAt = new Date().toISOString();
   writeManifest(rootDir, manifest);
   return { updated, removed, totalLocked: Object.keys(manifest.files).length };
+}
+
+export function lockGroup({ rootDir = process.cwd(), group, files = [], tag, policy } = {}) {
+  if (!group) {
+    throw new Error('Group name is required for lockGroup.');
+  }
+  const manifest = loadManifest(rootDir, false);
+  const normalizedFiles = Array.from(new Set(files.map(normalizeRelPath).filter(Boolean))).sort();
+  if (normalizedFiles.length === 0) {
+    throw new Error(`Specify at least one file to lock in group "${group}".`);
+  }
+
+  for (const relPath of normalizedFiles) {
+    const absPath = path.join(rootDir, relPath);
+    if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
+      throw new Error(`Cannot lock missing file "${relPath}" in group "${group}".`);
+    }
+    if (!Object.prototype.hasOwnProperty.call(manifest.files, relPath)) {
+      manifest.files[relPath] = sha256Buffer(fs.readFileSync(absPath));
+    } else {
+      const actualHash = sha256Buffer(fs.readFileSync(absPath));
+      if (actualHash !== manifest.files[relPath]) {
+        throw new Error(`File "${relPath}" has unsealed modifications. Verify or seal before locking group "${group}".`);
+      }
+    }
+  }
+
+  manifest.lockedGroups = manifest.lockedGroups || {};
+  manifest.lockedGroups[group] = {
+    policy:
+      policy ||
+      `COMPLETELY FROZEN (${group}): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.`,
+    tag: tag || `locked-${group}-v${getPackageVersion(rootDir)}`,
+    lockedAt: new Date().toISOString(),
+    files: normalizedFiles,
+  };
+  writeManifest(rootDir, manifest);
+  return { group, fileCount: normalizedFiles.length, entry: manifest.lockedGroups[group] };
 }
 
 export function installPreCommitHook(rootDir = process.cwd()) {
@@ -264,6 +414,10 @@ function parseArgs(argv) {
     all: false,
     version: undefined,
     baselineCommit: undefined,
+    group: undefined,
+    unlockGroup: undefined,
+    tag: undefined,
+    policy: undefined,
     files: [],
   };
 
@@ -281,6 +435,18 @@ function parseArgs(argv) {
       opts.version = args.shift();
     } else if (token === '--baseline') {
       opts.baselineCommit = args.shift();
+    } else if (token === '--group') {
+      opts.group = args.shift();
+    } else if (token.startsWith('--group=')) {
+      opts.group = token.slice('--group='.length);
+    } else if (token === '--unlock-group') {
+      opts.unlockGroup = args.shift();
+    } else if (token.startsWith('--unlock-group=')) {
+      opts.unlockGroup = token.slice('--unlock-group='.length);
+    } else if (token === '--tag') {
+      opts.tag = args.shift();
+    } else if (token === '--policy') {
+      opts.policy = args.shift();
     } else if (token === '--allow') {
       const val = args.shift() || '';
       opts.allow.push(...val.split(',').map((s) => s.trim()).filter(Boolean));
@@ -318,14 +484,34 @@ function main() {
     return;
   }
 
+  if (command === 'lock-group') {
+    const groupName = opts.group || opts.files.shift();
+    const res = lockGroup({
+      rootDir: opts.rootDir,
+      group: groupName,
+      files: opts.files,
+      tag: opts.tag,
+      policy: opts.policy,
+    });
+    console.log(`[CODE LOCK] Locked group "${res.group}" (${res.fileCount} files, tag: ${res.entry.tag})`);
+    return;
+  }
+
   if (command === 'verify' || command === 'status') {
     const res = verifyLock(opts);
     if (res.ok) {
-      console.log(`[CODE LOCK] OK — ${res.totalLocked} locked files intact (v${res.version}, baseline ${res.baselineCommit.slice(0, 7)})`);
+      const label = res.group ? `group "${res.group}" (${res.totalLocked} files)` : `${res.totalLocked} locked files`;
+      console.log(`[CODE LOCK] OK — ${label} intact (v${res.version}, baseline ${res.baselineCommit.slice(0, 7)})`);
       return;
     }
 
     console.error(`[CODE LOCK] VIOLATION DETECTED (v${res.version}, baseline ${res.baselineCommit.slice(0, 7)})`);
+    if (res.lockedGroupViolations?.length > 0) {
+      console.error(`  FROZEN SUBSYSTEM VIOLATION (${res.lockedGroupViolations.length}):`);
+      for (const v of res.lockedGroupViolations) {
+        console.error(`    - ${v.file} [locked group: ${v.groups.join(', ')}]`);
+      }
+    }
     if (res.modified.length > 0) {
       console.error(`  Modified locked files (${res.modified.length}):\n    - ${res.modified.join('\n    - ')}`);
     }
@@ -337,6 +523,9 @@ function main() {
     }
     console.error('');
     console.error('Only modify files/functions explicitly requested by the user.');
+    if (res.lockedGroupViolations?.length > 0) {
+      console.error('Frozen subsystem files require explicit user unlock permission and --unlock-group <name>.');
+    }
     console.error('To check an approved change: node scripts/code_lock.mjs verify --allow <file1,file2>');
     console.error('To re-seal after user-approved work: node scripts/code_lock.mjs seal <file1> [file2...]');
     process.exitCode = 1;
