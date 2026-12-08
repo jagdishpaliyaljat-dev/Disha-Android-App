@@ -608,11 +608,11 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   </h2>
                   <span className="text-[10px] font-bold text-slate-400">Questions / day</span>
                 </div>
-                <div className="grid grid-cols-7 gap-2 items-end h-28 pt-2">
+                <div className="grid grid-cols-7 gap-1 sm:gap-2 items-end h-28 pt-2">
                   {last7DaysData.map((day, idx) => {
                     const heightPct = day.total > 0 ? Math.max(14, Math.round((day.total / maxDailyCount) * 100)) : 6;
                     return (
-                      <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div key={day.date} className="min-w-0 flex flex-col items-center gap-1.5 h-full justify-end">
                         <span className="text-[10px] font-bold text-slate-500 tabular-nums">
                           {day.total > 0 ? day.total : ""}
                         </span>
@@ -626,7 +626,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                             }`}
                           />
                         </div>
-                        <span className="text-[10px] font-bold text-slate-400">{day.dayLabel}</span>
+                        <span className="text-[10px] font-bold text-slate-400 max-w-full truncate text-center">{day.dayLabel}</span>
                       </div>
                     );
                   })}

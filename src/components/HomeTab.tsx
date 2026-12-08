@@ -377,24 +377,24 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="text-center p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Attempted
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                     {attemptedCount}
                   </p>
                 </div>
-                <div className="text-center p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Accuracy
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-[#7045D8] dark:text-[#A78BFA] font-mono tabular-nums">
                     {accuracy}%
                   </p>
                 </div>
-                <div className="text-center p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Correct
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">

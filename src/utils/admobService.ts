@@ -231,6 +231,7 @@ const ADMOB_REWARD_HISTORY_KEY = 'disha_admob_reward_history';
 let currentConfig: AdMobConfig = { ...DEFAULT_ADMOB_CONFIG };
 let isInitialized = false;
 let isBannerActive = false;
+let isAppOpenInFlight = false;
 let currentBannerScreen: ScreenId | null = null;
 let hasCloudConfigSynced = false;
 let inFlightCloudFetch: Promise<AdMobConfig> | null = null;
@@ -866,8 +867,8 @@ export async function showBannerAd(
       adId: adUnitId,
       adSize: BannerAdSize.ADAPTIVE_BANNER,
       position: position,
-      // Keep bottom banner above the app's bottom navigation bar so tabs stay clickable
-      margin: position === BannerAdPosition.BOTTOM_CENTER ? 68 : 0,
+      // Keep bottom banner above the app's bottom navigation bar (including elevated Disha AI button)
+      margin: position === BannerAdPosition.BOTTOM_CENTER ? 76 : 0,
       isTesting: currentConfig.testMode,
     });
 
@@ -1165,18 +1166,20 @@ export async function triggerRewardedAd(
  * Triggers an App Open ad on cold start or app resume from background.
  */
 export async function showAppOpenAd(isProUser: boolean = false): Promise<boolean> {
-  await ensureAdMobConfigSynced();
-  if (isUserExemptFromAds(isProUser, currentConfig)) return false;
-  if (!checkCanShowAppOpen(lastAppOpenShownAt, currentConfig)) return false;
-
-  if (!Capacitor.isNativePlatform()) {
-    console.log('[AdMob Mock] App Open ad displayed (web preview).');
-    lastAppOpenShownAt = Date.now();
-    incrementDailyAdCount('appOpen');
-    return true;
-  }
-
+  if (isAppOpenInFlight) return false;
+  isAppOpenInFlight = true;
   try {
+    await ensureAdMobConfigSynced();
+    if (isUserExemptFromAds(isProUser, currentConfig)) return false;
+    if (!checkCanShowAppOpen(lastAppOpenShownAt, currentConfig)) return false;
+
+    if (!Capacitor.isNativePlatform()) {
+      console.log('[AdMob Mock] App Open ad displayed (web preview).');
+      lastAppOpenShownAt = Date.now();
+      incrementDailyAdCount('appOpen');
+      return true;
+    }
+
     if (!isInitialized) {
       await initializeAdMob(isProUser);
     }
@@ -1187,13 +1190,16 @@ export async function showAppOpenAd(isProUser: boolean = false): Promise<boolean
       adId: adUnitId,
     });
 
-    await AdMob.showAppOpen();
+    // Record cooldown timestamp before presenting so concurrent resume events cannot double-open
     lastAppOpenShownAt = Date.now();
+    await AdMob.showAppOpen();
     incrementDailyAdCount('appOpen');
     return true;
   } catch (err) {
     console.warn('[AdMob] Failed to display App Open ad:', err);
     return false;
+  } finally {
+    isAppOpenInFlight = false;
   }
 }
 

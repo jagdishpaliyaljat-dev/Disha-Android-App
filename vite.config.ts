@@ -311,7 +311,9 @@ export default defineConfig(({ command }) => {
       ],
     },
     build: {
-      target: 'es2020',
+      // Android 10 (API 29) stock System WebView ships Chromium 74, which fails with SyntaxError on ES2020 `?.` / `??`.
+      target: 'chrome74',
+      cssTarget: 'chrome74',
       cssMinify: true,
       modulePreload: false,
       chunkSizeWarningLimit: 1200,

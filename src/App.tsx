@@ -867,11 +867,23 @@ function AppContent({
     return () => clearInterval(timer);
   }, [syncAllNotifications]);
 
-  // Re-sync on app foreground / focus resume (15s cooldown to prevent focus+visibilitychange double-fire lag)
+  // Re-sync on app foreground / focus resume (15s cooldown to prevent focus+visibilitychange double-fire lag).
+  // App Open Ad only fires on true background->foreground visibility resume, never on native dialog window.focus returns.
   const lastForegroundSyncRef = React.useRef<number>(0);
+  const wasBackgroundedRef = React.useRef<boolean>(false);
+  const coldStartAppOpenAttemptedRef = React.useRef<boolean>(false);
   React.useEffect(() => {
-    const handleForeground = async () => {
+    const handleForeground = async (event?: Event) => {
+      if (document.visibilityState === "hidden") {
+        wasBackgroundedRef.current = true;
+        return;
+      }
       if (document.visibilityState === "visible") {
+        const isResumeFromBackground =
+          event?.type === "visibilitychange" && wasBackgroundedRef.current;
+        if (event?.type === "visibilitychange") {
+          wasBackgroundedRef.current = false;
+        }
         const now = Date.now();
         if (now - lastForegroundSyncRef.current < 15000) return;
         lastForegroundSyncRef.current = now;
@@ -884,7 +896,7 @@ function AppContent({
           Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
           userProfile?.id === "guest" ||
           safeGetLocalStorageItem("disha_guest_mode_active") === "true";
-        if (isAuthReady && hasSessionAccess && !isLoginOpen) {
+        if (isResumeFromBackground && isAuthReady && hasSessionAccess && !isLoginOpen) {
           try {
             const { fetchAdMobConfigFromCloud, showAppOpenAd } = await import("./utils/admobService");
             await fetchAdMobConfigFromCloud().catch(() => {});
@@ -902,21 +914,31 @@ function AppContent({
     };
   }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
 
-  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready)
+  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready, once per launch)
   React.useEffect(() => {
     const hasSessionAccess =
       Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
       userProfile?.id === "guest" ||
       safeGetLocalStorageItem("disha_guest_mode_active") === "true";
-    if (!isAuthReady || !isAdMobConfigReady || !hasSessionAccess || isLoginOpen) return;
+    if (
+      coldStartAppOpenAttemptedRef.current ||
+      !isAuthReady ||
+      !isAdMobConfigReady ||
+      !hasSessionAccess ||
+      isLoginOpen
+    ) {
+      return;
+    }
 
     const timer = setTimeout(() => {
+      if (coldStartAppOpenAttemptedRef.current) return;
+      coldStartAppOpenAttemptedRef.current = true;
       const isPro = Boolean(premium.isPremium);
       import("./utils/admobService").then(async ({ fetchAdMobConfigFromCloud, showAppOpenAd }) => {
         await fetchAdMobConfigFromCloud().catch(() => {});
         await showAppOpenAd(isPro).catch(() => {});
       });
-    }, 1500);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile, isLoginOpen]);
 
