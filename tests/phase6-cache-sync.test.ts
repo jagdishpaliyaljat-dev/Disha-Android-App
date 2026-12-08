@@ -26,6 +26,23 @@ import { parseRawMcqText } from '../src/utils/questionParser';
 import { supabase } from '../src/lib/supabase';
 import { Subject, Chapter, Topic, Question } from '../src/types';
 
+function createMockSelectBuilder(data: any[] = []) {
+  const queryResult = Promise.resolve({ data, error: null });
+  const mockBuilder: any = {
+    order: () => mockBuilder,
+    range: () => mockBuilder,
+    limit: () => mockBuilder,
+    is: () => mockBuilder,
+    eq: () => mockBuilder,
+    neq: () => mockBuilder,
+    then: queryResult.then.bind(queryResult),
+    catch: queryResult.catch.bind(queryResult),
+  };
+  return {
+    select: () => mockBuilder,
+  } as any;
+}
+
 describe('Phase 6: Local Cache Integrity & Production Readiness Audit', () => {
 
   beforeEach(async () => {
@@ -67,19 +84,7 @@ describe('Phase 6: Local Cache Integrity & Production Readiness Audit', () => {
       // Mock Supabase returning 0 records (clean-slate production database)
       const originalFrom = supabase.from;
       // @ts-ignore
-      supabase.from = (table: string) => {
-        const queryResult = Promise.resolve({ data: [], error: null });
-        const mockBuilder: any = {
-          order: () => mockBuilder,
-          range: () => mockBuilder,
-          limit: () => mockBuilder,
-          then: queryResult.then.bind(queryResult),
-          catch: queryResult.catch.bind(queryResult)
-        };
-        return {
-          select: () => mockBuilder
-        } as any;
-      };
+      supabase.from = () => createMockSelectBuilder([]);
 
       try {
         const syncResult = await syncCurriculumAuthoritative({ force: true });
@@ -132,19 +137,7 @@ describe('Phase 6: Local Cache Integrity & Production Readiness Audit', () => {
       // Mock Supabase returning 0 records
       const originalFrom = supabase.from;
       // @ts-ignore
-      supabase.from = (table: string) => {
-        const queryResult = Promise.resolve({ data: [], error: null });
-        const mockBuilder: any = {
-          order: () => mockBuilder,
-          range: () => mockBuilder,
-          limit: () => mockBuilder,
-          then: queryResult.then.bind(queryResult),
-          catch: queryResult.catch.bind(queryResult)
-        };
-        return {
-          select: () => mockBuilder
-        } as any;
-      };
+      supabase.from = () => createMockSelectBuilder([]);
 
       try {
         const syncResult = await syncCurriculumAuthoritative({ force: true });
@@ -414,22 +407,11 @@ Explanation: Missing all options.`;
       // @ts-ignore
       supabase.from = (table: string) => {
         if (table === 'subjects') {
-          return {
-            select: () => ({
-              order: () => Promise.resolve({
-                data: [
-                  { id: 'fresh-subj-1', name: 'Fresh Server Subject', hindi_name: 'ताज़ा विषय', order_index: 1 }
-                ],
-                error: null
-              })
-            })
-          } as any;
+          return createMockSelectBuilder([
+            { id: 'fresh-subj-1', name: 'Fresh Server Subject', hindi_name: 'ताज़ा विषय', order_index: 1 },
+          ]);
         }
-        return {
-          select: () => ({
-            order: () => Promise.resolve({ data: [], error: null })
-          })
-        } as any;
+        return createMockSelectBuilder([]);
       };
 
       try {

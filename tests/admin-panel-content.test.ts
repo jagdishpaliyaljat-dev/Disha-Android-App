@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
+import { supabase } from "../src/lib/supabase";
 import type { UserQuestionsStore } from "../src/types";
 import {
   isUserAdmin,
@@ -62,6 +63,22 @@ afterEach(() => {
 
 describe("Admin Panel — Content, SEO & Wiring", () => {
   describe("1. Banners", () => {
+    let bannerFromSpy: ReturnType<typeof vi.spyOn> | null = null;
+
+    beforeEach(() => {
+      bannerFromSpy = vi.spyOn(supabase, "from").mockImplementation((() => ({
+        upsert: async () => ({ error: null }),
+        delete: () => ({
+          eq: async () => ({ error: null }),
+        }),
+      })) as any);
+    });
+
+    afterEach(() => {
+      bannerFromSpy?.mockRestore();
+      bannerFromSpy = null;
+    });
+
     it("ADM-BAN-01 saveBanner creates with defaults and lists", async () => {
       const id = await saveBanner({ title: "Audit Banner", subtitle: "sub" } as any);
       expect(id).toBeTruthy();

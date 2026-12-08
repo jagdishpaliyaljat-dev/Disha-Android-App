@@ -25,7 +25,7 @@ function createMockStore(storeName: string, keyPath = "id") {
       return req;
     },
     put: (val: any) => {
-      const key = val[keyPath] || val.key || val.id || val.questionId || val.recordId || val.sessionId || val.eventId || val.testId || val.entityId || val.stagingId;
+      const key = val[keyPath] || val.recordKey || val.key || val.id || val.questionId || val.recordId || val.sessionId || val.eventId || val.testId || val.entityId || val.stagingId;
       map.set(String(key), val);
       const req: any = { result: key };
       setTimeout(() => req.onsuccess && req.onsuccess({ target: req }), 0);
@@ -69,6 +69,7 @@ function createMockStore(storeName: string, keyPath = "id") {
         objectStoreNames: {
           contains: () => true,
         },
+        close: () => {},
         createObjectStore: (name: string, opts: any) => createMockStore(name, opts?.keyPath),
         transaction: (stores: string | string[], mode: string) => {
           const tx: any = {

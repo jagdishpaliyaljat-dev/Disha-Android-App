@@ -276,7 +276,7 @@ describe("accuracyHeatmapService", () => {
     it("renders AdminAnalyticsDashboard with initialSection='heatmap'", () => {
       const html = renderToString(<AdminAnalyticsDashboard initialSection="heatmap" />);
       expect(html).toContain("Subject &amp; Topic Accuracy Heatmap");
-      expect(html).toContain("एक्यूरेसी हीटमैप");
+      expect(html).not.toContain("एक्यूरेसी हीटमैप");
     });
   });
 });

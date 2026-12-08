@@ -160,6 +160,9 @@ describe("Broadcast Notification Service Enhancements", () => {
     expect(rasResult.updatedNotifications[0].actionType).toBe("open_practice");
     expect(rasResult.updatedNotifications[0].actionData).toEqual({ tab: "topics" });
 
+    // Reset seen-broadcast tracking to simulate a separate REET user session
+    localStorage.removeItem("disha2020_seen_broadcast_ids_v1");
+
     const reetResult = mergeBroadcastsIntoUserNotifications([], broadcasts, "REET");
     expect(reetResult.updatedNotifications.length).toBe(1);
     expect(reetResult.updatedNotifications[0].id).toBe("b2");

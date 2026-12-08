@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+import { supabase } from "../src/lib/supabase";
 import type { UserQuestionsStore } from "../src/types";
 import {
   ADMIN_EMAILS,
@@ -158,7 +159,8 @@ describe("Admin Panel — Core Features & Functions", () => {
     it("ADM-DASH-01 reconciled counts reflect seeded custom syllabus", () => {
       const store = seedAdminStore(makeStore());
       const counts = getReconciledCurriculumCounts(store);
-      expect(counts.totalSubjects).toBe(1);
+      // Seeded custom subject + auto-included Current Affairs subject
+      expect(counts.totalSubjects).toBe(2);
       expect(counts.totalChapters).toBe(1);
       expect(counts.totalTopics).toBe(1);
       expect(counts.totalQuestions).toBeGreaterThanOrEqual(1);
@@ -432,10 +434,18 @@ describe("Admin Panel — Core Features & Functions", () => {
     });
 
     it("ADM-USR-08 deleteUserAccount removes from local directory", async () => {
-      const { setLocalUsersDirectory, deleteUserAccount } = await import("../src/utils/userManagementStorage");
+      const { setLocalUsersDirectory, deleteUserAccount, getLocalUsersDirectory } = await import("../src/utils/userManagementStorage");
       setLocalUsersDirectory([{ id: "u_del", name: "Del", email: "del@x.com", role: "student" } as any]);
-      await deleteUserAccount("u_del");
-      const { getLocalUsersDirectory } = await import("../src/utils/userManagementStorage");
+      const fromSpy = vi.spyOn(supabase, "from").mockImplementation((() => ({
+        delete: () => ({
+          eq: async () => ({ error: null }),
+        }),
+      })) as any);
+      try {
+        await deleteUserAccount("u_del");
+      } finally {
+        fromSpy.mockRestore();
+      }
       expect(getLocalUsersDirectory().some((u: any) => u.id === "u_del")).toBe(false);
     });
 

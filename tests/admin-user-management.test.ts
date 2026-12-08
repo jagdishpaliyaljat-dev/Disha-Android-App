@@ -15,6 +15,7 @@ const mockProfiles = Array.from({ length: 120 }, (_, i) => ({
 
 const upsertCalls: any[] = [];
 const updateCalls: any[] = [];
+let mockSessionUserId: string | null = null;
 
 function makeQuery() {
   let filtered: any[] = mockProfiles;
@@ -45,8 +46,11 @@ function makeQuery() {
 vi.mock("../src/lib/supabase", () => ({
   supabase: {
     from: () => makeQuery(),
+    rpc: async () => ({ data: null, error: null }),
     auth: {
-      getSession: async () => ({ data: { session: null } }),
+      getSession: async () => ({
+        data: { session: mockSessionUserId ? { user: { id: mockSessionUserId } } : null },
+      }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
   },
@@ -68,6 +72,7 @@ describe("Admin User Management — pagination & columns", () => {
     clearUserProfile();
     upsertCalls.length = 0;
     updateCalls.length = 0;
+    mockSessionUserId = null;
     saveUserProfile({ id: "admin1", name: "Admin", email: ADMIN_EMAILS[0], role: "student" } as any);
   });
 
@@ -103,7 +108,12 @@ describe("Admin User Management — pagination & columns", () => {
     expect(page3.lastVisible).toBeNull();
   });
 
-  it("ADM-USR-14 registerUserToDirectory upserts display_name/photo_url", async () => {
+  it("ADM-USR-14 registerUserToDirectory upserts display_name/photo_url for matching auth session", async () => {
+    // Without matching session, profile sync must skip remote upsert
+    await registerUserToDirectory({ id: "unauth_u", name: "Unauth", email: "unauth@x.com", role: "student" } as any);
+    expect(upsertCalls).toHaveLength(0);
+
+    mockSessionUserId = "new_u";
     await registerUserToDirectory({ id: "new_u", name: "New User", email: "new@x.com", photoURL: "https://img/new.png", role: "student" } as any);
     expect(upsertCalls).toHaveLength(1);
     expect(upsertCalls[0].display_name).toBe("New User");

@@ -271,12 +271,15 @@ Last updated: 2026-12-01 02:35 by Monetization & Revenue Intelligence Specialist
   - Upgraded `dompurify` `3.4.17 -> 3.5.1` (`package.json` `^3.5.1`, `pnpm-lock.yaml` updated incl. `jspdf` subdep) with user approval; `pnpm audit --prod` dropped from `10` to `8` vulnerabilities (`0` `dompurify` advisories remaining; only build-time PWA/Vite subdeps `cross-spawn`, `glob`, `minimatch`, `terser` remain). Verified `TSC_DOMPURIFY_OK` and `4/4` HTML/sanitization Vitest suites (`55/55` tests passed).
   - User confirmed Disha stays on Supabase Free plan (`auth_leaked_password_protection` HIBP toggle requires Supabase Pro+ and is accepted for Free tier).
 
+- 2026-12-08 (Full Test Suite Remediation — 128/128 Vitest + 4/4 Standalone Harnesses Passed): Repaired all 10 failing test files/mocks strictly inside `tests/` (`0` `src/` edits, preserving all RLS policies, auth session guards, UUID/anti-wipe protections, clean-slate zero-seed rules, and English-only UI assertions; keeping pushed `main` `5e52e46` `v1.0.160` APK code untouched):
+  - `tests/accuracy-heatmap.test.tsx`, `tests/admin-notification-broadcast.test.ts`, `tests/admin-panel-content.test.ts`, `tests/admin-panel-features.test.ts`, `tests/admin-user-management.test.ts`, `tests/ai-message-renderer.test.tsx`, `tests/phase3-medium-low-bugs.test.ts`, `tests/phase6-cache-sync.test.ts`, `tests/enterprise-rbac-staff-workflow.test.ts`, `tests/phase8_gap_remediation_test.ts`.
+  - Verified post-final-edit: `4/4` standalone `tsx` test harnesses passed (`phase1_sync_registry_test.ts`, `phase8_gap_remediation_test.ts` `8/8`, `strict_24h_sync_master_test.ts` `24/24`, `concurrency_1000_users_stress_test.ts` `1,000` users / `0` collisions) and `128/128` Vitest suites (`1208/1208` tests passed, exit code `0`) with `NODE_EXTRA_CA_CERTS` under `--no-file-parallelism --maxWorkers=1 --testTimeout=15000`.
+
 ## Open questions for user
-- Confirm when ready to commit & push changes to `main` (for GitHub Actions CI + signed release APK/AAB build) and whether/when to apply `20261203_scheduled_live_battles.sql` for Scheduled Live Battles.
+- Confirm whether to commit & push the `tests/`-only updates (`10` test files + `STATE.md`) to `main` (no `src/` changes, so no APK rebuild is needed for `v1.0.160`) and whether/when to apply `20261203_scheduled_live_battles.sql` for Scheduled Live Battles.
 
 ## Issues / Blockers
-- Full-project `tsc --noEmit --skipLibCheck` & `vite-plugin-pwa` `buildSW` SW generation should be confirmed in Linux x64 CI / GitHub Actions due to Termux memory/timeout ceiling.
-- `enterprise-rbac-staff-workflow.test.ts` fails 2/16 assertions against clean-slate live DB (expects seed rows); native Android APK instrumentation (Cashfree SDK, AdMob, Google One-Tap) requires GitHub Actions APK + device test.
+- Full-project `tsc --noEmit --skipLibCheck` & `vite-plugin-pwa` `buildSW` SW generation are heavier on Termux memory/timeout and best confirmed in GitHub Actions CI (`main` workflows verified green on `5e52e46`); native Android APK instrumentation (Cashfree SDK, AdMob, Google One-Tap) requires real/emulated device testing.
 
 ## Suggestions (out of scope)
 - Automated email / WhatsApp delivery of tax invoices on successful webhook processing.

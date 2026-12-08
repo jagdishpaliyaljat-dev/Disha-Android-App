@@ -1,4 +1,36 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+
+vi.mock("../src/lib/supabase", () => {
+  const createQuery = () => {
+    const res = Promise.resolve({ data: [], error: null });
+    const q: any = {
+      select: () => q,
+      insert: async () => ({ data: null, error: null }),
+      upsert: async () => ({ data: null, error: null }),
+      update: () => q,
+      delete: () => q,
+      eq: () => q,
+      neq: () => q,
+      is: () => q,
+      in: () => q,
+      or: () => q,
+      ilike: () => q,
+      order: () => q,
+      range: () => q,
+      limit: () => q,
+      maybeSingle: async () => ({ data: null, error: null }),
+      then: res.then.bind(res),
+      catch: res.catch.bind(res),
+    };
+    return q;
+  };
+  return {
+    isSupabaseConfigured: () => true,
+    supabase: {
+      from: () => createQuery(),
+    },
+  };
+});
 import { 
   ROLE_CONFIGS, 
   DEFAULT_ROLE_PERMISSIONS, 
@@ -178,12 +210,26 @@ describe("Staff Management Service & Lifecycle", { timeout: 25000 }, () => {
     setCachedStaffAuditLogs([]);
   });
 
-  it("initializes with default seed staff directory", async () => {
+  it("maintains clean-slate staff directory without synthetic seeds when cache is blank", async () => {
     const { staff } = await fetchStaffMembers();
-    expect(staff.length).toBeGreaterThan(0);
-    const superAdmin = staff.find(s => s.role === "super_admin");
-    expect(superAdmin).toBeDefined();
-    expect(superAdmin?.email).toBe("jagdishpaliyaljat@gmail.com");
+    expect(Array.isArray(staff)).toBe(true);
+    expect(staff).toHaveLength(0);
+    expect(staff.some(s => s.id?.startsWith("staff-seed-"))).toBe(false);
+
+    // Explicitly cached staff members remain retrievable cleanly
+    setCachedStaffMembers([{
+      id: "staff-real-1",
+      email: "jagdishpaliyaljat@gmail.com",
+      name: "Jagdish Paliyal",
+      displayName: "Jagdish Paliyal",
+      role: "super_admin",
+      status: "active",
+      permissions: DEFAULT_ROLE_PERMISSIONS.super_admin,
+      assignedSubjects: ["All Subjects"],
+      createdAt: new Date().toISOString(),
+    }]);
+    const refreshed = await fetchStaffMembers();
+    expect(refreshed.staff.some(s => s.email === "jagdishpaliyaljat@gmail.com")).toBe(true);
   });
 
   it("allows inviting a new staff member and records audit log", async () => {
@@ -266,10 +312,10 @@ describe("Question Review & Approval Workflow", { timeout: 25000 }, () => {
     setCachedReviewQuestions([]);
   });
 
-  it("initializes review queue with seed questions", async () => {
+  it("maintains clean-slate review queue without fake seed questions", async () => {
     const queue = await fetchReviewQueueQuestions();
-    expect(queue.length).toBeGreaterThan(0);
-    expect(queue.some(q => q.approvalStatus === "pending_review")).toBe(true);
+    expect(Array.isArray(queue)).toBe(true);
+    expect(queue.some(q => q.id?.startsWith("q_rev_seed_"))).toBe(false);
   });
 
   it("submits a newly authored question for review", async () => {

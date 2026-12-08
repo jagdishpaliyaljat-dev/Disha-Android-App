@@ -12,10 +12,11 @@ describe('PHASE 3: Medium & Low Severity Audit Bugs Verification (SUPA-08 to SUP
       const diagPath = path.resolve(__dirname, '../src/components/admin/AdminDiagnosticsSection.tsx');
       const content = fs.readFileSync(diagPath, 'utf8');
 
-      // Verifies questions query projects only hierarchy linkage fields
-      expect(content).toContain('.from("questions").select("id, subject_id, chapter_id, topic_id")');
+      // Verifies questions query projects only minimal diagnostic fields and excludes soft-deleted rows
+      expect(content).toContain('.from("questions").select("id, subject_id, chapter_id, topic_id, question, options, correct_answer").is("deleted_at", null)');
       // Must not query heavy content fields like full explanations or large JSON
       expect(content).not.toContain('.from("questions").select("*")');
+      expect(content).not.toMatch(/\.from\("questions"\)\.select\([^)]*explanation/);
     });
   });
 
