@@ -540,6 +540,7 @@ function AppContent({
 
   // Register Android FCM background push notifications once on native boot
   React.useEffect(() => {
+    let cancelled = false;
     let cleanup: (() => void) | undefined;
     import("./utils/nativePushService")
       .then(({ initNativePushNotifications }) =>
@@ -554,10 +555,15 @@ function AppContent({
         })
       )
       .then((fn) => {
-        cleanup = fn;
+        if (cancelled) {
+          fn?.();
+        } else {
+          cleanup = fn;
+        }
       })
       .catch(() => {});
     return () => {
+      cancelled = true;
       cleanup?.();
     };
   }, []);
@@ -636,13 +642,15 @@ function AppContent({
     }
     syncAllNotifications();
 
+    let cancelled = false;
     let unsubscribeBroadcast: (() => void) | undefined;
     let unsubscribeDirect: (() => void) | undefined;
 
     (async () => {
       try {
         const { subscribeToBroadcastAnnouncements, mergeBroadcastsIntoUserNotifications } = await import("./utils/broadcastNotificationService");
-        unsubscribeBroadcast = subscribeToBroadcastAnnouncements(
+        if (cancelled) return;
+        const unsub = subscribeToBroadcastAnnouncements(
           (newBroadcast) => {
             setNotifications((prev) => {
               const { updatedNotifications, newCount } = mergeBroadcastsIntoUserNotifications(
@@ -676,15 +684,21 @@ function AppContent({
             });
           }
         );
+        if (cancelled) {
+          unsub();
+        } else {
+          unsubscribeBroadcast = unsub;
+        }
       } catch (err) {
         console.warn("[App] Realtime broadcast setup error:", err);
       }
 
       // Direct notifications listener for this specific user
-      if (userProfile?.id) {
+      if (!cancelled && userProfile?.id) {
         try {
           const { subscribeToUserDirectNotifications, mergeDirectNotificationsIntoUserNotifications } = await import("./utils/directNotificationService");
-          unsubscribeDirect = subscribeToUserDirectNotifications(userProfile.id, (newDirectNotif) => {
+          if (cancelled) return;
+          const unsubDirect = subscribeToUserDirectNotifications(userProfile.id, (newDirectNotif) => {
             setNotifications((prev) => {
               const { updatedNotifications, newCount } = mergeDirectNotificationsIntoUserNotifications(prev, [newDirectNotif]);
               if (newCount > 0) {
@@ -702,18 +716,19 @@ function AppContent({
               return prev;
             });
           });
+          if (cancelled) {
+            unsubDirect();
+          } else {
+            unsubscribeDirect = unsubDirect;
+          }
         } catch (err) {
           console.warn("[App] Realtime direct notif setup error:", err);
         }
       }
-
-      return () => {
-        if (unsubscribeBroadcast) unsubscribeBroadcast();
-        if (unsubscribeDirect) unsubscribeDirect();
-      };
     })();
 
     return () => {
+      cancelled = true;
       if (unsubscribeBroadcast) unsubscribeBroadcast();
       if (unsubscribeDirect) unsubscribeDirect();
     };
@@ -2216,7 +2231,7 @@ function AppContent({
               safeRemoveSessionStorageItem("disha_oauth_redirect_pending");
               const deepLink = getAppDeepLinkFromSession(session.access_token, session.refresh_token);
               // Automatic handover to the installed Disha PYQ native app only when initiated by native app
-              console.info("[App] Handing over session to native app via deep link:", deepLink);
+              console.info("[App] Handing over session to native app via deep link:", deepLink.split("#")[0]);
               window.location.href = deepLink;
             }
           } catch {}
@@ -2723,12 +2738,27 @@ function AppContent({
             const mergedMcqs = Array.from(serverMcqsMap.values());
             const mergedCustomQs = Array.from(pendingCustomMap.values());
 
-            // 5. Shallow comparison to avoid redundant re-renders and loops
-            const subsEqual = mergedSubs.length === (prev.customSubjects || []).length;
-            const chapsEqual = mergedChaps.length === (prev.customChapters || []).length;
-            const topsEqual = mergedTops.length === (prev.customTopics || []).length;
-            const mcqsEqual = mergedMcqs.length === (prev.cloudCacheQuestions || []).length;
-            const customQsEqual = mergedCustomQs.length === (prev.customQuestions || []).length;
+            // 5. Signature comparison (lengths + start/mid/end content checksums) to avoid dropping in-place admin edits
+            const arrSig = (arr: any[], pick: (x: any) => string) => {
+              if (arr.length <= 120) return `${arr.length}:${arr.map(pick).join("|")}`;
+              const mid = Math.floor(arr.length / 2);
+              return `${arr.length}:${arr.slice(0, 50).map(pick).join("|")}:${arr.slice(mid - 15, mid + 15).map(pick).join("|")}:${arr.slice(-20).map(pick).join("|")}`;
+            };
+            const subsEqual =
+              arrSig(mergedSubs, (s) => `${s.id}:${s.name}:${s.order}`) ===
+              arrSig(prev.customSubjects || [], (s) => `${s.id}:${s.name}:${s.order}`);
+            const chapsEqual =
+              arrSig(mergedChaps, (c) => `${c.id}:${c.title}:${c.number}`) ===
+              arrSig(prev.customChapters || [], (c) => `${c.id}:${c.title}:${c.number}`);
+            const topsEqual =
+              arrSig(mergedTops, (t) => `${t.id}:${t.title}:${t.number}`) ===
+              arrSig(prev.customTopics || [], (t) => `${t.id}:${t.title}:${t.number}`);
+            const mcqsEqual =
+              arrSig(mergedMcqs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`) ===
+              arrSig(prev.cloudCacheQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`);
+            const customQsEqual =
+              arrSig(mergedCustomQs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`) ===
+              arrSig(prev.customQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`);
 
             if (subsEqual && chapsEqual && topsEqual && mcqsEqual && customQsEqual) {
               return prev; // No state change -> prevents re-render cascade
@@ -2742,7 +2772,7 @@ function AppContent({
               customQuestions: mergedCustomQs,
               cloudCacheQuestions: mergedMcqs,
             };
-            saveUserQuestionsStore(next);
+            queueMicrotask(() => saveUserQuestionsStore(next));
             return next;
           });
         }
@@ -2884,7 +2914,7 @@ function AppContent({
           ...prev,
           cloudCacheQuestions: Array.from(cacheMap.values()),
         };
-        saveUserQuestionsStore(nextStore);
+        queueMicrotask(() => saveUserQuestionsStore(nextStore));
         return nextStore;
       });
     }
@@ -4114,26 +4144,28 @@ function AppContent({
 
       {/* Disha AI Tutor Drawer / Modal */}
       {isAITutorOpen && !isUserBlocked && isFeatureEnabled('disha_ai') && (
-        <DishaAITutorModal
-          isOpen={isAITutorOpen}
-          onClose={() => {
-            setIsAITutorOpen(false);
-            setAiTutorContextQuestion(null);
-          }}
-          contextQuestion={aiTutorContextQuestion}
-          onClearContextQuestion={() => setAiTutorContextQuestion(null)}
-          onOpenApiSettings={() => setIsApiSettingsOpen(true)}
-          progressStore={progressStore}
-          chapters={combinedChapters}
-          subjects={combinedSubjects}
-          questions={combinedQuestions}
-          onStartSession={handleStartSession}
-          onNavigateTab={(tab) => {
-            if (isKnownTab(tab)) {
-              setActiveTab(tab as ActiveTab);
-            }
-          }}
-        />
+        <OverlayErrorBoundary viewName="Disha AI Tutor" onReset={() => setIsAITutorOpen(false)}>
+          <DishaAITutorModal
+            isOpen={isAITutorOpen}
+            onClose={() => {
+              setIsAITutorOpen(false);
+              setAiTutorContextQuestion(null);
+            }}
+            contextQuestion={aiTutorContextQuestion}
+            onClearContextQuestion={() => setAiTutorContextQuestion(null)}
+            onOpenApiSettings={() => setIsApiSettingsOpen(true)}
+            progressStore={progressStore}
+            chapters={combinedChapters}
+            subjects={combinedSubjects}
+            questions={combinedQuestions}
+            onStartSession={handleStartSession}
+            onNavigateTab={(tab) => {
+              if (isKnownTab(tab)) {
+                setActiveTab(tab as ActiveTab);
+              }
+            }}
+          />
+        </OverlayErrorBoundary>
       )}
 
       {/* Modals & Overlays */}
@@ -4568,11 +4600,13 @@ function AppContent({
       )}
 
       {/* Remote Version Control & Force Update Modal */}
-      <AppUpdateModal
-        isOpen={isUpdateModalOpen}
-        updateInfo={updateInfo}
-        onDismiss={() => setIsUpdateDismissed(true)}
-      />
+      <OverlayErrorBoundary viewName="App Update" onReset={() => setIsUpdateDismissed(true)}>
+        <AppUpdateModal
+          isOpen={isUpdateModalOpen}
+          updateInfo={updateInfo}
+          onDismiss={() => setIsUpdateDismissed(true)}
+        />
+      </OverlayErrorBoundary>
 
       {/* Global Maintenance Mode Gate (Respects admin bypass & active test safety) */}
       {appConfig.maintenance?.enabled &&
@@ -4611,10 +4645,12 @@ function AppContent({
 
       {/* Global Desktop Keyboard Shortcuts Modal */}
       {isKeyboardShortcutsOpen && (
-        <KeyboardShortcutsModal
-          isOpen={isKeyboardShortcutsOpen}
-          onClose={() => setIsKeyboardShortcutsOpen(false)}
-        />
+        <OverlayErrorBoundary viewName="Keyboard Shortcuts" onReset={() => setIsKeyboardShortcutsOpen(false)}>
+          <KeyboardShortcutsModal
+            isOpen={isKeyboardShortcutsOpen}
+            onClose={() => setIsKeyboardShortcutsOpen(false)}
+          />
+        </OverlayErrorBoundary>
       )}
 
 
@@ -4707,40 +4743,52 @@ function AppContent({
       )}
 
       {/* Student Direct Notification Interactive Alert Modal */}
-      <DirectNotificationAlertModal
-        notification={latestUnreadDirectNotification}
-        onDismiss={() => {
+      <OverlayErrorBoundary
+        viewName="Direct Notification"
+        onReset={() => {
           if (latestUnreadDirectNotification) {
             setDismissedDirectAlertId(latestUnreadDirectNotification.id);
           }
         }}
-        onMarkAsRead={(id) => {
-          setNotifications((prev) =>
-            prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-          );
-        }}
-      />
+      >
+        <DirectNotificationAlertModal
+          notification={latestUnreadDirectNotification}
+          onDismiss={() => {
+            if (latestUnreadDirectNotification) {
+              setDismissedDirectAlertId(latestUnreadDirectNotification.id);
+            }
+          }}
+          onMarkAsRead={(id) => {
+            setNotifications((prev) =>
+              prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+            );
+          }}
+          onNavigateTab={(tab) => React.startTransition(() => setActiveTab(tab))}
+        />
+      </OverlayErrorBoundary>
 
       {/* Testbook-style Single Question SEO Deep-Link Landing */}
       {seoLandingQuestion && (
-        <QuestionLandingModal
-          question={seoLandingQuestion}
-          onClose={closeSeoLandingQuestion}
-          onExplainWithAI={(q) => {
-            setAiTutorContextQuestion(q);
-            setIsAITutorOpen(true);
-          }}
-          onPracticeTopic={(topicId, chapterId, subjectId) => {
-            setSeoLandingQuestion(null);
-            if (subjectId) setSelectedSubjectId(subjectId);
-            if (chapterId) setSelectedChapterId(chapterId);
-            if (topicId) setSelectedTopicId(topicId);
-            setActiveTab("topics");
-            if (typeof window !== "undefined") {
-              window.history.replaceState({}, document.title, "/topics");
-            }
-          }}
-        />
+        <OverlayErrorBoundary viewName="SEO Question Landing" onReset={closeSeoLandingQuestion}>
+          <QuestionLandingModal
+            question={seoLandingQuestion}
+            onClose={closeSeoLandingQuestion}
+            onExplainWithAI={(q) => {
+              setAiTutorContextQuestion(q);
+              setIsAITutorOpen(true);
+            }}
+            onPracticeTopic={(topicId, chapterId, subjectId) => {
+              setSeoLandingQuestion(null);
+              if (subjectId) setSelectedSubjectId(subjectId);
+              if (chapterId) setSelectedChapterId(chapterId);
+              if (topicId) setSelectedTopicId(topicId);
+              setActiveTab("topics");
+              if (typeof window !== "undefined") {
+                window.history.replaceState({}, document.title, "/topics");
+              }
+            }}
+          />
+        </OverlayErrorBoundary>
       )}
 
       </React.Suspense>

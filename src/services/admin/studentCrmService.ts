@@ -369,6 +369,7 @@ export async function fetchStudent360Profile(
           },
           payments: canViewPayments ? (d.payments || []) : [],
           can_view_payments: canViewPayments && Boolean(d.can_view_payments),
+          activity_logs: Array.isArray(d.activity_logs) ? d.activity_logs : [],
           support_tickets: Array.isArray(d.support_tickets) ? d.support_tickets.map(mapSupportTicketRow) : [],
           entitlement_overrides: Array.isArray(d.entitlement_overrides) ? d.entitlement_overrides.map(mapOverrideRow) : [],
         } as Student360Profile;

@@ -381,10 +381,10 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
   };
 }
 
-function getTopProvider(providerBreakdown: Record<string, { calls: number; tokens: number; costUsd: number }>): string {
+function getTopProvider(providerBreakdown: Record<string, { count: number; totalTokens: number }>): string {
   const entries = Object.entries(providerBreakdown);
   if (entries.length === 0) return "none";
-  entries.sort((a, b) => b[1].calls - a[1].calls);
+  entries.sort((a, b) => b[1].count - a[1].count);
   return entries[0][0];
 }
 

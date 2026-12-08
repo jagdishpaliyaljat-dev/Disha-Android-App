@@ -587,10 +587,10 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <Clock className="w-4 h-4 text-[#7045D8]" /> Recent App Activity (Screen, Duration &amp; Action)
             </h4>
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-              {(!Array.isArray((data as any).activity_logs) || (data as any).activity_logs.length === 0) ? (
+              {(!Array.isArray(data.activity_logs) || data.activity_logs.length === 0) ? (
                 <p className="text-xs text-slate-400">No recent in-app activity recorded yet.</p>
               ) : (
-                (data as any).activity_logs.map((act: any) => {
+                data.activity_logs.map((act) => {
                   const secs = Number(act.duration_seconds || 0);
                   const durText =
                     secs >= 60

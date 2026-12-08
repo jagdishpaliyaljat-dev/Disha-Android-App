@@ -113,7 +113,15 @@ export default defineConfig(({ command }) => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/src\//, /^\/@vite\//, /^\/node_modules\//],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/src\//,
+            /^\/@vite\//,
+            /^\/node_modules\//,
+            /^\/checkout/,
+            /^\/payment-return/,
+            /^\/auth-callback/,
+          ],
           runtimeCaching: [
             {
               urlPattern: /\/api\/(?:quiz-assets\/(?:curriculum|bundle\/[^/?]+|pyq-papers|live-tests)|live-tests\/[^/?]+)\?.*v=/i,
@@ -223,7 +231,9 @@ export default defineConfig(({ command }) => {
               },
             },
             {
-              urlPattern: ({ request }) => request.mode === 'navigate',
+              urlPattern: ({ request, url }) =>
+                request.mode === 'navigate' &&
+                !/^\/(?:api|checkout|payment-return|auth-callback)/i.test(url.pathname),
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'pages-cache',
@@ -231,20 +241,6 @@ export default defineConfig(({ command }) => {
                 expiration: {
                   maxEntries: 50,
                   maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-                },
-              },
-            },
-            {
-              urlPattern: /\/(topics|profile|study|analytics|dashboard|tests|live|vault|news|settings|admin|about|privacy|terms|disclaimer)/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'core-routes-cache',
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
                 },
               },
             },

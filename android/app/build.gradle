@@ -7,8 +7,8 @@ android {
         applicationId "com.rajexam.prep"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 143
-        versionName "1.0.159"
+        versionCode 144
+        versionName "1.0.160"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -33,12 +33,10 @@ android {
     }
     buildTypes {
         debug {
-            if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
-                signingConfig signingConfigs.release
-            }
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
                 signingConfig signingConfigs.release

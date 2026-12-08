@@ -17,6 +17,13 @@ interface RawHtmlArticleViewerProps {
  * - Anchor IDs for smooth Table of Contents synchronization
  * - Rigorous DOMPurify Sanitization against XSS
  */
+function getPurifyInstance() {
+  if ((DOMPurify as any)?.sanitize) return DOMPurify;
+  if ((DOMPurify as any)?.default?.sanitize) return (DOMPurify as any).default;
+  if (typeof DOMPurify === "function" && typeof window !== "undefined") return (DOMPurify as any)(window);
+  return null;
+}
+
 export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
   htmlContent,
   className = "",
@@ -27,19 +34,12 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
   const sanitizedHtml = React.useMemo(() => {
     if (!htmlContent) return "";
     try {
-      const purify = (DOMPurify as any)?.sanitize
-        ? DOMPurify
-        : (DOMPurify as any)?.default?.sanitize
-        ? (DOMPurify as any).default
-        : typeof DOMPurify === "function" && typeof window !== "undefined"
-        ? (DOMPurify as any)(window)
-        : null;
+      const purify = getPurifyInstance();
 
       if (purify && typeof purify.sanitize === "function") {
         return purify.sanitize(htmlContent, {
-          ADD_TAGS: ["style"],
           ADD_ATTR: ["target", "rel", "id", "class"],
-          FORBID_TAGS: ["script", "iframe", "object", "embed"],
+          FORBID_TAGS: ["script", "style", "iframe", "object", "embed"],
         });
       }
     } catch (e) {
@@ -222,7 +222,8 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
-              const safeAnswerHtml = DOMPurify.sanitize(answerHtml);
+              const purify = getPurifyInstance();
+              const safeAnswerHtml = purify ? purify.sanitize(answerHtml) : "";
               current.innerHTML = `
                 <button type="button" class="rx-faq-header" aria-expanded="${faqIndex === 1 ? "true" : "false"}">
                   <span class="rx-faq-header-left">
@@ -239,10 +240,14 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
               `;
 
               const headerBtn = current.querySelector(".rx-faq-header");
-              headerBtn?.addEventListener("click", () => {
-                const isOpen = current.classList.toggle("is-open");
-                headerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-              });
+              if (headerBtn) {
+                const onFaqClick = () => {
+                  const isOpen = current.classList.toggle("is-open");
+                  headerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+                };
+                headerBtn.addEventListener("click", onFaqClick);
+                cleanups.push(() => headerBtn.removeEventListener("click", onFaqClick));
+              }
             }
           }
         }

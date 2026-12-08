@@ -101,16 +101,22 @@ async function isAuthorizedAdmin(adminClient: any, req: Request): Promise<{ ok: 
 
   let profileRole = "";
   let staffRole = "";
+  let staffStatus = "active";
   try {
     const { data: profile } = await adminClient
       .from("profiles")
-      .select("role, staff_role")
+      .select("role, staff_role, staff_status")
       .eq("id", user.id)
       .maybeSingle();
     profileRole = String(profile?.role || "").toLowerCase();
     staffRole = String(profile?.staff_role || "").toLowerCase();
+    staffStatus = String(profile?.staff_status || "active").toLowerCase();
   } catch {
     // Non-fatal
+  }
+
+  if (staffStatus === "suspended") {
+    return { ok: false, status: 403, error: "Staff account is suspended" };
   }
 
   const appRole = String(user.app_metadata?.role || "").toLowerCase();
@@ -307,10 +313,20 @@ Deno.serve(async (req: Request) => {
 
   const action = String(body?.action || "chat").trim();
 
-  // ---- Public / Student AI Chat Proxy (never exposes keys) ----
+  // ---- Authenticated Student / Admin AI Chat Proxy (never exposes keys) ----
   if (action === "chat") {
-    const clientIp = String(req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
-    if (isChatRateLimited(clientIp)) {
+    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!token) {
+      return json({ error: "Authentication required for AI chat" }, 401);
+    }
+    const { data: chatAuthData, error: chatAuthErr } = await adminClient.auth.getUser(token);
+    const chatUser = chatAuthData?.user;
+    if (chatAuthErr || !chatUser || chatUser.is_anonymous) {
+      return json({ error: "Valid signed-in account required for AI chat" }, 401);
+    }
+
+    if (isChatRateLimited(chatUser.id)) {
       return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
     }
 

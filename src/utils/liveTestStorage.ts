@@ -138,7 +138,7 @@ export async function fetchLiveTests(): Promise<LiveTest[]> {
           durationMinutes: Number(row.duration_minutes) || 120,
           totalMarks: Number(row.total_marks) || 200,
           marksPerQuestion: Number(row.marks_per_question) || 2,
-          negativeMarking: Number(row.negative_marking) || 0.66,
+          negativeMarking: row.negative_marking != null && Number.isFinite(Number(row.negative_marking)) ? Number(row.negative_marking) : 0.66,
           questionCount: Number(row.question_count) || (Array.isArray(row.questions) ? row.questions.length : 0),
           questions: Array.isArray(row.questions) ? row.questions : [],
           instructions: row.instructions || "",
@@ -172,15 +172,24 @@ export async function fetchLiveTests(): Promise<LiveTest[]> {
 export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title: string }): Promise<LiveTest[]> {
   const current = loadLocalLiveTests();
   const idx = current.findIndex((t) => t.id === test.id);
-  const questions = Array.isArray(test.questions) ? deduplicateQuestions(test.questions) : [];
+  const existing = idx >= 0 ? current[idx] : undefined;
+  const questions = Array.isArray(test.questions)
+    ? deduplicateQuestions(test.questions)
+    : (existing && Array.isArray(existing.questions) ? existing.questions : []);
 
   const updatedTest: LiveTest = {
-    ...current[idx],
+    ...(existing || {}),
     ...test,
+    examCategory: test.examCategory || existing?.examCategory || "RAS Pre",
+    status: test.status || existing?.status || "draft",
+    durationMinutes: test.durationMinutes ?? existing?.durationMinutes ?? 60,
+    totalMarks: test.totalMarks ?? existing?.totalMarks ?? 200,
+    marksPerQuestion: test.marksPerQuestion ?? existing?.marksPerQuestion ?? 2,
+    negativeMarking: test.negativeMarking ?? existing?.negativeMarking ?? 0.66,
     questions,
     updatedAt: new Date().toISOString(),
     questionCount: questions.length,
-    createdAt: idx >= 0 && current[idx]?.createdAt ? current[idx].createdAt : (test.createdAt || new Date().toISOString()),
+    createdAt: existing?.createdAt ? existing.createdAt : (test.createdAt || new Date().toISOString()),
   };
 
   let newList: LiveTest[];
@@ -206,7 +215,7 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
       duration_minutes: Number(updatedTest.durationMinutes) || 120,
       total_marks: Number(updatedTest.totalMarks) || 200,
       marks_per_question: Number(updatedTest.marksPerQuestion) || 2,
-      negative_marking: Number(updatedTest.negativeMarking) || 0.66,
+      negative_marking: updatedTest.negativeMarking != null && Number.isFinite(Number(updatedTest.negativeMarking)) ? Number(updatedTest.negativeMarking) : 0.66,
       question_count: updatedTest.questionCount,
       questions: updatedTest.questions,
       instructions: updatedTest.instructions || "",
@@ -278,16 +287,27 @@ export function saveLocalLiveSubmissions(subs: LiveTestSubmission[]): void {
 export async function fetchLiveTestSubmissions(testId?: string): Promise<LiveTestSubmission[]> {
   if (isSupabaseConfigured()) {
     try {
-      let query = supabase
-        .from("live_test_submissions")
-        .select("*")
-        .order("score", { ascending: false });
+      let data: any[] | null = null;
+      let error: any = null;
+      const rpcRes = await supabase.rpc("get_live_test_leaderboard", {
+        p_test_id: testId || null,
+      });
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        data = rpcRes.data;
+      } else {
+        let query = supabase
+          .from("live_test_submissions")
+          .select("submission_id,test_id,user_id,user_name,test_title,score,total_marks,correct_count,wrong_count,unattempted_count,unattempted_e_count,completely_blank_count,blank_penalty,is_rpsc_disqualified,accuracy,time_spent_seconds,submitted_at")
+          .order("score", { ascending: false });
 
-      if (testId) {
-        query = query.eq("test_id", testId);
+        if (testId) {
+          query = query.eq("test_id", testId);
+        }
+
+        const fallbackRes = await query;
+        data = fallbackRes.data;
+        error = fallbackRes.error;
       }
-
-      const { data, error } = await query;
       if (!error && Array.isArray(data)) {
         const mappedSubs: LiveTestSubmission[] = data.map((r: any, idx: number) => ({
           submissionId: r.submission_id,
@@ -523,7 +543,35 @@ export async function gradeAndSubmitLiveTestDirectly(options: DirectGradeOptions
     }
   }
 
-  // 2. Grade each question
+  // 2. Guard against grading with sanitized student-facing questions that lack answer keys
+  const lacksAnswerKeys =
+    testQuestions.length > 0 &&
+    testQuestions.every((q) => typeof q.correctIndex !== "number" && typeof (q as any).correct_answer !== "number");
+  if (lacksAnswerKeys) {
+    return {
+      success: false,
+      submission: {
+        submissionId,
+        testId,
+        testTitle,
+        userId: userProfile?.id || "guest",
+        userName: userProfile?.name || "Student",
+        userEmail: userProfile?.email || undefined,
+        score: 0,
+        totalMarks,
+        correctCount: 0,
+        wrongCount: 0,
+        unattemptedCount: testQuestions.length,
+        accuracy: 0,
+        timeSpentSeconds,
+        submittedAt: new Date().toISOString(),
+      },
+      results: {},
+      error: "Unable to reach grading server. Please reconnect and submit again.",
+    };
+  }
+
+  // 3. Grade each question
   const results: Record<string, { selectedIndex: number; isCorrect: boolean; correctIndex: number; explanation?: string; importantFact?: string }> = {};
   let correctCount = 0;
   let wrongCount = 0;

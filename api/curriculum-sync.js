@@ -29,8 +29,7 @@ function isAllowedOrigin(origin) {
       parsed.protocol === "https:" &&
       parsed.origin === origin &&
       !parsed.port &&
-      parsed.hostname.endsWith(".vercel.app") &&
-      parsed.hostname.length > ".vercel.app".length
+      /^disha[a-z0-9-]*\.vercel\.app$/i.test(parsed.hostname)
     );
   } catch {
     return false;

@@ -214,6 +214,17 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   const [consecutiveStreak, setConsecutiveStreak] = useState<number>(0);
   const [maxStreak, setMaxStreak] = useState<number>(0);
   const [showReviewPrompt, setShowReviewPrompt] = useState<boolean>(false);
+  const hasLoggedCompletionRef = useRef<boolean>(false);
+  const confettiIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confettiIntervalRef.current) {
+        clearInterval(confettiIntervalRef.current);
+        confettiIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (isCompleted && !isProfileAuthenticated(userProfile) && !hasPromptedGuestLoginRef.current) {
@@ -228,6 +239,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   // ASO Booster: Auto trigger 5-star Play Store review prompt on high score completion
   useEffect(() => {
     if (isCompleted) {
+      if (isLiveTestSession && isSubmittingLiveTest) return;
+      if (hasLoggedCompletionRef.current) return;
+      hasLoggedCompletionRef.current = true;
+
       // Google AdMob: Check frequency & trigger Interstitial if eligible
       const isPro = isAdFreeEntitled(userProfile);
       import('../utils/admobService').then(({ recordQuizCompletionAndMaybeShowAd }) => {
@@ -236,8 +251,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
       const resultEntries = Object.values(sessionResults);
       const totalAttempted = resultEntries.filter((r) => r.selectedIndex !== 4).length;
-      const totalCorrect = resultEntries.filter((r) => r.isCorrect).length;
-      const accuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+      const totalCorrect = serverLiveSubmission
+        ? Number(serverLiveSubmission.correctCount ?? 0)
+        : resultEntries.filter((r) => r.isCorrect).length;
+      const accuracy = serverLiveSubmission
+        ? Number(serverLiveSubmission.accuracy ?? 0)
+        : totalAttempted > 0
+          ? Math.round((totalCorrect / totalAttempted) * 100)
+          : 0;
 
       // Track quiz_complete in GA4
       trackQuizComplete(
@@ -252,8 +273,12 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       // Persist attempt & activity to Supabase (non-blocking)
       if (isSupabaseConfigured() && userProfile?.id && !userProfile.id.startsWith("guest")) {
         const platform = isNativePlatform() ? "android" : "web";
-        const wrongCount = Math.max(0, totalAttempted - totalCorrect);
-        const skippedCount = Math.max(0, questions.length - totalAttempted);
+        const wrongCount = serverLiveSubmission
+          ? Number(serverLiveSubmission.wrongCount ?? 0)
+          : Math.max(0, totalAttempted - totalCorrect);
+        const skippedCount = serverLiveSubmission
+          ? Number(serverLiveSubmission.unattemptedCount ?? 0)
+          : Math.max(0, questions.length - totalAttempted);
         supabase
           .from("quiz_attempts")
           .insert({
@@ -296,7 +321,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         return () => clearTimeout(timer);
       }
     }
-  }, [isCompleted]);
+  }, [isCompleted, isLiveTestSession, isSubmittingLiveTest, serverLiveSubmission]);
 
   // Auto-advance state for Test Mode
   const [isAdvancing, setIsAdvancing] = useState(false);
@@ -1364,7 +1389,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             }
 
             if (data.results && typeof data.results === "object") {
-              const gradedSessionResults: Record<string, { selectedIndex: number; isCorrect: boolean; isSubmitted: boolean }> = {};
+              const gradedSessionResults: Record<string, { selectedIndex: number; isCorrect: boolean; isUnattemptedE?: boolean; isSubmitted: boolean }> = {};
               const gradedQMeta: Record<string, { correctIndex: number; explanation?: string; importantFact?: string }> = {};
 
               Object.entries(data.results as Record<string, any>).forEach(([qId, r]) => {
@@ -1376,28 +1401,32 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   };
                 }
                 if (typeof r?.selectedIndex === "number" && r.selectedIndex >= 0) {
-                  const wasCorrect = Boolean(r.isCorrect);
+                  const isUnattemptedE = r.selectedIndex === 4;
+                  const wasCorrect = !isUnattemptedE && Boolean(r.isCorrect);
                   gradedSessionResults[qId] = {
                     selectedIndex: r.selectedIndex,
                     isCorrect: wasCorrect,
+                    isUnattemptedE,
                     isSubmitted: true,
                   };
-                  const qObj = questions.find((item) => item.id === qId);
-                  recordQuestionAttempt(
-                    {
-                      questionId: qId,
-                      testId: session.testId,
-                      subjectId: session.subjectId,
-                      chapterId: qObj?.chapterId || session.chapterId || "",
-                      topicId: qObj?.topicId || session.topicId || "",
-                      timeTakenSeconds: questionTimes[qId] || 1,
-                      isCorrect: wasCorrect,
-                      selectedOption: optionLabels[r.selectedIndex] || String(r.selectedIndex),
-                      correctOption: optionLabels[r.correctIndex] || String(r.correctIndex),
-                    },
-                    { isAdminPreview: session.isAdminPreview }
-                  );
-                  onUpdateProgress(qId, wasCorrect, r.selectedIndex);
+                  if (!isUnattemptedE) {
+                    const qObj = questions.find((item) => item.id === qId);
+                    recordQuestionAttempt(
+                      {
+                        questionId: qId,
+                        testId: session.testId,
+                        subjectId: session.subjectId,
+                        chapterId: qObj?.chapterId || session.chapterId || "",
+                        topicId: qObj?.topicId || session.topicId || "",
+                        timeTakenSeconds: questionTimes[qId] || 1,
+                        isCorrect: wasCorrect,
+                        selectedOption: optionLabels[r.selectedIndex] || String(r.selectedIndex),
+                        correctOption: optionLabels[r.correctIndex] || String(r.correctIndex),
+                      },
+                      { isAdminPreview: session.isAdminPreview }
+                    );
+                    onUpdateProgress(qId, wasCorrect, r.selectedIndex);
+                  }
                 }
               });
 
@@ -1421,10 +1450,15 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         }
       }
 
+      const totalUnattemptedE = resultEntries.filter((r) => r.selectedIndex === 4).length;
+      const totalCompletelyBlank = Math.max(0, questions.length - totalAttempted - totalUnattemptedE);
+
       if (session.isPYQ || session.pyqDetails || (session.source as any) === "pyq" || session.testType === "pyq") {
         const marksPerQ = session.marksPerQuestion || 1;
         const negMarksPerQ = session.negativeMarking ?? Number((marksPerQ / 3).toFixed(2));
-        const rawScore = totalCorrect * marksPerQ - totalWrong * negMarksPerQ;
+        const blankPenaltyPerQ = Number((marksPerQ / 3).toFixed(2));
+        const blankPenalty = Number((totalCompletelyBlank * blankPenaltyPerQ).toFixed(2));
+        const rawScore = totalCorrect * marksPerQ - totalWrong * negMarksPerQ - blankPenalty;
         const finalScore = Number(rawScore.toFixed(2));
         const paperId = session.pyqDetails?.id || session.testId || session.title;
         const paperTitle = session.pyqDetails?.title || session.title;
@@ -1460,7 +1494,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       // Save unified Smart Test Result and Study Session Log locally
       const smartMarksPerQ = session.marksPerQuestion || (isLiveTestSession ? 2 : 1);
       const smartNegMarksPerQ = session.negativeMarking ?? (isLiveTestSession ? 0.66 : Number((smartMarksPerQ / 3).toFixed(2)));
-      const rawSmartScore = totalCorrect * smartMarksPerQ - totalWrong * smartNegMarksPerQ;
+      const smartBlankPenaltyPerQ = Number((smartMarksPerQ / 3).toFixed(2));
+      const smartBlankPenalty = Number((totalCompletelyBlank * smartBlankPenaltyPerQ).toFixed(2));
+      const rawSmartScore = totalCorrect * smartMarksPerQ - totalWrong * smartNegMarksPerQ - smartBlankPenalty;
       const finalSmartScore = Number(rawSmartScore.toFixed(2));
 
       const smartRecord: any = {
@@ -1508,13 +1544,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
+    if (confettiIntervalRef.current) clearInterval(confettiIntervalRef.current);
     const interval: any = setInterval(function() {
       const timeLeft = animationEnd - Date.now();
-      if (timeLeft <= 0) return clearInterval(interval);
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        if (confettiIntervalRef.current === interval) confettiIntervalRef.current = null;
+        return;
+      }
       const particleCount = 50 * (timeLeft / duration);
       confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
       confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
     }, 250);
+    confettiIntervalRef.current = interval;
   };
 
   // ────────────────── STANDARD PRACTICE MODE HANDLERS ──────────────────
@@ -3660,8 +3702,8 @@ interface RedesignedLiveAndPYQTestViewProps {
   setCurrentIndex: (idx: number) => void;
   selectedOptionIndex: number | null;
   setSelectedOptionIndex: (idx: number | null) => void;
-  sessionResults: Record<string, { selectedIndex: number; isCorrect: boolean; isSubmitted: boolean }>;
-  setSessionResults: React.Dispatch<React.SetStateAction<Record<string, { selectedIndex: number; isCorrect: boolean; isSubmitted: boolean }>>>;
+  sessionResults: Record<string, { selectedIndex: number; isCorrect: boolean; isUnattemptedE?: boolean; isSubmitted: boolean }>;
+  setSessionResults: React.Dispatch<React.SetStateAction<Record<string, { selectedIndex: number; isCorrect: boolean; isUnattemptedE?: boolean; isSubmitted: boolean }>>>;
   reviewStates: Record<string, boolean>;
   setReviewStates: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   visitedStates: Record<string, boolean>;
@@ -3718,6 +3760,21 @@ function RedesignedLiveAndPYQTestView({
   onMarkAnswerRecorded,
   onOpenReport,
 }: RedesignedLiveAndPYQTestViewProps) {
+  const liveAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (liveAutoAdvanceTimerRef.current) {
+        clearTimeout(liveAutoAdvanceTimerRef.current);
+        liveAutoAdvanceTimerRef.current = null;
+      }
+    };
+  }, []);
+  useEffect(() => {
+    if (liveAutoAdvanceTimerRef.current) {
+      clearTimeout(liveAutoAdvanceTimerRef.current);
+      liveAutoAdvanceTimerRef.current = null;
+    }
+  }, [currentIndex]);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPaletteDrawer, setShowPaletteDrawer] = useState(false);
   const [shareData, setShareData] = useState<ShareData | null>(null);
@@ -3875,7 +3932,9 @@ function RedesignedLiveAndPYQTestView({
     // Auto-advance to next question in Test Mode after a brief visual confirmation
     if (currentIndex < totalQuestions - 1) {
       const targetIdx = currentIndex + 1;
-      setTimeout(() => {
+      if (liveAutoAdvanceTimerRef.current) clearTimeout(liveAutoAdvanceTimerRef.current);
+      liveAutoAdvanceTimerRef.current = setTimeout(() => {
+        liveAutoAdvanceTimerRef.current = null;
         setCurrentIndex(targetIdx);
       }, 280);
     }
@@ -4825,8 +4884,8 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
     const list = questions.filter((q) => {
       const res = sessionResults[q.id];
       if (filter === "correct") return res?.isCorrect === true;
-      if (filter === "wrong") return res && !res.isCorrect;
-      if (filter === "skipped") return !res;
+      if (filter === "wrong") return res && !res.isCorrect && res.selectedIndex !== 4;
+      if (filter === "skipped") return !res || res.selectedIndex === 4;
       return true;
     });
     const deduped = new Map<string, Question>();

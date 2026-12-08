@@ -202,8 +202,8 @@ export default async function handler(req, res) {
   <meta name="twitter:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
   <meta name="twitter:image:alt" content="${escapeHtml(pageTitle)}" />
 
-  <script type="application/ld+json">${JSON.stringify(qaSchema)}</script>
-  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
+  <script type="application/ld+json">${JSON.stringify(qaSchema).replace(/</g, "\\u003c")}</script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c")}</script>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 760px; margin: 32px auto; color: #0f172a; background: #f8fafc;">
   <main style="background: #ffffff; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0;">

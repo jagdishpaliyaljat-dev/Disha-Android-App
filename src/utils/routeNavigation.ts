@@ -45,6 +45,14 @@ export function isKnownTab(tab: string): tab is ActiveTab {
  * Resolves any browser pathname and query parameters into a structured, validated navigation state.
  * Handles kebab-case URLs, aliases, nested parameters, and gracefully catches invalid paths (404).
  */
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function resolvePathToNavigationState(
   pathname: string = "/",
   searchParams?: URLSearchParams
@@ -67,7 +75,7 @@ export function resolvePathToNavigationState(
   else if (cleanPath === "/news" || cleanPath.startsWith("/news/")) {
     tab = "news";
     const subParts = cleanPath.slice("/news".length).split("/").filter(Boolean);
-    articleSlug = subParts[0] ? decodeURIComponent(subParts[0]) : null;
+    articleSlug = subParts[0] ? safeDecodeURIComponent(subParts[0]) : null;
   }
   // 3. Test Series (supports /test-series, /test_series, /series)
   else if (
@@ -79,16 +87,16 @@ export function resolvePathToNavigationState(
     const parts = cleanPath.split("/").filter(Boolean);
     const coachingIdx = parts.indexOf("coaching");
     if (coachingIdx !== -1 && parts[coachingIdx + 1]) {
-      coachingId = decodeURIComponent(parts[coachingIdx + 1]);
+      coachingId = safeDecodeURIComponent(parts[coachingIdx + 1]);
     }
     const examIdx = parts.indexOf("exam");
     if (examIdx !== -1 && parts[examIdx + 1]) {
-      examId = decodeURIComponent(parts[examIdx + 1]);
+      examId = safeDecodeURIComponent(parts[examIdx + 1]);
     }
     const seriesIdx = parts.indexOf("series");
     // Only treat series as an ID param if it follows an earlier keyword or comes after exam
     if (seriesIdx !== -1 && parts[seriesIdx + 1] && seriesIdx !== 0) {
-      seriesId = decodeURIComponent(parts[seriesIdx + 1]);
+      seriesId = safeDecodeURIComponent(parts[seriesIdx + 1]);
     }
   }
   // 4. Topics / Curriculum / Subjects
@@ -119,7 +127,7 @@ export function resolvePathToNavigationState(
   else if (cleanPath.startsWith("/exam/")) {
     tab = "pyq_vault";
     const subParts = cleanPath.slice("/exam".length).split("/").filter(Boolean);
-    examId = subParts[0] ? decodeURIComponent(subParts[0]) : null;
+    examId = subParts[0] ? safeDecodeURIComponent(subParts[0]) : null;
   }
   // 6. Live Tests & Mock Tests
   else if (

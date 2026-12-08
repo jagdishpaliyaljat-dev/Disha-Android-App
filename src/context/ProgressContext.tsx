@@ -12,6 +12,8 @@ const ProgressContext = createContext<ProgressContextType | undefined>(undefined
 
 export const ProgressProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [progressStore, setProgressStore] = useState<ProgressStore>(() => loadProgressFromStorage());
+  const progressStoreRef = useRef<ProgressStore>(progressStore);
+  progressStoreRef.current = progressStore;
   const pendingPersistStoreRef = useRef<ProgressStore | null>(null);
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -54,56 +56,57 @@ export const ProgressProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [flushPendingPersist]);
 
   const toggleBookmark = useCallback((questionId: string, tag?: BookmarkReasonTag | null) => {
-    updateProgress((prev) => {
-      const defaultProgress: QuestionProgress = {
-        status: "unattempted",
-        stage: 0,
-        nextReviewAt: "",
-        wrongCount: 0,
-        bookmarked: false,
-        lastAnsweredAt: null,
-      };
-      const existing = prev[questionId] || defaultProgress;
-      const newStatus = tag !== undefined ? true : !existing.bookmarked;
-      const nextTag = tag === null
-        ? undefined
-        : tag !== undefined
-        ? tag
-        : newStatus
-        ? existing.bookmarkTag
-        : undefined;
-      
-      // Persist in local IndexedDB bookmarks repository and sync to Supabase
-      import("../utils/localDatabaseEngine").then(({ setLocalBookmark }) => {
-        import("../lib/supabase").then(({ supabase, isSupabaseConfigured }) => {
-          if (isSupabaseConfigured()) {
-            supabase.auth.getUser().then(({ data: { user } }) => {
-              const uid = user?.id || "guest";
-              setLocalBookmark(questionId, newStatus, uid, nextTag).catch(() => {});
-              if (user?.id) {
-                import("../utils/supabaseSyncService").then(({ toggleBookmarkInSupabase }) => {
-                  toggleBookmarkInSupabase(questionId, newStatus, user.id).catch(() => {});
-                }).catch(() => {});
-              }
-            }).catch(() => {
-              setLocalBookmark(questionId, newStatus, "guest", nextTag).catch(() => {});
-            });
-          } else {
-            setLocalBookmark(questionId, newStatus, "guest", nextTag).catch(() => {});
-          }
-        }).catch(() => {});
-      }).catch(() => {});
+    const defaultProgress: QuestionProgress = {
+      status: "unattempted",
+      stage: 0,
+      nextReviewAt: "",
+      wrongCount: 0,
+      bookmarked: false,
+      lastAnsweredAt: null,
+    };
+    const prevSnapshot = progressStoreRef.current[questionId] || defaultProgress;
+    const computedStatus = tag !== undefined ? true : !prevSnapshot.bookmarked;
+    const computedTag = tag === null
+      ? undefined
+      : tag !== undefined
+      ? tag
+      : computedStatus
+      ? prevSnapshot.bookmarkTag
+      : undefined;
 
+    updateProgress((prev) => {
+      const existing = prev[questionId] || defaultProgress;
       return {
         ...prev,
         [questionId]: {
           ...existing,
-          bookmarked: newStatus,
-          bookmarkTag: nextTag,
+          bookmarked: computedStatus,
+          bookmarkTag: computedTag,
           updatedAt: new Date().toISOString(),
         },
       };
     });
+
+    // Persist outside React state updater so StrictMode double-invocations never duplicate writes
+    import("../utils/localDatabaseEngine").then(({ setLocalBookmark }) => {
+      import("../lib/supabase").then(({ supabase, isSupabaseConfigured }) => {
+        if (isSupabaseConfigured()) {
+          supabase.auth.getUser().then(({ data: { user } }) => {
+            const uid = user?.id || "guest";
+            setLocalBookmark(questionId, computedStatus, uid, computedTag).catch(() => {});
+            if (user?.id) {
+              import("../utils/supabaseSyncService").then(({ toggleBookmarkInSupabase }) => {
+                toggleBookmarkInSupabase(questionId, computedStatus, user.id).catch(() => {});
+              }).catch(() => {});
+            }
+          }).catch(() => {
+            setLocalBookmark(questionId, computedStatus, "guest", computedTag).catch(() => {});
+          });
+        } else {
+          setLocalBookmark(questionId, computedStatus, "guest", computedTag).catch(() => {});
+        }
+      }).catch(() => {});
+    }).catch(() => {});
   }, [updateProgress]);
 
   return (

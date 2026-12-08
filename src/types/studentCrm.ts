@@ -191,6 +191,16 @@ export interface StudentAuditEntry {
   createdAt: string;
 }
 
+export interface StudentActivityLogItem {
+  id: string;
+  screen: string;
+  action: string;
+  details?: string | null;
+  duration_seconds: number;
+  started_at: string;
+  ended_at?: string | null;
+}
+
 export interface Student360Profile {
   profile: {
     id: string;
@@ -220,6 +230,7 @@ export interface Student360Profile {
     last_login_at: string;
   };
   sessions: StudentSessionItem[];
+  activity_logs?: StudentActivityLogItem[];
   practice_attempts: StudentPracticeAttemptItem[];
   attempt_summary: {
     total_attempts: number;

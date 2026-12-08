@@ -267,7 +267,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
           },
         ];
   const jsonLdHtml = schemasToEmit
-    .map((schema) => `  <script type="application/ld+json">${JSON.stringify(schema)}</script>`)
+    .map((schema) => `  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`)
     .join("\n");
 
   const gscVerify = (process.env.VITE_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || "").trim();
@@ -331,8 +331,9 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
     let filter = "";
     if (cleanRoute.startsWith("/exam/")) {
       const examKey = cleanRoute.replace("/exam/", "").replace(/-/g, " ").trim();
-      if (examKey) {
-        filter = `&exam=ilike.*${encodeURIComponent(examKey.split(" ")[0])}*`;
+      const firstToken = examKey.split(" ")[0].replace(/[,()*]/g, "").trim();
+      if (firstToken) {
+        filter = `&exam=ilike.*${encodeURIComponent(firstToken)}*`;
       }
     }
     const resp = await fetch(
@@ -655,11 +656,22 @@ export default async function handler(req, res) {
 
   const sanitizeArticleHtml = (rawHtml) => {
     if (typeof rawHtml !== "string" || !rawHtml.trim()) return "";
+    const decodeEntities = (str) =>
+      str
+        .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16) || 32))
+        .replace(/&#([0-9]+);?/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10) || 32));
     return rawHtml
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button)[^>]*\/?\s*>/gi, "")
-      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
+      .replace(/\s+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\b(href|src|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+        const rawVal = dq ?? sq ?? uq ?? "";
+        const normalized = decodeEntities(rawVal).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
+        if (/^(javascript|vbscript|data:text\/html):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
+          return `${attr}="#"`;
+        }
+        return match;
+      });
   };
 
   const renderArticleBodyHtml = (art) => {

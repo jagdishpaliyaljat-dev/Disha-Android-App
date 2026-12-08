@@ -373,7 +373,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       });
     }
     fetchPaymentGatewayConfigFromCloud().then(setGateway).catch(() => {});
-  }, [isOpen, defaultSelectedId, premium.isPremium, isAlreadyActiveAndLocked, currentUser]);
+  }, [isOpen, defaultSelectedId, premium.isPremium, isAlreadyActiveAndLocked, currentUser?.id]);
 
   // Pre-warm newly selected plan when user switches tabs (1 Week / 1 Month / 12 Months)
   useEffect(() => {
@@ -542,7 +542,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
   // Realtime subscription listener for instant activation without manual refresh
   useEffect(() => {
-    if (!cashfreeOrderId || !currentUser?.id || status !== "verifying") return;
+    if (!cashfreeOrderId || !currentUser?.id || (status !== "verifying" && status !== "ready_to_pay")) return;
 
     let isMounted = true;
     let fallbackTimer: any = null;
@@ -588,12 +588,16 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     // 10-12s fallback verification query to Edge Function
     fallbackTimer = setTimeout(async () => {
       if (!isMounted) return;
-      console.log("[Cashfree] 10s fallback verification triggered for:", cashfreeOrderId);
-      const res = cashfreeIsAutoPay && cashfreeSubscriptionId
-        ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
-        : await verifyCashfreeOrder(cashfreeOrderId);
-      if (res.success || res.isPremium) {
-        handleActivationSuccess();
+      try {
+        console.log("[Cashfree] 10s fallback verification triggered for:", cashfreeOrderId);
+        const res = cashfreeIsAutoPay && cashfreeSubscriptionId
+          ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
+          : await verifyCashfreeOrder(cashfreeOrderId);
+        if (res.success || res.isPremium) {
+          handleActivationSuccess();
+        }
+      } catch (err) {
+        console.warn("[Cashfree] Fallback verification failed:", err);
       }
     }, 11000);
 
@@ -672,15 +676,15 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     try {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("is_premium, vip_expiry, premium_plan_id")
+        .select("is_premium, vip_expiry, premium_until, premium_plan_id")
         .eq("id", currentUser.id)
         .maybeSingle();
 
       if (profile?.is_premium) {
-        const isExpired =
-          profile.vip_expiry &&
-          new Date(profile.vip_expiry).getTime() < Date.now();
-        if (!isExpired) {
+        const expiryStr = profile.vip_expiry || profile.premium_until;
+        const expiryMs = expiryStr ? new Date(expiryStr).getTime() : NaN;
+        const isValidFutureExpiry = Number.isFinite(expiryMs) && expiryMs > Date.now();
+        if (isValidFutureExpiry) {
           triggerSuccessCelebration();
           window.dispatchEvent(
             new CustomEvent("disha_subscription_updated", {
@@ -790,7 +794,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       userEmail: currentUser.email,
       userName: currentUser.name,
       planId: selectedPlan.id,
-      amount: Number(selectedPlan.amount),
+      amount: Number(effectiveAmount),
       utrNumber: utr.trim(),
     });
     if (res.success) {
@@ -1172,6 +1176,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         <span>Waiting for automatic payment confirmation...</span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={handleVerifyPayment}
+                        className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Verify Payment Status</span>
+                      </button>
                       {lastCheckoutUrl && (
                         <button
                           type="button"
@@ -1412,7 +1424,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     </button>
                   </div>
                   <span className="text-[11px] text-slate-500 dark:text-purple-200/60">
-                    ₹{selectedPlan?.amount} • {gateway?.upi?.payeeName}
+                    ₹{effectiveAmount} • {gateway?.upi?.payeeName}
                   </span>
                 </div>
               )}

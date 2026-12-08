@@ -268,6 +268,17 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
             });
           }
         } catch {}
+        // Best-effort background FCM/Web push for the target student
+        try {
+          supabase.functions?.invoke?.("send-fcm-push", {
+            body: {
+              mode: "direct",
+              targetUserId: user.user_id,
+              title: data.title,
+              message: data.message,
+            },
+          })?.catch?.(() => {});
+        } catch {}
       }
       setNotifTitle("");
       setNotifMessage("");

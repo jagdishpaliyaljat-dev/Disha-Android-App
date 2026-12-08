@@ -118,7 +118,20 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
             const updated = {
               isPremium: true,
               planId: sub.plan_id,
-              planName: sub.plan_id === "monthly" ? "1 Month Pass" : sub.plan_id === "yearly" ? "1 Year Super Pass" : "Lifetime VIP",
+              planName:
+                sub.plan_id === "trial_weekly" || sub.plan_id === "weekly"
+                  ? "1 Week Trial Pass"
+                  : sub.plan_id === "monthly"
+                  ? "1 Month Pass"
+                  : sub.plan_id === "quarterly"
+                  ? "3 Months Pass"
+                  : sub.plan_id === "half_yearly"
+                  ? "6 Months Pass"
+                  : sub.plan_id === "yearly"
+                  ? "1 Year Super Pass"
+                  : sub.plan_id === "lifetime"
+                  ? "Lifetime VIP"
+                  : "VIP Pass",
               expiresAt: sub.expires_at,
               daysLeft,
               isInRenewalWindow: isEligibleForRenewal,

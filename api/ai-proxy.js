@@ -46,6 +46,31 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const authHeader = String(req.headers?.authorization || '').trim();
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!bearerToken) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return res.status(503).json({ error: 'Authentication verifier not configured' });
+  }
+  try {
+    const authRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${bearerToken}`,
+        apikey: supabaseAnonKey,
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!authRes.ok) {
+      return res.status(401).json({ error: 'Invalid or expired session token' });
+    }
+  } catch {
+    return res.status(401).json({ error: 'Unable to verify session token' });
+  }
+
   const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
     .split(',')[0]
     .trim();

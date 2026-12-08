@@ -25,7 +25,7 @@ import type {
 
 export const LOCAL_DB_NAME = "disha2020-db-v1";
 export const LEGACY_DB_NAME = "quizpro-db-v4";
-export const LOCAL_DB_VERSION = 1;
+export const LOCAL_DB_VERSION = 2;
 
 // 17 Unified Stores
 export const STORES = {
@@ -169,7 +169,39 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
       const request = window.indexedDB.open(LOCAL_DB_NAME, LOCAL_DB_VERSION);
 
       request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
-        const db = (event.target as IDBOpenDBRequest).result;
+        const req = event.target as IDBOpenDBRequest;
+        const db = req.result;
+        const tx = req.transaction;
+        const oldVersion = event.oldVersion || 0;
+
+        const upgradeStoreToUserCompositeKey = (
+          storeName: string,
+          rawIdField: string,
+          setupIndexes: (s: IDBObjectStore) => void
+        ) => {
+          if (!db.objectStoreNames.contains(storeName)) {
+            const s = db.createObjectStore(storeName, { keyPath: "recordKey" });
+            setupIndexes(s);
+            return;
+          }
+          if (oldVersion < 2 && tx) {
+            const oldStore = tx.objectStore(storeName);
+            const getReq = oldStore.getAll();
+            getReq.onsuccess = () => {
+              const rows = Array.isArray(getReq.result) ? getReq.result : [];
+              db.deleteObjectStore(storeName);
+              const newStore = db.createObjectStore(storeName, { keyPath: "recordKey" });
+              setupIndexes(newStore);
+              for (const row of rows) {
+                if (!row || typeof row !== "object") continue;
+                const uid = String(row.userId || "guest");
+                const rawId = String(row[rawIdField] || "");
+                if (!rawId) continue;
+                newStore.put({ ...row, recordKey: row.recordKey || `${uid}_${rawId}` });
+              }
+            };
+          }
+        };
 
         // 1. subjects
         if (!db.objectStoreNames.contains(STORES.SUBJECTS)) {
@@ -230,27 +262,24 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
           s.createIndex("by_syncStatus", "syncStatus", { unique: false });
         }
 
-        // 9. wrong_questions
-        if (!db.objectStoreNames.contains(STORES.WRONG_QUESTIONS)) {
-          const s = db.createObjectStore(STORES.WRONG_QUESTIONS, { keyPath: "questionId" });
+        // 9. wrong_questions (user-scoped composite key prevents cross-account overwrite)
+        upgradeStoreToUserCompositeKey(STORES.WRONG_QUESTIONS, "questionId", (s) => {
           s.createIndex("by_userId", "userId", { unique: false });
           s.createIndex("by_topicId", "topicId", { unique: false });
           s.createIndex("by_reviewStatus", "reviewStatus", { unique: false });
-        }
+        });
 
-        // 10. bookmarks
-        if (!db.objectStoreNames.contains(STORES.BOOKMARKS)) {
-          const s = db.createObjectStore(STORES.BOOKMARKS, { keyPath: "questionId" });
+        // 10. bookmarks (user-scoped composite key)
+        upgradeStoreToUserCompositeKey(STORES.BOOKMARKS, "questionId", (s) => {
           s.createIndex("by_userId", "userId", { unique: false });
           s.createIndex("by_syncStatus", "syncStatus", { unique: false });
-        }
+        });
 
-        // 11. test_results
-        if (!db.objectStoreNames.contains(STORES.TEST_RESULTS)) {
-          const s = db.createObjectStore(STORES.TEST_RESULTS, { keyPath: "testId" });
+        // 11. test_results (user-scoped composite key)
+        upgradeStoreToUserCompositeKey(STORES.TEST_RESULTS, "testId", (s) => {
           s.createIndex("by_userId", "userId", { unique: false });
           s.createIndex("by_createdAt", "createdAt", { unique: false });
-        }
+        });
 
         // 12. revision_history
         if (!db.objectStoreNames.contains(STORES.REVISION_HISTORY)) {
@@ -267,12 +296,11 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
           s.createIndex("by_date", "date", { unique: false });
         }
 
-        // 14. syllabus_progress
-        if (!db.objectStoreNames.contains(STORES.SYLLABUS_PROGRESS)) {
-          const s = db.createObjectStore(STORES.SYLLABUS_PROGRESS, { keyPath: "entityId" });
+        // 14. syllabus_progress (user-scoped composite key)
+        upgradeStoreToUserCompositeKey(STORES.SYLLABUS_PROGRESS, "entityId", (s) => {
           s.createIndex("by_userId", "userId", { unique: false });
           s.createIndex("by_subjectId", "subjectId", { unique: false });
-        }
+        });
 
         // 15. sync_queue
         if (!db.objectStoreNames.contains(STORES.SYNC_QUEUE)) {
@@ -309,10 +337,12 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
 
       request.onerror = (event: Event) => {
         console.warn("[LocalDB] Error opening IndexedDB:", (event.target as IDBOpenDBRequest).error);
+        dbOpeningPromise = null;
         resolve(null);
       };
     } catch (err) {
       console.warn("[LocalDB] Exception opening IndexedDB:", err);
+      dbOpeningPromise = null;
       resolve(null);
     }
   });
@@ -355,11 +385,16 @@ async function migrateFromLegacyQuizProDB(targetDb: IDBDatabase): Promise<void> 
           });
 
           if (allItems && allItems.length > 0) {
-            const writeTx = targetDb.transaction(storeName, "readwrite");
-            const writeStore = writeTx.objectStore(storeName);
-            for (const item of allItems) {
-              writeStore.put(item);
-            }
+            await new Promise<void>((res, rej) => {
+              const writeTx = targetDb.transaction(storeName, "readwrite");
+              const writeStore = writeTx.objectStore(storeName);
+              for (const item of allItems) {
+                writeStore.put(item);
+              }
+              writeTx.oncomplete = () => res();
+              writeTx.onerror = () => rej(writeTx.error);
+              writeTx.onabort = () => rej(writeTx.error);
+            });
           }
         } catch (_) {}
       }
@@ -387,7 +422,19 @@ function getMemoryStore(storeName: string): Map<any, any> {
 
 function extractKey(val: any): any {
   if (!val || typeof val !== "object") return undefined;
-  return val.id ?? val.key ?? val.eventId ?? val.sessionId ?? val.entityId ?? val.examId;
+  return (
+    val.id ??
+    val.key ??
+    val.eventId ??
+    val.sessionId ??
+    val.entityId ??
+    val.examId ??
+    val.attemptId ??
+    val.questionId ??
+    val.testId ??
+    val.recordId ??
+    val.stagingId
+  );
 }
 
 export async function idbGet<T = any>(storeName: StoreName, key: IDBValidKey): Promise<T | null> {
@@ -748,10 +795,13 @@ export async function setLocalBookmark(
   bookmarkTag?: string
 ): Promise<void> {
   const now = Date.now();
-  const existing = await idbGet<LocalBookmarkRecord>(STORES.BOOKMARKS, questionId);
-  const record: LocalBookmarkRecord = {
+  const uid = userId || "guest";
+  const recordKey = `${uid}_${questionId}`;
+  const existing = await idbGet<LocalBookmarkRecord & { recordKey?: string }>(STORES.BOOKMARKS, recordKey);
+  const record: LocalBookmarkRecord & { recordKey: string } = {
+    recordKey,
     questionId,
-    userId,
+    userId: uid,
     bookmarked,
     bookmarkTag: bookmarked ? (bookmarkTag !== undefined ? bookmarkTag : existing?.bookmarkTag) : undefined,
     createdAt: existing?.createdAt || now,
@@ -761,7 +811,7 @@ export async function setLocalBookmark(
   await idbPut(STORES.BOOKMARKS, record);
 
   await enqueueSyncEvent({
-    userId,
+    userId: uid,
     eventType: "bookmark",
     entityId: questionId,
     operation: "upsert",
@@ -769,9 +819,13 @@ export async function setLocalBookmark(
   });
 }
 
-export async function isLocalBookmarked(questionId: string): Promise<boolean> {
-  const res = await idbGet<LocalBookmarkRecord>(STORES.BOOKMARKS, questionId);
-  return Boolean(res?.bookmarked);
+export async function isLocalBookmarked(questionId: string, userId?: string): Promise<boolean> {
+  if (userId) {
+    const res = await idbGet<LocalBookmarkRecord>(STORES.BOOKMARKS, `${userId}_${questionId}`);
+    return Boolean(res?.bookmarked);
+  }
+  const all = await idbGetAll<LocalBookmarkRecord>(STORES.BOOKMARKS);
+  return all.some((b) => b.questionId === questionId && b.bookmarked);
 }
 
 export async function getAllLocalBookmarks(userId?: string): Promise<LocalBookmarkRecord[]> {
@@ -783,9 +837,13 @@ export async function getAllLocalBookmarks(userId?: string): Promise<LocalBookma
 
 // Wrong Questions
 export async function recordLocalWrongQuestion(record: LocalWrongQuestionRecord): Promise<void> {
-  const existing = await idbGet<LocalWrongQuestionRecord>(STORES.WRONG_QUESTIONS, record.questionId);
-  const consolidated: LocalWrongQuestionRecord = {
+  const uid = record.userId || "guest";
+  const recordKey = `${uid}_${record.questionId}`;
+  const existing = await idbGet<LocalWrongQuestionRecord & { recordKey?: string }>(STORES.WRONG_QUESTIONS, recordKey);
+  const consolidated: LocalWrongQuestionRecord & { recordKey: string } = {
     ...record,
+    userId: uid,
+    recordKey,
     wrongCount: existing ? (existing.wrongCount || 0) + 1 : (record.wrongCount || 1),
     lastWrongAt: Date.now(),
     reviewStatus: "needs_review",
@@ -803,16 +861,19 @@ export async function recordLocalWrongQuestion(record: LocalWrongQuestionRecord)
 }
 
 export async function removeLocalWrongQuestion(questionId: string, userId: string): Promise<void> {
-  const existing = await idbGet<LocalWrongQuestionRecord>(STORES.WRONG_QUESTIONS, questionId);
+  const uid = userId || "guest";
+  const recordKey = `${uid}_${questionId}`;
+  const existing = await idbGet<LocalWrongQuestionRecord & { recordKey?: string }>(STORES.WRONG_QUESTIONS, recordKey);
   if (existing) {
-    const updated: LocalWrongQuestionRecord = {
+    const updated: LocalWrongQuestionRecord & { recordKey: string } = {
       ...existing,
+      recordKey,
       reviewStatus: "mastered",
       syncStatus: "pending",
     };
     await idbPut(STORES.WRONG_QUESTIONS, updated);
     await enqueueSyncEvent({
-      userId,
+      userId: uid,
       eventType: "wrong_question",
       entityId: questionId,
       operation: "upsert",
@@ -830,15 +891,17 @@ export async function getLocalWrongQuestions(userId?: string): Promise<LocalWron
 
 // Test Results
 export async function saveLocalTestResult(testResult: SmartTestRecord, userId: string): Promise<void> {
+  const uid = userId || "guest";
   const record = {
     ...testResult,
-    userId,
+    recordKey: `${uid}_${testResult.testId}`,
+    userId: uid,
     syncStatus: "pending" as const,
   };
   await idbPut(STORES.TEST_RESULTS, record);
 
   await enqueueSyncEvent({
-    userId,
+    userId: uid,
     eventType: "test_result",
     entityId: testResult.testId,
     operation: "append",
@@ -898,14 +961,16 @@ export async function getLocalStudyLogs(userId?: string): Promise<LocalStudyLogR
 
 // Syllabus Progress
 export async function setLocalSyllabusProgress(prog: LocalSyllabusProgressRecord): Promise<void> {
-  await idbPut(STORES.SYLLABUS_PROGRESS, prog);
+  const uid = prog.userId || "guest";
+  const record = { ...prog, userId: uid, recordKey: `${uid}_${prog.entityId}` };
+  await idbPut(STORES.SYLLABUS_PROGRESS, record);
 
   await enqueueSyncEvent({
-    userId: prog.userId,
+    userId: uid,
     eventType: "syllabus_progress",
     entityId: prog.entityId,
     operation: "upsert",
-    payload: prog,
+    payload: record,
   });
 }
 
@@ -1005,7 +1070,8 @@ export async function markLocalEntitiesSynced(events: SyncQueueEvent[]): Promise
           break;
         }
         case "wrong_question": {
-          const rec = await idbGet<LocalWrongQuestionRecord>(STORES.WRONG_QUESTIONS, evt.entityId);
+          const key = `${evt.userId || "guest"}_${evt.entityId}`;
+          const rec = await idbGet<LocalWrongQuestionRecord>(STORES.WRONG_QUESTIONS, key);
           if (rec) {
             rec.syncStatus = "synced";
             await idbPut(STORES.WRONG_QUESTIONS, rec);
@@ -1013,7 +1079,8 @@ export async function markLocalEntitiesSynced(events: SyncQueueEvent[]): Promise
           break;
         }
         case "test_result": {
-          const rec = await idbGet<SmartTestRecord & { syncStatus?: string }>(STORES.TEST_RESULTS, evt.entityId);
+          const key = `${evt.userId || "guest"}_${evt.entityId}`;
+          const rec = await idbGet<SmartTestRecord & { syncStatus?: string }>(STORES.TEST_RESULTS, key);
           if (rec) {
             rec.syncStatus = "synced";
             await idbPut(STORES.TEST_RESULTS, rec);
@@ -1021,7 +1088,8 @@ export async function markLocalEntitiesSynced(events: SyncQueueEvent[]): Promise
           break;
         }
         case "bookmark": {
-          const rec = await idbGet<LocalBookmarkRecord>(STORES.BOOKMARKS, evt.entityId);
+          const key = `${evt.userId || "guest"}_${evt.entityId}`;
+          const rec = await idbGet<LocalBookmarkRecord>(STORES.BOOKMARKS, key);
           if (rec) {
             rec.syncStatus = "synced";
             await idbPut(STORES.BOOKMARKS, rec);
@@ -1045,7 +1113,8 @@ export async function markLocalEntitiesSynced(events: SyncQueueEvent[]): Promise
           break;
         }
         case "syllabus_progress": {
-          const rec = await idbGet<LocalSyllabusProgressRecord>(STORES.SYLLABUS_PROGRESS, evt.entityId);
+          const key = `${evt.userId || "guest"}_${evt.entityId}`;
+          const rec = await idbGet<LocalSyllabusProgressRecord>(STORES.SYLLABUS_PROGRESS, key);
           if (rec) {
             rec.syncStatus = "synced";
             await idbPut(STORES.SYLLABUS_PROGRESS, rec);
@@ -1209,13 +1278,14 @@ export async function migrateLegacyLocalStorageToIndexedDB(userId = "guest"): Pr
         }
         if (prog.status === "wrong") {
           await idbPut(STORES.WRONG_QUESTIONS, {
+            recordKey: `${userId}_${qId}`,
             questionId: qId,
             userId,
             wrongCount: prog.wrongCount || 1,
             lastWrongAt: prog.lastAnsweredAt ? new Date(prog.lastAnsweredAt).getTime() : now,
             reviewStatus: "needs_review",
             syncStatus: "pending",
-          } as LocalWrongQuestionRecord);
+          } as LocalWrongQuestionRecord & { recordKey: string });
         }
         if (prog.stage !== undefined) {
           await idbPut(STORES.REVISION_HISTORY, {

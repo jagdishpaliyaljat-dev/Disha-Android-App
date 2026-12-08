@@ -458,7 +458,7 @@ export function AdminNewsSection({
     setAiGenerating(true);
     try {
       const creds = getActiveAICredentials();
-      if (!creds.isConfigured) {
+      if (!creds.configured) {
         throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
       const prompt = `Write a well-structured exam-prep news/current-affairs article for Indian competitive exams (${aiExamTarget || "RPSC / CET / SSC"}).
@@ -490,7 +490,6 @@ Return ONLY valid JSON with keys: title, excerpt, content (HTML or markdown para
         slug: slugBase,
         tags: Array.isArray(parsed.tags) ? parsed.tags : [],
         category: aiCategory || "General",
-        examTarget: aiExamTarget || "ALL",
         language: (aiLanguage as any) || "hi",
         status: "draft",
       });
@@ -515,7 +514,7 @@ Return ONLY valid JSON with keys: title, excerpt, content (HTML or markdown para
     setAiGenerating(true);
     try {
       const creds = getActiveAICredentials();
-      if (!creds.isConfigured) {
+      if (!creds.configured) {
         throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
       }
       const prompt = `Optimize SEO metadata for this competitive exam article.

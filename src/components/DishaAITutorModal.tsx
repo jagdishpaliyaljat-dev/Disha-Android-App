@@ -87,6 +87,23 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [credentials, setCredentials] = useState(getActiveAICredentials());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!isOpen && activeTypeTimerRef.current) {
+      clearInterval(activeTypeTimerRef.current);
+      activeTypeTimerRef.current = null;
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (activeTypeTimerRef.current) {
+        clearInterval(activeTypeTimerRef.current);
+        activeTypeTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Refresh credentials when opened
   useEffect(() => {
@@ -484,7 +501,12 @@ ${stepsMarkdown}
     let targetText = "";
     let displayedLen = 0;
     let streamDone = false;
+    let pendingSuggestedAction: ChatMessage["suggestedAction"] | undefined = undefined;
     let typeTimer: ReturnType<typeof setInterval> | null = null;
+    if (activeTypeTimerRef.current) {
+      clearInterval(activeTypeTimerRef.current);
+      activeTypeTimerRef.current = null;
+    }
 
     const ensureMessageAppended = (initialText: string) => {
       if (!isAppended) {
@@ -497,6 +519,7 @@ ${stepsMarkdown}
             role: "assistant",
             content: initialText,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
           }
         ]);
       }
@@ -513,15 +536,26 @@ ${stepsMarkdown}
           const slice = targetText.slice(0, displayedLen);
           ensureMessageAppended(slice);
           setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, content: slice } : m))
+            prev.map((m) =>
+              m.id === aiMsgId
+                ? { ...m, content: slice, ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}) }
+                : m
+            )
           );
         } else if (streamDone) {
+          if (pendingSuggestedAction) {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === aiMsgId ? { ...m, suggestedAction: pendingSuggestedAction } : m))
+            );
+          }
           if (typeTimer) {
             clearInterval(typeTimer);
+            if (activeTypeTimerRef.current === typeTimer) activeTypeTimerRef.current = null;
             typeTimer = null;
           }
         }
       }, 18);
+      activeTypeTimerRef.current = typeTimer;
     };
 
     try {
@@ -544,18 +578,21 @@ ${stepsMarkdown}
 
       targetText = response || targetText;
       streamDone = true;
+      if (canOfferRemedial) {
+        pendingSuggestedAction = {
+          label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
+          action: "start_remedial_session",
+        };
+      }
       if (targetText) {
         startSmoothWriter();
-        if (canOfferRemedial) {
+        if (canOfferRemedial && isAppended) {
           setMessages((prev) =>
             prev.map((m) =>
               m.id === aiMsgId
                 ? {
                     ...m,
-                    suggestedAction: {
-                      label: "🎯 कमज़ोर प्रश्नों का 15-MCQ टेस्ट शुरू करें",
-                      action: "start_remedial_session",
-                    },
+                    suggestedAction: pendingSuggestedAction,
                   }
                 : m
             )
@@ -583,6 +620,11 @@ ${stepsMarkdown}
         trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
       }
     } catch (err: any) {
+      streamDone = true;
+      if (typeTimer) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+      }
       const { message, isApiKeyIssue } = formatFriendlyAIError(err);
       const errorMsg: ChatMessage = {
         id: `ai_err_${Date.now()}`,
@@ -593,6 +635,7 @@ ${stepsMarkdown}
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
+      streamDone = true;
       setIsLoading(false);
     }
   };

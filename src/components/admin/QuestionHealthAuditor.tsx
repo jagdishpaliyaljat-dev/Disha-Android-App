@@ -326,7 +326,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       triggerAdminToast({
         type: "success",
         title: "Correction Applied",
-        message: `Updated Question ${updatedQuestion.id}. Health score: ${auditedItem.healthScore}.`,
+        message: `Updated Question ${updatedQuestion.id}. Health score: ${auditedItem.score}.`,
       });
 
       // Update in local summary

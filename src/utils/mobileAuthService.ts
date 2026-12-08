@@ -153,26 +153,10 @@ export const performNativeGoogleLogin = async (): Promise<{
     }
 
     if (parsedEmail) {
-      const { isSuperAdmin } = await import('./userProfileStorage');
-      const cleanEmail = parsedEmail.trim();
-      const isSuper = isSuperAdmin(cleanEmail) || isSuperAdmin(parsedSub);
-      const verifiedProfile = {
-        id: parsedSub || `google_${Date.now()}`,
-        email: cleanEmail,
-        name: parsedName || 'Student',
-        avatar: parsedAvatar || undefined,
-        photoURL: parsedAvatar || undefined,
-        role: (isSuper ? 'admin' : 'student') as 'admin' | 'student',
-        status: 'active' as const,
-        isPremium: false,
-        createdAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-      };
       return {
-        success: true,
-        profile: verifiedProfile,
+        success: false,
         idToken,
-        error: exchangeError || undefined,
+        error: exchangeError || 'Failed to verify Google sign-in with Supabase.',
         isNative: true,
       };
     }
@@ -300,6 +284,8 @@ export const parseAuthTokensFromUrl = (url: string): {
 
 let activeExchangePromise: Promise<boolean> | null = null;
 let lastHandledAuthUrl = '';
+let lastHandledSession: any = null;
+let lastHandledError: string | null = null;
 
 /**
  * Handle incoming OAuth callback URL and set Supabase session
@@ -313,12 +299,21 @@ export const handleIncomingAuthUrl = async (
     return false;
   }
 
-  // Deduplicate concurrent triggers for the exact same callback URL across listeners
+  // Deduplicate concurrent triggers for the exact same callback URL across listeners,
+  // while still delivering the resolved session or error to the secondary listener.
   if (rawUrl === lastHandledAuthUrl && activeExchangePromise) {
-    return activeExchangePromise;
+    const ok = await activeExchangePromise;
+    if (ok && lastHandledSession) {
+      onSessionEstablished?.(lastHandledSession);
+    } else if (!ok && lastHandledError) {
+      onError?.(lastHandledError);
+    }
+    return ok;
   }
 
   lastHandledAuthUrl = rawUrl;
+  lastHandledSession = null;
+  lastHandledError = null;
   activeExchangePromise = (async () => {
     try {
       const { accessToken, refreshToken, code, errorDescription } = parseAuthTokensFromUrl(rawUrl);
@@ -329,6 +324,7 @@ export const handleIncomingAuthUrl = async (
         try {
           await Browser.close();
         } catch {}
+        lastHandledError = cleanErr;
         onError?.(cleanErr);
         return false;
       }
@@ -346,16 +342,20 @@ export const handleIncomingAuthUrl = async (
           } catch {}
 
           if (!error && data?.session) {
+            lastHandledSession = data.session;
             if (onSessionEstablished) onSessionEstablished(data.session);
             return true;
           }
           if (error) {
             console.warn('[MobileAuth] Failed to setSession:', error.message);
+            lastHandledError = error.message;
             onError?.(error.message);
           }
         } catch (err: any) {
           console.warn('[MobileAuth] Exception setting session from tokens:', err);
-          onError?.(err?.message || 'Failed to establish login session.');
+          const msg = err?.message || 'Failed to establish login session.';
+          lastHandledError = msg;
+          onError?.(msg);
         }
         return false;
       }
@@ -370,16 +370,20 @@ export const handleIncomingAuthUrl = async (
           } catch {}
 
           if (!error && data?.session) {
+            lastHandledSession = data.session;
             if (onSessionEstablished) onSessionEstablished(data.session);
             return true;
           }
           if (error) {
             console.warn('[MobileAuth] Failed to exchangeCodeForSession:', error.message);
+            lastHandledError = error.message;
             onError?.(error.message);
           }
         } catch (err: any) {
           console.warn('[MobileAuth] Exception exchanging auth code:', err);
-          onError?.(err?.message || 'Failed to exchange Google login code.');
+          const msg = err?.message || 'Failed to exchange Google login code.';
+          lastHandledError = msg;
+          onError?.(msg);
         }
         return false;
       }
@@ -388,7 +392,8 @@ export const handleIncomingAuthUrl = async (
         try {
           await Browser.close();
         } catch {}
-        onError?.('No login tokens were received from Google.');
+        lastHandledError = 'No login tokens were received from Google.';
+        onError?.(lastHandledError);
       }
 
       return false;
@@ -423,7 +428,7 @@ export const registerMobileDeepLinkListener = (
         const incomingUrl = event?.url;
         if (!incomingUrl) return;
 
-        console.info('[MobileAuth] App opened with URL:', incomingUrl);
+        console.info('[MobileAuth] App opened with URL:', incomingUrl.split('#')[0].split('?')[0]);
 
         const isPaymentCallback =
           incomingUrl.includes('payment-callback') ||
@@ -449,12 +454,14 @@ export const registerMobileDeepLinkListener = (
           const orderId = orderMatch ? decodeURIComponent(orderMatch[1]) : null;
           const subscriptionId = subMatch ? decodeURIComponent(subMatch[1]) : null;
           if (orderId || subscriptionId) {
-            import('../services/payment/cashfreeService').then(
-              async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
+            import('../services/payment/cashfreeService')
+              .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
                 if (subscriptionId) await verifyCashfreeSubscription(subscriptionId);
                 else if (orderId) await verifyCashfreeOrder(orderId);
-              }
-            );
+              })
+              .catch((err) => {
+                console.warn('[MobileAuth] Deep-link payment verification failed:', err);
+              });
           }
         }
       }
@@ -481,7 +488,7 @@ export const checkLaunchUrlForAuth = async (
   try {
     const launchUrl = await CapacitorApp.getLaunchUrl();
     if (launchUrl?.url) {
-      console.info('[MobileAuth] App launched with URL:', launchUrl.url);
+      console.info('[MobileAuth] App launched with URL:', launchUrl.url.split('#')[0].split('?')[0]);
       if (
         launchUrl.url.includes('payment-callback') ||
         launchUrl.url.includes('payment-return.html')
@@ -491,12 +498,14 @@ export const checkLaunchUrlForAuth = async (
         const orderId = orderMatch ? decodeURIComponent(orderMatch[1]) : null;
         const subscriptionId = subMatch ? decodeURIComponent(subMatch[1]) : null;
         if (orderId || subscriptionId) {
-          import('../services/payment/cashfreeService').then(
-            async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
+          import('../services/payment/cashfreeService')
+            .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
               if (subscriptionId) await verifyCashfreeSubscription(subscriptionId);
               else if (orderId) await verifyCashfreeOrder(orderId);
-            }
-          );
+            })
+            .catch((err) => {
+              console.warn('[MobileAuth] Cold-start payment verification failed:', err);
+            });
         }
         return false;
       }

@@ -39,6 +39,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
   // New Campaign Form
   const [newCampaign, setNewCampaign] = useState({
     name: "",
+    description: "",
     examTarget: "CET",
     couponCode: "DISHA20",
     discountType: "PERCENTAGE" as "PERCENTAGE" | "FLAT",

@@ -84,6 +84,44 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // Best-effort cancellation of any active Cashfree AutoPay subscriptions before deleting account
+  try {
+    const cashfreeAppId = (Deno.env.get("CASHFREE_APP_ID") || "").trim();
+    const cashfreeSecret = (Deno.env.get("CASHFREE_SECRET_KEY") || "").trim();
+    const cashfreeEnv = (Deno.env.get("CASHFREE_ENV") || "PRODUCTION").toUpperCase();
+    const cfBaseUrl = cashfreeEnv === "SANDBOX" || cashfreeEnv === "TEST"
+      ? "https://sandbox.cashfree.com/pg"
+      : "https://api.cashfree.com/pg";
+
+    if (cashfreeAppId && cashfreeSecret) {
+      const { data: activeSubs } = await adminClient
+        .from("cashfree_subscriptions")
+        .select("subscription_id")
+        .eq("user_id", userId)
+        .in("status", ["ACTIVE", "BANK_APPROVAL_PENDING", "INITIALIZED"]);
+
+      for (const sub of activeSubs || []) {
+        if (!sub?.subscription_id) continue;
+        try {
+          await fetch(`${cfBaseUrl}/subscriptions/${encodeURIComponent(sub.subscription_id)}/manage`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-version": "2025-01-01",
+              "x-client-id": cashfreeAppId,
+              "x-client-secret": cashfreeSecret,
+            },
+            body: JSON.stringify({ subscription_id: sub.subscription_id, action: "CANCEL" }),
+          });
+        } catch (cfCancelErr) {
+          console.warn("[delete-account] Cashfree subscription cancel warning:", cfCancelErr);
+        }
+      }
+    }
+  } catch (subLookupErr) {
+    console.warn("[delete-account] Subscription cleanup warning:", subLookupErr);
+  }
+
   // Best-effort cleanup of user-owned tables before deleting the auth record
   const cleanupTargets: Array<{ table: string; column: string }> = [
     { table: "user_direct_notifications", column: "user_id" },

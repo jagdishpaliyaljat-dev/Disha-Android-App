@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.rajexam.prep",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT"
+        "4C:09:D3:C4:3C:48:26:28:6B:64:67:C2:D3:79:AE:02:AD:36:84:2A:CB:AC:3F:F2:A4:A3:0F:CB:3A:00:69:6A",
+        "54:9A:36:13:86:62:64:CE:1B:81:64:6C:18:6D:F8:07:32:51:69:5A:5F:2B:A4:83:EF:B8:2D:87:7A:9A:CD:DA"
       ]
     }
   }

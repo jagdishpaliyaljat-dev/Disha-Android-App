@@ -166,7 +166,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         totalMarks: s.totalMarks,
         accuracy: s.accuracy,
         timeSpentSeconds: s.timeSpentSeconds,
-        isCurrentUser: userProfile?.id ? s.userId === userProfile.id : true,
+        isCurrentUser: userProfile?.id ? s.userId === userProfile.id : false,
       }));
 
     realEntries.sort((a, b) => b.score - a.score || a.timeSpentSeconds - b.timeSpentSeconds);
@@ -271,7 +271,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         isExamSimulation: true,
         timeLimitMinutes: test.durationMinutes || 120,
         marksPerQuestion: test.marksPerQuestion || 2,
-        negativeMarking: test.negativeMarking || 0.66,
+        negativeMarking: test.negativeMarking ?? 0.66,
         extraQuestions: extraQs,
         testId: test.id,
       });

@@ -33,7 +33,11 @@ CREATE POLICY "Anyone can view scheduled battles"
   ON public.scheduled_battles
   FOR SELECT
   TO anon, authenticated
-  USING (true);
+  USING (
+    public.is_admin()
+    OR status IN ('live', 'completed')
+    OR (status = 'scheduled' AND scheduled_at <= now())
+  );
 
 DROP POLICY IF EXISTS "Admins manage scheduled battles" ON public.scheduled_battles;
 CREATE POLICY "Admins manage scheduled battles"
@@ -83,16 +87,40 @@ BEGIN
       + ((question_count * (time_per_question_sec + 4)) * INTERVAL '1 second');
 
   RETURN QUERY
-  SELECT *
-  FROM public.scheduled_battles
-  WHERE status IN ('scheduled', 'live', 'completed')
+  SELECT
+    sb.id,
+    sb.room_code,
+    sb.title,
+    sb.category,
+    sb.question_source,
+    sb.subject_id,
+    sb.chapter_id,
+    sb.topic_id,
+    sb.question_count,
+    sb.time_per_question_sec,
+    CASE
+      WHEN sb.status = 'scheduled' AND sb.scheduled_at > now() AND NOT public.is_admin()
+        THEN '[]'::jsonb
+      ELSE sb.questions
+    END AS questions,
+    sb.scheduled_at,
+    sb.status,
+    sb.allow_late_join,
+    sb.created_by,
+    sb.created_by_email,
+    sb.started_at,
+    sb.ended_at,
+    sb.created_at,
+    sb.updated_at
+  FROM public.scheduled_battles sb
+  WHERE sb.status IN ('scheduled', 'live', 'completed')
   ORDER BY
-    CASE status
+    CASE sb.status
       WHEN 'live' THEN 0
       WHEN 'scheduled' THEN 1
       ELSE 2
     END,
-    scheduled_at ASC
+    sb.scheduled_at ASC
   LIMIT 50;
 END;
 $$;

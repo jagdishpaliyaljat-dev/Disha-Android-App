@@ -1069,7 +1069,7 @@ export async function flushStudentWriteBuffer(
         await openLocalDatabase();
         if (workingItem.progress) {
           for (const [qId, prog] of Object.entries(workingItem.progress)) {
-            await idbPut(STORES.SYLLABUS_PROGRESS, { entityId: qId, userId: workingItem.userId, ...prog });
+            await idbPut(STORES.REVISION_HISTORY, { recordId: `qp_${qId}`, questionId: qId, userId: workingItem.userId, ...prog });
           }
         }
         if (workingItem.history) {

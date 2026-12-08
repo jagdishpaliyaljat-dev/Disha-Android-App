@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink } from 'lucide-react';
-import { AppNotification } from '../../types';
+import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
 
@@ -8,12 +8,14 @@ interface DirectNotificationAlertModalProps {
   notification: AppNotification | null;
   onDismiss: () => void;
   onMarkAsRead: (id: string) => void;
+  onNavigateTab?: (tab: ActiveTab) => void;
 }
 
 export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModalProps> = ({
   notification,
   onDismiss,
   onMarkAsRead,
+  onNavigateTab,
 }) => {
   useEffect(() => {
     if (!notification) return;
@@ -121,7 +123,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             {notification.message || notification.hindiMessage}
           </div>
 
-          {/* Optional Action Link */}
+          {/* Optional Action Link / Deep Link */}
           {notification.actionType === 'open_link' && notification.actionData?.url && (
             <button
               type="button"
@@ -133,6 +135,20 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Link</span>
+            </button>
+          )}
+          {notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab && (
+            <button
+              type="button"
+              onClick={async () => {
+                const targetTab = notification.actionData?.tab as ActiveTab;
+                await handleAcknowledge();
+                onNavigateTab(targetTab);
+              }}
+              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Open Section</span>
             </button>
           )}
 

@@ -53,7 +53,7 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
       .is("deleted_at", null);
 
     if (error) {
-      console.warn("[supabaseSyncService] Could not get questions count:", error);
+      throw new Error(`Could not get questions count: ${error.message}`);
     }
 
     const total = typeof count === "number" && count > 0 ? count : 10000;
@@ -77,6 +77,9 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     const results = await Promise.all(pagePromises);
     const allQuestions: any[] = [];
     for (const res of results) {
+      if (res.error) {
+        throw new Error(`Failed to fetch questions page: ${res.error.message}`);
+      }
       if (res.data && Array.isArray(res.data)) {
         allQuestions.push(...res.data);
       }
@@ -84,7 +87,7 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     return allQuestions;
   } catch (err) {
     console.warn("[supabaseSyncService] Error fetching paginated questions:", err);
-    return [];
+    throw err;
   }
 }
 
@@ -788,9 +791,9 @@ export async function saveSubjectToSupabase(subject: Subject): Promise<{ success
   }
 
   if (cloudSynced) {
-    if (!isDraft) {
-      await idbPut(STORES.SUBJECTS, subject);
-    }
+    try {
+      await idbPut(STORES.SUBJECTS, { ...subject, isUserAdded: false, syncStatus: 'synced' });
+    } catch {}
     return { 
       success: true, 
       cloudSynced: true,
@@ -921,9 +924,9 @@ export async function saveChapterToSupabase(chapter: Chapter): Promise<{ success
   }
 
   if (cloudSynced) {
-    if (!isDraft) {
-      await idbPut(STORES.CHAPTERS, chapter);
-    }
+    try {
+      await idbPut(STORES.CHAPTERS, { ...chapter, isUserAdded: false, syncStatus: 'synced' });
+    } catch {}
     return { 
       success: true, 
       cloudSynced: true,
@@ -1094,6 +1097,9 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
   }
 
   if (cloudSynced) {
+    try {
+      await idbPut(STORES.TOPICS, { ...enrichedTopic, isUserAdded: false, syncStatus: 'synced' });
+    } catch {}
     return { 
       success: true, 
       cloudSynced: true,
@@ -3182,17 +3188,39 @@ export async function executeSupabaseBulkSync(
       });
     }
 
+    const remainingEditedSubjects: Record<string, Subject> = { ...(store.editedSubjects || {}) };
+    syncedSubjectIds.forEach((id) => {
+      delete remainingEditedSubjects[id];
+    });
+    const remainingEditedChapters: Record<string, Chapter> = { ...(store.editedChapters || {}) };
+    syncedChapterIds.forEach((id) => {
+      delete remainingEditedChapters[id];
+    });
+    const remainingEditedTopics: Record<string, Topic> = { ...(store.editedTopics || {}) };
+    syncedTopicIds.forEach((id) => {
+      delete remainingEditedTopics[id];
+    });
+
     const updatedStore = {
       ...store,
       customSubjects: (store.customSubjects || []).map((s: Subject) =>
-        syncedSubjectIds.has(s.id) ? { ...s, isUserAdded: false, syncStatus: "synced" as const } : s
+        syncedSubjectIds.has(s.id)
+          ? { ...s, ...(store.editedSubjects?.[s.id] || {}), isUserAdded: false, syncStatus: "synced" as const }
+          : s
       ),
       customChapters: (store.customChapters || []).map((c: Chapter) =>
-        syncedChapterIds.has(c.id) ? { ...c, isUserAdded: false, syncStatus: "synced" as const } : c
+        syncedChapterIds.has(c.id)
+          ? { ...c, ...(store.editedChapters?.[c.id] || {}), isUserAdded: false, syncStatus: "synced" as const }
+          : c
       ),
       customTopics: (store.customTopics || []).map((t: Topic) =>
-        syncedTopicIds.has(t.id) ? { ...t, isUserAdded: false, syncStatus: "synced" as const } : t
+        syncedTopicIds.has(t.id)
+          ? { ...t, ...(store.editedTopics?.[t.id] || {}), isUserAdded: false, syncStatus: "synced" as const }
+          : t
       ),
+      editedSubjects: remainingEditedSubjects,
+      editedChapters: remainingEditedChapters,
+      editedTopics: remainingEditedTopics,
       customQuestions: questionsSyncedOk
         ? (store.customQuestions || []).filter((q: Question) => !syncedQIds.has(q.id))
         : (store.customQuestions || []),

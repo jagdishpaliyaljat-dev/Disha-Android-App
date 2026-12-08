@@ -58,6 +58,7 @@ export const BASE_TOTAL_QUESTIONS = 0;
 
 let isMemoryStoreHydrated = false;
 let isIdbHydrationPending = false;
+let hasAttemptedIdbHydration = false;
 
 let inMemoryQuestionsStore: UserQuestionsStore = {
   customSubjects: [],
@@ -448,8 +449,9 @@ export function loadUserQuestionsStore(): UserQuestionsStore {
     inMemoryQuestionsStore = effective;
     isMemoryStoreHydrated = true;
 
-    if ((effective.cloudCacheQuestions?.length || 0) === 0 && !isIdbHydrationPending) {
+    if (!isIdbHydrationPending && !hasAttemptedIdbHydration) {
       isIdbHydrationPending = true;
+      hasAttemptedIdbHydration = true;
       hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
         isIdbHydrationPending = false;
       });
@@ -636,7 +638,7 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
   ).catch(() => {});
 
   // Mirror questions to persistent localforage IndexedDB question bank
-  const allCurrentQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])];
+  const allCurrentQs = [...(cleanStore.customQuestions || []), ...(cleanStore.cloudCacheQuestions || [])];
   if (allCurrentQs.length > 0) {
     import("./questionBankCache").then(({ saveQuestionsToCache }) => {
       saveQuestionsToCache(allCurrentQs, { source: "user" }).catch(() => {});
@@ -644,7 +646,7 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
   }
 
   try {
-    dispatchStoreUpdated(store);
+    dispatchStoreUpdated(cleanStore);
     // For localStorage: keep curriculum metadata lean and cap questions cache to avoid QuotaExceededError
     // IndexedDB above already persists the complete unconstrained set of questions
     const maxLocalQuestions = 150;

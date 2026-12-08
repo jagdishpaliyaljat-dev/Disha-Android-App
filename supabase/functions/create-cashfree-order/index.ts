@@ -713,26 +713,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    if (couponCode && discountAmount > 0) {
-      const { data: cRow } = await supabaseAdmin
-        .from("coupons")
-        .select("id, times_used")
-        .eq("code", couponCode)
-        .maybeSingle();
-      if (cRow) {
-        await supabaseAdmin.from("coupon_usages").insert({
-          coupon_id: cRow.id,
-          coupon_code: couponCode,
-          user_id: user.id,
-          order_id: orderId,
-          discount_applied: discountAmount,
-        });
-        await supabaseAdmin
-          .from("coupons")
-          .update({ times_used: (cRow.times_used || 0) + 1, updated_at: new Date().toISOString() })
-          .eq("id", cRow.id);
-      }
-    }
+    // Note: For paid Cashfree orders, coupon_usages & coupons.times_used are recorded atomically
+    // inside activate_user_subscription() once payment is confirmed PAID (prevents burning coupons on abandoned checkouts).
 
     return new Response(
       JSON.stringify({

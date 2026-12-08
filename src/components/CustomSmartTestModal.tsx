@@ -59,7 +59,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
 
   const availableTopics = useMemo(() => {
     if (!currentChapter) return [];
-    return currentChapter.topics;
+    return currentChapter.topics || [];
   }, [currentChapter]);
 
   // Compute selection outcome dynamically
@@ -243,7 +243,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 <option value="all">All Topics in this Chapter ({availableTopics.length} Topics)</option>
                 {availableTopics.map((tp, tpIdx) => (
                   <option key={`${tp.id}-${tpIdx}`} value={tp.id}>
-                    {getTopicDisplayName(tp)} ({tp.questions.length} MCQs)
+                    {getTopicDisplayName(tp)} ({(tp.questions || []).length} MCQs)
                   </option>
                 ))}
               </select>

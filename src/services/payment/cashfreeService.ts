@@ -322,6 +322,10 @@ export async function recoverPendingOrder(): Promise<{ success: boolean; orderId
       clearPendingOrder();
       return { success: true, orderId: pendingId };
     }
+    const terminalStatuses = new Set(["FAILED", "CANCELLED", "USER_DROPPED", "EXPIRED", "REFUNDED"]);
+    if (res.status && terminalStatuses.has(res.status.toUpperCase())) {
+      clearPendingOrder();
+    }
   } catch (e) {
     console.warn("[Cashfree] Failed to auto-recover pending order:", e);
   }
@@ -687,14 +691,14 @@ export async function initiateCashfreePayment(
   }
 }
 
-const inFlightVerifyOrderMap = new Map<string, Promise<{ success: boolean; isPremium?: boolean; planId?: string; error?: string }>>();
+const inFlightVerifyOrderMap = new Map<string, Promise<{ success: boolean; isPremium?: boolean; planId?: string; status?: string; error?: string }>>();
 
 /**
  * Verifies a completed Cashfree order and activates VIP subscription
  */
 export async function verifyCashfreeOrder(
   orderId: string
-): Promise<{ success: boolean; isPremium?: boolean; planId?: string; error?: string }> {
+): Promise<{ success: boolean; isPremium?: boolean; planId?: string; status?: string; error?: string }> {
   if (!orderId) return { success: false, error: "Order ID missing" };
   const existing = inFlightVerifyOrderMap.get(orderId);
   if (existing) return existing;
@@ -724,9 +728,10 @@ export async function verifyCashfreeOrder(
       const gwStatus = String(verifyData?.status || "").toUpperCase();
       return {
         success: false,
+        status: gwStatus || undefined,
         error: gwStatus && gwStatus !== "ACTIVE"
-          ? `भुगतान स्थिति: ${gwStatus}। यदि पैसे कट गए हैं तो 1 मिनट बाद पुनः जांचें।`
-          : "भुगतान अभी पूर्ण नहीं हुआ है या लंबित है।",
+          ? `Payment status: ${gwStatus}. If money was deducted, retry in 1 minute.`
+          : "Payment is still pending or incomplete.",
       };
     } catch (err: any) {
       console.error("[Cashfree] Verification exception:", err);

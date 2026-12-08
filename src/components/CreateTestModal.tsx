@@ -115,10 +115,15 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
       return questions;
     }
     if (scope === "chapter-wise" && selectedChapter) {
-      return (selectedChapter.topics || []).flatMap((t) => t.questions || []);
+      const embedded = (selectedChapter.topics || []).flatMap((t) => t.questions || []);
+      if (embedded.length > 0) return embedded;
+      const topicIds = new Set((selectedChapter.topics || []).map((t) => t.id));
+      return questions.filter((q) => q.chapterId === selectedChapter.id || (q.topicId && topicIds.has(q.topicId)));
     }
     if (scope === "topic" && selectedTopic) {
-      return selectedTopic.questions || [];
+      const embedded = selectedTopic.questions || [];
+      if (embedded.length > 0) return embedded;
+      return questions.filter((q) => q.topicId === selectedTopic.id);
     }
     return [];
   }, [scope, selectedChapter, selectedTopic, questions]);
@@ -475,11 +480,12 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               <div className="space-y-2">
                 {chapters
                   .filter((ch) =>
-                    ch.title.toLowerCase().includes(chapterSearchQuery.toLowerCase()) ||
-                    ch.hindiTitle.toLowerCase().includes(chapterSearchQuery.toLowerCase())
+                    (ch.title || "").toLowerCase().includes(chapterSearchQuery.toLowerCase()) ||
+                    (ch.hindiTitle || "").toLowerCase().includes(chapterSearchQuery.toLowerCase())
                   )
                   .map((ch) => {
-                    const qCount = (ch.topics || []).flatMap((t) => t.questions || []).length;
+                    const embeddedCount = (ch.topics || []).flatMap((t) => t.questions || []).length;
+                    const qCount = embeddedCount > 0 ? embeddedCount : questions.filter((q) => q.chapterId === ch.id).length;
                     return (
                       <button
                         key={ch.id}
@@ -524,8 +530,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                 {chapters.map((ch) => {
                   const filteredTopics = (ch.topics || []).filter(
                     (t) =>
-                      t.title.toLowerCase().includes(topicSearchQuery.toLowerCase()) ||
-                      t.hindiTitle.toLowerCase().includes(topicSearchQuery.toLowerCase())
+                      (t.title || "").toLowerCase().includes(topicSearchQuery.toLowerCase()) ||
+                      (t.hindiTitle || "").toLowerCase().includes(topicSearchQuery.toLowerCase())
                   );
                   if (filteredTopics.length === 0) return null;
 
@@ -553,7 +559,10 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                               </span>
                             </div>
                             <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                              {top.questions.length} Questions
+                              {(top.questions || []).length > 0
+                                ? (top.questions || []).length
+                                : questions.filter((q) => q.topicId === top.id).length}{" "}
+                              Questions
                             </span>
                           </button>
                         ))}

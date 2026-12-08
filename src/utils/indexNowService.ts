@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "../config/siteConfig";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
 
 /**
  * Notifies IndexNow (Bing, Yandex, DuckDuckGo, Seznam) of new or updated URLs
@@ -22,9 +23,16 @@ export async function notifyIndexNow(pathsOrUrls: string[]): Promise<boolean> {
   if (urls.length === 0) return false;
 
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (isSupabaseConfigured()) {
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (data?.session?.access_token) {
+        headers.Authorization = `Bearer ${data.session.access_token}`;
+      }
+    }
     const resp = await fetch("/api/indexnow", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ urls }),
     });
     return resp.ok;

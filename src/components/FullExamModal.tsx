@@ -151,6 +151,8 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
   // Timer Ref
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeExpiredTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSubmittedRef = useRef<boolean>(false);
   const questionStartTimeRef = useRef<number>(Date.now());
 
   // Questions Map lookup
@@ -184,6 +186,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   useEffect(() => {
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      if (timeExpiredTimerRef.current) clearTimeout(timeExpiredTimerRef.current);
     };
   }, []);
 
@@ -196,6 +199,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       return;
     }
+    hasSubmittedRef.current = false;
 
     const examEndMs = Date.now() + remainingSeconds * 1000;
     const syncRemaining = () => {
@@ -389,8 +393,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
   // Time expired handler
   const handleTimeExpired = () => {
+    if (hasSubmittedRef.current || timeExpiredTimerRef.current) return;
     setShowTimeUpAlert(true);
-    setTimeout(() => {
+    timeExpiredTimerRef.current = setTimeout(() => {
+      timeExpiredTimerRef.current = null;
       setShowTimeUpAlert(false);
       handleFinalSubmit();
     }, 2500);
@@ -398,7 +404,13 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
   // Final Exam Submission and Score calculation
   const handleFinalSubmit = () => {
+    if (hasSubmittedRef.current) return;
+    hasSubmittedRef.current = true;
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    if (timeExpiredTimerRef.current) {
+      clearTimeout(timeExpiredTimerRef.current);
+      timeExpiredTimerRef.current = null;
+    }
 
     // Update global progress store & performance recording (deferred buffer -> single flush)
     let recordedAny = false;
@@ -533,7 +545,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       }
       breakdownByChapter[chName].total++;
 
-      if (!state || state.selectedIndex === null) {
+      if (!state || state.selectedIndex === null || state.selectedIndex === 4) {
         skippedCount++;
         breakdownByChapter[chName].skipped++;
       } else if (q && state.selectedIndex === q.correctIndex) {
@@ -1238,13 +1250,13 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     const st = questionStates[qId];
     if (resultFilter === "all") return true;
     if (resultFilter === "correct") {
-      return st?.selectedIndex !== null && q && st.selectedIndex === q.correctIndex;
+      return st?.selectedIndex !== null && st?.selectedIndex !== 4 && q && st.selectedIndex === q.correctIndex;
     }
     if (resultFilter === "wrong") {
-      return st?.selectedIndex !== null && q && st.selectedIndex !== q.correctIndex;
+      return st?.selectedIndex !== null && st?.selectedIndex !== 4 && q && st.selectedIndex !== q.correctIndex;
     }
     if (resultFilter === "skipped") {
-      return !st || st.selectedIndex === null;
+      return !st || st.selectedIndex === null || st.selectedIndex === 4;
     }
     if (resultFilter === "review") {
       return Boolean(st?.isMarkedForReview);

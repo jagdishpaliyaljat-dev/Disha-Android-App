@@ -93,6 +93,7 @@ const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/Mo
 
 interface AdminTabProps {
   userProfile: UserProfile | null;
+  initialSection?: string;
   subjects?: Subject[];
   chapters: Chapter[];
   questionsStore: UserQuestionsStore;

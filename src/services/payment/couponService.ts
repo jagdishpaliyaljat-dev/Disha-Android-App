@@ -40,6 +40,18 @@ export async function validateCouponCode(
     return validateOfflineCouponFallback(cleanCode, amount);
   }
 
+  // validate_and_apply_coupon requires an authenticated Supabase role (revoked from anon).
+  // When a guest or unit test runs without a session, use offline preview computation
+  // (server-side create-cashfree-order always performs authoritative validation after sign-in).
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session?.access_token) {
+      return validateOfflineCouponFallback(cleanCode, amount);
+    }
+  } catch {
+    return validateOfflineCouponFallback(cleanCode, amount);
+  }
+
   try {
     const { data, error } = await supabase.rpc("validate_and_apply_coupon", {
       p_code: cleanCode,

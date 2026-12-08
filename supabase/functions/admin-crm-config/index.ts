@@ -115,7 +115,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
       const host = parsed.hostname.toLowerCase();
       if (
         ((parsed.protocol === "http:" || parsed.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
-        (parsed.protocol === "https:" && (host.endsWith(".vercel.app") || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
+        (parsed.protocol === "https:" && (/^disha[a-z0-9-]*\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
       ) {
         isAllowed = true;
       }
@@ -315,7 +315,10 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (verErr) return json({ success: false, error: verErr.message }, 500);
+      if (verErr) {
+        console.error("[admin-crm-config] version save failed:", verErr.message);
+        return json({ success: false, error: "Failed to save configuration version" }, 500);
+      }
 
       await writeAudit({
         module: "app_config",
@@ -387,7 +390,10 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (insErr) return json({ success: false, error: insErr.message }, 500);
+      if (insErr) {
+        console.error("[admin-crm-config] rollback version insert failed:", insErr.message);
+        return json({ success: false, error: "Failed to rollback configuration version" }, 500);
+      }
 
       await supabaseAdmin.from("app_settings").upsert(
         {
@@ -588,7 +594,7 @@ Deno.serve(async (req: Request) => {
         );
         const newExpiry = new Date(baseTs + days * 86400_000).toISOString();
 
-        await supabaseAdmin
+        const { error: profErr } = await supabaseAdmin
           .from("profiles")
           .update({
             is_premium: true,
@@ -597,12 +603,20 @@ Deno.serve(async (req: Request) => {
             updated_at: new Date().toISOString(),
           })
           .eq("id", targetUserId);
+        if (profErr) {
+          console.error("[admin-crm-config] membership extend profile update failed:", profErr.message);
+          return json({ success: false, error: "Failed to extend membership on profile" }, 500);
+        }
 
-        await supabaseAdmin
+        const { error: subErr } = await supabaseAdmin
           .from("user_subscriptions")
           .update({ expires_at: newExpiry, updated_at: new Date().toISOString() })
           .eq("user_id", targetUserId)
           .eq("status", "active");
+        if (subErr) {
+          console.error("[admin-crm-config] membership extend subscription update failed:", subErr.message);
+          return json({ success: false, error: "Failed to extend active subscription" }, 500);
+        }
 
         await supabaseAdmin.from("subscription_audit_logs").insert({
           target_user_id: targetUserId,
@@ -627,7 +641,7 @@ Deno.serve(async (req: Request) => {
       }
 
       if (operation === "revoke") {
-        await supabaseAdmin
+        const { error: profErr } = await supabaseAdmin
           .from("profiles")
           .update({
             is_premium: false,
@@ -638,12 +652,20 @@ Deno.serve(async (req: Request) => {
             updated_at: new Date().toISOString(),
           })
           .eq("id", targetUserId);
+        if (profErr) {
+          console.error("[admin-crm-config] membership revoke profile update failed:", profErr.message);
+          return json({ success: false, error: "Failed to revoke membership on profile" }, 500);
+        }
 
-        await supabaseAdmin
+        const { error: subErr } = await supabaseAdmin
           .from("user_subscriptions")
           .update({ status: "cancelled", expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
           .eq("user_id", targetUserId)
           .eq("status", "active");
+        if (subErr) {
+          console.error("[admin-crm-config] membership revoke subscription update failed:", subErr.message);
+          return json({ success: false, error: "Failed to cancel active subscription" }, 500);
+        }
 
         await supabaseAdmin.from("subscription_audit_logs").insert({
           target_user_id: targetUserId,
@@ -762,8 +784,8 @@ Deno.serve(async (req: Request) => {
       const operation = String(body?.operation || "");
       const reason = String(body?.reason || `Admin account control: ${operation}`).trim() || `Admin account control: ${operation}`;
 
-      if (!targetUserId) {
-        return json({ success: false, error: "targetUserId is required" }, 400);
+      if (!targetUserId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
       }
       if (targetUserId === user.id) {
         return json({ success: false, error: "Admins cannot restrict or revoke their own account" }, 400);
@@ -829,7 +851,11 @@ Deno.serve(async (req: Request) => {
           await (supabaseAdmin.auth.admin as any).signOut(targetUserId, "global");
         } catch {}
       } else if (operation === "mark_deletion_requested" || operation === "process_deletion") {
-        const statusVal = operation === "mark_deletion_requested" ? "requested" : String(body?.deletionStatus || "processing");
+        const statusVal = operation === "mark_deletion_requested" ? "requested" : String(body?.deletionStatus || "processing").toLowerCase();
+        const allowedDeletionStatuses = ["none", "requested", "processing", "scheduled", "completed", "cancelled"];
+        if (!allowedDeletionStatuses.includes(statusVal)) {
+          return json({ success: false, error: "Invalid deletionStatus value" }, 400);
+        }
         const patch: Record<string, unknown> = {
           deletion_requested_at: nowIso,
           deletion_status: statusVal,
@@ -849,7 +875,8 @@ Deno.serve(async (req: Request) => {
       }
 
       if (updateErr) {
-        return json({ success: false, error: updateErr.message || "Failed to update student account" }, 500);
+        console.error("[admin-crm-config] account_control update failed:", updateErr.message);
+        return json({ success: false, error: "Failed to update student account" }, 500);
       }
 
       await writeAudit({
@@ -896,7 +923,8 @@ Deno.serve(async (req: Request) => {
         action_url: actionUrl,
       });
       if (insErr) {
-        return json({ success: false, error: insErr.message || "Failed to deliver notification" }, 500);
+        console.error("[admin-crm-config] send_direct_notification failed:", insErr.message);
+        return json({ success: false, error: "Failed to deliver notification" }, 500);
       }
 
       await writeAudit({
@@ -968,7 +996,8 @@ Deno.serve(async (req: Request) => {
         .eq("id", targetUserId);
 
       if (profErr) {
-        return json({ success: false, error: profErr.message || "Failed to update user role" }, 500);
+        console.error("[admin-crm-config] update_user_role failed:", profErr.message);
+        return json({ success: false, error: "Failed to update user role" }, 500);
       }
 
       try {
@@ -1024,12 +1053,14 @@ Deno.serve(async (req: Request) => {
 
       const { error: profDelErr } = await supabaseAdmin.from("profiles").delete().eq("id", targetUserId);
       if (profDelErr) {
-        return json({ success: false, error: profDelErr.message || "Failed to delete student profile" }, 500);
+        console.error("[admin-crm-config] profile delete failed:", profDelErr.message);
+        return json({ success: false, error: "Failed to delete student profile" }, 500);
       }
 
       const { error: authDelErr } = await supabaseAdmin.auth.admin.deleteUser(targetUserId);
       if (authDelErr && !String(authDelErr.message || "").toLowerCase().includes("not found")) {
-        return json({ success: false, error: authDelErr.message || "Profile deleted, but auth user removal failed" }, 500);
+        console.error("[admin-crm-config] auth deleteUser failed:", authDelErr.message);
+        return json({ success: false, error: "Profile deleted, but auth user removal failed" }, 500);
       }
 
       await writeAudit({
@@ -1053,9 +1084,11 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Rate limit exceeded for sensitive data exports" }, 429);
       }
 
-      const targetUserId = String(body?.targetUserId || "");
+      const targetUserId = String(body?.targetUserId || "").trim();
       const reason = String(body?.reason || "Authorized GDPR / student export request");
-      if (!targetUserId) return json({ success: false, error: "targetUserId required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+        return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
+      }
 
       const { data: bundle, error: rpcErr } = await supabaseAdmin.rpc("crm_get_student_360", { p_user_id: targetUserId });
       // Note: service_role caller auth.uid() may be null inside RPC if called directly; assemble sanitized payload safely:
@@ -1119,7 +1152,7 @@ Deno.serve(async (req: Request) => {
 
       if (tErr || !ticket) return json({ success: false, error: "Support ticket not found" }, 404);
 
-      await supabaseAdmin.from("student_support_messages").insert({
+      const { error: msgInsErr } = await supabaseAdmin.from("student_support_messages").insert({
         ticket_id: ticketId,
         sender_id: user.id,
         sender_email: emailLower,
@@ -1128,6 +1161,10 @@ Deno.serve(async (req: Request) => {
         message,
         channel: isInternalNote ? "internal" : "in_app",
       });
+      if (msgInsErr) {
+        console.error("[admin-crm-config] support message insert failed:", msgInsErr.message);
+        return json({ success: false, error: "Failed to save ticket reply" }, 500);
+      }
 
       const nowIso = new Date().toISOString();
       const updates: Record<string, unknown> = { updated_at: nowIso };
@@ -1140,7 +1177,11 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      await supabaseAdmin.from("student_support_tickets").update(updates).eq("id", ticketId);
+      const { error: tUpdErr } = await supabaseAdmin.from("student_support_tickets").update(updates).eq("id", ticketId);
+      if (tUpdErr) {
+        console.error("[admin-crm-config] support ticket update failed:", tUpdErr.message);
+        return json({ success: false, error: "Reply saved, but ticket status update failed" }, 500);
+      }
 
       // Deliver public reply to student's In-App inbox (respecting opted_out_all preference)
       if (!isInternalNote && ticket.user_id) {

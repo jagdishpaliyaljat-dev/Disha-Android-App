@@ -155,9 +155,13 @@ class SyncCoordinatorClass {
     // 1. PHASE A: PRE-SYNC VALIDATION
     if (!checkpoint.bootstrapCompleted) {
       const bootRes = await this.startBootstrapSession();
+      const uploadedPending = await this.uploadPendingEvents(
+        loadUserProfile()?.id || "guest",
+        `bootstrap_${Date.now()}`
+      );
       return { 
         success: bootRes.success, 
-        uploadedEvents: 0, 
+        uploadedEvents: uploadedPending, 
         downloadedChanges: 0, 
         error: bootRes.error 
       };
@@ -276,14 +280,33 @@ class SyncCoordinatorClass {
               const validUserId = (userId && UUID_REGEX.test(userId) && userId !== "student_default" && !String(userId).startsWith("guest_"))
                 ? userId
                 : null;
+              const derivedScore = typeof evt.payload?.score === "number"
+                ? evt.payload.score
+                : evt.payload?.isCorrect ? 1 : 0;
+              const derivedTotal = typeof evt.payload?.totalQuestions === "number"
+                ? evt.payload.totalQuestions
+                : evt.payload?.questionId ? 1 : 0;
+              const derivedTime = typeof evt.payload?.timeSpentSeconds === "number"
+                ? evt.payload.timeSpentSeconds
+                : Number(evt.payload?.timeTakenSeconds || 0);
+              const derivedAnswers = evt.payload?.answers
+                || (evt.payload?.questionId
+                  ? {
+                      [evt.payload.questionId]: {
+                        selectedOption: evt.payload.selectedOption,
+                        isCorrect: Boolean(evt.payload.isCorrect),
+                        timeSpentSeconds: derivedTime,
+                      },
+                    }
+                  : {});
               const { error: attErr } = await supabase.from("attempts").insert({
                 user_id: validUserId,
                 topic_id: evt.payload?.topicId || null,
                 subject_id: evt.payload?.subjectId || null,
-                score: evt.payload?.score || 0,
-                total_questions: evt.payload?.totalQuestions || 0,
-                answers: evt.payload?.answers || {},
-                time_spent_seconds: evt.payload?.timeSpentSeconds || 0,
+                score: derivedScore,
+                total_questions: derivedTotal,
+                answers: derivedAnswers,
+                time_spent_seconds: derivedTime,
               });
               if (!attErr) {
                 opCount++;
@@ -330,6 +353,17 @@ class SyncCoordinatorClass {
                   confirmedEvents.push(evt);
                 }
               }
+            } else if (
+              evt.eventType === "wrong_question" ||
+              evt.eventType === "test_result" ||
+              evt.eventType === "revision" ||
+              evt.eventType === "study_log" ||
+              evt.eventType === "syllabus_progress"
+            ) {
+              // Persisted locally in IndexedDB and reconciled via studentWriteBuffer / user_progress
+              opCount++;
+              confirmedEventIds.push(evt.eventId);
+              confirmedEvents.push(evt);
             }
           } catch (e: any) {
             console.warn(`[SyncCoordinator] Error syncing event ${evt.eventId}:`, e.message);

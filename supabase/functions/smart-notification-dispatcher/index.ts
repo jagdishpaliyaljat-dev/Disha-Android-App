@@ -438,12 +438,20 @@ Deno.serve(async (req: Request) => {
             }
 
             if (ch === "in_app") {
+              const rawPayloadUrl = typeof camp.deep_link_payload?.url === "string" ? camp.deep_link_payload.url.trim() : "";
+              const resolvedActionUrl =
+                camp.deep_link_screen === "custom_url" && /^https?:\/\//i.test(rawPayloadUrl)
+                  ? rawPayloadUrl
+                  : camp.deep_link_screen && camp.deep_link_screen !== "home"
+                    ? `disha://tab/${camp.deep_link_screen}`
+                    : null;
               directInserts.push({
                 user_id: uid,
                 sent_by: user.id,
                 title: finalTitle,
                 message: finalBody,
                 type: camp.priority === "urgent" ? "warning" : "info",
+                ...(resolvedActionUrl ? { action_url: resolvedActionUrl } : {}),
               });
               queueRows.push({
                 campaign_id: camp.id,
@@ -845,11 +853,14 @@ Deno.serve(async (req: Request) => {
           pushTargets.push({ uid, title, body: messageBody });
 
           if (ruleChannels.includes("in_app")) {
+            const ruleDeepLink = typeof tpl.default_deep_link === "string" ? tpl.default_deep_link.trim() : "";
+            const ruleActionUrl = ruleDeepLink && ruleDeepLink !== "home" ? `disha://tab/${ruleDeepLink}` : null;
             directRows.push({
               user_id: uid,
               title,
               message: messageBody,
               type: rule.priority === "urgent" ? "warning" : "info",
+              ...(ruleActionUrl ? { action_url: ruleActionUrl } : {}),
             });
             queueRows.push({
               automation_rule_key: rule.rule_key,

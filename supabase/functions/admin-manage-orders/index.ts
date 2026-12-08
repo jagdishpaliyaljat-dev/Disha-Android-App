@@ -224,7 +224,8 @@ Deno.serve(async (req: Request) => {
         .limit(10000);
 
       if (ordersErr) {
-        return json({ error: "Could not compute analytics: " + ordersErr.message }, 500);
+        console.error("[admin-manage-orders] monetization_analytics query failed:", ordersErr.message);
+        return json({ error: "Could not compute analytics" }, 500);
       }
 
       const orders = ordersData || [];
@@ -407,8 +408,8 @@ Deno.serve(async (req: Request) => {
       const userId = String(body?.userId || "").trim();
       const days = Number(body?.days);
       const reason = String(body?.reason || "Admin granted extension");
-      if (!userId || !Number.isFinite(days) || days <= 0) {
-        return json({ error: "Invalid user or days for subscription extension" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !Number.isFinite(days) || days <= 0) {
+        return json({ error: "Invalid user UUID or days for subscription extension" }, 400);
       }
 
       const { data: res, error } = await supabaseAdmin.rpc("extend_user_subscription", {
@@ -417,21 +418,29 @@ Deno.serve(async (req: Request) => {
         p_reason: reason,
         p_admin_email: user.email || "admin",
       });
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] extend_subscription failed:", error.message);
+        return json({ error: "Failed to extend subscription" }, 500);
+      }
       return json({ success: true, ...res });
     }
 
     if (action === "cancel_subscription") {
       const userId = String(body?.userId || "").trim();
       const reason = String(body?.reason || "Admin cancelled subscription");
-      if (!userId) return json({ error: "User ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+        return json({ error: "Valid user UUID is required" }, 400);
+      }
 
       const { data: res, error } = await supabaseAdmin.rpc("cancel_user_subscription", {
         p_user_id: userId,
         p_reason: reason,
         p_admin_email: user.email || "admin",
       });
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] cancel_subscription failed:", error.message);
+        return json({ error: "Failed to cancel subscription" }, 500);
+      }
       return json({ success: true, ...res });
     }
 
@@ -443,7 +452,10 @@ Deno.serve(async (req: Request) => {
         .order("created_at", { ascending: false })
         .limit(100);
 
-      if (error) return json({ error: "Could not load refunds: " + error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] list_refunds failed:", error.message);
+        return json({ error: "Could not load refunds" }, 500);
+      }
       return json({ success: true, refunds: data || [] });
     }
 
@@ -452,7 +464,7 @@ Deno.serve(async (req: Request) => {
       const amount = Number(body?.amount);
       const reason = String(body?.reason || "Customer requested refund").trim();
 
-      if (!orderId || !Number.isFinite(amount) || amount <= 0) {
+      if (!/^[A-Za-z0-9_.-]{4,120}$/.test(orderId) || !Number.isFinite(amount) || amount <= 0) {
         return json({ error: "Invalid refund order or amount" }, 400);
       }
 
@@ -541,7 +553,10 @@ Deno.serve(async (req: Request) => {
         },
       });
       const cfData = await cfRes.json().catch(() => ({}));
-      if (!cfRes.ok) return json({ error: "Gateway lookup failed", detail: cfData }, 502);
+      if (!cfRes.ok) {
+        console.error("[admin-manage-orders] sync_refund_status Cashfree failed:", cfRes.status, cfData?.message || cfData?.code);
+        return json({ error: "Gateway lookup failed" }, 502);
+      }
 
       const cfStatus = String(cfData.refund_status || "").toUpperCase();
       if (cfStatus) {
@@ -653,7 +668,10 @@ Deno.serve(async (req: Request) => {
         .from("coupons")
         .select("*")
         .order("created_at", { ascending: false });
-      if (error) return json({ error: "Could not load coupons: " + error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] list_coupons failed:", error.message);
+        return json({ error: "Could not load coupons" }, 500);
+      }
       return json({ success: true, coupons: data || [] });
     }
 
@@ -667,6 +685,28 @@ Deno.serve(async (req: Request) => {
       if (!Number.isFinite(discountValue) || discountValue <= 0) return json({ error: "Invalid discount value" }, 400);
       if (discountType === "PERCENTAGE" && discountValue > 100) return json({ error: "Percentage discount cannot exceed 100" }, 400);
 
+      const minOrderAmt = c.min_order_amount !== undefined && c.min_order_amount !== null && c.min_order_amount !== "" ? Number(c.min_order_amount) : 0;
+      const maxDiscAmt = c.max_discount_amount !== undefined && c.max_discount_amount !== null && c.max_discount_amount !== "" ? Number(c.max_discount_amount) : null;
+      const usageLim = c.usage_limit !== undefined && c.usage_limit !== null && c.usage_limit !== "" ? Number(c.usage_limit) : null;
+      const userLim = c.user_limit !== undefined && c.user_limit !== null && c.user_limit !== "" ? Number(c.user_limit) : 1;
+      if (!Number.isFinite(minOrderAmt) || minOrderAmt < 0) return json({ error: "Invalid min_order_amount" }, 400);
+      if (maxDiscAmt !== null && (!Number.isFinite(maxDiscAmt) || maxDiscAmt <= 0)) return json({ error: "Invalid max_discount_amount" }, 400);
+      if (usageLim !== null && (!Number.isFinite(usageLim) || usageLim < 1)) return json({ error: "Invalid usage_limit" }, 400);
+      if (!Number.isFinite(userLim) || userLim < 1) return json({ error: "Invalid user_limit" }, 400);
+
+      let validFromIso = new Date().toISOString();
+      if (c.valid_from) {
+        const vf = new Date(c.valid_from);
+        if (Number.isNaN(vf.getTime())) return json({ error: "Invalid valid_from date" }, 400);
+        validFromIso = vf.toISOString();
+      }
+      let validUntilIso: string | null = null;
+      if (c.valid_until) {
+        const vu = new Date(c.valid_until);
+        if (Number.isNaN(vu.getTime())) return json({ error: "Invalid valid_until date" }, 400);
+        validUntilIso = vu.toISOString();
+      }
+
       const { data, error } = await supabaseAdmin
         .from("coupons")
         .insert({
@@ -674,12 +714,12 @@ Deno.serve(async (req: Request) => {
           description: String(c.description || ""),
           discount_type: discountType,
           discount_value: discountValue,
-          min_order_amount: Number(c.min_order_amount) || 0,
-          max_discount_amount: Number(c.max_discount_amount) || null,
-          valid_from: c.valid_from ? new Date(c.valid_from).toISOString() : new Date().toISOString(),
-          valid_until: c.valid_until ? new Date(c.valid_until).toISOString() : null,
-          usage_limit: Number(c.usage_limit) || null,
-          user_limit: Number(c.user_limit) || 1,
+          min_order_amount: minOrderAmt,
+          max_discount_amount: maxDiscAmt,
+          valid_from: validFromIso,
+          valid_until: validUntilIso,
+          usage_limit: usageLim ? Math.floor(usageLim) : null,
+          user_limit: Math.floor(userLim),
           applicable_plans: Array.isArray(c.applicable_plans) ? c.applicable_plans : ["*"],
           is_active: c.is_active !== false,
           created_by: user.email || "admin",
@@ -687,14 +727,19 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] create_coupon failed:", error.message);
+        return json({ error: "Failed to create coupon" }, 500);
+      }
       return json({ success: true, coupon: data });
     }
 
     if (action === "update_coupon") {
       const id = String(body?.id || "").trim();
       const rawUpdates = body?.updates && typeof body.updates === "object" ? body.updates : {};
-      if (!id) return json({ error: "Coupon ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return json({ error: "Valid coupon UUID is required" }, 400);
+      }
 
       const sanitizedUpdates: Record<string, any> = {};
       if (rawUpdates.code !== undefined) {
@@ -779,16 +824,24 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] update_coupon failed:", error.message);
+        return json({ error: "Failed to update coupon" }, 500);
+      }
       return json({ success: true, coupon: data });
     }
 
     if (action === "delete_coupon") {
       const id = String(body?.id || "").trim();
-      if (!id) return json({ error: "Coupon ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return json({ error: "Valid coupon UUID is required" }, 400);
+      }
 
       const { error } = await supabaseAdmin.from("coupons").delete().eq("id", id);
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] delete_coupon failed:", error.message);
+        return json({ error: "Failed to delete coupon" }, 500);
+      }
       return json({ success: true, id });
     }
 
@@ -807,8 +860,8 @@ Deno.serve(async (req: Request) => {
     if (action === "update_referral_reward") {
       const referralId = String(body?.referralId || "").trim();
       const status = String(body?.status || "").toUpperCase();
-      if (!referralId || !["GRANTED", "REJECTED"].includes(status)) {
-        return json({ error: "Invalid referral ID or status" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(referralId) || !["GRANTED", "REJECTED"].includes(status)) {
+        return json({ error: "Invalid referral UUID or status" }, 400);
       }
 
       const { data, error } = await supabaseAdmin
@@ -821,7 +874,10 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] update_referral_reward failed:", error.message);
+        return json({ error: "Failed to update referral reward" }, 500);
+      }
       return json({ success: true, referral: data });
     }
 
@@ -839,7 +895,9 @@ Deno.serve(async (req: Request) => {
 
     if (action === "send_recovery_alert") {
       const checkoutId = String(body?.checkoutId || "").trim();
-      if (!checkoutId) return json({ error: "Checkout ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(checkoutId)) {
+        return json({ error: "Valid checkout UUID is required" }, 400);
+      }
 
       const { data, error } = await supabaseAdmin
         .from("abandoned_checkouts")
@@ -851,7 +909,10 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] send_recovery_alert failed:", error.message);
+        return json({ error: "Failed to send recovery alert" }, 500);
+      }
       return json({ success: true, checkout: data });
     }
 
@@ -1235,14 +1296,19 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] create_campaign failed:", error.message);
+        return json({ error: "Failed to create campaign" }, 500);
+      }
       return json({ success: true, campaign: data });
     }
 
     if (action === "update_campaign") {
       const id = String(body?.id || "").trim();
       const updates = body?.updates || {};
-      if (!id) return json({ error: "Campaign ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return json({ error: "Valid campaign UUID is required" }, 400);
+      }
 
       const payload: Record<string, any> = { updated_at: new Date().toISOString() };
       if (updates.name !== undefined) payload.name = String(updates.name).trim();
@@ -1261,16 +1327,24 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] update_campaign failed:", error.message);
+        return json({ error: "Failed to update campaign" }, 500);
+      }
       return json({ success: true, campaign: data });
     }
 
     if (action === "delete_campaign") {
       const id = String(body?.id || "").trim();
-      if (!id) return json({ error: "Campaign ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return json({ error: "Valid campaign UUID is required" }, 400);
+      }
 
       const { error } = await supabaseAdmin.from("monetization_campaigns").delete().eq("id", id);
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error("[admin-manage-orders] delete_campaign failed:", error.message);
+        return json({ error: "Failed to delete campaign" }, 500);
+      }
       return json({ success: true, id });
     }
 
@@ -1292,7 +1366,9 @@ Deno.serve(async (req: Request) => {
     if (action === "acknowledge_alert") {
       const alertId = String(body?.alertId || "").trim();
       const statusAction = String(body?.statusAction || "ACKNOWLEDGE").toUpperCase();
-      if (!alertId) return json({ error: "Alert ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(alertId)) {
+        return json({ error: "Valid alert UUID is required" }, 400);
+      }
 
       const { data, error } = await supabaseAdmin.rpc("acknowledge_business_alert", {
         p_alert_id: alertId,
@@ -1321,7 +1397,9 @@ Deno.serve(async (req: Request) => {
       const reminderType = String(body?.reminderType || "EXPIRES_IN_3D");
       const couponCode = String(body?.couponCode || "RENEW20");
 
-      if (!userId) return json({ error: "User ID is required" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+        return json({ error: "Valid user UUID is required" }, 400);
+      }
 
       const { data, error } = await supabaseAdmin.rpc("queue_renewal_reminder", {
         p_user_id: userId,
@@ -1333,7 +1411,7 @@ Deno.serve(async (req: Request) => {
 
       if (error) {
         console.warn("[admin-manage-orders] queue_renewal_reminder error:", error.message);
-        return json({ error: error.message }, 500);
+        return json({ error: "Failed to queue renewal reminder" }, 500);
       }
       return json({ success: true, result: data });
     }

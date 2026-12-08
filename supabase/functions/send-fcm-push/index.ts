@@ -21,7 +21,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
         const host = u.hostname.toLowerCase();
         if (
           ((u.protocol === "http:" || u.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
-          (u.protocol === "https:" && (host.endsWith(".vercel.app") || host.endsWith(".dishapyq.online")))
+          (u.protocol === "https:" && (/^disha[a-z0-9-]*\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
         ) {
           allow = origin;
         }
@@ -169,6 +169,9 @@ Deno.serve(async (req: Request) => {
     if (!title || !message) {
       return json({ success: false, error: "title and message are required" }, 400);
     }
+    if (mode === "direct" && !targetUserId) {
+      return json({ success: false, error: "targetUserId is required for direct mode" }, 400);
+    }
 
     let sent = 0;
     let failed = 0;
@@ -267,6 +270,6 @@ Deno.serve(async (req: Request) => {
     return json({ success: true, sent, failed, webSent, webFailed, deactivatedStale: staleIds.length });
   } catch (err: any) {
     console.error("[send-fcm-push] Error:", err?.message || err);
-    return json({ success: false, error: err?.message || "Internal server error" }, 500);
+    return json({ success: false, error: "Internal server error" }, 500);
   }
 });

@@ -8,6 +8,7 @@ import {
   loadUserQuestionsStore,
   saveUserQuestionsStore,
 } from "../src/utils/questionsStorage";
+import { openLocalDatabase, idbClear, STORES } from "../src/utils/localDatabaseEngine";
 import type { Question, UserQuestionsStore } from "../src/types";
 
 const { mockUpsert } = vi.hoisted(() => ({
@@ -37,8 +38,17 @@ vi.mock("../src/lib/supabase", () => ({
 }));
 
 describe("Cloud Sync Recovery & Pending Push", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     localStorage.clear();
+    try {
+      await openLocalDatabase();
+      await Promise.all([
+        idbClear(STORES.SUBJECTS),
+        idbClear(STORES.CHAPTERS),
+        idbClear(STORES.TOPICS),
+        idbClear(STORES.MCQS),
+      ]);
+    } catch {}
     mockUpsert.mockReset();
     mockUpsert.mockResolvedValue({ data: null, error: null });
   });
@@ -152,5 +162,76 @@ describe("Cloud Sync Recovery & Pending Push", () => {
     expect(res.errorDetails.length).toBeGreaterThan(0);
     expect(res.updatedStore?.customQuestions).toHaveLength(1);
     expect(await getPendingCloudSyncCount(res.updatedStore)).toBe(1);
+  });
+
+  it("clears editedSubjects, editedChapters, and editedTopics after successful cloud sync", async () => {
+    const store: UserQuestionsStore = {
+      customQuestions: [],
+      editedQuestions: {},
+      deletedQuestionIds: [],
+      cloudCacheQuestions: [],
+      customSubjects: [
+        {
+          id: "sub_1",
+          name: "History",
+          hindiName: "इतिहास",
+          icon: "book",
+          color: "#8B1E3F",
+          order: 1,
+          isUserAdded: false,
+          syncStatus: "synced",
+        },
+      ],
+      editedSubjects: {
+        sub_1: {
+          id: "sub_1",
+          name: "Rajasthan History",
+          hindiName: "राजस्थान इतिहास",
+          icon: "book",
+          color: "#8B1E3F",
+          order: 2,
+        },
+      },
+      editedChapters: {
+        chap_1: {
+          id: "chap_1",
+          subjectId: "sub_1",
+          title: "Ancient Sites",
+          hindiTitle: "प्राचीन स्थल",
+          number: 1,
+          topics: [],
+        },
+      },
+      editedTopics: {
+        top_1: {
+          id: "top_1",
+          subjectId: "sub_1",
+          chapterId: "chap_1",
+          title: "Kalibangan",
+          hindiTitle: "कालीबंगा",
+          number: 1,
+        },
+      },
+    };
+    saveUserQuestionsStore(store);
+
+    expect(await getPendingCloudSyncCount(store)).toBe(3);
+
+    const res = await executeSupabaseBulkSync(store);
+    expect(res.success).toBe(true);
+    expect(res.totalImported).toBe(3);
+    expect(mockUpsert).toHaveBeenCalledTimes(3);
+    expect(res.updatedStore?.editedSubjects).toEqual({});
+    expect(res.updatedStore?.editedChapters).toEqual({});
+    expect(res.updatedStore?.editedTopics).toEqual({});
+    expect(res.updatedStore?.customSubjects?.[0]).toEqual(
+      expect.objectContaining({
+        id: "sub_1",
+        name: "Rajasthan History",
+        syncStatus: "synced",
+        isUserAdded: false,
+      })
+    );
+    expect(await getPendingCloudSyncCount(res.updatedStore)).toBe(0);
   });
 });

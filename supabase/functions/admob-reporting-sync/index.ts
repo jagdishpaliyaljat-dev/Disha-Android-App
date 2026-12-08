@@ -137,7 +137,14 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const days = Math.min(30, Math.max(1, Number(body?.days || 7)));
+      const rawDays = body?.days !== undefined && body?.days !== null ? Number(body.days) : 7;
+      if (!Number.isFinite(rawDays) || rawDays < 1 || rawDays > 365) {
+        return new Response(
+          JSON.stringify({ success: false, error: "days must be a finite number between 1 and 365" }),
+          { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+      const days = Math.min(30, Math.max(1, Math.floor(rawDays)));
       const endDate = new Date();
       const startDate = new Date(Date.now() - days * 86400000);
 
@@ -187,7 +194,14 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const forexRate = Number(body?.usdToInrRate || 86.0);
+      const rawForex = body?.usdToInrRate !== undefined && body?.usdToInrRate !== null ? Number(body.usdToInrRate) : 86.0;
+      if (!Number.isFinite(rawForex) || rawForex <= 0 || rawForex > 500) {
+        return new Response(
+          JSON.stringify({ success: false, error: "usdToInrRate must be a finite positive number <= 500" }),
+          { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+      const forexRate = rawForex;
       const rowsToUpsert: any[] = [];
 
       for (const entry of Array.isArray(reportLines) ? reportLines : []) {

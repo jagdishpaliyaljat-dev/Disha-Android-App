@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { UserProfile } from "../../types";
 import { AdminCard } from "./AdminCard";
+import { supabase } from "../../lib/supabase";
 
 interface BackupRestoreSectionProps {
   userProfile: UserProfile | null;
@@ -39,11 +40,14 @@ interface StoredBackup {
   filename: string;
   fileSizeBytes: number;
   createdAt: string;
+  createdBy?: string;
   sourceProjectId: string;
   totalCollections: number;
   totalDocuments: number;
+  totalStorageFiles?: number;
   exportStatus: string;
   integrityVerified: boolean;
+  checksumSha256?: string;
 }
 
 interface RestorePreviewData {
@@ -154,6 +158,10 @@ const CORE_BACKUP_TABLES = [
   "monetization_campaigns",
 ];
 
+const BACKUP_TABLE_CONFLICT_KEY: Record<string, string> = {
+  app_settings: "key",
+};
+
 async function computeSha256Hex(text: string): Promise<string> {
   try {
     if (typeof crypto !== "undefined" && crypto.subtle) {
@@ -239,14 +247,30 @@ function downloadJsonFile(filename: string, content: string): void {
     for (let i = 0; i < tablesToExport.length; i++) {
       const table = tablesToExport[i];
       try {
-        const { data, error } = await supabase.from(table).select("*").limit(5000);
-        if (error) {
-          warnings.push(`${table}: ${error.message}`);
-          exportedTables[table] = [];
+        const PAGE_SIZE = 1000;
+        const allRows: any[] = [];
+        let from = 0;
+        let tableError: string | null = null;
+        while (true) {
+          const { data, error } = await supabase
+            .from(table)
+            .select("*")
+            .range(from, from + PAGE_SIZE - 1);
+          if (error) {
+            tableError = error.message;
+            break;
+          }
+          const batch = data || [];
+          allRows.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+          from += PAGE_SIZE;
+        }
+        if (tableError) {
+          warnings.push(`${table}: ${tableError}`);
+          exportedTables[table] = allRows;
         } else {
-          const rows = data || [];
-          exportedTables[table] = rows;
-          totalDocs += rows.length;
+          exportedTables[table] = allRows;
+          totalDocs += allRows.length;
         }
       } catch (err: any) {
         errors.push(`${table}: ${err?.message || "Read failed"}`);
@@ -291,6 +315,7 @@ function downloadJsonFile(filename: string, content: string): void {
       totalStorageFiles: 0,
       fileSizeBytes: new Blob([jsonString]).size,
       exportStatus: errors.length > 0 ? "completed_with_warnings" : "completed",
+      integrityVerified: errors.length === 0,
       checksumSha256: checksum,
     };
 
@@ -359,22 +384,53 @@ function downloadJsonFile(filename: string, content: string): void {
       parsedRestorePayloadRef.current = { tables: parsed.tables };
       const tableEntries = Object.entries(parsed.tables) as [string, any[]][];
       const totalDocs = tableEntries.reduce((sum, [, rows]) => sum + (Array.isArray(rows) ? rows.length : 0), 0);
+      const exportTimestamp = parsed.createdAt || new Date().toISOString();
 
       setRestorePreview({
+        valid: true,
         backupId: `upload_${Date.now()}`,
-        filename: file.name,
-        createdAt: parsed.createdAt || new Date().toISOString(),
+        backupFilename: file.name,
+        appName: "Disha PYQ",
         sourceProjectId: "uploaded-json",
+        sourceDatabaseId: "supabase-export",
+        destinationProjectId: "dishapyq-live",
+        destinationDatabaseId: "supabase-postgres",
+        exportTimestamp,
+        backupVersion: String(parsed.format || "1.0"),
         totalCollections: tableEntries.length,
         totalDocuments: totalDocs,
-        collections: tableEntries.map(([name, rows]) => ({
-          name,
-          documentCount: Array.isArray(rows) ? rows.length : 0,
-        })),
-        storageFilesCount: 0,
-        checksumValid: true,
-        warnings: [],
-      } as any);
+        storageFileCount: 0,
+        totalBackupSizeBytes: file.size || 0,
+        integrityVerified: true,
+        missingFilesCount: 0,
+        corruptedFilesCount: 0,
+        collectionSummary: tableEntries.map(([name, rows]) => {
+          const count = Array.isArray(rows) ? rows.length : 0;
+          return {
+            name,
+            backupDocCount: count,
+            destinationDocCount: 0,
+            conflictingDocsCount: 0,
+            missingDocsCount: count,
+            status: "destination_empty" as const,
+          };
+        }),
+        compatibilityWarnings: [],
+        supportedRestoreModes: [
+          {
+            mode: "RESTORE_MISSING_DOCUMENTS",
+            label: "Restore Missing Records (Merge)",
+            description: "Inserts records from backup that do not exist yet without overwriting existing rows.",
+            safe: true,
+          },
+          {
+            mode: "OVERWRITE_EXISTING",
+            label: "Upsert & Overwrite Matching IDs",
+            description: "Updates existing rows with backup values and inserts missing rows.",
+            safe: false,
+          },
+        ],
+      });
       setNoticeMessage({
         type: "success",
         text: `Backup "${file.name}" validated (${totalDocs} records across ${tableEntries.length} tables).`,
@@ -422,13 +478,21 @@ function downloadJsonFile(filename: string, content: string): void {
 
     for (let i = 0; i < entries.length; i++) {
       const [table, rows] = entries[i];
+      const conflictKey = BACKUP_TABLE_CONFLICT_KEY[table] || "id";
+      const ignoreDuplicates = selectedRestoreMode === "RESTORE_MISSING_DOCUMENTS";
+      const BATCH_SIZE = 200;
       try {
-        const { error } = await supabase.from(table).upsert(rows, { onConflict: "id" });
-        if (error) {
-          failed += rows.length;
-          errors.push(`${table}: ${error.message}`);
-        } else {
-          restored += rows.length;
+        for (let b = 0; b < rows.length; b += BATCH_SIZE) {
+          const chunk = rows.slice(b, b + BATCH_SIZE);
+          const { error } = await supabase
+            .from(table)
+            .upsert(chunk, { onConflict: conflictKey, ignoreDuplicates });
+          if (error) {
+            failed += chunk.length;
+            errors.push(`${table}: ${error.message}`);
+            break;
+          }
+          restored += chunk.length;
         }
       } catch (err: any) {
         failed += rows.length;
@@ -981,7 +1045,7 @@ function downloadJsonFile(filename: string, content: string): void {
             <input
               type="file"
               ref={fileInputRef}
-              accept=".zip"
+              accept=".json,application/json"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -995,10 +1059,10 @@ function downloadJsonFile(filename: string, content: string): void {
 
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                Upload Backup ZIP Archive
+                Upload Backup JSON File
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Drag and drop your Disha PYQ backup ZIP or click to browse
+                Select your Disha PYQ exported .json backup file to preview & restore
               </p>
             </div>
 
