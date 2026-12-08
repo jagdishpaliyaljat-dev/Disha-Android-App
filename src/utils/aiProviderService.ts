@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { AIProvider } from "../types";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/supabase";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, supabase } from "../lib/supabase";
 
 export interface AIModelDefinition {
   id: string;
@@ -854,10 +854,17 @@ export async function executeAICompletion({
         case "gemini": {
           if (currentKey === "__SERVER_PROXY__") {
             const gatewayUrl = `${SUPABASE_URL}/functions/v1/ai-gateway`;
+            let authToken = SUPABASE_ANON_KEY;
+            try {
+              const { data } = await supabase.auth.getSession();
+              if (data?.session?.access_token) {
+                authToken = data.session.access_token;
+              }
+            } catch {}
             const headers: Record<string, string> = {
               "Content-Type": "application/json",
               apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              Authorization: `Bearer ${authToken}`,
             };
 
             const gatewayController = new AbortController();

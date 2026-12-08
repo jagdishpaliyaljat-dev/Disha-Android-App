@@ -1,4 +1,4 @@
-import { loadSettingsFromStorage, loadProgressFromStorage } from "./storage";
+import { loadProgressFromStorage } from "./storage";
 import { loadSmartTestHistory } from "./performanceStorage";
 import { loadUserProfile } from "./userProfileStorage";
 import { executeAICompletion, PROVIDER_RECOMMENDED_MODELS } from "./aiProviderService";
@@ -52,69 +52,8 @@ export function getActiveAICredentials(): {
   apiKey: string;
   model: string;
 } {
-  const settings = loadSettingsFromStorage();
-
-  // 1. If user explicitly enabled personal keys mode, use their personal key
-  if (settings.aiMode === "personal_keys" || settings.useCustomApiKey) {
-    const keys = Array.isArray(settings.personalAiKeys) ? settings.personalAiKeys : [];
-    let activeKey = keys.find((k: any) => k.id === settings.activePersonalKeyId && k.enabled && k.apiKey?.trim())
-      || keys.find((k: any) => k.enabled && k.apiKey?.trim());
-
-    if (activeKey && activeKey.apiKey?.trim()) {
-      const provider = activeKey.provider || "gemini";
-      const defaultModel = PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "gemini-flash-lite-latest";
-      let chosenModel = activeKey.model || defaultModel;
-      if (provider === "gemini" && (!chosenModel || chosenModel.includes("2.0") || chosenModel.includes("1.5") || chosenModel.includes("2.5") || chosenModel === "default" || chosenModel === "gemini-flash-latest")) {
-        chosenModel = "gemini-flash-lite-latest";
-      }
-      return {
-        configured: true,
-        provider,
-        apiKey: activeKey.apiKey.trim(),
-        model: chosenModel,
-      };
-    }
-
-    if (settings.geminiApiKey?.trim()) {
-      return {
-        configured: true,
-        provider: "gemini",
-        apiKey: settings.geminiApiKey.trim(),
-        model: "gemini-flash-lite-latest",
-      };
-    }
-  }
-
-  // 2. Secondary check: user custom keys even if aiMode was not explicitly switched
-  const keys = Array.isArray(settings.personalAiKeys) ? settings.personalAiKeys : [];
-  let activeKey = keys.find((k: any) => k.id === settings.activePersonalKeyId && k.enabled && k.apiKey?.trim())
-    || keys.find((k: any) => k.enabled && k.apiKey?.trim());
-
-  if (activeKey && activeKey.apiKey?.trim()) {
-    const provider = activeKey.provider || "gemini";
-    const defaultModel = PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "gemini-flash-lite-latest";
-    let chosenModel = activeKey.model || defaultModel;
-    if (provider === "gemini" && (!chosenModel || chosenModel.includes("2.0") || chosenModel.includes("1.5") || chosenModel.includes("2.5") || chosenModel === "default" || chosenModel === "gemini-flash-latest")) {
-      chosenModel = "gemini-flash-lite-latest";
-    }
-    return {
-      configured: true,
-      provider,
-      apiKey: activeKey.apiKey.trim(),
-      model: chosenModel,
-    };
-  }
-
-  if (settings.geminiApiKey?.trim()) {
-    return {
-      configured: true,
-      provider: "gemini",
-      apiKey: settings.geminiApiKey.trim(),
-      model: "gemini-flash-lite-latest",
-    };
-  }
-
-  // 3. Platform default: route via server-side /api/ai-proxy (never embeds secret API keys in client bundle)
+  // 100% Admin-panel managed server vault routing via Supabase `ai-gateway`.
+  // User-supplied / local personal API keys are intentionally disabled on client apps.
   return {
     configured: true,
     provider: "gemini",
@@ -403,8 +342,8 @@ export function formatFriendlyAIError(err: any): {
 
   if (rawMsg === "NO_API_KEY") {
     return {
-      message: "Add a free Google Gemini or OpenRouter API key in AI Settings to chat with Disha AI Tutor. Setup takes under 1 minute.",
-      isApiKeyIssue: true,
+      message: "Disha AI Tutor is currently unavailable while the admin configures AI keys. Please try again shortly.",
+      isApiKeyIssue: false,
     };
   }
 
@@ -430,8 +369,8 @@ export function formatFriendlyAIError(err: any): {
     lower.includes("authentication required")
   ) {
     return {
-      message: "Please sign in to your Disha account to use the cloud AI Tutor, or add your personal Gemini / OpenRouter API key in AI Settings.",
-      isApiKeyIssue: true,
+      message: "Please sign in to your Disha account to chat with Disha AI Tutor.",
+      isApiKeyIssue: false,
       isAuthIssue: true,
     };
   }
@@ -445,8 +384,8 @@ export function formatFriendlyAIError(err: any): {
     lower.includes("403")
   ) {
     return {
-      message: "Your API key appears invalid or lacks permission. Please verify your Google Gemini or OpenRouter key in AI Settings.",
-      isApiKeyIssue: true,
+      message: "AI service authorization failed. Please sign in again or try after a short while.",
+      isApiKeyIssue: false,
     };
   }
 
@@ -457,8 +396,8 @@ export function formatFriendlyAIError(err: any): {
     lower.includes("429")
   ) {
     return {
-      message: "Daily API quota limit reached. Please retry shortly or add another personal API key in AI Settings.",
-      isApiKeyIssue: true,
+      message: "Disha AI Tutor is receiving high traffic right now. Please try again in a moment.",
+      isApiKeyIssue: false,
     };
   }
 

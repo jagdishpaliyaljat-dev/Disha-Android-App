@@ -10,9 +10,7 @@ import {
   VolumeX, 
   X, 
   RotateCcw, 
-  Settings2, 
   ArrowRight, 
-  Key, 
   Loader2, 
   Crown,
   Video,
@@ -27,7 +25,6 @@ import {
   ChatMessage, 
   askDishaAITutor, 
   explainQuestionWithAI, 
-  getActiveAICredentials,
   formatFriendlyAIError 
 } from "../utils/aiTutorService";
 import {
@@ -50,7 +47,7 @@ interface DishaAITutorModalProps {
   onClose: () => void;
   contextQuestion?: Question | null;
   onClearContextQuestion?: () => void;
-  onOpenApiSettings: () => void;
+  onOpenApiSettings?: () => void;
   onNavigateTab?: (tab: string) => void;
   progressStore?: ProgressStore;
   chapters?: Chapter[];
@@ -66,12 +63,9 @@ const QUICK_MODE_PILLS = [
   { label: "💡 Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
 ];
 
-function buildAIErrorSuggestedAction(isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
+function buildAIErrorSuggestedAction(_isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
   if (isAuthIssue) {
     return { label: "Sign In on Profile", tab: "profile" };
-  }
-  if (isApiKeyIssue) {
-    return { label: "Check / Add API Key", action: "open_settings" };
   }
   return undefined;
 }
@@ -81,7 +75,6 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   onClose,
   contextQuestion,
   onClearContextQuestion,
-  onOpenApiSettings,
   onNavigateTab,
   progressStore,
   chapters = [],
@@ -94,7 +87,6 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
-  const [credentials, setCredentials] = useState(getActiveAICredentials());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -114,13 +106,6 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       }
     };
   }, []);
-
-  // Refresh credentials when opened
-  useEffect(() => {
-    if (isOpen) {
-      setCredentials(getActiveAICredentials());
-    }
-  }, [isOpen]);
 
   // Live personalized student snapshot from app progress & test history
   const liveSummary = useMemo(() => {
@@ -731,16 +716,6 @@ ${stepsMarkdown}
             <button
               onClick={() => {
                 triggerHaptic("light");
-                onOpenApiSettings();
-              }}
-              title="AI Settings & Models"
-              className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-            >
-              <Settings2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                triggerHaptic("light");
                 onClose();
               }}
               title="Close"
@@ -750,25 +725,6 @@ ${stepsMarkdown}
             </button>
           </div>
         </div>
-
-        {/* API Key Notice Bar if not configured */}
-        {!credentials.configured && (
-          <div className="px-3.5 py-2 bg-[#F8FAFC] dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-1.5 text-xs text-[#7045D8] dark:text-[#A78BFA]">
-              <Key className="w-3.5 h-3.5 text-[#7045D8] shrink-0" />
-              <span className="text-[11px] font-bold">Add Free Gemini / OpenRouter API Key</span>
-            </div>
-            <button
-              onClick={() => {
-                triggerHaptic("light");
-                onOpenApiSettings();
-              }}
-              className="px-2.5 py-1 bg-gradient-to-r from-[#A78BFA] to-[#B88934] text-slate-950 rounded-lg text-[11px] font-black uppercase tracking-wider shrink-0 transition-opacity hover:opacity-90 cursor-pointer shadow-2xs"
-            >
-              Configure
-            </button>
-          </div>
-        )}
 
         {/* Chat Message Area */}
         <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-[#130E26]/95">
@@ -980,8 +936,6 @@ ${stepsMarkdown}
                                   onStartSession(session);
                                   onClose();
                                 }
-                              } else if (msg.suggestedAction?.action === "open_settings") {
-                                onOpenApiSettings();
                               } else if (msg.suggestedAction?.action === "open_premium_modal") {
                                 window.dispatchEvent(
                                   new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } })

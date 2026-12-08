@@ -42,7 +42,7 @@ interface StudentNavigationDrawerProps {
   onOpenLiveBattle: () => void;
   onOpenLeaderboard: () => void;
   onOpenExamAnalyzer: () => void;
-  onOpenApiSettings: () => void;
+  onOpenApiSettings?: () => void;
   onToggleDarkMode?: () => void;
   onOpenLogin: () => void;
   onLogout: () => void;
@@ -62,7 +62,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenLiveBattle,
   onOpenLeaderboard,
   onOpenExamAnalyzer,
-  onOpenApiSettings,
   onOpenLogin,
   onLogout,
 }) => {
@@ -302,7 +301,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 </h4>
                 {[
                   { label: "Paper Scanner / OMR", icon: Scan, action: onOpenExamAnalyzer },
-                  { label: "AI Engine Settings", icon: Key, action: onOpenApiSettings },
                   { label: "Exam News & Guides", icon: Newspaper, tab: "news" as ActiveTab },
                   { label: "About Disha PYQ", icon: Info, tab: "about" as ActiveTab },
                   { label: "Help & Support", icon: HelpCircle, tab: "contact" as ActiveTab },

@@ -6,15 +6,11 @@ import {
   Volume2,
   Smartphone,
   Type,
-  Sparkles,
   Zap,
   Database,
   Download,
   Upload,
   SlidersHorizontal,
-  Eye,
-  EyeOff,
-  CheckCircle2,
 } from "lucide-react";
 import {
   exportStudentBackupToFile,
@@ -37,7 +33,7 @@ export const POPULAR_TARGET_EXAMS = [
   "Rajasthan Police Constable",
 ];
 
-type SettingsSection = "practice" | "ai" | "backup";
+type SettingsSection = "practice" | "backup";
 
 export interface AppSettingsModalProps {
   settings: AppSettings;
@@ -51,7 +47,7 @@ export interface AppSettingsModalProps {
 }
 
 const normalizeInitialTab = (tab?: string): SettingsSection => {
-  if (tab === "practice" || tab === "ai" || tab === "backup") return tab;
+  if (tab === "practice" || tab === "backup") return tab;
   return "practice";
 };
 
@@ -68,7 +64,6 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
     text: string;
     ok: boolean;
   } | null>(null);
-  const [showApiKey, setShowApiKey] = useState(false);
 
   const toggleSetting = (key: keyof AppSettings) => {
     const newVal = !settings[key];
@@ -141,7 +136,6 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
 
   const tabs: Array<{ id: SettingsSection; label: string }> = [
     { id: "practice", label: "Practice" },
-    { id: "ai", label: "AI Tutor" },
     { id: "backup", label: "Backup" },
   ];
 
@@ -167,7 +161,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 App Settings
               </h3>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                Practice preferences, AI engine &amp; local backup
+                Practice preferences &amp; local backup
               </p>
             </div>
           </div>
@@ -184,7 +178,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
 
       {/* Segmented Filter Bar */}
       <div className="px-4 sm:px-6 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-[#31275E] shrink-0">
-        <div className="max-w-2xl mx-auto w-full grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E]">
+        <div className="max-w-2xl mx-auto w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E]">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -304,100 +298,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
             </section>
           )}
 
-          {/* SECTION 2: AI TUTOR ENGINE */}
-          {activeTab === "ai" && (
-            <section className="space-y-2.5">
-              <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
-                AI Tutor Engine
-              </h4>
-
-              <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xs p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                    <Sparkles size={18} />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block">
-                      Custom Gemini API Key
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                      Optional: use your own key instead of the built-in AI engine
-                    </span>
-                  </div>
-                </div>
-
-                <div className="relative">
-                  <input
-                    type={showApiKey ? "text" : "password"}
-                    placeholder="Paste Gemini API Key (AIzaSy...)"
-                    value={settings.geminiApiKey || ""}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      updateSetting({
-                        geminiApiKey: val,
-                        useCustomApiKey: val.trim().length > 0,
-                      });
-                    }}
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-slate-900 dark:text-slate-50 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowApiKey((prev) => !prev)}
-                    aria-label={showApiKey ? "Hide API key" : "Show API key"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                  >
-                    {showApiKey ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between pt-0.5">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    {settings.geminiApiKey ? (
-                      <>
-                        <CheckCircle2 size={13} className="text-emerald-500" />
-                        <span>Custom key saved</span>
-                      </>
-                    ) : (
-                      <span>Using Disha Default AI Engine</span>
-                    )}
-                  </span>
-                  {settings.geminiApiKey && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                        Use Custom
-                      </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={Boolean(settings.useCustomApiKey)}
-                        aria-label="Use Custom Gemini API Key"
-                        onClick={() =>
-                          updateSetting({
-                            useCustomApiKey: !settings.useCustomApiKey,
-                          })
-                        }
-                        className={`w-9 h-5 rounded-full transition-colors relative p-0.5 cursor-pointer ${
-                          settings.useCustomApiKey
-                            ? "bg-[#7045D8]"
-                            : "bg-slate-200 dark:bg-[#31275E]"
-                        }`}
-                      >
-                        <div
-                          className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
-                            settings.useCustomApiKey
-                              ? "translate-x-4"
-                              : "translate-x-0"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* SECTION 3: DATA BACKUP & RESTORE */}
+          {/* SECTION 2: DATA BACKUP & RESTORE */}
           {activeTab === "backup" && (
             <section className="space-y-2.5">
               <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">

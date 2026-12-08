@@ -229,7 +229,6 @@ const ContactUsPage = safeLazy<typeof import('./components/ContactUsPage').Conta
 const DisclaimerPage = safeLazy<typeof import('./components/DisclaimerPage').DisclaimerPage>(() => import('./components/DisclaimerPage'), 'DisclaimerPage');
 const LoginPage = safeLazy<typeof import('./components/LoginPage').LoginPage>(() => import('./components/LoginPage'), 'LoginPage');
 const AppSettingsModal = safeLazy<typeof import('./components/AppSettingsModal').AppSettingsModal>(() => import('./components/AppSettingsModal'), 'AppSettingsModal');
-const ApiSettingsModal = safeLazy<typeof import('./components/ApiSettingsModal').ApiSettingsModal>(() => import('./components/ApiSettingsModal'), 'ApiSettingsModal');
 const PDFExportModal = safeLazy<typeof import('./components/PDFExportModal').PDFExportModal>(() => import('./components/PDFExportModal'), 'PDFExportModal');
 const FullExamModal = safeLazy<typeof import('./components/FullExamModal').FullExamModal>(() => import('./components/FullExamModal'), 'FullExamModal');
 const CustomSmartTestModal = safeLazy<typeof import('./components/CustomSmartTestModal').CustomSmartTestModal>(() => import('./components/CustomSmartTestModal'), 'CustomSmartTestModal');
@@ -1219,7 +1218,6 @@ function AppContent({
     }).catch(() => {});
   };
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
-  const [isApiSettingsOpen, setIsApiSettingsOpen] = React.useState(false);
   const [isPDFOpen, setIsPDFOpen] = React.useState(false);
   const [isFullExamOpen, setIsFullExamOpen] = React.useState(false);
   const [isCustomTestOpen, setIsCustomTestOpen] = React.useState(false);
@@ -1655,7 +1653,7 @@ function AppContent({
 
   const isAnyModalOpen = Boolean(
     seoLandingQuestion ||
-    isAITutorOpen || isStudentDrawerOpen || isLeaderboardOpen || isLoginOpen || isSettingsOpen || isApiSettingsOpen || isPDFOpen ||
+    isAITutorOpen || isStudentDrawerOpen || isLeaderboardOpen || isLoginOpen || isSettingsOpen || isPDFOpen ||
     isFullExamOpen || isCustomTestOpen || isExamAnalyzerOpen || activeTab === 'analyzer' ||
     isLiveBattleOpen || isPremiumModalOpen || isAddSubjectOpen || isAddChapterOpen ||
     isAddTopicOpen || isAddQuestionsOpen || isManageSyllabusOpen || isManageQuestionsOpen ||
@@ -1697,7 +1695,6 @@ function AppContent({
     isAITutorOpen,
     isLoginOpen,
     isSettingsOpen,
-    isApiSettingsOpen,
     isPDFOpen,
     isFullExamOpen,
     isCustomTestOpen,
@@ -1795,7 +1792,6 @@ function AppContent({
       if (s.isAITutorOpen) { setIsAITutorOpen(false); setAiTutorContextQuestion(null); return; }
       if (s.isLeaderboardOpen) { setIsLeaderboardOpen(false); return; }
       if (s.isSettingsOpen) { setIsSettingsOpen(false); return; }
-      if (s.isApiSettingsOpen) { setIsApiSettingsOpen(false); return; }
       if (s.isKeyboardShortcutsOpen) { setIsKeyboardShortcutsOpen(false); return; }
       if (s.isPDFOpen) { setIsPDFOpen(false); return; }
       if (s.isCustomTestOpen) { setIsCustomTestOpen(false); return; }
@@ -2405,7 +2401,6 @@ function AppContent({
       else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
       else if (isLoginOpen) activeModal = 'isLoginOpen';
       else if (isSettingsOpen) activeModal = 'isSettingsOpen';
-      else if (isApiSettingsOpen) activeModal = 'isApiSettingsOpen';
       else if (isKeyboardShortcutsOpen) activeModal = 'isKeyboardShortcutsOpen';
       else if (isGlobalSearchOpen) activeModal = 'isGlobalSearchOpen';
       else if (isPDFOpen) activeModal = 'isPDFOpen';
@@ -2500,8 +2495,6 @@ function AppContent({
             setIsLoginOpen(false);
           } else if (modalName === 'isSettingsOpen') {
             setIsSettingsOpen(false);
-          } else if (modalName === 'isApiSettingsOpen') {
-            setIsApiSettingsOpen(false);
           } else if (modalName === 'isKeyboardShortcutsOpen') {
             setIsKeyboardShortcutsOpen(false);
           } else if (modalName === 'isGlobalSearchOpen') {
@@ -2562,7 +2555,6 @@ function AppContent({
     seoLandingQuestion,
     isLoginOpen,
     isSettingsOpen,
-    isApiSettingsOpen,
     isKeyboardShortcutsOpen,
     isGlobalSearchOpen,
     isPDFOpen,
@@ -3817,7 +3809,6 @@ function AppContent({
               }
               setIsExamAnalyzerOpen(true);
             }}
-            onOpenApiSettings={() => setIsApiSettingsOpen(true)}
             onOpenLiveBattle={() => {
               const access = canAccess('live_battle', userProfile);
               if (!access.allowed) {
@@ -4185,7 +4176,6 @@ function AppContent({
             }}
             contextQuestion={aiTutorContextQuestion}
             onClearContextQuestion={() => setAiTutorContextQuestion(null)}
-            onOpenApiSettings={() => setIsApiSettingsOpen(true)}
             progressStore={progressStore}
             chapters={combinedChapters}
             subjects={combinedSubjects}
@@ -4250,16 +4240,6 @@ function AppContent({
               setIsSettingsOpen(false);
               setActiveTab("about");
             }}
-          />
-        </OverlayErrorBoundary>
-      )}
-
-      {isApiSettingsOpen && (
-        <OverlayErrorBoundary viewName="API Settings Modal" onClose={() => setIsApiSettingsOpen(false)}>
-          <ApiSettingsModal
-            settings={settings}
-            onUpdateSettings={(newSettings: Partial<AppSettings>) => setSettings(prev => ({ ...prev, ...newSettings }))}
-            onClose={() => setIsApiSettingsOpen(false)}
           />
         </OverlayErrorBoundary>
       )}
@@ -4721,7 +4701,6 @@ function AppContent({
         }}
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         onOpenExamAnalyzer={() => setIsExamAnalyzerOpen(true)}
-        onOpenApiSettings={() => setIsApiSettingsOpen(true)}
         onToggleDarkMode={handleCycleTheme}
         onOpenLogin={() => setIsLoginOpen(true)}
         onLogout={handleLogout}

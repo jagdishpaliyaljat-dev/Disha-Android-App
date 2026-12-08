@@ -32,7 +32,6 @@ import {
 } from "../../utils/examMatcher";
 import { apiFetch } from "../../utils/api";
 import { recordAIUsage } from "../../utils/aiUsageTracker";
-import { ApiSettingsModal } from "../ApiSettingsModal";
 import {
   X,
   Sparkles,
@@ -79,8 +78,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractionProgress, setExtractionProgress] = useState("");
   const [extractionError, setExtractionError] = useState<string | null>(null);
-  const [requiresApiKey, setRequiresApiKey] = useState(false);
-  const [isApiSettingsOpen, setIsApiSettingsOpen] = useState(false);
   const [isMatching, setIsMatching] = useState(false);
   const [matchingStatusText, setMatchingStatusText] = useState("");
   const [activeMetadata, setActiveMetadata] = useState<ExamMetadata | null>(null);
@@ -105,7 +102,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     setActiveMetadata(metadata);
     setIsExtracting(true);
     setExtractionError(null);
-    setRequiresApiKey(false);
     setExtractionProgress("Initializing AI Exam OCR Engine...");
 
     const allQuestions: ExtractedQuestionDraft[] = [];
@@ -143,10 +139,9 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           if (response && response.ok) {
             const data = await response.json();
             if (data.requiresApiKey) {
-              setRequiresApiKey(true);
               setExtractionError(
                 data.error ||
-                  "Google Gemini API Key is required to scan images. Please configure your key in AI API Settings."
+                  "AI image extraction is temporarily unavailable. Please try again later."
               );
               setIsExtracting(false);
               return;
@@ -229,7 +224,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
       setExtractionError(
         err?.message ||
-          "An unexpected error occurred while processing the exam paper. Please check your network connection or API settings."
+          "An unexpected error occurred while processing the exam paper. Please check your network connection and try again."
       );
     } finally {
       setIsExtracting(false);
@@ -506,19 +501,12 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
               <div>
                 <p className="text-xs font-bold text-rose-900 dark:text-rose-200">{extractionError}</p>
                 <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5">
-                  Make sure the exam paper is clear and right-side-up, or configure your Gemini API Key.
+                  Make sure the exam paper is clear, well-lit, and right-side-up before retrying.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button
-                onClick={() => setIsApiSettingsOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-              >
-                <Key className="w-3.5 h-3.5" />
-                <span>AI Settings</span>
-              </button>
               <button
                 onClick={() => setExtractionError(null)}
                 className="p-1 rounded-lg text-rose-400 hover:text-rose-600 transition-colors cursor-pointer"
@@ -583,11 +571,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           onClearAll={handleClearAllAnalyses}
           onClose={() => setShowHistoryModal(false)}
         />
-      )}
-
-      {/* AI API Settings Modal */}
-      {isApiSettingsOpen && (
-        <ApiSettingsModal onClose={() => setIsApiSettingsOpen(false)} />
       )}
     </div>
   );

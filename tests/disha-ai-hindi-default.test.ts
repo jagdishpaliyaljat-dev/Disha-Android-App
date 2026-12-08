@@ -81,11 +81,11 @@ describe("Disha AI Tutor — Default Hindi & Detailed Explanations", () => {
     expect(callArg.prompt).not.toContain("2-3 clear lines");
   });
 
-  it("formatFriendlyAIError returns Hindi messages for key errors", () => {
-    expect(formatFriendlyAIError(new Error("NO_API_KEY")).message).toContain("API कुंजी");
-    expect(formatFriendlyAIError(new Error("401 unauthorized")).message).toContain("अमान्य");
-    expect(formatFriendlyAIError(new Error("429 quota exceeded")).message).toContain("सीमा");
-    expect(formatFriendlyAIError(new Error("network timeout")).message).toContain("नेटवर्क");
+  it("formatFriendlyAIError returns clean English server-managed notices without user API key prompts", () => {
+    expect(formatFriendlyAIError(new Error("NO_API_KEY")).message).toMatch(/admin/i);
+    expect(formatFriendlyAIError(new Error("401 unauthorized")).message).toMatch(/authorization failed/i);
+    expect(formatFriendlyAIError(new Error("429 quota exceeded")).message).toMatch(/high traffic/i);
+    expect(formatFriendlyAIError(new Error("network timeout")).message).toMatch(/timed out/i);
   });
 
   it("Gemini completion config raises maxOutputTokens to 4096 and DishaAITutorModal defaults to Hindi UI", () => {

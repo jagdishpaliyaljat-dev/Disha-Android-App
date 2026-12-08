@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
-import { formatFriendlyAIError } from '../src/utils/aiTutorService';
+import { formatFriendlyAIError, getActiveAICredentials } from '../src/utils/aiTutorService';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
@@ -70,12 +70,12 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
   it('formats Guest AI authentication errors cleanly in English with Sign In signal', () => {
     const res = formatFriendlyAIError(new Error('Valid signed-in account required for AI chat'));
     expect(res.isAuthIssue).toBe(true);
-    expect(res.isApiKeyIssue).toBe(true);
+    expect(res.isApiKeyIssue).toBe(false);
     expect(res.message).toMatch(/Please sign in/i);
     expect(res.message).not.toMatch(/[\u0900-\u097F]/);
 
     const noKey = formatFriendlyAIError(new Error('NO_API_KEY'));
-    expect(noKey.isApiKeyIssue).toBe(true);
+    expect(noKey.isApiKeyIssue).toBe(false);
     expect(noKey.message).not.toMatch(/[\u0900-\u097F]/);
 
     const generic = formatFriendlyAIError(new Error('Gateway failure'));
@@ -96,5 +96,57 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     expect(src).not.toContain('केवल VIP पास धारकों के लिए उपलब्ध है');
     expect(src).not.toContain('आज की मुफ़्त AI डाउट सीमा समाप्त');
     expect(src).not.toContain('एनालिटिक्स में विस्तृत रिपोर्ट देखें');
+    expect(src).not.toContain('Add Free Gemini');
+    expect(src).not.toContain('AI Settings & Models');
+  });
+
+  it('routes AI requests 100% through Admin-managed __SERVER_PROXY__ and removes user API key UI', () => {
+    // Even if legacy user localStorage contains a personal key, getActiveAICredentials ignores it completely
+    const prevStorage = (globalThis as any).localStorage;
+    (globalThis as any).localStorage = {
+      getItem: (k: string) =>
+        k === 'disha2020_settings_v1'
+          ? JSON.stringify({
+              aiMode: 'personal_keys',
+              useCustomApiKey: true,
+              geminiApiKey: 'AIzaUserKeyShouldBeIgnored',
+              personalAiKeys: [{ id: '1', provider: 'gemini', apiKey: 'AIzaIgnored', enabled: true }],
+            })
+          : null,
+      setItem: () => {},
+      removeItem: () => {},
+    };
+    try {
+      const creds = getActiveAICredentials();
+      expect(creds.configured).toBe(true);
+      expect(creds.provider).toBe('gemini');
+      expect(creds.apiKey).toBe('__SERVER_PROXY__');
+    } finally {
+      (globalThis as any).localStorage = prevStorage;
+    }
+
+    const appSettingsSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/AppSettingsModal.tsx'), 'utf8');
+    expect(appSettingsSrc).not.toContain('Custom Gemini API Key');
+    expect(appSettingsSrc).not.toContain('Paste Gemini API Key');
+
+    const drawerSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/StudentNavigationDrawer.tsx'), 'utf8');
+    expect(drawerSrc).not.toContain('AI Engine Settings');
+
+    const analyzerSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/analyzer/ExamPaperAnalyzerModal.tsx'), 'utf8');
+    expect(analyzerSrc).not.toContain('ApiSettingsModal');
+
+    const appSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/App.tsx'), 'utf8');
+    expect(appSrc).not.toContain('ApiSettingsModal');
+
+    const apiSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/utils/api.ts'), 'utf8');
+    expect(apiSrc).not.toContain('personalAiKeys');
+    expect(apiSrc).not.toContain('X-AI-Api-Key');
+
+    const providerSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/utils/aiProviderService.ts'), 'utf8');
+    expect(providerSrc).toContain('supabase.auth.getSession()');
+
+    // Admin panel AI management remains intact
+    const adminApiSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/admin/AIApiManagementSection.tsx'), 'utf8');
+    expect(adminApiSrc).toContain('ai-gateway');
   });
 });
