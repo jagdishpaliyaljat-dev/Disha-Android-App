@@ -72,6 +72,7 @@ SUBJECTS = [
 # Chapters
 existing_chapters = [c for c in orig_snap['chapters']]
 existing_topics = [t for t in orig_snap['topics']]
+existing_subtopics = [st for st in orig_snap.get('subtopics', [])]
 
 ART_CHAPTERS = [
     {
@@ -187,6 +188,7 @@ def make_canonical_mcq(q):
     subject_id = d.get('subjectId') or ''
     chapter_id = d.get('chapterId') or ''
     topic_id = d.get('topicId') or d.get('topic') or ''
+    subtopic_id = d.get('subtopicId') or None
     updated_at = d.get('updatedAt') or '2026-11-16T00:00:00.000Z'
     is_user_added = bool(d.get('isUserAdded', False))
 
@@ -202,9 +204,11 @@ def make_canonical_mcq(q):
         "isUserAdded": is_user_added,
         "updatedAt": updated_at
     }
+    if subtopic_id:
+        mcq_data["subtopicId"] = subtopic_id
 
     # Dual format: flat properties AND nested 'data' + 'collection' for 100% compatibility
-    return {
+    canonical = {
         "id": q_id,
         "collection": "mcqs",
         "text": text,
@@ -218,6 +222,9 @@ def make_canonical_mcq(q):
         "updatedAt": updated_at,
         "data": mcq_data
     }
+    if subtopic_id:
+        canonical["subtopicId"] = subtopic_id
+    return canonical
 
 unified_mcqs = []
 seen_ids = set()
@@ -297,6 +304,7 @@ full_snapshot = {
     "subjects": SUBJECTS,
     "chapters": all_chapters,
     "topics": all_topics,
+    "subtopics": existing_subtopics,
     "mcqs": unified_mcqs
 }
 
@@ -327,6 +335,7 @@ for i in range(total_chunks):
         chunk_obj["subjects"] = SUBJECTS
         chunk_obj["chapters"] = all_chapters
         chunk_obj["topics"] = all_topics
+        chunk_obj["subtopics"] = existing_subtopics
 
     chunk_json = json.dumps(chunk_obj, ensure_ascii=False)
     chunk_checksum = compute_sha256(chunk_json.encode('utf-8'))
@@ -364,6 +373,7 @@ manifest = {
     "totalSubjects": len(SUBJECTS),
     "totalChapters": len(all_chapters),
     "totalTopics": len(all_topics),
+    "totalSubtopics": len(existing_subtopics),
     "chunks": chunks_meta
 }
 
@@ -382,4 +392,4 @@ with open('education-content/checksums/v1.json', 'w', encoding='utf-8') as f:
 with open('education-content/checksums/v2.json', 'w', encoding='utf-8') as f:
     json.dump(checksum_info, f, ensure_ascii=False, indent=2)
 
-print(f"SUCCESS: Snapshot v2 published with {len(unified_mcqs)} MCQs across {len(SUBJECTS)} subjects, {len(all_chapters)} chapters, and {len(all_topics)} topics!")
+print(f"SUCCESS: Snapshot v2 published with {len(unified_mcqs)} MCQs across {len(SUBJECTS)} subjects, {len(all_chapters)} chapters, {len(all_topics)} topics, and {len(existing_subtopics)} subtopics!")

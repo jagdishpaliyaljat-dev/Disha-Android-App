@@ -84,7 +84,7 @@
     "android/settings.gradle": "6ce098d15ebd69b44c4ecd786bca1bdc366340d2459b2af4d7bb0ab317aa9669",
     "android/variables.gradle": "83d502c9ed8fcf1dd4791482067abeedbebae49fafe9cd14a8a1f5891deb0d88",
     "api/ai-proxy.js": "6b1cf5bbc21ade384664e92dda7f4d220978b1474e8ac0e0b30343d8c164a03f",
-    "api/curriculum-sync.js": "8cbedce055eb750bada865dc4d7cfd36b0257962796e89f76737d44d1699667d",
+    "api/curriculum-sync.js": "0b86388d80b8b0adb40b19d89a5a2148a973b13204a2ad6bff8240c0e34893cc",
     "api/indexnow.js": "54bd3b06ccbaaefa246c790361eef4b004345a8dfc387f9b15bb259eb0256bcc",
     "api/og-crawler.js": "0cb7f5a1a9e4972e59e488a75d912d7a3f7732b63e836ecfed39696d28b6f32d",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
@@ -226,7 +226,7 @@
     "scripts/audit_firestore.ts": "0418d788a3a43b751ddb6c721395aacd0f288be33c7fd9c759b7a47b25266215",
     "scripts/backup_prajamandal.ts": "deebab029c01c136af48ae098eac874678308069263e27dab717d58bb7f5775e",
     "scripts/backups/prajamandal_stale_moved_115_mcqs_backup.json": "478003ceb0e2677aa9cea0c6d5698e6d8bb3b09c2a116b61283e3a1f2e5cce12",
-    "scripts/build_and_publish_snapshot.py": "47a90aaa19bffac5c7ae44e988af441dd7e4126848fad3fe7bc36812e83763a4",
+    "scripts/build_and_publish_snapshot.py": "6171ca2b950a8ce772a99460c81e1e6a0d28b06b0889dd7f1d924311e1683d8b",
     "scripts/check_bharatpur_indices.ts": "a90a6264a59535d26697626ceb95849a4d43b9869023c847eca7c30a43202fd8",
     "scripts/chrome74CssCompat.ts": "6cc656d42b93718dc5e485c21b47c59487786f8e70d784aac3e49d61b369d442",
     "scripts/code_lock.mjs": "de375b04e68120cc9f79c3fd396340843a42f7d5e885becfa002dd12db5673ac",
@@ -849,6 +849,7 @@
     "supabase/migrations/20261208_ensure_app_crash_logs.sql": "5ac99985fb721d70c9e5cdc97c9c7577ac10e6e5752120f75a98f9729320e0b8",
     "supabase/migrations/20261208_revoke_public_crm_rpc_exec.sql": "5959c3f9e3fbc16f5d40ce99f5f82e650d02d7640d5c4fc22b379e701d10eebf",
     "supabase/migrations/20261208_user_activity_dau_index.sql": "f061bf4cd987823ea15af93606fee1372709a0300e6e9571d6f9b9d2dda3f10f",
+    "supabase/migrations/20261209_add_subtopics_hierarchy.sql": "252b64178a6946b8ebf868947b292df4635a2b1f62fe35d0e598eafa926aba41",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
     "tests/accuracy-heatmap.test.ts": "d2bf2a3a26874da87700b1efff7b1259bde22e569e38c46e306259ae7e393e94",
@@ -981,6 +982,7 @@
     "tests/strict_24h_sync_master_test.ts": "d93bb2cd7a3bca741a73414398e569cad94ea14297cfee276a79e6dfc30c0106",
     "tests/student-learning-ux.test.tsx": "eae966481f825d5c68743a713329638f511584b06ff9417975b27d6f0d8fafa3",
     "tests/student-pilot-functional.test.ts": "fa4a09f211760504769cf5683ab72441e4fa9d758bb6d8841d7013e904bb7df9",
+    "tests/subtopics-schema-and-sync.test.ts": "9049b59f001f1d45452f45baa832bdda85b2a4146c120a1ba753220fc5218f00",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
     "tests/supabase-database-optimization.test.ts": "313bae6ebd607828032e3d903200f86be144a3ee5a53ec3828d6541a5143be71",
     "tests/topic-name-loading-backnav-fix.test.ts": "d481af831cd763e6eef89989c9dd3f57fc9dccfe14170932bea6ae5e98f8427c",
@@ -994,7 +996,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T21:45:13.145Z",
+  "lastSealedAt": "2026-12-08T23:32:34.827Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

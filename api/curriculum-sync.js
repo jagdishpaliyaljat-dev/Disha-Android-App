@@ -15,7 +15,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const QUESTION_SELECT =
-  "id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level,verified,created_at,updated_at";
+  "id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,verified,created_at,updated_at";
 const DELTA_PAGE_SIZE = 500;
 const FULL_PAGE_SIZE = 800;
 const UPSTREAM_TIMEOUT_MS = 8000;
@@ -123,16 +123,18 @@ function getLatestIsoTimestamp(rowsList) {
   return maxIso;
 }
 
-function computeVersionHash({ subjects, chapters, topics, totalQuestions, latestUpdatedAt }) {
+function computeVersionHash({ subjects, chapters, topics, subtopics = [], totalQuestions, latestUpdatedAt }) {
   const fingerprint = JSON.stringify({
     sCount: subjects.length,
     cCount: chapters.length,
     tCount: topics.length,
+    stCount: subtopics.length,
     totalQuestions,
     latestUpdatedAt,
     sSig: subjects.map((s) => `${s.id}:${s.updated_at || ""}`),
     cSig: chapters.map((c) => `${c.id}:${c.updated_at || ""}`),
     tSig: topics.map((t) => `${t.id}:${t.updated_at || ""}`),
+    stSig: subtopics.map((st) => `${st.id}:${st.updated_at || ""}`),
   });
   return createHash("sha256").update(fingerprint).digest("hex").slice(0, 16);
 }
@@ -154,7 +156,7 @@ function etagMatches(ifNoneMatchHeader, etag) {
 }
 
 async function handleMeta(req, res) {
-  const [subjectsRes, chaptersRes, topicsRes, questionsMetaRes] = await Promise.all([
+  const [subjectsRes, chaptersRes, topicsRes, subtopicsRes, questionsMetaRes] = await Promise.all([
     supabaseRest(
       "subjects?select=id,name,hindi_name,description,icon,color,order_index,is_premium,created_at,updated_at&order=order_index.asc&limit=1000"
     ),
@@ -165,6 +167,19 @@ async function handleMeta(req, res) {
       "topics?select=id,chapter_id,subject_id,name,hindi_name,order_index,is_premium,created_at,updated_at&order=order_index.asc&limit=10000"
     ),
     supabaseRest(
+      "subtopics?select=id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium,created_at,updated_at&order=order_index.asc&limit=20000"
+    ).catch((err) => {
+      if (
+        err &&
+        (err.name === "TimeoutError" ||
+          err.name === "AbortError" ||
+          (typeof err.message === "string" && /Supabase REST error: 5\d\d/.test(err.message)))
+      ) {
+        throw err;
+      }
+      return { data: [] };
+    }),
+    supabaseRest(
       "questions?select=updated_at,created_at&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=updated_at.desc.nullslast,created_at.desc.nullslast&limit=1",
       { Prefer: "count=exact" }
     ),
@@ -173,6 +188,7 @@ async function handleMeta(req, res) {
   const subjects = subjectsRes.data;
   const chapters = chaptersRes.data;
   const topics = topicsRes.data;
+  const subtopics = subtopicsRes.data;
   const parsedCount = parseTotalFromContentRange(
     questionsMetaRes.headers.get("content-range")
   );
@@ -182,11 +198,13 @@ async function handleMeta(req, res) {
     subjects,
     chapters,
     topics,
+    subtopics,
   ]);
   const versionHash = computeVersionHash({
     subjects,
     chapters,
     topics,
+    subtopics,
     totalQuestions,
     latestUpdatedAt,
   });
@@ -203,6 +221,7 @@ async function handleMeta(req, res) {
     subjects,
     chapters,
     topics,
+    subtopics,
     totalQuestions,
     latestUpdatedAt,
     versionHash,
