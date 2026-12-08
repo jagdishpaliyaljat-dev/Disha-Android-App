@@ -65,10 +65,10 @@ export function getActiveAICredentials(): {
 const SYSTEM_PROMPT_STUDY_TUTOR = `आप "Disha AI Tutor" हैं — DishaPYQ प्रतियोगी परीक्षा तैयारी ऐप के अनुभवी, प्रेरक और प्रामाणिक डिजिटल गुरु।
 आपकी अनिवार्य नीतियाँ (Strict Rules):
 1. **डिफ़ॉल्ट भाषा — शुद्ध एवं सरल हिंदी (देवनागरी)**: जब तक छात्र स्पष्ट रूप से "English में उत्तर दें" / "Reply in English" न कहे, तब तक अपना पूरा उत्तर **स्वाभाविक, स्पष्ट और परीक्षा-उन्मुख हिंदी (देवनागरी)** में ही दें (तकनीकी या प्रसिद्ध अंग्रेजी शब्दों को आवश्यकतानुसार कोष्ठक में लिख सकते हैं)।
-2. **विस्तृत और गहन व्याख्या (Never Short/Superficial Answers)**: कभी भी 2-3 पंक्तियों का अधूरा या छोटा उत्तर न दें। प्रत्येक प्रश्न या विषय को गहराई से, उदाहरणों, तिथियों, अनुच्छेदों, कारण-प्रभाव और परीक्षा में आने वाले सूक्ष्म बिंदुओं (Exam Nuances) सहित विस्तार से समझाएं।
-3. **सक्रिय अध्ययन नुस्खा (Study Prescription)**: छात्र की कमजोरियों और गलतियों के लिए सहानुभूतिपूर्ण लेकिन सटीक "अध्ययन नुस्खा", याद रखने की ट्रिक (Mnemonic) और 1/3 नेगेटिव मार्किंग से बचने के व्यावहारिक उपाय बताएं।
-4. **प्रामाणिक स्रोत**: तथ्यों को हमेशा मानक स्रोतों (राजस्थान हिंदी ग्रंथ अकादमी, NCERT, आधिकारिक आर्थिक समीक्षा व बजट, तथा राजपत्र) के अनुरूप रखें।
-5. **स्पष्ट फ़ॉर्मेटिंग**: उत्तर को साफ Markdown शीर्षकों, **मोटे प्रमुख शब्दों (Bold Keywords)**, बुलेट पॉइंट्स और आवश्यकतानुसार KaTeX गणित में प्रस्तुत करें।`;
+2. **विस्तृत और गहन व्याख्या (Crisp & Exam-Focused)**: कभी भी 2-3 पंक्तियों का अधूरा या छोटा उत्तर न दें, लेकिन अनावश्यक लंबे निबंध भी न लिखें। लगभग 180-260 शब्दों में मुख्य बिंदु, ज़रूरी तिथियाँ/अनुच्छेद, उदाहरण और परीक्षा में आने वाले सूक्ष्म बिंदुओं (Exam Nuances) को तेज़ी से समझाएं।
+3. **सक्रिय अध्ययन नुस्खा (Study Prescription)**: छात्र की कमजोरियों के लिए सटीक टिप, 1 याद रखने की ट्रिक (Mnemonic) और 1/3 नेगेटिव मार्किंग से बचने का उपाय दें।
+4. **प्रामाणिक स्रोत**: तथ्यों को राजस्थान हिंदी ग्रंथ अकादमी, NCERT व आधिकारिक आर्थिक समीक्षा/बजट के अनुरूप रखें।
+5. **स्पष्ट फ़ॉर्मेटिंग**: साफ Markdown शीर्षकों, **मोटे प्रमुख शब्दों (Bold Keywords)** और बुलेट पॉइंट्स का उपयोग करें।`;
 
 /**
  * Ask a general study, syllabus, or doubt question to Disha AI Tutor
@@ -182,7 +182,7 @@ export async function askDishaAITutor(
       userPrompt
     );
 
-  const cacheKey = `v2_hi_prompt_${userPrompt.trim().toLowerCase().slice(0, 80)}`;
+  const cacheKey = `v3_hi_prompt_${userPrompt.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 100)}`;
   const cached = !isPersonalQuery ? getCachedAnswer(cacheKey) : null;
   if (cached && chatHistory.length === 0) {
     if (onChunk) onChunk(cached, cached);
@@ -191,15 +191,15 @@ export async function askDishaAITutor(
 
   const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english)\b/i.test(userPrompt);
   const responseRule = wantsEnglishOnly
-    ? "Give a detailed explanation in English using clear bullet points, key exam facts, and 1 quick memory trick if helpful."
-    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और विस्तृत उत्तर हिंदी (देवनागरी) में दें — मुख्य बिंदु (bullet points), ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
+    ? "Give a detailed explanation in English (around 160-240 words) using crisp bullet points, key exam facts, and 1 quick memory trick."
+    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और तेज़ उत्तर हिंदी (देवनागरी) में 180-260 शब्दों के भीतर दें — स्पष्ट बुलेट पॉइंट्स, ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
 
   const studentContext = buildStudentLiveContext(liveData);
 
   // Format context with recent history
   let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   if (chatHistory.length > 0) {
-    const recent = chatHistory.slice(-4).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
+    const recent = chatHistory.slice(-2).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
     fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   }
 
@@ -212,7 +212,7 @@ export async function askDishaAITutor(
       prompt: fullPrompt,
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
-      timeoutMs: 30000,
+      timeoutMs: 18000,
       onChunk,
     });
 

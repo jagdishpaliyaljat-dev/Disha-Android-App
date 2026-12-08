@@ -309,8 +309,8 @@ export async function generateAIWeaknessPrescription(
 ): Promise<StudentAIPrescription> {
   const credentials = getActiveAICredentials();
 
-  // If AI configured and not forcing heuristic fallback, query model
-  if (!options?.forceHeuristic && credentials.configured && credentials.apiKey) {
+  // When there is no practice data yet, return the structured heuristic prescription instantaneously (<5ms)
+  if (!options?.forceHeuristic && diagnosis.totalPracticed > 0 && credentials.configured && credentials.apiKey) {
     const topWeak = diagnosis.criticalWeakTopics.slice(0, 3).map((t) => 
       `- ${t.subjectName} > ${t.name}: ${t.wrong} wrong out of ${t.attempted} (Accuracy: ${t.accuracy}%)`
     ).join("\n");
@@ -378,7 +378,7 @@ Return strictly valid JSON only:
         prompt,
         temperature: 0.2,
         jsonMode: true,
-        timeoutMs: 15000,
+        timeoutMs: 8000,
       });
 
       const latencyMs = Date.now() - startTime;

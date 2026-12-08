@@ -807,8 +807,8 @@ export async function executeAICompletion({
     let currentKey = apiKey.trim();
   let currentModel = model?.trim() || PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "default";
   
-  const DEFAULT_TIMEOUT = 30000;
-  const GATEWAY_TIMEOUT = 45000;
+  const DEFAULT_TIMEOUT = 18000;
+  const GATEWAY_TIMEOUT = 20000;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {

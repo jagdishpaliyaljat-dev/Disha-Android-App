@@ -149,4 +149,19 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     const adminApiSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/admin/AIApiManagementSection.tsx'), 'utf8');
     expect(adminApiSrc).toContain('ai-gateway');
   });
+
+  it('optimizes Disha AI latency across modal typewriter flush, gateway thinkingBudget, and zero-data diagnosis', () => {
+    const modalSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/DishaAITutorModal.tsx'), 'utf8');
+    expect(modalSrc).toContain('streamDone ? remaining');
+    expect(modalSrc).toContain('messages.slice(-2)');
+
+    const gatewaySrc = fs.readFileSync(path.join(REPO_ROOT, 'supabase/functions/ai-gateway/index.ts'), 'utf8');
+    expect(gatewaySrc).toContain('thinkingBudget: 0');
+    expect(gatewaySrc).toContain('AbortSignal.timeout');
+    expect(gatewaySrc).toContain('Promise.all');
+
+    const rxSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/services/aiWeaknessPrescriptionService.ts'), 'utf8');
+    expect(rxSrc).toContain('diagnosis.totalPracticed > 0');
+    expect(rxSrc).toContain('timeoutMs: 8000');
+  });
 });

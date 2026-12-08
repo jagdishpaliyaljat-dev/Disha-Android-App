@@ -133,7 +133,7 @@ async function isAuthorizedAdmin(adminClient: any, req: Request): Promise<{ ok: 
   return { ok: true, status: 200, user };
 }
 
-async function callProviderChat(params: {
+export async function callProviderChat(params: {
   provider: string;
   apiKey: string;
   model: string;
@@ -143,6 +143,7 @@ async function callProviderChat(params: {
   jsonMode?: boolean;
 }): Promise<{ text: string; model: string }> {
   const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false } = params;
+  const reqTimeoutMs = jsonMode ? 22_000 : 12_000;
 
   if (provider === "gemini") {
     const modelsToTry = Array.from(
@@ -153,21 +154,27 @@ async function callProviderChat(params: {
       ])
     );
 
-    const payload: Record<string, unknown> = {
+    const baseGenerationConfig: Record<string, unknown> = {
+      temperature,
+      maxOutputTokens: jsonMode ? 3072 : 850,
+      ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+    };
+
+    const makePayload = (includeZeroThinking: boolean): Record<string, unknown> => ({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature,
-        maxOutputTokens: jsonMode ? 4096 : 1500,
-        ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+        ...baseGenerationConfig,
+        ...(includeZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
-    };
+    });
 
     let lastStatus = 500;
     let lastMsg = "Gemini request failed";
 
     for (const mName of modelsToTry) {
-      const res = await fetch(
+      const useZeroThinking = !jsonMode && !mName.includes("pro");
+      let res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
         {
           method: "POST",
@@ -175,9 +182,26 @@ async function callProviderChat(params: {
             "Content-Type": "application/json",
             "x-goog-api-key": apiKey,
           },
-          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(reqTimeoutMs),
+          body: JSON.stringify(makePayload(useZeroThinking)),
         }
       );
+
+      // Clean fallback if a specific Gemini model alias does not accept thinkingConfig
+      if (res.status === 400 && useZeroThinking) {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            signal: AbortSignal.timeout(reqTimeoutMs),
+            body: JSON.stringify(makePayload(false)),
+          }
+        );
+      }
 
       if (res.status === 404) {
         lastStatus = 404;
@@ -217,9 +241,10 @@ async function callProviderChat(params: {
         "x-api-key": apiKey,
         "anthropic-version": "2023-06-01",
       },
+      signal: AbortSignal.timeout(reqTimeoutMs),
       body: JSON.stringify({
         model: model || "claude-3-5-haiku-20241022",
-        max_tokens: 4096,
+        max_tokens: jsonMode ? 3072 : 900,
         temperature,
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
@@ -265,11 +290,12 @@ async function callProviderChat(params: {
   const res = await fetch(endpoint, {
     method: "POST",
     headers,
+    signal: AbortSignal.timeout(reqTimeoutMs),
     body: JSON.stringify({
       model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
       messages,
       temperature,
-      max_tokens: jsonMode ? 4096 : 1500,
+      max_tokens: jsonMode ? 3072 : 900,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });
@@ -345,17 +371,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const nowIso = new Date().toISOString();
-    const { data: keys } = await adminClient
-      .from("admin_ai_keys")
-      .select("*")
-      .eq("enabled", true)
-      .order("priority", { ascending: true });
-
-    const { data: rotSettings } = await adminClient
-      .from("admin_ai_rotation_settings")
-      .select("policy, rr_index")
-      .eq("id", "default")
-      .maybeSingle();
+    const [{ data: keys }, { data: rotSettings }] = await Promise.all([
+      adminClient
+        .from("admin_ai_keys")
+        .select("*")
+        .eq("enabled", true)
+        .order("priority", { ascending: true }),
+      adminClient
+        .from("admin_ai_rotation_settings")
+        .select("policy, rr_index")
+        .eq("id", "default")
+        .maybeSingle(),
+    ]);
 
     const activePool = (keys || []).filter((k: any) => {
       if (!k.api_key) return false;
@@ -368,10 +395,12 @@ Deno.serve(async (req: Request) => {
       const startIdx = (rotSettings.rr_index || 0) % activePool.length;
       const rotated = [...activePool.slice(startIdx), ...activePool.slice(0, startIdx)];
       activePool.splice(0, activePool.length, ...rotated);
-      await adminClient
+      // Fire-and-forget round-robin cursor advance so it does not add pre-inference latency
+      void adminClient
         .from("admin_ai_rotation_settings")
         .update({ rr_index: (startIdx + 1) % activePool.length, updated_at: nowIso })
-        .eq("id", "default");
+        .eq("id", "default")
+        .then(() => {}, () => {});
     }
 
     // Fallback to env GEMINI_API_KEY if no keys exist in vault
@@ -406,7 +435,7 @@ Deno.serve(async (req: Request) => {
         });
 
         if (!candidate._ephemeral) {
-          await adminClient
+          void adminClient
             .from("admin_ai_keys")
             .update({
               status: "available",
@@ -415,7 +444,8 @@ Deno.serve(async (req: Request) => {
               request_count: (candidate.request_count || 0) + 1,
               updated_at: new Date().toISOString(),
             })
-            .eq("id", candidate.id);
+            .eq("id", candidate.id)
+            .then(() => {}, () => {});
         }
 
         return json({ text: result.text, model: result.model, provider: candidate.provider }, 200);

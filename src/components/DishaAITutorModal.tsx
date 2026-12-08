@@ -526,11 +526,11 @@ ${stepsMarkdown}
 
     const startSmoothWriter = () => {
       if (typeTimer) return;
+      // Fast reveal: flush immediately on completion or step briskly in 3 frames (<50ms) instead of slow multi-second typing
       typeTimer = setInterval(() => {
         if (displayedLen < targetText.length) {
-          // Reveal smoothly word-by-word / few chars per frame like Gemini/GPT
           const remaining = targetText.length - displayedLen;
-          const step = remaining > 180 ? 12 : remaining > 60 ? 6 : 3;
+          const step = streamDone ? remaining : Math.max(48, Math.ceil(remaining / 3));
           displayedLen = Math.min(targetText.length, displayedLen + step);
           const slice = targetText.slice(0, displayedLen);
           ensureMessageAppended(slice);
@@ -553,12 +553,12 @@ ${stepsMarkdown}
             typeTimer = null;
           }
         }
-      }, 18);
+      }, 16);
       activeTypeTimerRef.current = typeTimer;
     };
 
     try {
-      const history = messages.slice(-4).map((m) => ({ role: m.role, content: m.content }));
+      const history = messages.slice(-2).map((m) => ({ role: m.role, content: m.content }));
       const response = await askDishaAITutor(
         query,
         history,
