@@ -169,15 +169,10 @@ async function handleMeta(req, res) {
     supabaseRest(
       "subtopics?select=id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium,created_at,updated_at&order=order_index.asc&limit=20000"
     ).catch((err) => {
-      if (
-        err &&
-        (err.name === "TimeoutError" ||
-          err.name === "AbortError" ||
-          (typeof err.message === "string" && /Supabase REST error: 5\d\d/.test(err.message)))
-      ) {
-        throw err;
+      if (err && typeof err.message === "string" && /Supabase REST error: 404\b/.test(err.message)) {
+        return { data: [] };
       }
-      return { data: [] };
+      throw err;
     }),
     supabaseRest(
       "questions?select=updated_at,created_at&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=updated_at.desc.nullslast,created_at.desc.nullslast&limit=1",

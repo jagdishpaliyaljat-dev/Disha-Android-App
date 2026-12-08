@@ -84,7 +84,7 @@
     "android/settings.gradle": "6ce098d15ebd69b44c4ecd786bca1bdc366340d2459b2af4d7bb0ab317aa9669",
     "android/variables.gradle": "83d502c9ed8fcf1dd4791482067abeedbebae49fafe9cd14a8a1f5891deb0d88",
     "api/ai-proxy.js": "6b1cf5bbc21ade384664e92dda7f4d220978b1474e8ac0e0b30343d8c164a03f",
-    "api/curriculum-sync.js": "0b86388d80b8b0adb40b19d89a5a2148a973b13204a2ad6bff8240c0e34893cc",
+    "api/curriculum-sync.js": "a122ae8a7ea1e75668fde32c04959c0914fa7faae2ee6cb0243aca3126912bac",
     "api/indexnow.js": "54bd3b06ccbaaefa246c790361eef4b004345a8dfc387f9b15bb259eb0256bcc",
     "api/og-crawler.js": "0cb7f5a1a9e4972e59e488a75d912d7a3f7732b63e836ecfed39696d28b6f32d",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
@@ -989,14 +989,14 @@
     "tests/typography-and-a11y.test.tsx": "f3d2fd52508b9f0784f1d5ad46d007af6c94bd6f874bf9bcc9a65664cd8e6c4b",
     "tests/ui-ux-modal-skeleton-improvements.test.tsx": "b5b62bb376c52ad2b497a5fe162e9fed680ebe128459fcdf6c531f5772b3565b",
     "tests/user-panel-e2e-journeys.test.ts": "77f30380d0a440814c68f453f366daa39e48310554ccaff76184d630613625ad",
-    "tests/vercel-curriculum-sync-api.test.ts": "72caaf87675ee767d008cafcf64d471b548f011e5eb7a2d93b5544b608659bfa",
+    "tests/vercel-curriculum-sync-api.test.ts": "c60d1022a1e26f3cdc7c0a854b4aa74b1d72d8e8bc8b2a604601ca64a0c1c4d1",
     "tests/version-control-force-update.test.ts": "a83f3bd62946337715b224ae8129536c2f6b1d871ebb516c084aab632b4251fe",
     "tests/webapp-improvements.test.tsx": "29e40930816548be593fb05a05f8a3925e2b78dc47791c0b0be934a9a67cf266",
     "tsconfig.json": "ebe4a92888aff06f79df6c1789b061008786efff8640f4ea742aa3a7b9c3871f",
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T23:32:34.827Z",
+  "lastSealedAt": "2026-12-08T23:40:28.288Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

@@ -133,6 +133,9 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
     const topics = [
       { id: "top-1", chapter_id: "chap-1", subject_id: "sub-1", name: "Kalibangan", hindi_name: "कालीबंगा", order_index: 1, updated_at: "2026-12-01T10:00:00Z" },
     ];
+    let subtopics = [
+      { id: "subtop-1", topic_id: "top-1", chapter_id: "chap-1", subject_id: "sub-1", name: "Kalibangan Pottery", hindi_name: "कालीबंगा मृदभांड", order_index: 1, is_premium: false, updated_at: "2026-12-01T10:00:00Z" },
+    ];
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
@@ -151,6 +154,10 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
       if (url.includes("/rest/v1/topics?")) {
         expect(url).toContain("order=order_index.asc");
         return makeJsonResponse(topics);
+      }
+      if (url.includes("/rest/v1/subtopics?")) {
+        expect(url).toContain("order=order_index.asc");
+        return makeJsonResponse(subtopics);
       }
       if (url.includes("/rest/v1/questions?")) {
         expect(url).toContain("deleted_at=is.null");
@@ -183,6 +190,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
       subjects,
       chapters,
       topics,
+      subtopics,
       totalQuestions: 5873,
       latestUpdatedAt: "2026-12-03T12:30:00.000Z",
     });
@@ -205,6 +213,54 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
     expect(res304.getHeader("cache-control")).toBe(
       "public, s-maxage=900, stale-while-revalidate=86400"
     );
+
+    // Verify subtopics changes alter versionHash and ETag
+    subtopics = [
+      ...subtopics,
+      { id: "subtop-2", topic_id: "top-1", chapter_id: "chap-1", subject_id: "sub-1", name: "Kalibangan Seals", hindi_name: "कालीबंगा मुहरें", order_index: 2, is_premium: false, updated_at: "2026-12-03T12:00:00Z" },
+    ];
+    const res2 = createMockRes();
+    await handler({ method: "GET", headers: { origin: "https://dishapyq.online" }, query: { mode: "meta" } } as any, res2);
+    expect(res2.statusCode).toBe(200);
+    expect(res2.body.subtopics).toEqual(subtopics);
+    expect(res2.body.versionHash).not.toBe(res1.body.versionHash);
+    expect(res2.getHeader("etag")).not.toBe(res1.getHeader("etag"));
+  });
+
+  it("mode=meta falls back to empty subtopics on 404 only and returns 502 on non-404 subtopics errors", async () => {
+    const makeBaseMock = (subtopicsHandler: () => Promise<Response> | Response) =>
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/rest/v1/subjects?")) return makeJsonResponse([]);
+        if (url.includes("/rest/v1/chapters?")) return makeJsonResponse([]);
+        if (url.includes("/rest/v1/topics?")) return makeJsonResponse([]);
+        if (url.includes("/rest/v1/subtopics?")) return subtopicsHandler();
+        if (url.includes("/rest/v1/questions?")) {
+          return makeJsonResponse([], { contentRange: "0-0/0" });
+        }
+        throw new Error(`Unexpected URL: ${url}`);
+      });
+
+    // 404 (pre-migration missing table) degrades gracefully to []
+    globalThis.fetch = makeBaseMock(() => new Response("Not Found", { status: 404 })) as unknown as typeof fetch;
+    const res404 = createMockRes();
+    await handler({ method: "GET", headers: {}, query: { mode: "meta" } } as any, res404);
+    expect(res404.statusCode).toBe(200);
+    expect(res404.body.subtopics).toEqual([]);
+
+    // 429 rate-limit must NOT be swallowed into [] and must return 502 no-store
+    globalThis.fetch = makeBaseMock(() => new Response("Too Many Requests", { status: 429 })) as unknown as typeof fetch;
+    const res429 = createMockRes();
+    await handler({ method: "GET", headers: {}, query: { mode: "meta" } } as any, res429);
+    expect(res429.statusCode).toBe(502);
+    expect(res429.getHeader("cache-control")).toBe("no-store");
+
+    // Transient network error must NOT be swallowed into [] and must return 502 no-store
+    globalThis.fetch = makeBaseMock(() => Promise.reject(new TypeError("fetch failed"))) as unknown as typeof fetch;
+    const resNet = createMockRes();
+    await handler({ method: "GET", headers: {}, query: { mode: "meta" } } as any, resNet);
+    expect(resNet.statusCode).toBe(502);
+    expect(resNet.getHeader("cache-control")).toBe("no-store");
   });
 
   it("mode=delta rejects invalid since with 400", async () => {
@@ -238,6 +294,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
       subject_id: "sub-1",
       chapter_id: "chap-1",
       topic_id: "top-1",
+      subtopic_id: i % 2 === 0 ? "subtop-1" : null,
       exam: "RAS",
       year: 2024,
       level: "medium",
@@ -249,6 +306,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       expect(url).toContain("/rest/v1/questions?");
+      expect(url).toContain("subtopic_id");
       expect(url).toContain("deleted_at=is.null");
       expect(url).toContain("or=(verified.is.null,verified.eq.true)");
       expect(url).toContain(`updated_at=gt.${encodeURIComponent(since)}`);
@@ -275,6 +333,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
     expect(res.body.hasMore).toBe(true);
     expect(res.body.questions).toHaveLength(500);
     expect(res.body.questions[0].correct_answer).toBe(0);
+    expect(res.body.questions[0].subtopic_id).toBe("subtop-1");
     expect(typeof res.body.serverTime).toBe("string");
   });
 
@@ -289,6 +348,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
         subject_id: "sub-1",
         chapter_id: "chap-1",
         topic_id: "top-1",
+        subtopic_id: "subtop-1",
         exam: "CET",
         year: 2024,
         level: "easy",
@@ -302,6 +362,7 @@ describe("Vercel Edge-Cached Curriculum Sync API (/api/curriculum-sync)", () => 
       const url = String(input);
       const headers = new Headers(init?.headers);
       expect(url).toContain("/rest/v1/questions?");
+      expect(url).toContain("subtopic_id");
       expect(url).toContain("deleted_at=is.null");
       expect(url).toContain("or=(verified.is.null,verified.eq.true)");
       expect(url).toContain("order=id.asc");
