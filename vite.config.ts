@@ -5,6 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { transformSync } from 'esbuild';
+import { transformCssForChrome74 } from './scripts/chrome74CssCompat.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -16,6 +17,17 @@ export default defineConfig(({ command }) => {
     plugins: [
       react(), 
       tailwindcss(),
+      {
+        name: 'chrome74-css-compat',
+        enforce: 'post' as const,
+        generateBundle(_options: unknown, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+          for (const asset of Object.values(bundle)) {
+            if (asset.type === 'asset' && asset.fileName?.endsWith('.css') && typeof asset.source === 'string') {
+              asset.source = transformCssForChrome74(asset.source);
+            }
+          }
+        },
+      },
       {
         name: 'non-blocking-css',
         enforce: 'post' as const,

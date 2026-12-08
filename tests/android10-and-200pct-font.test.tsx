@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { transformCssForChrome74 } from '../scripts/chrome74CssCompat';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -9,6 +10,43 @@ describe('Android 10 WebView, 200% Font Scaling & AdMob App-Open Guards', () => 
     const viteCfg = fs.readFileSync(path.join(ROOT, 'vite.config.ts'), 'utf8');
     expect(viteCfg).toContain("target: 'chrome74'");
     expect(viteCfg).toContain("cssTarget: 'chrome74'");
+    expect(viteCfg).toContain('transformCssForChrome74');
+  });
+
+  it('downlevels Tailwind v4 @layer, :where/:is, logical props, oklab gradients, and transforms for Chrome 74', () => {
+    const sample =
+      '@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))){*,:before,:after,::backdrop{--tw-shadow:0 0 #0000}}}' +
+      '@layer theme{:root{--spacing:.25rem}}' +
+      '@layer components;@layer utilities{' +
+      '.dark\\:bg-black:where(.dark,.dark *){background-color:#000}' +
+      ':where(.space-y-4>:not(:last-child)){margin-block-end:calc(var(--spacing) * 4)}' +
+      ':is(:where(.group):hover .dark\\:group-hover\\:text-white:where(.dark,.dark *)){color:#fff}' +
+      ':is(:where(.group):is([open],:popover-open,:open) .group-open\\:rotate-180){rotate:180deg}' +
+      '.px-4{padding-inline:calc(var(--spacing) * 4)}' +
+      '.-inset-0\\.5{inset:calc(var(--spacing) * -.5)}' +
+      '.bg-gradient-to-r{--tw-gradient-position:to right in oklab;background-image:linear-gradient(var(--tw-gradient-stops))}' +
+      '.-translate-x-1\\/2{--tw-translate-x:-50%;translate:var(--tw-translate-x) var(--tw-translate-y)}' +
+      '}';
+
+    const out = transformCssForChrome74(sample);
+    expect(out).not.toContain('@layer');
+    expect(out).not.toContain('-webkit-hyphens:none');
+    expect(out).not.toContain(':where(');
+    expect(out).not.toContain(':is(');
+    expect(out).not.toContain(':popover-open');
+    expect(out).toContain('*,:before,:after{--tw-shadow:0 0 #0000}');
+    expect(out).toContain('::backdrop{--tw-shadow:0 0 #0000}');
+    expect(out).toContain('.dark .dark\\:bg-black');
+    expect(out).toContain('.space-y-4>:not(:last-child){margin-bottom:calc(var(--spacing) * 4);margin-block-end:calc(var(--spacing) * 4)}');
+    expect(out).toContain('.dark .group:hover .dark\\:group-hover\\:text-white');
+    expect(out).toContain('.group[open] .group-open\\:rotate-180');
+    expect(out).toContain('padding-left:calc(var(--spacing) * 4);padding-right:calc(var(--spacing) * 4);padding-inline:calc(var(--spacing) * 4)');
+    expect(out).toContain('top:calc(var(--spacing) * -.5);right:calc(var(--spacing) * -.5);bottom:calc(var(--spacing) * -.5);left:calc(var(--spacing) * -.5)');
+    expect(out).toContain('--tw-gradient-position:to right;');
+    expect(out).toContain('@supports (background-image:linear-gradient(in lab, red, red)){.bg-gradient-to-r{--tw-gradient-position:to right in oklab}}');
+    expect(out).toContain('@supports not (translate:0){');
+    expect(out).toContain('transform:rotate(180deg)');
+    expect(out).toContain('transform:translate3d(var(--tw-translate-x,0),var(--tw-translate-y,0),0)');
   });
 
   it('constrains BottomNav, HomeTab stat tiles, and AnalyticsTab 7-day labels with min-w-0 and truncate for 200% font scaling', () => {
