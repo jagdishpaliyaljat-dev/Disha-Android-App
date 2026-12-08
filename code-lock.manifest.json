@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.166",
+  "version": "1.0.167",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -29,13 +29,14 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "1fa9bc777b70cb973af64b9ea52f5c9eb09be0a7b6a72bb3b08e9ab7f5cd7d8a",
+    "android/app/build.gradle": "2d71cf967d3e0969b441e7021ad7a01817416565cb80eeedd9853be4b424cee0",
     "android/app/capacitor.build.gradle": "bb3d07220f39958764114bfe08769a33f3c4e289f5476efc5c673dd4ca8de334",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
-    "android/app/proguard-rules.pro": "1aba1bce8caeb431eab64aa9ad366538ffdfa68567aacf2e050c10c0352988bb",
+    "android/app/proguard-rules.pro": "ec6b69f6d6cb93b8a1bdb0ef1029fe3d4dce6885b7c60a79506bde663a045d3a",
     "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java": "ff50b4c110a7434312f9af54171f9e8523b015836f707c9b387b76d4c38a97f8",
     "android/app/src/main/AndroidManifest.xml": "a701ff3bde6b33f93864b32ea9353cbef65b2e5cf1a15eaa5972804c82376008",
-    "android/app/src/main/java/com/rajexam/prep/MainActivity.java": "66fbc7a20932006c16cbfde318996b28eedf2ac12896af503d9525daf765ebe8",
+    "android/app/src/main/java/com/rajexam/prep/MainActivity.java": "2429eece781da682f546d95fb0e3a297bc1bedd78c8cf8e0390ddd393ff23dc1",
+    "android/app/src/main/java/com/rajexam/prep/NativeGoogleSignInPlugin.java": "f7012ac12cd01daaac96ee632dcb5509c35cd274691b56ca1fddd10074ce4df4",
     "android/app/src/main/java/com/rajexam/prep/PasswordVaultPlugin.java": "cccb7671c06905bb235c1dc94457f27bdb84bba4e49a802af6b9684261cba8e0",
     "android/app/src/main/res/drawable-land-hdpi/splash.png": "8dbfd44571afad22090a7f6af048210b2d0671fd6f5cad157c01fdb49a9c8946",
     "android/app/src/main/res/drawable-land-mdpi/splash.png": "e612160dd429a7a44eca1935e36edbc6db3fec3140742e78b1a782eaaad211ef",
@@ -147,7 +148,7 @@
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "index.html": "edf4b453cdb97464e635eefa0c6201090370ae6dd0f30a9f71745844f9236b0b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "74c2b4cb8ebce083faef50c6f9d995aa4f8b6493ab30e6e61090dff0388c4252",
+    "package.json": "99561aeeccb08be8619eae01dff919de8fc49b5512d215913f5b091ec1a588f8",
     "pnpm-lock.yaml": "34045a716d6ad966881cfe42f2696ff5f79b0b68db8f33f1bf4a48a59973feee",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ai-catalog.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -714,7 +715,7 @@
     "src/utils/liveTestStorage.ts": "f5642ff665535f174235c0de96ea586bc7a63c8bdcd9dd6661de6a6441954317",
     "src/utils/localDatabaseEngine.ts": "5e6e99b989276d7c35a7a186517a2c28e2452ffb1076222bf4e1d7f3c943f658",
     "src/utils/mcqSampleFormats.ts": "2662d76a7c584c413bffd2c3035f4878e66828fbe55fc3e28ba472bcbdb5d09b",
-    "src/utils/mobileAuthService.ts": "9d0ed0e740fa1d173c03096f7e815ed2bd9aa17769cbc7142b121f9b5955b350",
+    "src/utils/mobileAuthService.ts": "e0486f65887045c7c3b9263e31b72520cd66930e1ec22313bb78f2c6b085a756",
     "src/utils/nativePushService.ts": "8d3ab3ed5f6c2c27fe7c84efdf836940bfd03d38c4a363c5abd8941ea2b129e1",
     "src/utils/notificationsStorage.ts": "656c1c89e9f92ae85cda41ba2883a535330aff153e706f37664eb066e566e72c",
     "src/utils/pdfConfigService.ts": "ed73cec59463f06b30bcf3b38348ea0834b231b4a1ab32f78628cfc06bbf77f7",
@@ -927,7 +928,7 @@
     "tests/mandatory-login-gate.test.ts": "71c048976e9ed7eb33cb727126714d6a03410421b9a3d662ac93a2d198022a9c",
     "tests/mcq-micro-delights.test.ts": "559e4655818f192d51945fca018a38fdabed6ded4ddf654a90e32e00b576a9c2",
     "tests/mcq-timer-question-ordering.test.ts": "a70981f700bc362e4acea41d0b4ddb69626777d0754ccd7a86596a94053546b3",
-    "tests/mobile-auth-redirect-and-retry.test.ts": "2a20a682204091fd8a373ba6459650328e79201f16092578981dd8371798766d",
+    "tests/mobile-auth-redirect-and-retry.test.ts": "28869ac16019b24bcb5af112ad0f91ad536c4911ec6d46f51240d9b4f57abd5e",
     "tests/mobile-header-and-disha-ai-icon.test.tsx": "cbdcd54522227f2a031c50a0bc3e7f22097310a3f376e28aebfa7cbac30a528a",
     "tests/monetization-e2e-repair.test.ts": "aa71d0eae1a8dfc94967b1a8ec5842129cec40086e550628744fcdbd0c1fbd45",
     "tests/monetization-intelligence.test.ts": "f9e1335c54b217825084e39cf67dece989c0f895c1ee2155efb62b34b56118b3",
@@ -992,5 +993,5 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-08T18:48:39.159Z"
+  "lastSealedAt": "2026-12-08T19:22:31.589Z"
 }

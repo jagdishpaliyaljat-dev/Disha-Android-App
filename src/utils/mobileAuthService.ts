@@ -34,10 +34,132 @@ export const initNativeSocialLogin = async (): Promise<boolean> => {
   }
 };
 
+const decodeGoogleJwtProfile = (
+  idToken?: string,
+  googleProfile?: any
+): { email?: string; name?: string; avatar?: string; sub?: string } => {
+  let email = googleProfile?.email;
+  let name = googleProfile?.name || googleProfile?.givenName;
+  let avatar = googleProfile?.imageUrl;
+  let sub = googleProfile?.id;
+
+  if ((!email || !name) && idToken) {
+    try {
+      const parts = idToken.split('.');
+      if (parts.length >= 2) {
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        const claims = JSON.parse(jsonPayload);
+        if (!email && claims?.email) email = claims.email;
+        if (!name && claims?.name) name = claims.name;
+        if (!avatar && claims?.picture) avatar = claims.picture;
+        if (!sub && claims?.sub) sub = claims.sub;
+      }
+    } catch (jwtErr) {
+      console.warn('[MobileAuth] JWT decode fallback error:', jwtErr);
+    }
+  }
+
+  return { email, name, avatar, sub };
+};
+
+const exchangeGoogleIdTokenWithSupabase = async (
+  idToken?: string
+): Promise<{ session: any | null; error: string | null }> => {
+  if (!idToken || !isSupabaseConfigured() || !supabase) {
+    return { session: null, error: null };
+  }
+
+  let exchangeError: string | null = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      console.info(`[MobileAuth] Exchanging Google ID Token with Supabase signInWithIdToken (attempt ${attempt})...`);
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token: idToken,
+      });
+
+      if (!error && data?.session) {
+        return { session: data.session, error: null };
+      }
+
+      if (error) {
+        exchangeError = error.message;
+        console.warn('[MobileAuth] Supabase signInWithIdToken warning:', error.message);
+        const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(error.message);
+        if (isTransient && attempt < 2) {
+          await new Promise((r) => setTimeout(r, 400));
+          continue;
+        }
+        break;
+      }
+    } catch (ex: any) {
+      exchangeError = ex?.message || 'Token exchange failed';
+      console.warn('[MobileAuth] Supabase exchange exception:', ex);
+      const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(exchangeError);
+      if (isTransient && attempt < 2) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      break;
+    }
+  }
+
+  return { session: null, error: exchangeError };
+};
+
 /**
- * Trigger Native Google One-Tap Login on Android / iOS
- * Uses native bottom-sheet on device and exchanges Google ID Token directly with Supabase.
- * Returns { success: boolean, session?: any, error?: string, cancelled?: boolean, isNative: boolean }
+ * In-app Play Services GoogleSignInClient fallback for Android 10-14 devices where
+ * CredentialManager reports no provider dependencies or no cached credentials.
+ */
+const tryPlayServicesGoogleSignInFallback = async (): Promise<{
+  available: boolean;
+  cancelled?: boolean;
+  idToken?: string;
+  email?: string;
+  error?: string;
+}> => {
+  const nativePlugin = (typeof window !== 'undefined' && (window as any).Capacitor?.Plugins?.NativeGoogleSignIn) || null;
+  if (!nativePlugin || typeof nativePlugin.signIn !== 'function') {
+    return { available: false };
+  }
+
+  try {
+    console.info('[MobileAuth] Falling back to Play Services in-app GoogleSignInClient...');
+    const res = await nativePlugin.signIn({ webClientId: GOOGLE_WEB_CLIENT_ID });
+    if (res?.cancelled) {
+      return { available: true, cancelled: true };
+    }
+    if (res?.success && res?.idToken) {
+      return {
+        available: true,
+        idToken: String(res.idToken),
+        email: typeof res.email === 'string' ? res.email : undefined,
+      };
+    }
+    return {
+      available: true,
+      email: typeof res?.email === 'string' ? res.email : undefined,
+      error: typeof res?.error === 'string' ? res.error : undefined,
+    };
+  } catch (err: any) {
+    const msg = String(err?.message || '');
+    if (msg.toLowerCase().includes('cancel')) {
+      return { available: true, cancelled: true };
+    }
+    return { available: true, error: msg || 'Google Sign-In could not start.' };
+  }
+};
+
+/**
+ * Trigger Native Google One-Tap Login on Android / iOS.
+ * Uses CredentialManager bottom-sheet first, then automatically falls back in-app to
+ * Google Play Services GoogleSignInClient (never opening an external browser/website).
  */
 export const performNativeGoogleLogin = async (): Promise<{
   success: boolean;
@@ -59,6 +181,7 @@ export const performNativeGoogleLogin = async (): Promise<{
 
     console.info('[MobileAuth] Launching Native Google Account Picker...');
     let response: any = null;
+    let primaryErrorMsg = '';
     try {
       response = await SocialLogin.login({
         provider: 'google',
@@ -79,98 +202,47 @@ export const performNativeGoogleLogin = async (): Promise<{
         console.info('[MobileAuth] User cancelled Google account selection.');
         return { success: false, cancelled: true, error: 'User cancelled', isNative: true };
       }
+      primaryErrorMsg = bottomMsg;
+      console.warn('[MobileAuth] CredentialManager login error, trying Play Services fallback:', bottomMsg);
+    }
 
-      console.warn('[MobileAuth] Native Google login error, stopping retry loop:', bottomMsg);
+    const rawResult = response?.result as any;
+    let idToken: string | undefined = rawResult?.idToken;
+    let googleProfile: any = rawResult?.profile;
+
+    if (!idToken) {
+      const psFallback = await tryPlayServicesGoogleSignInFallback();
+      if (psFallback.cancelled) {
+        return { success: false, cancelled: true, error: 'User cancelled', isNative: true };
+      }
+      if (psFallback.idToken) {
+        idToken = psFallback.idToken;
+        if (!googleProfile && psFallback.email) {
+          googleProfile = { email: psFallback.email };
+        }
+      } else if (psFallback.error && !primaryErrorMsg) {
+        primaryErrorMsg = psFallback.error;
+      } else if (psFallback.available && psFallback.error) {
+        primaryErrorMsg = psFallback.error;
+      }
+    }
+
+    if (!idToken && !googleProfile) {
       return {
         success: false,
-        error: bottomMsg.includes('[16]') || bottomMsg.toLowerCase().includes('reauth')
+        error: primaryErrorMsg.includes('[16]') || primaryErrorMsg.toLowerCase().includes('reauth')
           ? 'Google Sign-In is unavailable on this build. Please install the Play Store / official release APK or sign in with Email & Password.'
-          : bottomMsg || 'Google Sign-In could not complete inside the app on this device.',
+          : primaryErrorMsg || 'No account credential received from Google.',
         isNative: true,
       };
     }
 
-    const rawResult = response?.result as any;
-    const idToken = rawResult?.idToken;
-    const googleProfile = rawResult?.profile;
-
-    if (!idToken && !googleProfile) {
-      console.warn('[MobileAuth] No credentials received in native response:', response);
-      return { success: false, error: 'No account credential received from Google.', isNative: true };
-    }
-
-    let session: any = null;
-    let exchangeError: string | null = null;
-
-    if (idToken && isSupabaseConfigured() && supabase) {
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          console.info(`[MobileAuth] Exchanging Google ID Token with Supabase signInWithIdToken (attempt ${attempt})...`);
-          const { data, error } = await supabase.auth.signInWithIdToken({
-            provider: 'google',
-            token: idToken,
-          });
-
-          if (!error && data?.session) {
-            session = data.session;
-            break;
-          }
-
-          if (error) {
-            exchangeError = error.message;
-            console.warn('[MobileAuth] Supabase signInWithIdToken warning:', error.message);
-            const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(error.message);
-            if (isTransient && attempt < 2) {
-              await new Promise((r) => setTimeout(r, 400));
-              continue;
-            }
-            break;
-          }
-        } catch (ex: any) {
-          exchangeError = ex?.message || 'Token exchange failed';
-          console.warn('[MobileAuth] Supabase exchange exception:', ex);
-          const isTransient = /timeout|timed?\s*out|network|fetch|abort/i.test(exchangeError);
-          if (isTransient && attempt < 2) {
-            await new Promise((r) => setTimeout(r, 400));
-            continue;
-          }
-          break;
-        }
-      }
-    }
-
+    const { session, error: exchangeError } = await exchangeGoogleIdTokenWithSupabase(idToken);
     if (session) {
       return { success: true, session, isNative: true };
     }
 
-    // Helper: decode JWT claims if profile is missing fields
-    let parsedEmail = googleProfile?.email;
-    let parsedName = googleProfile?.name || googleProfile?.givenName;
-    let parsedAvatar = googleProfile?.imageUrl;
-    let parsedSub = googleProfile?.id;
-
-    if ((!parsedEmail || !parsedName) && idToken) {
-      try {
-        const parts = idToken.split('.');
-        if (parts.length >= 2) {
-          const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-          const jsonPayload = decodeURIComponent(
-            atob(base64)
-              .split('')
-              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-              .join('')
-          );
-          const claims = JSON.parse(jsonPayload);
-          if (!parsedEmail && claims?.email) parsedEmail = claims.email;
-          if (!parsedName && claims?.name) parsedName = claims.name;
-          if (!parsedAvatar && claims?.picture) parsedAvatar = claims.picture;
-          if (!parsedSub && claims?.sub) parsedSub = claims.sub;
-        }
-      } catch (jwtErr) {
-        console.warn('[MobileAuth] JWT decode fallback error:', jwtErr);
-      }
-    }
-
+    const { email: parsedEmail } = decodeGoogleJwtProfile(idToken, googleProfile);
     if (parsedEmail) {
       return {
         success: false,

@@ -21,6 +21,7 @@
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
 -keepclassmembers class * {
     @com.getcapacitor.PluginMethod public *;
+    @com.getcapacitor.annotation.ActivityCallback *;
 }
 
 # Android Netbanking & UPI deep link callbacks

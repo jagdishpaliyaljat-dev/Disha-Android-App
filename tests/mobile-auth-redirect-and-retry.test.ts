@@ -147,6 +147,70 @@ describe('Mobile Auth Redirect, Retry & Handover Regression Suite', () => {
     expect(mockSignInWithIdToken).toHaveBeenCalledTimes(1);
   });
 
+  test('performNativeGoogleLogin falls back in-app to NativeGoogleSignIn Play Services when CredentialManager fails on Android 10-14', async () => {
+    const mockPlayServicesSignIn = vi.fn(async () => ({
+      success: true,
+      idToken: 'header.' + btoa(JSON.stringify({ email: 'android10@gmail.com', name: 'Ravi Kumar' })) + '.sig',
+      email: 'android10@gmail.com',
+    }));
+
+    (window as any).Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        NativeGoogleSignIn: {
+          signIn: mockPlayServicesSignIn,
+        },
+      },
+    };
+
+    mockSocialLogin.mockRejectedValueOnce(
+      new Error('getCredentialAsync no provider dependencies found - please ensure the desired provider dependencies are added')
+    );
+
+    mockSignInWithIdToken.mockResolvedValueOnce({
+      data: {
+        session: {
+          user: { id: 'u-android10', email: 'android10@gmail.com' },
+          access_token: 'acc_ps',
+          refresh_token: 'ref_ps',
+        },
+      },
+      error: null,
+    });
+
+    const res = await performNativeGoogleLogin();
+    expect(res.success).toBe(true);
+    expect(res.session?.user?.email).toBe('android10@gmail.com');
+    expect(mockPlayServicesSignIn).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithIdToken).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: 'google', token: expect.stringContaining('header.') })
+    );
+  });
+
+  test('performNativeGoogleLogin propagates cancellation from NativeGoogleSignIn Play Services fallback', async () => {
+    const mockPlayServicesSignIn = vi.fn(async () => ({
+      success: false,
+      cancelled: true,
+    }));
+
+    (window as any).Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        NativeGoogleSignIn: {
+          signIn: mockPlayServicesSignIn,
+        },
+      },
+    };
+
+    mockSocialLogin.mockRejectedValueOnce(new Error('No credentials available'));
+
+    const res = await performNativeGoogleLogin();
+    expect(res.success).toBe(false);
+    expect(res.cancelled).toBe(true);
+    expect(mockPlayServicesSignIn).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithIdToken).not.toHaveBeenCalled();
+  });
+
   test('public/auth-callback.html is English-only and bridges to com.rajexam.prep and intent:// schemes', () => {
     const htmlPath = path.resolve(import.meta.dirname, '../public/auth-callback.html');
     const html = fs.readFileSync(htmlPath, 'utf8');
