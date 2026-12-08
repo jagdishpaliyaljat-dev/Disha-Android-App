@@ -278,6 +278,11 @@ export async function fetchRegisteredUserCounts(): Promise<{
   }
 }
 
+export interface DailyDauHistoryPoint {
+  date: string; // YYYY-MM-DD (local calendar day)
+  activeStudents: number;
+}
+
 export interface DailyUserVelocityMetrics {
   todayRegistered: number;
   yesterdayRegistered: number;
@@ -288,6 +293,7 @@ export interface DailyUserVelocityMetrics {
   activeGrowthPct: number;
   todayQuestionsAttempted: number;
   yesterdayQuestionsAttempted: number;
+  dauHistory: DailyDauHistoryPoint[];
 }
 
 interface ActiveUserCandidate {
@@ -331,6 +337,66 @@ function countUniqueActiveStudents(
   return { todayActive: todayUsers.size, yesterdayActive: yesterdayUsers.size };
 }
 
+function formatLocalDateKey(timestampMs: number): string {
+  const d = new Date(timestampMs);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Real per-day DAU history from user_activity_logs.
+ * Only authenticated non-admin students write to this table, and each row is a
+ * screen open, so we deduplicate user IDs inside every local calendar day.
+ */
+async function fetchDauHistoryFromActivityLogs(days = 7): Promise<DailyDauHistoryPoint[]> {
+  const safeDays = Math.max(1, Math.min(days, 30));
+  const now = new Date();
+  const startMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (safeDays - 1)).getTime();
+  const endMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+
+  const dayBuckets = new Map<string, Set<string>>();
+  for (let i = safeDays - 1; i >= 0; i--) {
+    const dayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i).getTime();
+    dayBuckets.set(formatLocalDateKey(dayMs), new Set<string>());
+  }
+
+  const pageSize = 1000;
+  let offset = 0;
+  let page = 0;
+  // Cap at 50k activity rows so a pathological log table can never hang the dashboard.
+  while (page < 50) {
+    const { data, error } = await supabase
+      .from("user_activity_logs")
+      .select("user_id, started_at")
+      .gte("started_at", new Date(startMs).toISOString())
+      .lt("started_at", new Date(endMs).toISOString())
+      .order("started_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw error;
+
+    const rows = Array.isArray(data) ? data : [];
+    for (const row of rows) {
+      if (!row?.user_id || !row?.started_at) continue;
+      const ts = new Date(row.started_at).getTime();
+      if (!Number.isFinite(ts)) continue;
+      dayBuckets.get(formatLocalDateKey(ts))?.add(String(row.user_id));
+    }
+
+    if (rows.length < pageSize) break;
+    offset += pageSize;
+    page += 1;
+  }
+
+  return Array.from(dayBuckets.entries()).map(([date, users]) => ({
+    date,
+    activeStudents: users.size,
+  }));
+}
+
 /**
  * Fetch real-time Daily User Velocity: Today vs Yesterday Registrations & Active Users
  */
@@ -348,11 +414,14 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
   let totalRegistered = 0;
   let todayQuestions = 0;
   let yesterdayQuestions = 0;
+  let dauHistory: DailyDauHistoryPoint[] = [];
+  let usedDailyHistory = false;
 
   try {
     const [
       todayRegRes,
       yestRegRes,
+      dauHistoryRes,
       activeProfilesRes,
       totalRegRes,
       todayQRes,
@@ -360,6 +429,7 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     ] = await Promise.allSettled([
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
       supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
+      fetchDauHistoryFromActivityLogs(7),
       supabase
         .from("profiles")
         .select("id, email, role, last_active_at, created_at")
@@ -375,7 +445,25 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     if (yestRegRes.status === "fulfilled" && yestRegRes.value.count !== null) {
       yesterdayRegistered = yestRegRes.value.count;
     }
-    if (activeProfilesRes.status === "fulfilled" && Array.isArray(activeProfilesRes.value.data)) {
+
+    // Preferred source: real daily history (yesterday is a full historical day,
+    // not "profiles.last_active_at happened to be yesterday").
+    if (dauHistoryRes.status === "fulfilled" && Array.isArray(dauHistoryRes.value)) {
+      const history = dauHistoryRes.value;
+      const historyToday = history[history.length - 1]?.activeStudents ?? 0;
+      const historyYesterday = history[history.length - 2]?.activeStudents ?? 0;
+      // Trust the per-day log whenever the 7-day window contains any activity,
+      // even if today/yesterday are legitimately zero.
+      if (history.some((point) => point.activeStudents > 0)) {
+        dauHistory = history;
+        todayActive = historyToday;
+        yesterdayActive = historyYesterday;
+        usedDailyHistory = true;
+      }
+    }
+
+    // Legacy fallback if the activity log is empty/unavailable for both days.
+    if (!usedDailyHistory && activeProfilesRes.status === "fulfilled" && Array.isArray(activeProfilesRes.value.data)) {
       const counts = countUniqueActiveStudents(
         activeProfilesRes.value.data.map((row: any) => ({
           id: row.id,
@@ -452,6 +540,7 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     activeGrowthPct,
     todayQuestionsAttempted: todayQuestions,
     yesterdayQuestionsAttempted: yesterdayQuestions,
+    dauHistory,
   };
 }
 

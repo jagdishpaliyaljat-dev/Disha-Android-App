@@ -109,10 +109,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   const [districtSearchQuery, setDistrictSearchQuery] = React.useState("");
 
   const [livePresence, setLivePresence] = React.useState<LivePresenceSummary>({
-    onlineCount: 1,
-    mobileCount: 1,
+    onlineCount: 0,
+    mobileCount: 0,
     desktopCount: 0,
-    pageBreakdown: { Home: 1 },
+    pageBreakdown: {},
     activeUsers: [],
   });
 

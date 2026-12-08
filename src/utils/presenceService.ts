@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { getDeviceCategory, getVisitorId } from "./analytics";
+import { loadUserProfile, isUserAdmin } from "./userProfileStorage";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export interface LivePresenceUser {
@@ -8,6 +9,7 @@ export interface LivePresenceUser {
   page: string;
   onlineAt: string;
   isLoggedIn: boolean;
+  isAdmin?: boolean;
   targetExam?: string;
   userName?: string;
 }
@@ -27,41 +29,56 @@ let sharedPresenceChannel: RealtimeChannel | null = null;
 let currentTrackedPayload: LivePresenceUser | null = null;
 const adminListeners = new Set<(summary: LivePresenceSummary) => void>();
 
+/**
+ * Pure presence summarizer: counts only authenticated, non-admin students.
+ * Exported so the Live Student Pulse rules can be unit-tested without a
+ * realtime channel.
+ */
+export function summarizePresenceState(
+  state: Record<string, any>
+): LivePresenceSummary {
+  const users: LivePresenceUser[] = [];
+  let mobile = 0;
+  let desktop = 0;
+  const pages: Record<string, number> = {};
+
+  Object.values(state).forEach((presences: any) => {
+    if (Array.isArray(presences) && presences.length > 0) {
+      // Only authenticated, non-admin students belong in the Live Student Pulse.
+      // The admin's own device also joins this channel, so it must be excluded.
+      const user = presences.find(
+        (entry: any) => entry?.isLoggedIn === true && entry?.isAdmin !== true
+      ) as LivePresenceUser | undefined;
+      if (!user) return;
+
+      users.push(user);
+      if (user.device === "desktop") desktop++;
+      else mobile++;
+
+      const readablePage = user.page || "Home";
+      pages[readablePage] = (pages[readablePage] || 0) + 1;
+    }
+  });
+
+  return {
+    onlineCount: users.length,
+    mobileCount: mobile,
+    desktopCount: desktop,
+    pageBreakdown: pages,
+    activeUsers: users,
+  };
+}
+
 function calculatePresenceSummary(channel: RealtimeChannel): LivePresenceSummary {
   try {
-    const state = channel.presenceState();
-    const users: LivePresenceUser[] = [];
-    let mobile = 0;
-    let desktop = 0;
-    const pages: Record<string, number> = {};
-
-    Object.values(state).forEach((presences: any) => {
-      if (Array.isArray(presences) && presences.length > 0) {
-        const user = presences[0] as LivePresenceUser;
-        users.push(user);
-        if (user.device === "desktop") desktop++;
-        else mobile++;
-
-        const readablePage = user.page || "Home";
-        pages[readablePage] = (pages[readablePage] || 0) + 1;
-      }
-    });
-
-    const onlineCount = users.length > 0 ? users.length : 1;
-    return {
-      onlineCount,
-      mobileCount: mobile,
-      desktopCount: desktop,
-      pageBreakdown: pages,
-      activeUsers: users,
-    };
+    return summarizePresenceState(channel.presenceState() as Record<string, any>);
   } catch (err) {
     console.warn("[Presence] Calculate error:", err);
     return {
-      onlineCount: 1,
-      mobileCount: 1,
+      onlineCount: 0,
+      mobileCount: 0,
       desktopCount: 0,
-      pageBreakdown: { Home: 1 },
+      pageBreakdown: {},
       activeUsers: [],
     };
   }
@@ -139,6 +156,7 @@ export function initStudentPresence(info?: {
 
   const visitorId = getVisitorId();
   const device = getDeviceCategory();
+  const currentProfile = loadUserProfile();
 
   currentTrackedPayload = {
     visitorId,
@@ -146,6 +164,7 @@ export function initStudentPresence(info?: {
     page: info?.page || window.location.pathname || "Home",
     onlineAt: new Date().toISOString(),
     isLoggedIn: Boolean(info?.isLoggedIn),
+    isAdmin: isUserAdmin(currentProfile),
     targetExam: info?.targetExam || "General",
     userName: info?.userName,
   };
@@ -183,6 +202,7 @@ export function updateStudentPresencePage(newPage: string): void {
       page: newPage,
       onlineAt: new Date().toISOString(),
       isLoggedIn: false,
+      isAdmin: isUserAdmin(loadUserProfile()),
     };
   } else {
     currentTrackedPayload.page = newPage;
@@ -204,10 +224,10 @@ export function subscribeToAdminLivePresence(
   adminListeners.add(onUpdate);
 
   const fallbackSummary: LivePresenceSummary = {
-    onlineCount: 1,
-    mobileCount: 1,
+    onlineCount: 0,
+    mobileCount: 0,
     desktopCount: 0,
-    pageBreakdown: { Home: 1 },
+    pageBreakdown: {},
     activeUsers: [],
   };
 

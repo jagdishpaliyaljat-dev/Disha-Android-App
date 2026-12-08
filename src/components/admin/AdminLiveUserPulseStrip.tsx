@@ -6,6 +6,7 @@ import {
   Radio,
   TrendingUp,
   TrendingDown,
+  BarChart3,
   Smartphone,
   Globe,
   RefreshCw,
@@ -36,10 +37,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
   className = "",
 }) => {
   const [livePresence, setLivePresence] = React.useState<LivePresenceSummary>({
-    onlineCount: 1,
-    mobileCount: 1,
+    onlineCount: 0,
+    mobileCount: 0,
     desktopCount: 0,
-    pageBreakdown: { Home: 1 },
+    pageBreakdown: {},
     activeUsers: [],
   });
 
@@ -53,6 +54,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
     activeGrowthPct: 0,
     todayQuestionsAttempted: 0,
     yesterdayQuestionsAttempted: 0,
+    dauHistory: [],
   });
 
   const [loading, setLoading] = React.useState<boolean>(true);
@@ -113,6 +115,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6);
   }, [livePresence.pageBreakdown]);
+
+  const maxDauHistory = React.useMemo(() => {
+    return Math.max(1, ...velocity.dauHistory.map((point) => point.activeStudents));
+  }, [velocity.dauHistory]);
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -332,6 +338,64 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         </div>
       </div>
 
+      {/* ── Real Daily DAU History (last 7 days) ───────────────────── */}
+      {velocity.dauHistory.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 size={14} className="text-amber-500" />
+              <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                Daily Active Students • Last 7 Days
+              </h4>
+            </div>
+            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              Unique students
+            </span>
+          </div>
+
+          <div className="flex items-end justify-between gap-1.5 h-20">
+            {velocity.dauHistory.map((point, idx) => {
+              const height = point.activeStudents > 0
+                ? Math.max(4, Math.round((point.activeStudents / maxDauHistory) * 52))
+                : 3;
+              const isToday = idx === velocity.dauHistory.length - 1;
+              const weekday = new Date(`${point.date}T12:00:00`).toLocaleDateString("en-IN", {
+                weekday: "short",
+              });
+
+              return (
+                <div
+                  key={point.date}
+                  className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
+                  title={`${point.date}: ${point.activeStudents} active student${point.activeStudents === 1 ? "" : "s"}`}
+                >
+                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 tabular-nums">
+                    {point.activeStudents}
+                  </span>
+                  <div
+                    className={`w-full max-w-7 rounded-t-md ${
+                      isToday
+                        ? "bg-amber-500"
+                        : "bg-amber-400/45 dark:bg-amber-500/30"
+                    }`}
+                    style={{ height: `${height}px` }}
+                  />
+                  <span
+                    className={`text-[9px] font-bold ${
+                      isToday
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {isToday ? "Today" : weekday}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* ── Expandable Live Page Breakdown ─────────────────────────── */}
       {showLiveBreakdown && (
         <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -367,7 +431,9 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               ))
             ) : (
               <div className="col-span-full py-4 text-center text-xs font-semibold text-slate-400">
-                All active students are currently on Home or the main Question Bank.
+                {livePresence.onlineCount === 0
+                  ? "No students online right now."
+                  : "All active students are currently on Home or the main Question Bank."}
               </div>
             )}
           </div>
