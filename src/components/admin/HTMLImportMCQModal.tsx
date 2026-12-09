@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { SyllabusSelectionModal } from "../AddQuestionsModal";
-import { Chapter, LiveTest, PYQPaper, Question, Subject, Topic, UserQuestionsStore } from "../../types";
+import { Chapter, LiveTest, PYQPaper, Question, Subject, Topic, SubTopic, UserQuestionsStore } from "../../types";
 import {
   ParsedHtmlMCQ,
   HtmlImportSummary,
@@ -49,12 +49,15 @@ import {
   loadUserQuestionsStore,
   saveUserQuestionsStore,
   addTopic as addTopicToStore,
+  addSubTopic as addSubTopicToStore,
 } from "../../utils/questionsStorage";
 import {
   saveSubjectToSupabase,
   saveChapterToSupabase,
   saveTopicToSupabase,
+  saveSubTopicToSupabase,
 } from "../../utils/supabaseSyncService";
+import { getSubTopicDisplayName } from "../../utils/curriculumUtils";
 
 export type HTMLImportDestination = "question_bank" | "live_test" | "pyq_paper";
 
@@ -67,6 +70,7 @@ export interface HTMLImportMCQModalProps {
   initialSubjectId?: string;
   initialChapterId?: string;
   initialTopicId?: string;
+  initialSubTopicId?: string;
   initialTargetType?: HTMLImportDestination;
   initialLiveTestId?: string;
   initialPaperId?: string;
@@ -84,6 +88,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   initialSubjectId,
   initialChapterId,
   initialTopicId,
+  initialSubTopicId,
   initialTargetType,
   initialLiveTestId,
   initialPaperId,
@@ -141,6 +146,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialSubjectId || "");
   const [selectedChapterId, setSelectedChapterId] = useState<string>(initialChapterId || "");
   const [selectedTopicId, setSelectedTopicId] = useState<string>(initialTopicId || "");
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(initialSubTopicId || "");
 
   // Parsed Questions & Summary State
   const [parsedQuestions, setParsedQuestions] = useState<ParsedHtmlMCQ[]>([]);
@@ -170,6 +176,11 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [isSavingNewTopic, setIsSavingNewTopic] = useState(false);
   const [addTopicError, setAddTopicError] = useState<string | null>(null);
+  const [localCreatedSubTopics, setLocalCreatedSubTopics] = useState<SubTopic[]>([]);
+  const [showAddSubTopicInput, setShowAddSubTopicInput] = useState(false);
+  const [newSubTopicTitle, setNewSubTopicTitle] = useState("");
+  const [isSavingNewSubTopic, setIsSavingNewSubTopic] = useState(false);
+  const [addSubTopicError, setAddSubTopicError] = useState<string | null>(null);
 
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{
@@ -204,11 +215,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
     setSelectedSubjectId(id);
     setSelectedChapterId("");
     setSelectedTopicId("");
+    setSelectedSubTopicId("");
   };
 
   const handleChapterChange = (id: string) => {
     setSelectedChapterId(id);
     setSelectedTopicId("");
+    setSelectedSubTopicId("");
   };
 
   // Copy sample HTML feedback
@@ -310,7 +323,8 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
     }
     if (initialChapterId && !selectedChapterId) setSelectedChapterId(initialChapterId);
     if (initialTopicId && !selectedTopicId) setSelectedTopicId(initialTopicId);
-  }, [initialSubjectId, initialChapterId, initialTopicId, subjects, selectedSubjectId, selectedChapterId, selectedTopicId]);
+    if (initialSubTopicId && !selectedSubTopicId) setSelectedSubTopicId(initialSubTopicId);
+  }, [initialSubjectId, initialChapterId, initialTopicId, initialSubTopicId, subjects, selectedSubjectId, selectedChapterId, selectedTopicId, selectedSubTopicId]);
 
   // Derived filtered chapters for selected subject
   const availableChapters = useMemo(() => {
@@ -383,6 +397,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       saveUserQuestionsStore(nextStore);
       setLocalCreatedTopics((prev) => [...prev.filter((t) => t.id !== topicId), syncedTopic]);
       setSelectedTopicId(topicId);
+      setSelectedSubTopicId("");
       setNewTopicTitle("");
       setShowAddTopicInput(false);
     } catch (err: any) {
@@ -396,6 +411,84 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
     () => availableTopics.find((t) => t.id === selectedTopicId),
     [availableTopics, selectedTopicId]
   );
+
+  const availableSubTopics = useMemo(() => {
+    if (!selectedTopicId) return [];
+    const stMap = new Map<string, SubTopic>();
+    (selectedTopic?.subTopics || []).forEach((st) => {
+      if (st?.id) stMap.set(st.id, st);
+    });
+    (questionsStore?.customSubTopics || [])
+      .filter((st) => st.topicId === selectedTopicId)
+      .forEach((st) => {
+        if (st?.id) stMap.set(st.id, st);
+      });
+    localCreatedSubTopics
+      .filter((st) => st.topicId === selectedTopicId)
+      .forEach((st) => {
+        if (st?.id) stMap.set(st.id, st);
+      });
+    return Array.from(stMap.values());
+  }, [selectedTopicId, selectedTopic, questionsStore?.customSubTopics, localCreatedSubTopics]);
+
+  const selectedSubTopic = useMemo(
+    () => availableSubTopics.find((st) => st.id === selectedSubTopicId),
+    [availableSubTopics, selectedSubTopicId]
+  );
+
+  useEffect(() => {
+    if (selectedSubTopicId && !availableSubTopics.some((st) => st.id === selectedSubTopicId)) {
+      if (!selectedSubTopicId.startsWith("subtopic-")) {
+        setSelectedSubTopicId("");
+      }
+    }
+  }, [availableSubTopics, selectedSubTopicId]);
+
+  const handleCreateSubTopic = async () => {
+    const title = newSubTopicTitle.trim();
+    if (!title) {
+      setAddSubTopicError("Please enter a Sub-Topic name.");
+      return;
+    }
+    if (!selectedTopicId) {
+      setAddSubTopicError("Please select a topic first.");
+      return;
+    }
+    setIsSavingNewSubTopic(true);
+    setAddSubTopicError(null);
+    try {
+      const subTopicId = `subtopic-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const ch = chapters.find((c) => c.id === selectedChapterId);
+      const subId = selectedSubjectId || ch?.subjectId || subjects[0]?.id || "";
+      const newSubTopic: SubTopic = {
+        id: subTopicId,
+        topicId: selectedTopicId,
+        chapterId: selectedChapterId,
+        subjectId: subId,
+        title,
+        hindiTitle: title,
+        number: availableSubTopics.length + 1,
+        questions: [],
+        isUserAdded: true,
+      };
+      const res = await saveSubTopicToSupabase(newSubTopic);
+      const syncedSubTopic: SubTopic = {
+        ...newSubTopic,
+        syncStatus: res.cloudSynced ? "synced" : "pending",
+      };
+      const store = loadUserQuestionsStore();
+      const nextStore = addSubTopicToStore(store, syncedSubTopic, selectedTopicId);
+      saveUserQuestionsStore(nextStore);
+      setLocalCreatedSubTopics((prev) => [...prev.filter((st) => st.id !== subTopicId), syncedSubTopic]);
+      setSelectedSubTopicId(subTopicId);
+      setNewSubTopicTitle("");
+      setShowAddSubTopicInput(false);
+    } catch (err: any) {
+      setAddSubTopicError(err?.message || "Failed to create Sub-Topic.");
+    } finally {
+      setIsSavingNewSubTopic(false);
+    }
+  };
 
   // Auto-select first chapter/topic if available
   useEffect(() => {
@@ -666,6 +759,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           subjectId: effectiveSubjectId || undefined,
           chapterId: effectiveChapterId || undefined,
           topicId: effectiveTopicId,
+          ...(targetDestination === "question_bank" && selectedSubTopicId ? { subtopicId: selectedSubTopicId } : {}),
           text: detection.cleanText || q.questionText,
           options: q.options,
           correctIndex: q.correctIndex,
@@ -1153,6 +1247,66 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         </span>
                         <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
                       </button>
+                    )}
+                  </div>
+
+                  {/* Sub-Topic Selector (Optional) */}
+                  <div className="sm:col-span-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        Sub-Topic (Optional)
+                      </label>
+                      {selectedTopicId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddSubTopicInput((v) => !v);
+                            setAddSubTopicError(null);
+                          }}
+                          className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>{showAddSubTopicInput ? "Cancel" : "New Sub-Topic"}</span>
+                        </button>
+                      )}
+                    </div>
+                    {showAddSubTopicInput ? (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={newSubTopicTitle}
+                            onChange={(e) => setNewSubTopicTitle(e.target.value)}
+                            placeholder="Enter new Sub-Topic name..."
+                            className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[38px]"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleCreateSubTopic}
+                            disabled={isSavingNewSubTopic}
+                            className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
+                          >
+                            {isSavingNewSubTopic ? "..." : "Add"}
+                          </button>
+                        </div>
+                        {addSubTopicError && (
+                          <p className="text-[11px] text-rose-600">{addSubTopicError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <select
+                        value={selectedSubTopicId}
+                        disabled={!selectedTopicId}
+                        onChange={(e) => setSelectedSubTopicId(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 min-h-[38px] cursor-pointer"
+                      >
+                        <option value="">None (General Topic MCQs)</option>
+                        {availableSubTopics.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {getSubTopicDisplayName(st)}
+                          </option>
+                        ))}
+                      </select>
                     )}
                   </div>
                 </div>
@@ -1886,6 +2040,11 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       <div>
                         <strong>Topic:</strong> {availableTopics.find((t) => t.id === selectedTopicId)?.title || "General"}
                       </div>
+                      {selectedSubTopic && (
+                        <div>
+                          <strong>Sub-Topic:</strong> {getSubTopicDisplayName(selectedSubTopic)}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -1927,7 +2086,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         onSelect={(id) => {
           if (selectingField === "subject") handleSubjectChange(id);
           else if (selectingField === "chapter") handleChapterChange(id);
-          else if (selectingField === "topic") setSelectedTopicId(id);
+          else if (selectingField === "topic") {
+            setSelectedTopicId(id);
+            setSelectedSubTopicId("");
+          }
         }}
       />
     </div>

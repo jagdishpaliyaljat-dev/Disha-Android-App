@@ -660,6 +660,7 @@ export interface ParsedQuestionDraft {
   id?: string;
   chapterId: string;
   topicId: string;
+  subtopicId?: string;
   text: string;
   question?: string; // alias for text
   type?: "direct" | "statement" | "assertion-reason" | "match-following" | "sequence" | "table_data" | "unclassified" | string;

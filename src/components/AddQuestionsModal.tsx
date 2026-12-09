@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { Chapter, ParsedQuestionDraft, Question, Subject, Topic, UserQuestionsStore, PYQPaper, LiveTest } from "../types";
+import { Chapter, ParsedQuestionDraft, Question, Subject, Topic, SubTopic, UserQuestionsStore, PYQPaper, LiveTest } from "../types";
 import { motion, AnimatePresence } from "motion/react";
 import { loadLocalPYQPapers, savePYQPaper, fetchPYQPapers } from "../utils/pyqStorage";
 import { fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
@@ -60,7 +60,8 @@ import { RichText } from "./RichText";
 import { QuestionTable } from "./QuestionTable";
 import { formatQuestionWithAI, formatBatchQuestionsWithAI } from "../utils/aiFormatter";
 import { ImportTemplatesModal } from "./admin/ImportTemplatesModal";
-import { loadUserQuestionsStore, getCombinedSubjects, getCombinedChapters } from "../utils/questionsStorage";
+import { loadUserQuestionsStore, getCombinedSubjects, getCombinedChapters, addSubTopic, saveUserQuestionsStore } from "../utils/questionsStorage";
+import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 import { ensureStableUniqueDocId } from "../utils/permanentDataIntegrity";
 import { isUserAdmin, loadUserProfile, ADMIN_EMAILS } from "../utils/userProfileStorage";
 import { supabase } from "../lib/supabase";
@@ -121,6 +122,7 @@ interface AddQuestionsModalProps {
   initialSubjectId?: string;
   initialChapterId?: string;
   initialTopicId?: string;
+  initialSubTopicId?: string;
   onClose: () => void;
   onImportQuestions: (newQuestions: Question[], alreadyCommitted?: boolean, cloudSynced?: boolean) => void | Promise<void>;
   onUndoImportQuestions?: (questionIds: string[]) => void;
@@ -135,6 +137,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
   initialSubjectId,
   initialChapterId,
   initialTopicId,
+  initialSubTopicId,
   onClose,
   onImportQuestions,
   onUndoImportQuestions,
@@ -156,15 +159,38 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         const combSubjects = getCombinedSubjects(store);
         const combChapters = getCombinedChapters(store);
         
-        // Helper to ensure all custom topics from store and props are embedded into chapters
-        const mergeTopicsIntoChapters = (targetChapters: Chapter[], extraTopics: Topic[] = []): Chapter[] => {
+        // Helper to ensure all custom topics and sub-topics from store and props are embedded into chapters
+        const mergeTopicsIntoChapters = (
+          targetChapters: Chapter[],
+          extraTopics: Topic[] = [],
+          extraSubTopics: SubTopic[] = []
+        ): Chapter[] => {
           const allExtraTopics = [...(store.customTopics || []), ...extraTopics];
+          const allExtraSubTopics = [...(store.customSubTopics || []), ...extraSubTopics];
+          const subTopicsByTopic = new Map<string, SubTopic[]>();
+          allExtraSubTopics.forEach((st) => {
+            if (!st?.id || !st?.topicId) return;
+            const arr = subTopicsByTopic.get(st.topicId) || [];
+            if (!arr.some((x) => x.id === st.id)) arr.push(st);
+            subTopicsByTopic.set(st.topicId, arr);
+          });
+
+          const enrichTopic = (t: Topic): Topic => {
+            const stMap = new Map<string, SubTopic>();
+            (t.subTopics || []).forEach((st) => { if (st?.id) stMap.set(st.id, st); });
+            (subTopicsByTopic.get(t.id) || []).forEach((st) => { if (st?.id) stMap.set(st.id, st); });
+            return {
+              ...t,
+              subTopics: Array.from(stMap.values()),
+            };
+          };
+
           return targetChapters.map(ch => {
             const topicMap = new Map<string, Topic>();
-            (ch.topics || []).forEach(t => { if (t?.id) topicMap.set(t.id, t); });
+            (ch.topics || []).forEach(t => { if (t?.id) topicMap.set(t.id, enrichTopic(t)); });
             allExtraTopics
               .filter(t => t.chapterId === ch.id)
-              .forEach(t => { if (t?.id && !topicMap.has(t.id)) topicMap.set(t.id, t); });
+              .forEach(t => { if (t?.id && !topicMap.has(t.id)) topicMap.set(t.id, enrichTopic(t)); });
             return {
               ...ch,
               topics: Array.from(topicMap.values()),
@@ -186,11 +212,12 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         try {
           const { isSupabaseConfigured } = await import("../lib/supabase");
           if (isSupabaseConfigured()) {
-            const { fetchSubjects, fetchChapters, fetchTopics } = await import("../utils/supabaseSyncService");
-            const [sbSubjects, sbChapters, sbTopics] = await Promise.all([
+            const { fetchSubjects, fetchChapters, fetchTopics, fetchSubTopicsFromSupabase } = await import("../utils/supabaseSyncService");
+            const [sbSubjects, sbChapters, sbTopics, sbSubTopics] = await Promise.all([
               fetchSubjects(),
               fetchChapters(),
               fetchTopics(),
+              fetchSubTopicsFromSupabase().catch(() => [] as SubTopic[]),
             ]);
 
             if (isMounted) {
@@ -224,10 +251,10 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
                       topics: Array.from(topicMap.values()),
                     });
                   });
-                  return Array.from(map.values());
+                  return mergeTopicsIntoChapters(Array.from(map.values()), [], sbSubTopics || []);
                 });
-              } else if (sbTopics && sbTopics.length > 0) {
-                setFetchedChapters((prev) => mergeTopicsIntoChapters(prev, sbTopics));
+              } else if ((sbTopics && sbTopics.length > 0) || (sbSubTopics && sbSubTopics.length > 0)) {
+                setFetchedChapters((prev) => mergeTopicsIntoChapters(prev, sbTopics || [], sbSubTopics || []));
               }
             }
           }
@@ -324,6 +351,11 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       : selectedChapter?.topics?.[0]?.id || "";
 
   const [selectedTopicId, setSelectedTopicId] = useState<string>(defaultTopicId);
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(initialSubTopicId || "");
+  const [showAddSubTopicInput, setShowAddSubTopicInput] = useState<boolean>(false);
+  const [newSubTopicTitle, setNewSubTopicTitle] = useState<string>("");
+  const [isSavingNewSubTopic, setIsSavingNewSubTopic] = useState<boolean>(false);
+  const [addSubTopicError, setAddSubTopicError] = useState<string | null>(null);
 
   // When subject changes, auto-select first chapter of that subject and reset topic
   const handleSubjectChange = (newSubjectId: string) => {
@@ -339,6 +371,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       setSelectedChapterId("");
       setSelectedTopicId("");
     }
+    setSelectedSubTopicId("");
   };
 
   // When chapter changes, auto-select its first topic and reset topic
@@ -350,12 +383,93 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
     } else {
       setSelectedTopicId("");
     }
+    setSelectedSubTopicId("");
   };
 
   const selectedTopic = useMemo(
     () => selectedChapter?.topics?.find((t) => t.id === selectedTopicId),
     [selectedChapter, selectedTopicId]
   );
+
+  const availableSubTopics = useMemo(
+    () => selectedTopic?.subTopics || [],
+    [selectedTopic]
+  );
+
+  const selectedSubTopic = useMemo(
+    () => availableSubTopics.find((st) => st.id === selectedSubTopicId),
+    [availableSubTopics, selectedSubTopicId]
+  );
+
+  useEffect(() => {
+    if (selectedSubTopicId && availableSubTopics.length > 0 && !availableSubTopics.some((st) => st.id === selectedSubTopicId)) {
+      if (!selectedSubTopicId.startsWith("subtopic-")) {
+        setSelectedSubTopicId("");
+      }
+    }
+  }, [availableSubTopics, selectedSubTopicId]);
+
+  const handleCreateSubTopic = async () => {
+    const title = newSubTopicTitle.trim();
+    if (!title) {
+      setAddSubTopicError("Please enter a Sub-Topic name.");
+      return;
+    }
+    if (!selectedTopicId) {
+      setAddSubTopicError("Please select a Topic first.");
+      return;
+    }
+    setIsSavingNewSubTopic(true);
+    setAddSubTopicError(null);
+    try {
+      const subTopicId = `subtopic-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const newSubTopic: SubTopic = {
+        id: subTopicId,
+        topicId: selectedTopicId,
+        chapterId: selectedChapterId,
+        subjectId: selectedSubjectId && selectedSubjectId !== "all" ? selectedSubjectId : selectedChapter?.subjectId,
+        title,
+        hindiTitle: title,
+        number: availableSubTopics.length + 1,
+        questions: [],
+        isUserAdded: true,
+      };
+      const { saveSubTopicToSupabase } = await import("../utils/supabaseSyncService");
+      const res = await saveSubTopicToSupabase(newSubTopic);
+      const savedSubTopic: SubTopic = {
+        ...newSubTopic,
+        syncStatus: res.cloudSynced ? "synced" : "pending",
+      };
+      const store = loadUserQuestionsStore();
+      const nextStore = addSubTopic(store, savedSubTopic, selectedTopicId);
+      saveUserQuestionsStore(nextStore);
+
+      setFetchedChapters((prev) =>
+        prev.map((ch) =>
+          ch.id !== selectedChapterId
+            ? ch
+            : {
+                ...ch,
+                topics: (ch.topics || []).map((t) =>
+                  t.id !== selectedTopicId
+                    ? t
+                    : {
+                        ...t,
+                        subTopics: [...(t.subTopics || []).filter((st) => st.id !== subTopicId), savedSubTopic],
+                      }
+                ),
+              }
+        )
+      );
+      setSelectedSubTopicId(subTopicId);
+      setNewSubTopicTitle("");
+      setShowAddSubTopicInput(false);
+    } catch (err: any) {
+      setAddSubTopicError(err?.message || "Failed to create Sub-Topic.");
+    } finally {
+      setIsSavingNewSubTopic(false);
+    }
+  };
 
   const selectedSubject = useMemo(
     () => availableSubjects.find((s) => s.id === selectedSubjectId),
@@ -403,6 +517,10 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
   }, []);
 
   useEffect(() => {
+    if (initialChapterId || initialTopicId || initialSubTopicId) {
+      if (initialSubTopicId) setSelectedSubTopicId(initialSubTopicId);
+      return;
+    }
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("disha2020_last_syllabus_loc") || localStorage.getItem("quizpro_last_syllabus_loc");
       if (saved) {
@@ -940,6 +1058,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           tempId: `draft-json-${Date.now()}-${idx}`,
           chapterId: selectedChapterId,
           topicId: selectedTopicId,
+          ...(selectedSubTopicId ? { subtopicId: selectedSubTopicId } : {}),
           text: detection.cleanText || r.question,
           question: detection.cleanText || r.question,
           options: r.options.map((opt) => String(opt ?? "")),
@@ -1182,6 +1301,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       tempId: `draft-manual-${Date.now()}`,
       chapterId: selectedChapterId,
       topicId: selectedTopicId,
+      ...(selectedSubTopicId ? { subtopicId: selectedSubTopicId } : {}),
       text,
       options,
       correctIndex,
@@ -1364,11 +1484,13 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         const finalIsPYQ = (d as any).isPYQ ?? detection.isPYQ;
         const finalClassification = (d as any).questionClassification || detection.questionClassification;
 
+        const effectiveSubTopicId = selectedSubTopicId || d.subtopicId || undefined;
         return {
           id: stableId,
           subjectId: questionSubjectId,
           chapterId: chId,
           topicId: tId,
+          ...(effectiveSubTopicId ? { subtopicId: effectiveSubTopicId } : {}),
           text: (detection.cleanText || d.text).trim(),
           options: d.options,
           correctIndex: d.correctIndex >= 0 ? d.correctIndex : 0,
@@ -1638,11 +1760,13 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
 
     const stableId = `usr-q-${tId}-${contentHash}`;
 
+    const effectiveSubTopicId = selectedSubTopicId || d.subtopicId || undefined;
     const singleQ: Question = {
       id: stableId,
       subjectId: questionSubjectId,
       chapterId: chId,
       topicId: tId,
+      ...(effectiveSubTopicId ? { subtopicId: effectiveSubTopicId } : {}),
       text: d.text.trim(),
       options: d.options,
       correctIndex: d.correctIndex >= 0 ? d.correctIndex : 0,
@@ -1895,6 +2019,68 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                   </button>
                 </div>
               </div>
+
+              {/* Optional Sub-Topic Selector + Inline Create */}
+              <div className="pt-1 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Sub-Topic (Optional)</span>
+                  </label>
+                  {selectedTopicId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAddSubTopicInput((v) => !v);
+                        setAddSubTopicError(null);
+                      }}
+                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <PlusCircle className="w-3 h-3" />
+                      <span>{showAddSubTopicInput ? "Cancel" : "+ New Sub-Topic"}</span>
+                    </button>
+                  )}
+                </div>
+
+                {showAddSubTopicInput ? (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={newSubTopicTitle}
+                        onChange={(e) => setNewSubTopicTitle(e.target.value)}
+                        placeholder="Enter Sub-Topic name..."
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[36px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCreateSubTopic}
+                        disabled={isSavingNewSubTopic}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold min-h-[36px] cursor-pointer"
+                      >
+                        {isSavingNewSubTopic ? "..." : "Create"}
+                      </button>
+                    </div>
+                    {addSubTopicError && (
+                      <p className="text-[11px] font-semibold text-rose-600">{addSubTopicError}</p>
+                    )}
+                  </div>
+                ) : (
+                  <select
+                    value={selectedSubTopicId}
+                    disabled={!selectedTopicId}
+                    onChange={(e) => setSelectedSubTopicId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer disabled:opacity-50"
+                  >
+                    <option value="">None (General Topic MCQs)</option>
+                    {availableSubTopics.map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {getSubTopicDisplayName(st)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
           ) : (
             /* Selected Curriculum Destination in Preview Mode */
@@ -1910,6 +2096,12 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                     {selectedChapter?.hindiTitle || selectedChapter?.title}
                     <span className="text-slate-400 dark:text-slate-500 mx-1.5">/</span>
                     <span className="text-blue-600 dark:text-blue-400">{selectedTopic?.hindiTitle || selectedTopic?.title}</span>
+                    {selectedSubTopic && (
+                      <>
+                        <span className="text-slate-400 dark:text-slate-500 mx-1.5">/</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">{getSubTopicDisplayName(selectedSubTopic)}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <button
@@ -3740,7 +3932,10 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
         onSelect={(id) => {
           if (selectingField === "subject") handleSubjectChange(id);
           else if (selectingField === "chapter") handleChapterChange(id);
-          else if (selectingField === "topic") setSelectedTopicId(id);
+          else if (selectingField === "topic") {
+            setSelectedTopicId(id);
+            setSelectedSubTopicId("");
+          }
         }}
       />
       <ConfirmDialog

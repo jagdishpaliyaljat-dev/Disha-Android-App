@@ -15,8 +15,34 @@ import {
   Layers,
   Plus
 } from "lucide-react";
-import { Subject, Chapter, Topic, Question, ExamHistoryEntry, QuestionClassification } from "../../types";
+import { Subject, Chapter, Topic, SubTopic, Question, ExamHistoryEntry, QuestionClassification } from "../../types";
 import { detectQuestionExams } from "../../lib/mcqImport/examDetector";
+import { getSubTopicDisplayName } from "../../utils/curriculumUtils";
+import { addSubTopic, loadUserQuestionsStore, saveUserQuestionsStore } from "../../utils/questionsStorage";
+import { saveSubTopicToSupabase } from "../../utils/supabaseSyncService";
+
+export function resolveSubTopicFromRow(
+  topic: Topic | undefined | null,
+  rawCell?: string | null
+): SubTopic | null {
+  const normalized = String(rawCell ?? "").trim().toLowerCase();
+  if (!normalized || !topic || !Array.isArray(topic.subTopics) || topic.subTopics.length === 0) {
+    return null;
+  }
+  return (
+    topic.subTopics.find((st) => {
+      if (!st) return false;
+      const candidates = [
+        st.title,
+        st.hindiTitle,
+        (st as any).name,
+        (st as any).hindi_name,
+        st.id,
+      ];
+      return candidates.some((c) => typeof c === "string" && c.trim().toLowerCase() === normalized);
+    }) || null
+  );
+}
 
 interface ExcelCsvQuestionImporterProps {
   subjects: Subject[];
@@ -24,6 +50,7 @@ interface ExcelCsvQuestionImporterProps {
   initialSubjectId?: string;
   initialChapterId?: string;
   initialTopicId?: string;
+  initialSubTopicId?: string;
   onClose: () => void;
   onImportQuestions: (questions: Question[], newTopic?: Topic) => void;
 }
@@ -36,6 +63,7 @@ interface ParsedRow {
   explanation: string;
   difficulty?: "easy" | "medium" | "hard";
   rowTopic?: string;
+  rowSubTopic?: string;
   examHistory?: ExamHistoryEntry[];
   questionClassification?: QuestionClassification;
   isPYQ?: boolean;
@@ -52,14 +80,20 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   initialSubjectId,
   initialChapterId,
   initialTopicId,
+  initialSubTopicId,
   onClose,
   onImportQuestions,
 }) => {
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<string>(initialSubjectId || subjects[0]?.id || "");
   const [selectedChapterId, setSelectedChapterId] = React.useState<string>(initialChapterId || "");
   const [selectedTopicId, setSelectedTopicId] = React.useState<string>(initialTopicId || "");
+  const [selectedSubTopicId, setSelectedSubTopicId] = React.useState<string>(initialSubTopicId || "");
   const [newTopicName, setNewTopicName] = React.useState<string>("");
   const [isCustomTopic, setIsCustomTopic] = React.useState<boolean>(false);
+  const [localCreatedSubTopics, setLocalCreatedSubTopics] = React.useState<SubTopic[]>([]);
+  const [showAddSubTopicInput, setShowAddSubTopicInput] = React.useState<boolean>(false);
+  const [newSubTopicTitle, setNewSubTopicTitle] = React.useState<string>("");
+  const [isSavingNewSubTopic, setIsSavingNewSubTopic] = React.useState<boolean>(false);
 
   const [parsedRows, setParsedRows] = React.useState<ParsedRow[]>([]);
   const [fileName, setFileName] = React.useState<string>("");
@@ -89,6 +123,22 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
     return selectedChapter?.topics || [];
   }, [selectedChapter]);
 
+  const selectedTopic = React.useMemo(() => {
+    if (isCustomTopic || !selectedTopicId || selectedTopicId === "new_topic") return undefined;
+    const baseTopic = availableTopics.find((t) => t.id === selectedTopicId);
+    if (!baseTopic) return undefined;
+    const extraSubs = localCreatedSubTopics.filter((st) => st.topicId === baseTopic.id);
+    if (extraSubs.length === 0) return baseTopic;
+    const mergedMap = new Map<string, SubTopic>();
+    (baseTopic.subTopics || []).forEach((st) => { if (st?.id) mergedMap.set(st.id, st); });
+    extraSubs.forEach((st) => { if (st?.id) mergedMap.set(st.id, st); });
+    return { ...baseTopic, subTopics: Array.from(mergedMap.values()) };
+  }, [availableTopics, selectedTopicId, isCustomTopic, localCreatedSubTopics]);
+
+  const availableSubTopics = React.useMemo(() => {
+    return selectedTopic?.subTopics || [];
+  }, [selectedTopic]);
+
   React.useEffect(() => {
     if (availableTopics.length > 0) {
       if (!selectedTopicId || selectedTopicId === "new_topic" || !availableTopics.some(t => t.id === selectedTopicId)) {
@@ -104,13 +154,63 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
     }
   }, [availableTopics, selectedChapter]);
 
+  React.useEffect(() => {
+    if (selectedSubTopicId && !availableSubTopics.some((st) => st.id === selectedSubTopicId)) {
+      setSelectedSubTopicId("");
+    }
+  }, [availableSubTopics, selectedSubTopicId]);
+
+  const handleCreateSubTopic = async () => {
+    const title = newSubTopicTitle.trim();
+    if (!title) {
+      triggerAdminToast("Please enter a Sub-Topic name.", "error");
+      return;
+    }
+    if (!selectedTopicId || selectedTopicId === "new_topic" || isCustomTopic) {
+      triggerAdminToast("Please select an existing Topic first before creating a Sub-Topic.", "error");
+      return;
+    }
+    setIsSavingNewSubTopic(true);
+    try {
+      const subTopicId = `subtopic-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const newSubTopic: SubTopic = {
+        id: subTopicId,
+        topicId: selectedTopicId,
+        chapterId: selectedChapterId,
+        subjectId: selectedSubjectId || selectedChapter?.subjectId || undefined,
+        title,
+        hindiTitle: title,
+        number: availableSubTopics.length + 1,
+        questions: [],
+        isUserAdded: true,
+      };
+      const res = await saveSubTopicToSupabase(newSubTopic);
+      const savedSubTopic: SubTopic = {
+        ...newSubTopic,
+        syncStatus: res.cloudSynced ? "synced" : "pending",
+      };
+      const store = loadUserQuestionsStore();
+      const nextStore = addSubTopic(store, savedSubTopic, selectedTopicId);
+      saveUserQuestionsStore(nextStore);
+      setLocalCreatedSubTopics((prev) => [...prev.filter((st) => st.id !== subTopicId), savedSubTopic]);
+      setSelectedSubTopicId(subTopicId);
+      setNewSubTopicTitle("");
+      setShowAddSubTopicInput(false);
+      triggerAdminToast("success", "Sub-Topic Created", `"${title}" is ready.`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Sub-Topic Error", err?.message || "Failed to create Sub-Topic.");
+    } finally {
+      setIsSavingNewSubTopic(false);
+    }
+  };
+
   // Download Sample CSV
   const handleDownloadSample = () => {
     const csvContent = 
-`Question,Option A,Option B,Option C,Option D,Option E,Correct Answer,Explanation,Difficulty,Topic
-"Which fort in Rajasthan is included in the UNESCO World Heritage list?","Amer Fort","Taragarh Fort","Mehrangarh Fort","Lohagarh Fort","Question not attempted","A","Amer, Kumbhalgarh, Gagron, Jaisalmer, Ranthambore, and Chittorgarh forts were inscribed on the UNESCO list in 2013.","medium","Major Historical Forts"
-"Which river is popularly referred to as 'Arjun\\'s Ganga'?","Banganga","Kothari","Bedach","Ruparel","Question not attempted","A","The Banganga river originates from Bairath hills and is also called Arjun\\'s Ganga.","easy","Major Rivers & Drainage"
-"Who served as the Political Agent of Kota during the 1857 revolt?","Major Burton","Captain Heathcote","Colonel Holmes","Captain Showers","Question not attempted","A","Major Burton was the political agent in Kota during the 1857 uprising.","medium","1857 Revolution"`;
+`Question,Option A,Option B,Option C,Option D,Option E,Correct Answer,Explanation,Difficulty,Topic,Sub-Topic
+"Which fort in Rajasthan is included in the UNESCO World Heritage list?","Amer Fort","Taragarh Fort","Mehrangarh Fort","Lohagarh Fort","Question not attempted","A","Amer, Kumbhalgarh, Gagron, Jaisalmer, Ranthambore, and Chittorgarh forts were inscribed on the UNESCO list in 2013.","medium","Major Historical Forts","UNESCO Sites"
+"Which river is popularly referred to as 'Arjun\\'s Ganga'?","Banganga","Kothari","Bedach","Ruparel","Question not attempted","A","The Banganga river originates from Bairath hills and is also called Arjun\\'s Ganga.","easy","Major Rivers & Drainage",""
+"Who served as the Political Agent of Kota during the 1857 revolt?","Major Burton","Captain Heathcote","Colonel Holmes","Captain Showers","Question not attempted","A","Major Burton was the political agent in Kota during the 1857 uprising.","medium","1857 Revolution",""`;
 
     const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -198,7 +298,10 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
     const ansIdx = findIndex(["answer", "correct", "उत्तर", "सही"]);
     const expIdx = findIndex(["explanation", "solution", "व्याख्या", "हल"]);
     const diffIdx = findIndex(["difficulty", "कठिनाई", "level"]);
-    const topicIdx = findIndex(["topic", "टॉपिक", "प्रकरण"]);
+    const subTopicIdx = findIndex(["subtopic", "sub_topic", "subtopic_title", "sub-topic", "सब-टॉपिक", "सब टॉपिक"]);
+    const topicIdx = header.findIndex((h, idx) =>
+      idx !== subTopicIdx && ["topic", "टॉपिक", "प्रकरण"].some((a) => h.includes(a))
+    );
     const examIdx = findIndex(["exam", "परीक्षा", "examhistory"]);
     const yearIdx = findIndex(["year", "वर्ष"]);
 
@@ -214,6 +317,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
       let explanation = "";
       let difficulty: "easy" | "medium" | "hard" = "medium";
       let rowTopic = "";
+      let rowSubTopic = "";
       let rowExam = "";
       let rowYear = "";
 
@@ -243,6 +347,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
           else if (dStr.includes("hard") || dStr.includes("कठिन")) difficulty = "hard";
         }
         if (topicIdx !== -1) rowTopic = rawCells[topicIdx] || "";
+        if (subTopicIdx !== -1) rowSubTopic = rawCells[subTopicIdx] || "";
         if (examIdx !== -1) rowExam = rawCells[examIdx] || "";
         if (yearIdx !== -1) rowYear = rawCells[yearIdx] || "";
       } else {
@@ -310,6 +415,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         explanation: (examDetection.cleanExplanation !== undefined ? examDetection.cleanExplanation : explanation) || "Explanation not available.",
         difficulty,
         rowTopic,
+        rowSubTopic,
         examHistory: examDetection.examHistory,
         questionClassification: examDetection.questionClassification,
         isPYQ: examDetection.isPYQ,
@@ -415,26 +521,33 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
       finalTopicId = availableTopics[0]?.id || `topic-${Date.now()}`;
     }
 
-    const newQuestions: Question[] = toImport.map((row, idx) => ({
-      id: `q-csv-${Date.now()}-${idx}`,
-      subjectId: selectedSubjectId || undefined,
-      chapterId: selectedChapterId,
-      topicId: finalTopicId,
-      text: row.questionText,
-      options: row.options,
-      correctIndex: row.correctIndex,
-      explanation: row.explanation,
-      difficulty: row.difficulty || "medium",
-      examHistory: row.examHistory,
-      questionClassification: row.questionClassification,
-      isPYQ: row.isPYQ,
-      exam: row.exam,
-      year: row.year,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      isUserAdded: true,
-      importBatchId: `csv-import-${Date.now()}`
-    }));
+    const newQuestions: Question[] = toImport.map((row, idx) => {
+      const matchedSubTopic = row.rowSubTopic
+        ? resolveSubTopicFromRow(selectedTopic, row.rowSubTopic)
+        : null;
+      const effectiveSubTopicId = matchedSubTopic?.id || (selectedSubTopicId ? selectedSubTopicId : undefined);
+      return {
+        id: `q-csv-${Date.now()}-${idx}`,
+        subjectId: selectedSubjectId || undefined,
+        chapterId: selectedChapterId,
+        topicId: finalTopicId,
+        ...(effectiveSubTopicId ? { subtopicId: effectiveSubTopicId } : {}),
+        text: row.questionText,
+        options: row.options,
+        correctIndex: row.correctIndex,
+        explanation: row.explanation,
+        difficulty: row.difficulty || "medium",
+        examHistory: row.examHistory,
+        questionClassification: row.questionClassification,
+        isPYQ: row.isPYQ,
+        exam: row.exam,
+        year: row.year,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        isUserAdded: true,
+        importBatchId: `csv-import-${Date.now()}`
+      };
+    });
 
     onImportQuestions(newQuestions, newCreatedTopic);
     onClose();
@@ -470,9 +583,9 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
           </button>
         </div>
 
-        {/* Target Destination: Subject -> Chapter -> Topic 3-Column Selector */}
+        {/* Target Destination: Subject -> Chapter -> Topic -> Sub-Topic Selector */}
         <div className="p-4 sm:p-6 space-y-4 shrink-0 border-b border-slate-100 dark:border-slate-800">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Column 1: Subject */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
@@ -557,6 +670,59 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                     className="w-full px-3 py-2 bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-500/50 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
+              )}
+            </div>
+
+            {/* Column 4: Sub-Topic (Optional) */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500">
+                  4. Sub-Topic (Optional)
+                </label>
+                {!isCustomTopic && selectedTopicId && selectedTopicId !== "new_topic" && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddSubTopicInput((v) => !v)}
+                    className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-0.5"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>{showAddSubTopicInput ? "Cancel" : "New Sub-Topic"}</span>
+                  </button>
+                )}
+              </div>
+
+              {showAddSubTopicInput && !isCustomTopic ? (
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={newSubTopicTitle}
+                    onChange={(e) => setNewSubTopicTitle(e.target.value)}
+                    placeholder="New Sub-Topic name..."
+                    className="flex-1 min-w-0 px-3 py-2 bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-500/50 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateSubTopic}
+                    disabled={isSavingNewSubTopic}
+                    className="px-2.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    {isSavingNewSubTopic ? "..." : "Add"}
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={selectedSubTopicId}
+                  disabled={isCustomTopic || !selectedTopicId || selectedTopicId === "new_topic"}
+                  onChange={(e) => setSelectedSubTopicId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer disabled:opacity-50"
+                >
+                  <option value="">None (General Topic MCQs)</option>
+                  {availableSubTopics.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {getSubTopicDisplayName(st)}
+                    </option>
+                  ))}
+                </select>
               )}
             </div>
           </div>
@@ -717,6 +883,11 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                             {r.rowTopic && (
                               <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold">
                                 📌 {r.rowTopic}
+                              </span>
+                            )}
+                            {r.rowSubTopic && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold">
+                                ↳ {r.rowSubTopic}
                               </span>
                             )}
                           </div>

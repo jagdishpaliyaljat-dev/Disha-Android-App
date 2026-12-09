@@ -1966,9 +1966,11 @@ export function bulkMoveQuestions(
   targetChapterId: string,
   targetTopicId: string,
   allCombinedQuestionsMap: Record<string, Question>,
-  targetSubjectId?: string
+  targetSubjectId?: string,
+  targetSubTopicId?: string | null
 ): UserQuestionsStore {
   const idsSet = new Set(questionIds);
+  const resolvedSubtopicId = targetSubTopicId ? String(targetSubTopicId).trim() || undefined : undefined;
   // Collect normalized text of moved questions to ensure duplicate copies in cache also move
   const movedTextsSet = new Set<string>();
   questionIds.forEach((id) => {
@@ -1987,46 +1989,39 @@ export function bulkMoveQuestions(
 
   const nowIso = new Date().toISOString();
 
-  // 1. Update custom questions directly
-  const newCustom = (store.customQuestions || []).map((q) => {
-    if (isTargetQuestion(q)) {
-      return {
-        ...q,
-        chapterId: targetChapterId,
-        topicId: targetTopicId,
-        ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
-        updatedAt: nowIso,
-      };
+  const applyMovedQuestionFields = (q: Question): Question => {
+    const nextQ: Question = {
+      ...q,
+      chapterId: targetChapterId,
+      topicId: targetTopicId,
+      ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
+      updatedAt: nowIso,
+    };
+    if (resolvedSubtopicId) {
+      nextQ.subtopicId = resolvedSubtopicId;
+    } else {
+      delete nextQ.subtopicId;
+      delete (nextQ as any).subtopic_id;
     }
-    return q;
-  });
+    return nextQ;
+  };
+
+  // 1. Update custom questions directly
+  const newCustom = (store.customQuestions || []).map((q) =>
+    isTargetQuestion(q) ? applyMovedQuestionFields(q) : q
+  );
 
   // 2. Update cloudCacheQuestions directly for instant local responsiveness
-  const newCloudCache = (store.cloudCacheQuestions || []).map((q) => {
-    if (isTargetQuestion(q)) {
-      return {
-        ...q,
-        chapterId: targetChapterId,
-        topicId: targetTopicId,
-        ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
-        updatedAt: nowIso,
-      };
-    }
-    return q;
-  });
+  const newCloudCache = (store.cloudCacheQuestions || []).map((q) =>
+    isTargetQuestion(q) ? applyMovedQuestionFields(q) : q
+  );
 
   // 3. Record/update in editedQuestions for any base or custom question
   const newEdited = { ...(store.editedQuestions || {}) };
   questionIds.forEach((id) => {
     const existing = newEdited[id] || allCombinedQuestionsMap[id];
     if (existing) {
-      newEdited[id] = {
-        ...existing,
-        chapterId: targetChapterId,
-        topicId: targetTopicId,
-        ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
-        updatedAt: nowIso,
-      };
+      newEdited[id] = applyMovedQuestionFields(existing);
     }
   });
 
@@ -2035,13 +2030,7 @@ export function bulkMoveQuestions(
     .map((id) => {
       const orig = allCombinedQuestionsMap[id];
       if (!orig) return null;
-      return {
-        ...orig,
-        chapterId: targetChapterId,
-        topicId: targetTopicId,
-        ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
-        updatedAt: nowIso,
-      } as Question;
+      return applyMovedQuestionFields(orig);
     })
     .filter((q): q is Question => q !== null);
 
@@ -2872,9 +2861,25 @@ export function deleteSubTopic(store: UserQuestionsStore, subTopicId: string): U
 // Helper to edit question in store
 export function editQuestionInStore(store: UserQuestionsStore, updatedQuestion: Question): UserQuestionsStore {
   const nowIso = new Date().toISOString();
+  const resolvedSubtopicId = updatedQuestion.subtopicId ? String(updatedQuestion.subtopicId).trim() || undefined : undefined;
   const qWithTimestamp: Question = {
     ...updatedQuestion,
     updatedAt: nowIso,
+  };
+  if (resolvedSubtopicId) {
+    qWithTimestamp.subtopicId = resolvedSubtopicId;
+  } else {
+    delete qWithTimestamp.subtopicId;
+    delete (qWithTimestamp as any).subtopic_id;
+  }
+
+  const mergeUpdatedQuestion = (existing: Question): Question => {
+    const merged: Question = { ...existing, ...qWithTimestamp };
+    if (!resolvedSubtopicId) {
+      delete merged.subtopicId;
+      delete (merged as any).subtopic_id;
+    }
+    return merged;
   };
 
   const newEdited = {
@@ -2887,7 +2892,7 @@ export function editQuestionInStore(store: UserQuestionsStore, updatedQuestion: 
   const nextCloudCache = (store.cloudCacheQuestions || []).map((q) => {
     if (q.id === updatedQuestion.id) {
       foundInCache = true;
-      return { ...q, ...qWithTimestamp };
+      return mergeUpdatedQuestion(q);
     }
     return q;
   });
@@ -2898,7 +2903,7 @@ export function editQuestionInStore(store: UserQuestionsStore, updatedQuestion: 
   // 2. Update in customQuestions
   const nextCustom = (store.customQuestions || []).map((q) => {
     if (q.id === updatedQuestion.id) {
-      return { ...q, ...qWithTimestamp };
+      return mergeUpdatedQuestion(q);
     }
     return q;
   });
@@ -2908,7 +2913,7 @@ export function editQuestionInStore(store: UserQuestionsStore, updatedQuestion: 
     ...ch,
     topics: (ch.topics || []).map((top) => ({
       ...top,
-      questions: (top.questions || []).map((q) => (q.id === updatedQuestion.id ? { ...q, ...qWithTimestamp } : q)),
+      questions: (top.questions || []).map((q) => (q.id === updatedQuestion.id ? mergeUpdatedQuestion(q) : q)),
     })),
   }));
 

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Chapter, Question, Topic } from "../types";
+import { Chapter, Question, SubTopic, Topic } from "../types";
 import {
   X,
   Search,
@@ -42,6 +42,7 @@ import {
   getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
+  getSubTopicDisplayName,
 } from "../utils/curriculumUtils";
 
 // Removed unused react-window import
@@ -55,10 +56,16 @@ interface ManageQuestionsModalProps {
   onBulkMoveQuestions: (
     questionIds: string[],
     targetChapterId: string,
-    targetTopicId: string
+    targetTopicId: string,
+    targetSubTopicId?: string
   ) => void;
-  onAddQuestions?: (chapterId?: string, topicId?: string, initialMethod?: "json" | "file" | "paste" | "manual") => void;
-  onShowHTMLImport?: (chapterId?: string, topicId?: string) => void;
+  onAddQuestions?: (
+    chapterId?: string,
+    topicId?: string,
+    initialMethod?: "json" | "file" | "paste" | "manual",
+    subtopicId?: string
+  ) => void;
+  onShowHTMLImport?: (chapterId?: string, topicId?: string, subtopicId?: string) => void;
 }
 
 export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
@@ -100,6 +107,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
   }, [searchQuery]);
 
   const [filterType, setFilterType] = useState<"all" | "custom" | "base">("all");
+  const [subTopicFilter, setSubTopicFilter] = useState<string>("all");
 
   // Multi-selection state for bulk operations
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<Set<string>>(new Set());
@@ -134,6 +142,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     setSelectedQuestionIds(new Set());
     setSearchQuery("");
     setFilterType("all");
+    setSubTopicFilter("all");
     setCustomQuantity("");
     setQuantityError(null);
   };
@@ -144,6 +153,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     setSelectedQuestionIds(new Set());
     setSearchQuery("");
     setFilterType("all");
+    setSubTopicFilter("all");
     setCustomQuantity("");
     setQuantityError(null);
   };
@@ -215,6 +225,23 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     return Array.from(deduped.values());
   }, [activeTopic, topicFetchedQuestions]);
 
+  const activeTopicSubTopics: SubTopic[] = useMemo(() => {
+    return activeTopic?.subTopics || [];
+  }, [activeTopic]);
+
+  const subTopicCounts = useMemo(() => {
+    const byId = new Map<string, number>();
+    let unassigned = 0;
+    for (const q of baseTopicQuestions) {
+      if (q.subtopicId) {
+        byId.set(q.subtopicId, (byId.get(q.subtopicId) || 0) + 1);
+      } else {
+        unassigned++;
+      }
+    }
+    return { byId, unassigned };
+  }, [baseTopicQuestions]);
+
   // 2. Filtered version of the topic questions
   const filteredTopicQuestions = useMemo(() => {
     let list = baseTopicQuestions;
@@ -223,6 +250,12 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
       list = list.filter((q) => q.isUserAdded);
     } else if (filterType === "base") {
       list = list.filter((q) => !q.isUserAdded);
+    }
+
+    if (subTopicFilter === "__unassigned__") {
+      list = list.filter((q) => !q.subtopicId);
+    } else if (subTopicFilter !== "all") {
+      list = list.filter((q) => q.subtopicId === subTopicFilter);
     }
 
     if (debouncedSearchQuery) {
@@ -236,7 +269,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     }
 
     return list;
-  }, [baseTopicQuestions, filterType, debouncedSearchQuery]);
+  }, [baseTopicQuestions, filterType, subTopicFilter, debouncedSearchQuery]);
 
   // 3. Global search results (for root view) - only run when debounced query is at least 2 chars
   const globalMatchingQuestions = useMemo(() => {
@@ -494,37 +527,99 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     setShowBulkDeleteModal(false);
   };
 
+  const currentMoveSubTopic = useMemo(() => {
+    if (!selectedTopic) return { id: undefined as string | undefined, title: undefined as string | undefined };
+    if (subTopicFilter === "__unassigned__") {
+      return { id: "", title: "Unassigned" };
+    }
+    if (subTopicFilter !== "all") {
+      const st = activeTopicSubTopics.find((s) => s.id === subTopicFilter);
+      return { id: subTopicFilter, title: st ? getSubTopicDisplayName(st) : undefined };
+    }
+    if (selectedQuestionsObjects.length > 0) {
+      const uniqueSubIds = new Set(selectedQuestionsObjects.map((q) => q.subtopicId || ""));
+      if (uniqueSubIds.size === 1) {
+        const onlyId = Array.from(uniqueSubIds)[0];
+        if (!onlyId) return { id: "", title: "Unassigned" };
+        const st = activeTopicSubTopics.find((s) => s.id === onlyId);
+        return { id: onlyId, title: st ? getSubTopicDisplayName(st) : undefined };
+      }
+    }
+    return { id: undefined as string | undefined, title: undefined as string | undefined };
+  }, [selectedTopic, subTopicFilter, activeTopicSubTopics, selectedQuestionsObjects]);
+
   // Execute Bulk Move safely and idempotently
-  const handleConfirmBulkMove = async (targetChapterId: string, targetTopicId: string) => {
+  const handleConfirmBulkMove = async (
+    targetChapterId: string,
+    targetTopicId: string,
+    targetSubTopicId?: string
+  ) => {
     if (isBulkMoving) return;
     const ids = Array.from(selectedQuestionIds);
     if (ids.length === 0) return;
 
-    if (selectedTopic && selectedTopic.chapterId === targetChapterId && selectedTopic.topicId === targetTopicId) {
-      showNotification("Selected questions are already in this topic.");
+    const normalizedTargetSub = targetSubTopicId || "";
+    if (
+      selectedTopic &&
+      selectedTopic.chapterId === targetChapterId &&
+      selectedTopic.topicId === targetTopicId &&
+      currentMoveSubTopic.id !== undefined &&
+      currentMoveSubTopic.id === normalizedTargetSub
+    ) {
+      showNotification("Selected questions are already in this location.");
       return;
     }
 
     setIsBulkMoving(true);
     try {
       if (onBulkMoveQuestions) {
-        await onBulkMoveQuestions(ids, targetChapterId, targetTopicId);
+        await onBulkMoveQuestions(ids, targetChapterId, targetTopicId, targetSubTopicId);
       } else {
         // Fallback: update each question individually
         selectedQuestionsObjects.forEach((q) => {
-          onEditQuestion({
+          const nextQ: Question = {
             ...q,
             chapterId: targetChapterId,
             topicId: targetTopicId,
-          });
+          };
+          if (targetSubTopicId) {
+            nextQ.subtopicId = targetSubTopicId;
+          } else {
+            delete nextQ.subtopicId;
+          }
+          onEditQuestion(nextQ);
         });
+      }
+
+      if (topicFetchedQuestions) {
+        const movedSet = new Set(ids);
+        if (selectedTopic && selectedTopic.topicId === targetTopicId) {
+          setTopicFetchedQuestions((prev) =>
+            prev
+              ? prev.map((q) => {
+                  if (!movedSet.has(q.id)) return q;
+                  const updatedQ: Question = { ...q, chapterId: targetChapterId, topicId: targetTopicId };
+                  if (targetSubTopicId) updatedQ.subtopicId = targetSubTopicId;
+                  else delete updatedQ.subtopicId;
+                  return updatedQ;
+                })
+              : null
+          );
+        } else {
+          setTopicFetchedQuestions((prev) => (prev ? prev.filter((q) => !movedSet.has(q.id)) : null));
+        }
       }
 
       const targetChapter = chapters.find((c) => c.id === targetChapterId);
       const targetTopic = (targetChapter?.topics || []).find((t) => t.id === targetTopicId);
+      const targetSubTopic = targetSubTopicId
+        ? (targetTopic?.subTopics || []).find((st) => st.id === targetSubTopicId)
+        : undefined;
 
       showNotification(
-        `Moved ${ids.length} question(s) to "${targetTopic?.title || "selected topic"}".`
+        `Moved ${ids.length} question(s) to "${
+          targetSubTopic ? `${targetTopic?.title || "Topic"} › ${getSubTopicDisplayName(targetSubTopic)}` : (targetTopic?.title || "selected topic")
+        }".`
       );
       setSelectedQuestionIds(new Set());
       setShowBulkMoveModal(false);
@@ -885,6 +980,48 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     )
                   </button>
                 </div>
+
+                {/* Sub-Topic Filter Pills inside Topic view */}
+                {selectedTopic && activeTopicSubTopics.length > 0 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 touch-pan-x no-scrollbar">
+                    <button
+                      type="button"
+                      onClick={() => setSubTopicFilter("all")}
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                        subTopicFilter === "all"
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                      }`}
+                    >
+                      All Sub-Topics ({baseTopicQuestions.length})
+                    </button>
+                    {activeTopicSubTopics.map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setSubTopicFilter(st.id)}
+                        className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                          subTopicFilter === st.id
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                        }`}
+                      >
+                        {getSubTopicDisplayName(st)} ({subTopicCounts.byId.get(st.id) || 0})
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSubTopicFilter("__unassigned__")}
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                        subTopicFilter === "__unassigned__"
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                      }`}
+                    >
+                      Unassigned ({subTopicCounts.unassigned})
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Bulk Custom Quantity Selection Panel (VIEW 2) */}
@@ -1000,14 +1137,28 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     selectedTopic && onAddQuestions && (
                       <div className="flex items-center gap-2.5">
                         <button
-                          onClick={() => onAddQuestions(selectedTopic.chapterId, selectedTopic.topicId, "manual")}
+                          onClick={() =>
+                            onAddQuestions(
+                              selectedTopic.chapterId,
+                              selectedTopic.topicId,
+                              "manual",
+                              subTopicFilter !== "all" && subTopicFilter !== "__unassigned__" ? subTopicFilter : undefined
+                            )
+                          }
                           className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add MCQ</span>
                         </button>
                         <button
-                          onClick={() => onAddQuestions(selectedTopic.chapterId, selectedTopic.topicId, "paste")}
+                          onClick={() =>
+                            onAddQuestions(
+                              selectedTopic.chapterId,
+                              selectedTopic.topicId,
+                              "paste",
+                              subTopicFilter !== "all" && subTopicFilter !== "__unassigned__" ? subTopicFilter : undefined
+                            )
+                          }
                           className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
@@ -1015,7 +1166,13 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                         </button>
                         {onShowHTMLImport && (
                           <button
-                            onClick={() => onShowHTMLImport(selectedTopic.chapterId, selectedTopic.topicId)}
+                            onClick={() =>
+                              onShowHTMLImport(
+                                selectedTopic.chapterId,
+                                selectedTopic.topicId,
+                                subTopicFilter !== "all" && subTopicFilter !== "__unassigned__" ? subTopicFilter : undefined
+                              )
+                            }
                             className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1 cursor-pointer"
                             title="Import MCQs from HTML file or source code"
                           >
@@ -1127,8 +1284,10 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
           questionCount={selectedQuestionIds.size}
           currentChapterTitle={activeChapter?.title}
           currentTopicTitle={activeTopic?.title}
+          currentSubTopicTitle={currentMoveSubTopic.title}
           currentChapterId={activeChapter?.id}
           currentTopicId={activeTopic?.id}
+          currentSubTopicId={currentMoveSubTopic.id}
           chapters={chapters}
           isMoving={isBulkMoving}
           onConfirmMove={handleConfirmBulkMove}
@@ -1153,6 +1312,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
       {editingQuestion && (
         <EditQuestionDialog
           question={editingQuestion}
+          chapters={chapters}
           onSave={(updated) => {
             onEditQuestion(updated);
             setTopicFetchedQuestions((prev) =>

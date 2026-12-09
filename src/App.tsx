@@ -1522,6 +1522,7 @@ function AppContent({
   const [isHTMLImportOpen, setIsHTMLImportOpen] = React.useState(false);
   const [htmlImportChapterId, setHtmlImportChapterId] = React.useState<string | undefined>(undefined);
   const [htmlImportTopicId, setHtmlImportTopicId] = React.useState<string | undefined>(undefined);
+  const [htmlImportSubTopicId, setHtmlImportSubTopicId] = React.useState<string | undefined>(undefined);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = React.useState(false);
   const [globalSearchInitialQuery, setGlobalSearchInitialQuery] = React.useState("");
   const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = React.useState(false);
@@ -1818,7 +1819,7 @@ function AppContent({
       if (s.isAddSubjectOpen) { setIsAddSubjectOpen(false); return; }
       if (s.isAddChapterOpen) { setIsAddChapterOpen(false); return; }
       if (s.isAddTopicOpen) { setIsAddTopicOpen(false); return; }
-      if (s.isAddQuestionsOpen) { setIsAddQuestionsOpen(false); return; }
+      if (s.isAddQuestionsOpen) { setIsAddQuestionsOpen(false); setAddQuestionsSubTopicId(undefined); return; }
       if (s.isManageSyllabusOpen) { setIsManageSyllabusOpen(false); return; }
       if (s.isManageQuestionsOpen) { setIsManageQuestionsOpen(false); return; }
       if (s.isManageCategoriesOpen) { setIsManageCategoriesOpen(false); return; }
@@ -2543,6 +2544,7 @@ function AppContent({
             setIsAddTopicOpen(false);
           } else if (modalName === 'isAddQuestionsOpen') {
             setIsAddQuestionsOpen(false);
+            setAddQuestionsSubTopicId(undefined);
           } else if (modalName === 'isManageSyllabusOpen') {
             setIsManageSyllabusOpen(false);
           } else if (modalName === 'isManageQuestionsOpen') {
@@ -3455,10 +3457,16 @@ function AppContent({
     }
   };
 
-  const handleBulkMoveQuestions = async (questionIds: string[], targetChapterId: string, targetTopicId: string) => {
+  const handleBulkMoveQuestions = async (
+    questionIds: string[],
+    targetChapterId: string,
+    targetTopicId: string,
+    targetSubTopicId?: string
+  ) => {
     const questionsMap = getCombinedQuestionsMap(combinedQuestions);
     const targetChapter = combinedChapters.find(c => c.id === targetChapterId);
     const targetSubjectId = targetChapter?.subjectId;
+    const normalizedSubTopicId = targetSubTopicId || null;
 
     // 1. Move questions in Supabase using authoritative update
     const { moveQuestionsInSupabase } = await import('./utils/supabaseSyncService');
@@ -3467,7 +3475,8 @@ function AppContent({
       targetChapterId,
       targetTopicId,
       targetSubjectId,
-      questionsMap
+      questionsMap,
+      normalizedSubTopicId
     );
 
     // 2. Synchronize store locally only after cloud execution
@@ -3477,7 +3486,8 @@ function AppContent({
       targetChapterId,
       targetTopicId,
       questionsMap,
-      targetSubjectId
+      targetSubjectId,
+      normalizedSubTopicId
     );
     setQuestionsStore(nextStore);
     saveUserQuestionsStore(nextStore);
@@ -4107,6 +4117,7 @@ function AppContent({
               onShowHTMLImport={() => {
                 setHtmlImportChapterId(undefined);
                 setHtmlImportTopicId(undefined);
+                setHtmlImportSubTopicId(undefined);
                 setIsHTMLImportOpen(true);
               }}
               onShowManagePYQVault={() => setIsManagePYQVaultOpen(true)}
@@ -4471,6 +4482,7 @@ function AppContent({
             onAddQuestions={(chapId?: string, topId?: string) => {
               setAddQuestionsChapterId(chapId || undefined);
               setAddQuestionsTopicId(topId || undefined);
+              setAddQuestionsSubTopicId(undefined);
               setIsAddQuestionsOpen(true);
             }}
             isAdmin={isAdmin}
@@ -4626,6 +4638,7 @@ function AppContent({
             initialSubjectId={addQuestionsSubjectId}
             initialChapterId={addQuestionsChapterId}
             initialTopicId={addQuestionsTopicId}
+            initialSubTopicId={addQuestionsSubTopicId}
             initialMethod={addQuestionsMethod}
             onClose={() => {
               setIsAddQuestionsOpen(false);
@@ -4646,19 +4659,22 @@ function AppContent({
             onEditQuestion={(q: any) => handleEditQuestion(q)}
             onDeleteQuestion={(id: string) => handleDeleteQuestion(id)}
             onBulkDeleteQuestions={(ids: string[]) => handleBulkDeleteQuestions(ids)}
-            onBulkMoveQuestions={(ids: string[], targetChId: string, targetTopId: string) => handleBulkMoveQuestions(ids, targetChId, targetTopId)}
-            onAddQuestions={(chapId?: string, topId?: string, method?: any) => {
+            onBulkMoveQuestions={(ids: string[], targetChId: string, targetTopId: string, targetSubId?: string) =>
+              handleBulkMoveQuestions(ids, targetChId, targetTopId, targetSubId)
+            }
+            onAddQuestions={(chapId?: string, topId?: string, method?: any, subtopicId?: string) => {
               setIsManageQuestionsOpen(false);
               setAddQuestionsChapterId(chapId || undefined);
               setAddQuestionsTopicId(topId || undefined);
-              setAddQuestionsSubTopicId(undefined);
+              setAddQuestionsSubTopicId(subtopicId || undefined);
               setAddQuestionsMethod((method as any) || "paste");
               setIsAddQuestionsOpen(true);
             }}
-            onShowHTMLImport={(chapId?: string, topId?: string) => {
+            onShowHTMLImport={(chapId?: string, topId?: string, subtopicId?: string) => {
               setIsManageQuestionsOpen(false);
               setHtmlImportChapterId(chapId);
               setHtmlImportTopicId(topId);
+              setHtmlImportSubTopicId(subtopicId || undefined);
               setIsHTMLImportOpen(true);
             }}
           />
@@ -4666,7 +4682,13 @@ function AppContent({
       )}
 
       {isHTMLImportOpen && (
-        <OverlayErrorBoundary viewName="HTML Import Modal" onClose={() => setIsHTMLImportOpen(false)}>
+        <OverlayErrorBoundary
+          viewName="HTML Import Modal"
+          onClose={() => {
+            setIsHTMLImportOpen(false);
+            setHtmlImportSubTopicId(undefined);
+          }}
+        >
           <HTMLImportMCQModal
             isOpen={isHTMLImportOpen}
             chapters={combinedChapters}
@@ -4674,7 +4696,11 @@ function AppContent({
             questionsStore={questionsStore}
             initialChapterId={htmlImportChapterId}
             initialTopicId={htmlImportTopicId}
-            onClose={() => setIsHTMLImportOpen(false)}
+            initialSubTopicId={htmlImportSubTopicId}
+            onClose={() => {
+              setIsHTMLImportOpen(false);
+              setHtmlImportSubTopicId(undefined);
+            }}
             onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
               handleImportQuestions(questions, !!committed, cloudSynced)
             }

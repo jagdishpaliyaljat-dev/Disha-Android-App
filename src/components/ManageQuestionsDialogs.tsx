@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Chapter, Question } from "../types";
+import { Chapter, Question, SubTopic } from "../types";
 import { FolderInput, MoveRight, Trash2, X, Sparkles, Loader2 } from "lucide-react";
 import { formatQuestionWithAI } from "../utils/aiFormatter";
 import { QuestionTable } from "./QuestionTable";
 import { triggerAdminToast } from "../utils/adminToast";
+import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 
 // ==========================================
 // BULK MOVE QUESTIONS DIALOG
@@ -12,11 +13,13 @@ export interface MoveQuestionsDialogProps {
   questionCount: number;
   currentChapterTitle?: string;
   currentTopicTitle?: string;
+  currentSubTopicTitle?: string;
   currentChapterId?: string;
   currentTopicId?: string;
+  currentSubTopicId?: string;
   chapters: Chapter[];
   isMoving?: boolean;
-  onConfirmMove: (targetChapterId: string, targetTopicId: string) => void;
+  onConfirmMove: (targetChapterId: string, targetTopicId: string, targetSubTopicId?: string) => void;
   onCancel: () => void;
 }
 
@@ -24,24 +27,50 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
   questionCount,
   currentChapterTitle,
   currentTopicTitle,
+  currentSubTopicTitle,
   currentChapterId,
   currentTopicId,
+  currentSubTopicId,
   chapters,
   isMoving = false,
   onConfirmMove,
   onCancel,
 }) => {
-  // Find initial chapter: prefer another chapter or same chapter if multiple topics exist
+  // Find initial chapter: if current topic has sub-topics, stay on current chapter by default for easy intra-topic sub-topic moves
   const [targetChapterId, setTargetChapterId] = useState(() => {
+    if (currentChapterId) {
+      const currCh = chapters.find((c) => c.id === currentChapterId);
+      const currTop = currCh?.topics?.find((t) => t.id === currentTopicId);
+      if ((currTop?.subTopics?.length || 0) > 0) {
+        return currentChapterId;
+      }
+    }
     return chapters[0]?.id || "";
   });
   const targetChapter = chapters.find((c) => c.id === targetChapterId) || chapters[0];
 
   const [targetTopicId, setTargetTopicId] = useState(() => {
-    // If target chapter is the current chapter, prefer a different topic if available
     const available = targetChapter?.topics || [];
+    if (currentChapterId && currentTopicId && targetChapter?.id === currentChapterId) {
+      const currTop = available.find((t) => t.id === currentTopicId);
+      if ((currTop?.subTopics?.length || 0) > 0) {
+        return currTop!.id;
+      }
+    }
     const differentTopic = available.find((t) => t.id !== currentTopicId);
     return differentTopic ? differentTopic.id : (available[0]?.id || "");
+  });
+
+  const selectedTopic = targetChapter?.topics?.find((t) => t.id === targetTopicId);
+
+  const [targetSubTopicId, setTargetSubTopicId] = useState<string>(() => {
+    const subs = selectedTopic?.subTopics || [];
+    if (subs.length === 0) return "";
+    if (currentTopicId === targetTopicId && currentSubTopicId !== undefined) {
+      const differentSub = subs.find((st) => st.id !== currentSubTopicId);
+      return differentSub ? differentSub.id : "";
+    }
+    return "";
   });
 
   const handleChapterChange = (chId: string) => {
@@ -50,18 +79,35 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
     const ch = chapters.find((c) => c.id === chId);
     if (ch && (ch.topics?.length || 0) > 0) {
       const differentTopic = ch.topics?.find((t) => t.id !== currentTopicId);
-      setTargetTopicId(differentTopic ? differentTopic.id : (ch.topics?.[0]?.id || ""));
+      const nextTopic = differentTopic || ch.topics?.[0];
+      setTargetTopicId(nextTopic?.id || "");
+      setTargetSubTopicId("");
+    } else {
+      setTargetTopicId("");
+      setTargetSubTopicId("");
     }
   };
 
-  const selectedTopic = targetChapter?.topics?.find((t) => t.id === targetTopicId);
+  const handleTopicChange = (topId: string) => {
+    if (isMoving) return;
+    setTargetTopicId(topId);
+    setTargetSubTopicId("");
+  };
 
-  // Check if target is identical to source
-  const isSameLocation = Boolean(
+  const availableSubTopics = selectedTopic?.subTopics || [];
+  const selectedSubTopic = availableSubTopics.find((st) => st.id === targetSubTopicId);
+
+  // Check if target is identical to source (including sub-topic when applicable)
+  const isSameTopic = Boolean(
     currentChapterId &&
     currentTopicId &&
     currentChapterId === targetChapterId &&
     currentTopicId === targetTopicId
+  );
+  const isSameLocation = isSameTopic && (
+    availableSubTopics.length === 0
+      ? !currentSubTopicId
+      : (currentSubTopicId !== undefined && (currentSubTopicId || "") === (targetSubTopicId || ""))
   );
 
   return (
@@ -107,6 +153,7 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
               </span>
               <span className="text-slate-700 dark:text-slate-300 font-medium">
                 {currentChapterTitle} › {currentTopicTitle}
+                {currentSubTopicTitle ? ` › ${currentSubTopicTitle}` : ""}
               </span>
             </div>
           )}
@@ -124,13 +171,14 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
             </span>
             <span className="text-slate-900 dark:text-white font-bold">
               {targetChapter?.title} › {selectedTopic?.title || "Select Topic"}
+              {selectedSubTopic ? ` › ${getSubTopicDisplayName(selectedSubTopic)}` : ""}
             </span>
           </div>
         </div>
 
         {isSameLocation && (
           <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 font-bold">
-            ⚠️ Source and destination are identical. Please choose a different target chapter or topic.
+            ⚠️ Source and destination are identical. Please choose a different target chapter, topic, or sub-topic.
           </div>
         )}
 
@@ -159,14 +207,40 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
             Target Topic
           </label>
           <select
+            aria-label="Target Topic"
             value={targetTopicId}
             disabled={isMoving}
-            onChange={(e) => setTargetTopicId(e.target.value)}
+            onChange={(e) => handleTopicChange(e.target.value)}
             className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
           >
             {(targetChapter?.topics || []).map((t, tIdx) => (
               <option key={`${t.id}-${tIdx}`} value={t.id}>
                 {t.title} ({t.hindiTitle}) — {t.questions?.length || 0} Qs
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Target Sub-Topic Selection (Optional) */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+            Target Sub-Topic (Optional)
+          </label>
+          <select
+            aria-label="Target Sub-Topic"
+            value={targetSubTopicId}
+            disabled={isMoving || availableSubTopics.length === 0}
+            onChange={(e) => setTargetSubTopicId(e.target.value)}
+            className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+          >
+            <option value="">
+              {availableSubTopics.length === 0
+                ? "No Sub-Topics in this Topic (General)"
+                : "None / General (No Sub-Topic)"}
+            </option>
+            {availableSubTopics.map((st, stIdx) => (
+              <option key={`${st.id}-${stIdx}`} value={st.id}>
+                {getSubTopicDisplayName(st)} ({st.questions?.length ?? st.questionCount ?? 0} Qs)
               </option>
             ))}
           </select>
@@ -188,7 +262,7 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
             Cancel
           </button>
           <button
-            onClick={() => onConfirmMove(targetChapterId, targetTopicId)}
+            onClick={() => onConfirmMove(targetChapterId, targetTopicId, targetSubTopicId || undefined)}
             disabled={isMoving || isSameLocation || !targetTopicId}
             className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -312,12 +386,16 @@ export const BulkDeleteConfirmDialog: React.FC<BulkDeleteConfirmDialogProps> = (
 // ==========================================
 export interface EditQuestionDialogProps {
   question: Question;
+  chapters?: Chapter[];
+  availableSubTopics?: SubTopic[];
   onSave: (updated: Question) => void;
   onCancel: () => void;
 }
 
 export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
   question,
+  chapters,
+  availableSubTopics,
   onSave,
   onCancel,
 }) => {
@@ -331,8 +409,21 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
   const [correctIndex, setCorrectIndex] = useState(question.correctIndex);
   const [explanation, setExplanation] = useState(question.explanation);
   const [importantFact, setImportantFact] = useState(question.importantFact || "");
+  const [subtopicId, setSubtopicId] = useState(question.subtopicId || "");
   const [isFormatting, setIsFormatting] = useState(false);
   const [aiSuccessMsg, setAiSuccessMsg] = useState("");
+
+  const subTopicOptions: SubTopic[] = React.useMemo(() => {
+    if (availableSubTopics && availableSubTopics.length > 0) return availableSubTopics;
+    if (!chapters || !question.topicId) return [];
+    for (const ch of chapters) {
+      const found = (ch.topics || []).find((t) => t.id === question.topicId);
+      if (found && Array.isArray(found.subTopics)) {
+        return found.subTopics;
+      }
+    }
+    return [];
+  }, [availableSubTopics, chapters, question.topicId]);
 
   const handleFormatWithAI = async () => {
     const rawContent = [
@@ -362,7 +453,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
   };
 
   const handleSave = () => {
-    onSave({
+    const nextQ: Question = {
       ...question,
       text: text.trim(),
       options: [
@@ -374,7 +465,14 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
       correctIndex,
       explanation: explanation.trim(),
       importantFact: importantFact.trim() || undefined,
-    });
+    };
+    if (subtopicId) {
+      nextQ.subtopicId = subtopicId;
+    } else {
+      delete nextQ.subtopicId;
+      delete (nextQ as any).subtopic_id;
+    }
+    onSave(nextQ);
   };
 
   return (
@@ -513,6 +611,27 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
             className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
+
+        {(subTopicOptions.length > 0 || Boolean(question.subtopicId)) && (
+          <div>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+              Sub-Topic (Optional)
+            </label>
+            <select
+              aria-label="Edit Question Sub-Topic"
+              value={subtopicId}
+              onChange={(e) => setSubtopicId(e.target.value)}
+              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+            >
+              <option value="">None / General (No Sub-Topic)</option>
+              {subTopicOptions.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {getSubTopicDisplayName(st)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="flex items-center gap-3 pt-2">
           <button
