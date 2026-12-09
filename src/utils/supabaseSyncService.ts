@@ -1765,13 +1765,13 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
       const CONCURRENCY = 4;
       for (let i = 0; i < chunks.length; i += CONCURRENCY) {
         const group = chunks.slice(i, i + CONCURRENCY);
-        type ChunkOk = { ok: true; idx: number };
-        type ChunkErr = { ok: false; idx: number; err: any };
+        type ChunkOk = { status: "ok"; idx: number };
+        type ChunkErr = { status: "error"; idx: number; err: any };
         type ChunkResult = ChunkOk | ChunkErr;
         const groupResults = await Promise.allSettled<ChunkResult>(
           group.map((chunk, chunkIdx) => upsertChunkOnce(chunk, true).then(
-            (): ChunkOk => ({ ok: true, idx: chunkIdx }),
-            (err): ChunkErr => ({ ok: false, idx: chunkIdx, err })
+            (): ChunkOk => ({ status: "ok", idx: chunkIdx }),
+            (err): ChunkErr => ({ status: "error", idx: chunkIdx, err })
           ))
         );
         let groupFailed = false;
@@ -1781,7 +1781,7 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
             throw res.reason;
           }
           const value = res.value;
-          if (!value.ok) {
+          if (value.status === "error") {
             const chunkErr = value.err;
             if (isTransientSyncError(chunkErr)) {
               // Retry the failed chunk once after a short backoff

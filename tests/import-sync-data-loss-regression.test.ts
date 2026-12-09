@@ -230,7 +230,7 @@ describe("Import & Sync Data Loss Prevention Regressions", () => {
       isUserAdded: true,
     };
 
-    const res = await commitQuestions([q], "batch_constraint_fail");
+    const res = await commitQuestions([q], "batch_constraint_fail", undefined, { requireCloudSync: true });
     expect(res.success).toBe(false);
     expect(res.errorCode).toBe("23514");
     expect(res.error).toContain("check constraint");

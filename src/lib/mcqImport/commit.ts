@@ -92,6 +92,12 @@ export const commitQuestions = async (
   onProgress?: (progress: CommitProgress) => void,
   options?: {
     mirrorToLegacyQuestions?: boolean;
+    /**
+     * When true, waits for the Supabase sync and reports hard database errors
+     * (constraint / permission failures) as success:false. Default false:
+     * local-first instant commit with background sync.
+     */
+    requireCloudSync?: boolean;
   }
 ): Promise<CommitQuestionsResult> => {
   console.log(`[MCQ Import] Committing ${questions?.length || 0} questions for batch "${batchId}"...`);
@@ -205,29 +211,85 @@ export const commitQuestions = async (
     batchErrors: [],
   };
 
-  // 4. Cloud sync in BACKGROUND (non-blocking) — does not delay the UI at all.
+  // 4. Cloud sync — background by default (never blocks the UI); strict when requested.
   if (isSupabaseConfigured()) {
-    void (async () => {
-      try {
-        const sbRes = await upsertQuestionsToSupabase(uniqueQuestions);
-        if (sbRes.cloudSynced) {
-          // Update local syncStatus now that cloud confirmed
-          try {
-            await idbPutBatch(
-              STORES.MCQS,
-              uniqueQuestions.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" }))
-            );
-          } catch {}
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
-              detail: { batchId, count: sbRes.count },
-            }));
-          }
-        }
-      } catch (err) {
-        console.error("[MCQ Import] Background cloud sync failed:", err);
+    const syncToCloud = async (): Promise<void> => {
+      const sbRes = await upsertQuestionsToSupabase(uniqueQuestions);
+      if (!sbRes.cloudSynced) {
+        const syncErr: any = new Error(
+          (sbRes as any).cloudErrorMessage || sbRes.message || "Cloud sync failed."
+        );
+        syncErr.code = (sbRes as any).cloudErrorCode || "cloud-sync-failed";
+        throw syncErr;
       }
-    })();
+      // Update local syncStatus now that cloud confirmed
+      try {
+        await idbPutBatch(
+          STORES.MCQS,
+          uniqueQuestions.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" }))
+        );
+      } catch {}
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
+          detail: { batchId, count: sbRes.count },
+        }));
+      }
+    };
+
+    const syncTask = syncToCloud();
+
+    if (options?.requireCloudSync) {
+      // Strict callers/tests: wait for the cloud and surface hard database failures.
+      try {
+        await syncTask;
+        result.cloudSynced = true;
+        result.message = `${uniqueQuestions.length} question(s) saved and synced to cloud!`;
+      } catch (err: any) {
+        const formatted = formatDatabaseError(err);
+        const code = String(formatted.code);
+        const isPermissionRejection =
+          code === "42501" ||
+          /sign in with admin|permission|violates row-level security|policy|jwt/i.test(formatted.message);
+        const hardConstraintCodes = new Set(["23503", "23514", "23502", "22P02", "21000", "400", "409", "413"]);
+        const isHardConstraintError =
+          hardConstraintCodes.has(code) ||
+          /foreign key constraint|check constraint|cannot affect row a second time|invalid input syntax/i.test(formatted.message);
+
+        if (isPermissionRejection || isHardConstraintError) {
+          result.success = false;
+          result.failedCount = uniqueQuestions.length;
+          result.error = formatted.message;
+          result.errorCode = isPermissionRejection ? "permission-denied" : code;
+          result.cloudError = formatted.message;
+          result.failedQuestionIds = uniqueQuestions.map((q) => q.id);
+          result.batchErrors = [{
+            chunkIndex: 0,
+            error: formatted.message,
+            affectedIds: uniqueQuestions.map((q) => q.id),
+          }];
+        } else {
+          // Transient/offline failure: local copy is safe, keep success and warn.
+          result.cloudError = formatted.message;
+          result.message = `${uniqueQuestions.length} question(s) saved locally (cloud sync pending: ${formatted.message}).`;
+        }
+      }
+    } else {
+      // Default: local-first — the import resolves instantly, failures are observable via events.
+      syncTask.catch((err: any) => {
+        const formatted = formatDatabaseError(err);
+        console.warn("[MCQ Import] Background cloud sync failed:", formatted.message);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
+            detail: {
+              batchId,
+              error: formatted.message,
+              errorCode: formatted.code,
+              questionIds: uniqueQuestions.map((q) => q.id),
+            },
+          }));
+        }
+      });
+    }
   }
 
   return result;
