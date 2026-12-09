@@ -215,6 +215,27 @@ describe('Comprehensive Whole-App & Back Navigation Suite', () => {
       expect(appContent).toContain('onBack={handleNavigateBackTab}');
     });
 
+    it('verifies App.tsx includes isAddSubTopicOpen and clears htmlImportSubTopicId across both back paths', () => {
+      const appContent = fs.readFileSync(path.resolve(import.meta.dirname, '../src/App.tsx'), 'utf8');
+
+      const anyModalMatch = appContent.match(/const isAnyModalOpen = Boolean\(([\s\S]*?)\);/);
+      expect(anyModalMatch?.[1]).toContain('isAddSubTopicOpen');
+
+      const popCtxMatch = appContent.match(/popStateContextRef\.current = \{([\s\S]*?)\};/);
+      expect(popCtxMatch?.[1]).toContain('isAddSubTopicOpen');
+
+      expect(appContent).toMatch(/if \(s\.isAddSubTopicOpen\)\s*\{\s*setIsAddSubTopicOpen\(false\);\s*return;\s*\}/);
+      expect(appContent).toMatch(/if \(s\.isHTMLImportOpen\)\s*\{\s*setIsHTMLImportOpen\(false\);\s*setHtmlImportSubTopicId\(undefined\);\s*return;\s*\}/);
+
+      const capBackStart = appContent.indexOf('return registerCapacitorBackListener(() => {');
+      const capBackBlock = appContent.slice(capBackStart, capBackStart + 9000);
+      expect(capBackBlock).toContain("else if (isAddSubTopicOpen) activeModal = 'isAddSubTopicOpen';");
+      expect(capBackBlock).toMatch(/else if \(modalName === 'isAddSubTopicOpen'\)\s*\{\s*setIsAddSubTopicOpen\(false\);/);
+      expect(capBackBlock).toMatch(/else if \(modalName === 'isHTMLImportOpen'\)\s*\{\s*setIsHTMLImportOpen\(false\);\s*setHtmlImportSubTopicId\(undefined\);/);
+      const depArrayMatch = capBackBlock.match(/\}, \[([\s\S]*?)\]\);/);
+      expect(depArrayMatch?.[1]).toContain('isAddSubTopicOpen');
+    });
+
     it('verifies English-only exit prompt in hardwareBackButton.ts', () => {
       const hbContent = fs.readFileSync(
         path.resolve(import.meta.dirname, '../src/utils/hardwareBackButton.ts'),

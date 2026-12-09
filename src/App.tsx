@@ -1672,7 +1672,7 @@ function AppContent({
     isAITutorOpen || isStudentDrawerOpen || isLeaderboardOpen || isLoginOpen || isSettingsOpen || isPDFOpen ||
     isFullExamOpen || isCustomTestOpen || isExamAnalyzerOpen || activeTab === 'analyzer' ||
     isLiveBattleOpen || isPremiumModalOpen || isAddSubjectOpen || isAddChapterOpen ||
-    isAddTopicOpen || isAddQuestionsOpen || isManageSyllabusOpen || isManageQuestionsOpen ||
+    isAddTopicOpen || isAddSubTopicOpen || isAddQuestionsOpen || isManageSyllabusOpen || isManageQuestionsOpen ||
     isManageCategoriesOpen || isManagePYQVaultOpen || isManageLiveTestsOpen ||
     isAIImportOpen || isHTMLImportOpen || isGlobalSearchOpen || isKeyboardShortcutsOpen
   );
@@ -1720,6 +1720,7 @@ function AppContent({
     isAddSubjectOpen,
     isAddChapterOpen,
     isAddTopicOpen,
+    isAddSubTopicOpen,
     isAddQuestionsOpen,
     isManageSyllabusOpen,
     isManageQuestionsOpen,
@@ -1819,6 +1820,7 @@ function AppContent({
       if (s.isAddSubjectOpen) { setIsAddSubjectOpen(false); return; }
       if (s.isAddChapterOpen) { setIsAddChapterOpen(false); return; }
       if (s.isAddTopicOpen) { setIsAddTopicOpen(false); return; }
+      if (s.isAddSubTopicOpen) { setIsAddSubTopicOpen(false); return; }
       if (s.isAddQuestionsOpen) { setIsAddQuestionsOpen(false); setAddQuestionsSubTopicId(undefined); return; }
       if (s.isManageSyllabusOpen) { setIsManageSyllabusOpen(false); return; }
       if (s.isManageQuestionsOpen) { setIsManageQuestionsOpen(false); return; }
@@ -1826,7 +1828,7 @@ function AppContent({
       if (s.isManagePYQVaultOpen) { setIsManagePYQVaultOpen(false); return; }
       if (s.isManageLiveTestsOpen) { setIsManageLiveTestsOpen(false); return; }
       if (s.isAIImportOpen) { setIsAIImportOpen(false); return; }
-      if (s.isHTMLImportOpen) { setIsHTMLImportOpen(false); return; }
+      if (s.isHTMLImportOpen) { setIsHTMLImportOpen(false); setHtmlImportSubTopicId(undefined); return; }
 
       // 4. Close component-local modals/subviews registered via useBackHandler
       if (hasActiveLocalBackHandler() && consumeTopLocalBackHandler()) {
@@ -2430,6 +2432,7 @@ function AppContent({
       else if (isAddSubjectOpen) activeModal = 'isAddSubjectOpen';
       else if (isAddChapterOpen) activeModal = 'isAddChapterOpen';
       else if (isAddTopicOpen) activeModal = 'isAddTopicOpen';
+      else if (isAddSubTopicOpen) activeModal = 'isAddSubTopicOpen';
       else if (isAddQuestionsOpen) activeModal = 'isAddQuestionsOpen';
       else if (isManageSyllabusOpen) activeModal = 'isManageSyllabusOpen';
       else if (isManageQuestionsOpen) activeModal = 'isManageQuestionsOpen';
@@ -2542,6 +2545,8 @@ function AppContent({
             setIsAddChapterOpen(false);
           } else if (modalName === 'isAddTopicOpen') {
             setIsAddTopicOpen(false);
+          } else if (modalName === 'isAddSubTopicOpen') {
+            setIsAddSubTopicOpen(false);
           } else if (modalName === 'isAddQuestionsOpen') {
             setIsAddQuestionsOpen(false);
             setAddQuestionsSubTopicId(undefined);
@@ -2559,6 +2564,7 @@ function AppContent({
             setIsAIImportOpen(false);
           } else if (modalName === 'isHTMLImportOpen') {
             setIsHTMLImportOpen(false);
+            setHtmlImportSubTopicId(undefined);
           }
         },
         onLocalBack: consumeTopLocalBackHandler,
@@ -2589,6 +2595,7 @@ function AppContent({
     isAddSubjectOpen,
     isAddChapterOpen,
     isAddTopicOpen,
+    isAddSubTopicOpen,
     isAddQuestionsOpen,
     isManageSyllabusOpen,
     isManageQuestionsOpen,

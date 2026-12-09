@@ -63,6 +63,7 @@ export const BASE_TOTAL_QUESTIONS = 0;
 let isMemoryStoreHydrated = false;
 let isIdbHydrationPending = false;
 let hasAttemptedIdbHydration = false;
+let storeSaveGeneration = 0;
 
 let inMemoryQuestionsStore: UserQuestionsStore = {
   customSubjects: [],
@@ -332,10 +333,17 @@ export async function syncRemoteVercelSnapshotIfUpdated(force: boolean = false):
  * Never silently reports restoration success when IndexedDB is empty or corrupted.
  */
 export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQuestionsStore & { __restoredFromIdb?: boolean; __restoredQuestionCount?: number }> {
+  const hydrationStartGeneration = storeSaveGeneration;
   let restored = false;
   let restoredCount = 0;
   try {
     const cached = await getCachedCurriculum();
+    if (storeSaveGeneration !== hydrationStartGeneration) {
+      return Object.assign({}, inMemoryQuestionsStore, {
+        __restoredFromIdb: restored,
+        __restoredQuestionCount: restoredCount,
+      });
+    }
     if (
       cached &&
       typeof cached === "object" &&
@@ -348,10 +356,21 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       const nextSubs = Array.isArray(cached.subjects) && cached.subjects.length ? cached.subjects : (current.customSubjects || []);
       const nextChs = Array.isArray(cached.chapters) && cached.chapters.length ? cached.chapters : (current.customChapters || []);
       const nextTops = Array.isArray(cached.topics) && cached.topics.length ? cached.topics : (current.customTopics || []);
+      const currentSubTopics = Array.isArray(current.customSubTopics) ? current.customSubTopics : [];
+      const cachedSubTopics = Array.isArray(cached.subTopics) ? cached.subTopics : [];
       const nextSubTops = (
-        Array.isArray(cached.subTopics) && cached.subTopics.length > 0
-          ? cached.subTopics
-          : (current.customSubTopics || [])
+        cachedSubTopics.length > 0
+          ? [
+              ...cachedSubTopics,
+              ...currentSubTopics.filter(
+                (s) =>
+                  s &&
+                  s.id &&
+                  (s.isUserAdded || s.syncStatus === "pending") &&
+                  !cachedSubTopics.some((cs) => cs && cs.id === s.id)
+              ),
+            ]
+          : currentSubTopics
       ).filter((st) => st && st.id && !deletedSubTopicSet.has(st.id));
 
       const liveSubtopicById = buildLiveSubtopicByIdMap(current.cloudCacheQuestions, deletedSubTopicSet);
@@ -396,6 +415,12 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const v5Tops = await getAllRecords(SNAPSHOT_STORES.TOPICS);
 
         if (Array.isArray(v5Mcqs) && v5Mcqs.length >= 500) {
+          if (storeSaveGeneration !== hydrationStartGeneration) {
+            return Object.assign({}, inMemoryQuestionsStore, {
+              __restoredFromIdb: restored,
+              __restoredQuestionCount: restoredCount,
+            });
+          }
           const current = inMemoryQuestionsStore;
           const deletedSet = new Set(current.deletedQuestionIds || []);
           const deletedSubTopicSet = new Set(current.deletedSubTopicIds || []);
@@ -457,6 +482,12 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         if (isSupabaseConfigured()) {
           const { fetchFullAuthoritativeCurriculum } = await import("./supabaseSyncService");
           const curriculumRes: any = await fetchFullAuthoritativeCurriculum({ force: true });
+          if (storeSaveGeneration !== hydrationStartGeneration) {
+            return Object.assign({}, inMemoryQuestionsStore, {
+              __restoredFromIdb: restored,
+              __restoredQuestionCount: restoredCount,
+            });
+          }
           const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics, questions: sbQuestions } = curriculumRes;
           const sbSubTopics: SubTopic[] = Array.isArray(curriculumRes?.subTopics) ? curriculumRes.subTopics : [];
           if (sbSubjects && sbSubjects.length > 0) {
@@ -532,6 +563,12 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         });
         if (timeoutId) clearTimeout(timeoutId);
         if (snapResp.ok) {
+          if (storeSaveGeneration !== hydrationStartGeneration) {
+            return Object.assign({}, inMemoryQuestionsStore, {
+              __restoredFromIdb: restored,
+              __restoredQuestionCount: restoredCount,
+            });
+          }
           const snap = await snapResp.json();
           const count = applySnapshotPayload(snap, inMemoryQuestionsStore, false);
           if (count > 0) {
@@ -815,6 +852,7 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
   // CRITICAL: Always sanitize store to guarantee zero mock or test items
   const { sanitized } = sanitizeUserQuestionsStore(store);
   const cleanStore = sanitized;
+  storeSaveGeneration += 1;
   inMemoryQuestionsStore = cleanStore;
   isMemoryStoreHydrated = true;
 
@@ -891,15 +929,27 @@ export function mergeQuestionsIntoStore(questionsToAdd: Question[]): UserQuestio
     if (q && q.id) {
       const existing = existingMap.get(q.id);
       if (!existing) {
-        existingMap.set(q.id, q);
+        const next: any = { ...q };
+        if ('subtopicId' in q && !q.subtopicId) {
+          delete next.subtopicId;
+          delete next.subtopic_id;
+        }
+        existingMap.set(q.id, next);
       } else {
         const tExisting = new Date((existing as any).updatedAt || existing.createdAt || 0).getTime() || 0;
         const tIncoming = new Date((q as any).updatedAt || q.createdAt || 0).getTime() || 0;
-        if (tIncoming >= tExisting) {
-          existingMap.set(q.id, { ...existing, ...q });
-        } else {
-          existingMap.set(q.id, { ...q, ...existing });
+        const incomingWins =
+          tIncoming >= tExisting ||
+          (q.isUserAdded === false &&
+            'subtopicId' in q &&
+            existing.syncStatus !== "pending" &&
+            !existing.isUserAdded);
+        const merged: any = incomingWins ? { ...existing, ...q } : { ...q, ...existing };
+        if (incomingWins && 'subtopicId' in q && !q.subtopicId) {
+          delete merged.subtopicId;
+          delete merged.subtopic_id;
         }
+        existingMap.set(q.id, merged);
       }
     }
   });

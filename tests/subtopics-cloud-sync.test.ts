@@ -7,6 +7,7 @@ import { idbClear, idbGet, idbPut, STORES } from "../src/utils/localDatabaseEngi
 const upsertMock = vi.fn().mockResolvedValue({ error: null });
 const updateInMock = vi.fn().mockResolvedValue({ error: null });
 const deleteEqMock = vi.fn().mockResolvedValue({ error: null });
+const selectMock = vi.fn();
 const tableRows: Record<string, any[]> = {};
 const tableErrors: Record<string, any> = {};
 let supabaseConfiguredFlag = true;
@@ -23,7 +24,10 @@ function makeSelectChain(table: string) {
     return { data: rows, error: null, count: rows.length };
   };
   const chain: any = {
-    select: vi.fn(() => chain),
+    select: vi.fn((cols?: string) => {
+      selectMock(table, cols);
+      return chain;
+    }),
     eq: vi.fn((col: string, val: any) => {
       filters.push({ col, val });
       return chain;
@@ -73,6 +77,7 @@ describe("SubTopic Cloud Sync Service", () => {
     upsertMock.mockClear();
     updateInMock.mockClear();
     deleteEqMock.mockClear();
+    selectMock.mockClear();
     for (const k of Object.keys(tableRows)) delete tableRows[k];
     for (const k of Object.keys(tableErrors)) delete tableErrors[k];
     await Promise.all([
@@ -446,5 +451,31 @@ describe("SubTopic Cloud Sync Service", () => {
       syncStatus: "synced",
     });
     expect(await getPendingCloudSyncCount(res.updatedStore)).toBe(0);
+  });
+
+  it("fetchQuestionsByTopic selects updated_at and emits explicit subtopicId: undefined when subtopic_id is null", async () => {
+    tableRows.questions = [
+      {
+        id: "q_null_sub_1",
+        question: "Detached Question",
+        options: ["A", "B", "C", "D"],
+        correct_answer: 1,
+        explanation: "Exp",
+        subject_id: "sub_1",
+        chapter_id: "ch_1",
+        topic_id: "top_null_sub",
+        subtopic_id: null,
+        level: "medium",
+        created_at: "2026-12-08T00:00:00.000Z",
+        updated_at: "2026-12-09T12:00:00.000Z",
+      },
+    ];
+    const { fetchQuestionsByTopic } = await import("../src/utils/supabaseSyncService");
+    const qs = await fetchQuestionsByTopic("top_null_sub");
+    expect(selectMock).toHaveBeenCalledWith("questions", expect.stringContaining("updated_at"));
+    expect(qs).toHaveLength(1);
+    expect("subtopicId" in qs[0]).toBe(true);
+    expect(qs[0].subtopicId).toBeUndefined();
+    expect(qs[0].updatedAt).toBe("2026-12-09T12:00:00.000Z");
   });
 });

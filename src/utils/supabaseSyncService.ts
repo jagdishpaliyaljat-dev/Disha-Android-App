@@ -773,7 +773,7 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
       // High-performance selective projection with deterministic ordering on (topic_id, id)
       const { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
         .eq("topic_id", topicId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
@@ -789,12 +789,12 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
-          ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
+          subtopicId: q.subtopic_id || undefined,
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
           isUserAdded: false,
-          updatedAt: q.created_at
+          updatedAt: q.updated_at || q.created_at
         }));
 
         for (const q of normalized) {

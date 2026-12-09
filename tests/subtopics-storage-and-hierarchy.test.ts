@@ -10,9 +10,11 @@ import {
   deleteSubject,
   fetchSubTopicQuestionsOnDemand,
   saveUserQuestionsStore,
+  mergeQuestionsIntoStore,
   hydrateUserQuestionsStoreFromIndexedDB,
   applySnapshotPayloadForTest,
 } from "../src/utils/questionsStorage";
+import * as indexedDbCache from "../src/utils/indexedDbCache";
 import * as indexedDbV5 from "../src/services/snapshot/indexedDbV5";
 import * as supabaseLib from "../src/lib/supabase";
 import type { UserQuestionsStore } from "../src/types";
@@ -242,5 +244,142 @@ describe("SubTopic Storage & Hierarchy", () => {
     expect(hydrated.cloudCacheQuestions?.find((q) => q.id === "q1")?.subtopicId).toBe("st_rpsc");
     expect(hydrated.cloudCacheQuestions?.find((q) => q.id === "q2")?.subtopicId).toBeUndefined();
     expect(hydrated.cloudCacheQuestions?.find((q) => q.id === "q_v5_sub")?.subtopicId).toBe("st_rpsc");
+  });
+
+  it("mergeQuestionsIntoStore clears stale subtopicId when incoming server question has subtopicId: undefined", () => {
+    const store = baseStore();
+    saveUserQuestionsStore({
+      ...store,
+      customQuestions: [],
+      cloudCacheQuestions: [
+        {
+          id: "q_synced_newer",
+          text: "Synced Q",
+          options: ["A", "B", "C", "D"],
+          correctIndex: 0,
+          explanation: "",
+          subjectId: "sub_hist",
+          chapterId: "ch_raj",
+          topicId: "top_chauhan",
+          subtopicId: "st_rpsc",
+          isUserAdded: false,
+          syncStatus: "synced",
+          updatedAt: "2026-12-08T00:00:00.000Z",
+        },
+        {
+          id: "q_synced_skew",
+          text: "Skew Q",
+          options: ["A", "B", "C", "D"],
+          correctIndex: 0,
+          explanation: "",
+          subjectId: "sub_hist",
+          chapterId: "ch_raj",
+          topicId: "top_chauhan",
+          subtopicId: "st_rpsc",
+          isUserAdded: false,
+          syncStatus: "synced",
+          updatedAt: "2026-12-10T00:00:00.000Z",
+        },
+        {
+          id: "q_local_pending",
+          text: "Pending Q",
+          options: ["A", "B", "C", "D"],
+          correctIndex: 0,
+          explanation: "",
+          subjectId: "sub_hist",
+          chapterId: "ch_raj",
+          topicId: "top_chauhan",
+          subtopicId: "st_rpsc",
+          isUserAdded: false,
+          syncStatus: "pending",
+          updatedAt: "2026-12-10T00:00:00.000Z",
+        },
+      ],
+    });
+
+    const updated = mergeQuestionsIntoStore([
+      {
+        id: "q_synced_newer",
+        text: "Synced Q",
+        options: ["A", "B", "C", "D"],
+        correctIndex: 0,
+        explanation: "",
+        subjectId: "sub_hist",
+        chapterId: "ch_raj",
+        topicId: "top_chauhan",
+        subtopicId: undefined,
+        isUserAdded: false,
+        updatedAt: "2026-12-09T00:00:00.000Z",
+      },
+      {
+        id: "q_synced_skew",
+        text: "Skew Q",
+        options: ["A", "B", "C", "D"],
+        correctIndex: 0,
+        explanation: "",
+        subjectId: "sub_hist",
+        chapterId: "ch_raj",
+        topicId: "top_chauhan",
+        subtopicId: undefined,
+        isUserAdded: false,
+        updatedAt: "2026-12-09T00:00:00.000Z",
+      },
+      {
+        id: "q_local_pending",
+        text: "Pending Q",
+        options: ["A", "B", "C", "D"],
+        correctIndex: 0,
+        explanation: "",
+        subjectId: "sub_hist",
+        chapterId: "ch_raj",
+        topicId: "top_chauhan",
+        subtopicId: undefined,
+        isUserAdded: false,
+        updatedAt: "2026-12-09T00:00:00.000Z",
+      },
+    ]);
+
+    const newerQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_synced_newer")!;
+    const skewQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_synced_skew")!;
+    const pendingQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_local_pending")!;
+    expect(newerQ.subtopicId).toBeUndefined();
+    expect("subtopicId" in newerQ).toBe(false);
+    expect(skewQ.subtopicId).toBeUndefined();
+    expect("subtopicId" in skewQ).toBe(false);
+    expect(pendingQ.subtopicId).toBe("st_rpsc");
+  });
+
+  it("hydrateUserQuestionsStoreFromIndexedDB preserves pending and user-added customSubTopics when cached.subTopics is non-empty", async () => {
+    const store = baseStore();
+    saveUserQuestionsStore({
+      ...store,
+      customSubTopics: [
+        { id: "st_pending", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 1, title: "Pending", hindiTitle: "Pending", questions: [], syncStatus: "pending" },
+        { id: "st_user_added", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 2, title: "User Added", hindiTitle: "User Added", questions: [], isUserAdded: true },
+        { id: "st_stale_synced", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 3, title: "Stale", hindiTitle: "Stale", questions: [], isUserAdded: false, syncStatus: "synced" },
+      ],
+      cloudCacheQuestions: store.customQuestions,
+      customQuestions: [],
+    });
+
+    vi.spyOn(supabaseLib, "isSupabaseConfigured").mockReturnValue(false);
+    vi.spyOn(indexedDbCache, "getCachedCurriculum").mockResolvedValue({
+      subjects: store.customSubjects || [],
+      chapters: store.customChapters || [],
+      topics: store.customTopics || [],
+      subTopics: [
+        { id: "st_cached", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 1, title: "Cached", hindiTitle: "Cached", questions: [], isUserAdded: false, syncStatus: "synced" },
+      ],
+      questions: store.customQuestions,
+      cachedAt: Date.now(),
+    });
+    vi.spyOn(indexedDbV5, "getAllRecords").mockResolvedValue([]);
+
+    const hydrated = await hydrateUserQuestionsStoreFromIndexedDB();
+    const ids = (hydrated.customSubTopics || []).map((s) => s.id);
+    expect(ids).toContain("st_cached");
+    expect(ids).toContain("st_pending");
+    expect(ids).toContain("st_user_added");
+    expect(ids).not.toContain("st_stale_synced");
   });
 });
