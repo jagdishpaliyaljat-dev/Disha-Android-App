@@ -195,9 +195,11 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       if (topsRes.error) throw new Error(`Failed to fetch topics: ${topsRes.error.message}`);
 
       let serverSubTopics: any[] = [];
+      let subtopicsTableMissing = false;
       if (subTopsRes?.error) {
         if (isMissingSubtopicsTableError(subTopsRes.error)) {
-          console.warn("[Supabase] subtopics table missing/unavailable during sync, continuing with empty list:", subTopsRes.error.message);
+          subtopicsTableMissing = true;
+          console.warn("[Supabase] subtopics table missing/unavailable during sync, preserving cached sub-topics:", subTopsRes.error.message);
         } else {
           throw new Error(`Failed to fetch subtopics: ${subTopsRes.error.message}`);
         }
@@ -380,27 +382,29 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         await idbPutBatch(STORES.TOPICS, topicsToBatch);
       }
 
-      // 3b. Reconcile Sub-Topics
-      const serverSubTopIds = new Set(serverSubTopics.map((st: any) => st.id));
-      const localSubTopics = await idbGetAll<SubTopic>(STORES.SUBTOPICS);
-      for (const st of localSubTopics) {
-        if (isUserDraftOrCustom(st)) {
-          result.preservedDrafts++;
-          continue; // NEVER delete user-added sub-topics!
-        }
-        if (!serverSubTopIds.has(st.id) || deletedSubTopSet.has(st.id)) {
-          await idbDelete(STORES.SUBTOPICS, st.id);
-          result.prunedSubTopics++;
-        }
-      }
+      // 3b. Reconcile Sub-Topics (skip pruning when subtopics table is missing/unavailable)
       const subTopicsToBatch: SubTopic[] = [];
-      for (const st of serverSubTopics) {
-        if (deletedSubTopSet.has(st.id)) continue; // Respect local deletion
-        subTopicsToBatch.push(mapServerSubTopicRow(st, subTopicQuestionCounts[st.id] || 0));
-        result.subTopicsCount++;
-      }
-      if (subTopicsToBatch.length > 0) {
-        await idbPutBatch(STORES.SUBTOPICS, subTopicsToBatch);
+      if (!subtopicsTableMissing) {
+        const serverSubTopIds = new Set(serverSubTopics.map((st: any) => st.id));
+        const localSubTopics = await idbGetAll<SubTopic>(STORES.SUBTOPICS);
+        for (const st of localSubTopics) {
+          if (isUserDraftOrCustom(st)) {
+            result.preservedDrafts++;
+            continue; // NEVER delete user-added sub-topics!
+          }
+          if (!serverSubTopIds.has(st.id) || deletedSubTopSet.has(st.id)) {
+            await idbDelete(STORES.SUBTOPICS, st.id);
+            result.prunedSubTopics++;
+          }
+        }
+        for (const st of serverSubTopics) {
+          if (deletedSubTopSet.has(st.id)) continue; // Respect local deletion
+          subTopicsToBatch.push(mapServerSubTopicRow(st, subTopicQuestionCounts[st.id] || 0));
+          result.subTopicsCount++;
+        }
+        if (subTopicsToBatch.length > 0) {
+          await idbPutBatch(STORES.SUBTOPICS, subTopicsToBatch);
+        }
       }
 
       // 4. Update cache metadata in IndexedDB
@@ -432,10 +436,11 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
             st &&
             st.id &&
             !deletedSubTopSet.has(st.id) &&
-            (st.isUserAdded || st.syncStatus === "pending") &&
-            !subTopicsToBatch.some((sb) => sb.id === st.id)
+            (subtopicsTableMissing || ((st.isUserAdded || st.syncStatus === "pending") && !subTopicsToBatch.some((sb) => sb.id === st.id)))
         );
-        const mergedSubTopicsForCache = [...subTopicsToBatch, ...existingCustomSubTops];
+        const mergedSubTopicsForCache = subtopicsTableMissing
+          ? existingCustomSubTops
+          : [...subTopicsToBatch, ...existingCustomSubTops];
 
         // Preserve unsynced local questions from customQuestions, pending cloudCacheQuestions, and STORES.MCQS
         const preservedCustomMap = new Map<string, Question>(pendingLocalMcqsMap);
@@ -1439,16 +1444,17 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
     }
   }
 
+  const isDraft = isUserDraftOrCustom(subTopic);
   const enrichedSubTopic: SubTopic = {
     ...subTopic,
     chapterId: resolvedChapterId || subTopic.chapterId,
     subjectId: resolvedSubjectId || subTopic.subjectId || "sub_raj_hist",
     number: subTopic.number ?? 1,
-    isUserAdded: true,
+    isUserAdded: subTopic.isUserAdded ?? isDraft,
+    syncStatus: "pending",
   };
 
   await openLocalDatabase();
-  const isDraft = isUserDraftOrCustom(enrichedSubTopic);
 
   try {
     await idbPut(STORES.SUBTOPICS, enrichedSubTopic);
@@ -1505,7 +1511,7 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
     cloudErrorMsg.toLowerCase().includes("policy") ||
     cloudErrorMsg.toLowerCase().includes("42501");
 
-  if (isDraft || isAuthErr) {
+  if (isDraft || isAuthErr || !isSupabaseConfigured()) {
     return {
       success: true,
       cloudSynced: false,
@@ -2247,7 +2253,8 @@ export async function moveQuestionsInSupabase(
   targetChapterId: string,
   targetTopicId: string,
   targetSubjectId?: string,
-  questionsMap?: Record<string, any>
+  questionsMap?: Record<string, any>,
+  targetSubtopicId?: string | null
 ): Promise<MoveQuestionsResult> {
   const uniqueIds = Array.from(new Set(questionIds.filter(Boolean)));
   if (uniqueIds.length === 0) {
@@ -2259,6 +2266,8 @@ export async function moveQuestionsInSupabase(
     };
   }
 
+  const resolvedSubtopicId = targetSubtopicId ? String(targetSubtopicId).trim() || null : null;
+
   try {
     if (isSupabaseConfigured()) {
       const { error } = await supabase
@@ -2266,6 +2275,7 @@ export async function moveQuestionsInSupabase(
         .update({
           topic_id: targetTopicId,
           chapter_id: targetChapterId,
+          subtopic_id: resolvedSubtopicId,
           ...(targetSubjectId ? { subject_id: targetSubjectId } : {}),
           updated_at: new Date().toISOString(),
         })
@@ -2295,6 +2305,11 @@ export async function moveQuestionsInSupabase(
             ...(targetSubjectId ? { subjectId: targetSubjectId } : {}),
             updatedAt: new Date().toISOString(),
           };
+          if (resolvedSubtopicId) {
+            updated.subtopicId = resolvedSubtopicId;
+          } else {
+            delete updated.subtopicId;
+          }
           await idbPut(STORES.MCQS, updated);
         }
       }
