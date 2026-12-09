@@ -54,7 +54,7 @@ interface ParsedQuestionProps {
 import { detectQuestionExams } from "../lib/mcqImport/examDetector";
 import { formatStructuredQuestion } from "../utils/questionFormatter";
 
-export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({ 
+export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({ 
   text, 
   fontSizeClass = "text-lg",
   question 
@@ -63,7 +63,10 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
   const rawText = (question?.text || question?.question || text || "").trim();
 
   // Dynamically extract all verified exam history or legacy exam/year from question metadata or text
-  const detection = detectQuestionExams(question ? { ...question, text: rawText } : { text: rawText });
+  const detection = React.useMemo(
+    () => detectQuestionExams(question ? { ...question, text: rawText } : { text: rawText }),
+    [question, rawText]
+  );
   const historyList = detection.examHistory || [];
   const verifiedHistory = historyList.filter((entry: any) => entry.verified !== false);
   const isPYQ = Boolean(
@@ -216,6 +219,6 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = ({
       {tableData && <QuestionTable table={tableData} />}
     </div>
   );
-};
+});
 
 export default ParsedQuestion;

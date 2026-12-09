@@ -976,15 +976,32 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     }
   }, [currentIndex]);
 
-  // In Practice Mode: gently bring explanation into view without overshooting into empty bottom space
+  // In Practice Mode: gently scroll inner container only if Mastery Keys sits below viewport,
+  // avoiding smooth scrollIntoView() + GPU animation compositor stalls in Android WebView
   useEffect(() => {
     if (isSubmitted && !isTestMode) {
+      let rafId = 0;
       const timer = setTimeout(() => {
-        if (explanationRef.current && typeof explanationRef.current.scrollIntoView === "function") {
-          explanationRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      }, 60);
-      return () => clearTimeout(timer);
+        rafId = window.requestAnimationFrame(() => {
+          const scrollEl = scrollRef.current;
+          const expEl = explanationRef.current;
+          if (!scrollEl || !expEl) return;
+          if (typeof expEl.getBoundingClientRect === "function" && typeof scrollEl.getBoundingClientRect === "function") {
+            const containerRect = scrollEl.getBoundingClientRect();
+            const expRect = expEl.getBoundingClientRect();
+            if (expRect.bottom > containerRect.bottom) {
+              const delta = Math.min(expRect.bottom - containerRect.bottom + 16, expRect.top - containerRect.top - 12);
+              if (delta > 0) {
+                scrollEl.scrollTop += delta;
+              }
+            }
+          }
+        });
+      }, 40);
+      return () => {
+        clearTimeout(timer);
+        if (rafId) window.cancelAnimationFrame(rafId);
+      };
     }
   }, [isSubmitted, isTestMode]);
 
@@ -3004,7 +3021,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   return (
     <>
         <div
-          className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-start transition-colors duration-200 overflow-hidden w-full"
+          className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-start overflow-hidden w-full"
           id="mcq-screen-container"
         >
       <div className="w-full max-w-3xl mx-auto flex flex-col h-full relative overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26]">
@@ -3211,13 +3228,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           />
         </div>
 
-        {/* Question Canvas with smooth scrolling */}
+        {/* Question Canvas with stable Android WebView scrolling */}
         <div 
           id="mcq-content-scroll"
           ref={scrollRef}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 pt-4 pb-8 sm:pb-10 space-y-4 touch-pan-y [overflow-scrolling:touch]"
+          className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 pt-4 pb-8 sm:pb-10 space-y-4 touch-pan-y"
         >
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 rounded-lg bg-[#7045D8] text-white text-[11px] font-black font-mono tabular-nums uppercase tracking-widest shadow-2xs">
@@ -3248,11 +3265,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <div className="h-[2px] flex-1 min-w-[20px] bg-slate-200 dark:bg-[#31275E]" />
           </div>
 
-          <motion.div
+          <div
             key={currentQuestion?.id || currentIndex}
-            initial={{ opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-4"
           >
             <div className="bg-white dark:bg-[#1B1536] p-[0.85rem] sm:p-[1.19rem] rounded-[21px] border border-slate-200 dark:border-[#31275E] shadow-2xs">
@@ -3281,25 +3295,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 const shouldShakeWrong = !isTestMode && isSubmitted && isSelected && !isCorrectOption;
 
                 return (
-                  <motion.button
+                  <button
                     key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
                     type="button"
                     disabled={!isTestMode && isSubmitted}
-                    whileTap={!(!isTestMode && isSubmitted) ? { scale: 0.98 } : undefined}
-                    animate={
-                      shouldShakeWrong
-                        ? { x: [0, -6, 6, -4, 4, 0] }
-                        : shouldPopCorrect
-                        ? { scale: [1, 1.02, 1] }
-                        : undefined
-                    }
-                    transition={
-                      shouldShakeWrong
-                        ? { duration: 0.32, ease: "easeInOut" }
-                        : shouldPopCorrect
-                        ? { duration: 0.28, ease: "easeOut" }
-                        : { type: "spring", stiffness: 500, damping: 30 }
-                    }
                     onClick={() => {
                       if (isTestMode) {
                         handleOptionSelectTestMode(opt.originalIndex);
@@ -3307,7 +3306,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         handleSelectOptionPractice(opt.originalIndex);
                       }
                     }}
-                    className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 transition-colors duration-150 cursor-pointer relative ${optDelight.cardClass}`}
+                    className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-[17px] border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}
                   >
                     <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
                       <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
@@ -3320,40 +3319,25 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
                     {/* Feedback Badge Icon only in Practice Mode */}
                     {shouldPopCorrect && (
-                      <motion.div
-                        initial={{ scale: 0, rotate: -20 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                        className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 z-10"
-                      >
+                      <div className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm z-10">
                         <CheckCircle2 size={18} className="relative z-10" />
-                      </motion.div>
+                      </div>
                     )}
                     {shouldShakeWrong && (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 24 }}
-                        className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 z-10"
-                      >
+                      <div className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm z-10">
                         <XCircle size={18} />
-                      </motion.div>
+                      </div>
                     )}
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
-          </motion.div>
+          </div>
 
           {/* Explanation Section only in Practice Mode */}
-          <AnimatePresence>
           {!isTestMode && isSubmitted && (
-            <motion.div
+            <div
               ref={explanationRef}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4 pt-3"
             >
                 <div className="bg-slate-900 dark:bg-slate-800 rounded-[28px] p-5 sm:p-7 shadow-xl shadow-slate-900/10">
@@ -3399,9 +3383,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     </button>
                   </div>
                 </div>
-            </motion.div>
+            </div>
           )}
-          </AnimatePresence>
         </div>
 
             {/* Floating Action Footer */}

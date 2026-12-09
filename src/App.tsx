@@ -1924,33 +1924,43 @@ function AppContent({
   }, [userProfile?.id]);
 
   // Mobile/Android background-to-foreground lifecycle persistence guard + crash-recovery flush
+  const latestLifecycleStateRef = React.useRef({
+    progressStore,
+    settings,
+    updateProgress,
+    userProfile,
+  });
+  latestLifecycleStateRef.current = { progressStore, settings, updateProgress, userProfile };
+
   React.useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
     const flushStateOnBackground = () => {
       try {
-        saveProgressToStorage(progressStore);
-        saveSettingsToStorage(settings);
+        const s = latestLifecycleStateRef.current;
+        saveProgressToStorage(s.progressStore);
+        saveSettingsToStorage(s.settings);
         if (hasPendingStudentWrites()) {
-          flushStudentWriteBuffer({ trigger: 'background_hide', userProfile }).catch(() => {});
+          flushStudentWriteBuffer({ trigger: 'background_hide', userProfile: s.userProfile }).catch(() => {});
         }
       } catch {}
     };
 
     const handleVisibilityChange = () => {
+      const s = latestLifecycleStateRef.current;
       if (document.visibilityState === 'hidden') {
         flushStateOnBackground();
       } else if (document.visibilityState === 'visible') {
         try {
           const diskProgress = loadProgressFromStorage();
-          updateProgress((prev) => {
+          s.updateProgress((prev) => {
             const { merged, changedCount } = mergeRealtimeProgressDelta(prev, diskProgress);
             return changedCount > 0 ? merged : prev;
           });
           rehydrateStudentWriteBuffer()
             .then(async () => {
               if (hasPendingStudentWrites()) {
-                await flushStudentWriteBuffer({ trigger: 'app_resume', userProfile });
+                await flushStudentWriteBuffer({ trigger: 'app_resume', userProfile: latestLifecycleStateRef.current.userProfile });
               }
             })
             .catch(() => {});
@@ -1962,7 +1972,7 @@ function AppContent({
     rehydrateStudentWriteBuffer()
       .then(async () => {
         if (hasPendingStudentWrites()) {
-          flushStudentWriteBuffer({ trigger: 'app_resume', userProfile }).catch(() => {});
+          flushStudentWriteBuffer({ trigger: 'app_resume', userProfile: latestLifecycleStateRef.current.userProfile }).catch(() => {});
         }
       })
       .catch(() => {});
@@ -1986,7 +1996,7 @@ function AppContent({
       rehydrateStudentWriteBuffer()
         .then(async () => {
           if (hasPendingStudentWrites()) {
-            await flushStudentWriteBuffer({ trigger: 'online_resume', userProfile });
+            await flushStudentWriteBuffer({ trigger: 'online_resume', userProfile: latestLifecycleStateRef.current.userProfile });
           }
           pushPendingAdminData();
         })
@@ -2016,7 +2026,7 @@ function AppContent({
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
     };
-  }, [progressStore, settings, updateProgress, userProfile]);
+  }, []);
 
   React.useEffect(() => {
     saveSettingsToStorage(settings);
@@ -3174,6 +3184,9 @@ function AppContent({
   }, []);
 
   const drawerStats = React.useMemo(() => {
+    if (!isStudentDrawerOpen) {
+      return { attemptedCount: 0, correctCount: 0, accuracy: 0 };
+    }
     let attempted = 0;
     let correct = 0;
     for (let i = 0; i < combinedQuestions.length; i++) {
@@ -3190,7 +3203,7 @@ function AppContent({
       correctCount: correct,
       accuracy: attempted > 0 ? Math.round((correct / attempted) * 100) : 0,
     };
-  }, [combinedQuestions, progressStore]);
+  }, [isStudentDrawerOpen, combinedQuestions, progressStore]);
 
   // Curriculum handlers are now managed by useCurriculumManager
 

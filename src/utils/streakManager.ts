@@ -142,7 +142,7 @@ export function getOptionMicroDelightStyles({
   if (isSubmitted) {
     if (isCorrectOption) {
       return {
-        cardClass: "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 ring-2 ring-emerald-500/30 ring-offset-1 dark:ring-offset-slate-900 shadow-md shadow-emerald-500/15 relative overflow-hidden",
+        cardClass: "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 ring-2 ring-emerald-500/30 relative",
         labelClass: "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30",
         textClass: "text-emerald-950 dark:text-emerald-100 font-black",
         hasRippleGlow: true,

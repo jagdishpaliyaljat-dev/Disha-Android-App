@@ -293,4 +293,62 @@ describe("Practice MCQ Submit Button & Back-Before-Submit Protection", () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   }, 15000);
+
+  it("reveals Mastery Keys without calling scrollIntoView and adjusts inner scrollTop only when below viewport", async () => {
+    const scrollIntoViewSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewSpy;
+
+    await renderPracticeSession();
+
+    const screenRoot = container.querySelector("#mcq-screen-container") as HTMLElement;
+    const scrollEl = container.querySelector("#mcq-content-scroll") as HTMLElement;
+    expect(screenRoot.className).not.toContain("transition-colors");
+    expect(scrollEl.className).not.toContain("[overflow-scrolling:touch]");
+
+    // Simulate viewport bounds on scroll container so explanation bottom triggers bounded scrollTop adjustment
+    Object.defineProperty(scrollEl, "clientHeight", { value: 440, configurable: true });
+    Object.defineProperty(scrollEl, "scrollHeight", { value: 1200, configurable: true });
+    vi.spyOn(scrollEl, "getBoundingClientRect").mockReturnValue({
+      top: 60,
+      bottom: 500,
+      left: 0,
+      right: 360,
+      width: 360,
+      height: 440,
+      x: 0,
+      y: 60,
+      toJSON: () => {},
+    } as DOMRect);
+
+    const origGetRect = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this !== scrollEl && this.textContent?.includes("Mastery Keys")) {
+        return {
+          top: 420,
+          bottom: 580,
+          left: 0,
+          right: 360,
+          width: 360,
+          height: 160,
+          x: 0,
+          y: 420,
+          toJSON: () => {},
+        } as DOMRect;
+      }
+      return origGetRect.call(this);
+    });
+
+    const optionButtons = Array.from(container.querySelectorAll("#mcq-content-scroll button")).filter(
+      (b) => b.textContent?.includes("Luni")
+    ) as HTMLButtonElement[];
+    await act(async () => {
+      optionButtons[0].click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+
+    expect(container.textContent).toContain("Mastery Keys");
+    expect(container.textContent).toContain("Next Question");
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+    expect(scrollEl.scrollTop).toBeGreaterThan(0);
+  }, 15000);
 });

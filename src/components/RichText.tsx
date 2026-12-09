@@ -18,7 +18,7 @@ export interface RichTextProps {
   enablePronunciation?: boolean;
 }
 
-const PronounceableWord: React.FC<{ word: string }> = ({ word }) => {
+const PronounceableWord: React.FC<{ word: string }> = React.memo(({ word }) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
 
   React.useEffect(() => {
@@ -43,7 +43,7 @@ const PronounceableWord: React.FC<{ word: string }> = ({ word }) => {
       {word}
     </span>
   );
-};
+});
 
 interface Segment {
   type: 'text' | 'inline-math' | 'display-math' | 'image';
@@ -121,7 +121,7 @@ function parseRichTextSegments(rawText: string): Segment[] {
   return segments;
 }
 
-export const RichText: React.FC<RichTextProps> = ({ 
+export const RichText: React.FC<RichTextProps> = React.memo(({ 
   text, 
   content, 
   className = '', 
@@ -129,9 +129,8 @@ export const RichText: React.FC<RichTextProps> = ({
   enablePronunciation = true 
 }) => {
   const targetText = content || text || "";
+  const segments = React.useMemo(() => parseRichTextSegments(targetText), [targetText]);
   if (!targetText) return null;
-
-  const segments = parseRichTextSegments(targetText);
 
   const renderKaTeX = (math: string, displayMode: boolean) => {
     try {
@@ -227,6 +226,6 @@ export const RichText: React.FC<RichTextProps> = ({
       })}
     </WrapperTag>
   );
-};
+});
 
 export default RichText;
