@@ -296,6 +296,11 @@ function AppContent({
     selectedSeriesId, setSelectedSeriesId,
     activeSession, setActiveSession, navigateTo 
   } = useNavigation(initialNavState.tab);
+  const [selectedSubTopicId, setSelectedSubTopicId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setSelectedSubTopicId(null);
+  }, [selectedTopicId]);
 
   React.useEffect(() => {
     if (initialNavState.articleSlug) setSelectedArticleSlug(initialNavState.articleSlug);
@@ -2424,7 +2429,7 @@ function AppContent({
       else if (isHTMLImportOpen) activeModal = 'isHTMLImportOpen';
 
       const hasSubView = Boolean(
-        (activeTab === 'topics' && (selectedTopicId || selectedChapterId || selectedSubjectId)) ||
+        (activeTab === 'topics' && (selectedSubTopicId || selectedTopicId || selectedChapterId || selectedSubjectId)) ||
         (activeTab === 'news' && selectedArticleSlug) ||
         (activeTab === 'test_series' && (selectedSeriesId || selectedExamId || selectedCoachingId)) ||
         (activeTab !== 'topics' && selectedChapterId)
@@ -2432,6 +2437,10 @@ function AppContent({
 
       const onBackSubView = () => {
         if (activeTab === 'topics') {
+          if (selectedSubTopicId) {
+            setSelectedSubTopicId(null);
+            return true;
+          }
           if (selectedTopicId) {
             setSelectedTopicId(null);
             return true;
@@ -2578,6 +2587,7 @@ function AppContent({
     isHTMLImportOpen,
     isStudentDrawerOpen,
     activeTab,
+    selectedSubTopicId,
     selectedTopicId,
     selectedChapterId,
     selectedSubjectId,
@@ -3840,6 +3850,8 @@ function AppContent({
             onSelectChapter={(chapId: string | null) => setSelectedChapterId(chapId)}
             selectedTopicId={selectedTopicId}
             onSelectTopic={(topId: string | null) => setSelectedTopicId(topId)}
+            selectedSubTopicId={selectedSubTopicId}
+            onSelectSubTopic={(subTopId: string | null) => setSelectedSubTopicId(subTopId)}
             onStartSession={handleStartSession}
             onOpenPDFExport={() => {
               const access = canAccess('pdf_export', userProfile);
@@ -3856,7 +3868,9 @@ function AppContent({
             onOpenPYQVault={() => React.startTransition(() => setActiveTab('pyq_vault'))}
             onBack={() => {
               // Hierarchical state-aware back navigation
-              if (selectedTopicId) {
+              if (selectedSubTopicId) {
+                setSelectedSubTopicId(null);
+              } else if (selectedTopicId) {
                 setSelectedTopicId(null);
               } else if (selectedChapterId) {
                 setSelectedChapterId(null);

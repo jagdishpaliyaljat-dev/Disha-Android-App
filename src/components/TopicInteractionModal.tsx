@@ -1,18 +1,26 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
-  X, Sparkles, BookOpen, Play, CheckCircle2, Award, FileText, 
-  Layers, ChevronRight, HelpCircle, Flame, ArrowRight, Timer, Target 
+  X, Sparkles, BookOpen, Play, Award,
+  Layers, HelpCircle, ArrowRight, Timer, Lock, Check
 } from "lucide-react";
-import { Topic, Chapter, Question } from "../types";
-import { getLocalMCQsByTopic } from "../utils/localDatabaseEngine";
+import { Topic, Chapter, SubTopic } from "../types";
+import { getLocalMCQsByTopic, getLocalMCQsBySubTopic } from "../utils/localDatabaseEngine";
+import { getTopicDisplayName, getSubTopicDisplayName } from "../utils/curriculumUtils";
+import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
+
+const UNASSIGNED_SUBTOPIC_KEY = "__unassigned__";
 
 interface TopicInteractionModalProps {
   isOpen: boolean;
   topic: Topic | null;
   activeChapter: Chapter | null;
   onClose: () => void;
-  onStartPractice: (isTestMode?: boolean) => void;
+  onStartPractice: (isTestMode?: boolean, subtopicId?: string | null) => void;
+  isAdmin?: boolean;
+  isPremiumUser?: boolean;
+  onOpenPremium?: () => void;
 }
 
 export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
@@ -21,14 +29,127 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
   activeChapter,
   onClose,
   onStartPractice,
+  isAdmin: isAdminProp,
+  isPremiumUser: isPremiumProp,
+  onOpenPremium,
 }) => {
-  const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [questionCount, setQuestionCount] = useState<number>(0);
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string | null>(null);
+
+  const vipEnabled = isVipProgramEnabled();
+  const profile = useMemo(() => loadUserProfile(), [isOpen]);
+  const isAdmin = isAdminProp ?? isUserAdmin(profile);
+  const isPremiumUser = isPremiumProp ?? Boolean(profile?.isPremium);
+
+  const sortedSubTopics: SubTopic[] = useMemo(() => {
+    if (!topic || !Array.isArray(topic.subTopics) || topic.subTopics.length === 0) return [];
+    return [...topic.subTopics].sort(
+      (a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || "")
+    );
+  }, [topic]);
+
+  const hasSubTopics = sortedSubTopics.length > 0;
+
+  const unassignedCount = useMemo(() => {
+    if (!topic || !hasSubTopics) return 0;
+    const topicQs = Array.isArray(topic.questions) ? topic.questions : [];
+    const subIds = new Set(sortedSubTopics.map((st) => st.id.toLowerCase()));
+    if (topicQs.length > 0) {
+      return topicQs.filter(
+        (q) => q && (!q.subtopicId || !subIds.has(String(q.subtopicId).toLowerCase()))
+      ).length;
+    }
+    const subSum = sortedSubTopics.reduce(
+      (sum, st) =>
+        sum +
+        (Array.isArray(st.questions) && st.questions.length > 0
+          ? st.questions.length
+          : st.questionCount || 0),
+      0
+    );
+    return typeof topic.questionCount === "number"
+      ? Math.max(0, topic.questionCount - subSum)
+      : 0;
+  }, [topic, hasSubTopics, sortedSubTopics]);
+
+  const isParentLocked = Boolean(
+    topic && vipEnabled && Boolean(topic.isPremium) && !isPremiumUser && !isAdmin
+  );
+
+  const triggerPremiumModal = () => {
+    if (onOpenPremium) {
+      onOpenPremium();
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent("disha_open_premium_modal", {
+        detail: {
+          trigger: "mcq_practice",
+          message: "Upgrade to VIP Pass to unlock Premium Topics and Sub-Topics.",
+        },
+      })
+    );
+  };
+
+  useEffect(() => {
+    if (!isOpen || !topic) {
+      setSelectedSubTopicId(null);
+      return;
+    }
+    if (!hasSubTopics) {
+      setSelectedSubTopicId(null);
+      return;
+    }
+    const firstUnlocked = sortedSubTopics.find(
+      (st) => !(vipEnabled && (Boolean(topic.isPremium) || Boolean(st.isPremium)) && !isPremiumUser && !isAdmin)
+    );
+    if (firstUnlocked) {
+      setSelectedSubTopicId(firstUnlocked.id);
+    } else if (unassignedCount > 0 && !isParentLocked) {
+      setSelectedSubTopicId(UNASSIGNED_SUBTOPIC_KEY);
+    } else {
+      setSelectedSubTopicId(null);
+    }
+  }, [isOpen, topic?.id, hasSubTopics, sortedSubTopics, unassignedCount, vipEnabled, isPremiumUser, isAdmin, isParentLocked]);
 
   useEffect(() => {
     let isMounted = true;
     async function checkCount() {
       if (!topic) return;
+
+      if (hasSubTopics) {
+        if (selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY) {
+          if (isMounted) setQuestionCount(unassignedCount);
+          return;
+        }
+        const activeSub = sortedSubTopics.find((st) => st.id === selectedSubTopicId);
+        if (activeSub) {
+          if (Array.isArray(activeSub.questions) && activeSub.questions.length > 0) {
+            if (isMounted) setQuestionCount(activeSub.questions.length);
+            return;
+          }
+          if (typeof activeSub.questionCount === "number" && activeSub.questionCount > 0) {
+            if (isMounted) setQuestionCount(activeSub.questionCount);
+            return;
+          }
+          try {
+            const subMcqs = await getLocalMCQsBySubTopic(activeSub.id);
+            if (subMcqs && subMcqs.length > 0) {
+              if (isMounted) setQuestionCount(subMcqs.length);
+              return;
+            }
+            const { fetchSubTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+            const onDemandSub = await fetchSubTopicQuestionsOnDemand(activeSub.id);
+            if (isMounted) setQuestionCount(onDemandSub ? onDemandSub.length : 0);
+          } catch {
+            if (isMounted) setQuestionCount(0);
+          }
+          return;
+        }
+        if (isMounted) setQuestionCount(0);
+        return;
+      }
+
       if (Array.isArray(topic.questions) && topic.questions.length > 0) {
         if (isMounted) setQuestionCount(topic.questions.length);
         return;
@@ -54,9 +175,42 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, topic]);
+  }, [isOpen, topic, hasSubTopics, selectedSubTopicId, sortedSubTopics, unassignedCount]);
 
   if (!isOpen || !topic) return null;
+
+  const handleStart = (isTestMode: boolean) => {
+    if (hasSubTopics) {
+      if (!selectedSubTopicId) {
+        triggerPremiumModal();
+        return;
+      }
+      if (selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY) {
+        if (isParentLocked) {
+          triggerPremiumModal();
+          return;
+        }
+      } else {
+        const chosen = sortedSubTopics.find((st) => st.id === selectedSubTopicId);
+        const chosenLocked = Boolean(
+          vipEnabled &&
+          (Boolean(topic.isPremium) || Boolean(chosen?.isPremium)) &&
+          !isPremiumUser &&
+          !isAdmin
+        );
+        if (chosenLocked) {
+          triggerPremiumModal();
+          return;
+        }
+      }
+    } else if (isParentLocked) {
+      triggerPremiumModal();
+      return;
+    }
+
+    onClose();
+    onStartPractice(isTestMode, hasSubTopics ? selectedSubTopicId : null);
+  };
 
   return (
     <AnimatePresence>
@@ -118,6 +272,120 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
               </div>
             </div>
 
+            {/* Sub-Topics Picker (rendered only when topic has 1+ Sub-Topics) */}
+            {hasSubTopics && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+                    Select Sub-Topic ({sortedSubTopics.length})
+                  </span>
+                  {isParentLocked && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                      <Lock className="w-3 h-3" />
+                      Premium Topic
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-0.5">
+                  {sortedSubTopics.map((st, idx) => {
+                    const isSubLocked = Boolean(
+                      vipEnabled &&
+                      (Boolean(topic.isPremium) || Boolean(st.isPremium)) &&
+                      !isPremiumUser &&
+                      !isAdmin
+                    );
+                    const isSelected = selectedSubTopicId === st.id && !isSubLocked;
+                    const stCount =
+                      Array.isArray(st.questions) && st.questions.length > 0
+                        ? st.questions.length
+                        : st.questionCount || 0;
+
+                    return (
+                      <button
+                        key={st.id || `modal-st-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          if (isSubLocked) {
+                            triggerPremiumModal();
+                          } else {
+                            setSelectedSubTopicId(st.id);
+                          }
+                        }}
+                        className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                          isSubLocked
+                            ? "bg-white dark:bg-[#241D48] border-amber-300 dark:border-amber-700/60 opacity-80"
+                            : isSelected
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA]"
+                            : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {isSubLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                              {getSubTopicDisplayName(st)}
+                            </span>
+                            {isSubLocked && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider shrink-0">
+                                Premium
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                            {stCount} {stCount === 1 ? "Question" : "Questions"}
+                          </span>
+                        </div>
+                        {isSelected && (
+                          <span className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+
+                  {unassignedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isParentLocked) {
+                          triggerPremiumModal();
+                        } else {
+                          setSelectedSubTopicId(UNASSIGNED_SUBTOPIC_KEY);
+                        }
+                      }}
+                      className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                        isParentLocked
+                          ? "bg-white dark:bg-[#241D48] border-amber-300 dark:border-amber-700/60 opacity-80"
+                          : selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY
+                          ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA]"
+                          : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                          <Layers className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
+                            General / Unassigned MCQs
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                          {unassignedCount} {unassignedCount === 1 ? "Question" : "Questions"}
+                        </span>
+                      </div>
+                      {selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY && !isParentLocked && (
+                        <span className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3" />
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Quick Notes / Summary Section */}
             <div className="p-5 rounded-2xl bg-slate-100/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
@@ -125,7 +393,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                 <span>Topic Overview & Key Objectives</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">
-                {topic.introText || topic.seoDescription || `Master all core concepts, important previous year questions, and high-yield facts for ${topic.title || "this topic"}. Practice active recall and test your preparation level.`}
+                {topic.introText || topic.seoDescription || `Master all core concepts, important previous year questions, and high-yield facts for ${getTopicDisplayName(topic)}. Practice active recall and test your preparation level.`}
               </p>
             </div>
 
@@ -136,10 +404,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                 <button
                   type="button"
                   data-testid="modal-practice-mode-btn"
-                  onClick={() => {
-                    onClose();
-                    onStartPractice(false);
-                  }}
+                  onClick={() => handleStart(false)}
                   className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-all cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -151,13 +416,13 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                         Practice Mode
                       </span>
                       <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium block truncate">
-                        No Negative · तुरंत व्याख्या
+                        No Negative · Instant Explanation
                       </span>
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 transition-colors">
                     <Play className="w-2.5 h-2.5 fill-current" />
-                    <span>शुरू करें</span>
+                    <span>Start</span>
                   </span>
                 </button>
 
@@ -165,10 +430,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                 <button
                   type="button"
                   data-testid="modal-test-mode-btn"
-                  onClick={() => {
-                    onClose();
-                    onStartPractice(true);
-                  }}
+                  onClick={() => handleStart(true)}
                   className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-all cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -180,12 +442,12 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                         Live Test Mode
                       </span>
                       <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium block truncate">
-                        टाइमर + 1/3 नेगेटिव मार्किंग
+                        Timer + 1/3 Negative Marking
                       </span>
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-bold shrink-0 transition-colors">
-                    <span>टेस्ट दें</span>
+                    <span>Take Test</span>
                     <ArrowRight className="w-3 h-3" />
                   </span>
                 </button>

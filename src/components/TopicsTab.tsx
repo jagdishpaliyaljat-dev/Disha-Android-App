@@ -10,6 +10,7 @@ import {
   UserQuestionsStore,
   Subject,
   Topic,
+  SubTopic,
   Question,
 } from "../types";
 import {
@@ -58,7 +59,11 @@ import {
   getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
+  getSubTopicDisplayName,
+  getSubTopicSecondaryTitle,
 } from "../utils/curriculumUtils";
+
+export const UNASSIGNED_SUBTOPIC_KEY = "__unassigned__";
 
 interface TopicsTabProps {
   progressStore: ProgressStore;
@@ -71,6 +76,8 @@ interface TopicsTabProps {
   onSelectChapter: (chapterId: string | null) => void;
   selectedTopicId?: string | null;
   onSelectTopic?: (topicId: string | null) => void;
+  selectedSubTopicId?: string | null;
+  onSelectSubTopic?: (subTopicId: string | null) => void;
   onStartSession: (session: MCQSession) => void;
   onOpenPDFExport?: (config?: {
     subjectId?: string | null;
@@ -123,6 +130,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   onSelectChapter,
   selectedTopicId,
   onSelectTopic,
+  selectedSubTopicId,
+  onSelectSubTopic,
   onStartSession,
   onOpenPDFExport,
   onBack,
@@ -134,11 +143,48 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 }) => {
   const [shareData, setShareData] = React.useState<ShareData | null>(null);
   const [internalSelectedTopicId, setInternalSelectedTopicId] = React.useState<string | null>(null);
+  const [internalSelectedSubTopicId, setInternalSelectedSubTopicId] = React.useState<string | null>(null);
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
+
+  const currentTopicId = selectedTopicId !== undefined ? selectedTopicId : internalSelectedTopicId;
+  const currentSubTopicId =
+    selectedSubTopicId !== undefined ? selectedSubTopicId : internalSelectedSubTopicId;
+
+  const handleSelectSubTopic = React.useCallback(
+    (subTopicId: string | null) => {
+      if (onSelectSubTopic) {
+        onSelectSubTopic(subTopicId);
+      } else {
+        setInternalSelectedSubTopicId(subTopicId);
+      }
+    },
+    [onSelectSubTopic]
+  );
+
+  const handleSelectTopic = React.useCallback(
+    (topicId: string | null) => {
+      if (onSelectTopic) {
+        onSelectTopic(topicId);
+      } else {
+        setInternalSelectedTopicId(topicId);
+      }
+      handleSelectSubTopic(null);
+    },
+    [onSelectTopic, handleSelectSubTopic]
+  );
+
+  React.useEffect(() => {
+    if (selectedSubTopicId === undefined) {
+      setInternalSelectedSubTopicId(null);
+    }
+  }, [currentTopicId, selectedSubTopicId]);
 
   useBackHandler(Boolean(shareData), () => setShareData(null));
   useBackHandler(Boolean(internalSelectedTopicId && selectedTopicId === undefined), () =>
     setInternalSelectedTopicId(null)
+  );
+  useBackHandler(Boolean(internalSelectedSubTopicId && selectedSubTopicId === undefined), () =>
+    setInternalSelectedSubTopicId(null)
   );
 
   React.useEffect(() => {
@@ -146,11 +192,6 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     window.addEventListener("disha_monetization_updated", sync);
     return () => window.removeEventListener("disha_monetization_updated", sync);
   }, []);
-
-
-
-  const currentTopicId = selectedTopicId !== undefined ? selectedTopicId : internalSelectedTopicId;
-  const handleSelectTopic = onSelectTopic || setInternalSelectedTopicId;
 
   const activeSubject = React.useMemo(() => {
     if (!selectedSubjectId) return null;
@@ -185,6 +226,22 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     if (!currentTopicId || !activeChapter) return null;
     return (activeChapter.topics || []).find((t) => t.id === currentTopicId) || null;
   }, [currentTopicId, activeChapter]);
+
+  const activeSubTopics = React.useMemo(() => {
+    if (!activeTopic || !Array.isArray(activeTopic.subTopics) || activeTopic.subTopics.length === 0) {
+      return [];
+    }
+    return [...activeTopic.subTopics].sort(
+      (a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || "")
+    );
+  }, [activeTopic]);
+
+  const activeSubTopic = React.useMemo(() => {
+    if (!currentSubTopicId || currentSubTopicId === UNASSIGNED_SUBTOPIC_KEY) return null;
+    return activeSubTopics.find((st) => st.id === currentSubTopicId) || null;
+  }, [currentSubTopicId, activeSubTopics]);
+
+  const isUnassignedBucketSelected = currentSubTopicId === UNASSIGNED_SUBTOPIC_KEY;
 
   // Single-pass O(N) memoized stats for all subjects (avoids N full store scans per render)
   const subjectStatsMap = React.useMemo(() => {
@@ -239,9 +296,164 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   }, [subjects, chapters, progressStore, questionsStore?.deletedQuestionIds]);
 
   // ─────────────────────────────────────────────────────────────
-  // LEVEL 4: SPECIFIC TOPIC VIEW (Detailed Topic Explorer)
+  // LEVEL 4 & 4.5: SUB-TOPICS EXPLORER / SPECIFIC TOPIC OR SUB-TOPIC VIEW
   // ─────────────────────────────────────────────────────────────
   if (activeTopic && activeChapter) {
+    if (activeSubTopics.length > 0) {
+      const topicQuestions = Array.isArray(activeTopic.questions) ? activeTopic.questions : [];
+      const validSubTopicIds = new Set(activeSubTopics.map((st) => st.id.toLowerCase()));
+      const unassignedQuestions = topicQuestions.filter(
+        (q) => q && (!q.subtopicId || !validSubTopicIds.has(String(q.subtopicId).toLowerCase()))
+      );
+      const subTopicAssignedSum = activeSubTopics.reduce(
+        (sum, st) =>
+          sum +
+          (Array.isArray(st.questions) && st.questions.length > 0
+            ? st.questions.length
+            : st.questionCount || 0),
+        0
+      );
+      const fallbackUnassignedCount =
+        topicQuestions.length === 0 && typeof activeTopic.questionCount === "number"
+          ? Math.max(0, activeTopic.questionCount - subTopicAssignedSum)
+          : 0;
+      const unassignedQuestionsCount =
+        topicQuestions.length > 0 ? unassignedQuestions.length : fallbackUnassignedCount;
+
+      if (activeSubTopic || (isUnassignedBucketSelected && unassignedQuestionsCount > 0)) {
+        return (
+          <TopicDetailView
+            topic={activeTopic}
+            subTopic={activeSubTopic}
+            isUnassignedBucket={isUnassignedBucketSelected}
+            activeChapter={activeChapter}
+            activeSubject={activeSubject}
+            progressStore={progressStore}
+            onBack={() => {
+              handleSelectSubTopic(null);
+            }}
+            onStartSession={onStartSession}
+          />
+        );
+      }
+
+      const isParentLocked =
+        vipEnabled && Boolean(activeTopic.isPremium) && !isPremiumUser && !isAdmin;
+
+      return (
+        <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26]" id="subtopics-explorer">
+          <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+            <div className="px-4 py-2.5 min-h-[60px] flex items-center gap-3 max-w-4xl mx-auto w-full">
+              <button
+                type="button"
+                onClick={() => handleSelectTopic(null)}
+                aria-label="Back to topics"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              >
+                <ArrowLeft className="w-4.5 h-4.5" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider truncate">
+                  {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
+                </p>
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                  {getTopicDisplayName(activeTopic)}
+                </h2>
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full space-y-3">
+            <div className="flex items-center justify-between px-0.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Sub-Topics ({activeSubTopics.length})
+              </p>
+              {isParentLocked && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                  <Lock className="w-3 h-3" />
+                  Premium Topic
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {activeSubTopics.map((subTopic, idx) => {
+                const isSubLocked =
+                  vipEnabled &&
+                  (Boolean(activeTopic.isPremium) || Boolean(subTopic.isPremium)) &&
+                  !isPremiumUser &&
+                  !isAdmin;
+                return (
+                  <SubTopicListItem
+                    key={`${subTopic.id || "subtopic"}-${idx}`}
+                    subTopic={subTopic}
+                    idx={idx}
+                    isLocked={isSubLocked}
+                    onOpenPremium={vipEnabled ? onOpenPremium : undefined}
+                    onClickSubTopic={() => handleSelectSubTopic(subTopic.id)}
+                  />
+                );
+              })}
+
+              {unassignedQuestionsCount > 0 && (
+                <motion.div
+                  whileTap={{ scale: 0.99 }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (isParentLocked) {
+                        onOpenPremium?.();
+                      } else {
+                        handleSelectSubTopic(UNASSIGNED_SUBTOPIC_KEY);
+                      }
+                    }
+                  }}
+                  onClick={() => {
+                    if (isParentLocked) {
+                      onOpenPremium?.();
+                    } else {
+                      handleSelectSubTopic(UNASSIGNED_SUBTOPIC_KEY);
+                    }
+                  }}
+                  className={`w-full bg-white dark:bg-[#1B1536] border rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-all shadow-xs ${
+                    isParentLocked
+                      ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+                      : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors truncate flex items-center gap-1.5">
+                        {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                        <span>General / Unassigned MCQs</span>
+                        {isParentLocked && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
+                            Premium
+                          </span>
+                        )}
+                      </h4>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                        {unassignedQuestionsCount}{" "}
+                        {unassignedQuestionsCount === 1 ? "Question" : "Questions"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
     return (
       <TopicDetailView
         topic={activeTopic}
@@ -587,6 +799,7 @@ function TopicListItem({
   onOpenPremium,
 }: TopicListItemProps) {
   const topicNum = idx + 1;
+  const subTopicsCount = Array.isArray(topic.subTopics) ? topic.subTopics.length : 0;
   const qCount =
     topic.questions && topic.questions.length > 0
       ? topic.questions.length
@@ -601,7 +814,11 @@ function TopicListItem({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onClickTopic();
+          if (isLocked) {
+            onOpenPremium?.();
+          } else {
+            onClickTopic();
+          }
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickTopic}
@@ -626,7 +843,9 @@ function TopicListItem({
             )}
           </h4>
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-            {qCount} {qCount === 1 ? "Question" : "Questions"}
+            {subTopicsCount > 0
+              ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
+              : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
           </p>
         </div>
       </div>
@@ -638,8 +857,86 @@ function TopicListItem({
   );
 }
 
+interface SubTopicListItemProps {
+  subTopic: SubTopic;
+  idx: number;
+  onClickSubTopic: () => void;
+  isLocked?: boolean;
+  onOpenPremium?: () => void;
+}
+
+function SubTopicListItem({
+  subTopic,
+  idx,
+  onClickSubTopic,
+  isLocked = false,
+  onOpenPremium,
+}: SubTopicListItemProps) {
+  const subNum = subTopic.number || idx + 1;
+  const qCount =
+    Array.isArray(subTopic.questions) && subTopic.questions.length > 0
+      ? subTopic.questions.length
+      : subTopic.questionCount || 0;
+  const secondary = getSubTopicSecondaryTitle(subTopic);
+
+  return (
+    <motion.div
+      whileTap={{ scale: 0.99 }}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (isLocked) {
+            onOpenPremium?.();
+          } else {
+            onClickSubTopic();
+          }
+        }
+      }}
+      onClick={isLocked ? (onOpenPremium || (() => {})) : onClickSubTopic}
+      className={`w-full bg-white dark:bg-[#1B1536] border rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-all shadow-xs ${
+        isLocked
+          ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+          : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
+      }`}
+    >
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-black text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
+          {subNum}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors font-hindi truncate flex items-center gap-1.5">
+            {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+            <span>{getSubTopicDisplayName(subTopic)}</span>
+            {isLocked && (
+              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
+                Premium
+              </span>
+            )}
+          </h4>
+          {secondary && (
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate font-hindi">
+              {secondary}
+            </p>
+          )}
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+            {qCount} {qCount === 1 ? "Question" : "Questions"}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all" />
+      </div>
+    </motion.div>
+  );
+}
+
 interface TopicDetailViewProps {
   topic: Topic;
+  subTopic?: SubTopic | null;
+  isUnassignedBucket?: boolean;
   activeChapter: Chapter;
   activeSubject: Subject | null;
   progressStore?: ProgressStore;
@@ -649,6 +946,8 @@ interface TopicDetailViewProps {
 
 function TopicDetailView({
   topic,
+  subTopic = null,
+  isUnassignedBucket = false,
   activeChapter,
   activeSubject,
   progressStore,
@@ -659,6 +958,40 @@ function TopicDetailView({
 
   const isCompleteQ = (q: any): q is Question =>
     Boolean(q && (q.text || (q as any).question) && Array.isArray(q.options) && q.options.length >= 2);
+
+  const activeSubTopicIdsSet = React.useMemo(
+    () => new Set((topic.subTopics || []).map((st) => st.id.toLowerCase())),
+    [topic.subTopics]
+  );
+
+  const filterQuestionsForScope = React.useCallback(
+    (qs: Question[]): Question[] => {
+      const complete = (qs || []).filter(isCompleteQ);
+      if (subTopic) {
+        const targetId = subTopic.id.toLowerCase();
+        return complete.filter((q) => q.subtopicId && q.subtopicId.toLowerCase() === targetId);
+      }
+      if (isUnassignedBucket) {
+        return complete.filter(
+          (q) => !q.subtopicId || !activeSubTopicIdsSet.has(String(q.subtopicId).toLowerCase())
+        );
+      }
+      return complete;
+    },
+    [subTopic, isUnassignedBucket, activeSubTopicIdsSet]
+  );
+
+  const displayTitle = subTopic
+    ? getSubTopicDisplayName(subTopic)
+    : isUnassignedBucket
+    ? "General / Unassigned MCQs"
+    : getTopicDisplayName(topic);
+  const displaySecondary = subTopic
+    ? getSubTopicSecondaryTitle(subTopic)
+    : isUnassignedBucket
+    ? getTopicDisplayName(topic)
+    : getTopicSecondaryTitle(topic);
+  const offlineBundleKey = subTopic ? subTopic.id : topic.id;
 
   const handleStartTopicMCQ = async (isTestMode: boolean = false) => {
     if (isFetching) return;
@@ -687,50 +1020,106 @@ function TopicDetailView({
     try {
       let validQuestions: Question[] = [];
 
-      if (Array.isArray(topic.questions) && topic.questions.length > 0) {
-        validQuestions = topic.questions.filter(isCompleteQ);
-      }
-
-      if (validQuestions.length === 0) {
-        const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
-        const store = loadUserQuestionsStore();
-        const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(isCompleteQ);
-        const matchingTopic = allStoreQs.filter((q) => q.topicId === topic.id || (q as any).topic === topic.id);
-        if (matchingTopic.length > 0) {
-          validQuestions = matchingTopic;
+      if (subTopic) {
+        if (Array.isArray(subTopic.questions) && subTopic.questions.length > 0) {
+          validQuestions = subTopic.questions.filter(isCompleteQ);
         }
-      }
 
-      if (validQuestions.length === 0) {
-        const { getLocalMCQsByTopic } = await import("../utils/localDatabaseEngine");
-        const localQs = await getLocalMCQsByTopic(topic.id);
-        if (localQs && localQs.length > 0) {
-          validQuestions = localQs.filter(isCompleteQ);
+        if (validQuestions.length === 0 && Array.isArray(topic.questions) && topic.questions.length > 0) {
+          validQuestions = filterQuestionsForScope(topic.questions);
         }
-      }
 
-      if (validQuestions.length === 0) {
-        const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
-        const onDemandQs = await fetchTopicQuestionsOnDemand(topic.id);
-        if (onDemandQs && onDemandQs.length > 0) {
-          validQuestions = onDemandQs.filter(isCompleteQ);
-        }
-      }
-
-      if (validQuestions.length === 0) {
-        try {
-          const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
-          const sbQs = await fetchQuestionsByTopic(topic.id);
-          if (sbQs && sbQs.length > 0) {
-            validQuestions = sbQs.filter(isCompleteQ);
+        if (validQuestions.length === 0) {
+          const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
+          const store = loadUserQuestionsStore();
+          const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])];
+          const matchingSub = filterQuestionsForScope(allStoreQs);
+          if (matchingSub.length > 0) {
+            validQuestions = matchingSub;
           }
-        } catch (sbErr) {
-          console.warn("[TopicsTab] Supabase topic fetch notice:", sbErr);
+        }
+
+        if (validQuestions.length === 0) {
+          const { getLocalMCQsBySubTopic } = await import("../utils/localDatabaseEngine");
+          const localSubQs = await getLocalMCQsBySubTopic(subTopic.id);
+          if (localSubQs && localSubQs.length > 0) {
+            validQuestions = localSubQs.filter(isCompleteQ);
+          }
+        }
+
+        if (validQuestions.length === 0) {
+          const { fetchSubTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemandSubQs = await fetchSubTopicQuestionsOnDemand(subTopic.id);
+          if (onDemandSubQs && onDemandSubQs.length > 0) {
+            validQuestions = onDemandSubQs.filter(isCompleteQ);
+          }
+        }
+
+        if (validQuestions.length === 0) {
+          try {
+            const { fetchQuestionsBySubTopic } = await import("../utils/supabaseSyncService");
+            const sbSubQs = await fetchQuestionsBySubTopic(subTopic.id);
+            if (sbSubQs && sbSubQs.length > 0) {
+              validQuestions = sbSubQs.filter(isCompleteQ);
+            }
+          } catch (sbErr) {
+            console.warn("[TopicsTab] Supabase sub-topic fetch notice:", sbErr);
+          }
+        }
+      } else {
+        if (Array.isArray(topic.questions) && topic.questions.length > 0) {
+          validQuestions = filterQuestionsForScope(topic.questions);
+        }
+
+        if (validQuestions.length === 0) {
+          const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
+          const store = loadUserQuestionsStore();
+          const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])];
+          const matchingTopic = filterQuestionsForScope(
+            allStoreQs.filter((q) => q.topicId === topic.id || (q as any).topic === topic.id)
+          );
+          if (matchingTopic.length > 0) {
+            validQuestions = matchingTopic;
+          }
+        }
+
+        if (validQuestions.length === 0) {
+          const { getLocalMCQsByTopic } = await import("../utils/localDatabaseEngine");
+          const localQs = await getLocalMCQsByTopic(topic.id);
+          if (localQs && localQs.length > 0) {
+            validQuestions = filterQuestionsForScope(localQs);
+          }
+        }
+
+        if (validQuestions.length === 0) {
+          const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemandQs = await fetchTopicQuestionsOnDemand(topic.id);
+          if (onDemandQs && onDemandQs.length > 0) {
+            validQuestions = filterQuestionsForScope(onDemandQs);
+          }
+        }
+
+        if (validQuestions.length === 0) {
+          try {
+            const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
+            const sbQs = await fetchQuestionsByTopic(topic.id);
+            if (sbQs && sbQs.length > 0) {
+              validQuestions = filterQuestionsForScope(sbQs);
+            }
+          } catch (sbErr) {
+            console.warn("[TopicsTab] Supabase topic fetch notice:", sbErr);
+          }
         }
       }
 
       if (validQuestions.length === 0) {
-        showAppToast("No questions available for this topic yet.", "info", "Topic Empty");
+        showAppToast(
+          subTopic
+            ? "No questions available for this sub-topic yet."
+            : "No questions available for this topic yet.",
+          "info",
+          subTopic ? "Sub-Topic Empty" : "Topic Empty"
+        );
         return;
       }
 
@@ -739,6 +1128,7 @@ function TopicDetailView({
         id: q.id || `topic_${topic.id}_q_${qIdx}`,
         topicId: topic.id,
         chapterId: activeChapter.id,
+        ...(subTopic ? { subtopicId: subTopic.id } : {}),
       }));
       const questionIds = extraQs.map((q) => q.id);
 
@@ -748,19 +1138,26 @@ function TopicDetailView({
           isTestMode ? "topic_tests" : "mcq_practice",
           quotaAmt,
           userProfile,
-          `${topic.id}_${isTestMode ? "test" : "mcq"}_${new Date().toISOString().slice(0, 16)}`
+          `${subTopic ? subTopic.id : topic.id}_${isTestMode ? "test" : "mcq"}_${new Date().toISOString().slice(0, 16)}`
         ).catch(() => {});
       }
 
       onStartSession({
-        title: topic.title || topic.hindiTitle || (isTestMode ? "Topic Live Test" : "Topic Practice"),
-        subtitle: isTestMode 
+        title: subTopic
+          ? getSubTopicDisplayName(subTopic)
+          : isUnassignedBucket
+          ? "General / Unassigned MCQs"
+          : topic.title || topic.hindiTitle || (isTestMode ? "Topic Live Test" : "Topic Practice"),
+        subtitle: subTopic || isUnassignedBucket
+          ? `${getTopicDisplayName(topic)} • ${isTestMode ? "Real Test Mode (1/3 Negative)" : "Sub-Topic Practice"}`
+          : isTestMode
           ? `${activeChapter.title || "Chapter"} • Real Test Mode (1/3 Negative)`
           : `${activeChapter.title || "Chapter"} • Topic Practice`,
         questionIds: questionIds,
         extraQuestions: extraQs,
         source: "topic",
         topicId: topic.id,
+        ...(subTopic ? { subtopicId: subTopic.id } : {}),
         chapterId: activeChapter.id,
         isTestMode: isTestMode,
         negativeMarking: isTestMode ? 0.33 : 0,
@@ -774,25 +1171,44 @@ function TopicDetailView({
     }
   };
 
-  const initialCount =
-    topic.questions && topic.questions.length > 0
-      ? topic.questions.length
-      : topic.questionCount || 0;
+  const scopedLocalQuestions = React.useMemo(() => {
+    if (subTopic) {
+      if (Array.isArray(subTopic.questions) && subTopic.questions.length > 0) {
+        return subTopic.questions;
+      }
+      return filterQuestionsForScope(Array.isArray(topic.questions) ? topic.questions : []);
+    }
+    return filterQuestionsForScope(Array.isArray(topic.questions) ? topic.questions : []);
+  }, [subTopic, topic.questions, filterQuestionsForScope]);
+
+  const initialCount = subTopic
+    ? scopedLocalQuestions.length > 0
+      ? scopedLocalQuestions.length
+      : subTopic.questionCount || 0
+    : isUnassignedBucket
+    ? scopedLocalQuestions.length
+    : topic.questions && topic.questions.length > 0
+    ? topic.questions.length
+    : topic.questionCount || 0;
   const [topicCount, setTopicCount] = React.useState<number>(initialCount);
 
   React.useEffect(() => {
     let isMounted = true;
-    if ((topic.questions?.length || 0) === 0) {
-      if (topic.questionCount && topic.questionCount > 0) {
-        setTopicCount(topic.questionCount);
+    if (subTopic) {
+      if (scopedLocalQuestions.length > 0) {
+        setTopicCount(scopedLocalQuestions.length);
+        return () => { isMounted = false; };
       }
-      import("../utils/localDatabaseEngine").then(({ getLocalMCQsByTopic }) => {
-        getLocalMCQsByTopic(topic.id).then((qs) => {
+      if (subTopic.questionCount && subTopic.questionCount > 0) {
+        setTopicCount(subTopic.questionCount);
+      }
+      import("../utils/localDatabaseEngine").then(({ getLocalMCQsBySubTopic }) => {
+        getLocalMCQsBySubTopic(subTopic.id).then((qs) => {
           if (isMounted && qs && qs.length > 0) {
             setTopicCount(qs.length);
           } else {
-            import("../utils/questionsStorage").then(({ fetchTopicQuestionsOnDemand }) => {
-              fetchTopicQuestionsOnDemand(topic.id).then((onDemand) => {
+            import("../utils/questionsStorage").then(({ fetchSubTopicQuestionsOnDemand }) => {
+              fetchSubTopicQuestionsOnDemand(subTopic.id).then((onDemand) => {
                 if (isMounted && onDemand && onDemand.length > 0) {
                   setTopicCount(onDemand.length);
                 }
@@ -801,17 +1217,48 @@ function TopicDetailView({
           }
         }).catch(() => {});
       });
+      return () => { isMounted = false; };
+    }
+
+    if (scopedLocalQuestions.length === 0) {
+      if (!isUnassignedBucket && topic.questionCount && topic.questionCount > 0) {
+        setTopicCount(topic.questionCount);
+      }
+      import("../utils/localDatabaseEngine").then(({ getLocalMCQsByTopic }) => {
+        getLocalMCQsByTopic(topic.id).then((qs) => {
+          const filtered = filterQuestionsForScope(qs || []);
+          if (isMounted && filtered.length > 0) {
+            setTopicCount(filtered.length);
+          } else {
+            import("../utils/questionsStorage").then(({ fetchTopicQuestionsOnDemand }) => {
+              fetchTopicQuestionsOnDemand(topic.id).then((onDemand) => {
+                const filteredOnDemand = filterQuestionsForScope(onDemand || []);
+                if (isMounted && filteredOnDemand.length > 0) {
+                  setTopicCount(filteredOnDemand.length);
+                }
+              }).catch(() => {});
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      });
     } else {
-      setTopicCount(topic.questions.length);
+      setTopicCount(scopedLocalQuestions.length);
     }
     return () => { isMounted = false; };
-  }, [topic.id, topic.questions?.length, topic.questionCount]);
+  }, [
+    topic.id,
+    topic.questionCount,
+    subTopic,
+    isUnassignedBucket,
+    scopedLocalQuestions.length,
+    filterQuestionsForScope,
+  ]);
 
   const questionCount = topicCount;
   const estimatedMinutes = questionCount > 0 ? Math.max(5, Math.ceil(questionCount * 0.8)) : 10;
 
   const topicStats = React.useMemo(() => {
-    const qs = Array.isArray(topic.questions) ? topic.questions : [];
+    const qs = scopedLocalQuestions;
     if (!progressStore || qs.length === 0) {
       return { attempted: 0, correct: 0, accuracyPct: 0, masteryPct: 0 };
     }
@@ -830,7 +1277,7 @@ function TopicDetailView({
       accuracyPct: attempted > 0 ? Math.round((correct / attempted) * 100) : 0,
       masteryPct: qs.length > 0 ? Math.round((correct / qs.length) * 100) : 0,
     };
-  }, [progressStore, topic.questions]);
+  }, [progressStore, scopedLocalQuestions]);
 
   const userProfile = loadUserProfile();
   const adminBypass = isUserAdmin(userProfile);
@@ -845,23 +1292,25 @@ function TopicDetailView({
   React.useEffect(() => {
     let active = true;
     import("../utils/indexedDbCache").then(({ getCachedQuestionBundle }) => {
-      getCachedQuestionBundle(topic.id).then((cached) => {
+      getCachedQuestionBundle(offlineBundleKey).then((cached) => {
         if (active && cached && cached.length > 0) {
           setIsDownloaded(true);
         }
       }).catch(() => {});
     });
     return () => { active = false; };
-  }, [topic.id]);
+  }, [offlineBundleKey]);
 
   const handleOfflineDownload = async () => {
     setIsDownloading(true);
     try {
-      const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+      const { fetchTopicQuestionsOnDemand, fetchSubTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
       const { saveCachedQuestionBundle } = await import("../utils/indexedDbCache");
-      const qs = await fetchTopicQuestionsOnDemand(topic.id);
+      const qs = subTopic
+        ? await fetchSubTopicQuestionsOnDemand(subTopic.id)
+        : filterQuestionsForScope(await fetchTopicQuestionsOnDemand(topic.id));
       if (qs && qs.length > 0) {
-        await saveCachedQuestionBundle(topic.id, qs);
+        await saveCachedQuestionBundle(offlineBundleKey, qs);
         setIsDownloaded(true);
       }
     } catch (err) {
@@ -894,7 +1343,7 @@ function TopicDetailView({
                 <span className="truncate text-slate-500 dark:text-slate-400">{getChapterDisplayName(activeChapter)}</span>
               </div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                {getTopicDisplayName(topic)}
+                {displayTitle}
               </h2>
             </div>
           </div>
@@ -947,11 +1396,11 @@ function TopicDetailView({
 
             <div className="relative z-10">
               <h1 className="text-lg sm:text-xl font-black text-white leading-snug tracking-tight">
-                {getTopicDisplayName(topic)}
+                {displayTitle}
               </h1>
-              {getTopicSecondaryTitle(topic) && (
+              {displaySecondary && (
                 <p className="text-xs sm:text-sm text-purple-100/95 mt-0.5 font-hindi">
-                  {getTopicSecondaryTitle(topic)}
+                  {displaySecondary}
                 </p>
               )}
               <p className="text-xs text-purple-100/80 mt-1">
@@ -1071,13 +1520,13 @@ function TopicDetailView({
                       {isPracticeLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
                     </div>
                     <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300 truncate">
-                      No Negative · तुरंत हिंदी व्याख्या
+                      No Negative · Instant Explanation
                     </p>
                   </div>
                 </div>
 
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
-                  <span>{isFetching ? "..." : "शुरू करें"}</span>
+                  <span>{isFetching ? "..." : "Start"}</span>
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
@@ -1108,13 +1557,13 @@ function TopicDetailView({
                       {isTestLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
                     </div>
                     <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300 truncate">
-                      {estimatedMinutes} Min · -⅓ Negative · रैंक कार्ड
+                      {estimatedMinutes} Min · -⅓ Negative · Rank Card
                     </p>
                   </div>
                 </div>
 
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
-                  <span>{isFetching ? "..." : "टेस्ट दें"}</span>
+                  <span>{isFetching ? "..." : "Take Test"}</span>
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>

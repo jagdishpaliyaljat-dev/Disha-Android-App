@@ -18,15 +18,21 @@ import {
   Layers,
   Zap,
   Share2,
+  Lock,
 } from "lucide-react";
 import { AddTopicModal } from "./AddTopicModal";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildChapterShareData } from "../utils/shareService";
 import { showAppToast } from "../utils/adminToast";
 import { TopicInteractionModal } from "./TopicInteractionModal";
-import { getChapterDisplayName, getTopicDisplayName } from "../utils/curriculumUtils";
+import {
+  getChapterDisplayName,
+  getTopicDisplayName,
+  getSubTopicDisplayName,
+} from "../utils/curriculumUtils";
 import { getCombinedSubjects } from "../utils/questionsStorage";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -120,9 +126,38 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
     });
   };
 
-  const handleStartTopic = async (topic: Topic, isTestMode: boolean = false) => {
-    // Check topic test vs MCQ practice access
+  const handleStartTopic = async (
+    topic: Topic,
+    isTestMode: boolean = false,
+    subtopicId?: string | null
+  ) => {
     const userProfile = loadUserProfile();
+    const vipEnabled = isVipProgramEnabled();
+    const isUnassigned = subtopicId === "__unassigned__";
+    const activeSubTopic =
+      subtopicId && !isUnassigned
+        ? (topic.subTopics || []).find((st) => st.id === subtopicId) || null
+        : null;
+
+    if (
+      vipEnabled &&
+      (Boolean(topic.isPremium) || Boolean(activeSubTopic?.isPremium)) &&
+      !isAdmin &&
+      !userProfile?.isPremium
+    ) {
+      triggerHaptic("warning");
+      window.dispatchEvent(
+        new CustomEvent("disha_open_premium_modal", {
+          detail: {
+            trigger: isTestMode ? "topic_tests" : "mcq_practice",
+            message: "Upgrade to VIP Pass to unlock Premium Topics and Sub-Topics.",
+          },
+        })
+      );
+      return;
+    }
+
+    // Check topic test vs MCQ practice access
     const featureKey = isTestMode ? "topic_tests" : "mcq_practice";
     const access = canAccess(featureKey, userProfile);
     if (!access.allowed && !isAdmin) {
@@ -131,7 +166,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         new CustomEvent("disha_open_premium_modal", {
           detail: {
             trigger: featureKey,
-            message: access.message || "दैनिक सीमा पूर्ण। असीमित अभ्यास हेतु VIP पास लें।",
+            message: access.message || "Daily limit reached. Upgrade to VIP Pass for unlimited practice.",
           },
         })
       );
@@ -140,47 +175,108 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
     trackFeatureUsage(featureKey, userProfile?.id).catch(() => {});
 
     let extraQs: Question[] = [];
+    const validSubIds = new Set((topic.subTopics || []).map((st) => st.id.toLowerCase()));
+    const scopeFilter = (qs: Question[]): Question[] => {
+      if (activeSubTopic) {
+        const target = activeSubTopic.id.toLowerCase();
+        return (qs || []).filter((q) => q && q.subtopicId && q.subtopicId.toLowerCase() === target);
+      }
+      if (isUnassigned) {
+        return (qs || []).filter(
+          (q) => q && (!q.subtopicId || !validSubIds.has(String(q.subtopicId).toLowerCase()))
+        );
+      }
+      return qs || [];
+    };
 
-    if (Array.isArray(topic.questions) && topic.questions.length > 0) {
-      extraQs = topic.questions;
+    if (activeSubTopic) {
+      if (Array.isArray(activeSubTopic.questions) && activeSubTopic.questions.length > 0) {
+        extraQs = activeSubTopic.questions;
+      } else if (Array.isArray(topic.questions) && topic.questions.length > 0) {
+        extraQs = scopeFilter(topic.questions);
+      }
+
+      if (extraQs.length === 0) {
+        try {
+          const { getLocalMCQsBySubTopic } = await import("../utils/localDatabaseEngine");
+          const local = await getLocalMCQsBySubTopic(activeSubTopic.id);
+          if (local && local.length > 0) {
+            extraQs = local as any as Question[];
+          }
+        } catch (e) {
+          console.error("Failed to fetch local MCQs for sub-topic in chapter detail view", e);
+        }
+      }
+
+      if (extraQs.length === 0) {
+        try {
+          const { fetchSubTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemand = await fetchSubTopicQuestionsOnDemand(activeSubTopic.id);
+          if (onDemand && onDemand.length > 0) {
+            extraQs = onDemand;
+          }
+        } catch (e) {
+          console.error("Failed to fetch on-demand questions for sub-topic in chapter detail view", e);
+        }
+      }
+
+      if (extraQs.length === 0) {
+        try {
+          const { fetchQuestionsBySubTopic } = await import("../utils/supabaseSyncService");
+          const fromSb = await fetchQuestionsBySubTopic(activeSubTopic.id);
+          if (fromSb && fromSb.length > 0) {
+            extraQs = fromSb;
+          }
+        } catch (e) {
+          console.error("Failed to fetch Supabase questions for sub-topic in chapter detail view", e);
+        }
+      }
+
+      if (extraQs.length === 0) {
+        extraQs = scopeFilter(allChapterQuestions.filter((q) => q.topicId === topic.id));
+      }
     } else {
-      try {
-        const { getLocalMCQsByTopic } = await import("../utils/localDatabaseEngine");
-        const local = await getLocalMCQsByTopic(topic.id);
-        if (local && local.length > 0) {
-          extraQs = local as any as Question[];
+      if (Array.isArray(topic.questions) && topic.questions.length > 0) {
+        extraQs = scopeFilter(topic.questions);
+      } else {
+        try {
+          const { getLocalMCQsByTopic } = await import("../utils/localDatabaseEngine");
+          const local = await getLocalMCQsByTopic(topic.id);
+          if (local && local.length > 0) {
+            extraQs = scopeFilter(local as any as Question[]);
+          }
+        } catch (e) {
+          console.error("Failed to fetch local MCQs for topic in chapter detail view", e);
         }
-      } catch (e) {
-        console.error("Failed to fetch local MCQs for topic in chapter detail view", e);
       }
-    }
 
-    if (extraQs.length === 0) {
-      try {
-        const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
-        const onDemand = await fetchTopicQuestionsOnDemand(topic.id);
-        if (onDemand && onDemand.length > 0) {
-          extraQs = onDemand;
+      if (extraQs.length === 0) {
+        try {
+          const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemand = await fetchTopicQuestionsOnDemand(topic.id);
+          if (onDemand && onDemand.length > 0) {
+            extraQs = scopeFilter(onDemand);
+          }
+        } catch (e) {
+          console.error("Failed to fetch on-demand questions for topic in chapter detail view", e);
         }
-      } catch (e) {
-        console.error("Failed to fetch on-demand questions for topic in chapter detail view", e);
       }
-    }
 
-    if (extraQs.length === 0) {
-      try {
-        const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
-        const fromSb = await fetchQuestionsByTopic(topic.id);
-        if (fromSb && fromSb.length > 0) {
-          extraQs = fromSb;
+      if (extraQs.length === 0) {
+        try {
+          const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
+          const fromSb = await fetchQuestionsByTopic(topic.id);
+          if (fromSb && fromSb.length > 0) {
+            extraQs = scopeFilter(fromSb);
+          }
+        } catch (e) {
+          console.error("Failed to fetch Supabase questions for topic in chapter detail view", e);
         }
-      } catch (e) {
-        console.error("Failed to fetch Supabase questions for topic in chapter detail view", e);
       }
-    }
 
-    if (extraQs.length === 0) {
-      extraQs = allChapterQuestions.filter((q) => q.topicId === topic.id);
+      if (extraQs.length === 0) {
+        extraQs = scopeFilter(allChapterQuestions.filter((q) => q.topicId === topic.id));
+      }
     }
 
     if (extraQs.length === 0) {
@@ -195,14 +291,21 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
     const questionIds = extraQs.map((q, qIdx) => q.id || `topic_${topic.id}_q_${qIdx}`);
 
     onStartSession({
-      title: topic.title || topic.hindiTitle || "Topic Practice",
-      subtitle: isTestMode
+      title: activeSubTopic
+        ? getSubTopicDisplayName(activeSubTopic)
+        : isUnassigned
+        ? "General / Unassigned MCQs"
+        : topic.title || topic.hindiTitle || "Topic Practice",
+      subtitle: activeSubTopic || isUnassigned
+        ? `${getTopicDisplayName(topic)} • ${isTestMode ? "Real Test Mode" : "Sub-Topic Practice"}`
+        : isTestMode
         ? `${topic.hindiTitle || chapter.title || "Chapter"} • Real Test Mode`
-        : (topic.hindiTitle || chapter.title || "Chapter"),
+        : topic.hindiTitle || chapter.title || "Chapter",
       questionIds: questionIds,
       extraQuestions: extraQs,
       source: "topic",
       topicId: topic.id,
+      ...(activeSubTopic ? { subtopicId: activeSubTopic.id } : {}),
       chapterId: chapter.id,
       isTestMode: isTestMode,
       negativeMarking: isTestMode ? 0.33 : 0,
@@ -260,6 +363,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
           .map((topic, index) => {
             if (!topic) return null;
             const topicNum = index + 1;
+            const subTopicsCount = Array.isArray(topic.subTopics) ? topic.subTopics.length : 0;
             const qCount =
             Array.isArray(topic.questions) && topic.questions.length > 0
               ? topic.questions.length
@@ -284,11 +388,14 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                   {topicNum}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors truncate font-hindi">
-                    {getTopicDisplayName(topic)}
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors truncate font-hindi flex items-center gap-1.5">
+                    {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                    <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mt-0.5 tabular-nums">
-                    {qCount} {qCount === 1 ? "Question" : "Questions"}
+                    {subTopicsCount > 0
+                      ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
+                      : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
                   </p>
                 </div>
               </div>
@@ -305,6 +412,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
           isOpen={Boolean(selectedTopicForModal)}
           topic={selectedTopicForModal}
           activeChapter={chapter}
+          isAdmin={isAdmin}
           onClose={() => {
             if (onSelectTopic) {
               onSelectTopic(null);
@@ -312,14 +420,14 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
               setLocalTopicForModal(null);
             }
           }}
-          onStartPractice={(isTestMode?: boolean) => {
+          onStartPractice={(isTestMode?: boolean, subtopicId?: string | null) => {
             const t = selectedTopicForModal;
             if (onSelectTopic) {
               onSelectTopic(null);
             } else {
               setLocalTopicForModal(null);
             }
-            if (t) handleStartTopic(t, Boolean(isTestMode));
+            if (t) handleStartTopic(t, Boolean(isTestMode), subtopicId);
           }}
         />
       )}
