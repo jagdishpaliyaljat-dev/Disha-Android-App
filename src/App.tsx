@@ -4076,6 +4076,7 @@ function AppContent({
               onDeleteSubject={handleDeleteSubject}
               onDeleteChapter={handleDeleteChapter}
               onDeleteSubTopic={handleDeleteSubTopic}
+              onEditSubTopic={handleEditSubTopic}
               onShowAddSubject={() => setIsAddSubjectOpen(true)}
               onShowAddChapter={(subId?: string) => {
                 setAddChapterSubjectId(subId || undefined);
@@ -4612,7 +4613,13 @@ function AppContent({
       )}
 
       {isAddQuestionsOpen && (
-        <OverlayErrorBoundary viewName="Add Questions Modal" onClose={() => setIsAddQuestionsOpen(false)}>
+        <OverlayErrorBoundary
+          viewName="Add Questions Modal"
+          onClose={() => {
+            setIsAddQuestionsOpen(false);
+            setAddQuestionsSubTopicId(undefined);
+          }}
+        >
           <AddQuestionsModal
             chapters={combinedChapters}
             subjects={combinedSubjects}
@@ -4620,7 +4627,10 @@ function AppContent({
             initialChapterId={addQuestionsChapterId}
             initialTopicId={addQuestionsTopicId}
             initialMethod={addQuestionsMethod}
-            onClose={() => setIsAddQuestionsOpen(false)}
+            onClose={() => {
+              setIsAddQuestionsOpen(false);
+              setAddQuestionsSubTopicId(undefined);
+            }}
             onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
               handleImportQuestions(questions, !!committed, cloudSynced)
             }
@@ -4641,6 +4651,7 @@ function AppContent({
               setIsManageQuestionsOpen(false);
               setAddQuestionsChapterId(chapId || undefined);
               setAddQuestionsTopicId(topId || undefined);
+              setAddQuestionsSubTopicId(undefined);
               setAddQuestionsMethod((method as any) || "paste");
               setIsAddQuestionsOpen(true);
             }}

@@ -261,6 +261,130 @@ describe("Admin AddSubTopicModal", () => {
       })
     );
   });
+
+  it("shows duplicate Sub-Topic validation error and blocks submission when title already exists in topic", async () => {
+    const onAddSubTopic = vi.fn().mockResolvedValue(undefined);
+
+    await act(async () => {
+      root.render(
+        <AddSubTopicModal
+          subjects={subjects}
+          chapters={makeChapters()}
+          initialSubjectId="sub_hist"
+          initialChapterId="ch_raj"
+          initialTopicId="top_chauhan"
+          onAddSubTopic={onAddSubTopic}
+          onClose={vi.fn()}
+        />
+      );
+    });
+
+    const titleInput = container.querySelector<HTMLInputElement>('input[placeholder*="e.g. RPSC PYQ" i]');
+    await act(async () => {
+      setInputValue(titleInput!, "ajmer chauhans");
+    });
+
+    const submitBtn = findButtonByText(container, /Create Sub-Topic/i);
+    await act(async () => {
+      submitBtn!.click();
+    });
+
+    expect(onAddSubTopic).not.toHaveBeenCalled();
+    expect(container.textContent).toMatch(/already exists in this topic/i);
+  });
+
+  it("preserves user-changed selectedTopicId when chapters prop updates after saving", async () => {
+    const baseChapters = makeChapters();
+    baseChapters[0].topics.push({
+      id: "top_guhil",
+      chapterId: "ch_raj",
+      subjectId: "sub_hist",
+      number: 2,
+      title: "Guhil",
+      hindiTitle: "गुहिल",
+      subTopics: [],
+      questions: [],
+    });
+
+    const onAddSubTopic = vi.fn().mockResolvedValue(undefined);
+
+    await act(async () => {
+      root.render(
+        <AddSubTopicModal
+          subjects={subjects}
+          chapters={baseChapters}
+          initialSubjectId="sub_hist"
+          initialChapterId="ch_raj"
+          initialTopicId="top_chauhan"
+          onAddSubTopic={onAddSubTopic}
+          onClose={vi.fn()}
+        />
+      );
+    });
+
+    const topicSelect = container.querySelector<HTMLSelectElement>("#select-subtopic-topic");
+    expect(topicSelect?.value).toBe("top_chauhan");
+
+    await act(async () => {
+      setInputValue(topicSelect!, "top_guhil");
+    });
+    expect(topicSelect?.value).toBe("top_guhil");
+
+    const titleInput = container.querySelector<HTMLInputElement>('input[placeholder*="e.g. RPSC PYQ" i]');
+    await act(async () => {
+      setInputValue(titleInput!, "Mewar PYQ");
+    });
+
+    const submitBtn = findButtonByText(container, /Create Sub-Topic/i);
+    await act(async () => {
+      submitBtn!.click();
+    });
+
+    expect(onAddSubTopic).toHaveBeenCalledWith(
+      "top_guhil",
+      expect.objectContaining({ topicId: "top_guhil", title: "Mewar PYQ" })
+    );
+
+    const updatedChapters = makeChapters();
+    updatedChapters[0].topics.push({
+      id: "top_guhil",
+      chapterId: "ch_raj",
+      subjectId: "sub_hist",
+      number: 2,
+      title: "Guhil",
+      hindiTitle: "गुहिल",
+      subTopics: [
+        {
+          id: "st_new",
+          topicId: "top_guhil",
+          chapterId: "ch_raj",
+          subjectId: "sub_hist",
+          number: 1,
+          title: "Mewar PYQ",
+          hindiTitle: "Mewar PYQ",
+          questions: [],
+        },
+      ],
+      questions: [],
+    });
+
+    await act(async () => {
+      root.render(
+        <AddSubTopicModal
+          subjects={subjects}
+          chapters={updatedChapters}
+          initialSubjectId="sub_hist"
+          initialChapterId="ch_raj"
+          initialTopicId="top_chauhan"
+          onAddSubTopic={onAddSubTopic}
+          onClose={vi.fn()}
+        />
+      );
+    });
+
+    const topicSelectAfter = container.querySelector<HTMLSelectElement>("#select-subtopic-topic");
+    expect(topicSelectAfter?.value).toBe("top_guhil");
+  });
 });
 
 describe("AdminSyllabusSection Sub-Topic Tree, Tab, Reorder, Edit, Delete & + Qs", () => {
@@ -375,6 +499,7 @@ describe("AdminSyllabusSection Sub-Topic Tree, Tab, Reorder, Edit, Delete & + Qs
     await act(async () => {
       editSubBtn!.click();
     });
+    expect(container.textContent).toContain("Edit Sub-Topic");
     const quickEditInput = container.querySelector<HTMLInputElement>('input[placeholder="e.g. Physical Geography of Rajasthan"]');
     expect(quickEditInput).toBeTruthy();
     await act(async () => {

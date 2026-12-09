@@ -106,9 +106,13 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
   });
   const [topicSearch, setTopicSearch] = useState("");
 
+  const chaptersRef = useRef(chapters);
+  chaptersRef.current = chapters;
+
   useEffect(() => {
+    const currentChapters = chaptersRef.current;
     if (initialTopicId) {
-      for (const ch of chapters) {
+      for (const ch of currentChapters) {
         const targetTopic = (ch.topics || []).find((t) => t.id === initialTopicId);
         if (targetTopic) {
           if (ch.subjectId) setSelectedSubjectId(ch.subjectId);
@@ -119,7 +123,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
       }
     }
     if (initialChapterId) {
-      const targetChap = chapters.find((c) => c.id === initialChapterId);
+      const targetChap = currentChapters.find((c) => c.id === initialChapterId);
       if (targetChap) {
         if (targetChap.subjectId) setSelectedSubjectId(targetChap.subjectId);
         setSelectedChapterId(targetChap.id);
@@ -131,7 +135,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
     if (initialSubjectId) {
       setSelectedSubjectId(initialSubjectId);
     }
-  }, [initialSubjectId, initialChapterId, initialTopicId, chapters]);
+  }, [initialSubjectId, initialChapterId, initialTopicId]);
 
   useEffect(() => {
     if (availableChapters.length > 0 && !availableChapters.some((c) => c.id === selectedChapterId)) {
@@ -355,7 +359,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="w-full sm:max-w-xl bg-white dark:bg-[#0B1220] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[92dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"
+        className="w-full sm:max-w-xl bg-white dark:bg-[#0B1220] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[92vh] max-h-[92dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800/60 shrink-0">

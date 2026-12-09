@@ -1849,7 +1849,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div className="flex items-center gap-2">
                 <Edit3 className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white capitalize">
-                  Edit {editingItem.type}
+                  Edit {editingItem.type === "subtopic" ? "Sub-Topic" : editingItem.type}
                 </h3>
               </div>
               <button

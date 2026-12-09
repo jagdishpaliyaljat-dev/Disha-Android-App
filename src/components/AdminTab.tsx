@@ -118,6 +118,7 @@ interface AdminTabProps {
   onDeleteSubject?: (subjectId: string) => Promise<void>;
   onDeleteChapter?: (chapterId: string) => Promise<void>;
   onDeleteSubTopic?: (subTopicId: string) => Promise<void>;
+  onEditSubTopic?: (subTopic: SubTopic) => Promise<void> | void;
   onBulkDeleteQuestions?: (questionIds: string[]) => Promise<void> | void;
   onLogout?: () => void;
 }
@@ -622,12 +623,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           const nextStore = deleteSubTopic(props.questionsStore, id);
           saveUserQuestionsStore(nextStore);
           props.onStoreUpdated?.(nextStore);
+          triggerAdminToast(
+            "delete",
+            "Sub-Topic Deleted",
+            `Sub-Topic "${title}" has been removed. Its MCQs remain safely in the parent Topic.`
+          );
         }
-        triggerAdminToast(
-          "delete",
-          "Sub-Topic Deleted",
-          `Sub-Topic "${title}" has been removed. Its MCQs remain safely in the parent Topic.`
-        );
       }
     } catch (e: any) {
       triggerAdminToast("error", "Delete Failed", e.message || "Could not delete from cloud.");
@@ -677,6 +678,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   };
 
   const handleEditSubTopic = async (subTop: SubTopic) => {
+    if (props.onEditSubTopic) {
+      await props.onEditSubTopic(subTop);
+      return;
+    }
     const nextStore = editSubTopic(props.questionsStore, subTop);
     saveUserQuestionsStore(nextStore);
     props.onStoreUpdated?.(nextStore);
