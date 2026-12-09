@@ -734,7 +734,7 @@
     "src/utils/questionReviewService.ts": "dec7064b3cd44fcde7c8bbe5ddd40dcb2901958dadcb26ca95ffd5f7a3dedb46",
     "src/utils/questionSimilarity.ts": "7333c1b036eec3b939c4193c1a56eb3b3f91b802299dfb68e19c0ffafcb2abc4",
     "src/utils/questionsParser.ts": "7ded6f627aa2167eefef0e32e2cbab2e495aa1ec6cfe908cf471395a0262b056",
-    "src/utils/questionsStorage.ts": "fca6ad609d0c46440ffded9bb3a0be5262153312e0d10efbe705afa2bb2ce951",
+    "src/utils/questionsStorage.ts": "9e88fb7b36fd55cbfd3ac9af15f5fd5d8ad7bf8723a562a5716bbc92a73ca73c",
     "src/utils/ratingReviewService.ts": "cc10b3e8091995cdb80931d3d2b9f854eced6359b825d6e813f58b409b607300",
     "src/utils/rbac.ts": "ba6347b6c39e67863716da981e2cecac078f88767222db505d27058837a62905",
     "src/utils/realtimeBattleService.ts": "3f9d4f63bdcb9c05c0f7e03f41f60ce9307e7703de9618c9af016765893c8eab",
@@ -758,7 +758,7 @@
     "src/utils/streakManager.ts": "bc31f5e1adbc9a23bfd87e81fc6324677fabf564c55c4f2002363a41dbb4f815",
     "src/utils/studentBackupService.ts": "4da2b3fb23eff1cefca0d746de24838a6f323616f7176db0a175a340982a336a",
     "src/utils/studentWriteBuffer.ts": "4f36a5e6a85391907aeb491fb9e000047f3c4eb1848fe2786ef7ad975205d3ac",
-    "src/utils/supabaseSyncService.ts": "29d9d53e7cae6f3149272635a3887c6b325b3b237c383f15e6a707599b8cb74c",
+    "src/utils/supabaseSyncService.ts": "b592680e06f559f85449d38401fc744359978639d48f5b283745882acbacc631",
     "src/utils/svgSanitizer.ts": "a1654b34847cd99283441a8c4b36b2109941c90db86c82256631bc7ace79b173",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "22232d142cbe1ec433403df75e198b79bd8c579cb81e731b6e98a555a3575f0b",
@@ -987,7 +987,7 @@
     "tests/subtopics-cloud-sync.test.ts": "bf72ec3f1f46de85f5880a67435cf057e162fd1227a703a4ba680ab1831a6bd3",
     "tests/subtopics-importers-and-move.test.ts": "b08a3b16361c89832ef6d568739c60cb75742bdf396c9da1873058f424197b97",
     "tests/subtopics-schema-and-sync.test.ts": "9049b59f001f1d45452f45baa832bdda85b2a4146c120a1ba753220fc5218f00",
-    "tests/subtopics-storage-and-hierarchy.test.ts": "e1e12c8bd32f20d3dbd53a116fd87e6f9e7982d7c0bab4f22c8105b96c89715b",
+    "tests/subtopics-storage-and-hierarchy.test.ts": "5f21ba8ade4cdb40816804ac32906310c79f06afb94da330b68d4ab4eb842af4",
     "tests/subtopics-student-ui.test.tsx": "cf99608eb2def039e531f9b682b1086f86479f2ae4e499e906ad01c5d7d8d8ab",
     "tests/subtopics-types-and-idb.test.ts": "f23b14503cf5249e30a68a8eca813fba174304f039c0bb87f3c82a716828f1f3",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
@@ -1003,7 +1003,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T08:08:22.729Z",
+  "lastSealedAt": "2026-12-09T08:26:13.698Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

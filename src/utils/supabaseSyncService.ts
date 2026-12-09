@@ -840,7 +840,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
     try {
       const baseQuery = supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
         .eq("subtopic_id", subtopicId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
@@ -863,7 +863,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
           year: q.year,
           difficulty: q.level || "medium",
           isUserAdded: false,
-          updatedAt: q.created_at
+          updatedAt: q.updated_at || q.created_at
         }));
 
         for (const q of normalized) {
@@ -905,7 +905,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
       // Single round-trip indexed query on (chapter_id, id) - eliminates N+1 topic query loop
       const { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
         .eq("chapter_id", chapterId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
@@ -921,12 +921,12 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
-          ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
+          subtopicId: q.subtopic_id || undefined,
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
           isUserAdded: false,
-          updatedAt: q.created_at
+          updatedAt: q.updated_at || q.created_at
         }));
 
         for (const q of normalized) {

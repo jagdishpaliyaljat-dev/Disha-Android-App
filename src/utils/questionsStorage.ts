@@ -358,16 +358,31 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       const nextTops = Array.isArray(cached.topics) && cached.topics.length ? cached.topics : (current.customTopics || []);
       const currentSubTopics = Array.isArray(current.customSubTopics) ? current.customSubTopics : [];
       const cachedSubTopics = Array.isArray(cached.subTopics) ? cached.subTopics : [];
+      const pendingOrUserSubTopicsById = new Map<string, SubTopic>();
+      currentSubTopics.forEach((s) => {
+        if (s && s.id && (s.isUserAdded || s.syncStatus === "pending")) {
+          pendingOrUserSubTopicsById.set(s.id, s);
+        }
+      });
+      const cachedIds = new Set<string>();
       const nextSubTops = (
         cachedSubTopics.length > 0
           ? [
-              ...cachedSubTopics,
+              ...cachedSubTopics.map((cs) => {
+                if (cs && cs.id) {
+                  cachedIds.add(cs.id);
+                  if (pendingOrUserSubTopicsById.has(cs.id)) {
+                    return pendingOrUserSubTopicsById.get(cs.id)!;
+                  }
+                }
+                return cs;
+              }),
               ...currentSubTopics.filter(
                 (s) =>
                   s &&
                   s.id &&
                   (s.isUserAdded || s.syncStatus === "pending") &&
-                  !cachedSubTopics.some((cs) => cs && cs.id === s.id)
+                  !cachedIds.has(s.id)
               ),
             ]
           : currentSubTopics
@@ -939,13 +954,13 @@ export function mergeQuestionsIntoStore(questionsToAdd: Question[]): UserQuestio
         const tExisting = new Date((existing as any).updatedAt || existing.createdAt || 0).getTime() || 0;
         const tIncoming = new Date((q as any).updatedAt || q.createdAt || 0).getTime() || 0;
         const incomingWins =
-          tIncoming >= tExisting ||
-          (q.isUserAdded === false &&
-            'subtopicId' in q &&
-            existing.syncStatus !== "pending" &&
-            !existing.isUserAdded);
+          tIncoming >= tExisting &&
+          !(existing.syncStatus === "pending" && q.syncStatus !== "synced");
         const merged: any = incomingWins ? { ...existing, ...q } : { ...q, ...existing };
         if (incomingWins && 'subtopicId' in q && !q.subtopicId) {
+          delete merged.subtopicId;
+          delete merged.subtopic_id;
+        } else if (!incomingWins && !existing.subtopicId) {
           delete merged.subtopicId;
           delete merged.subtopic_id;
         }

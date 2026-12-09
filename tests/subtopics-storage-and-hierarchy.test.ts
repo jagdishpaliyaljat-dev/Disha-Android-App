@@ -246,7 +246,7 @@ describe("SubTopic Storage & Hierarchy", () => {
     expect(hydrated.cloudCacheQuestions?.find((q) => q.id === "q_v5_sub")?.subtopicId).toBe("st_rpsc");
   });
 
-  it("mergeQuestionsIntoStore clears stale subtopicId when incoming server question has subtopicId: undefined", () => {
+  it("mergeQuestionsIntoStore clears stale subtopicId when newer incoming wins and blocks stale IDB cache overwrites", () => {
     const store = baseStore();
     saveUserQuestionsStore({
       ...store,
@@ -267,8 +267,8 @@ describe("SubTopic Storage & Hierarchy", () => {
           updatedAt: "2026-12-08T00:00:00.000Z",
         },
         {
-          id: "q_synced_skew",
-          text: "Skew Q",
+          id: "q_newer_moved",
+          text: "Newer Moved Q",
           options: ["A", "B", "C", "D"],
           correctIndex: 0,
           explanation: "",
@@ -276,6 +276,19 @@ describe("SubTopic Storage & Hierarchy", () => {
           chapterId: "ch_raj",
           topicId: "top_chauhan",
           subtopicId: "st_rpsc",
+          isUserAdded: false,
+          syncStatus: "synced",
+          updatedAt: "2026-12-10T00:00:00.000Z",
+        },
+        {
+          id: "q_newer_detached",
+          text: "Newer Detached Q",
+          options: ["A", "B", "C", "D"],
+          correctIndex: 0,
+          explanation: "",
+          subjectId: "sub_hist",
+          chapterId: "ch_raj",
+          topicId: "top_chauhan",
           isUserAdded: false,
           syncStatus: "synced",
           updatedAt: "2026-12-10T00:00:00.000Z",
@@ -292,7 +305,7 @@ describe("SubTopic Storage & Hierarchy", () => {
           subtopicId: "st_rpsc",
           isUserAdded: false,
           syncStatus: "pending",
-          updatedAt: "2026-12-10T00:00:00.000Z",
+          updatedAt: "2026-12-08T00:00:00.000Z",
         },
       ],
     });
@@ -312,8 +325,8 @@ describe("SubTopic Storage & Hierarchy", () => {
         updatedAt: "2026-12-09T00:00:00.000Z",
       },
       {
-        id: "q_synced_skew",
-        text: "Skew Q",
+        id: "q_newer_moved",
+        text: "Stale Cached Text",
         options: ["A", "B", "C", "D"],
         correctIndex: 0,
         explanation: "",
@@ -322,7 +335,20 @@ describe("SubTopic Storage & Hierarchy", () => {
         topicId: "top_chauhan",
         subtopicId: undefined,
         isUserAdded: false,
-        updatedAt: "2026-12-09T00:00:00.000Z",
+        updatedAt: "2026-12-08T00:00:00.000Z",
+      },
+      {
+        id: "q_newer_detached",
+        text: "Stale Cached Detached",
+        options: ["A", "B", "C", "D"],
+        correctIndex: 0,
+        explanation: "",
+        subjectId: "sub_hist",
+        chapterId: "ch_raj",
+        topicId: "top_chauhan",
+        subtopicId: "st_old_cache",
+        isUserAdded: false,
+        updatedAt: "2026-12-08T00:00:00.000Z",
       },
       {
         id: "q_local_pending",
@@ -340,22 +366,26 @@ describe("SubTopic Storage & Hierarchy", () => {
     ]);
 
     const newerQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_synced_newer")!;
-    const skewQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_synced_skew")!;
+    const movedQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_newer_moved")!;
+    const detachedQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_newer_detached")!;
     const pendingQ = updated.cloudCacheQuestions?.find((q) => q.id === "q_local_pending")!;
     expect(newerQ.subtopicId).toBeUndefined();
     expect("subtopicId" in newerQ).toBe(false);
-    expect(skewQ.subtopicId).toBeUndefined();
-    expect("subtopicId" in skewQ).toBe(false);
+    expect(movedQ.subtopicId).toBe("st_rpsc");
+    expect(movedQ.text).toBe("Newer Moved Q");
+    expect(detachedQ.subtopicId).toBeUndefined();
+    expect("subtopicId" in detachedQ).toBe(false);
     expect(pendingQ.subtopicId).toBe("st_rpsc");
   });
 
-  it("hydrateUserQuestionsStoreFromIndexedDB preserves pending and user-added customSubTopics when cached.subTopics is non-empty", async () => {
+  it("hydrateUserQuestionsStoreFromIndexedDB preserves pending and user-added customSubTopics including pending edits on cached IDs", async () => {
     const store = baseStore();
     saveUserQuestionsStore({
       ...store,
       customSubTopics: [
         { id: "st_pending", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 1, title: "Pending", hindiTitle: "Pending", questions: [], syncStatus: "pending" },
         { id: "st_user_added", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 2, title: "User Added", hindiTitle: "User Added", questions: [], isUserAdded: true },
+        { id: "st_cached", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 4, title: "Edited Pending Title", hindiTitle: "Edited Pending Title", questions: [], syncStatus: "pending" },
         { id: "st_stale_synced", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 3, title: "Stale", hindiTitle: "Stale", questions: [], isUserAdded: false, syncStatus: "synced" },
       ],
       cloudCacheQuestions: store.customQuestions,
@@ -368,7 +398,7 @@ describe("SubTopic Storage & Hierarchy", () => {
       chapters: store.customChapters || [],
       topics: store.customTopics || [],
       subTopics: [
-        { id: "st_cached", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 1, title: "Cached", hindiTitle: "Cached", questions: [], isUserAdded: false, syncStatus: "synced" },
+        { id: "st_cached", topicId: "top_chauhan", chapterId: "ch_raj", subjectId: "sub_hist", number: 1, title: "Stale Cached Title", hindiTitle: "Stale Cached Title", questions: [], isUserAdded: false, syncStatus: "synced" },
       ],
       questions: store.customQuestions,
       cachedAt: Date.now(),
@@ -381,5 +411,6 @@ describe("SubTopic Storage & Hierarchy", () => {
     expect(ids).toContain("st_pending");
     expect(ids).toContain("st_user_added");
     expect(ids).not.toContain("st_stale_synced");
+    expect(hydrated.customSubTopics?.find((s) => s.id === "st_cached")?.title).toBe("Edited Pending Title");
   });
 });
