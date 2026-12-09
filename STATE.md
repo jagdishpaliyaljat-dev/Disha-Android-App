@@ -345,6 +345,10 @@ Last updated: 2026-12-01 02:35 by Monetization & Revenue Intelligence Specialist
   1. `code-lock.manifest.json`: Added `lockedGroups.dishaAiSystem` (`21` frozen files, tag `locked-disha-ai-v1.0.170`).
   2. `package.json`: Added `lock:verify-ai` (`node scripts/code_lock.mjs verify --group dishaAiSystem`).
   3. `.agent/rules/20-codebase-lock.md` & `tests/code-lock.test.ts`: Documented Rule 6 (`DISHA AI SYSTEM COMPLETELY LOCKED`), listed protected shared wiring files, and added SHA-256 integrity test for `lockedGroups.dishaAiSystem`.
+- 2026-12-09 (Disha AI Guest Chat Support — Unlocked `dishaAiSystem` by User Approval): User explicitly authorized unlocking `dishaAiSystem` to allow Guest / unauthenticated students to chat with Disha AI Tutor (fixing `"Valid signed-in account required for AI chat"`):
+  1. `supabase/functions/ai-gateway/index.ts`: Updated `action === "chat"` to allow Guest / unauthenticated requests carrying `apikey` or `Authorization` (using JWT `user:<id>` with `30 req/min` when signed in, falling back to `guest:<clientIp>` with `GUEST_CHAT_MAX_REQ = 12 req/min` and bounded `chatHits` pruning), while keeping all admin actions strictly gated behind `isAuthorizedAdmin(adminClient, req)`.
+  2. `tests/disha-ai-android10-and-ui.test.tsx`: Added invariant check for Guest chat + IP rate limit + admin auth guard; re-sealed ONLY `supabase/functions/ai-gateway/index.ts` and `tests/disha-ai-android10-and-ui.test.tsx` (`node scripts/code_lock.mjs seal --unlock-group dishaAiSystem ...`).
+  3. Live-deployment status: NOT YET DEPLOYED (`ai-gateway` live probe still returned `HTTP 401` because Supabase MCP / `SUPABASE_ACCESS_TOKEN` is unavailable in this Termux session — requires `supabase functions deploy ai-gateway --no-verify-jwt` or enabling Supabase MCP).
 
 ## Open questions for user
 - Run a quick end-to-end Live Battle smoke check on Android (`v1.0.161` / `versionCode 145`) after installing the signed release APK.

@@ -50,17 +50,23 @@ function maskKey(key: string): string {
 // Simple per-instance sliding window rate limit for chat
 const CHAT_WINDOW_MS = 60_000;
 const CHAT_MAX_REQ = 30;
+const GUEST_CHAT_MAX_REQ = 12;
 const chatHits = new Map<string, { start: number; count: number }>();
 
-function isChatRateLimited(key: string): boolean {
+function isChatRateLimited(key: string, maxReq = CHAT_MAX_REQ): boolean {
   const now = Date.now();
+  if (chatHits.size > 5000) {
+    for (const [k, v] of chatHits.entries()) {
+      if (now - v.start > CHAT_WINDOW_MS) chatHits.delete(k);
+    }
+  }
   const entry = chatHits.get(key);
   if (!entry || now - entry.start > CHAT_WINDOW_MS) {
     chatHits.set(key, { start: now, count: 1 });
     return false;
   }
   entry.count += 1;
-  return entry.count > CHAT_MAX_REQ;
+  return entry.count > maxReq;
 }
 
 async function isAuthorizedAdmin(adminClient: any, req: Request): Promise<{ ok: boolean; status: number; user?: any; error?: string }> {
@@ -375,20 +381,47 @@ Deno.serve(async (req: Request) => {
 
   const action = String(body?.action || "chat").trim();
 
-  // ---- Authenticated Student / Admin AI Chat Proxy (never exposes keys) ----
+  // ---- Student (Signed-in or Guest) / Admin AI Chat Proxy (never exposes keys) ----
   if (action === "chat") {
     const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    if (!token) {
+    const apiKeyHeader = (req.headers.get("apikey") || "").trim();
+    if (!token && !apiKeyHeader) {
       return json({ error: "Authentication required for AI chat" }, 401);
     }
-    const { data: chatAuthData, error: chatAuthErr } = await adminClient.auth.getUser(token);
-    const chatUser = chatAuthData?.user;
-    if (chatAuthErr || !chatUser || chatUser.is_anonymous) {
-      return json({ error: "Valid signed-in account required for AI chat" }, 401);
+
+    let rateLimitKey = "";
+    let rateLimitMax = GUEST_CHAT_MAX_REQ;
+
+    // Identify signed-in Supabase user when a JWT bearer token is provided;
+    // otherwise allow Guest / unauthenticated student chat with stricter IP rate limiting.
+    if (token && token.split(".").length === 3) {
+      try {
+        const { data: chatAuthData, error: chatAuthErr } = await adminClient.auth.getUser(token);
+        const chatUser = chatAuthData?.user;
+        if (!chatAuthErr && chatUser && !chatUser.is_anonymous) {
+          rateLimitKey = `user:${chatUser.id}`;
+          rateLimitMax = CHAT_MAX_REQ;
+        }
+      } catch {
+        // Fallback to guest rate-limit key if JWT verification fails or token expired
+      }
     }
 
-    if (isChatRateLimited(chatUser.id)) {
+    if (!rateLimitKey) {
+      const clientIp = String(
+        req.headers.get("x-forwarded-for") ||
+        req.headers.get("cf-connecting-ip") ||
+        req.headers.get("x-real-ip") ||
+        "guest"
+      )
+        .split(",")[0]
+        .trim() || "guest";
+      rateLimitKey = `guest:${clientIp}`;
+      rateLimitMax = GUEST_CHAT_MAX_REQ;
+    }
+
+    if (isChatRateLimited(rateLimitKey, rateLimitMax)) {
       return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
     }
 

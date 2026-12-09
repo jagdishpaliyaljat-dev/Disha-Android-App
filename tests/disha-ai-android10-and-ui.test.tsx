@@ -173,4 +173,12 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     expect(gatewaySrc).toContain('returned an empty response');
     expect(gatewaySrc).toContain('!String(result?.text || "").trim()');
   });
+
+  it('allows Guest / unauthenticated student chat on ai-gateway with IP rate limiting while keeping admin actions protected', () => {
+    const gatewaySrc = fs.readFileSync(path.join(REPO_ROOT, 'supabase/functions/ai-gateway/index.ts'), 'utf8');
+    expect(gatewaySrc).not.toContain('Valid signed-in account required for AI chat');
+    expect(gatewaySrc).toContain('GUEST_CHAT_MAX_REQ');
+    expect(gatewaySrc).toContain('guest:${clientIp}');
+    expect(gatewaySrc).toContain('const authCheck = await isAuthorizedAdmin(adminClient, req);');
+  });
 });
