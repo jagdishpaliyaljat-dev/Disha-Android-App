@@ -9,15 +9,17 @@ import {
   Search, Stethoscope, BarChart3, Sun, Moon, Layers, Wrench,
   CreditCard, Wallet, Crown
 } from "lucide-react";
-import { Subject, Chapter, Topic, UserQuestionsStore, UserProfile } from "../types";
+import { Subject, Chapter, Topic, SubTopic, UserQuestionsStore, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   deleteSubject,
   deleteChapter,
   deleteTopic,
+  deleteSubTopic,
   editSubject,
   editChapter,
   editTopic,
+  editSubTopic,
   saveUserQuestionsStore,
   loadUserQuestionsStore,
   editQuestionInStore,
@@ -102,8 +104,9 @@ interface AdminTabProps {
   onShowAddSubject: () => void;
   onShowAddChapter: (subjectId?: string) => void;
   onShowAddTopic: (subjectId?: string, chapterId?: string) => void;
+  onShowAddSubTopic?: (subjectId?: string, chapterId?: string, topicId?: string) => void;
   onShowManageSyllabus: () => void;
-  onShowAddQuestions: (chapterId?: string, topicId?: string, subjectId?: string, initialMethod?: "json" | "file" | "paste" | "manual") => void;
+  onShowAddQuestions: (chapterId?: string, topicId?: string, subjectId?: string, initialMethod?: "json" | "file" | "paste" | "manual", subtopicId?: string) => void;
   onShowManageQuestions: () => void;
   onShowAIImport?: () => void;
   onShowHTMLImport?: () => void;
@@ -114,6 +117,7 @@ interface AdminTabProps {
   onExitAdmin?: () => void;
   onDeleteSubject?: (subjectId: string) => Promise<void>;
   onDeleteChapter?: (chapterId: string) => Promise<void>;
+  onDeleteSubTopic?: (subTopicId: string) => Promise<void>;
   onBulkDeleteQuestions?: (questionIds: string[]) => Promise<void> | void;
   onLogout?: () => void;
 }
@@ -325,12 +329,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     userEmail: string | null;
   }>({ checked: false, hasActiveSession: false, userEmail: null });
 
-  const [syllabusViewTab, setSyllabusViewTab] = React.useState<"tree" | "subjects" | "chapters" | "topics">("tree");
+  const [syllabusViewTab, setSyllabusViewTab] = React.useState<"tree" | "subjects" | "chapters" | "topics" | "subtopics">("tree");
   const [deleteConfirmTarget, setDeleteConfirmTarget] = React.useState<{
-    type: "subject" | "chapter" | "topic";
+    type: "subject" | "chapter" | "topic" | "subtopic";
     id: string;
     title: string;
     chapterId?: string;
+    topicId?: string;
   } | null>(null);
   const [isDeletingCloud, setIsDeletingCloud] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
@@ -606,6 +611,23 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         saveUserQuestionsStore(nextStore);
         props.onStoreUpdated?.(nextStore);
         triggerAdminToast("delete", "Topic Deleted", `Topic "${title}" has been removed.`);
+      } else if (type === "subtopic") {
+        if (props.onDeleteSubTopic) {
+          await props.onDeleteSubTopic(id);
+        } else {
+          try {
+            const { deleteSubTopicFromSupabase } = await import("../utils/supabaseSyncService");
+            await deleteSubTopicFromSupabase(id);
+          } catch {}
+          const nextStore = deleteSubTopic(props.questionsStore, id);
+          saveUserQuestionsStore(nextStore);
+          props.onStoreUpdated?.(nextStore);
+        }
+        triggerAdminToast(
+          "delete",
+          "Sub-Topic Deleted",
+          `Sub-Topic "${title}" has been removed. Its MCQs remain safely in the parent Topic.`
+        );
       }
     } catch (e: any) {
       triggerAdminToast("error", "Delete Failed", e.message || "Could not delete from cloud.");
@@ -648,6 +670,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     try {
       const { saveTopicToSupabase } = await import("../utils/supabaseSyncService");
       const res = await saveTopicToSupabase(top);
+      if (!res.cloudSynced) {
+        triggerAdminToast("info", "Saved Locally", res.message);
+      }
+    } catch {}
+  };
+
+  const handleEditSubTopic = async (subTop: SubTopic) => {
+    const nextStore = editSubTopic(props.questionsStore, subTop);
+    saveUserQuestionsStore(nextStore);
+    props.onStoreUpdated?.(nextStore);
+    try {
+      const { saveSubTopicToSupabase } = await import("../utils/supabaseSyncService");
+      const res = await saveSubTopicToSupabase(subTop);
       if (!res.cloudSynced) {
         triggerAdminToast("info", "Saved Locally", res.message);
       }
@@ -1133,6 +1168,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       onShowAddSubject={props.onShowAddSubject}
                       onShowAddChapter={props.onShowAddChapter}
                       onShowAddTopic={props.onShowAddTopic}
+                      onShowAddSubTopic={props.onShowAddSubTopic}
                       onShowAddQuestions={props.onShowAddQuestions}
                       onShowManageSyllabus={props.onShowManageSyllabus}
                       onShowManageExamCategories={props.onShowManageExamCategories}
@@ -1145,9 +1181,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       promptDeleteTopic={(topicId, topicTitle, chapterId) => {
                         setDeleteConfirmTarget({ type: "topic", id: topicId, title: topicTitle, chapterId });
                       }}
+                      promptDeleteSubTopic={(subTopicId, subTopicTitle, topicId) => {
+                        setDeleteConfirmTarget({ type: "subtopic", id: subTopicId, title: subTopicTitle, topicId });
+                      }}
                       onEditSubject={handleEditSubject}
                       onEditChapter={handleEditChapter}
                       onEditTopic={handleEditTopic}
+                      onEditSubTopic={handleEditSubTopic}
                       isDeletingCloud={isDeletingCloud}
                       syllabusViewTab={syllabusViewTab}
                       setSyllabusViewTab={setSyllabusViewTab}
@@ -2021,6 +2061,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             ? "Delete Subject from Supabase"
             : deleteConfirmTarget?.type === "topic"
             ? "Delete Topic from Supabase"
+            : deleteConfirmTarget?.type === "subtopic"
+            ? "Delete Sub-Topic from Supabase"
             : "Delete Chapter from Supabase"
         }
         message={
@@ -2028,6 +2070,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             ? `Are you sure you want to delete subject "${deleteConfirmTarget?.title}"? This will delete the subject and its associated chapters/topics from Supabase Database.`
             : deleteConfirmTarget?.type === "topic"
             ? `Are you sure you want to delete topic "${deleteConfirmTarget?.title}"? This will delete the topic and its associated questions from Supabase Database.`
+            : deleteConfirmTarget?.type === "subtopic"
+            ? `Are you sure you want to delete sub-topic "${deleteConfirmTarget?.title}"? Its MCQs will NOT be deleted and will remain safely in the parent Topic.`
             : `Are you sure you want to delete chapter "${deleteConfirmTarget?.title}"? This will delete the chapter and its associated topics/questions from Supabase Database.`
         }
         confirmText="Confirm Delete"

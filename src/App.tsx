@@ -11,6 +11,7 @@ import {
   Subject,
   Chapter,
   Topic,
+  SubTopic,
   Question,
   QuestionProgress,
   ProgressStore,
@@ -131,6 +132,9 @@ import {
   deleteChapter, 
   editTopic, 
   deleteTopic, 
+  addSubTopic,
+  editSubTopic,
+  deleteSubTopic,
   bulkDeleteQuestions, 
   bulkMoveQuestions 
 } from './utils/questionsStorage';
@@ -238,6 +242,7 @@ const ExamPaperAnalyzerModal = safeLazy<typeof import('./components/analyzer/Exa
 const AddSubjectModal = safeLazy<typeof import('./components/AddSubjectModal').AddSubjectModal>(() => import('./components/AddSubjectModal'), 'AddSubjectModal');
 const AddChapterModal = safeLazy<typeof import('./components/AddChapterModal').AddChapterModal>(() => import('./components/AddChapterModal'), 'AddChapterModal');
 const AddTopicModal = safeLazy<typeof import('./components/AddTopicModal').AddTopicModal>(() => import('./components/AddTopicModal'), 'AddTopicModal');
+const AddSubTopicModal = safeLazy<typeof import('./components/AddSubTopicModal').AddSubTopicModal>(() => import('./components/AddSubTopicModal'), 'AddSubTopicModal');
 const AddQuestionsModal = safeLazy<typeof import('./components/AddQuestionsModal').AddQuestionsModal>(() => import('./components/AddQuestionsModal'), 'AddQuestionsModal');
 const ManageSyllabusModal = safeLazy<typeof import('./components/ManageSyllabusModal').ManageSyllabusModal>(() => import('./components/ManageSyllabusModal'), 'ManageSyllabusModal');
 const ManageQuestionsModal = safeLazy<typeof import('./components/ManageQuestionsModal').ManageQuestionsModal>(() => import('./components/ManageQuestionsModal'), 'ManageQuestionsModal');
@@ -1498,11 +1503,16 @@ function AppContent({
   const [isAddTopicOpen, setIsAddTopicOpen] = React.useState(false);
   const [addTopicSubjectId, setAddTopicSubjectId] = React.useState<string | undefined>(undefined);
   const [addTopicChapterId, setAddTopicChapterId] = React.useState<string | undefined>(undefined);
+  const [isAddSubTopicOpen, setIsAddSubTopicOpen] = React.useState(false);
+  const [addSubTopicSubjectId, setAddSubTopicSubjectId] = React.useState<string | undefined>(undefined);
+  const [addSubTopicChapterId, setAddSubTopicChapterId] = React.useState<string | undefined>(undefined);
+  const [addSubTopicTopicId, setAddSubTopicTopicId] = React.useState<string | undefined>(undefined);
   const [isManageSyllabusOpen, setIsManageSyllabusOpen] = React.useState(false);
   const [isAddQuestionsOpen, setIsAddQuestionsOpen] = React.useState(false);
   const [addQuestionsChapterId, setAddQuestionsChapterId] = React.useState<string | undefined>(undefined);
   const [addQuestionsTopicId, setAddQuestionsTopicId] = React.useState<string | undefined>(undefined);
   const [addQuestionsSubjectId, setAddQuestionsSubjectId] = React.useState<string | undefined>(undefined);
+  const [addQuestionsSubTopicId, setAddQuestionsSubTopicId] = React.useState<string | undefined>(undefined);
   const [addQuestionsMethod, setAddQuestionsMethod] = React.useState<"json" | "file" | "paste" | "manual">("paste");
   const [isManageQuestionsOpen, setIsManageQuestionsOpen] = React.useState(false);
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = React.useState(false);
@@ -3175,6 +3185,91 @@ function AppContent({
 
   // Curriculum handlers are now managed by useCurriculumManager
 
+  const handleAddSubTopic = React.useCallback(async (topicId: string, newSubTopic: SubTopic) => {
+    const subTopicToSave: SubTopic = {
+      ...newSubTopic,
+      topicId: topicId || newSubTopic.topicId,
+      isUserAdded: true,
+    };
+    addToast('info', 'Saving...', 'Saving sub-topic...');
+    const { saveSubTopicToSupabase } = await import('./utils/supabaseSyncService');
+    const res = await saveSubTopicToSupabase(subTopicToSave);
+    if (res.success) {
+      setQuestionsStore((prev) => {
+        const nextStore = addSubTopic(prev, subTopicToSave, topicId);
+        saveUserQuestionsStore(nextStore);
+        return nextStore;
+      });
+      if (res.cloudSynced) {
+        addToast('success', 'Backend Sync Success', res.message);
+        triggerDatabaseSavedToast({
+          title: 'Sub-Topic Saved!',
+          message: `Sub-Topic "${subTopicToSave.title || subTopicToSave.hindiTitle}" saved to Supabase and live!`,
+          itemName: subTopicToSave.title,
+        });
+      } else {
+        addToast('info', 'Saved Locally', res.message);
+      }
+    } else {
+      addToast('error', 'Save Error', res.message);
+      throw new Error(res.message);
+    }
+  }, [setQuestionsStore, addToast]);
+
+  const handleEditSubTopic = React.useCallback(async (updatedSubTopic: SubTopic) => {
+    const subTopicToSave: SubTopic = {
+      ...updatedSubTopic,
+      isUserAdded: true,
+    };
+    addToast('info', 'Saving...', 'Saving sub-topic...');
+    const { saveSubTopicToSupabase } = await import('./utils/supabaseSyncService');
+    const res = await saveSubTopicToSupabase(subTopicToSave);
+    if (res.success) {
+      setQuestionsStore((prev) => {
+        const nextStore = editSubTopic(prev, subTopicToSave);
+        saveUserQuestionsStore(nextStore);
+        return nextStore;
+      });
+      if (res.cloudSynced) {
+        addToast('success', 'Backend Sync Success', res.message);
+        triggerDatabaseSavedToast({
+          title: 'Sub-Topic Updated!',
+          message: `Sub-Topic "${subTopicToSave.title || subTopicToSave.hindiTitle}" updated in Supabase!`,
+          itemName: subTopicToSave.title,
+        });
+      } else {
+        addToast('info', 'Saved Locally', res.message);
+      }
+    } else {
+      addToast('error', 'Save Error', res.message);
+    }
+  }, [setQuestionsStore, addToast]);
+
+  const handleDeleteSubTopic = React.useCallback(async (subTopicId: string) => {
+    addToast('info', 'Deleting...', 'Deleting sub-topic...');
+    const { deleteSubTopicFromSupabase } = await import('./utils/supabaseSyncService');
+    const res = await deleteSubTopicFromSupabase(subTopicId);
+    if (res.success) {
+      setQuestionsStore((prev) => {
+        const nextStore = deleteSubTopic(prev, subTopicId);
+        saveUserQuestionsStore(nextStore);
+        return nextStore;
+      });
+      if (res.cloudSynced) {
+        addToast('success', 'Backend Sync Success', res.message);
+        triggerAdminToast(
+          'delete',
+          'Sub-Topic Removed',
+          'The sub-topic was removed and its MCQs remain safely in the parent Topic.'
+        );
+      } else {
+        addToast('info', 'Deleted Locally', res.message);
+      }
+    } else {
+      addToast('error', 'Delete Error', res.message);
+    }
+  }, [setQuestionsStore, addToast]);
+
   const handleImportQuestions = async (newQuestions: Question[], alreadyCommitted: boolean = false, cloudSynced?: boolean) => {
     const isConfirmedCloudSynced =
       alreadyCommitted &&
@@ -3980,6 +4075,7 @@ function AppContent({
               }}
               onDeleteSubject={handleDeleteSubject}
               onDeleteChapter={handleDeleteChapter}
+              onDeleteSubTopic={handleDeleteSubTopic}
               onShowAddSubject={() => setIsAddSubjectOpen(true)}
               onShowAddChapter={(subId?: string) => {
                 setAddChapterSubjectId(subId || undefined);
@@ -3990,11 +4086,18 @@ function AppContent({
                 setAddTopicChapterId(chapId || undefined);
                 setIsAddTopicOpen(true);
               }}
+              onShowAddSubTopic={(subId?: string, chapId?: string, topId?: string) => {
+                setAddSubTopicSubjectId(subId || undefined);
+                setAddSubTopicChapterId(chapId || undefined);
+                setAddSubTopicTopicId(topId || undefined);
+                setIsAddSubTopicOpen(true);
+              }}
               onShowManageSyllabus={() => setIsManageSyllabusOpen(true)}
-              onShowAddQuestions={(chapId?: string, topId?: string, subId?: string, method?: any) => {
+              onShowAddQuestions={(chapId?: string, topId?: string, subId?: string, method?: any, subtopicId?: string) => {
                 setAddQuestionsChapterId(chapId || undefined);
                 setAddQuestionsTopicId(topId || undefined);
                 setAddQuestionsSubjectId(subId || undefined);
+                setAddQuestionsSubTopicId(subtopicId || undefined);
                 setAddQuestionsMethod((method as any) || "paste");
                 setIsAddQuestionsOpen(true);
               }}
@@ -4463,6 +4566,20 @@ function AppContent({
               setAddChapterSubjectId(subId || undefined);
               setIsAddChapterOpen(true);
             }}
+          />
+        </OverlayErrorBoundary>
+      )}
+
+      {isAddSubTopicOpen && (
+        <OverlayErrorBoundary viewName="Add Sub-Topic Modal" onClose={() => setIsAddSubTopicOpen(false)}>
+          <AddSubTopicModal
+            subjects={combinedSubjects}
+            chapters={combinedChapters}
+            initialSubjectId={addSubTopicSubjectId}
+            initialChapterId={addSubTopicChapterId}
+            initialTopicId={addSubTopicTopicId}
+            onAddSubTopic={(topId: string, subTopic: SubTopic) => handleAddSubTopic(topId, subTopic)}
+            onClose={() => setIsAddSubTopicOpen(false)}
           />
         </OverlayErrorBoundary>
       )}

@@ -22,8 +22,9 @@ import {
   ArrowUpDown,
   Maximize2,
   Minimize2,
+  ListTree,
 } from "lucide-react";
-import { Subject, Chapter, Topic, UserQuestionsStore } from "../../types";
+import { Subject, Chapter, Topic, SubTopic, UserQuestionsStore } from "../../types";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import {
   getSubjectDisplayName,
@@ -32,18 +33,23 @@ import {
   getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
+  getSubTopicDisplayName,
+  getSubTopicSecondaryTitle,
 } from "../../utils/curriculumUtils";
 import {
   saveUserQuestionsStore,
   editSubject,
   editChapter,
   editTopic,
+  editSubTopic,
+  deleteSubTopic,
 } from "../../utils/questionsStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
 import {
   saveSubjectToSupabase,
   saveChapterToSupabase,
   saveTopicToSupabase,
+  saveSubTopicToSupabase,
 } from "../../utils/supabaseSyncService";
 
 export interface AdminSyllabusSectionProps {
@@ -54,18 +60,21 @@ export interface AdminSyllabusSectionProps {
   onShowAddSubject: () => void;
   onShowAddChapter: (subjectId?: string) => void;
   onShowAddTopic: (subjectId?: string, chapterId?: string) => void;
-  onShowAddQuestions?: (chapterId?: string, topicId?: string, subjectId?: string, method?: any) => void;
+  onShowAddSubTopic?: (subjectId?: string, chapterId?: string, topicId?: string) => void;
+  onShowAddQuestions?: (chapterId?: string, topicId?: string, subjectId?: string, method?: any, subtopicId?: string) => void;
   onShowManageSyllabus: () => void;
   onShowManageExamCategories: () => void;
   promptDeleteSubject: (id: string, title: string) => void;
   promptDeleteChapter: (id: string, title: string) => void;
   promptDeleteTopic?: (id: string, title: string, chapterId?: string) => void;
+  promptDeleteSubTopic?: (id: string, title: string, topicId?: string) => void;
   onEditSubject?: (subject: Subject) => void;
   onEditChapter?: (chapter: Chapter) => void;
   onEditTopic?: (topic: Topic) => void;
+  onEditSubTopic?: (subTopic: SubTopic) => void;
   isDeletingCloud: boolean;
-  syllabusViewTab: "tree" | "subjects" | "chapters" | "topics";
-  setSyllabusViewTab: (tab: "tree" | "subjects" | "chapters" | "topics") => void;
+  syllabusViewTab: "tree" | "subjects" | "chapters" | "topics" | "subtopics";
+  setSyllabusViewTab: (tab: "tree" | "subjects" | "chapters" | "topics" | "subtopics") => void;
 }
 
 export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.memo((props) => {
@@ -77,15 +86,18 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     onShowAddSubject,
     onShowAddChapter,
     onShowAddTopic,
+    onShowAddSubTopic,
     onShowAddQuestions,
     onShowManageSyllabus,
     onShowManageExamCategories,
     promptDeleteSubject,
     promptDeleteChapter,
     promptDeleteTopic,
+    promptDeleteSubTopic,
     onEditSubject,
     onEditChapter,
     onEditTopic,
+    onEditSubTopic,
     isDeletingCloud,
     syllabusViewTab,
     setSyllabusViewTab,
@@ -97,19 +109,21 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
 
   // Tree expansion state: collapsed by default for instant mount on large syllabi
   const [expandedSubjects, setExpandedSubjects] = React.useState<Record<string, boolean>>({});
-
   const [expandedChapters, setExpandedChapters] = React.useState<Record<string, boolean>>({});
+  const [expandedTopics, setExpandedTopics] = React.useState<Record<string, boolean>>({});
   const [visibleChaptersLimit, setVisibleChaptersLimit] = React.useState(40);
   const [visibleTopicsLimit, setVisibleTopicsLimit] = React.useState(40);
+  const [visibleSubTopicsLimit, setVisibleSubTopicsLimit] = React.useState(40);
 
   // Inline Quick Edit state
   const [editingItem, setEditingItem] = React.useState<{
-    type: "subject" | "chapter" | "topic";
+    type: "subject" | "chapter" | "topic" | "subtopic";
     id: string;
     englishTitle: string;
     hindiTitle: string;
     original: any;
     chapterId?: string;
+    topicId?: string;
   } | null>(null);
 
   // Group chapters by subjectId
@@ -130,7 +144,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return map;
   }, [chapters]);
 
-  // Total topics count across all chapters
+  // Total topics & sub-topics across all chapters
   const allTopics = React.useMemo(() => {
     const list: Array<Topic & { parentChapterTitle: string; parentSubjectId?: string }> = [];
     chapters.forEach((ch) => {
@@ -146,8 +160,37 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return list;
   }, [chapters]);
 
+  const allSubTopics = React.useMemo(() => {
+    const list: Array<
+      SubTopic & {
+        parentTopicTitle: string;
+        parentChapterTitle: string;
+        parentSubjectId?: string;
+      }
+    > = [];
+    chapters.forEach((ch) => {
+      const chTitle = getChapterDisplayName(ch);
+      (ch.topics || []).forEach((top) => {
+        const topTitle = getTopicDisplayName(top);
+        (top.subTopics || []).forEach((st) => {
+          list.push({
+            ...st,
+            topicId: st.topicId || top.id,
+            chapterId: st.chapterId || top.chapterId || ch.id,
+            subjectId: st.subjectId || top.subjectId || ch.subjectId,
+            parentTopicTitle: topTitle,
+            parentChapterTitle: chTitle,
+            parentSubjectId: st.subjectId || top.subjectId || ch.subjectId,
+          });
+        });
+      });
+    });
+    return list;
+  }, [chapters]);
+
   // Single-pass O(N) memoized question counts & subject lookup (eliminates 600+ per-render store scans)
-  const { topicCountMap, chapterCountMap, subjectCountMap, subjectByIdMap } = React.useMemo(() => {
+  const { subTopicCountMap, topicCountMap, chapterCountMap, subjectCountMap, subjectByIdMap } = React.useMemo(() => {
+    const stMap = new Map<string, number>();
     const tMap = new Map<string, number>();
     const cMap = new Map<string, number>();
     const sMap = new Map<string, number>();
@@ -159,6 +202,21 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     chapters.forEach((ch) => {
       let chapCount = 0;
       (ch.topics || []).forEach((top) => {
+        (top.subTopics || []).forEach((st) => {
+          let stCount = 0;
+          if (Array.isArray(st.questions) && st.questions.length > 0) {
+            for (let i = 0; i < st.questions.length; i++) {
+              const q = st.questions[i] as any;
+              if (q && !deletedSet.has(q.id)) {
+                stCount++;
+              }
+            }
+          } else {
+            stCount = st.questionCount || 0;
+          }
+          stMap.set(st.id, stCount);
+        });
+
         let topCount = 0;
         if (Array.isArray(top.questions) && top.questions.length > 0) {
           for (let i = 0; i < top.questions.length; i++) {
@@ -179,6 +237,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     });
 
     return {
+      subTopicCountMap: stMap,
       topicCountMap: tMap,
       chapterCountMap: cMap,
       subjectCountMap: sMap,
@@ -205,23 +264,36 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     setExpandedChapters((prev) => ({ ...prev, [chapterId]: !prev[chapterId] }));
   };
 
+  // Toggle Topic expansion (shows nested Sub-Topics)
+  const toggleTopic = (topicId: string) => {
+    setExpandedTopics((prev) => ({ ...prev, [topicId]: !prev[topicId] }));
+  };
+
   // Expand / Collapse all
   const handleToggleExpandAll = () => {
     const allSubjectsExpanded = subjects.every((s) => expandedSubjects[s.id]);
     if (allSubjectsExpanded) {
       setExpandedSubjects({});
       setExpandedChapters({});
+      setExpandedTopics({});
     } else {
       const nextSubj: Record<string, boolean> = {};
       const nextChap: Record<string, boolean> = {};
+      const nextTop: Record<string, boolean> = {};
       subjects.forEach((s) => {
         nextSubj[s.id] = true;
       });
       chapters.forEach((c) => {
         nextChap[c.id] = true;
+        (c.topics || []).forEach((t) => {
+          if ((t.subTopics || []).length > 0) {
+            nextTop[t.id] = true;
+          }
+        });
       });
       setExpandedSubjects(nextSubj);
       setExpandedChapters(nextChap);
+      setExpandedTopics(nextTop);
     }
   };
 
@@ -340,6 +412,92 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     }
   };
 
+  // Custom Ordering: Move Sub-Topic Up/Down inside a Topic (immutable)
+  const handleMoveSubTopic = (
+    chapter: Chapter,
+    topic: Topic,
+    subTopicIdx: number,
+    direction: "up" | "down"
+  ) => {
+    try {
+      const subTopicsList = topic.subTopics || [];
+      const targetIdx = direction === "up" ? subTopicIdx - 1 : subTopicIdx + 1;
+      if (
+        subTopicIdx < 0 ||
+        subTopicIdx >= subTopicsList.length ||
+        targetIdx < 0 ||
+        targetIdx >= subTopicsList.length
+      ) {
+        return;
+      }
+
+      const listCopy = [...subTopicsList];
+      const [moved] = listCopy.splice(subTopicIdx, 1);
+      if (!moved) return;
+      listCopy.splice(targetIdx, 0, moved);
+
+      const reordered = listCopy.map((st, i) => ({
+        ...st,
+        topicId: st.topicId || topic.id,
+        chapterId: st.chapterId || chapter.id,
+        subjectId: st.subjectId || topic.subjectId || chapter.subjectId,
+        number: i + 1,
+      }));
+
+      if (questionsStore && onStoreUpdated) {
+        const reorderedMap = new Map(reordered.map((st) => [st.id, st]));
+        const nextEditedSubTopics = { ...(questionsStore.editedSubTopics || {}) };
+        reordered.forEach((st) => {
+          nextEditedSubTopics[st.id] = { ...(nextEditedSubTopics[st.id] || st), number: st.number, questions: [] };
+        });
+        const existingCustomIds = new Set((questionsStore.customSubTopics || []).map((st) => st.id));
+        const updatedCustomSubTopics = (questionsStore.customSubTopics || []).map((st) =>
+          reorderedMap.has(st.id) ? { ...st, number: reorderedMap.get(st.id)!.number } : st
+        );
+        reordered.forEach((st) => {
+          if (!existingCustomIds.has(st.id)) {
+            updatedCustomSubTopics.push({ ...st, questions: [] });
+          }
+        });
+        const nextCustomTopics = (questionsStore.customTopics || []).map((t) =>
+          t.id === topic.id ? { ...t, subTopics: reordered } : t
+        );
+        const nextCustomChapters = (questionsStore.customChapters || []).map((c) =>
+          c.id === chapter.id
+            ? {
+                ...c,
+                topics: (c.topics || []).map((t) =>
+                  t.id === topic.id ? { ...t, subTopics: reordered } : t
+                ),
+              }
+            : c
+        );
+
+        const nextStore: UserQuestionsStore = {
+          ...questionsStore,
+          editedSubTopics: nextEditedSubTopics,
+          customSubTopics: updatedCustomSubTopics,
+          customTopics: nextCustomTopics,
+          customChapters: nextCustomChapters,
+        };
+        saveUserQuestionsStore(nextStore);
+        onStoreUpdated(nextStore);
+      } else if (onEditSubTopic) {
+        reordered.forEach((st) => onEditSubTopic(st));
+      }
+
+      Promise.all(reordered.map((st) => saveSubTopicToSupabase(st).catch(() => {}))).catch(() => {});
+      triggerAdminToast(
+        "update",
+        "Sub-Topic Order Updated",
+        `Moved "${getSubTopicDisplayName(moved)}" ${direction}.`
+      );
+    } catch (err: any) {
+      console.error("[AdminSyllabusSection] handleMoveSubTopic error:", err);
+      triggerAdminToast("error", "Reorder Failed", err?.message || "Could not reorder sub-topic.");
+    }
+  };
+
   // Save Inline Quick Edit
   const handleSaveQuickEdit = () => {
     if (!editingItem) return;
@@ -388,6 +546,20 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onStoreUpdated(nextStore);
       }
       triggerAdminToast("update", "Topic Saved", `Updated "${english || hindi}".`);
+    } else if (editingItem.type === "subtopic") {
+      const updatedSubTop: SubTopic = {
+        ...editingItem.original,
+        title: english || editingItem.original.title,
+        hindiTitle: hindi || editingItem.original.hindiTitle,
+      };
+      if (onEditSubTopic) {
+        onEditSubTopic(updatedSubTop);
+      } else if (questionsStore && onStoreUpdated) {
+        const nextStore = editSubTopic(questionsStore, updatedSubTop);
+        saveUserQuestionsStore(nextStore);
+        onStoreUpdated(nextStore);
+      }
+      triggerAdminToast("update", "Sub-Topic Saved", `Updated "${english || hindi}".`);
     }
 
     setEditingItem(null);
@@ -414,11 +586,16 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           (ch.hindiTitle && ch.hindiTitle.toLowerCase().includes(query));
         if (matchChap) return true;
 
-        // Check if any topic in this chapter matches
+        // Check if any topic or sub-topic in this chapter matches
         return (ch.topics || []).some(
           (t) =>
             (t.title && t.title.toLowerCase().includes(query)) ||
-            (t.hindiTitle && t.hindiTitle.toLowerCase().includes(query))
+            (t.hindiTitle && t.hindiTitle.toLowerCase().includes(query)) ||
+            (t.subTopics || []).some(
+              (st) =>
+                (st.title && st.title.toLowerCase().includes(query)) ||
+                (st.hindiTitle && st.hindiTitle.toLowerCase().includes(query))
+            )
         );
       });
     });
@@ -472,6 +649,17 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             <Layers className="w-4 h-4 text-purple-200" />
             <span>Add Topic</span>
           </button>
+
+          {onShowAddSubTopic && (
+            <button
+              onClick={() => onShowAddSubTopic()}
+              className="px-3.5 py-2 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Create a new Sub-Topic"
+            >
+              <ListTree className="w-4 h-4 text-fuchsia-200" />
+              <span>Add Sub-Topic</span>
+            </button>
+          )}
 
           <button
             onClick={onShowManageSyllabus}
@@ -590,6 +778,17 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             >
               <span>Topics ({allTopics.length})</span>
             </button>
+
+            <button
+              onClick={() => setSyllabusViewTab("subtopics")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+                syllabusViewTab === "subtopics"
+                  ? "bg-slate-900 dark:bg-slate-700 text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>Sub-Topics ({allSubTopics.length})</span>
+            </button>
           </div>
 
           {/* Search Input & Expand All Toggle */}
@@ -598,7 +797,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search subject, chapter, topic..."
+                placeholder="Search subject, chapter, topic, sub-topic..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30"
@@ -931,119 +1130,269 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                                       ) : (
                                         topicsList.map((top, tIdx) => {
                                           const topQuestionsCount = topicCountMap.get(top.id) || 0;
+                                          const subTopicsList = top.subTopics || [];
+                                          const isTopicExpanded = Boolean(expandedTopics[top.id] || (isFiltering && subTopicsList.length > 0));
 
                                           return (
-                                            <div
-                                              key={top.id || tIdx}
-                                              className="py-2 px-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40 rounded-lg transition-colors group"
-                                            >
-                                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                                {/* Topic Up/Down */}
-                                                <div className="flex flex-col items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                                                  <button
-                                                    onClick={() => handleMoveTopic(ch, tIdx, "up")}
-                                                    disabled={tIdx === 0}
-                                                    className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
-                                                    title="Move Topic Up"
+                                            <div key={top.id || tIdx} className="space-y-1">
+                                              <div className="py-2 px-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40 rounded-lg transition-colors group">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                                  {/* Topic Up/Down */}
+                                                  <div className="flex flex-col items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                                    <button
+                                                      onClick={() => handleMoveTopic(ch, tIdx, "up")}
+                                                      disabled={tIdx === 0}
+                                                      className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
+                                                      title="Move Topic Up"
+                                                    >
+                                                      <ArrowUp className="w-2.5 h-2.5" />
+                                                    </button>
+                                                    <button
+                                                      onClick={() => handleMoveTopic(ch, tIdx, "down")}
+                                                      disabled={tIdx === topicsList.length - 1}
+                                                      className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
+                                                      title="Move Topic Down"
+                                                    >
+                                                      <ArrowDown className="w-2.5 h-2.5" />
+                                                    </button>
+                                                  </div>
+
+                                                  <span className="text-[10px] font-mono text-purple-500 dark:text-purple-400 shrink-0">
+                                                    {(tIdx + 1).toString().padStart(2, "0")}
+                                                  </span>
+
+                                                  <div
+                                                    onClick={() => subTopicsList.length > 0 && toggleTopic(top.id)}
+                                                    className={`min-w-0 flex-1 ${subTopicsList.length > 0 ? "cursor-pointer" : ""}`}
                                                   >
-                                                    <ArrowUp className="w-2.5 h-2.5" />
-                                                  </button>
-                                                  <button
-                                                    onClick={() => handleMoveTopic(ch, tIdx, "down")}
-                                                    disabled={tIdx === topicsList.length - 1}
-                                                    className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
-                                                    title="Move Topic Down"
-                                                  >
-                                                    <ArrowDown className="w-2.5 h-2.5" />
-                                                  </button>
+                                                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                                      {getTopicDisplayName(top)}
+                                                    </p>
+                                                    {getTopicSecondaryTitle(top) && (
+                                                      <p className="text-[10px] text-slate-400 font-hindi truncate">
+                                                        {getTopicSecondaryTitle(top)}
+                                                      </p>
+                                                    )}
+                                                  </div>
                                                 </div>
 
-                                                <span className="text-[10px] font-mono text-purple-500 dark:text-purple-400 shrink-0">
-                                                  {(tIdx + 1).toString().padStart(2, "0")}
-                                                </span>
+                                                {/* Topic Actions */}
+                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                  {subTopicsList.length > 0 && (
+                                                    <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-fuchsia-50 dark:bg-fuchsia-950/40 text-fuchsia-600 dark:text-fuchsia-400">
+                                                      {subTopicsList.length} Sub
+                                                    </span>
+                                                  )}
+                                                  <span
+                                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                                      topQuestionsCount > 0
+                                                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                                                        : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                                                    }`}
+                                                  >
+                                                    {topQuestionsCount} Qs
+                                                  </span>
 
-                                                <div className="min-w-0 flex-1">
-                                                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                                    {getTopicDisplayName(top)}
-                                                  </p>
-                                                  {getTopicSecondaryTitle(top) && (
-                                                    <p className="text-[10px] text-slate-400 font-hindi truncate">
-                                                      {getTopicSecondaryTitle(top)}
-                                                    </p>
+                                                  {/* + Sub-Topic */}
+                                                  {onShowAddSubTopic && (
+                                                    <button
+                                                      onClick={() => onShowAddSubTopic(subj.id, ch.id, top.id)}
+                                                      className="px-2 py-1 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-md text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-2xs"
+                                                      title="Add Sub-Topic to this Topic"
+                                                    >
+                                                      <ListTree className="w-3 h-3" />
+                                                      <span>+ Sub-Topic</span>
+                                                    </button>
+                                                  )}
+
+                                                  {/* + Add Questions */}
+                                                  {onShowAddQuestions && (
+                                                    <button
+                                                      onClick={() => onShowAddQuestions(ch.id, top.id, subj.id, "paste")}
+                                                      className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-2xs"
+                                                      title="Add MCQs to this Topic"
+                                                    >
+                                                      <FileQuestion className="w-3 h-3" />
+                                                      <span className="hidden xs:inline">+ Qs</span>
+                                                    </button>
+                                                  )}
+
+                                                  {/* Edit Topic */}
+                                                  <button
+                                                    onClick={() =>
+                                                      setEditingItem({
+                                                        type: "topic",
+                                                        id: top.id,
+                                                        englishTitle: top.title || "",
+                                                        hindiTitle: top.hindiTitle || "",
+                                                        original: top,
+                                                        chapterId: ch.id,
+                                                      })
+                                                    }
+                                                    className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                                                    title="Rename Topic"
+                                                  >
+                                                    <Edit3 className="w-3 h-3" />
+                                                  </button>
+
+                                                  {/* Delete Topic */}
+                                                  <button
+                                                    onClick={() => {
+                                                      if (promptDeleteTopic) {
+                                                        promptDeleteTopic(top.id, getTopicDisplayName(top), ch.id);
+                                                      } else {
+                                                        // Fallback local deletion
+                                                        if (questionsStore && onStoreUpdated) {
+                                                          const nextStore = {
+                                                            ...questionsStore,
+                                                            customChapters: chapters.map((c) =>
+                                                              c.id === ch.id
+                                                                ? { ...c, topics: (c.topics || []).filter((t) => t.id !== top.id) }
+                                                                : c
+                                                            ),
+                                                          };
+                                                          saveUserQuestionsStore(nextStore);
+                                                          onStoreUpdated(nextStore);
+                                                          triggerAdminToast("delete", "Topic Removed", `Topic "${getTopicDisplayName(top)}" removed.`);
+                                                        }
+                                                      }
+                                                    }}
+                                                    className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                                    title="Delete Topic"
+                                                  >
+                                                    <Trash2 className="w-3 h-3" />
+                                                  </button>
+
+                                                  {subTopicsList.length > 0 && (
+                                                    <button
+                                                      onClick={() => toggleTopic(top.id)}
+                                                      className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                                                      title={isTopicExpanded ? "Collapse Sub-Topics" : "Expand Sub-Topics"}
+                                                    >
+                                                      {isTopicExpanded ? (
+                                                        <ChevronDown className="w-3.5 h-3.5" />
+                                                      ) : (
+                                                        <ChevronRight className="w-3.5 h-3.5" />
+                                                      )}
+                                                    </button>
                                                   )}
                                                 </div>
                                               </div>
 
-                                              {/* Topic Actions */}
-                                              <div className="flex items-center gap-1.5 shrink-0">
-                                                <span
-                                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                                    topQuestionsCount > 0
-                                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
-                                                      : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
-                                                  }`}
-                                                >
-                                                  {topQuestionsCount} Qs
-                                                </span>
+                                              {/* Nested Sub-Topics inside Topic */}
+                                              {isTopicExpanded && subTopicsList.length > 0 && (
+                                                <div className="ml-6 pl-3 border-l-2 border-fuchsia-200 dark:border-fuchsia-900/60 space-y-1 pb-1.5">
+                                                  {subTopicsList.map((st, stIdx) => {
+                                                    const stQuestionsCount = subTopicCountMap.get(st.id) || 0;
+                                                    return (
+                                                      <div
+                                                        key={st.id || stIdx}
+                                                        className="py-1.5 px-2.5 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/30 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 rounded-lg transition-colors group"
+                                                      >
+                                                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                                                          <div className="flex flex-col items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                                            <button
+                                                              onClick={() => handleMoveSubTopic(ch, top, stIdx, "up")}
+                                                              disabled={stIdx === 0}
+                                                              className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
+                                                              title="Move Sub-Topic Up"
+                                                            >
+                                                              <ArrowUp className="w-2.5 h-2.5" />
+                                                            </button>
+                                                            <button
+                                                              onClick={() => handleMoveSubTopic(ch, top, stIdx, "down")}
+                                                              disabled={stIdx === subTopicsList.length - 1}
+                                                              className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20 cursor-pointer"
+                                                              title="Move Sub-Topic Down"
+                                                            >
+                                                              <ArrowDown className="w-2.5 h-2.5" />
+                                                            </button>
+                                                          </div>
 
-                                                {/* + Add Questions */}
-                                                {onShowAddQuestions && (
-                                                  <button
-                                                    onClick={() => onShowAddQuestions(ch.id, top.id, subj.id, "paste")}
-                                                    className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-2xs"
-                                                    title="Add MCQs to this Topic"
-                                                  >
-                                                    <FileQuestion className="w-3 h-3" />
-                                                    <span className="hidden xs:inline">+ Qs</span>
-                                                  </button>
-                                                )}
+                                                          <span className="text-[10px] font-mono text-fuchsia-600 dark:text-fuchsia-400 shrink-0">
+                                                            S{(stIdx + 1).toString().padStart(2, "0")}
+                                                          </span>
 
-                                                {/* Edit Topic */}
-                                                <button
-                                                  onClick={() =>
-                                                    setEditingItem({
-                                                      type: "topic",
-                                                      id: top.id,
-                                                      englishTitle: top.title || "",
-                                                      hindiTitle: top.hindiTitle || "",
-                                                      original: top,
-                                                      chapterId: ch.id,
-                                                    })
-                                                  }
-                                                  className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                                                  title="Rename Topic"
-                                                >
-                                                  <Edit3 className="w-3 h-3" />
-                                                </button>
+                                                          <div className="min-w-0 flex-1">
+                                                            <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                                              {getSubTopicDisplayName(st)}
+                                                            </p>
+                                                            {getSubTopicSecondaryTitle(st) && (
+                                                              <p className="text-[10px] text-slate-400 font-hindi truncate">
+                                                                {getSubTopicSecondaryTitle(st)}
+                                                              </p>
+                                                            )}
+                                                          </div>
+                                                        </div>
 
-                                                {/* Delete Topic */}
-                                                <button
-                                                  onClick={() => {
-                                                    if (promptDeleteTopic) {
-                                                      promptDeleteTopic(top.id, getTopicDisplayName(top), ch.id);
-                                                    } else {
-                                                      // Fallback local deletion
-                                                      if (questionsStore && onStoreUpdated) {
-                                                        const nextStore = {
-                                                          ...questionsStore,
-                                                          customChapters: chapters.map((c) =>
-                                                            c.id === ch.id
-                                                              ? { ...c, topics: (c.topics || []).filter((t) => t.id !== top.id) }
-                                                              : c
-                                                          ),
-                                                        };
-                                                        saveUserQuestionsStore(nextStore);
-                                                        onStoreUpdated(nextStore);
-                                                        triggerAdminToast("delete", "Topic Removed", `Topic "${getTopicDisplayName(top)}" removed.`);
-                                                      }
-                                                    }
-                                                  }}
-                                                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                                                  title="Delete Topic"
-                                                >
-                                                  <Trash2 className="w-3 h-3" />
-                                                </button>
-                                              </div>
+                                                        <div className="flex items-center gap-1.5 shrink-0">
+                                                          <span
+                                                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                                              stQuestionsCount > 0
+                                                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                                                                : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                                                            }`}
+                                                          >
+                                                            {stQuestionsCount} Qs
+                                                          </span>
+
+                                                          {onShowAddQuestions && (
+                                                            <button
+                                                              onClick={() =>
+                                                                onShowAddQuestions(ch.id, top.id, subj.id, "paste", st.id)
+                                                              }
+                                                              className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                                                              title="Add MCQs to this Sub-Topic"
+                                                            >
+                                                              <FileQuestion className="w-3 h-3" />
+                                                              <span>+ Qs</span>
+                                                            </button>
+                                                          )}
+
+                                                          <button
+                                                            onClick={() =>
+                                                              setEditingItem({
+                                                                type: "subtopic",
+                                                                id: st.id,
+                                                                englishTitle: st.title || "",
+                                                                hindiTitle: st.hindiTitle || "",
+                                                                original: st,
+                                                                chapterId: ch.id,
+                                                                topicId: top.id,
+                                                              })
+                                                            }
+                                                            className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                                                            title="Rename Sub-Topic"
+                                                          >
+                                                            <Edit3 className="w-3 h-3" />
+                                                          </button>
+
+                                                          <button
+                                                            onClick={() => {
+                                                              if (promptDeleteSubTopic) {
+                                                                promptDeleteSubTopic(st.id, getSubTopicDisplayName(st), top.id);
+                                                              } else if (questionsStore && onStoreUpdated) {
+                                                                const nextStore = deleteSubTopic(questionsStore, st.id);
+                                                                saveUserQuestionsStore(nextStore);
+                                                                onStoreUpdated(nextStore);
+                                                                triggerAdminToast(
+                                                                  "delete",
+                                                                  "Sub-Topic Removed",
+                                                                  `Sub-Topic "${getSubTopicDisplayName(st)}" removed. Its MCQs remain safely in the parent Topic.`
+                                                                );
+                                                              }
+                                                            }}
+                                                            className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                                            title="Delete Sub-Topic"
+                                                          >
+                                                            <Trash2 className="w-3 h-3" />
+                                                          </button>
+                                                        </div>
+                                                      </div>
+                                                    );
+                                                  })}
+                                                </div>
+                                              )}
                                             </div>
                                           );
                                         })
@@ -1260,7 +1609,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 )}
               </div>
             )
-          ) : (
+          ) : syllabusViewTab === "topics" ? (
             /* ───────────────────────────────────────────────────────── */
             /* FLAT TOPICS VIEW                                          */
             /* ───────────────────────────────────────────────────────── */
@@ -1299,12 +1648,23 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                             </p>
                           )}
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                            Chapter: {top.parentChapterTitle} • {topQuestionsCount} Questions
+                            Chapter: {top.parentChapterTitle} • {(top.subTopics || []).length} Sub-Topics • {topQuestionsCount} Questions
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        {onShowAddSubTopic && (
+                          <button
+                            onClick={() => onShowAddSubTopic(top.parentSubjectId, top.chapterId, top.id)}
+                            className="px-2.5 sm:px-3 py-1.5 bg-fuchsia-50 dark:bg-fuchsia-950/50 hover:bg-fuchsia-100 dark:hover:bg-fuchsia-900 text-fuchsia-600 dark:text-fuchsia-400 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                            title="Add Sub-Topic to this Topic"
+                          >
+                            <ListTree className="w-3.5 h-3.5" />
+                            <span>+ Sub-Topic</span>
+                          </button>
+                        )}
+
                         {onShowAddQuestions && (
                           <button
                             onClick={() => onShowAddQuestions(top.chapterId, top.id, top.parentSubjectId, "paste")}
@@ -1360,6 +1720,121 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 )}
               </div>
             )
+          ) : (
+            /* ───────────────────────────────────────────────────────── */
+            /* FLAT SUB-TOPICS VIEW                                      */
+            /* ───────────────────────────────────────────────────────── */
+            allSubTopics.length === 0 ? (
+              <div className="py-12 text-center space-y-3">
+                <ListTree className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No Sub-Topics Added Yet</p>
+                {onShowAddSubTopic && (
+                  <button
+                    onClick={() => onShowAddSubTopic()}
+                    className="px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    Add First Sub-Topic
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {allSubTopics.slice(0, visibleSubTopicsLimit).map((st, idx) => {
+                  const stQuestionsCount = subTopicCountMap.get(st.id) || 0;
+
+                  return (
+                    <div
+                      key={st.id || idx}
+                      className="flex items-center justify-between gap-2 p-3 sm:p-4 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 rounded-2xl transition-colors group"
+                    >
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                        <span className="text-xs font-bold text-slate-400 tabular-nums shrink-0 font-mono">
+                          {(idx + 1).toString().padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {getSubTopicDisplayName(st)}
+                          </p>
+                          {getSubTopicSecondaryTitle(st) && (
+                            <p className="text-[11px] sm:text-xs text-slate-400 font-hindi truncate">
+                              {getSubTopicSecondaryTitle(st)}
+                            </p>
+                          )}
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                            Topic: {st.parentTopicTitle} • Chapter: {st.parentChapterTitle} • {stQuestionsCount} Questions
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        {onShowAddQuestions && (
+                          <button
+                            onClick={() =>
+                              onShowAddQuestions(st.chapterId, st.topicId, st.parentSubjectId, "paste", st.id)
+                            }
+                            className="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
+                            title="Add MCQs to this Sub-Topic"
+                          >
+                            <FileQuestion className="w-3.5 h-3.5" />
+                            <span>+ Qs</span>
+                          </button>
+                        )}
+
+                        <button
+                          onClick={() =>
+                            setEditingItem({
+                              type: "subtopic",
+                              id: st.id,
+                              englishTitle: st.title || "",
+                              hindiTitle: st.hindiTitle || "",
+                              original: st,
+                              chapterId: st.chapterId,
+                              topicId: st.topicId,
+                            })
+                          }
+                          className="p-1.5 sm:p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                          title="Rename Sub-Topic"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            if (promptDeleteSubTopic) {
+                              promptDeleteSubTopic(st.id, getSubTopicDisplayName(st), st.topicId);
+                            } else if (questionsStore && onStoreUpdated) {
+                              const nextStore = deleteSubTopic(questionsStore, st.id);
+                              saveUserQuestionsStore(nextStore);
+                              onStoreUpdated(nextStore);
+                              triggerAdminToast(
+                                "delete",
+                                "Sub-Topic Removed",
+                                `Sub-Topic "${getSubTopicDisplayName(st)}" removed. Its MCQs remain safely in the parent Topic.`
+                              );
+                            }
+                          }}
+                          className="p-1.5 sm:p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                          title="Delete Sub-Topic"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {allSubTopics.length > visibleSubTopicsLimit && (
+                  <div className="pt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleSubTopicsLimit((prev) => prev + 40)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      Show more ({allSubTopics.length - visibleSubTopicsLimit} remaining)
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
           )}
         </div>
       </div>
@@ -1402,8 +1877,8 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 font-hindi">
-                  हिंदी शीर्षक (Hindi Title)
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Hindi Title (Optional)
                 </label>
                 <input
                   type="text"
@@ -1412,7 +1887,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     setEditingItem((prev) => (prev ? { ...prev, hindiTitle: e.target.value } : null))
                   }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs sm:text-sm font-hindi focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30"
-                  placeholder="उदा. राजस्थान के भौतिक प्रदेश"
+                  placeholder="e.g. राजस्थान के भौतिक प्रदेश"
                 />
               </div>
             </div>
