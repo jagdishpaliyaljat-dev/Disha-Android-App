@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.170",
+  "version": "1.0.171",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -29,7 +29,7 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "f06458bd2ac9a4df81face4f00ad9e3c4090bd3716e757e84df918b16c6fadff",
+    "android/app/build.gradle": "294af420cc0618eaa2ed10bde570d9eaaf590c5d98211f261e68c3074985c386",
     "android/app/capacitor.build.gradle": "bb3d07220f39958764114bfe08769a33f3c4e289f5476efc5c673dd4ca8de334",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "ec6b69f6d6cb93b8a1bdb0ef1029fe3d4dce6885b7c60a79506bde663a045d3a",
@@ -148,7 +148,7 @@
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "index.html": "1f3ee25d2469a2ce6a53161a8accdf0098317dd38e7f4e5699b3fe0d66c4b78b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "b471ca850dd7463f039546cfc499e2c7f37b43c5290d6399136c83449d2deb6c",
+    "package.json": "4b4121fe686a353e2062e1dad8c4b0a0e4c526157bd257e20136b09c4448bb49",
     "pnpm-lock.yaml": "34045a716d6ad966881cfe42f2696ff5f79b0b68db8f33f1bf4a48a59973feee",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ai-catalog.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1003,7 +1003,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T08:26:13.698Z",
+  "lastSealedAt": "2026-12-09T08:38:21.890Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
