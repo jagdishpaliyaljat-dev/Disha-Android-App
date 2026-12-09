@@ -757,7 +757,7 @@
     "src/utils/streakManager.ts": "bc31f5e1adbc9a23bfd87e81fc6324677fabf564c55c4f2002363a41dbb4f815",
     "src/utils/studentBackupService.ts": "4da2b3fb23eff1cefca0d746de24838a6f323616f7176db0a175a340982a336a",
     "src/utils/studentWriteBuffer.ts": "4f36a5e6a85391907aeb491fb9e000047f3c4eb1848fe2786ef7ad975205d3ac",
-    "src/utils/supabaseSyncService.ts": "613132a272724c95b6d7415d92f9951a7114ffaf0e56bb4c0142855e17dbe389",
+    "src/utils/supabaseSyncService.ts": "14bd80a3905bafd90b74af6831b5171d3709242cdff3cdc79b4753612f83a8d8",
     "src/utils/svgSanitizer.ts": "a1654b34847cd99283441a8c4b36b2109941c90db86c82256631bc7ace79b173",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "22232d142cbe1ec433403df75e198b79bd8c579cb81e731b6e98a555a3575f0b",
@@ -982,6 +982,7 @@
     "tests/strict_24h_sync_master_test.ts": "d93bb2cd7a3bca741a73414398e569cad94ea14297cfee276a79e6dfc30c0106",
     "tests/student-learning-ux.test.tsx": "eae966481f825d5c68743a713329638f511584b06ff9417975b27d6f0d8fafa3",
     "tests/student-pilot-functional.test.ts": "fa4a09f211760504769cf5683ab72441e4fa9d758bb6d8841d7013e904bb7df9",
+    "tests/subtopics-cloud-sync.test.ts": "92592209464fa90651441a86253ff10bbb74046a633389186f386ded3cad4653",
     "tests/subtopics-schema-and-sync.test.ts": "9049b59f001f1d45452f45baa832bdda85b2a4146c120a1ba753220fc5218f00",
     "tests/subtopics-storage-and-hierarchy.test.ts": "7980b7720ff45f84422d8737c59e4c89c67ba17b84c76091f5f8310095ffc6bf",
     "tests/subtopics-types-and-idb.test.ts": "f23b14503cf5249e30a68a8eca813fba174304f039c0bb87f3c82a716828f1f3",
@@ -998,7 +999,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T00:29:00.138Z",
+  "lastSealedAt": "2026-12-09T00:39:52.965Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

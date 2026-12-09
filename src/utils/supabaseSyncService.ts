@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
-import { Subject, Chapter, Topic, Question } from "../types";
+import { Subject, Chapter, Topic, SubTopic, Question } from "../types";
 import { 
   openLocalDatabase, 
   idbGet, 
@@ -26,9 +26,11 @@ export interface CurriculumSyncResult {
   subjectsCount: number;
   chaptersCount: number;
   topicsCount: number;
+  subTopicsCount: number;
   prunedSubjects: number;
   prunedChapters: number;
   prunedTopics: number;
+  prunedSubTopics: number;
   preservedDrafts: number;
   syncedAt: string;
 }
@@ -39,7 +41,36 @@ let lastCurriculumSyncResult: CurriculumSyncResult | null = null;
 
 // In-flight request deduplication maps (prevents duplicate simultaneous queries to Supabase)
 const inFlightTopicFetches = new Map<string, Promise<Question[]>>();
+const inFlightSubTopicFetches = new Map<string, Promise<Question[]>>();
 const inFlightChapterFetches = new Map<string, Promise<Question[]>>();
+
+function mapServerSubTopicRow(st: any, questionCount = 0): SubTopic {
+  return {
+    id: st.id,
+    topicId: st.topic_id,
+    chapterId: st.chapter_id,
+    subjectId: st.subject_id,
+    title: st.name,
+    hindiTitle: st.hindi_name || st.name,
+    number: st.order_index || 0,
+    questionCount,
+    questions: [],
+    isUserAdded: false,
+    syncStatus: "synced",
+    isPremium: st.is_premium === true,
+  };
+}
+
+function isMissingSubtopicsTableError(err: any): boolean {
+  if (!err) return false;
+  const code = String(err.code || "");
+  const msg = String(err.message || "");
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    /relation.*subtopics.*does not exist|could not find the table.*subtopics|schema cache/i.test(msg)
+  );
+}
 
 /**
  * Fetches all questions from Supabase by paginating in 1,000-row chunks
@@ -67,7 +98,7 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
       pagePromises.push(
         supabase
           .from("questions")
-          .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, level, created_at")
+          .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at")
           .is("deleted_at", null)
           .order("id", { ascending: true })
           .range(from, to)
@@ -104,9 +135,11 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
     subjectsCount: 0,
     chaptersCount: 0,
     topicsCount: 0,
+    subTopicsCount: 0,
     prunedSubjects: 0,
     prunedChapters: 0,
     prunedTopics: 0,
+    prunedSubTopics: 0,
     preservedDrafts: 0,
     syncedAt: new Date().toISOString()
   };
@@ -132,9 +165,11 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       subjectsCount: 0,
       chaptersCount: 0,
       topicsCount: 0,
+      subTopicsCount: 0,
       prunedSubjects: 0,
       prunedChapters: 0,
       prunedTopics: 0,
+      prunedSubTopics: 0,
       preservedDrafts: 0,
       syncedAt: new Date().toISOString()
     };
@@ -145,17 +180,32 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const qSubs = supabase.from("subjects").select("id, name, hindi_name, description, icon, color, order_index, is_premium").order("order_index", { ascending: true });
       const qChaps = supabase.from("chapters").select("id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
       const qTops = supabase.from("topics").select("id, chapter_id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
+      const qSubTops = supabase.from("subtopics").select("id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
 
-      const [subsRes, chapsRes, topsRes, serverQuestions] = await Promise.all([
+      const [subsRes, chapsRes, topsRes, subTopsRes, serverQuestions] = await Promise.all([
         typeof (qSubs as any).range === "function" ? (qSubs as any).range(0, 9999) : qSubs,
         typeof (qChaps as any).range === "function" ? (qChaps as any).range(0, 9999) : qChaps,
         typeof (qTops as any).range === "function" ? (qTops as any).range(0, 9999) : qTops,
+        typeof (qSubTops as any).range === "function" ? (qSubTops as any).range(0, 9999) : qSubTops,
         fetchAllServerQuestions(),
       ]);
 
       if (subsRes.error) throw new Error(`Failed to fetch subjects: ${subsRes.error.message}`);
       if (chapsRes.error) throw new Error(`Failed to fetch chapters: ${chapsRes.error.message}`);
       if (topsRes.error) throw new Error(`Failed to fetch topics: ${topsRes.error.message}`);
+
+      let serverSubTopics: any[] = [];
+      if (subTopsRes?.error) {
+        if (isMissingSubtopicsTableError(subTopsRes.error)) {
+          console.warn("[Supabase] subtopics table missing/unavailable during sync, continuing with empty list:", subTopsRes.error.message);
+        } else {
+          throw new Error(`Failed to fetch subtopics: ${subTopsRes.error.message}`);
+        }
+      } else if (subTopsRes && subTopsRes.data === null) {
+        throw new Error("Incomplete or malformed subtopics response from server. Sync aborted for safety.");
+      } else {
+        serverSubTopics = Array.isArray(subTopsRes?.data) ? subTopsRes.data : [];
+      }
 
       if (!Array.isArray(subsRes.data) || !Array.isArray(chapsRes.data) || !Array.isArray(topsRes.data)) {
         throw new Error("Incomplete or malformed curriculum response from server. Sync aborted for safety.");
@@ -165,6 +215,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const serverChapters = chapsRes.data || [];
       const serverTopics = topsRes.data || [];
 
+      const subTopicQuestionCounts: Record<string, number> = {};
       const topicQuestionCounts: Record<string, number> = {};
       const chapterQuestionCounts: Record<string, number> = {};
       const subjectQuestionCounts: Record<string, number> = {};
@@ -175,12 +226,15 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const deletedSubSet = new Set(currentQuestionsStore.deletedSubjectIds || []);
       const deletedChapSet = new Set(currentQuestionsStore.deletedChapterIds || []);
       const deletedTopSet = new Set(currentQuestionsStore.deletedTopicIds || []);
+      const deletedSubTopSet = new Set(currentQuestionsStore.deletedSubTopicIds || []);
 
       const mcqsToBatch: any[] = [];
       for (const q of serverQuestions) {
         if (!q || !q.id || deletedQSet.has(q.id)) {
           continue; // Respect local question deletions
         }
+        const effectiveSubtopicId = q.subtopic_id && !deletedSubTopSet.has(q.subtopic_id) ? q.subtopic_id : undefined;
+        if (effectiveSubtopicId) subTopicQuestionCounts[effectiveSubtopicId] = (subTopicQuestionCounts[effectiveSubtopicId] || 0) + 1;
         if (q.topic_id) topicQuestionCounts[q.topic_id] = (topicQuestionCounts[q.topic_id] || 0) + 1;
         if (q.chapter_id) chapterQuestionCounts[q.chapter_id] = (chapterQuestionCounts[q.chapter_id] || 0) + 1;
         if (q.subject_id) subjectQuestionCounts[q.subject_id] = (subjectQuestionCounts[q.subject_id] || 0) + 1;
@@ -194,6 +248,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
+          ...(effectiveSubtopicId ? { subtopicId: effectiveSubtopicId } : {}),
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
@@ -325,6 +380,29 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         await idbPutBatch(STORES.TOPICS, topicsToBatch);
       }
 
+      // 3b. Reconcile Sub-Topics
+      const serverSubTopIds = new Set(serverSubTopics.map((st: any) => st.id));
+      const localSubTopics = await idbGetAll<SubTopic>(STORES.SUBTOPICS);
+      for (const st of localSubTopics) {
+        if (isUserDraftOrCustom(st)) {
+          result.preservedDrafts++;
+          continue; // NEVER delete user-added sub-topics!
+        }
+        if (!serverSubTopIds.has(st.id) || deletedSubTopSet.has(st.id)) {
+          await idbDelete(STORES.SUBTOPICS, st.id);
+          result.prunedSubTopics++;
+        }
+      }
+      const subTopicsToBatch: SubTopic[] = [];
+      for (const st of serverSubTopics) {
+        if (deletedSubTopSet.has(st.id)) continue; // Respect local deletion
+        subTopicsToBatch.push(mapServerSubTopicRow(st, subTopicQuestionCounts[st.id] || 0));
+        result.subTopicsCount++;
+      }
+      if (subTopicsToBatch.length > 0) {
+        await idbPutBatch(STORES.SUBTOPICS, subTopicsToBatch);
+      }
+
       // 4. Update cache metadata in IndexedDB
       await idbPut(STORES.CURRICULUM_METADATA, {
         key: "curriculum_cache_sync",
@@ -332,6 +410,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         serverSubjectsCount: result.subjectsCount,
         serverChaptersCount: result.chaptersCount,
         serverTopicsCount: result.topicsCount,
+        serverSubTopicsCount: result.subTopicsCount,
         version: 1
       });
 
@@ -348,6 +427,15 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         const existingCustomTops = (currentQuestionsStore.customTopics || []).filter(
           (t) => (t.isUserAdded || t.syncStatus === "pending") && !topicsToBatch.some((tb) => tb.id === t.id)
         );
+        const existingCustomSubTops = (currentQuestionsStore.customSubTopics || []).filter(
+          (st) =>
+            st &&
+            st.id &&
+            !deletedSubTopSet.has(st.id) &&
+            (st.isUserAdded || st.syncStatus === "pending") &&
+            !subTopicsToBatch.some((sb) => sb.id === st.id)
+        );
+        const mergedSubTopicsForCache = [...subTopicsToBatch, ...existingCustomSubTops];
 
         // Preserve unsynced local questions from customQuestions, pending cloudCacheQuestions, and STORES.MCQS
         const preservedCustomMap = new Map<string, Question>(pendingLocalMcqsMap);
@@ -363,13 +451,14 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         }
         const nextCustomQuestions = Array.from(preservedCustomMap.values());
 
-        await saveCachedCurriculum(subjectsToBatch, chaptersToBatch, topicsToBatch, mcqsToBatch, nextCustomQuestions).catch(() => {});
+        await saveCachedCurriculum(subjectsToBatch, chaptersToBatch, topicsToBatch, mcqsToBatch, nextCustomQuestions, mergedSubTopicsForCache).catch(() => {});
 
         const nextStore = {
           ...currentQuestionsStore,
           customSubjects: [...subjectsToBatch, ...existingCustomSubs],
           customChapters: [...chaptersToBatch, ...existingCustomChaps],
           customTopics: [...topicsToBatch, ...existingCustomTops],
+          customSubTopics: mergedSubTopicsForCache,
           customQuestions: nextCustomQuestions,
           cloudCacheQuestions: mcqsToBatch,
         };
@@ -405,6 +494,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
   subjects: Subject[];
   chapters: Chapter[];
   topics: Topic[];
+  subTopics: SubTopic[];
   questions: Question[];
 }> {
   await openLocalDatabase();
@@ -417,32 +507,38 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
     }
   }
 
-  const [subs, chaps, tops, rawMcqs] = await Promise.all([
+  const [subs, chaps, tops, subTops, rawMcqs] = await Promise.all([
     idbGetAll<Subject>(STORES.SUBJECTS).catch(() => []),
     idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => []),
     idbGetAll<Topic>(STORES.TOPICS).catch(() => []),
+    idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => []),
     idbGetAll<Question>(STORES.MCQS).catch(() => []),
   ]);
 
-  const normalizedQuestions: Question[] = (rawMcqs || []).map((q: any) => ({
-    ...q,
-    text: q.text || q.question || "",
-    options: Array.isArray(q.options) ? q.options : [],
-    correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : (typeof q.correct_answer === "number" ? q.correct_answer : 0),
-    explanation: q.explanation || "",
-    subjectId: q.subjectId || q.subject_id,
-    chapterId: q.chapterId || q.chapter_id,
-    topicId: q.topicId || q.topic_id,
-    difficulty: q.difficulty || q.level || "medium",
-  }));
+  const normalizedQuestions: Question[] = (rawMcqs || []).map((q: any) => {
+    const resolvedSubtopicId = q.subtopicId || q.subtopic_id;
+    return {
+      ...q,
+      text: q.text || q.question || "",
+      options: Array.isArray(q.options) ? q.options : [],
+      correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : (typeof q.correct_answer === "number" ? q.correct_answer : 0),
+      explanation: q.explanation || "",
+      subjectId: q.subjectId || q.subject_id,
+      chapterId: q.chapterId || q.chapter_id,
+      topicId: q.topicId || q.topic_id,
+      ...(resolvedSubtopicId ? { subtopicId: resolvedSubtopicId } : {}),
+      difficulty: q.difficulty || q.level || "medium",
+    };
+  });
 
   // Direct network fallback if IndexedDB is blocked or private mode
   if ((!subs || subs.length === 0) && isSupabaseConfigured()) {
     try {
-      const [sRes, cRes, tRes, serverQuestions] = await Promise.all([
+      const [sRes, cRes, tRes, stRes, serverQuestions] = await Promise.all([
         supabase.from("subjects").select("id,name,hindi_name,description,icon,color,order_index").order("order_index", { ascending: true }),
         supabase.from("chapters").select("id,subject_id,name,hindi_name,order_index").order("order_index", { ascending: true }),
         supabase.from("topics").select("id,chapter_id,subject_id,name,hindi_name,order_index").order("order_index", { ascending: true }),
+        supabase.from("subtopics").select("id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium").order("order_index", { ascending: true }),
         fetchAllServerQuestions(),
       ]);
       if (sRes.data && sRes.data.length > 0) {
@@ -478,6 +574,9 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           questions: [],
           isUserAdded: false,
         }));
+        const directSubTops: SubTopic[] = (!stRes?.error && Array.isArray(stRes?.data))
+          ? stRes.data.map((st: any) => mapServerSubTopicRow(st, 0))
+          : [];
         const directQs: Question[] = (serverQuestions || []).map(q => ({
           id: q.id,
           text: q.question,
@@ -487,6 +586,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
+          ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
@@ -497,6 +597,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           subjects: directSubs,
           chapters: directChaps,
           topics: directTops,
+          subTopics: directSubTops,
           questions: directQs,
         };
       }
@@ -509,6 +610,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
     subjects: (subs || []).sort((a, b) => (a.order || 0) - (b.order || 0)),
     chapters: (chaps || []).sort((a, b) => (a.number || 0) - (b.number || 0)),
     topics: (tops || []).sort((a, b) => (a.number || 0) - (b.number || 0)),
+    subTopics: (subTops || []).sort((a, b) => (a.number || 0) - (b.number || 0)),
     questions: normalizedQuestions,
   };
 }
@@ -608,6 +710,40 @@ export async function fetchTopics(chapterId?: string, options?: { forceRefresh?:
   }
 }
 
+export async function fetchSubTopicsFromSupabase(topicId?: string): Promise<SubTopic[]> {
+  await openLocalDatabase();
+  const { getLocalSubTopics, saveLocalSubTopics } = await import("./localDatabaseEngine");
+
+  if (!isSupabaseConfigured()) {
+    return getLocalSubTopics(topicId).catch(() => []);
+  }
+
+  try {
+    let query = supabase
+      .from("subtopics")
+      .select("id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium")
+      .order("order_index", { ascending: true });
+    if (topicId) {
+      query = query.eq("topic_id", topicId);
+    }
+
+    const { data, error } = await (typeof (query as any).range === "function" ? (query as any).range(0, 9999) : query);
+    if (error) throw error;
+
+    const mapped: SubTopic[] = Array.isArray(data)
+      ? data.map((st: any) => mapServerSubTopicRow(st, 0))
+      : [];
+
+    if (mapped.length > 0) {
+      await saveLocalSubTopics(mapped).catch(() => {});
+    }
+    return mapped;
+  } catch (err: any) {
+    console.warn("[Supabase] Failed to fetch sub-topics:", err?.message || err);
+    return getLocalSubTopics(topicId).catch(() => []);
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // QUESTION BANK (CANONICAL MCQS)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -632,7 +768,7 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
       // High-performance selective projection with deterministic ordering on (topic_id, id)
       const { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, level, verified, created_at")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
         .eq("topic_id", topicId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
@@ -648,6 +784,7 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
+          ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
@@ -680,6 +817,69 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
   return fetchPromise;
 }
 
+export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]> {
+  if (!subtopicId) return Promise.resolve([]);
+
+  const existingInFlight = inFlightSubTopicFetches.get(subtopicId);
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const fetchPromise = (async () => {
+    const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
+    const local = await getLocalMCQsBySubTopic(subtopicId);
+    if (local.length > 0) return local;
+
+    if (!isSupabaseConfigured()) return local;
+
+    try {
+      const baseQuery = supabase
+        .from("questions")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
+        .eq("subtopic_id", subtopicId)
+        .is("deleted_at", null)
+        .order("id", { ascending: true });
+
+      const { data, error } = await (typeof (baseQuery as any).range === "function" ? (baseQuery as any).range(0, 9999) : baseQuery);
+
+      if (error) throw error;
+      if (data && data.length > 0) {
+        const normalized: Question[] = data.map((q: any) => ({
+          id: q.id,
+          text: q.question,
+          options: Array.isArray(q.options) ? q.options : [],
+          correctIndex: q.correct_answer ?? 0,
+          explanation: q.explanation || "",
+          subjectId: q.subject_id,
+          chapterId: q.chapter_id,
+          topicId: q.topic_id,
+          subtopicId: q.subtopic_id || subtopicId,
+          exam: q.exam,
+          year: q.year,
+          difficulty: q.level || "medium",
+          isUserAdded: false,
+          updatedAt: q.created_at
+        }));
+
+        for (const q of normalized) {
+          await idbPut(STORES.MCQS, q);
+        }
+
+        return normalized;
+      }
+    } catch (err: any) {
+      console.warn("[Supabase] Failed to fetch sub-topic questions:", err?.message || err);
+    }
+
+    return local;
+  })().finally(() => {
+    inFlightSubTopicFetches.delete(subtopicId);
+  });
+
+  inFlightSubTopicFetches.set(subtopicId, fetchPromise);
+  return fetchPromise;
+}
+
 export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> {
   if (!chapterId) return Promise.resolve([]);
 
@@ -700,7 +900,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
       // Single round-trip indexed query on (chapter_id, id) - eliminates N+1 topic query loop
       const { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, level, verified, created_at")
+        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at")
         .eq("chapter_id", chapterId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
@@ -716,6 +916,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
           subjectId: q.subject_id,
           chapterId: q.chapter_id,
           topicId: q.topic_id,
+          ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
           exam: q.exam,
           year: q.year,
           difficulty: q.level || "medium",
@@ -1192,6 +1393,210 @@ export async function deleteTopicFromSupabase(topicId: string): Promise<{ succes
   };
 }
 
+export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ success: boolean; cloudSynced: boolean; message: string }> {
+  let resolvedChapterId = subTopic.chapterId;
+  let resolvedSubjectId = subTopic.subjectId;
+
+  if ((!resolvedChapterId || !resolvedSubjectId) && subTopic.topicId) {
+    try {
+      const localTop = await idbGet<Topic>(STORES.TOPICS, subTopic.topicId);
+      if (localTop) {
+        if (!resolvedChapterId && localTop.chapterId) resolvedChapterId = localTop.chapterId;
+        if (!resolvedSubjectId && localTop.subjectId) resolvedSubjectId = localTop.subjectId;
+      }
+    } catch {}
+
+    if (!resolvedChapterId || !resolvedSubjectId) {
+      try {
+        const { loadUserQuestionsStore, getCombinedChapters } = await import("./questionsStorage");
+        const store = loadUserQuestionsStore();
+        const chaps = getCombinedChapters(store);
+        const allTops = [...(store.customTopics || []), ...chaps.flatMap(c => c.topics || [])];
+        const storeTop = allTops.find(t => t.id === subTopic.topicId);
+        if (storeTop) {
+          if (!resolvedChapterId && storeTop.chapterId) resolvedChapterId = storeTop.chapterId;
+          if (!resolvedSubjectId && storeTop.subjectId) resolvedSubjectId = storeTop.subjectId;
+        }
+        if (!resolvedSubjectId && resolvedChapterId) {
+          const storeChap = chaps.find(c => c.id === resolvedChapterId);
+          if (storeChap?.subjectId) resolvedSubjectId = storeChap.subjectId;
+        }
+      } catch {}
+    }
+
+    if ((!resolvedChapterId || !resolvedSubjectId) && isSupabaseConfigured()) {
+      try {
+        const { data: dbTop } = await supabase
+          .from("topics")
+          .select("chapter_id, subject_id")
+          .eq("id", subTopic.topicId)
+          .maybeSingle();
+        if (dbTop) {
+          if (!resolvedChapterId && dbTop.chapter_id) resolvedChapterId = dbTop.chapter_id;
+          if (!resolvedSubjectId && dbTop.subject_id) resolvedSubjectId = dbTop.subject_id;
+        }
+      } catch {}
+    }
+  }
+
+  const enrichedSubTopic: SubTopic = {
+    ...subTopic,
+    chapterId: resolvedChapterId || subTopic.chapterId,
+    subjectId: resolvedSubjectId || subTopic.subjectId || "sub_raj_hist",
+    number: subTopic.number ?? 1,
+    isUserAdded: true,
+  };
+
+  await openLocalDatabase();
+  const isDraft = isUserDraftOrCustom(enrichedSubTopic);
+
+  try {
+    await idbPut(STORES.SUBTOPICS, enrichedSubTopic);
+  } catch (idbErr: any) {
+    console.warn("[LocalDB] Failed to save sub-topic locally:", idbErr);
+  }
+
+  let cloudSynced = false;
+  let cloudErrorMsg = "";
+  if (isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from("subtopics").upsert({
+        id: enrichedSubTopic.id,
+        topic_id: enrichedSubTopic.topicId,
+        chapter_id: enrichedSubTopic.chapterId,
+        subject_id: enrichedSubTopic.subjectId,
+        name: enrichedSubTopic.title,
+        hindi_name: enrichedSubTopic.hindiTitle || enrichedSubTopic.title,
+        order_index: enrichedSubTopic.number ?? 0,
+        is_premium: enrichedSubTopic.isPremium === true,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+
+      if (error) {
+        cloudErrorMsg = error.message;
+        console.warn("[Supabase] Cloud save sub-topic warning:", error);
+      } else {
+        cloudSynced = true;
+      }
+    } catch (err: any) {
+      cloudErrorMsg = err?.message || "Network error";
+    }
+  }
+
+  if (cloudSynced) {
+    try {
+      await idbPut(STORES.SUBTOPICS, { ...enrichedSubTopic, isUserAdded: false, syncStatus: "synced" });
+    } catch {}
+    return {
+      success: true,
+      cloudSynced: true,
+      message: `Sub-topic '${enrichedSubTopic.title || enrichedSubTopic.hindiTitle}' saved to Supabase!`,
+    };
+  }
+
+  try {
+    const { recordLocalChange } = await import("./syncStorage");
+    recordLocalChange();
+  } catch {}
+
+  const isAuthErr =
+    cloudErrorMsg.toLowerCase().includes("permission") ||
+    cloudErrorMsg.toLowerCase().includes("jwt") ||
+    cloudErrorMsg.toLowerCase().includes("policy") ||
+    cloudErrorMsg.toLowerCase().includes("42501");
+
+  if (isDraft || isAuthErr) {
+    return {
+      success: true,
+      cloudSynced: false,
+      message: isAuthErr
+        ? `Sub-topic '${enrichedSubTopic.title || enrichedSubTopic.hindiTitle}' saved locally! Sign in with Admin Google Account (jagdishpaliyaljat@gmail.com) to sync to cloud.`
+        : (cloudErrorMsg
+            ? `Sub-topic '${enrichedSubTopic.title || enrichedSubTopic.hindiTitle}' saved locally (pending cloud sync: ${cloudErrorMsg}).`
+            : `Sub-topic '${enrichedSubTopic.title || enrichedSubTopic.hindiTitle}' saved locally! Will sync when connected.`),
+    };
+  }
+
+  return {
+    success: false,
+    cloudSynced: false,
+    message: cloudErrorMsg || "Failed to save sub-topic",
+  };
+}
+
+export async function deleteSubTopicFromSupabase(subtopicId: string): Promise<{ success: boolean; cloudSynced: boolean; message: string }> {
+  await openLocalDatabase();
+  const existing = await idbGet<SubTopic>(STORES.SUBTOPICS, subtopicId);
+  const isDraft = isUserDraftOrCustom(existing || { id: subtopicId });
+
+  const detachLocalQuestions = async () => {
+    try {
+      const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
+      const linkedMcqs = await getLocalMCQsBySubTopic(subtopicId);
+      if (linkedMcqs.length > 0) {
+        const detached = linkedMcqs.map((q) => {
+          const copy: any = { ...q };
+          delete copy.subtopicId;
+          delete copy.subtopic_id;
+          return copy as Question;
+        });
+        await idbPutBatch(STORES.MCQS, detached);
+      }
+    } catch {}
+  };
+
+  if (isDraft) {
+    try {
+      await idbDelete(STORES.SUBTOPICS, subtopicId);
+      await detachLocalQuestions();
+    } catch (idbErr: any) {
+      console.warn("[LocalDB] Failed to delete sub-topic locally:", idbErr);
+    }
+  }
+
+  let cloudSynced = false;
+  let cloudErrorMsg = "";
+  if (isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from("subtopics").delete().eq("id", subtopicId);
+      if (error) {
+        cloudErrorMsg = error.message;
+        console.warn("[Supabase] Cloud delete sub-topic warning:", error);
+      } else {
+        cloudSynced = true;
+      }
+    } catch (err: any) {
+      cloudErrorMsg = err?.message || "Network error";
+    }
+  }
+
+  if (cloudSynced) {
+    if (!isDraft) {
+      await idbDelete(STORES.SUBTOPICS, subtopicId);
+      await detachLocalQuestions();
+    }
+    return {
+      success: true,
+      cloudSynced: true,
+      message: "Sub-topic deleted from Supabase & local storage!",
+    };
+  }
+
+  if (isDraft) {
+    return {
+      success: true,
+      cloudSynced: false,
+      message: "Sub-topic deleted locally! Sign in with Admin to sync deletion to cloud.",
+    };
+  }
+
+  return {
+    success: false,
+    cloudSynced: false,
+    message: cloudErrorMsg || "Failed to delete sub-topic from Supabase",
+  };
+}
+
 export async function upsertQuestionsToSupabase(questions: Question[]): Promise<{
   success: boolean;
   count: number;
@@ -1254,10 +1659,12 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
       const allSubs = getCombinedSubjects(store);
       const allChaps = getCombinedChapters(store);
       const allTops = [...(store.customTopics || []), ...allChaps.flatMap(c => c.topics || [])];
+      const allSubTops = [...(store.customSubTopics || []), ...allTops.flatMap(t => t.subTopics || [])];
 
       const subIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.subjectId)).filter((x): x is string => Boolean(x))));
       const chapIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.chapterId)).filter((x): x is string => Boolean(x))));
       const topIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.topicId)).filter((x): x is string => Boolean(x))));
+      const subTopIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.subtopicId ?? (q as any).subtopic_id)).filter((x): x is string => Boolean(x))));
 
       for (const sId of subIds) {
         const sub = allSubs.find(s => s.id === sId) || await idbGet<Subject>(STORES.SUBJECTS, sId);
@@ -1270,6 +1677,10 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
       for (const tId of topIds) {
         const top = allTops.find(t => t.id === tId) || await idbGet<Topic>(STORES.TOPICS, tId);
         if (top) await saveTopicToSupabase(top);
+      }
+      for (const stId of subTopIds) {
+        const subTop = allSubTops.find(st => st.id === stId) || await idbGet<SubTopic>(STORES.SUBTOPICS, stId);
+        if (subTop) await saveSubTopicToSupabase(subTop);
       }
     } catch (parentSyncErr) {
       console.warn('[Supabase] Parent curriculum auto-sync notice:', parentSyncErr);
@@ -1298,6 +1709,7 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
               subject_id: normalizeFkId(q.subjectId),
               chapter_id: normalizeFkId(q.chapterId),
               topic_id: normalizeFkId(q.topicId),
+              subtopic_id: normalizeFkId(q.subtopicId ?? (q as any).subtopic_id),
               question: q.text,
               options: Array.isArray(q.options) ? q.options : [],
               correct_answer: clampCorrectIndex(q.correctIndex),
@@ -1565,6 +1977,7 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
             subjectId: data.subject_id,
             chapterId: data.chapter_id,
             topicId: data.topic_id,
+            ...(data.subtopic_id ? { subtopicId: data.subtopic_id } : {}),
             exam: data.exam,
             year: data.year,
             difficulty: data.level || 'medium',
@@ -1645,6 +2058,7 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
               subjectId: row.subject_id,
               chapterId: row.chapter_id,
               topicId: row.topic_id,
+              ...(row.subtopic_id ? { subtopicId: row.subtopic_id } : {}),
               exam: row.exam,
               year: row.year,
               difficulty: row.level || 'medium',
@@ -1782,7 +2196,7 @@ export async function fetchRecycleBinQuestionsFromSupabase(): Promise<Question[]
   try {
     const { data, error } = await supabase
       .from('questions')
-      .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, level, created_at, deleted_at')
+      .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at, deleted_at')
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false })
       .limit(500);
@@ -1802,6 +2216,7 @@ export async function fetchRecycleBinQuestionsFromSupabase(): Promise<Question[]
         subjectId: q.subject_id,
         chapterId: q.chapter_id,
         topicId: q.topic_id,
+        ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
         exam: q.exam,
         year: q.year,
         difficulty: q.level || 'medium',
@@ -2239,7 +2654,7 @@ export async function fetchPYQQuestionsFromSupabase(params?: {
   try {
     let query = supabase
       .from("questions")
-      .select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level,created_at")
+      .select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,created_at")
       .is("deleted_at", null);
     if (params?.exam) {
       query = query.ilike("exam", `%${params.exam}%`);
@@ -2262,6 +2677,7 @@ export async function fetchPYQQuestionsFromSupabase(params?: {
         subjectId: q.subject_id,
         chapterId: q.chapter_id,
         topicId: q.topic_id,
+        ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
         exam: q.exam,
         year: q.year,
         difficulty: q.level || "medium",
@@ -2285,7 +2701,7 @@ export async function fetchMockTestQuestions(params?: {
     const limit = Math.min(params?.count || 25, 100);
     let query = supabase
       .from("questions")
-      .select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level,created_at")
+      .select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,created_at")
       .is("deleted_at", null);
     if (params?.subjectId && params.subjectId !== "all") {
       query = query.eq("subject_id", params.subjectId);
@@ -2302,6 +2718,7 @@ export async function fetchMockTestQuestions(params?: {
         subjectId: q.subject_id,
         chapterId: q.chapter_id,
         topicId: q.topic_id,
+        ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
         exam: q.exam,
         year: q.year,
         difficulty: q.level || "medium",
@@ -2322,6 +2739,7 @@ export async function fetchPaginatedQuestions(params: {
   subjectId?: string;
   chapterId?: string;
   topicId?: string;
+  subtopicId?: string;
   search?: string;
 }): Promise<{ questions: Question[]; total: number; page: number; totalPages: number }> {
   const page = Math.max(1, params.page || 1);
@@ -2336,7 +2754,7 @@ export async function fetchPaginatedQuestions(params: {
   try {
     let query = supabase
       .from("questions")
-      .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, level, verified, created_at", { count: "exact" })
+      .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at", { count: "exact" })
       .is("deleted_at", null);
 
     if (params.subjectId && params.subjectId !== "all") {
@@ -2347,6 +2765,9 @@ export async function fetchPaginatedQuestions(params: {
     }
     if (params.topicId && params.topicId !== "all") {
       query = query.eq("topic_id", params.topicId);
+    }
+    if (params.subtopicId && params.subtopicId !== "all") {
+      query = query.eq("subtopic_id", params.subtopicId);
     }
     if (params.search && params.search.trim()) {
       query = query.ilike("question", `%${params.search.trim()}%`);
@@ -2369,6 +2790,7 @@ export async function fetchPaginatedQuestions(params: {
       subjectId: q.subject_id,
       chapterId: q.chapter_id,
       topicId: q.topic_id,
+      ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
       exam: q.exam,
       year: q.year,
       difficulty: q.level || "medium",
@@ -2398,6 +2820,7 @@ export interface CursorPaginationParams {
   subjectId?: string;
   chapterId?: string;
   topicId?: string;
+  subtopicId?: string;
   exam?: string;
   year?: string;
   level?: string;
@@ -2424,11 +2847,11 @@ export async function fetchQuestionsCursorPaginated(
 
   try {
     // Select compact or sanitized projection to minimize egress
-    let selectFields = "id,subject_id,chapter_id,topic_id,question,options,correct_answer,explanation,exam,year,level,created_at,updated_at";
+    let selectFields = "id,subject_id,chapter_id,topic_id,subtopic_id,question,options,correct_answer,explanation,exam,year,level,created_at,updated_at";
     if (params.sanitizeForExam) {
-      selectFields = "id, subject_id, chapter_id, topic_id, question, options, exam, year, level, created_at, updated_at";
+      selectFields = "id, subject_id, chapter_id, topic_id, subtopic_id, question, options, exam, year, level, created_at, updated_at";
     } else if (params.fields === "compact") {
-      selectFields = "id, subject_id, chapter_id, topic_id, question, options, correct_answer, exam, year, level, created_at";
+      selectFields = "id, subject_id, chapter_id, topic_id, subtopic_id, question, options, correct_answer, exam, year, level, created_at";
     }
 
     let query = supabase.from("questions").select(selectFields, { count: "exact" });
@@ -2441,6 +2864,9 @@ export async function fetchQuestionsCursorPaginated(
     }
     if (params.topicId && params.topicId !== "all") {
       query = query.eq("topic_id", params.topicId);
+    }
+    if (params.subtopicId && params.subtopicId !== "all") {
+      query = query.eq("subtopic_id", params.subtopicId);
     }
     if (params.exam && params.exam !== "all") {
       query = query.ilike("exam", `%${params.exam}%`);
@@ -2482,6 +2908,7 @@ export async function fetchQuestionsCursorPaginated(
       subjectId: q.subject_id,
       chapterId: q.chapter_id,
       topicId: q.topic_id,
+      ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
       exam: q.exam,
       year: q.year,
       difficulty: q.level || "medium",
@@ -2516,7 +2943,7 @@ export async function fetchExamQuestionsSanitized(params: {
     const limit = Math.min(params?.count || 25, 100);
     let query = supabase
       .from("questions")
-      .select("id, question, options, subject_id, chapter_id, topic_id, exam, year, level, created_at");
+      .select("id, question, options, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at");
 
     if (params?.subjectId && params.subjectId !== "all") {
       query = query.eq("subject_id", params.subjectId);
@@ -2541,6 +2968,7 @@ export async function fetchExamQuestionsSanitized(params: {
         subjectId: q.subject_id,
         chapterId: q.chapter_id,
         topicId: q.topic_id,
+        ...(q.subtopic_id ? { subtopicId: q.subtopic_id } : {}),
         exam: q.exam,
         year: q.year,
         difficulty: q.level || "medium",
@@ -2905,6 +3333,7 @@ interface PendingLocalSyncData {
   subjects: Subject[];
   chapters: Chapter[];
   topics: Topic[];
+  subTopics: SubTopic[];
   questions: Question[];
   deletedQuestionIds: string[];
   totalPending: number;
@@ -2923,13 +3352,15 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   let idbSubjects: Subject[] = [];
   let idbChapters: Chapter[] = [];
   let idbTopics: Topic[] = [];
+  let idbSubTopics: SubTopic[] = [];
   let idbMcqs: Question[] = [];
   try {
     await openLocalDatabase();
-    [idbSubjects, idbChapters, idbTopics, idbMcqs] = await Promise.all([
+    [idbSubjects, idbChapters, idbTopics, idbSubTopics, idbMcqs] = await Promise.all([
       idbGetAll<Subject>(STORES.SUBJECTS).catch(() => []),
       idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => []),
       idbGetAll<Topic>(STORES.TOPICS).catch(() => []),
+      idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => []),
       idbGetAll<Question>(STORES.MCQS).catch(() => []),
     ]);
   } catch {
@@ -2939,6 +3370,7 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   const deletedSubSet = new Set<string>(store.deletedSubjectIds || []);
   const deletedChapSet = new Set<string>(store.deletedChapterIds || []);
   const deletedTopicSet = new Set<string>(store.deletedTopicIds || []);
+  const deletedSubTopicSet = new Set<string>(store.deletedSubTopicIds || []);
   const deletedQIds = Array.from(new Set<string>(store.deletedQuestionIds || [])).filter(Boolean);
   const deletedQSet = new Set<string>(deletedQIds);
 
@@ -2975,6 +3407,17 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     }
   });
 
+  const subTopicMap = new Map<string, SubTopic>();
+  [
+    ...(store.customSubTopics || []),
+    ...Object.values(store.editedSubTopics || {}),
+    ...idbSubTopics.filter(isPendingRecord),
+  ].forEach((st: any) => {
+    if (st?.id && !deletedSubTopicSet.has(st.id) && (isPendingRecord(st) || store.editedSubTopics?.[st.id])) {
+      subTopicMap.set(st.id, st);
+    }
+  });
+
   const qMap = new Map<string, Question>();
   [
     ...(store.customQuestions || []),
@@ -2990,6 +3433,7 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   const subjects = Array.from(subMap.values());
   const chapters = Array.from(chapMap.values());
   const topics = Array.from(topicMap.values());
+  const subTopics = Array.from(subTopicMap.values());
   const questions = Array.from(qMap.values());
 
   return {
@@ -2997,9 +3441,10 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     subjects,
     chapters,
     topics,
+    subTopics,
     questions,
     deletedQuestionIds: deletedQIds,
-    totalPending: subjects.length + chapters.length + topics.length + questions.length + deletedQIds.length,
+    totalPending: subjects.length + chapters.length + topics.length + subTopics.length + questions.length + deletedQIds.length,
   };
 }
 
@@ -3019,7 +3464,7 @@ export async function executeSupabaseBulkSync(
   try {
     const { saveUserQuestionsStore } = await import("./questionsStorage");
     const pending = await collectPendingLocalSyncData(storeInput);
-    const { store, subjects, chapters, topics, questions: uniqueQuestions, deletedQuestionIds, totalPending: totalOps } = pending;
+    const { store, subjects, chapters, topics, subTopics, questions: uniqueQuestions, deletedQuestionIds, totalPending: totalOps } = pending;
 
     if (totalOps === 0) {
       onProgress?.({
@@ -3067,6 +3512,7 @@ export async function executeSupabaseBulkSync(
     const syncedSubjectIds = new Set<string>();
     const syncedChapterIds = new Set<string>();
     const syncedTopicIds = new Set<string>();
+    const syncedSubTopicIds = new Set<string>();
     let questionsSyncedOk = false;
     let deletesSyncedOk = false;
 
@@ -3129,6 +3575,14 @@ export async function executeSupabaseBulkSync(
         syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
       }
     }
+    for (const st of subTopics) {
+      const stRes = await saveSubTopicToSupabase(st);
+      if (stRes.success && stRes.cloudSynced) {
+        syncedSubTopicIds.add(st.id);
+      } else {
+        syncErrors.push(`Sub-Topic "${st.title}": ${stRes.message}`);
+      }
+    }
 
     onProgress?.({
       status: "syncing",
@@ -3136,7 +3590,7 @@ export async function executeSupabaseBulkSync(
       validRecords: totalOps,
       invalidRecords: 0,
       existingRecords: 0,
-      uploadedRecords: syncedSubjectIds.size + syncedChapterIds.size + syncedTopicIds.size,
+      uploadedRecords: syncedSubjectIds.size + syncedChapterIds.size + syncedTopicIds.size + syncedSubTopicIds.size,
       updatedRecords: 0,
       skippedRecords: 0,
       failedRecords: syncErrors.length,
@@ -3200,6 +3654,10 @@ export async function executeSupabaseBulkSync(
     syncedTopicIds.forEach((id) => {
       delete remainingEditedTopics[id];
     });
+    const remainingEditedSubTopics: Record<string, SubTopic> = { ...(store.editedSubTopics || {}) };
+    syncedSubTopicIds.forEach((id) => {
+      delete remainingEditedSubTopics[id];
+    });
 
     const updatedStore = {
       ...store,
@@ -3218,9 +3676,15 @@ export async function executeSupabaseBulkSync(
           ? { ...t, ...(store.editedTopics?.[t.id] || {}), isUserAdded: false, syncStatus: "synced" as const }
           : t
       ),
+      customSubTopics: (store.customSubTopics || []).map((st: SubTopic) =>
+        syncedSubTopicIds.has(st.id)
+          ? { ...st, ...(store.editedSubTopics?.[st.id] || {}), isUserAdded: false, syncStatus: "synced" as const }
+          : st
+      ),
       editedSubjects: remainingEditedSubjects,
       editedChapters: remainingEditedChapters,
       editedTopics: remainingEditedTopics,
+      editedSubTopics: remainingEditedSubTopics,
       customQuestions: questionsSyncedOk
         ? (store.customQuestions || []).filter((q: Question) => !syncedQIds.has(q.id))
         : (store.customQuestions || []),
@@ -3240,6 +3704,7 @@ export async function executeSupabaseBulkSync(
       syncedSubjectIds.size +
       syncedChapterIds.size +
       syncedTopicIds.size +
+      syncedSubTopicIds.size +
       (questionsSyncedOk ? uniqueQuestions.length : 0) +
       (deletesSyncedOk ? deletedQuestionIds.length : 0);
 
