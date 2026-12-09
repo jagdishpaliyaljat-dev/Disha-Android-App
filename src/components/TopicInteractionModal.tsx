@@ -100,16 +100,27 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
       setSelectedSubTopicId(null);
       return;
     }
-    const firstUnlocked = sortedSubTopics.find(
-      (st) => !(vipEnabled && (Boolean(topic.isPremium) || Boolean(st.isPremium)) && !isPremiumUser && !isAdmin)
-    );
-    if (firstUnlocked) {
-      setSelectedSubTopicId(firstUnlocked.id);
-    } else if (unassignedCount > 0 && !isParentLocked) {
-      setSelectedSubTopicId(UNASSIGNED_SUBTOPIC_KEY);
-    } else {
-      setSelectedSubTopicId(null);
-    }
+    setSelectedSubTopicId((prev) => {
+      if (prev === UNASSIGNED_SUBTOPIC_KEY) {
+        if (unassignedCount > 0 && !isParentLocked) return prev;
+      } else if (prev) {
+        const existing = sortedSubTopics.find((st) => st.id === prev);
+        const existingLocked = Boolean(
+          vipEnabled &&
+          (Boolean(topic.isPremium) || Boolean(existing?.isPremium)) &&
+          !isPremiumUser &&
+          !isAdmin
+        );
+        if (existing && !existingLocked) return prev;
+      }
+      const firstUnlocked = sortedSubTopics.find(
+        (st) =>
+          !(vipEnabled && (Boolean(topic.isPremium) || Boolean(st.isPremium)) && !isPremiumUser && !isAdmin)
+      );
+      if (firstUnlocked) return firstUnlocked.id;
+      if (unassignedCount > 0 && !isParentLocked) return UNASSIGNED_SUBTOPIC_KEY;
+      return null;
+    });
   }, [isOpen, topic?.id, hasSubTopics, sortedSubTopics, unassignedCount, vipEnabled, isPremiumUser, isAdmin, isParentLocked]);
 
   useEffect(() => {
@@ -146,7 +157,22 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
           }
           return;
         }
-        if (isMounted) setQuestionCount(0);
+
+        const subSum = sortedSubTopics.reduce(
+          (sum, st) =>
+            sum +
+            (Array.isArray(st.questions) && st.questions.length > 0
+              ? st.questions.length
+              : st.questionCount || 0),
+          0
+        );
+        const aggregateCount =
+          Array.isArray(topic.questions) && topic.questions.length > 0
+            ? topic.questions.length
+            : typeof topic.questionCount === "number" && topic.questionCount > 0
+            ? topic.questionCount
+            : subSum;
+        if (isMounted) setQuestionCount(aggregateCount);
         return;
       }
 

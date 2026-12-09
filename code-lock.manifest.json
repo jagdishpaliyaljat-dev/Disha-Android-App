@@ -426,8 +426,8 @@
     "src/components/TermsOfServicePage.tsx": "f084a8f65d460ce67a2bd93c09f1c05eac749932b8d728745d0668aee8244303",
     "src/components/TestSeriesPage.tsx": "93ccd6d6986d18e10fa54d7b9e78e308f75b36b3ef1f903828d98d23cdf0e121",
     "src/components/ToastNotification.tsx": "4857e553c1364ca09b0b89eeb2de2fbf368c4e2f6969a71a43f0b91a23b771d4",
-    "src/components/TopicInteractionModal.tsx": "a105dc2e259ded8033cbf75093ba8183c7680e3366bf20e61eee838b8f1475b5",
-    "src/components/TopicsTab.tsx": "c3388ab67bb6b64b37bfa687b9c07d9452d02d3c140435bbf0ad4308fa37cc15",
+    "src/components/TopicInteractionModal.tsx": "6ffacb2f0083aa7f2a5ff38379e88fc63455065ad18222e36f9024e0b156baef",
+    "src/components/TopicsTab.tsx": "13cac38fc0e7a40af8577c4d38540fa9c67711b9688ef8dc073f58a01bb5f9f1",
     "src/components/VirtualizedQuestionList.tsx": "6a9133fc85fcd596b6a0c41b3e14758c1ad7692e750b3f1923ec96d0b8c65ba3",
     "src/components/WeeklyLeaderboard.tsx": "9b6e24befdca78bb5f13393877221f44c8e2d0f8e77db5fdaeb38ceea040d7e0",
     "src/components/WrongTab.tsx": "19f8fd88bc2755dc7aedce7d9abb1852094a91b9ca1815a724710df2ffe91a4d",
@@ -985,7 +985,7 @@
     "tests/subtopics-cloud-sync.test.ts": "b2c1f06a08553ad74fd7d9f244bdd106d4c9533a6414c257418a82866a36813b",
     "tests/subtopics-schema-and-sync.test.ts": "9049b59f001f1d45452f45baa832bdda85b2a4146c120a1ba753220fc5218f00",
     "tests/subtopics-storage-and-hierarchy.test.ts": "b6cef40291082fcb408893fe79415382c33bff3601fe6e4cc21c9aa3fe7bbe1f",
-    "tests/subtopics-student-ui.test.tsx": "6c5f145080a838d70011d06699270b7cbdeb7347d20956f02e70ff1640a36c85",
+    "tests/subtopics-student-ui.test.tsx": "cf99608eb2def039e531f9b682b1086f86479f2ae4e499e906ad01c5d7d8d8ab",
     "tests/subtopics-types-and-idb.test.ts": "f23b14503cf5249e30a68a8eca813fba174304f039c0bb87f3c82a716828f1f3",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
     "tests/supabase-database-optimization.test.ts": "313bae6ebd607828032e3d903200f86be144a3ee5a53ec3828d6541a5143be71",
@@ -1000,7 +1000,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T04:59:51.193Z",
+  "lastSealedAt": "2026-12-09T05:27:20.818Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

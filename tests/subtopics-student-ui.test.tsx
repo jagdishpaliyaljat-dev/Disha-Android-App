@@ -5,6 +5,9 @@ import ReactDOM from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TopicsTab } from "../src/components/TopicsTab";
 import { TopicInteractionModal } from "../src/components/TopicInteractionModal";
+import { ChapterDetailView } from "../src/components/ChapterDetailView";
+import { QuestionsProvider } from "../src/context/QuestionsContext";
+import { ProgressProvider } from "../src/context/ProgressContext";
 import type { Chapter, Subject } from "../src/types";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -15,6 +18,7 @@ vi.mock("../src/services/payment/premiumConfigService", () => ({
 vi.mock("../src/services/payment/featureAccessService", () => ({
   canAccess: () => ({ allowed: true }),
   consumeFeatureQuota: vi.fn().mockResolvedValue(undefined),
+  trackFeatureUsage: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("../src/utils/userProfileStorage", () => ({
   loadUserProfile: () => ({ uid: "u1", isPremium: false, role: "student" }),
@@ -354,5 +358,204 @@ describe("TopicsTab Sub-Topic Navigation", () => {
       findByText(container, "RPSC PYQ")!.click();
     });
     expect(onOpenPremium).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("3 MCQs");
+  });
+
+  it("TopicInteractionModal preserves selected subtopic across prop refresh", async () => {
+    const onStartPractice = vi.fn();
+    const chapter = makeChapters(false)[0];
+    const topic = { ...chapter.topics[0] };
+
+    await act(async () => {
+      root.render(
+        <TopicInteractionModal
+          isOpen={true}
+          topic={topic}
+          activeChapter={chapter}
+          onClose={vi.fn()}
+          onStartPractice={onStartPractice}
+        />
+      );
+    });
+    await act(async () => {
+      findByText(container, "RSSB PYQ")!.click();
+    });
+
+    // Re-render with fresh topic/subTopics object references
+    const refreshedTopic = {
+      ...topic,
+      subTopics: topic.subTopics!.map((st) => ({ ...st })),
+    };
+    await act(async () => {
+      root.render(
+        <TopicInteractionModal
+          isOpen={true}
+          topic={refreshedTopic}
+          activeChapter={chapter}
+          onClose={vi.fn()}
+          onStartPractice={onStartPractice}
+        />
+      );
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="modal-practice-mode-btn"]')!.click();
+    });
+    expect(onStartPractice).toHaveBeenCalledWith(false, "st_rssb");
+  });
+
+  it("enforces parent and child premium locks on direct deep-linked TopicDetailView entry", async () => {
+    const onStartSession = vi.fn();
+    const onOpenPremium = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <TopicsTab
+          progressStore={{}}
+          subjects={subjects}
+          chapters={makeChapters(false, true)}
+          selectedSubjectId="sub_hist"
+          onSelectSubject={vi.fn()}
+          selectedChapterId="ch_raj"
+          onSelectChapter={vi.fn()}
+          selectedTopicId="top_chauhan"
+          onSelectTopic={vi.fn()}
+          selectedSubTopicId="st_rpsc"
+          onSelectSubTopic={vi.fn()}
+          onStartSession={onStartSession}
+          onOpenPremium={onOpenPremium}
+        />
+      );
+    });
+
+    const practiceBtn = container.querySelector<HTMLButtonElement>('[data-testid="topic-practice-mode-btn"]');
+    expect(practiceBtn).toBeTruthy();
+    await act(async () => {
+      practiceBtn!.click();
+    });
+    expect(onOpenPremium).toHaveBeenCalledTimes(1);
+    expect(onStartSession).not.toHaveBeenCalled();
+
+    // Child subTopic.isPremium lock even when parent topic is free
+    const childPremiumChapters = makeChapters(false, false);
+    childPremiumChapters[0].topics[0].subTopics![0].isPremium = true;
+    await act(async () => {
+      root.render(
+        <TopicsTab
+          progressStore={{}}
+          subjects={subjects}
+          chapters={childPremiumChapters}
+          selectedSubjectId="sub_hist"
+          onSelectSubject={vi.fn()}
+          selectedChapterId="ch_raj"
+          onSelectChapter={vi.fn()}
+          selectedTopicId="top_chauhan"
+          onSelectTopic={vi.fn()}
+          selectedSubTopicId="st_rpsc"
+          onSelectSubTopic={vi.fn()}
+          onStartSession={onStartSession}
+          onOpenPremium={onOpenPremium}
+        />
+      );
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="topic-test-mode-btn"]')!.click();
+    });
+    expect(onOpenPremium).toHaveBeenCalledTimes(2);
+    expect(onStartSession).not.toHaveBeenCalled();
+  });
+
+  it("ChapterDetailView filters handleStartTopic by subtopicId and unassigned bucket and blocks locked items", async () => {
+    const onStartSession = vi.fn();
+    const chapter = makeChapters(true, false)[0];
+    const chaptersMap = { [chapter.id]: chapter };
+
+    await act(async () => {
+      root.render(
+        <QuestionsProvider>
+          <ProgressProvider>
+            <ChapterDetailView
+              chapterId={chapter.id}
+              chaptersMap={chaptersMap}
+              onBack={vi.fn()}
+              onStartSession={onStartSession}
+              onAddTopic={vi.fn()}
+              onEditTopic={vi.fn()}
+              onRemoveTopic={vi.fn()}
+              onAddQuestions={vi.fn()}
+            />
+          </ProgressProvider>
+        </QuestionsProvider>
+      );
+    });
+
+    // Open Chauhan modal -> pick RSSB PYQ -> start practice
+    await act(async () => {
+      findByText(container, "Chauhan")!.click();
+    });
+    await act(async () => {
+      findByText(container, "RSSB PYQ")!.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="modal-practice-mode-btn"]')!.click();
+    });
+
+    expect(onStartSession).toHaveBeenCalledTimes(1);
+    expect(onStartSession.mock.calls[0][0].subtopicId).toBe("st_rssb");
+    expect(onStartSession.mock.calls[0][0].questionIds).toEqual(["q2"]);
+
+    // Re-open Chauhan modal -> pick General / Unassigned MCQs -> start practice
+    await act(async () => {
+      findByText(container, "Chauhan")!.click();
+    });
+    await act(async () => {
+      findByText(container, /General \/ Unassigned MCQs/i)!.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="modal-practice-mode-btn"]')!.click();
+    });
+
+    expect(onStartSession).toHaveBeenCalledTimes(2);
+    expect(onStartSession.mock.calls[1][0].subtopicId).toBeUndefined();
+    expect(onStartSession.mock.calls[1][0].questionIds).toEqual(["q3"]);
+
+    // Locked parent topic in ChapterDetailView triggers disha_open_premium_modal and does not start session
+    const premiumListener = vi.fn();
+    window.addEventListener("disha_open_premium_modal", premiumListener);
+    try {
+      const lockedChapter = makeChapters(true, true)[0];
+      await act(async () => {
+        root.render(
+          <QuestionsProvider>
+            <ProgressProvider>
+              <ChapterDetailView
+                chapterId={lockedChapter.id}
+                chaptersMap={{ [lockedChapter.id]: lockedChapter }}
+                onBack={vi.fn()}
+                onStartSession={onStartSession}
+                onAddTopic={vi.fn()}
+                onEditTopic={vi.fn()}
+                onRemoveTopic={vi.fn()}
+                onAddQuestions={vi.fn()}
+              />
+            </ProgressProvider>
+          </QuestionsProvider>
+        );
+      });
+
+      await act(async () => {
+        findByText(container, "Chauhan")!.click();
+      });
+      await act(async () => {
+        findByText(container, "RPSC PYQ")!.click();
+      });
+      await act(async () => {
+        container.querySelector<HTMLButtonElement>('[data-testid="modal-practice-mode-btn"]')!.click();
+      });
+
+      expect(premiumListener).toHaveBeenCalled();
+      expect(onStartSession).toHaveBeenCalledTimes(2);
+    } finally {
+      window.removeEventListener("disha_open_premium_modal", premiumListener);
+    }
   });
 });

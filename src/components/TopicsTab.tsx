@@ -333,6 +333,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               handleSelectSubTopic(null);
             }}
             onStartSession={onStartSession}
+            isAdmin={isAdmin}
+            isPremiumUser={isPremiumUser}
+            vipEnabled={vipEnabled}
+            onOpenPremium={onOpenPremium}
           />
         );
       }
@@ -465,6 +469,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           handleSelectTopic(null);
         }}
         onStartSession={onStartSession}
+        isAdmin={isAdmin}
+        isPremiumUser={isPremiumUser}
+        vipEnabled={vipEnabled}
+        onOpenPremium={onOpenPremium}
       />
     );
   }
@@ -942,6 +950,10 @@ interface TopicDetailViewProps {
   progressStore?: ProgressStore;
   onBack: () => void;
   onStartSession: (session: MCQSession) => void;
+  isAdmin?: boolean;
+  isPremiumUser?: boolean;
+  vipEnabled?: boolean;
+  onOpenPremium?: () => void;
 }
 
 function TopicDetailView({
@@ -953,6 +965,10 @@ function TopicDetailView({
   progressStore,
   onBack,
   onStartSession,
+  isAdmin: isAdminProp = false,
+  isPremiumUser: isPremiumUserProp = false,
+  vipEnabled: vipEnabledProp,
+  onOpenPremium,
 }: TopicDetailViewProps) {
   const [isFetching, setIsFetching] = React.useState(false);
 
@@ -997,7 +1013,32 @@ function TopicDetailView({
     if (isFetching) return;
 
     const userProfile = loadUserProfile();
-    const adminBypass = isUserAdmin(userProfile);
+    const adminBypass = isAdminProp || isUserAdmin(userProfile);
+    const effectivePremiumUser = isPremiumUserProp || Boolean(userProfile?.isPremium);
+    const effectiveVipEnabled = vipEnabledProp ?? isVipProgramEnabled();
+    const isEntityPremiumLocked =
+      effectiveVipEnabled &&
+      (Boolean(topic.isPremium) || Boolean(subTopic?.isPremium)) &&
+      !effectivePremiumUser &&
+      !adminBypass;
+
+    if (isEntityPremiumLocked) {
+      triggerHaptic("warning");
+      if (onOpenPremium) {
+        onOpenPremium();
+      } else {
+        window.dispatchEvent(
+          new CustomEvent("disha_open_premium_modal", {
+            detail: {
+              trigger: isTestMode ? "topic_tests" : "mcq_practice",
+              message: "Upgrade to VIP Pass to unlock Premium Topics and Sub-Topics.",
+            },
+          })
+        );
+      }
+      return;
+    }
+
     const featureKey = isTestMode ? "topic_tests" : "mcq_practice";
     const access = canAccess(featureKey, userProfile);
     if (!access.allowed && !adminBypass) {
@@ -1280,11 +1321,18 @@ function TopicDetailView({
   }, [progressStore, scopedLocalQuestions]);
 
   const userProfile = loadUserProfile();
-  const adminBypass = isUserAdmin(userProfile);
+  const adminBypass = isAdminProp || isUserAdmin(userProfile);
+  const effectivePremiumUser = isPremiumUserProp || Boolean(userProfile?.isPremium);
+  const effectiveVipEnabled = vipEnabledProp ?? isVipProgramEnabled();
+  const isEntityPremiumLocked =
+    effectiveVipEnabled &&
+    (Boolean(topic.isPremium) || Boolean(subTopic?.isPremium)) &&
+    !effectivePremiumUser &&
+    !adminBypass;
   const practiceAccess = canAccess("mcq_practice", userProfile);
   const testAccess = canAccess("topic_tests", userProfile);
-  const isPracticeLocked = !practiceAccess.allowed && !adminBypass;
-  const isTestLocked = !testAccess.allowed && !adminBypass;
+  const isPracticeLocked = isEntityPremiumLocked || (!practiceAccess.allowed && !adminBypass);
+  const isTestLocked = isEntityPremiumLocked || (!testAccess.allowed && !adminBypass);
 
   const [isDownloaded, setIsDownloaded] = React.useState(false);
   const [isDownloading, setIsDownloading] = React.useState(false);
