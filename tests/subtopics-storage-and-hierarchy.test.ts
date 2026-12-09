@@ -127,6 +127,7 @@ describe("SubTopic Storage & Hierarchy", () => {
   });
 
   it("fetchSubTopicQuestionsOnDemand returns matching questions from store and empty array for unknown subtopic", async () => {
+    vi.spyOn(supabaseLib, "isSupabaseConfigured").mockReturnValue(false);
     saveUserQuestionsStore(baseStore());
     const rpscQs = await fetchSubTopicQuestionsOnDemand("st_rpsc");
     expect(rpscQs.map((q) => q.id)).toEqual(["q1"]);
