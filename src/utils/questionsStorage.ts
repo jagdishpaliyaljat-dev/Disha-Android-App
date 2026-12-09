@@ -95,6 +95,45 @@ const REMOTE_SNAPSHOT_ETAG_KEY = "disha_remote_snapshot_etag_v1";
 const REMOTE_SNAPSHOT_CHECK_KEY = "disha_remote_snapshot_checked_at_v1";
 const REMOTE_SNAPSHOT_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
+function buildLiveSubtopicByIdMap(
+  questions: Question[] | undefined,
+  deletedSubTopicSet: Set<string>
+): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!Array.isArray(questions)) return map;
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    if (q && q.id && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
+      map.set(q.id, q.subtopicId);
+    }
+  }
+  return map;
+}
+
+function applyLiveSubtopicPreservation(
+  questions: Question[],
+  liveSubtopicById: Map<string, string>,
+  deletedSubTopicSet: Set<string>
+): Question[] {
+  return questions.map((q) => {
+    if (!q) return q;
+    const rawSubtopicId = q.subtopicId ?? (q as any).subtopic_id;
+    const validRaw =
+      rawSubtopicId && !deletedSubTopicSet.has(rawSubtopicId) ? rawSubtopicId : undefined;
+    const resolvedSubtopicId = validRaw || (q.id ? liveSubtopicById.get(q.id) : undefined);
+    if (resolvedSubtopicId) {
+      return q.subtopicId === resolvedSubtopicId ? q : { ...q, subtopicId: resolvedSubtopicId };
+    }
+    if ("subtopicId" in q || "subtopic_id" in (q as any)) {
+      const copy: any = { ...q };
+      delete copy.subtopicId;
+      delete copy.subtopic_id;
+      return copy as Question;
+    }
+    return q;
+  });
+}
+
 function computeSnapshotStoreUpdate(
   snap: any,
   current: UserQuestionsStore,
@@ -111,7 +150,7 @@ function computeSnapshotStoreUpdate(
       const qId = (raw && raw.id) || (d && d.id);
       if (!d || !qId) return null;
       const rawSubtopicId = d.subtopicId ?? d.subtopic_id;
-      return {
+      const normalized: any = {
         ...d,
         id: qId,
         text: d.text || d.question || "",
@@ -124,19 +163,18 @@ function computeSnapshotStoreUpdate(
         topicId: d.topicId || d.topic || "",
         chapterId: d.chapterId || "",
         subjectId: d.subjectId || "",
-        ...(rawSubtopicId && !deletedSubTopicSet.has(rawSubtopicId) ? { subtopicId: rawSubtopicId } : {}),
       };
+      if (rawSubtopicId && !deletedSubTopicSet.has(rawSubtopicId)) {
+        normalized.subtopicId = rawSubtopicId;
+      } else {
+        delete normalized.subtopicId;
+        delete normalized.subtopic_id;
+      }
+      return normalized;
     })
     .filter((q: any) => q && q.id && !deletedSet.has(q.id));
 
-  const liveSubtopicById = new Map<string, string>();
-  if (Array.isArray(current.cloudCacheQuestions)) {
-    for (const q of current.cloudCacheQuestions) {
-      if (q && q.id && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
-        liveSubtopicById.set(q.id, q.subtopicId);
-      }
-    }
-  }
+  const liveSubtopicById = buildLiveSubtopicByIdMap(current.cloudCacheQuestions, deletedSubTopicSet);
 
   let mergedPool = unwrappedMcqs;
   if (mergeExistingQuestions && Array.isArray(current.cloudCacheQuestions) && current.cloudCacheQuestions.length > 0) {
@@ -151,20 +189,31 @@ function computeSnapshotStoreUpdate(
       snapIds.add(q.id);
       const live = cloudById.get(q.id);
       if (!live) return q;
-      const preservedSubtopicId = live.subtopicId || q.subtopicId;
-      return preservedSubtopicId && !deletedSubTopicSet.has(preservedSubtopicId)
-        ? { ...live, subtopicId: preservedSubtopicId }
-        : live;
-    });
-    const extraFromCloud = Array.from(cloudById.values()).filter((q) => !snapIds.has(q.id));
-    mergedPool = [...mergedFromSnap, ...extraFromCloud];
-  } else if (liveSubtopicById.size > 0) {
-    mergedPool = unwrappedMcqs.map((q: any) => {
-      if (!q.subtopicId && liveSubtopicById.has(q.id)) {
-        return { ...q, subtopicId: liveSubtopicById.get(q.id) };
+      const liveSub =
+        live.subtopicId && !deletedSubTopicSet.has(live.subtopicId) ? live.subtopicId : undefined;
+      const snapSub =
+        q.subtopicId && !deletedSubTopicSet.has(q.subtopicId) ? q.subtopicId : undefined;
+      const preservedSubtopicId = liveSub || snapSub;
+      if (preservedSubtopicId) {
+        return live.subtopicId === preservedSubtopicId
+          ? live
+          : { ...live, subtopicId: preservedSubtopicId };
       }
-      return q;
+      if ("subtopicId" in live) {
+        const copy: Question = { ...live };
+        delete copy.subtopicId;
+        return copy;
+      }
+      return live;
     });
+    const extraFromCloud = applyLiveSubtopicPreservation(
+      Array.from(cloudById.values()).filter((q) => !snapIds.has(q.id)),
+      liveSubtopicById,
+      deletedSubTopicSet
+    );
+    mergedPool = [...mergedFromSnap, ...extraFromCloud];
+  } else {
+    mergedPool = applyLiveSubtopicPreservation(unwrappedMcqs, liveSubtopicById, deletedSubTopicSet);
   }
 
   const { reconciledQuestions } = resolveCanonicalForeignKeys(
@@ -305,20 +354,11 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
           : (current.customSubTopics || [])
       ).filter((st) => st && st.id && !deletedSubTopicSet.has(st.id));
 
-      const liveSubtopicById = new Map<string, string>();
-      for (const q of current.cloudCacheQuestions || []) {
-        if (q && q.id && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
-          liveSubtopicById.set(q.id, q.subtopicId);
-        }
-      }
+      const liveSubtopicById = buildLiveSubtopicByIdMap(current.cloudCacheQuestions, deletedSubTopicSet);
 
       const rawNextQs = (Array.isArray(cached.questions) && cached.questions.length > (current.cloudCacheQuestions?.length || 0))
-        ? cached.questions.map((q) =>
-            q && q.id && !q.subtopicId && liveSubtopicById.has(q.id)
-              ? { ...q, subtopicId: liveSubtopicById.get(q.id) }
-              : q
-          )
-        : (current.cloudCacheQuestions || []);
+        ? applyLiveSubtopicPreservation(cached.questions, liveSubtopicById, deletedSubTopicSet)
+        : applyLiveSubtopicPreservation(current.cloudCacheQuestions || [], liveSubtopicById, deletedSubTopicSet);
       const rawNextCustomQs = (Array.isArray(cached.customQuestions) && cached.customQuestions.length > (current.customQuestions?.length || 0))
         ? cached.customQuestions
         : (current.customQuestions || []);
@@ -358,10 +398,13 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         if (Array.isArray(v5Mcqs) && v5Mcqs.length >= 500) {
           const current = inMemoryQuestionsStore;
           const deletedSet = new Set(current.deletedQuestionIds || []);
+          const deletedSubTopicSet = new Set(current.deletedSubTopicIds || []);
+          const liveSubtopicById = buildLiveSubtopicByIdMap(current.cloudCacheQuestions, deletedSubTopicSet);
           const normalizedV5Mcqs = v5Mcqs.map((raw: any) => {
             const d = (raw && raw.data && typeof raw.data === "object") ? raw.data : raw;
             const qId = (raw && raw.id) || (d && d.id);
             if (!d || !qId) return null;
+            const rawSubtopicId = d.subtopicId ?? d.subtopic_id;
             return {
               ...d,
               id: qId,
@@ -372,11 +415,18 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
               topicId: d.topicId || d.topic || "",
               chapterId: d.chapterId || "",
               subjectId: d.subjectId || "",
+              ...(rawSubtopicId && !deletedSubTopicSet.has(rawSubtopicId) ? { subtopicId: rawSubtopicId } : {}),
             };
           }).filter((q: any) => q && q.id && !deletedSet.has(q.id));
 
-          const { reconciledQuestions } = resolveCanonicalForeignKeys(
+          const preservedV5Mcqs = applyLiveSubtopicPreservation(
             normalizedV5Mcqs,
+            liveSubtopicById,
+            deletedSubTopicSet
+          );
+
+          const { reconciledQuestions } = resolveCanonicalForeignKeys(
+            preservedV5Mcqs,
             v5Subs.length ? v5Subs : (current.customSubjects || []),
             v5Chs.length ? v5Chs : (current.customChapters || []),
             v5Tops.length ? v5Tops : (current.customTopics || [])
@@ -699,7 +749,11 @@ export function deleteSubject(store: UserQuestionsStore, subjectId: string): Use
   const topicsToDelete = (store.customTopics || []).filter(
     t => t.subjectId === subjectId || chapterIdsToDelete.has(t.chapterId)
   );
-  const topicIdsToDelete = new Set(topicsToDelete.map(t => t.id));
+  const embeddedChapterTopicIds = chaptersToDelete.flatMap(c => (c.topics || []).map(t => t.id));
+  const topicIdsToDelete = new Set([
+    ...topicsToDelete.map(t => t.id),
+    ...embeddedChapterTopicIds,
+  ]);
   const remainingTopics = (store.customTopics || []).filter(
     t => t.subjectId !== subjectId && !chapterIdsToDelete.has(t.chapterId)
   );
@@ -1190,7 +1244,11 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
       });
     });
 
-    assembled.sort((a, b) => (a.number || 0) - (b.number || 0) || a.id.localeCompare(b.id));
+    assembled.sort(
+      (a, b) =>
+        (a.number ?? Number.MAX_SAFE_INTEGER) - (b.number ?? Number.MAX_SAFE_INTEGER) ||
+        a.id.localeCompare(b.id)
+    );
     return assembled.map((st, idx) => ({
       ...st,
       number: st.number || idx + 1,
@@ -2645,6 +2703,13 @@ export function addSubTopic(
   );
   const assignedNumber = subTopic.number || existingSubTopicsInTopic.length + 1;
 
+  const resolvedQuestionCount =
+    typeof subTopic.questionCount === "number"
+      ? subTopic.questionCount
+      : Array.isArray(subTopic.questions) && subTopic.questions.length > 0
+      ? subTopic.questions.length
+      : undefined;
+
   const harmonizedSubTopic: SubTopic = {
     ...subTopic,
     id: subTopic.id,
@@ -2655,7 +2720,8 @@ export function addSubTopic(
     hindiTitle: normHindi || normTitle || "Untitled Sub-Topic",
     number: assignedNumber,
     isUserAdded: subTopic.isUserAdded ?? true,
-    questions: Array.isArray(subTopic.questions) ? subTopic.questions : [],
+    ...(resolvedQuestionCount !== undefined ? { questionCount: resolvedQuestionCount } : {}),
+    questions: [],
   };
 
   const cleanDeleted = (store.deletedSubTopicIds || []).filter((id) => id !== subTopic.id);
@@ -2688,11 +2754,19 @@ export function addSubTopic(
 export function editSubTopic(store: UserQuestionsStore, subTopic: SubTopic): UserQuestionsStore {
   const normTitle = (subTopic.title || (subTopic as any).name || "").trim();
   const normHindi = (subTopic.hindiTitle || (subTopic as any).hindi_name || "").trim();
+  const resolvedQuestionCount =
+    typeof subTopic.questionCount === "number"
+      ? subTopic.questionCount
+      : Array.isArray(subTopic.questions) && subTopic.questions.length > 0
+      ? subTopic.questions.length
+      : undefined;
+
   const harmonizedSubTopic: SubTopic = {
     ...subTopic,
     title: normTitle || normHindi || "Untitled Sub-Topic",
     hindiTitle: normHindi || normTitle || "Untitled Sub-Topic",
-    questions: Array.isArray(subTopic.questions) ? subTopic.questions : [],
+    ...(resolvedQuestionCount !== undefined ? { questionCount: resolvedQuestionCount } : {}),
+    questions: [],
   };
 
   const newEdited = { ...(store.editedSubTopics || {}) };
