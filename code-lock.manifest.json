@@ -733,7 +733,7 @@
     "src/utils/questionReviewService.ts": "dec7064b3cd44fcde7c8bbe5ddd40dcb2901958dadcb26ca95ffd5f7a3dedb46",
     "src/utils/questionSimilarity.ts": "7333c1b036eec3b939c4193c1a56eb3b3f91b802299dfb68e19c0ffafcb2abc4",
     "src/utils/questionsParser.ts": "7ded6f627aa2167eefef0e32e2cbab2e495aa1ec6cfe908cf471395a0262b056",
-    "src/utils/questionsStorage.ts": "6002dd3c822bd95344b1a17a516d5d0dbf362d51f9e09816c5920b8b76dd06d8",
+    "src/utils/questionsStorage.ts": "414f54a9aef579661484fc8598eacd2c74bc13a4b22051c15f11ef6a1a7c67d0",
     "src/utils/ratingReviewService.ts": "cc10b3e8091995cdb80931d3d2b9f854eced6359b825d6e813f58b409b607300",
     "src/utils/rbac.ts": "ba6347b6c39e67863716da981e2cecac078f88767222db505d27058837a62905",
     "src/utils/realtimeBattleService.ts": "3f9d4f63bdcb9c05c0f7e03f41f60ce9307e7703de9618c9af016765893c8eab",
@@ -983,6 +983,7 @@
     "tests/student-learning-ux.test.tsx": "eae966481f825d5c68743a713329638f511584b06ff9417975b27d6f0d8fafa3",
     "tests/student-pilot-functional.test.ts": "fa4a09f211760504769cf5683ab72441e4fa9d758bb6d8841d7013e904bb7df9",
     "tests/subtopics-schema-and-sync.test.ts": "9049b59f001f1d45452f45baa832bdda85b2a4146c120a1ba753220fc5218f00",
+    "tests/subtopics-storage-and-hierarchy.test.ts": "fb092a2b7ad6decaa2a559598a24f98d93b64794bea789b1e238cf886757d014",
     "tests/subtopics-types-and-idb.test.ts": "f23b14503cf5249e30a68a8eca813fba174304f039c0bb87f3c82a716828f1f3",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
     "tests/supabase-database-optimization.test.ts": "313bae6ebd607828032e3d903200f86be144a3ee5a53ec3828d6541a5143be71",
@@ -997,7 +998,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T00:05:00.674Z",
+  "lastSealedAt": "2026-12-09T00:14:07.798Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

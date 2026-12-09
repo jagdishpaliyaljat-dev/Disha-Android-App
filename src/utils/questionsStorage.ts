@@ -1,4 +1,4 @@
-import { Chapter, Question, Subject, Topic, UserQuestionsStore } from "../types";
+import { Chapter, Question, Subject, SubTopic, Topic, UserQuestionsStore } from "../types";
 import { CHAPTERS_DATA } from "../data/questions";
 import { recordLocalChange } from "./syncStorage";
 import { 
@@ -24,6 +24,8 @@ import {
   getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
+  getSubTopicDisplayName,
+  getSubTopicSecondaryTitle,
 } from "./curriculumUtils";
 
 export {
@@ -33,6 +35,8 @@ export {
   getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
+  getSubTopicDisplayName,
+  getSubTopicSecondaryTitle,
 };
 
 const USER_QUESTIONS_KEY = "economic_survey_user_questions_v2";
@@ -69,6 +73,9 @@ let inMemoryQuestionsStore: UserQuestionsStore = {
   deletedQuestionIds: [],
   customChapters: [],
   customTopics: [],
+  customSubTopics: [],
+  editedSubTopics: {},
+  deletedSubTopicIds: [],
   cloudCacheQuestions: [],
   syncedTopicIds: [],
   recycleBinQuestions: [],
@@ -88,19 +95,22 @@ const REMOTE_SNAPSHOT_ETAG_KEY = "disha_remote_snapshot_etag_v1";
 const REMOTE_SNAPSHOT_CHECK_KEY = "disha_remote_snapshot_checked_at_v1";
 const REMOTE_SNAPSHOT_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
-function applySnapshotPayload(
+function computeSnapshotStoreUpdate(
   snap: any,
   current: UserQuestionsStore,
-  mergeExistingQuestions: boolean = false
-): number {
-  if (!snap || !Array.isArray(snap.mcqs) || snap.mcqs.length < 1000) return 0;
+  mergeExistingQuestions: boolean = false,
+  minMcqsCount: number = 1000
+): UserQuestionsStore | null {
+  if (!snap || !Array.isArray(snap.mcqs) || snap.mcqs.length < minMcqsCount) return null;
 
   const deletedSet = new Set(current.deletedQuestionIds || []);
+  const deletedSubTopicSet = new Set(current.deletedSubTopicIds || []);
   const unwrappedMcqs = snap.mcqs
     .map((raw: any) => {
       const d = raw && raw.data && typeof raw.data === "object" ? raw.data : raw;
       const qId = (raw && raw.id) || (d && d.id);
       if (!d || !qId) return null;
+      const rawSubtopicId = d.subtopicId ?? d.subtopic_id;
       return {
         ...d,
         id: qId,
@@ -114,9 +124,19 @@ function applySnapshotPayload(
         topicId: d.topicId || d.topic || "",
         chapterId: d.chapterId || "",
         subjectId: d.subjectId || "",
+        ...(rawSubtopicId && !deletedSubTopicSet.has(rawSubtopicId) ? { subtopicId: rawSubtopicId } : {}),
       };
     })
     .filter((q: any) => q && q.id && !deletedSet.has(q.id));
+
+  const liveSubtopicById = new Map<string, string>();
+  if (Array.isArray(current.cloudCacheQuestions)) {
+    for (const q of current.cloudCacheQuestions) {
+      if (q && q.id && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
+        liveSubtopicById.set(q.id, q.subtopicId);
+      }
+    }
+  }
 
   let mergedPool = unwrappedMcqs;
   if (mergeExistingQuestions && Array.isArray(current.cloudCacheQuestions) && current.cloudCacheQuestions.length > 0) {
@@ -126,13 +146,25 @@ function applySnapshotPayload(
         .map((q) => [q.id, q])
     );
     const snapIds = new Set<string>();
-    // Prefer live Supabase/local edited question over older snapshot copy on ID match
+    // Prefer live Supabase/local edited question (and live subtopicId) over older snapshot copy on ID match
     const mergedFromSnap = unwrappedMcqs.map((q: any) => {
       snapIds.add(q.id);
-      return cloudById.get(q.id) || q;
+      const live = cloudById.get(q.id);
+      if (!live) return q;
+      const preservedSubtopicId = live.subtopicId || q.subtopicId;
+      return preservedSubtopicId && !deletedSubTopicSet.has(preservedSubtopicId)
+        ? { ...live, subtopicId: preservedSubtopicId }
+        : live;
     });
     const extraFromCloud = Array.from(cloudById.values()).filter((q) => !snapIds.has(q.id));
     mergedPool = [...mergedFromSnap, ...extraFromCloud];
+  } else if (liveSubtopicById.size > 0) {
+    mergedPool = unwrappedMcqs.map((q: any) => {
+      if (!q.subtopicId && liveSubtopicById.has(q.id)) {
+        return { ...q, subtopicId: liveSubtopicById.get(q.id) };
+      }
+      return q;
+    });
   }
 
   const { reconciledQuestions } = resolveCanonicalForeignKeys(
@@ -142,16 +174,56 @@ function applySnapshotPayload(
     snap.topics || current.customTopics
   );
 
-  inMemoryQuestionsStore = {
+  const rawSnapSubTopics: SubTopic[] | null = Array.isArray(snap.subtopics)
+    ? snap.subtopics
+    : Array.isArray(snap.subTopics)
+    ? snap.subTopics
+    : null;
+  const currentSubTopics = Array.isArray(current.customSubTopics) ? current.customSubTopics : [];
+  const nextSubTopics =
+    rawSnapSubTopics && rawSnapSubTopics.length > 0
+      ? [
+          ...rawSnapSubTopics.filter((s) => s && s.id && !deletedSubTopicSet.has(s.id)),
+          ...currentSubTopics.filter(
+            (s) =>
+              s &&
+              s.id &&
+              !deletedSubTopicSet.has(s.id) &&
+              (s.isUserAdded || s.syncStatus === "pending") &&
+              !rawSnapSubTopics.some((ss) => ss && ss.id === s.id)
+          ),
+        ]
+      : currentSubTopics;
+
+  return {
     ...current,
     customSubjects: snap.subjects || current.customSubjects,
     customChapters: snap.chapters || current.customChapters,
     customTopics: snap.topics || current.customTopics,
+    customSubTopics: nextSubTopics,
     cloudCacheQuestions: reconciledQuestions,
   };
+}
+
+export function applySnapshotPayloadForTest(
+  snap: any,
+  current: UserQuestionsStore,
+  mergeExistingQuestions: boolean = true
+): UserQuestionsStore {
+  return computeSnapshotStoreUpdate(snap, current, mergeExistingQuestions, 0) || current;
+}
+
+function applySnapshotPayload(
+  snap: any,
+  current: UserQuestionsStore,
+  mergeExistingQuestions: boolean = false
+): number {
+  const nextStore = computeSnapshotStoreUpdate(snap, current, mergeExistingQuestions, 1000);
+  if (!nextStore) return 0;
+  inMemoryQuestionsStore = nextStore;
   isMemoryStoreHydrated = true;
   dispatchStoreUpdated(inMemoryQuestionsStore);
-  return reconciledQuestions.length;
+  return (nextStore.cloudCacheQuestions || []).length;
 }
 
 let isRemoteSnapshotSyncRunning = false;
@@ -218,16 +290,34 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
     if (
       cached &&
       typeof cached === "object" &&
-      (Array.isArray(cached.subjects) || Array.isArray(cached.chapters) || Array.isArray(cached.topics) || Array.isArray(cached.questions)) &&
-      ((cached.subjects?.length || 0) > 0 || (cached.chapters?.length || 0) > 0 || (cached.topics?.length || 0) > 0 || (cached.questions?.length || 0) > 0)
+      (Array.isArray(cached.subjects) || Array.isArray(cached.chapters) || Array.isArray(cached.topics) || Array.isArray(cached.subTopics) || Array.isArray(cached.questions)) &&
+      ((cached.subjects?.length || 0) > 0 || (cached.chapters?.length || 0) > 0 || (cached.topics?.length || 0) > 0 || (cached.subTopics?.length || 0) > 0 || (cached.questions?.length || 0) > 0)
     ) {
       const current = inMemoryQuestionsStore;
       const deletedSet = new Set(current.deletedQuestionIds || []);
+      const deletedSubTopicSet = new Set(current.deletedSubTopicIds || []);
       const nextSubs = Array.isArray(cached.subjects) && cached.subjects.length ? cached.subjects : (current.customSubjects || []);
       const nextChs = Array.isArray(cached.chapters) && cached.chapters.length ? cached.chapters : (current.customChapters || []);
       const nextTops = Array.isArray(cached.topics) && cached.topics.length ? cached.topics : (current.customTopics || []);
+      const nextSubTops = (
+        Array.isArray(cached.subTopics) && cached.subTopics.length > 0
+          ? cached.subTopics
+          : (current.customSubTopics || [])
+      ).filter((st) => st && st.id && !deletedSubTopicSet.has(st.id));
+
+      const liveSubtopicById = new Map<string, string>();
+      for (const q of current.cloudCacheQuestions || []) {
+        if (q && q.id && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
+          liveSubtopicById.set(q.id, q.subtopicId);
+        }
+      }
+
       const rawNextQs = (Array.isArray(cached.questions) && cached.questions.length > (current.cloudCacheQuestions?.length || 0))
-        ? cached.questions
+        ? cached.questions.map((q) =>
+            q && q.id && !q.subtopicId && liveSubtopicById.has(q.id)
+              ? { ...q, subtopicId: liveSubtopicById.get(q.id) }
+              : q
+          )
         : (current.cloudCacheQuestions || []);
       const rawNextCustomQs = (Array.isArray(cached.customQuestions) && cached.customQuestions.length > (current.customQuestions?.length || 0))
         ? cached.customQuestions
@@ -243,6 +333,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         customSubjects: nextSubs,
         customChapters: nextChs,
         customTopics: nextTops,
+        customSubTopics: nextSubTops,
         cloudCacheQuestions: reconciledQuestions.filter(q => !deletedSet.has(q.id)),
         customQuestions: nextCustomQs,
       };
@@ -315,16 +406,32 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const { isSupabaseConfigured } = await import("../lib/supabase");
         if (isSupabaseConfigured()) {
           const { fetchFullAuthoritativeCurriculum } = await import("./supabaseSyncService");
-          const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics, questions: sbQuestions } = await fetchFullAuthoritativeCurriculum({ force: true });
+          const curriculumRes: any = await fetchFullAuthoritativeCurriculum({ force: true });
+          const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics, questions: sbQuestions } = curriculumRes;
+          const sbSubTopics: SubTopic[] = Array.isArray(curriculumRes?.subTopics) ? curriculumRes.subTopics : [];
           if (sbSubjects && sbSubjects.length > 0) {
             const currentSubs = inMemoryQuestionsStore.customSubjects || [];
             const currentChaps = inMemoryQuestionsStore.customChapters || [];
             const currentTops = inMemoryQuestionsStore.customTopics || [];
+            const currentSubTops = inMemoryQuestionsStore.customSubTopics || [];
             const deletedQSet = new Set(inMemoryQuestionsStore.deletedQuestionIds || []);
+            const deletedSubTopSet = new Set(inMemoryQuestionsStore.deletedSubTopicIds || []);
 
             const userSubs = currentSubs.filter(s => (s.isUserAdded || s.syncStatus === "pending") && !sbSubjects.some(sb => sb.id === s.id));
             const userChaps = currentChaps.filter(c => (c.isUserAdded || c.syncStatus === "pending") && !sbChapters.some(cb => cb.id === c.id));
             const userTops = currentTops.filter(t => (t.isUserAdded || t.syncStatus === "pending") && !sbTopics.some(tb => tb.id === t.id));
+            const userSubTops = currentSubTops.filter(
+              (st) =>
+                st &&
+                st.id &&
+                !deletedSubTopSet.has(st.id) &&
+                (st.isUserAdded || st.syncStatus === "pending") &&
+                !sbSubTopics.some((sb) => sb && sb.id === st.id)
+            );
+            const mergedSubTopics =
+              sbSubTopics.length > 0
+                ? [...sbSubTopics.filter((st) => st && st.id && !deletedSubTopSet.has(st.id)), ...userSubTops]
+                : currentSubTops.filter((st) => st && st.id && !deletedSubTopSet.has(st.id));
 
             const sbServerQs = (sbQuestions || []).filter(q => q && q.id && !deletedQSet.has(q.id) && !q.isUserAdded && q.syncStatus !== "pending");
             const sbServerIds = new Set(sbServerQs.map(q => q.id));
@@ -350,6 +457,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
               customSubjects: [...sbSubjects, ...userSubs],
               customChapters: [...sbChapters, ...userChaps],
               customTopics: [...sbTopics, ...userTops],
+              customSubTopics: mergedSubTopics,
               customQuestions: Array.from(preservedCustomMap.values()),
               cloudCacheQuestions: sbServerQs.length > 0 ? sbServerQs : (inMemoryQuestionsStore.cloudCacheQuestions || []),
             };
@@ -435,6 +543,9 @@ export function loadUserQuestionsStore(): UserQuestionsStore {
       customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : [],
       editedTopics: parsed.editedTopics && typeof parsed.editedTopics === "object" ? parsed.editedTopics : {},
       deletedTopicIds: Array.isArray(parsed.deletedTopicIds) ? parsed.deletedTopicIds : [],
+      customSubTopics: Array.isArray(parsed.customSubTopics) ? parsed.customSubTopics : [],
+      editedSubTopics: parsed.editedSubTopics && typeof parsed.editedSubTopics === "object" ? parsed.editedSubTopics : {},
+      deletedSubTopicIds: Array.isArray(parsed.deletedSubTopicIds) ? parsed.deletedSubTopicIds : [],
       cloudCacheQuestions: Array.isArray(parsed.cloudCacheQuestions) ? parsed.cloudCacheQuestions : [],
       syncedTopicIds: Array.isArray(parsed.syncedTopicIds) ? parsed.syncedTopicIds : [],
       syncedTopicVersions: parsed.syncedTopicVersions && typeof parsed.syncedTopicVersions === "object" ? parsed.syncedTopicVersions : {},
@@ -585,9 +696,28 @@ export function deleteSubject(store: UserQuestionsStore, subjectId: string): Use
   const chaptersToDelete = (store.customChapters || []).filter(c => c.subjectId === subjectId);
   const chapterIdsToDelete = new Set(chaptersToDelete.map(c => c.id));
   const remainingChapters = (store.customChapters || []).filter(c => c.subjectId !== subjectId);
+  const topicsToDelete = (store.customTopics || []).filter(
+    t => t.subjectId === subjectId || chapterIdsToDelete.has(t.chapterId)
+  );
+  const topicIdsToDelete = new Set(topicsToDelete.map(t => t.id));
   const remainingTopics = (store.customTopics || []).filter(
     t => t.subjectId !== subjectId && !chapterIdsToDelete.has(t.chapterId)
   );
+
+  const subTopicsToDelete = (store.customSubTopics || []).filter(
+    st => st.subjectId === subjectId || chapterIdsToDelete.has(st.chapterId) || topicIdsToDelete.has(st.topicId)
+  );
+  const remainingSubTopics = (store.customSubTopics || []).filter(
+    st => st.subjectId !== subjectId && !chapterIdsToDelete.has(st.chapterId) && !topicIdsToDelete.has(st.topicId)
+  );
+  const newDeletedSubTopics = new Set(store.deletedSubTopicIds || []);
+  const newEditedSubTopics = { ...(store.editedSubTopics || {}) };
+  for (const st of subTopicsToDelete) {
+    if (st?.id) {
+      newDeletedSubTopics.add(st.id);
+      delete newEditedSubTopics[st.id];
+    }
+  }
 
   const newEditedSubjects = { ...(store.editedSubjects || {}) };
   delete newEditedSubjects[subjectId];
@@ -604,17 +734,23 @@ export function deleteSubject(store: UserQuestionsStore, subjectId: string): Use
     customSubjects: remainingSubjects,
     customChapters: remainingChapters,
     customTopics: remainingTopics,
+    customSubTopics: remainingSubTopics,
     customQuestions: newCustomQuestions,
     cloudCacheQuestions: newCloudCacheQuestions,
     editedSubjects: newEditedSubjects,
+    editedSubTopics: newEditedSubTopics,
     deletedSubjectIds: Array.from(newDeleted),
+    deletedSubTopicIds: Array.from(newDeletedSubTopics),
   };
 
   // Sync to IndexedDB curriculum cache immediately
   saveCachedCurriculum(
     updatedStore.customSubjects || [],
     updatedStore.customChapters || [],
-    updatedStore.customTopics || []
+    updatedStore.customTopics || [],
+    undefined,
+    undefined,
+    updatedStore.customSubTopics || []
   ).catch(() => {});
 
   return updatedStore;
@@ -634,7 +770,8 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
     cleanStore.customChapters || [],
     cleanStore.customTopics || [],
     cleanStore.cloudCacheQuestions || [],
-    cleanStore.customQuestions || []
+    cleanStore.customQuestions || [],
+    cleanStore.customSubTopics || []
   ).catch(() => {});
 
   // Mirror questions to persistent localforage IndexedDB question bank
@@ -736,12 +873,16 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
     
     const deletedChapterSet = new Set(safeStore.deletedChapterIds || []);
     const deletedTopicSet = new Set(safeStore.deletedTopicIds || []);
+    const deletedSubTopicSet = new Set(safeStore.deletedSubTopicIds || []);
     const editedChapterMap = safeStore.editedChapters || {};
     const editedTopicMap = safeStore.editedTopics || {};
+    const editedSubTopicMap = safeStore.editedSubTopics || {};
     const customChaptersList = (Array.isArray(safeStore.customChapters) ? safeStore.customChapters : [])
       .filter(ch => ch && !deletedChapterSet.has(ch.id) && !isTestOrMockChapter(ch));
     const customTopicsList = (Array.isArray(safeStore.customTopics) ? safeStore.customTopics : [])
       .filter(t => t && !deletedTopicSet.has(t.id) && !isTestOrMockTopic(t));
+    const customSubTopicsList = (Array.isArray(safeStore.customSubTopics) ? safeStore.customSubTopics : [])
+      .filter(st => st && st.id && !deletedSubTopicSet.has(st.id) && !isTestOrMockId(st.id));
 
     // All base questions
     const allBaseQuestions: Question[] = (CHAPTERS_DATA || []).flatMap((c) =>
@@ -978,6 +1119,84 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
     }
   }
 
+  // Index custom sub-topics by topicId (case-insensitive) for O(1) lookup
+  const customSubTopicsByTopic = new Map<string, SubTopic[]>();
+  for (const st of customSubTopicsList) {
+    if (!st || !st.topicId) continue;
+    const topicKey = st.topicId.toLowerCase();
+    const list = customSubTopicsByTopic.get(topicKey);
+    if (list) {
+      list.push(st);
+    } else {
+      customSubTopicsByTopic.set(topicKey, [st]);
+    }
+  }
+
+  const buildSubTopicsForTopic = (t: Topic, ch: Chapter, topicQuestions: Question[]): SubTopic[] => {
+    const subTopicsMap = new Map<string, SubTopic>();
+    if (Array.isArray(t.subTopics)) {
+      for (const st of t.subTopics) {
+        if (st && st.id && !deletedSubTopicSet.has(st.id) && !isTestOrMockId(st.id)) {
+          subTopicsMap.set(st.id, st);
+        }
+      }
+    }
+    const registeredSubs = customSubTopicsByTopic.get(t.id.toLowerCase()) || [];
+    for (const st of registeredSubs) {
+      if (st && st.id && !deletedSubTopicSet.has(st.id) && !isTestOrMockId(st.id)) {
+        const prev = subTopicsMap.get(st.id);
+        subTopicsMap.set(st.id, prev ? { ...prev, ...st } : st);
+      }
+    }
+
+    if (subTopicsMap.size === 0) return [];
+
+    // Single-pass O(Q_t) bucket by q.subtopicId
+    const questionsBySubTopicId = new Map<string, Question[]>();
+    for (let i = 0; i < topicQuestions.length; i++) {
+      const q = topicQuestions[i];
+      if (q && q.subtopicId && !deletedSubTopicSet.has(q.subtopicId)) {
+        const stKey = String(q.subtopicId).toLowerCase();
+        let arr = questionsBySubTopicId.get(stKey);
+        if (!arr) {
+          arr = [];
+          questionsBySubTopicId.set(stKey, arr);
+        }
+        arr.push(q);
+      }
+    }
+
+    const assembled: SubTopic[] = [];
+    subTopicsMap.forEach((rawSt) => {
+      const editedSt = editedSubTopicMap[rawSt.id];
+      const mergedSt = editedSt ? { ...rawSt, ...editedSt } : rawSt;
+      const stQuestions = questionsBySubTopicId.get(mergedSt.id.toLowerCase()) || [];
+      const effectiveStCount =
+        stQuestions.length > 0
+          ? stQuestions.length
+          : typeof mergedSt.questionCount === "number" && mergedSt.questionCount > 0
+          ? mergedSt.questionCount
+          : 0;
+      const cascadedPremium = Boolean(mergedSt.isPremium || t.isPremium);
+
+      assembled.push({
+        ...mergedSt,
+        topicId: t.id,
+        chapterId: mergedSt.chapterId || ch.id,
+        subjectId: mergedSt.subjectId || t.subjectId || ch.subjectId,
+        questions: stQuestions,
+        questionCount: effectiveStCount,
+        ...(cascadedPremium ? { isPremium: true } : {}),
+      });
+    });
+
+    assembled.sort((a, b) => (a.number || 0) - (b.number || 0) || a.id.localeCompare(b.id));
+    return assembled.map((st, idx) => ({
+      ...st,
+      number: st.number || idx + 1,
+    }));
+  };
+
   // Track claimed question IDs so unassigned ones can be salvaged into dynamic topics
   const assignedQuestionIds = new Set<string>();
 
@@ -1049,10 +1268,12 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
             : typeof t.questionCount === "number" && t.questionCount > 0
             ? t.questionCount
             : 0;
+        const subTopics = buildSubTopicsForTopic(t, baseChapter, topicQuestions);
 
         return {
           ...t,
           number: t.number || tIdx + 1,
+          subTopics,
           questions: topicQuestions,
           questionCount: effectiveQuestionCount,
         };
@@ -1105,9 +1326,14 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
           : typeof prev?.questionCount === "number"
           ? prev.questionCount
           : 0;
+      const mergedSubTopics =
+        Array.isArray(t.subTopics) && t.subTopics.length > 0
+          ? t.subTopics
+          : prev?.subTopics;
       topicsMap.set(t.id, {
         ...prev,
         ...t,
+        ...(mergedSubTopics ? { subTopics: mergedSubTopics } : {}),
         questions: mergedQuestions,
         ...(mergedQuestionCount > 0 ? { questionCount: mergedQuestionCount } : {}),
       });
@@ -1128,12 +1354,14 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
           : typeof t.questionCount === "number" && t.questionCount > 0
           ? t.questionCount
           : 0;
+      const subTopics = buildSubTopicsForTopic(t, customChapter, topicQuestions);
 
       return {
         ...t,
         chapterId: customChapter.id,
         subjectId: chSubjectId,
         number: t.number || tIdx + 1,
+        subTopics,
         questions: topicQuestions,
         questionCount: effectiveQuestionCount,
       };
@@ -1253,19 +1481,43 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
               existingSalvage.questions.push(q);
             }
           } else {
-            targetChapter.topics.push({
+              targetChapter.topics.push({
               id: newTopicId,
               chapterId: targetChapter.id,
               subjectId: targetChapter.subjectId,
               title: knownCustomTopic?.title || qTopTitle,
               hindiTitle: knownCustomTopic?.hindiTitle || qHindiTitle,
               number: targetChapter.topics.length + 1,
+              subTopics: [],
               questions: [q],
+              questionCount: 1,
               isUserAdded: knownCustomTopic?.isUserAdded ?? true,
             });
           }
         }
       }
+    });
+
+    // Re-sync subTopics & counts on salvaged chapters so totals never drift or double-count
+    allCombined.forEach((ch) => {
+      if (!ch || !Array.isArray(ch.topics)) return;
+      ch.topics = ch.topics.map((t) => {
+        const tQs = Array.isArray(t.questions) ? t.questions : [];
+        return {
+          ...t,
+          subTopics: buildSubTopicsForTopic(t, ch, tQs),
+          questionCount:
+            tQs.length > 0
+              ? tQs.length
+              : typeof t.questionCount === "number" && t.questionCount > 0
+              ? t.questionCount
+              : 0,
+        };
+      });
+      ch.questionCount = ch.topics.reduce(
+        (sum, t) => sum + (Array.isArray(t?.questions) && t.questions.length > 0 ? t.questions.length : (t?.questionCount || 0)),
+        0
+      );
     });
   }
 
@@ -2079,8 +2331,30 @@ export function deleteChapter(store: UserQuestionsStore, chapterId: string): Use
   const newDeleted = new Set(store.deletedChapterIds || []);
   newDeleted.add(chapterId);
 
+  const targetChapter = (store.customChapters || []).find(c => c.id === chapterId);
+  const topicsToDelete = (store.customTopics || []).filter(t => t.chapterId === chapterId);
+  const topicIdsToDelete = new Set([
+    ...topicsToDelete.map(t => t.id),
+    ...((targetChapter?.topics || []).map(t => t.id)),
+  ]);
+
   const remainingChapters = (store.customChapters || []).filter(c => c.id !== chapterId);
   const remainingTopics = (store.customTopics || []).filter(t => t.chapterId !== chapterId);
+
+  const subTopicsToDelete = (store.customSubTopics || []).filter(
+    st => st.chapterId === chapterId || topicIdsToDelete.has(st.topicId)
+  );
+  const remainingSubTopics = (store.customSubTopics || []).filter(
+    st => st.chapterId !== chapterId && !topicIdsToDelete.has(st.topicId)
+  );
+  const newDeletedSubTopics = new Set(store.deletedSubTopicIds || []);
+  const newEditedSubTopics = { ...(store.editedSubTopics || {}) };
+  for (const st of subTopicsToDelete) {
+    if (st?.id) {
+      newDeletedSubTopics.add(st.id);
+      delete newEditedSubTopics[st.id];
+    }
+  }
 
   const newEditedChapters = { ...(store.editedChapters || {}) };
   delete newEditedChapters[chapterId];
@@ -2092,16 +2366,22 @@ export function deleteChapter(store: UserQuestionsStore, chapterId: string): Use
     ...store,
     customChapters: remainingChapters,
     customTopics: remainingTopics,
+    customSubTopics: remainingSubTopics,
     customQuestions: newCustomQuestions,
     cloudCacheQuestions: newCloudCacheQuestions,
     editedChapters: newEditedChapters,
+    editedSubTopics: newEditedSubTopics,
     deletedChapterIds: Array.from(newDeleted),
+    deletedSubTopicIds: Array.from(newDeletedSubTopics),
   };
 
   saveCachedCurriculum(
     updatedStore.customSubjects || [],
     updatedStore.customChapters || [],
-    updatedStore.customTopics || []
+    updatedStore.customTopics || [],
+    undefined,
+    undefined,
+    updatedStore.customSubTopics || []
   ).catch(() => {});
 
   return updatedStore;
@@ -2154,6 +2434,17 @@ export function deleteTopic(store: UserQuestionsStore, topicId: string): UserQue
 
   const remainingTopics = (store.customTopics || []).filter(t => t.id !== topicId);
 
+  const subTopicsToDelete = (store.customSubTopics || []).filter(st => st.topicId === topicId);
+  const remainingSubTopics = (store.customSubTopics || []).filter(st => st.topicId !== topicId);
+  const newDeletedSubTopics = new Set(store.deletedSubTopicIds || []);
+  const newEditedSubTopics = { ...(store.editedSubTopics || {}) };
+  for (const st of subTopicsToDelete) {
+    if (st?.id) {
+      newDeletedSubTopics.add(st.id);
+      delete newEditedSubTopics[st.id];
+    }
+  }
+
   // Also clean the topic from within each custom chapter's topics array
   const updatedChapters = (store.customChapters || []).map(ch => ({
     ...ch,
@@ -2170,16 +2461,22 @@ export function deleteTopic(store: UserQuestionsStore, topicId: string): UserQue
     ...store,
     customChapters: updatedChapters,
     customTopics: remainingTopics,
+    customSubTopics: remainingSubTopics,
     customQuestions: newCustomQuestions,
     cloudCacheQuestions: newCloudCacheQuestions,
     editedTopics: newEditedTopics,
+    editedSubTopics: newEditedSubTopics,
     deletedTopicIds: Array.from(newDeleted),
+    deletedSubTopicIds: Array.from(newDeletedSubTopics),
   };
 
   saveCachedCurriculum(
     updatedStore.customSubjects || [],
     updatedStore.customChapters || [],
-    updatedStore.customTopics || []
+    updatedStore.customTopics || [],
+    undefined,
+    undefined,
+    updatedStore.customSubTopics || []
   ).catch(() => {});
 
   return updatedStore;
@@ -2315,6 +2612,184 @@ export function editTopic(store: UserQuestionsStore, topic: Topic): UserQuestion
     updatedStore.customSubjects || [],
     updatedStore.customChapters || [],
     updatedStore.customTopics || []
+  ).catch(() => {});
+
+  return updatedStore;
+}
+
+// Helper to add sub-topic
+export function addSubTopic(
+  store: UserQuestionsStore,
+  subTopic: SubTopic,
+  topicId?: string
+): UserQuestionsStore {
+  const targetTopicId = topicId || subTopic.topicId;
+  const normTitle = (subTopic.title || (subTopic as any).name || "").trim();
+  const normHindi = (subTopic.hindiTitle || (subTopic as any).hindi_name || normTitle).trim();
+
+  const combinedChaps = getCombinedChapters(store);
+  const parentChapter =
+    combinedChaps.find(
+      (c) => c.id === subTopic.chapterId || (c.topics || []).some((t) => t.id === targetTopicId)
+    ) || (store.customChapters || []).find((c) => c.id === subTopic.chapterId);
+  const parentTopic =
+    (parentChapter?.topics || []).find((t) => t.id === targetTopicId) ||
+    (store.customTopics || []).find((t) => t.id === targetTopicId);
+
+  const resolvedChapterId = subTopic.chapterId || parentTopic?.chapterId || parentChapter?.id || "";
+  const resolvedSubjectId =
+    subTopic.subjectId || parentTopic?.subjectId || parentChapter?.subjectId || "economics";
+
+  const existingSubTopicsInTopic = (store.customSubTopics || []).filter(
+    (st) => st.topicId === targetTopicId && st.id !== subTopic.id
+  );
+  const assignedNumber = subTopic.number || existingSubTopicsInTopic.length + 1;
+
+  const harmonizedSubTopic: SubTopic = {
+    ...subTopic,
+    id: subTopic.id,
+    topicId: targetTopicId,
+    chapterId: resolvedChapterId,
+    subjectId: resolvedSubjectId,
+    title: normTitle || "Untitled Sub-Topic",
+    hindiTitle: normHindi || normTitle || "Untitled Sub-Topic",
+    number: assignedNumber,
+    isUserAdded: subTopic.isUserAdded ?? true,
+    questions: Array.isArray(subTopic.questions) ? subTopic.questions : [],
+  };
+
+  const cleanDeleted = (store.deletedSubTopicIds || []).filter((id) => id !== subTopic.id);
+  const newEdited = { ...(store.editedSubTopics || {}) };
+  delete newEdited[subTopic.id];
+
+  const currentCustomSubTopics = (store.customSubTopics || []).filter((st) => st.id !== subTopic.id);
+  const nextCustomSubTopics = [...currentCustomSubTopics, harmonizedSubTopic];
+
+  const updatedStore: UserQuestionsStore = {
+    ...store,
+    customSubTopics: nextCustomSubTopics,
+    deletedSubTopicIds: cleanDeleted,
+    editedSubTopics: newEdited,
+  };
+
+  saveCachedCurriculum(
+    updatedStore.customSubjects || [],
+    updatedStore.customChapters || [],
+    updatedStore.customTopics || [],
+    undefined,
+    undefined,
+    updatedStore.customSubTopics || []
+  ).catch(() => {});
+
+  return updatedStore;
+}
+
+// Helper to edit sub-topic
+export function editSubTopic(store: UserQuestionsStore, subTopic: SubTopic): UserQuestionsStore {
+  const normTitle = (subTopic.title || (subTopic as any).name || "").trim();
+  const normHindi = (subTopic.hindiTitle || (subTopic as any).hindi_name || "").trim();
+  const harmonizedSubTopic: SubTopic = {
+    ...subTopic,
+    title: normTitle || normHindi || "Untitled Sub-Topic",
+    hindiTitle: normHindi || normTitle || "Untitled Sub-Topic",
+    questions: Array.isArray(subTopic.questions) ? subTopic.questions : [],
+  };
+
+  const newEdited = { ...(store.editedSubTopics || {}) };
+  newEdited[subTopic.id] = harmonizedSubTopic;
+
+  let found = false;
+  const nextCustomSubTopics = (store.customSubTopics || []).map((st) => {
+    if (st.id === subTopic.id) {
+      found = true;
+      return { ...st, ...harmonizedSubTopic };
+    }
+    return st;
+  });
+  if (!found) {
+    nextCustomSubTopics.push(harmonizedSubTopic);
+  }
+
+  const updatedStore: UserQuestionsStore = {
+    ...store,
+    customSubTopics: nextCustomSubTopics,
+    editedSubTopics: newEdited,
+  };
+
+  saveCachedCurriculum(
+    updatedStore.customSubjects || [],
+    updatedStore.customChapters || [],
+    updatedStore.customTopics || [],
+    undefined,
+    undefined,
+    updatedStore.customSubTopics || []
+  ).catch(() => {});
+
+  return updatedStore;
+}
+
+// Helper to delete sub-topic safely: detaches subtopicId from matching questions without deleting any MCQs
+export function deleteSubTopic(store: UserQuestionsStore, subTopicId: string): UserQuestionsStore {
+  const newDeleted = new Set(store.deletedSubTopicIds || []);
+  newDeleted.add(subTopicId);
+
+  const remainingSubTopics = (store.customSubTopics || []).filter((st) => st.id !== subTopicId);
+  const newEditedSubTopics = { ...(store.editedSubTopics || {}) };
+  delete newEditedSubTopics[subTopicId];
+
+  const detachSubTopic = (q: Question): Question => {
+    if (!q || q.subtopicId !== subTopicId) return q;
+    const copy: Question = { ...q };
+    delete copy.subtopicId;
+    return copy;
+  };
+
+  const nextCustomQuestions = (store.customQuestions || []).map(detachSubTopic);
+  const nextCloudCacheQuestions = (store.cloudCacheQuestions || []).map(detachSubTopic);
+
+  const nextEditedQuestions: Record<string, Question> = {};
+  for (const [qId, eq] of Object.entries(store.editedQuestions || {})) {
+    nextEditedQuestions[qId] = detachSubTopic(eq);
+  }
+
+  const nextCustomTopics = (store.customTopics || []).map((t) => ({
+    ...t,
+    ...(Array.isArray(t.subTopics)
+      ? { subTopics: t.subTopics.filter((st) => st.id !== subTopicId) }
+      : {}),
+    ...(Array.isArray(t.questions) ? { questions: t.questions.map(detachSubTopic) } : {}),
+  }));
+
+  const nextCustomChapters = (store.customChapters || []).map((ch) => ({
+    ...ch,
+    topics: (ch.topics || []).map((t) => ({
+      ...t,
+      ...(Array.isArray(t.subTopics)
+        ? { subTopics: t.subTopics.filter((st) => st.id !== subTopicId) }
+        : {}),
+      ...(Array.isArray(t.questions) ? { questions: t.questions.map(detachSubTopic) } : {}),
+    })),
+  }));
+
+  const updatedStore: UserQuestionsStore = {
+    ...store,
+    customChapters: nextCustomChapters,
+    customTopics: nextCustomTopics,
+    customSubTopics: remainingSubTopics,
+    customQuestions: nextCustomQuestions,
+    cloudCacheQuestions: nextCloudCacheQuestions,
+    editedQuestions: nextEditedQuestions,
+    editedSubTopics: newEditedSubTopics,
+    deletedSubTopicIds: Array.from(newDeleted),
+  };
+
+  saveCachedCurriculum(
+    updatedStore.customSubjects || [],
+    updatedStore.customChapters || [],
+    updatedStore.customTopics || [],
+    updatedStore.cloudCacheQuestions,
+    updatedStore.customQuestions,
+    updatedStore.customSubTopics || []
   ).catch(() => {});
 
   return updatedStore;
@@ -2492,6 +2967,85 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
     }
   } catch (e) {
     console.warn("Supabase topic question fetch fallback:", e);
+  }
+
+  return [];
+}
+
+/**
+ * Asynchronously fetches and hydrates full question details for a specific sub-topic on-demand.
+ * Checks in-memory store and IndexedDB sub-topic index first, falling back to Supabase if needed.
+ */
+export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promise<Question[]> {
+  if (!subtopicId) return [];
+
+  const store = loadUserQuestionsStore();
+  const deletedSet = new Set(store.deletedQuestionIds || []);
+  const stLower = subtopicId.toLowerCase();
+
+  // 1. Check in-memory store
+  const inMemory = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(
+    (q) =>
+      q &&
+      q.subtopicId &&
+      q.subtopicId.toLowerCase() === stLower &&
+      !deletedSet.has(q.id) &&
+      (q.text || (q as any).question)
+  );
+  if (inMemory.length > 0) {
+    return deduplicateQuestions(inMemory);
+  }
+
+  // 2. Check local IndexedDB engine by subtopicId index
+  try {
+    const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
+    const idbSubQs = await getLocalMCQsBySubTopic(subtopicId);
+    const activeIdbQs = (idbSubQs || []).filter(
+      (q) => q && q.id && !deletedSet.has(q.id) && (q.text || (q as any).question)
+    );
+    if (activeIdbQs.length > 0) {
+      mergeQuestionsIntoStore(activeIdbQs);
+      return deduplicateQuestions(activeIdbQs);
+    }
+  } catch (e) {
+    console.warn("IndexedDB subtopic question fetch fallback:", e);
+  }
+
+  // 3. Check Supabase (with graceful fallback to topic fetch if fetchQuestionsBySubTopic is not yet present)
+  try {
+    const { isSupabaseConfigured } = await import("../lib/supabase");
+    if (isSupabaseConfigured()) {
+      const syncMod: any = await import("./supabaseSyncService");
+      if (typeof syncMod.fetchQuestionsBySubTopic === "function") {
+        const supabaseQs: Question[] = await syncMod.fetchQuestionsBySubTopic(subtopicId);
+        const activeQs = (supabaseQs || []).filter((q) => q && q.id && !deletedSet.has(q.id));
+        if (activeQs.length > 0) {
+          mergeQuestionsIntoStore(activeQs);
+          return deduplicateQuestions(activeQs);
+        }
+      } else if (typeof syncMod.fetchQuestionsByTopic === "function") {
+        let parentTopicId =
+          (store.customSubTopics || []).find((st) => st && st.id && st.id.toLowerCase() === stLower)?.topicId;
+        if (!parentTopicId) {
+          const { getLocalSubTopics } = await import("./localDatabaseEngine");
+          const localSubs = await getLocalSubTopics();
+          parentTopicId = (localSubs || []).find((st) => st && st.id && st.id.toLowerCase() === stLower)?.topicId;
+        }
+        if (parentTopicId) {
+          const topicQs: Question[] = await syncMod.fetchQuestionsByTopic(parentTopicId);
+          const activeTopicQs = (topicQs || []).filter((q) => q && q.id && !deletedSet.has(q.id));
+          if (activeTopicQs.length > 0) {
+            mergeQuestionsIntoStore(activeTopicQs);
+            const filtered = activeTopicQs.filter(
+              (q) => q.subtopicId && q.subtopicId.toLowerCase() === stLower
+            );
+            return deduplicateQuestions(filtered);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Supabase subtopic question fetch fallback:", e);
   }
 
   return [];
