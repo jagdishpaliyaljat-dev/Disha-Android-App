@@ -522,10 +522,13 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
     }
 
     const newQuestions: Question[] = toImport.map((row, idx) => {
-      const matchedSubTopic = row.rowSubTopic
-        ? resolveSubTopicFromRow(selectedTopic, row.rowSubTopic)
+      const rawSubCell = row.rowSubTopic?.trim() || "";
+      const matchedSubTopic = rawSubCell
+        ? resolveSubTopicFromRow(selectedTopic, rawSubCell)
         : null;
-      const effectiveSubTopicId = matchedSubTopic?.id || (selectedSubTopicId ? selectedSubTopicId : undefined);
+      const effectiveSubTopicId = rawSubCell
+        ? matchedSubTopic?.id
+        : (selectedSubTopicId ? selectedSubTopicId : undefined);
       return {
         id: `q-csv-${Date.now()}-${idx}`,
         subjectId: selectedSubjectId || undefined,
@@ -629,6 +632,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                   type="button"
                   onClick={() => {
                     setIsCustomTopic(!isCustomTopic);
+                    setSelectedSubTopicId("");
+                    setShowAddSubTopicInput(false);
                     if (!isCustomTopic) {
                       setSelectedTopicId("new_topic");
                     } else if (availableTopics.length > 0) {
@@ -646,6 +651,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 <select
                   value={selectedTopicId}
                   onChange={(e) => {
+                    setSelectedSubTopicId("");
+                    setShowAddSubTopicInput(false);
                     if (e.target.value === "new_topic") {
                       setIsCustomTopic(true);
                       setSelectedTopicId("new_topic");
@@ -885,10 +892,19 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                                 📌 {r.rowTopic}
                               </span>
                             )}
-                            {r.rowSubTopic && (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold">
-                                ↳ {r.rowSubTopic}
-                              </span>
+                            {r.rowSubTopic && r.rowSubTopic.trim() && (
+                              resolveSubTopicFromRow(selectedTopic, r.rowSubTopic) ? (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold">
+                                  ↳ {r.rowSubTopic}
+                                </span>
+                              ) : (
+                                <span
+                                  className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60 font-bold"
+                                  title="This Sub-Topic name does not match any Sub-Topic under the selected Topic and will be imported unassigned."
+                                >
+                                  ⚠ Unmatched Sub-Topic: {r.rowSubTopic} (will import unassigned)
+                                </span>
+                              )
                             )}
                           </div>
                         </td>

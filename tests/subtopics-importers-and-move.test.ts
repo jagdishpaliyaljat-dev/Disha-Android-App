@@ -6,6 +6,9 @@ import {
   ExcelCsvQuestionImporter,
   resolveSubTopicFromRow,
 } from "../src/components/admin/ExcelCsvQuestionImporter";
+import { AddQuestionsModal } from "../src/components/AddQuestionsModal";
+import { HTMLImportMCQModal } from "../src/components/admin/HTMLImportMCQModal";
+import { AIImportModal } from "../src/components/AIImportModal";
 import {
   MoveQuestionsDialog,
   EditQuestionDialog,
@@ -19,6 +22,65 @@ import type { Chapter, Question, Subject, Topic, UserQuestionsStore } from "../s
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
+const commitQuestionsMock = vi.fn().mockResolvedValue({
+  success: true,
+  committedCount: 1,
+  skippedCount: 0,
+  failedCount: 0,
+  batchId: "batch_test_1",
+  cloudSynced: false,
+  message: "Saved locally",
+  failedQuestionIds: [],
+  skippedQuestionIds: [],
+  batchErrors: [],
+});
+
+const saveSubTopicToSupabaseMock = vi.fn().mockResolvedValue({
+  success: true,
+  cloudSynced: false,
+  message: "Saved locally",
+});
+
+const savePYQPaperMock = vi.fn().mockResolvedValue({ success: true });
+const saveLiveTestMock = vi.fn().mockResolvedValue({ success: true });
+
+vi.mock("motion/react", () => {
+  const motionCache = new Map<string, any>();
+  return {
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
+    motion: new Proxy(
+      {},
+      {
+        get: (_target, prop: string) => {
+          if (!motionCache.has(prop)) {
+            motionCache.set(
+              prop,
+              React.forwardRef(({ children, initial: _i, animate: _a, exit: _e, transition: _t, ...rest }: any, ref) =>
+                React.createElement(prop, { ...rest, ref }, children)
+              )
+            );
+          }
+          return motionCache.get(prop);
+        },
+      }
+    ),
+  };
+});
+
+vi.mock("../src/utils/userProfileStorage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/utils/userProfileStorage")>();
+  return {
+    ...actual,
+    isUserAdmin: vi.fn().mockReturnValue(true),
+    loadUserProfile: vi.fn().mockReturnValue({
+      name: "Admin Test",
+      email: "admin@disha.test",
+      role: "admin",
+      isAdmin: true,
+    }),
+  };
+});
+
 vi.mock("../src/utils/adminToast", () => ({
   triggerAdminToast: vi.fn(),
   triggerDatabaseSavedToast: vi.fn(),
@@ -26,12 +88,59 @@ vi.mock("../src/utils/adminToast", () => ({
   showAdminToast: vi.fn(),
 }));
 
+vi.mock("../src/lib/mcqImport/commit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/lib/mcqImport/commit")>();
+  return {
+    ...actual,
+    commitQuestions: (...args: any[]) => commitQuestionsMock(...args),
+  };
+});
+
+vi.mock("../src/utils/pyqStorage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/utils/pyqStorage")>();
+  return {
+    ...actual,
+    loadLocalPYQPapers: vi.fn().mockReturnValue([]),
+    fetchPYQPapers: vi.fn().mockResolvedValue([]),
+    savePYQPaper: (...args: any[]) => savePYQPaperMock(...args),
+  };
+});
+
+vi.mock("../src/utils/liveTestStorage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/utils/liveTestStorage")>();
+  const sampleLiveTest = {
+    id: "lt_1",
+    title: "Mock Live Test 1",
+    examCategory: "RAS",
+    status: "live",
+    durationMinutes: 60,
+    totalMarks: 100,
+    marksPerQuestion: 2,
+    negativeMarking: 0.66,
+    questionCount: 0,
+    questions: [],
+  };
+  return {
+    ...actual,
+    loadLocalLiveTests: vi.fn().mockReturnValue([sampleLiveTest]),
+    fetchLiveTests: vi.fn().mockResolvedValue([sampleLiveTest]),
+    saveLiveTest: (...args: any[]) => saveLiveTestMock(...args),
+  };
+});
+
 vi.mock("../src/utils/supabaseSyncService", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/utils/supabaseSyncService")>();
   return {
     ...actual,
-    saveSubTopicToSupabase: vi.fn().mockResolvedValue({ success: true, cloudSynced: false, message: "Saved locally" }),
+    saveSubTopicToSupabase: (...args: any[]) => saveSubTopicToSupabaseMock(...args),
+    saveTopicToSupabase: vi.fn().mockResolvedValue({ success: true, cloudSynced: false, message: "Saved locally" }),
+    saveChapterToSupabase: vi.fn().mockResolvedValue({ success: true, cloudSynced: false, message: "Saved locally" }),
+    saveSubjectToSupabase: vi.fn().mockResolvedValue({ success: true, cloudSynced: false, message: "Saved locally" }),
     fetchQuestionsByTopic: vi.fn().mockResolvedValue([]),
+    fetchSubTopicsFromSupabase: vi.fn().mockResolvedValue([]),
+    fetchSubjects: vi.fn().mockResolvedValue([]),
+    fetchChapters: vi.fn().mockResolvedValue([]),
+    fetchTopics: vi.fn().mockResolvedValue([]),
   };
 });
 
@@ -463,5 +572,493 @@ describe("Importers & Question Bank Sub-Topic Assignment", () => {
     const imported: Question[] = onImportQuestions.mock.calls[0][0];
     expect(imported).toHaveLength(1);
     expect(imported[0].subtopicId).toBe("st_rssb");
+  });
+
+  it("ExcelCsvQuestionImporter shows unmatched Sub-Topic warning and does NOT fall back to selectedSubTopicId for non-empty unrecognized CSV Sub-Topic", () => {
+    const chapters = makeSampleChapters();
+    const onImportQuestions = vi.fn();
+
+    const container = renderElement(
+      React.createElement(ExcelCsvQuestionImporter, {
+        subjects,
+        chapters,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rssb",
+        onClose: vi.fn(),
+        onImportQuestions,
+      })
+    );
+
+    const pasteModeBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Paste Table Text")
+    ) as HTMLButtonElement;
+    act(() => {
+      pasteModeBtn.click();
+    });
+
+    const textarea = container.querySelector("textarea") as HTMLTextAreaElement;
+    const csvPayload = [
+      "Question,Option A,Option B,Option C,Option D,Answer,Explanation,Sub-Topic",
+      '"Q with unknown CSV subtopic","A1","B1","C1","D1","A","Exp 1","NonExistent SubTopic"',
+    ].join("\n");
+
+    act(() => {
+      const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      nativeSetter.call(textarea, csvPayload);
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const processBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Process Pasted Data")
+    ) as HTMLButtonElement;
+    act(() => {
+      processBtn.click();
+    });
+
+    expect(container.textContent).toContain("Unmatched Sub-Topic: NonExistent SubTopic (will import unassigned)");
+
+    const importBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Import 1 MCQs")
+    ) as HTMLButtonElement;
+    act(() => {
+      importBtn.click();
+    });
+
+    expect(onImportQuestions).toHaveBeenCalledTimes(1);
+    const imported: Question[] = onImportQuestions.mock.calls[0][0];
+    expect(imported).toHaveLength(1);
+    expect(imported[0].subtopicId).toBeUndefined();
+  });
+
+  it("EditQuestionDialog renders fallback option when question.subtopicId is not in subTopicOptions", () => {
+    const chapters = makeSampleChapters();
+    const qWithStaleSub: Question = {
+      ...chapters[0].topics[0].questions[0],
+      subtopicId: "st_legacy_missing",
+    };
+
+    const container = renderElement(
+      React.createElement(EditQuestionDialog, {
+        question: qWithStaleSub,
+        chapters,
+        onSave: vi.fn(),
+        onCancel: vi.fn(),
+      })
+    );
+
+    const subSelect = container.querySelector('select[aria-label="Edit Question Sub-Topic"]') as HTMLSelectElement;
+    expect(subSelect).not.toBeNull();
+    expect(subSelect.value).toBe("st_legacy_missing");
+    const selectedOption = subSelect.options[subSelect.selectedIndex];
+    expect(selectedOption.textContent).toContain("Current Sub-Topic (st_legacy_missing)");
+  });
+
+  it("AddQuestionsModal supports inline + New Sub-Topic creation and switching Sub-Topic back to None clears subtopicId on save", async () => {
+    const chapters = makeSampleChapters();
+    const onImportQuestions = vi.fn();
+
+    const container = renderElement(
+      React.createElement(AddQuestionsModal, {
+        chapters,
+        subjects,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rpsc",
+        initialMethod: "manual",
+        onClose: vi.fn(),
+        onImportQuestions,
+      })
+    );
+
+    // 1. Test inline + New Sub-Topic creation
+    const newSubBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("+ New Sub-Topic")
+    ) as HTMLButtonElement;
+    expect(newSubBtn).toBeDefined();
+    act(() => {
+      newSubBtn.click();
+    });
+
+    const newSubInput = container.querySelector('input[placeholder="Enter Sub-Topic name..."]') as HTMLInputElement;
+    expect(newSubInput).not.toBeNull();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+      setter.call(newSubInput, "Inline Created SubTopic");
+      newSubInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const createBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Create"
+    ) as HTMLButtonElement;
+    await act(async () => {
+      createBtn.click();
+    });
+
+    expect(saveSubTopicToSupabaseMock).toHaveBeenCalledTimes(1);
+    expect(saveSubTopicToSupabaseMock.mock.calls[0][0].title).toBe("Inline Created SubTopic");
+
+    // 2. Fill Manual Question and preview
+    const qTextarea = container.querySelector('textarea[placeholder="Enter question..."]') as HTMLTextAreaElement;
+    const optA = container.querySelector('input[placeholder="Option A"]') as HTMLInputElement;
+    const optB = container.querySelector('input[placeholder="Option B"]') as HTMLInputElement;
+    const optC = container.querySelector('input[placeholder="Option C"]') as HTMLInputElement;
+    const optD = container.querySelector('input[placeholder="Option D"]') as HTMLInputElement;
+
+    act(() => {
+      const taSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      const inSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+      taSetter.call(qTextarea, "Who was Prithviraj Chauhan's father?");
+      qTextarea.dispatchEvent(new Event("input", { bubbles: true }));
+      inSetter.call(optA, "Someshwar");
+      optA.dispatchEvent(new Event("input", { bubbles: true }));
+      inSetter.call(optB, "Arnoraj");
+      optB.dispatchEvent(new Event("input", { bubbles: true }));
+      inSetter.call(optC, "Ajayraj");
+      optC.dispatchEvent(new Event("input", { bubbles: true }));
+      inSetter.call(optD, "Vigraharaj");
+      optD.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const previewBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Preview Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      previewBtn.click();
+    });
+
+    // 3. Click "Change Destination", switch Sub-Topic to None (""), re-preview, and Bulk Save
+    const changeDestBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Change Destination")
+    ) as HTMLButtonElement;
+    act(() => {
+      changeDestBtn.click();
+    });
+
+    const subSelect = Array.from(container.querySelectorAll("select")).find((s) =>
+      Array.from(s.options).some((o) => o.textContent?.includes("None (General Topic MCQs)"))
+    ) as HTMLSelectElement;
+    expect(subSelect).toBeDefined();
+
+    act(() => {
+      subSelect.value = "";
+      subSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    const previewBtn2 = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Preview Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      previewBtn2.click();
+    });
+
+    const bulkSaveBtn = container.querySelector("#btn-header-bulk-save") as HTMLButtonElement;
+    expect(bulkSaveBtn).not.toBeNull();
+    await act(async () => {
+      bulkSaveBtn.click();
+    });
+
+    expect(commitQuestionsMock).toHaveBeenCalledTimes(1);
+    const committed: Question[] = commitQuestionsMock.mock.calls[0][0];
+    expect(committed).toHaveLength(1);
+    expect(committed[0].subtopicId).toBeUndefined();
+  });
+
+  it("HTMLImportMCQModal attaches subtopicId for Question Bank and omits subtopicId for standalone PYQ Paper", async () => {
+    const chapters = makeSampleChapters();
+    const sampleHtml = `
+      <div class="question">
+        <p>Q1. Where is Taragarh Fort located?</p>
+        <ul><li>A) Ajmer</li><li>B) Jaipur</li><li>C) Udaipur</li><li>D) Kota</li></ul>
+        <p>Answer: A</p>
+        <p>Explanation: Taragarh Fort is in Ajmer.</p>
+      </div>
+    `;
+
+    // A. Question Bank destination with selected Sub-Topic
+    const container1 = renderElement(
+      React.createElement(HTMLImportMCQModal, {
+        isOpen: true,
+        onClose: vi.fn(),
+        subjects,
+        chapters,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rpsc",
+        onImportQuestions: vi.fn(),
+      })
+    );
+
+    const pasteTabBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Paste HTML Source")
+    ) as HTMLButtonElement;
+    act(() => {
+      pasteTabBtn1.click();
+    });
+
+    const htmlTextarea1 = container1.querySelector("textarea") as HTMLTextAreaElement;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(htmlTextarea1, sampleHtml);
+      htmlTextarea1.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const parseBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Parse HTML Questions")
+    ) as HTMLButtonElement;
+    act(() => {
+      parseBtn1.click();
+    });
+
+    const openConfirmBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Import 1 Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      openConfirmBtn1.click();
+    });
+
+    const confirmBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Yes, Import Now")
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmBtn1.click();
+    });
+
+    expect(commitQuestionsMock).toHaveBeenCalledTimes(1);
+    expect(commitQuestionsMock.mock.calls[0][0][0].subtopicId).toBe("st_rpsc");
+
+    // Unmount first instance cleanly
+    act(() => {
+      mountedRoot!.unmount();
+    });
+    mountedRoot = null;
+    mountedContainer!.remove();
+    mountedContainer = null;
+    commitQuestionsMock.mockClear();
+
+    // B. Standalone PYQ Paper destination omits subtopicId even when initialSubTopicId is set
+    const container2 = renderElement(
+      React.createElement(HTMLImportMCQModal, {
+        isOpen: true,
+        onClose: vi.fn(),
+        subjects,
+        chapters,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rpsc",
+        initialTargetType: "pyq_paper",
+        onImportQuestions: vi.fn(),
+      })
+    );
+
+    const newPyqRadio = Array.from(container2.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Create New PYQ Paper")
+    )?.querySelector("input") as HTMLInputElement;
+    expect(newPyqRadio).toBeDefined();
+    act(() => {
+      newPyqRadio.click();
+    });
+
+    const pasteTabBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Paste HTML Source")
+    ) as HTMLButtonElement;
+    act(() => {
+      pasteTabBtn2.click();
+    });
+
+    const htmlTextarea2 = container2.querySelector("textarea") as HTMLTextAreaElement;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(htmlTextarea2, sampleHtml);
+      htmlTextarea2.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const parseBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Parse HTML Questions")
+    ) as HTMLButtonElement;
+    act(() => {
+      parseBtn2.click();
+    });
+
+    const openConfirmBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Import 1 Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      openConfirmBtn2.click();
+    });
+
+    const confirmBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Yes, Import Now")
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmBtn2.click();
+    });
+
+    // Standalone PYQ paper does not commit to Question Bank and omits subtopicId
+    expect(commitQuestionsMock).not.toHaveBeenCalled();
+    expect(savePYQPaperMock).toHaveBeenCalledTimes(1);
+    const savedPaper = savePYQPaperMock.mock.calls[0][0];
+    expect(savedPaper.questions[0].subtopicId).toBeUndefined();
+  });
+
+  it("AIImportModal attaches subtopicId for Subject Bank and omits subtopicId for standalone Live Test Only", async () => {
+    const chapters = makeSampleChapters();
+    const store: UserQuestionsStore = {
+      customSubjects: subjects,
+      customChapters: chapters,
+      customTopics: [],
+      customQuestions: [],
+      deletedQuestionIds: [],
+    };
+
+    // A. Subject Bank destination attaches selected Sub-Topic
+    const container1 = renderElement(
+      React.createElement(AIImportModal, {
+        isOpen: true,
+        onClose: vi.fn(),
+        questionsStore: store,
+        subjects,
+        chapters,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rpsc",
+        onImportQuestions: vi.fn(),
+      })
+    );
+
+    const manualTab1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("4. Manual Add")
+    ) as HTMLButtonElement;
+    act(() => {
+      manualTab1.click();
+    });
+
+    const textareas1 = container1.querySelectorAll("textarea");
+    const inputs1 = container1.querySelectorAll('input[type="text"]');
+    act(() => {
+      const taSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      const inSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+      taSetter.call(textareas1[0], "AI Manual Question 1");
+      textareas1[0].dispatchEvent(new Event("input", { bubbles: true }));
+      // First 4 option text inputs inside manual add card
+      const optInputs = Array.from(inputs1).filter((el) =>
+        (el as HTMLInputElement).placeholder?.startsWith("Option ")
+      ) as HTMLInputElement[];
+      optInputs.forEach((inp, i) => {
+        inSetter.call(inp, `Opt ${i + 1}`);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+
+    const previewBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Preview & Add Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      previewBtn1.click();
+    });
+
+    const saveBtn1 = Array.from(container1.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Save 1 Questions to Database")
+    ) as HTMLButtonElement;
+    await act(async () => {
+      saveBtn1.click();
+    });
+
+    expect(commitQuestionsMock).toHaveBeenCalledTimes(1);
+    expect(commitQuestionsMock.mock.calls[0][0][0].subtopicId).toBe("st_rpsc");
+
+    // Unmount first instance cleanly
+    act(() => {
+      mountedRoot!.unmount();
+    });
+    mountedRoot = null;
+    mountedContainer!.remove();
+    mountedContainer = null;
+    commitQuestionsMock.mockClear();
+
+    // B. Standalone Live Test Only omits subtopicId even when initialSubTopicId is set
+    const container2 = renderElement(
+      React.createElement(AIImportModal, {
+        isOpen: true,
+        onClose: vi.fn(),
+        questionsStore: store,
+        subjects,
+        chapters,
+        initialSubjectId: "sub_hist",
+        initialChapterId: "ch_raj",
+        initialTopicId: "top_chauhan",
+        initialSubTopicId: "st_rpsc",
+        onImportQuestions: vi.fn(),
+      })
+    );
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+
+    // Switch destination to Live Test Only
+    const liveDestBtn = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Live Test Only")
+    ) as HTMLButtonElement;
+    act(() => {
+      liveDestBtn.click();
+    });
+
+    // Select the mocked Live Test "lt_1"
+    const liveSelect = Array.from(container2.querySelectorAll("select")).find((s) =>
+      Array.from(s.options).some((o) => o.value === "lt_1")
+    ) as HTMLSelectElement;
+    expect(liveSelect).toBeDefined();
+    act(() => {
+      liveSelect.value = "lt_1";
+      liveSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    const manualTab2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("4. Manual Add")
+    ) as HTMLButtonElement;
+    act(() => {
+      manualTab2.click();
+    });
+
+    const textareas2 = container2.querySelectorAll("textarea");
+    const inputs2 = container2.querySelectorAll('input[type="text"]');
+    act(() => {
+      const taSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      const inSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+      taSetter.call(textareas2[0], "AI Live Test Question");
+      textareas2[0].dispatchEvent(new Event("input", { bubbles: true }));
+      const optInputs = Array.from(inputs2).filter((el) =>
+        (el as HTMLInputElement).placeholder?.startsWith("Option ")
+      ) as HTMLInputElement[];
+      optInputs.forEach((inp, i) => {
+        inSetter.call(inp, `Opt ${i + 1}`);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+
+    const previewBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Preview & Add Question")
+    ) as HTMLButtonElement;
+    act(() => {
+      previewBtn2.click();
+    });
+
+    const saveBtn2 = Array.from(container2.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Save 1 Questions to Database")
+    ) as HTMLButtonElement;
+    await act(async () => {
+      saveBtn2.click();
+    });
+
+    expect(commitQuestionsMock).not.toHaveBeenCalled();
+    expect(saveLiveTestMock).toHaveBeenCalledTimes(1);
+    const savedLiveTest = saveLiveTestMock.mock.calls[0][0];
+    expect(savedLiveTest.questions[0].subtopicId).toBeUndefined();
   });
 });

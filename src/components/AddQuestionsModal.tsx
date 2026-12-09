@@ -1058,7 +1058,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           tempId: `draft-json-${Date.now()}-${idx}`,
           chapterId: selectedChapterId,
           topicId: selectedTopicId,
-          ...(selectedSubTopicId ? { subtopicId: selectedSubTopicId } : {}),
           text: detection.cleanText || r.question,
           question: detection.cleanText || r.question,
           options: r.options.map((opt) => String(opt ?? "")),
@@ -1301,7 +1300,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       tempId: `draft-manual-${Date.now()}`,
       chapterId: selectedChapterId,
       topicId: selectedTopicId,
-      ...(selectedSubTopicId ? { subtopicId: selectedSubTopicId } : {}),
       text,
       options,
       correctIndex,
@@ -1484,7 +1482,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         const finalIsPYQ = (d as any).isPYQ ?? detection.isPYQ;
         const finalClassification = (d as any).questionClassification || detection.questionClassification;
 
-        const effectiveSubTopicId = selectedSubTopicId || d.subtopicId || undefined;
+        const effectiveSubTopicId = selectedSubTopicId || undefined;
         return {
           id: stableId,
           subjectId: questionSubjectId,
@@ -1760,7 +1758,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
 
     const stableId = `usr-q-${tId}-${contentHash}`;
 
-    const effectiveSubTopicId = selectedSubTopicId || d.subtopicId || undefined;
+    const effectiveSubTopicId = selectedSubTopicId || undefined;
     const singleQ: Question = {
       id: stableId,
       subjectId: questionSubjectId,

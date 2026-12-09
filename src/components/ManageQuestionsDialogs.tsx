@@ -624,6 +624,11 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
               className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="">None / General (No Sub-Topic)</option>
+              {question.subtopicId && !subTopicOptions.some((st) => st.id === question.subtopicId) && (
+                <option value={question.subtopicId}>
+                  Current Sub-Topic ({question.subtopicId})
+                </option>
+              )}
               {subTopicOptions.map((st) => (
                 <option key={st.id} value={st.id}>
                   {getSubTopicDisplayName(st)}
