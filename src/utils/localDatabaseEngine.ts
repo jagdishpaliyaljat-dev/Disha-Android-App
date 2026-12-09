@@ -672,6 +672,7 @@ export async function getLocalMCQsByTopic(topicId: string): Promise<Question[]> 
 }
 
 export async function getLocalMCQsBySubTopic(subtopicId: string): Promise<Question[]> {
+  if (!subtopicId) return [];
   const direct = await idbGetByIndex<Question>(STORES.MCQS, "by_subtopicId", subtopicId);
   if (direct.length > 0) return direct;
 
