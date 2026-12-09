@@ -1,23 +1,29 @@
 import * as React from "react";
 import {
-  Users,
-  TrendingUp,
-  Target,
-  BookOpen,
-  Smartphone,
-  Globe,
-  RefreshCw,
-  Loader2,
+  Activity,
+  ArrowDownRight,
   Award,
+  ChevronRight,
   Clock,
+  Globe,
+  Loader2,
   Search,
-  CheckCircle2,
-  AlertCircle,
+  Smartphone,
+  Target,
+  TrendingUp,
+  UserCheck,
+  UserPlus,
+  Users,
 } from "lucide-react";
-import { AdminCard } from "./AdminCard";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { AdminUserDetailDrawer, SelectedActivityUser } from "./AdminUserDetailDrawer";
-import { AdminLiveUserPulseStrip } from "./AdminLiveUserPulseStrip";
+import {
+  AnalyticsCard,
+  AnalyticsEmptyState,
+  AnalyticsErrorBanner,
+  AnalyticsProgressBar,
+  formatCount,
+} from "./analytics/AnalyticsUI";
 
 interface UserFunnelData {
   period_days: number;
@@ -37,14 +43,6 @@ interface FeatureAdoptionRow {
   adoption_pct: number;
 }
 
-interface SubjectAnalyticsRow {
-  subject: string;
-  total_attempts: number;
-  avg_score: number;
-  weak_pct: number;
-  unique_students: number;
-}
-
 interface TopActiveUserRow {
   user_id: string;
   user_email: string;
@@ -57,21 +55,57 @@ interface TopActiveUserRow {
   total_sessions: number;
 }
 
-export const AdminUserActivitySection: React.FC = () => {
-  const [days, setDays] = React.useState<number>(30);
+export interface AdminUserActivitySectionProps {
+  /** Range in days, controlled by the parent Analytics range switch. */
+  days: number;
+  /** Increment to force a refetch from the parent Refresh button. */
+  refreshToken?: number;
+}
+
+const numberValue = (value: number | null | undefined): number => Number(value) || 0;
+
+const formatLastActive = (iso: string | null): string => {
+  if (!iso) return "Never";
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "Never";
+  const diffMs = Math.max(0, Date.now() - ts);
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 60) return `${Math.max(1, mins)}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const d = Math.floor(hrs / 24);
+  return `${d}d ago`;
+};
+
+const initials = (name: string): string => {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> = ({
+  days,
+  refreshToken = 0,
+}) => {
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState<string>("");
+  const [showAllUsers, setShowAllUsers] = React.useState(false);
 
   const [funnel, setFunnel] = React.useState<UserFunnelData | null>(null);
   const [features, setFeatures] = React.useState<FeatureAdoptionRow[]>([]);
-  const [subjects, setSubjects] = React.useState<SubjectAnalyticsRow[]>([]);
   const [topUsers, setTopUsers] = React.useState<TopActiveUserRow[]>([]);
   const [selectedUser, setSelectedUser] = React.useState<SelectedActivityUser | null>(null);
 
+  const requestKey = React.useRef("");
+
   const fetchActivityData = React.useCallback(async () => {
     if (!isSupabaseConfigured()) {
-      setError("Supabase configured nahi hai.");
+      setError("Supabase is not configured. Growth analytics are unavailable.");
       setLoading(false);
       return;
     }
@@ -80,28 +114,29 @@ export const AdminUserActivitySection: React.FC = () => {
     setError(null);
 
     try {
-      const [funnelRes, featureRes, subjectRes, usersRes] = await Promise.all([
+      const [funnelRes, featureRes, usersRes] = await Promise.all([
         supabase.rpc("get_admin_user_funnel", { p_days: days }),
         supabase.rpc("get_feature_adoption", { p_days: days }),
-        supabase.rpc("get_subject_analytics", { p_days: days }),
         supabase.rpc("get_top_active_users", { p_limit: 50, p_days: days }),
       ]);
 
       if (funnelRes.error) throw funnelRes.error;
-      setFunnel(funnelRes.data as UserFunnelData);
+      setFunnel((funnelRes.data as UserFunnelData) || null);
       setFeatures((featureRes.data as FeatureAdoptionRow[]) || []);
-      setSubjects((subjectRes.data as SubjectAnalyticsRow[]) || []);
       setTopUsers((usersRes.data as TopActiveUserRow[]) || []);
     } catch (err: any) {
-      setError(err?.message || "User activity data load karne mein error aaya.");
+      setError(err?.message || "Could not load growth analytics. Please retry.");
     } finally {
       setLoading(false);
     }
   }, [days]);
 
   React.useEffect(() => {
-    fetchActivityData();
-  }, [fetchActivityData]);
+    const key = `${days}:${refreshToken}`;
+    if (requestKey.current === key) return;
+    requestKey.current = key;
+    void fetchActivityData();
+  }, [days, refreshToken, fetchActivityData]);
 
   const filteredUsers = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -114,279 +149,297 @@ export const AdminUserActivitySection: React.FC = () => {
     );
   }, [topUsers, searchQuery]);
 
-  const formatLastActive = (iso: string | null) => {
-    if (!iso) return "Never";
-    const ts = Date.parse(iso);
-    if (!Number.isFinite(ts)) return "Never";
-    const diffMs = Math.max(0, Date.now() - ts);
-    const mins = Math.floor(diffMs / 60000);
-    if (mins < 60) return `${Math.max(1, mins)}m ago`;
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    const d = Math.floor(hrs / 24);
-    return `${d}d ago`;
-  };
+  const visibleUsers = React.useMemo(
+    () => (showAllUsers || searchQuery ? filteredUsers : filteredUsers.slice(0, 10)),
+    [filteredUsers, showAllUsers, searchQuery]
+  );
+
+  const funnelSteps = React.useMemo(() => {
+    if (!funnel) return [];
+    const registered = numberValue(funnel.registered);
+    const loggedIn = numberValue(funnel.logged_in);
+    const attempted = numberValue(funnel.attempted_quiz);
+    const returned = numberValue(funnel.returned);
+
+    return [
+      {
+        id: "registered",
+        label: "Registered",
+        value: registered,
+        pct: 100,
+        icon: UserPlus,
+        hint: `New accounts in the last ${funnel.period_days} days`,
+        drop: 0,
+      },
+      {
+        id: "logged-in",
+        label: "Logged in",
+        value: loggedIn,
+        pct: numberValue(funnel.login_pct),
+        icon: UserCheck,
+        hint: `${numberValue(funnel.login_pct)}% of registered students signed in`,
+        drop: Math.max(0, registered - loggedIn),
+      },
+      {
+        id: "attempted",
+        label: "Attempted a quiz",
+        value: attempted,
+        pct: numberValue(funnel.quiz_pct),
+        icon: Target,
+        hint: `${numberValue(funnel.quiz_pct)}% of signed-in students practised`,
+        drop: Math.max(0, loggedIn - attempted),
+      },
+      {
+        id: "returned",
+        label: "Returned (2+ sessions)",
+        value: returned,
+        pct: numberValue(funnel.return_pct),
+        icon: TrendingUp,
+        hint: `${numberValue(funnel.return_pct)}% came back for another session`,
+        drop: Math.max(0, attempted - returned),
+      },
+    ];
+  }, [funnel]);
+
+  const topFeature = React.useMemo(
+    () => features.reduce<FeatureAdoptionRow | null>(
+      (best, row) => (!best || numberValue(row.adoption_pct) > numberValue(best.adoption_pct) ? row : best),
+      null
+    ),
+    [features]
+  );
+
+  const maxFeaturePct = React.useMemo(
+    () => Math.max(1, ...features.map((row) => numberValue(row.adoption_pct))),
+    [features]
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Real-time Live Student Pulse & Daily Velocity Strip */}
-      <AdminLiveUserPulseStrip />
-
-      {/* Header & Period Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#7045D8]" />
-            <span>User Activity &amp; Conversion Funnel</span>
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Registration se quiz attempt aur retention tak ka complete breakdown
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {[7, 30, 90].map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDays(d)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                days === d
-                  ? "bg-[#7045D8] text-white shadow-sm"
-                  : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
-              }`}
-            >
-              {d}d
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={fetchActivityData}
-            disabled={loading}
-            className="p-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] cursor-pointer disabled:opacity-50"
-            title="Refresh"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+    <div className="space-y-4">
+      {error && <AnalyticsErrorBanner message={error} onRetry={() => void fetchActivityData()} />}
 
       {loading && !funnel ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
-          <Loader2 className="w-6 h-6 animate-spin text-[#7045D8]" />
-          <span className="text-xs font-medium">Loading user activity...</span>
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-12 dark:border-[#31275E] dark:bg-[#1B1536]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#7045D8]" />
+          <span className="text-xs font-semibold text-slate-500">Loading growth analytics…</span>
         </div>
       ) : (
         <>
-          {/* 1. User Conversion Funnel */}
-          {funnel && (
-            <AdminCard title="User Conversion Funnel" icon={TrendingUp}>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-2xl bg-[#7045D8]/10 border border-[#7045D8]/20">
-                  <div className="text-[11px] font-bold text-[#7045D8] uppercase">Registered</div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                    {funnel.registered}
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Last {funnel.period_days} days</div>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
-                  <div className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">
-                    Logged In
-                  </div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                    {funnel.logged_in}
-                  </div>
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
-                    {funnel.login_pct}% of registered
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                  <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                    Quiz Attempted
-                  </div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                    {funnel.attempted_quiz}
-                  </div>
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
-                    {funnel.quiz_pct}% of logged in
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-                  <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">
-                    Returned (2+ Sessions)
-                  </div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                    {funnel.returned}
-                  </div>
-                  <div className="text-[11px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">
-                    {funnel.return_pct}% retention
-                  </div>
-                </div>
-              </div>
-            </AdminCard>
-          )}
-
-          {/* 2. Feature Adoption & Subject Analytics */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <AdminCard title="Feature Adoption" icon={Target}>
-              {features.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
-                  Abhi feature events record nahi hue hain.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {features.map((f) => (
-                    <div key={f.feature_name} className="space-y-1">
-                      <div className="flex justify-between text-xs font-bold">
-                        <span className="text-slate-700 dark:text-slate-200">{f.feature_label}</span>
-                        <span className="text-[#7045D8] dark:text-[#A78BFA]">
-                          {f.unique_users} users ({f.adoption_pct}%)
+          {/* Registration funnel */}
+          <AnalyticsCard
+            icon={TrendingUp}
+            title="Registration funnel"
+            subtitle={`Registered → logged in → practised → returned · last ${days} days`}
+            action={
+              funnel ? (
+                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                  {numberValue(funnel.return_pct)}% retained
+                </span>
+              ) : null
+            }
+          >
+            {!funnel || funnelSteps.length === 0 ? (
+              <AnalyticsEmptyState
+                icon={TrendingUp}
+                title="No funnel data yet"
+                hint="Registration and activity steps will appear here as students use the app."
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                {funnelSteps.map((step, index) => {
+                  const Icon = step.icon;
+                  return (
+                    <div
+                      key={step.id}
+                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-[#31275E] dark:bg-[#130E26]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+                            <Icon className="h-3 w-3" />
+                          </span>
+                          <p className="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            {step.label}
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold text-slate-400">
+                          {index + 1}/4
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-[#241D48] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#7045D8] to-[#5B32BF]"
-                          style={{ width: `${Math.min(100, f.adoption_pct)}%` }}
-                        />
-                      </div>
+                      <p className="mt-2 text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+                        {formatCount(step.value)}
+                      </p>
+                      <AnalyticsProgressBar
+                        value={step.pct}
+                        tone={index === 3 ? "emerald" : "purple"}
+                        className="mt-1.5"
+                      />
+                      <p className="mt-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        {step.hint}
+                      </p>
+                      {step.drop > 0 && (
+                        <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-rose-500 dark:text-rose-400">
+                          <ArrowDownRight className="h-3 w-3" />
+                          {formatCount(step.drop)} dropped off
+                        </p>
+                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </AdminCard>
+                  );
+                })}
+              </div>
+            )}
+          </AnalyticsCard>
 
-            <AdminCard title="Subject-Wise Performance" icon={BookOpen}>
-              {subjects.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
-                  Abhi subject-wise quiz attempts record nahi hue hain.
-                </p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="border-b border-slate-200 dark:border-[#31275E] text-slate-500">
-                        <th className="py-2 font-bold">Subject</th>
-                        <th className="py-2 font-bold text-right">Attempts</th>
-                        <th className="py-2 font-bold text-right">Avg Score</th>
-                        <th className="py-2 font-bold text-right">Weak %</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
-                      {subjects.map((s) => (
-                        <tr key={s.subject}>
-                          <td className="py-2 font-bold text-slate-800 dark:text-slate-200">{s.subject}</td>
-                          <td className="py-2 text-right text-slate-600 dark:text-slate-300">
-                            {s.total_attempts}
-                          </td>
-                          <td className="py-2 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                            {s.avg_score}%
-                          </td>
-                          <td className="py-2 text-right font-bold text-amber-600 dark:text-amber-400">
-                            {s.weak_pct}%
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </AdminCard>
-          </div>
-
-          {/* 3. Per-User Activity Table */}
-          <AdminCard title="Top Active Users" icon={Award}>
-            <div className="mb-3 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name, email, or district..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+          {/* Feature adoption */}
+          <AnalyticsCard
+            icon={Activity}
+            title="Feature adoption"
+            subtitle={`Unique students using each feature · last ${days} days`}
+            action={
+              topFeature ? (
+                <span className="rounded-full bg-[#7045D8]/10 px-2 py-0.5 text-[10px] font-black text-[#7045D8] dark:text-[#A78BFA]">
+                  Top: {topFeature.feature_label}
+                </span>
+              ) : null
+            }
+          >
+            {features.length === 0 ? (
+              <AnalyticsEmptyState
+                icon={Activity}
+                title="No feature events recorded yet"
+                hint="Adoption will appear once students start using tests, PYQ, bookmarks and other features."
               />
+            ) : (
+              <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+                {features.map((feature) => {
+                  const pct = numberValue(feature.adoption_pct);
+                  const width = Math.max(2, Math.round((pct / maxFeaturePct) * 100));
+                  return (
+                    <div key={feature.feature_name} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span className="truncate text-slate-700 dark:text-slate-200">
+                          {feature.feature_label}
+                        </span>
+                        <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          {formatCount(feature.unique_users)} users · {pct}%
+                        </span>
+                      </div>
+                      <AnalyticsProgressBar value={width} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </AnalyticsCard>
+
+          {/* Top active students */}
+          <AnalyticsCard
+            icon={Award}
+            title="Top active students"
+            subtitle="Tap a student to open their full profile and activity drawer"
+            action={
+              topUsers.length > 0 ? (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500 dark:bg-[#130E26] dark:text-slate-400">
+                  {formatCount(topUsers.length)} students
+                </span>
+              ) : null
+            }
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <label className="relative w-full sm:max-w-xs">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search by name, email or district…"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#7045D8] dark:border-[#31275E] dark:bg-[#130E26] dark:text-white"
+                />
+              </label>
+              {!searchQuery && filteredUsers.length > 10 ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAllUsers((value) => !value)}
+                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-[#241D48] dark:text-slate-300 dark:hover:bg-[#31275E] sm:self-auto"
+                >
+                  {showAllUsers ? "Show top 10" : `Show all ${filteredUsers.length}`}
+                </button>
+              ) : null}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#31275E] text-slate-500">
-                    <th className="py-2 font-bold">Student</th>
-                    <th className="py-2 font-bold">District</th>
-                    <th className="py-2 font-bold">Platform</th>
-                    <th className="py-2 font-bold text-right">Attempts</th>
-                    <th className="py-2 font-bold text-right">Avg Score</th>
-                    <th className="py-2 font-bold text-right">Last Active</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
-                  {filteredUsers.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-6 text-center text-slate-500">
-                        Koi user activity record nahi mila.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredUsers.map((u) => (
-                      <tr
-                        key={u.user_id}
-                        onClick={() => setSelectedUser(u)}
-                        className="hover:bg-slate-50 dark:hover:bg-[#241D48]/40 cursor-pointer transition-colors"
-                      >
-                        <td className="py-2.5 pr-2">
-                          <div className="font-bold text-slate-900 dark:text-white">{u.user_name}</div>
-                          <div className="text-[10px] text-slate-500 truncate max-w-[180px]">
-                            {u.user_email}
-                          </div>
-                        </td>
-                        <td className="py-2.5 text-slate-600 dark:text-slate-300">
-                          {u.district || "—"}
-                        </td>
-                        <td className="py-2.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
-                            {u.platform === "android" ? (
-                              <Smartphone className="w-3 h-3" />
-                            ) : (
-                              <Globe className="w-3 h-3" />
-                            )}
-                            {u.platform}
-                          </span>
-                        </td>
-                        <td className="py-2.5 text-right font-bold text-slate-800 dark:text-slate-200">
-                          {u.total_attempts}
-                        </td>
-                        <td className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                          {u.avg_score !== null ? `${u.avg_score}%` : "—"}
-                        </td>
-                        <td className="py-2.5 text-right text-slate-500">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {formatLastActive(u.last_active)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </AdminCard>
+            {visibleUsers.length === 0 ? (
+              <AnalyticsEmptyState
+                icon={Users}
+                title={searchQuery ? `No students match "${searchQuery}"` : "No student activity yet"}
+                hint={
+                  searchQuery
+                    ? "Try a different name, email or district."
+                    : "Students will appear here once they start practising."
+                }
+              />
+            ) : (
+              <div className="mt-3 divide-y divide-slate-100 dark:divide-[#31275E]/60">
+                {visibleUsers.map((user, index) => (
+                  <button
+                    key={user.user_id}
+                    type="button"
+                    onClick={() => setSelectedUser(user)}
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-[#241D48]/40"
+                  >
+                    <span className="w-6 shrink-0 text-center text-[10px] font-mono font-bold text-slate-400">
+                      #{index + 1}
+                    </span>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7045D8]/10 text-[10px] font-black text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+                      {initials(user.user_name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                          {user.user_name || "Student"}
+                        </p>
+                        <span className="hidden shrink-0 items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-[#130E26] dark:text-slate-400 sm:inline-flex">
+                          {user.platform === "android" ? (
+                            <Smartphone className="h-2.5 w-2.5" />
+                          ) : (
+                            <Globe className="h-2.5 w-2.5" />
+                          )}
+                          {user.platform === "android" ? "Android" : "Web"}
+                        </span>
+                      </div>
+                      <p className="truncate text-[10px] font-medium text-slate-400">
+                        {user.district || "District not set"} ·{" "}
+                        <Clock className="mb-0.5 inline h-2.5 w-2.5" />{" "}
+                        {formatLastActive(user.last_active)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-xs font-black tabular-nums text-slate-900 dark:text-white">
+                        {formatCount(user.total_attempts)}
+                      </p>
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                        attempts
+                      </p>
+                    </div>
+                    <div className="hidden w-14 shrink-0 text-right sm:block">
+                      <p className="text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {user.avg_score !== null ? `${Number(user.avg_score).toFixed(1)}%` : "—"}
+                      </p>
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                        avg score
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#7045D8]" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </AnalyticsCard>
         </>
       )}
 
-      <AdminUserDetailDrawer
-        user={selectedUser}
-        onClose={() => setSelectedUser(null)}
-      />
+      <AdminUserDetailDrawer user={selectedUser} onClose={() => setSelectedUser(null)} />
     </div>
   );
 };
+
+export default AdminUserActivitySection;

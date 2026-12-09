@@ -88,7 +88,6 @@ const LeaderboardManagerSection = adminSafeLazy<any>(() => import("./admin/Leade
 const AppConfigMaintenanceSection = adminSafeLazy<any>(() => import("./admin/AppConfigMaintenanceSection"), "AppConfigMaintenanceSection");
 const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCenter/AppConfigurationHub"), "AppConfigurationHub");
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
-const SubjectTopicAccuracyHeatmap = adminSafeLazy<any>(() => import("./admin/SubjectTopicAccuracyHeatmap"), "SubjectTopicAccuracyHeatmap");
 const AdminFeatureAccessSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureAccessSection").then(m => ({ default: m.AdminFeatureAccessSection })), "AdminFeatureAccessSection");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
@@ -248,8 +247,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [activePillar, setActivePillar] = React.useState<AdminPillar>(initialNav.pillar);
 
   // Subtabs per pillar (clean, shallow hierarchy)
-  const [subTabDashboard, setSubTabDashboard] = React.useState<"overview" | "analytics" | "heatmap">(
-    initialNav.pillar === "dashboard" && initialNav.subTab ? (initialNav.subTab as any) : "overview"
+  const [subTabDashboard, setSubTabDashboard] = React.useState<"overview" | "analytics">(
+    initialNav.pillar === "dashboard" && initialNav.subTab === "analytics" ? "analytics" : "overview"
   );
   const [subTabAcademic, setSubTabAcademic] = React.useState<"syllabus" | "questions" | "import" | "qa">(
     initialNav.pillar === "academic" && initialNav.subTab ? (initialNav.subTab as any) : "syllabus"
@@ -1069,12 +1068,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "dashboard" && (
               <div className="space-y-4">
-                {/* 3-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
-                <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                {/* 2-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
+                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   {[
                     { id: "overview", label: "Overview" },
                     { id: "analytics", label: "Analytics" },
-                    { id: "heatmap", label: "Accuracy" }
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -1117,12 +1115,24 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       }}
                     />
                   )}
-                  {subTabDashboard === "analytics" && <AdminAnalyticsDashboard />}
-                  {subTabDashboard === "heatmap" && (
-                    <SubjectTopicAccuracyHeatmap
+                  {subTabDashboard === "analytics" && (
+                    <AdminAnalyticsDashboard
                       subjects={combinedSubjectsList}
-                      chapters={combinedChaptersList}
-                      questionsStore={props.questionsStore}
+                      onNavigateSection={(section: string) => {
+                        const map: Record<string, [any, string?]> = {
+                          reports: ["editorial", "doubts"],
+                          doubts: ["editorial", "doubts"],
+                          questions: ["academic", "questions"],
+                          students: ["editorial", "directory"],
+                          users: ["editorial", "directory"],
+                          tests: ["tests", "mock"],
+                          curriculum: ["academic", "syllabus"],
+                          dashboard: ["dashboard", "overview"],
+                          analytics: ["dashboard", "analytics"],
+                        };
+                        const target = map[section] || ["dashboard", "analytics"];
+                        handleSelectPillar(target[0], target[1]);
+                      }}
                     />
                   )}
                 </React.Suspense>
