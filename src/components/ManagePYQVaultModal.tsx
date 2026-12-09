@@ -1,11 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { PYQPaper, Question, ExamCategory, Chapter, Subject } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
-import {
-  fetchPYQPapers,
-  savePYQPaper,
-  deletePYQPaper
-} from "../utils/pyqStorage";
+import { fetchPYQPapers, savePYQPaper, deletePYQPaper } from "../utils/pyqStorage";
 import { fetchExamCategories } from "../utils/categoryStorage";
 import { loadUserQuestionsStore, deduplicateQuestions } from "../utils/questionsStorage";
 import { triggerDatabaseSavedToast, triggerAdminToast } from "../utils/adminToast";
@@ -16,18 +12,16 @@ import {
   Plus,
   Edit2,
   Trash2,
-  CheckCircle2,
   FileText,
   Sparkles,
   Save,
-  HelpCircle,
-  Eye,
-  EyeOff,
-  Cloud,
-  Check,
   AlertCircle,
   RefreshCw,
   FileCode,
+  Search,
+  ArrowLeft,
+  CheckCircle2,
+  Archive,
 } from "lucide-react";
 
 interface ManagePYQVaultModalProps {
@@ -37,6 +31,8 @@ interface ManagePYQVaultModalProps {
   chapters?: Chapter[];
   subjects?: Subject[];
 }
+
+type PaperStatusFilter = "all" | "published" | "draft";
 
 export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
   isOpen,
@@ -49,6 +45,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deletingPaperId, setDeletingPaperId] = useState<string | null>(null);
+
+  // List Search & Filter
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<PaperStatusFilter>("all");
 
   // Edit / Create Form state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -85,6 +85,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
   const [qConcept, setQConcept] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
+  const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; msg: string } | null>(
+    null
+  );
+  const [pendingDeletePaperId, setPendingDeletePaperId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -119,9 +123,24 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     }
   };
 
+  const filteredPapers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return papers.filter((p) => {
+      const pub = p.isPublished !== false;
+      if (statusFilter === "published" && !pub) return false;
+      if (statusFilter === "draft" && pub) return false;
+      if (!q) return true;
+      return (
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.examBoard || "").toLowerCase().includes(q) ||
+        (p.paperYear || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q)
+      );
+    });
+  }, [papers, statusFilter, searchQuery]);
+
   if (!isOpen) return null;
 
-  // Open Create Form
   const handleOpenCreate = () => {
     setEditingPaperId(null);
     setTitle("");
@@ -129,7 +148,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     setExamBoard("RPSC");
     setPaperYear("2024");
     setExamDate(new Date().toISOString().split("T")[0]);
-    setCategory("General Studies");
+    setCategory(categories[0]?.name || "General Studies");
     setDescription("");
     setHindiDescription("");
     setDurationMinutes(180);
@@ -138,10 +157,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     setNegativeMarking(0.44);
     setIsPublished(true);
     setQuestions([]);
+    setShowQuestionForm(false);
     setIsFormOpen(true);
   };
 
-  // Open Edit Form
   const handleOpenEdit = (paper: PYQPaper) => {
     setEditingPaperId(paper.id);
     setTitle(paper.title);
@@ -158,10 +177,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     setNegativeMarking(paper.negativeMarking || 0.44);
     setIsPublished(paper.isPublished !== false);
     setQuestions(paper.questions || []);
+    setShowQuestionForm(false);
     setIsFormOpen(true);
   };
 
-  // Add Question to Form List
   const handleAddQuestionToPaper = () => {
     if (!qText.trim()) {
       setToastMessage({ type: "error", msg: "Please enter question text." });
@@ -191,7 +210,6 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     };
 
     setQuestions([...questions, newQ]);
-    // Reset question inputs
     setQText("");
     setQOptA("");
     setQOptB("");
@@ -203,14 +221,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     setShowQuestionForm(false);
   };
 
-  // Delete Question from Paper Form
   const handleDeleteQuestionFromPaper = (qId: string) => {
     setQuestions(questions.filter((q) => q.id !== qId));
   };
 
-  const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; msg: string } | null>(null);
-
-  // Save Paper
   const handleSavePaper = async () => {
     if (!title.trim()) {
       setToastMessage({ type: "error", msg: "Please enter a paper title." });
@@ -235,9 +249,9 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
         marksPerQuestion: Number(marksPerQuestion) || 1,
         negativeMarking: Number(negativeMarking) || 0,
         questionCount: questions.length,
-        questions: questions,
+        questions,
         officialKeyReleased: true,
-        isPublished: isPublished,
+        isPublished,
         createdAt: new Date().toISOString(),
       };
 
@@ -255,17 +269,17 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err: any) {
       console.error("Failed to save paper:", err);
-      setToastMessage({ type: "error", msg: "Failed to save: " + (err?.message || "Check network/permissions") });
+      setToastMessage({
+        type: "error",
+        msg: "Failed to save: " + (err?.message || "Check network/permissions"),
+      });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const [pendingDeletePaperId, setPendingDeletePaperId] = useState<string | null>(null);
-
-  // Delete Paper
   const handleDeletePaper = (paperId: string) => {
-    if (deletingPaperId) return; // Block duplicate clicks
+    if (deletingPaperId) return;
     setPendingDeletePaperId(paperId);
   };
 
@@ -277,7 +291,6 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
     setDeletingPaperId(paperId);
     setToastMessage(null);
     const previousPapers = [...papers];
-    // Optimistic removal: remove immediately from UI
     setPapers((prev) => prev.filter((p) => p.id !== paperId));
 
     try {
@@ -292,7 +305,6 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err: any) {
       console.error("Delete failed:", err);
-      // Rollback on failure
       setPapers(previousPapers);
       let errorMsg = err?.message || "Please check connection";
       try {
@@ -306,88 +318,144 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md">
-              <FileText className="w-5 h-5 stroke-[2.2]" />
+    <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
+      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        {/* Minimal Header */}
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <Archive className="w-4.5 h-4.5" />
             </div>
-            <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight font-display">
-                Admin: PYQ Vault Manager
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-bold">
-                Create, edit & publish official past year examination papers
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+                  PYQ Paper Vault
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black shrink-0">
+                  {papers.length} Papers
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Official past year exam papers &amp; answer keys
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {!isFormOpen && (
-              <button
-                onClick={handleOpenCreate}
-                className="px-3.5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden xs:inline">+ Add PYQ Paper</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={loadPapers}
+                  aria-label="Refresh papers"
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenCreate}
+                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Paper</span>
+                </button>
+              </>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Close modal"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Toast Alert Banner */}
+        {/* Feedback Banner */}
         {toastMessage && (
-          <div className={`mx-6 mt-4 p-3 rounded-2xl flex items-center justify-between text-xs font-bold border transition-all ${
-            toastMessage.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
-              : "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
-          }`}>
-            <span>{toastMessage.msg}</span>
-            <button onClick={() => setToastMessage(null)} className="p-1 hover:opacity-70">
+          <div
+            className={`mx-4 mt-3 px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold border shrink-0 ${
+              toastMessage.type === "success"
+                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+                : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {toastMessage.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span className="truncate">{toastMessage.msg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              aria-label="Dismiss"
+              className="p-1 hover:opacity-70 cursor-pointer shrink-0"
+            >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
         {/* Content Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
           {!isFormOpen ? (
             /* LIST VIEW */
-            <div className="space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-                  Vault Papers ({papers.length})
-                </span>
-                <div className="flex items-center gap-2">
+            <div className="space-y-3">
+              {/* Search & Segmented Status Bar */}
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 space-y-2.5">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search paper title, board, year..."
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => setShowHTMLImportModal(true)}
-                    className="px-3.5 py-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
-                    <FileCode className="w-4 h-4 text-amber-200" />
-                    <span>HTML Import MCQ</span>
+                    <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                    <span>HTML Import</span>
                   </button>
-                  <button
-                    onClick={handleOpenCreate}
-                    className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Create New PYQ Paper</span>
-                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "published", label: "Published" },
+                      { id: "draft", label: "Draft" },
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setStatusFilter(st.id)}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                        statusFilter === st.id
+                          ? "bg-[#7045D8] text-white shadow-xs"
+                          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {isLoading ? (
-                <div className="text-center text-xs font-bold text-slate-400 py-8 flex flex-col items-center gap-2">
-                  <RefreshCw className="w-5 h-5 text-blue-500 animate-spin" />
+                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
                   <span>Loading papers...</span>
                 </div>
               ) : loadError ? (
@@ -395,69 +463,80 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   <AlertCircle className="w-6 h-6 text-rose-500 mx-auto" />
                   <p className="text-xs font-bold text-rose-700 dark:text-rose-300">{loadError}</p>
                   <button
+                    type="button"
                     onClick={loadPapers}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Retry
                   </button>
                 </div>
-              ) : papers.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                  <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              ) : filteredPapers.length === 0 ? (
+                <div className="py-12 px-4 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] space-y-2">
+                  <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                   <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    No PYQ papers in vault yet.
+                    {papers.length === 0 ? "No PYQ papers in vault yet." : "No papers match your filter."}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {papers.map((p) => (
+                  {filteredPapers.map((p) => (
                     <div
                       key={p.id}
-                      className="p-3.5 bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl flex items-center justify-between gap-3"
+                      className="p-3.5 sm:p-4 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
                             {p.examBoard} {p.paperYear}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               p.isPublished !== false
-                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                             }`}
                           >
                             {p.isPublished !== false ? "Published" : "Draft"}
                           </span>
+                          {p.category && (
+                            <span className="text-[10px] font-semibold text-slate-400 truncate">
+                              {p.category}
+                            </span>
+                          )}
                         </div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                           {p.title}
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {p.questionCount || (p.questions ? p.questions.length : 0)} Questions • {p.durationMinutes} Mins • {p.totalMarks} Marks
+                          {p.questionCount || (p.questions ? p.questions.length : 0)} Qs ·{" "}
+                          {p.durationMinutes}m · {p.totalMarks} Marks
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
                         <button
+                          type="button"
                           onClick={() => handleOpenEdit(p)}
-                          className="p-2 bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 rounded-xl transition-all cursor-pointer"
+                          className="h-8 px-3 bg-slate-100 dark:bg-[#130E26] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
                           title="Edit Paper"
                         >
-                          <Edit2 className="w-4 h-4" />
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDeletePaper(p.id)}
                           disabled={deletingPaperId === p.id}
-                          className={`p-2 bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 rounded-xl transition-all cursor-pointer ${
+                          className={`h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer ${
                             deletingPaperId === p.id ? "opacity-60 cursor-not-allowed" : ""
                           }`}
                           title="Delete Paper"
+                          aria-label="Delete Paper"
                         >
                           {deletingPaperId === p.id ? (
-                            <RefreshCw className="w-4 h-4 animate-spin text-rose-500" />
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                           ) : (
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           )}
                         </button>
                       </div>
@@ -469,280 +548,293 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
           ) : (
             /* CREATE / EDIT FORM VIEW */
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  {editingPaperId ? "Edit PYQ Paper" : "Create New Official PYQ Paper"}
-                </h3>
+              <div className="flex items-center justify-between bg-white dark:bg-[#1B1536] p-3.5 rounded-2xl border border-slate-200 dark:border-[#31275E]">
                 <button
+                  type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="text-xs font-bold text-slate-500 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#7045D8] cursor-pointer"
                 >
-                  ← Back to Paper List
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Papers</span>
                 </button>
+                <span className="text-xs font-black text-slate-900 dark:text-white">
+                  {editingPaperId ? "Edit PYQ Paper" : "New PYQ Paper"}
+                </span>
               </div>
 
-              {/* Form Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-semibold">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    English Paper Title *
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. RAS Pre Examination 2023"
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
+              {/* Paper Metadata Card */}
+              <div className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-semibold">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      English Paper Title *
+                    </label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g. RAS Pre Examination 2023"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Hindi Paper Title
+                    </label>
+                    <input
+                      type="text"
+                      value={hindiTitle}
+                      onChange={(e) => setHindiTitle(e.target.value)}
+                      placeholder="e.g. RAS प्रारंभिक परीक्षा 2023"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Exam Board / Body
+                    </label>
+                    <select
+                      value={examBoard}
+                      onChange={(e) => setExamBoard(e.target.value)}
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    >
+                      <option value="RPSC">RPSC (Rajasthan Public Service Commission)</option>
+                      <option value="RSMSSB">RSMSSB / RSSB (Subordinate Board)</option>
+                      <option value="UPSC">UPSC</option>
+                      <option value="State Board">State Board / Other</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Exam Category
+                    </label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    >
+                      {categories.length > 0 ? (
+                        categories.map((cat) => (
+                          <option key={cat.id} value={cat.name}>
+                            {cat.name} {cat.hindiName ? `(${cat.hindiName})` : ""}
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="General Studies">General Studies</option>
+                          <option value="RAS Pre">RAS Pre</option>
+                          <option value="RPSC EO/RO">RPSC EO/RO</option>
+                          <option value="RSMSSB CET">RSMSSB CET</option>
+                          <option value="SI Exam">SI Exam</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Hindi Paper Title
-                  </label>
-                  <input
-                    type="text"
-                    value={hindiTitle}
-                    onChange={(e) => setHindiTitle(e.target.value)}
-                    placeholder="e.g. RAS Preliminary Exam 2023"
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs font-semibold">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Year
+                    </label>
+                    <input
+                      type="text"
+                      value={paperYear}
+                      onChange={(e) => setPaperYear(e.target.value)}
+                      placeholder="2024"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Duration (m)
+                    </label>
+                    <input
+                      type="number"
+                      value={durationMinutes}
+                      onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Total Marks
+                    </label>
+                    <input
+                      type="number"
+                      value={totalMarks}
+                      onChange={(e) => setTotalMarks(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Marks / Q
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={marksPerQuestion}
+                      onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                      Negative
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={negativeMarking}
+                      onChange={(e) => setNegativeMarking(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Exam Board / Body
-                  </label>
-                  <select
-                    value={examBoard}
-                    onChange={(e) => setExamBoard(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
+                {/* Publish Switch */}
+                <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      Publish to Student PYQ Vault
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Make this paper visible to students immediately
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Toggle paper published status"
+                    onClick={() => setIsPublished((v) => !v)}
+                    className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                      isPublished ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"
+                    }`}
                   >
-                    <option value="RPSC">RPSC (Rajasthan Public Service Commission)</option>
-                    <option value="RSMSSB">RSMSSB / RSSB (Subordinate Board)</option>
-                    <option value="UPSC">UPSC</option>
-                    <option value="State Board">State Board / Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Paper Year
-                  </label>
-                  <input
-                    type="text"
-                    value={paperYear}
-                    onChange={(e) => setPaperYear(e.target.value)}
-                    placeholder="2024"
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Exam Category
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  >
-                    {categories.length > 0 ? (
-                      categories.map((cat) => (
-                        <option key={cat.id} value={cat.name}>
-                          {cat.name} {cat.hindiName ? `(${cat.hindiName})` : ""}
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="General Studies">General Studies</option>
-                        <option value="RAS Pre">RAS Pre</option>
-                        <option value="RPSC EO/RO">RPSC EO/RO</option>
-                        <option value="RSMSSB CET">RSMSSB CET</option>
-                        <option value="SI Exam">SI Exam</option>
-                      </>
-                    )}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Duration (Minutes)
-                  </label>
-                  <input
-                    type="number"
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Total Marks
-                  </label>
-                  <input
-                    type="number"
-                    value={totalMarks}
-                    onChange={(e) => setTotalMarks(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Marks per Question
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={marksPerQuestion}
-                    onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1 font-bold">
-                    Negative Marking (e.g. 0.33, 0.44)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={negativeMarking}
-                    onChange={(e) => setNegativeMarking(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white"
-                  />
+                    <div
+                      className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
+                        isPublished ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
                 </div>
               </div>
 
-              {/* Publish Toggle */}
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="publish-toggle"
-                  checked={isPublished}
-                  onChange={(e) => setIsPublished(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded"
-                />
-                <label htmlFor="publish-toggle" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Publish to Students immediately (visible in student PYQ Vault)
-                </label>
-              </div>
-
-              {/* Questions Section */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase text-slate-700 dark:text-slate-200">
-                    Questions in this Paper ({questions.length})
+              {/* Questions Card */}
+              <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-slate-900 dark:text-white">
+                    Questions ({questions.length})
                   </span>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setShowHTMLImportModal(true)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:opacity-90 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-sm"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <FileCode className="w-3.5 h-3.5 text-amber-200" />
-                      <span>HTML Import MCQ</span>
+                      <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                      <span>HTML</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAIImportModal(true)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl text-xs font-bold hover:opacity-90 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>AI / Smart MCQ Import</span>
+                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <span>AI Import</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowQuestionForm(!showQuestionForm)}
-                      className="px-3 py-1.5 bg-[#7045D8] text-white rounded-xl text-xs font-bold hover:bg-[#5B32BF] cursor-pointer flex items-center gap-1"
+                      onClick={() => setShowQuestionForm((v) => !v)}
+                      className="h-8 px-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add Question</span>
+                      <span>Add Q</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Sub Question Creation Form */}
                 {showQuestionForm && (
-                  <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-blue-200 dark:border-blue-900 space-y-2 text-xs">
-                    <span className="font-bold text-blue-600 dark:text-blue-400 block">
-                      + Add Question to Paper
+                  <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-[#7045D8]/30 space-y-2.5 text-xs">
+                    <span className="font-black text-[#7045D8] dark:text-[#A78BFA] block">
+                      Add Question to Paper
                     </span>
                     <textarea
                       rows={2}
                       value={qText}
                       onChange={(e) => setQText(e.target.value)}
                       placeholder="Question Text in Hindi or English..."
-                      className="w-full p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg font-hindi"
+                      className="w-full p-2.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-hindi focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                     />
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
-                        placeholder="Option A"
+                        placeholder="Option A *"
                         value={qOptA}
                         onChange={(e) => setQOptA(e.target.value)}
-                        className="p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
-                        placeholder="Option B"
+                        placeholder="Option B *"
                         value={qOptB}
                         onChange={(e) => setQOptB(e.target.value)}
-                        className="p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Option C"
                         value={qOptC}
                         onChange={(e) => setQOptC(e.target.value)}
-                        className="p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Option D"
                         value={qOptD}
                         onChange={(e) => setQOptD(e.target.value)}
-                        className="p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
                       />
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold">Correct Option:</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <select
                         value={qCorrect}
                         onChange={(e) => setQCorrect(Number(e.target.value))}
-                        className="p-1.5 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl font-bold text-slate-900 dark:text-white"
                       >
-                        <option value={0}>Option A</option>
-                        <option value={1}>Option B</option>
-                        <option value={2}>Option C</option>
-                        <option value={3}>Option D</option>
+                        <option value={0}>Correct: Option A</option>
+                        <option value={1}>Correct: Option B</option>
+                        <option value={2}>Correct: Option C</option>
+                        <option value={3}>Correct: Option D</option>
                       </select>
-                    </div>
 
-                    <input
-                      type="text"
-                      placeholder="Explanation & Key Notes..."
-                      value={qExplanation}
-                      onChange={(e) => setQExplanation(e.target.value)}
-                      className="w-full p-2 bg-slate-50 dark:bg-slate-900 border rounded-lg"
-                    />
+                      <input
+                        type="text"
+                        placeholder="Explanation & Key Notes (optional)"
+                        value={qExplanation}
+                        onChange={(e) => setQExplanation(e.target.value)}
+                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      />
+                    </div>
 
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setShowQuestionForm(false)}
-                        className="px-3 py-1 bg-slate-200 text-slate-700 rounded-lg"
+                        className="h-8 px-3 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 font-bold rounded-lg cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={handleAddQuestionToPaper}
-                        className="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg"
+                        className="h-8 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold rounded-lg cursor-pointer"
                       >
                         Add to Paper
                       </button>
@@ -751,36 +843,45 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                 )}
 
                 {/* Question List Preview */}
-                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                  {questions.map((q, idx) => (
-                    <div
-                      key={q.id || idx}
-                      className="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between text-xs gap-2"
-                    >
-                      <div>
-                        <span className="font-bold text-blue-600 mr-1">Q{idx + 1}.</span>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200 font-hindi">
-                          {q.text}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteQuestionFromPaper(q.id)}
-                        className="text-rose-500 hover:text-rose-700 p-1"
+                {questions.length > 0 ? (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    {questions.map((q, idx) => (
+                      <div
+                        key={q.id || idx}
+                        className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] flex items-center justify-between text-xs gap-2"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                        <div className="min-w-0 truncate">
+                          <span className="font-black text-[#7045D8] dark:text-[#A78BFA] mr-1.5">
+                            Q{idx + 1}.
+                          </span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 font-hindi">
+                            {q.text}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Remove question"
+                          onClick={() => handleDeleteQuestionFromPaper(q.id)}
+                          className="text-slate-400 hover:text-rose-500 p-1 shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 py-3 text-center">
+                    No questions added yet. Use HTML, AI Import or + Add Q above.
+                  </p>
+                )}
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-2 flex gap-3">
+              <div className="pt-1 flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold rounded-2xl text-xs"
+                  className="flex-1 h-10 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -788,9 +889,9 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   type="button"
                   onClick={handleSavePaper}
                   disabled={isSaving}
-                  className="flex-[2] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save className="w-3.5 h-3.5" />
                   <span>{isSaving ? "Saving..." : "Save PYQ Paper"}</span>
                 </button>
               </div>
@@ -812,7 +913,6 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
         />
       )}
 
-      {/* HTML IMPORT MCQ MODAL */}
       {showHTMLImportModal && (
         <HTMLImportMCQModal
           isOpen={showHTMLImportModal}
@@ -834,10 +934,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
       )}
 
       <ConfirmDialog
-        isOpen={!!pendingDeletePaperId}
+        isOpen={Boolean(pendingDeletePaperId)}
         title="Delete PYQ Paper"
         message="Are you sure you want to delete this PYQ paper from the vault?"
-        isDeleting={!!deletingPaperId}
+        isDeleting={Boolean(deletingPaperId)}
         onConfirm={confirmDeletePaper}
         onClose={() => setPendingDeletePaperId(null)}
       />

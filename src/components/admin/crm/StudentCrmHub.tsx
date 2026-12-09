@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, LifeBuoy, Target, ShieldCheck } from 'lucide-react';
 import { UserProfile } from '../../../types';
 import { resolveCrmRole } from '../../../services/admin/studentCrmService';
@@ -12,6 +12,8 @@ import { useBackHandler } from '../../../hooks/useBackHandler';
 interface Props {
   userProfile?: UserProfile | null;
   adminEmail?: string;
+  initialStudentId?: string | null;
+  onStudentCleared?: () => void;
 }
 
 type CrmTabId = 'directory' | 'support' | 'segments' | 'governance';
@@ -23,12 +25,29 @@ const CRM_TABS: Array<{ id: CrmTabId; label: string; icon: React.FC<{ className?
   { id: 'governance', label: 'Access', icon: ShieldCheck },
 ];
 
-export const StudentCrmHub: React.FC<Props> = ({ userProfile, adminEmail = 'admin' }) => {
+export const StudentCrmHub: React.FC<Props> = ({
+  userProfile,
+  adminEmail = 'admin',
+  initialStudentId = null,
+  onStudentCleared,
+}) => {
   const role = resolveCrmRole(userProfile);
   const [activeTab, setActiveTab] = useState<CrmTabId>('directory');
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(initialStudentId);
 
-  useBackHandler(Boolean(selectedStudentId), () => setSelectedStudentId(null));
+  useEffect(() => {
+    if (initialStudentId) {
+      setSelectedStudentId(initialStudentId);
+      setActiveTab('directory');
+    }
+  }, [initialStudentId]);
+
+  const handleCloseStudent = () => {
+    setSelectedStudentId(null);
+    onStudentCleared?.();
+  };
+
+  useBackHandler(Boolean(selectedStudentId), handleCloseStudent);
 
   return (
     <div className="space-y-3.5">
@@ -75,7 +94,7 @@ export const StudentCrmHub: React.FC<Props> = ({ userProfile, adminEmail = 'admi
           studentId={selectedStudentId}
           role={role}
           adminEmail={adminEmail}
-          onBack={() => setSelectedStudentId(null)}
+          onBack={handleCloseStudent}
         />
       ) : (
         <>

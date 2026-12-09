@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { LiveTest, LiveTestSubmission, Question, Chapter, ExamCategory, Subject } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
@@ -6,7 +6,7 @@ import {
   saveLiveTest,
   deleteLiveTest,
   fetchLiveTestSubmissions,
-  hydrateLiveTestForAdmin
+  hydrateLiveTestForAdmin,
 } from "../utils/liveTestStorage";
 import { fetchExamCategories } from "../utils/categoryStorage";
 import { loadUserQuestionsStore, deduplicateQuestions } from "../utils/questionsStorage";
@@ -16,26 +16,18 @@ import {
   Plus,
   Edit2,
   Trash2,
-  Check,
   Radio,
   Zap,
-  Users,
-  Clock,
-  Award,
   AlertTriangle,
-  Play,
-  CheckCircle2,
-  HelpCircle,
-  FileText,
   Search,
-  Filter,
-  Layers,
-  ChevronRight,
-  ShieldCheck,
   RefreshCw,
   Trophy,
   Sparkles,
   FileCode,
+  ArrowLeft,
+  Clock,
+  CheckCircle2,
+  Database,
 } from "lucide-react";
 import { AIImportModal } from "./AIImportModal";
 import { AddQuestionsModal } from "./AddQuestionsModal";
@@ -48,6 +40,7 @@ interface ManageLiveTestsModalProps {
   onImportQuestions?: (newQuestions: Question[]) => void;
 }
 
+type StatusFilter = "all" | "live" | "upcoming" | "ended" | "draft";
 
 export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
   chapters = [],
@@ -65,11 +58,17 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
   const [deletingTestId, setDeletingTestId] = useState<string | null>(null);
   const [editingTest, setEditingTest] = useState<LiveTest | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [categories, setCategories] = useState<ExamCategory[]>([]);
+
+  // List Search & Filter
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   // Submissions Modal
   const [viewingSubmissionsTest, setViewingSubmissionsTest] = useState<LiveTest | null>(null);
   const [testSubmissions, setTestSubmissions] = useState<LiveTestSubmission[]>([]);
+  const [loadingSubmissions, setLoadingSubmissions] = useState(false);
 
   // Form State
   const [title, setTitle] = useState("");
@@ -86,6 +85,11 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
   // Question Selector Modal
   const [showQuestionPicker, setShowQuestionPicker] = useState(false);
   const [pickerSearch, setPickerSearch] = useState("");
+
+  const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; msg: string } | null>(
+    null
+  );
+  const [pendingDeleteTestId, setPendingDeleteTestId] = useState<string | null>(null);
 
   useEffect(() => {
     loadTests();
@@ -112,28 +116,26 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     }
   };
 
-  // Open Form to Create
   const handleOpenCreate = () => {
     setEditingTest(null);
     setTitle("");
     setHindiTitle("");
-    setExamCategory("RAS Pre");
+    setExamCategory(categories[0]?.name || "RAS Pre");
     setStatus("live");
     setDurationMinutes(180);
     setTotalMarks(200);
     setMarksPerQuestion(2);
     setNegativeMarking(0.66);
     setInstructions("Official Live Exam Test. Complete all questions within the time limit.");
-    
-    // Auto select questions from chapters if available
-    const allQuestions: Question[] = [];
-    chapters.forEach((ch) => (ch.topics || []).forEach((t) => allQuestions.push(...(t.questions || []))));
-    setSelectedQuestions(deduplicateQuestions(allQuestions).slice(0, 10));
 
+    const allQuestions: Question[] = [];
+    chapters.forEach((ch) =>
+      (ch.topics || []).forEach((t) => allQuestions.push(...(t.questions || [])))
+    );
+    setSelectedQuestions(deduplicateQuestions(allQuestions).slice(0, 10));
     setIsCreating(true);
   };
 
-  // Open Form to Edit
   const handleOpenEdit = (test: LiveTest) => {
     setEditingTest(test);
     setTitle(test.title);
@@ -147,36 +149,37 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     setInstructions(test.instructions || "");
     setSelectedQuestions(test.questions || []);
     setIsCreating(true);
-    hydrateLiveTestForAdmin(test).then((hydrated) => {
-      if (hydrated?.questions) {
-        setSelectedQuestions(hydrated.questions);
-      }
-    }).catch(() => {});
+    hydrateLiveTestForAdmin(test)
+      .then((hydrated) => {
+        if (hydrated?.questions) {
+          setSelectedQuestions(hydrated.questions);
+        }
+      })
+      .catch(() => {});
   };
 
-  const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; msg: string } | null>(null);
-
-  // Save Test
   const handleSave = async () => {
     if (!title.trim()) {
       setToastMessage({ type: "error", msg: "Please enter a Live Test Title" });
       return;
     }
 
+    setIsSaving(true);
     setToastMessage(null);
     try {
+      const deduped = deduplicateQuestions(selectedQuestions);
       const testToSave: LiveTest = {
         id: editingTest ? editingTest.id : `live-test-${Date.now()}`,
         title: title.trim(),
         hindiTitle: hindiTitle.trim() || title.trim(),
-        examCategory: examCategory,
-        status: status,
+        examCategory,
+        status,
         durationMinutes: Number(durationMinutes) || 120,
         totalMarks: Number(totalMarks) || 200,
         marksPerQuestion: Number(marksPerQuestion) || 2,
         negativeMarking: Number(negativeMarking) || 0,
-        questionCount: deduplicateQuestions(selectedQuestions).length,
-        questions: deduplicateQuestions(selectedQuestions),
+        questionCount: deduped.length,
+        questions: deduped,
         instructions: instructions.trim(),
         createdAt: editingTest ? editingTest.createdAt : new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -197,15 +200,17 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err: any) {
       console.error("Save live test failed:", err);
-      setToastMessage({ type: "error", msg: "Failed to save Live Test: " + (err?.message || "Check network/permissions") });
+      setToastMessage({
+        type: "error",
+        msg: "Failed to save Live Test: " + (err?.message || "Check network/permissions"),
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const [pendingDeleteTestId, setPendingDeleteTestId] = useState<string | null>(null);
-
-  // Delete Test
   const handleDelete = (testId: string) => {
-    if (deletingTestId) return; // Block duplicate clicks
+    if (deletingTestId) return;
     setPendingDeleteTestId(testId);
   };
 
@@ -217,7 +222,6 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     setDeletingTestId(testId);
     setToastMessage(null);
     const previous = [...tests];
-    // Immediate optimistic removal from UI
     setTests((prev) => prev.filter((t) => t.id !== testId));
 
     try {
@@ -231,7 +235,6 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err: any) {
       console.error("Delete live test failed:", err);
-      // Rollback on failure
       setTests(previous);
       let errorMsg = err?.message || "Please check connection";
       try {
@@ -244,15 +247,18 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     }
   };
 
-  // View Submissions / Results
   const handleViewSubmissions = async (test: LiveTest) => {
     setViewingSubmissionsTest(test);
-    const subs = await fetchLiveTestSubmissions(test.id);
-    setTestSubmissions(subs);
+    setLoadingSubmissions(true);
+    try {
+      const subs = await fetchLiveTestSubmissions(test.id);
+      setTestSubmissions(subs);
+    } finally {
+      setLoadingSubmissions(false);
+    }
   };
 
-  // All available questions for picker
-  const availableQuestionsList = React.useMemo(() => {
+  const availableQuestionsList = useMemo(() => {
     const list: Question[] = [];
     chapters.forEach((ch) => {
       (ch.topics || []).forEach((t) => {
@@ -264,66 +270,130 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
     return deduplicateQuestions(list);
   }, [chapters]);
 
-  const filteredPickerQuestions = React.useMemo(() => {
+  const filteredPickerQuestions = useMemo(() => {
     if (!pickerSearch.trim()) return availableQuestionsList;
     const q = pickerSearch.toLowerCase();
     return availableQuestionsList.filter((item) => (item.text || "").toLowerCase().includes(q));
   }, [availableQuestionsList, pickerSearch]);
+
+  const filteredTests = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tests.filter((t) => {
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        (t.title || "").toLowerCase().includes(q) ||
+        (t.examCategory || "").toLowerCase().includes(q)
+      );
+    });
+  }, [tests, statusFilter, searchQuery]);
+
+  const liveCount = useMemo(() => tests.filter((t) => t.status === "live").length, [tests]);
 
   const toggleSelectQuestionInPicker = (q: Question) => {
     setSelectedQuestions((prev) => {
       const isSelected = prev.some((sq) => sq.id === q.id);
       if (isSelected) {
         return prev.filter((sq) => sq.id !== q.id);
-      } else {
-        return deduplicateQuestions([...prev, q]);
       }
+      return deduplicateQuestions([...prev, q]);
     });
   };
 
+  const getStatusBadge = (st: LiveTest["status"]) => {
+    switch (st) {
+      case "live":
+        return "bg-rose-500/15 text-rose-600 dark:text-rose-400";
+      case "upcoming":
+        return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
+      case "ended":
+        return "bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300";
+      default:
+        return "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400";
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-[200] bg-[#171923]/70 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="bg-[#FFF9EF] dark:bg-[#171923] border-t sm:border border-[#E8D9C0] dark:border-[#31374A] rounded-t-[32px] sm:rounded-3xl w-full max-w-3xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden mb-0">
-        
-        {/* Header */}
-        <div className="p-4 bg-gradient-to-r from-[#800020] via-[#5E0017] to-[#171923] text-[#FFF9EF] border-b border-[#C99A45]/30 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#800020] border border-[#C99A45]/40 flex items-center justify-center text-[#C99A45] shadow-xs">
-              <Radio className="w-5 h-5 animate-pulse text-[#F47B20]" />
+    <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
+      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        {/* Minimalist Header */}
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <Radio className="w-4.5 h-4.5" />
             </div>
-            <div>
-              <h2 className="text-base font-black font-display text-[#FFF9EF]">Live Tests Admin Studio</h2>
-              <p className="text-[11px] text-[#C99A45] font-bold">Control active, scheduled &amp; past live exams</p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+                  Live Mock Tests
+                </h2>
+                {liveCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-black shrink-0">
+                    {liveCount} Live
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Manage timed mock exams &amp; leaderboards
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1.5 shrink-0">
             {!isCreating && (
-              <button
-                onClick={handleOpenCreate}
-                className="px-3 py-1.5 bg-[#800020] hover:bg-[#5E0017] text-[#FFF9EF] border border-[#C99A45]/40 rounded-xl text-xs font-black flex items-center gap-1 shadow-xs transition-all cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 text-[#C99A45]" />
-                <span className="hidden xs:inline">+ Add Live Test</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={loadTests}
+                  aria-label="Refresh live tests"
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenCreate}
+                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Test</span>
+                </button>
+              </>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#FFF9EF] flex items-center justify-center cursor-pointer transition-colors"
+              aria-label="Close modal"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Toast Alert Banner */}
+        {/* Feedback Banner */}
         {toastMessage && (
-          <div className={`mx-5 mt-3 p-3 rounded-2xl flex items-center justify-between text-xs font-bold border transition-all ${
-            toastMessage.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
-              : "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
-          }`}>
-            <span>{toastMessage.msg}</span>
-            <button onClick={() => setToastMessage(null)} className="p-1 hover:opacity-70">
+          <div
+            className={`mx-4 mt-3 px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold border shrink-0 ${
+              toastMessage.type === "success"
+                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+                : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {toastMessage.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+              )}
+              <span className="truncate">{toastMessage.msg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              aria-label="Dismiss"
+              className="p-1 hover:opacity-70 cursor-pointer shrink-0"
+            >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -334,160 +404,175 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
           {isCreating ? (
             /* CREATE / EDIT FORM */
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E8D9C0] dark:border-[#31374A]">
-                <h3 className="text-sm font-black text-slate-900 dark:text-[#FFF9EF]">
-                  {editingTest ? "Edit Live Test" : "Create New Live Test"}
-                </h3>
+              <div className="flex items-center justify-between bg-white dark:bg-[#1B1536] p-3.5 rounded-2xl border border-slate-200 dark:border-[#31275E]">
                 <button
+                  type="button"
                   onClick={() => setIsCreating(false)}
-                  className="text-xs font-bold text-slate-500 hover:text-[#800020] dark:hover:text-[#C99A45] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#7045D8] cursor-pointer"
                 >
-                  Cancel
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Tests</span>
                 </button>
+                <span className="text-xs font-black text-slate-900 dark:text-white">
+                  {editingTest ? "Edit Live Test" : "Create Live Test"}
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Live Test Title *
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. RAS Pre Official Live Mock Test 2024"
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-sm font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  />
+              <div className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Test Title *
+                    </label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g. RAS Pre Official Live Mock Test 2026"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Exam Category
+                    </label>
+                    <select
+                      value={examCategory}
+                      onChange={(e) => setExamCategory(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    >
+                      {categories.length > 0 ? (
+                        categories.map((cat) => (
+                          <option key={cat.id} value={cat.name}>
+                            {cat.name} {cat.hindiName ? `(${cat.hindiName})` : ""}
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="RAS Pre">RAS Pre</option>
+                          <option value="RPSC EO/RO">RPSC EO/RO</option>
+                          <option value="RSMSSB CET">RSMSSB CET</option>
+                          <option value="RPSC Assistant Professor">RPSC Assistant Professor</option>
+                          <option value="SI Exam">SI Exam</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Live Status
+                    </label>
+                    <select
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value as any)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    >
+                      <option value="live">Live Now (Active)</option>
+                      <option value="upcoming">Upcoming (Scheduled)</option>
+                      <option value="ended">Ended (Archive)</option>
+                      <option value="draft">Draft (Admin Only)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Duration (Mins)
+                    </label>
+                    <input
+                      type="number"
+                      value={durationMinutes}
+                      onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Total Marks
+                    </label>
+                    <input
+                      type="number"
+                      value={totalMarks}
+                      onChange={(e) => setTotalMarks(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Marks / Q
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={marksPerQuestion}
+                      onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Negative Mark
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={negativeMarking}
+                      onChange={(e) => setNegativeMarking(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Exam Category
-                  </label>
-                  <select
-                    value={examCategory}
-                    onChange={(e) => setExamCategory(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  >
-                    {categories.length > 0 ? (
-                      categories.map((cat) => (
-                        <option key={cat.id} value={cat.name}>
-                          {cat.name} {cat.hindiName ? `(${cat.hindiName})` : ""}
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="RAS Pre">RAS Pre</option>
-                        <option value="RPSC EO/RO">RPSC EO/RO</option>
-                        <option value="RSMSSB CET">RSMSSB CET</option>
-                        <option value="RPSC Assistant Professor">RPSC Assistant Professor</option>
-                        <option value="SI Exam">SI Exam</option>
-                      </>
-                    )}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Live Status
-                  </label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  >
-                    <option value="live">● Live Now (Active for students)</option>
-                    <option value="upcoming">Upcoming (Scheduled)</option>
-                    <option value="ended">Ended (Archive)</option>
-                    <option value="draft">Draft (Admin Only)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Duration (Minutes)
-                  </label>
-                  <input
-                    type="number"
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Total Marks
-                  </label>
-                  <input
-                    type="number"
-                    value={totalMarks}
-                    onChange={(e) => setTotalMarks(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Marks per Question
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={marksPerQuestion}
-                    onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Negative Marking Rule (e.g. 0.33, 0.66, 0)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={negativeMarking}
-                    onChange={(e) => setNegativeMarking(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-[#E8D9C0] block mb-1">
-                    Instructions & Description
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                    Instructions
                   </label>
                   <textarea
                     rows={2}
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8] resize-none"
                   />
                 </div>
               </div>
 
-              {/* Questions Selection Bar */}
-              <div className="p-3 bg-[#FFF9EF] dark:bg-[#171923] rounded-2xl border border-[#E8D9C0] dark:border-[#31374A] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-800 dark:text-[#FFF9EF]">
-                    Selected Questions ({selectedQuestions.length})
+              {/* Questions Card */}
+              <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-slate-900 dark:text-white">
+                    Questions ({selectedQuestions.length})
                   </span>
-                  <div className="flex items-center gap-2 flex-wrap">
+
+                  <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => setShowQuestionPicker(true)}
+                      className="h-8 px-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                    >
+                      <Database className="w-3.5 h-3.5" />
+                      <span>From Bank</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setShowHTMLImportModal(true)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-[#F47B20] to-[#E06A14] hover:opacity-95 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95 transition-all"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <FileCode className="w-3.5 h-3.5 text-amber-200" />
-                      <span>HTML Import MCQ</span>
+                      <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                      <span>HTML</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAIImportModal(true)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-[#800020] to-[#5E0017] hover:opacity-95 text-[#FFF9EF] border border-[#C99A45]/30 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95 transition-all"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#C99A45]" />
-                      <span>AI / Smart MCQ Import</span>
+                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <span>AI Import</span>
                     </button>
                     <button
                       type="button"
@@ -495,10 +580,10 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                         setImportMethod("manual");
                         setShowBulkImport(true);
                       }}
-                      className="px-3 py-1.5 bg-[#1F2330] hover:bg-[#252A3A] text-[#FFF9EF] border border-[#31374A] rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add Single MCQ</span>
+                      <span>Single</span>
                     </button>
                     <button
                       type="button"
@@ -506,33 +591,34 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                         setImportMethod("paste");
                         setShowBulkImport(true);
                       }}
-                      className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all"
+                      className="col-span-2 sm:col-span-1 h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <Zap className="w-3.5 h-3.5" />
-                      <span>Bulk MCQ Import</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowQuestionPicker(true)}
-                      className="px-3 py-1.5 bg-[#C99A45] hover:bg-[#B88934] text-slate-950 font-black rounded-xl text-xs cursor-pointer flex items-center gap-1 active:scale-95 transition-all shadow-xs"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Select From Bank</span>
+                      <Zap className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Bulk Paste</span>
                     </button>
                   </div>
                 </div>
 
                 {selectedQuestions.length > 0 ? (
-                  <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
+                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
                     {selectedQuestions.map((q, idx) => (
                       <div
                         key={`${q.id}-${idx}`}
-                        className="p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-800 dark:text-[#FFF9EF] flex items-center justify-between gap-2 shadow-2xs"
+                        className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E] text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2"
                       >
-                        <span className="truncate">Q{idx + 1}. {q.text}</span>
+                        <span className="truncate">
+                          <strong className="text-[#7045D8] dark:text-[#A78BFA] mr-1.5">
+                            Q{idx + 1}.
+                          </strong>
+                          {q.text}
+                        </span>
                         <button
-                          onClick={() => setSelectedQuestions(selectedQuestions.filter((sq) => sq.id !== q.id))}
-                          className="text-rose-500 hover:text-rose-700 cursor-pointer p-1"
+                          type="button"
+                          aria-label="Remove question"
+                          onClick={() =>
+                            setSelectedQuestions(selectedQuestions.filter((sq) => sq.id !== q.id))
+                          }
+                          className="text-slate-400 hover:text-rose-500 cursor-pointer p-1 shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -540,54 +626,85 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 font-medium">No questions selected yet.</p>
+                  <p className="text-xs text-slate-400 py-3 text-center">
+                    No questions added yet. Pick from Bank or import above.
+                  </p>
                 )}
               </div>
 
-              <div className="pt-2 flex items-center gap-2">
+              <div className="flex items-center gap-2.5 pt-1">
                 <button
-                  onClick={handleSave}
-                  className="flex-1 py-3 bg-gradient-to-r from-[#800020] via-[#5E0017] to-[#800020] hover:opacity-95 text-white rounded-xl text-xs font-black shadow-md border border-[#C99A45]/30 cursor-pointer active:scale-98 transition-all"
-                >
-                  Save Live Test
-                </button>
-                <button
+                  type="button"
                   onClick={() => setIsCreating(false)}
-                  className="px-5 py-3 bg-[#F7EFE2] dark:bg-[#1F2330] text-slate-700 dark:text-[#E8D9C0] border border-[#E8D9C0] dark:border-[#31374A] rounded-xl text-xs font-bold cursor-pointer hover:bg-[#E8D9C0] dark:hover:bg-[#252A3A] transition-colors"
+                  className="flex-1 h-10 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition-all"
+                >
+                  {isSaving ? "Saving..." : "Save Live Test"}
                 </button>
               </div>
             </div>
           ) : (
-            /* LIST OF LIVE TESTS */
+            /* LIST VIEW */
             <div className="space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-black text-slate-500 dark:text-[#E8D9C0] uppercase tracking-wider">
-                  Live Tests ({tests.length})
-                </span>
-                <div className="flex items-center gap-2">
+              {/* Search & Segmented Status Filter */}
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 space-y-2.5">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search live tests or exam category..."
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => setShowHTMLImportModal(true)}
-                    className="px-3 py-2 bg-gradient-to-r from-[#F47B20] to-[#E06A14] hover:opacity-95 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
+                    className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
-                    <FileCode className="w-3.5 h-3.5 text-amber-200" />
-                    <span>HTML Import MCQ</span>
+                    <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                    <span>HTML Import</span>
                   </button>
-                  <button
-                    onClick={handleOpenCreate}
-                    className="px-3.5 py-2 bg-gradient-to-r from-[#800020] via-[#5E0017] to-[#800020] hover:opacity-95 text-white border border-[#C99A45]/30 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Create Live Test</span>
-                  </button>
+                </div>
+
+                <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "live", label: "Live" },
+                      { id: "upcoming", label: "Soon" },
+                      { id: "ended", label: "Ended" },
+                      { id: "draft", label: "Draft" },
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setStatusFilter(st.id)}
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                        statusFilter === st.id
+                          ? "bg-[#7045D8] text-white shadow-xs"
+                          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {isLoading ? (
-                <div className="p-8 text-center text-xs font-bold text-slate-500 flex flex-col items-center gap-2">
-                  <RefreshCw className="w-5 h-5 text-[#800020] dark:text-[#C99A45] animate-spin" />
+                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
                   <span>Loading live tests...</span>
                 </div>
               ) : loadError ? (
@@ -595,81 +712,88 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
                   <p className="text-xs font-bold text-rose-700 dark:text-rose-300">{loadError}</p>
                   <button
+                    type="button"
                     onClick={loadTests}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Retry
                   </button>
                 </div>
-              ) : tests.length === 0 ? (
-                <div className="p-8 text-center bg-[#FFF9EF] dark:bg-[#171923] border border-[#E8D9C0] dark:border-[#31374A] rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400">
-                  No live tests created yet. Click &ldquo;Create Live Test&rdquo; above.
+              ) : filteredTests.length === 0 ? (
+                <div className="py-12 px-4 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-2xl space-y-2">
+                  <Radio className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                    {tests.length === 0 ? "No live tests created yet." : "No tests match your filter."}
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {tests.map((test) => (
+                <div className="space-y-2.5">
+                  {filteredTests.map((test) => (
                     <div
                       key={test.id}
-                      className="bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] rounded-2xl p-4 space-y-2.5 shadow-2xs hover:border-[#C99A45]/50 transition-all"
+                      className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                              test.status === "live"
-                                ? "bg-gradient-to-r from-red-600 to-rose-600 text-white animate-pulse"
-                                : test.status === "upcoming"
-                                ? "bg-[#F47B20] text-white"
-                                : "bg-[#F7EFE2] dark:bg-[#252A3A] text-slate-700 dark:text-[#E8D9C0]"
-                            }`}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${getStatusBadge(
+                              test.status
+                            )}`}
                           >
                             {test.status}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF9EF] dark:bg-[#171923] text-[#800020] dark:text-[#C99A45] border border-[#C99A45]/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
                             {test.examCategory}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => handleViewSubmissions(test)}
-                            className="px-2.5 py-1 bg-gradient-to-r from-[#C99A45] to-[#B88934] text-slate-950 rounded-lg text-xs font-black hover:opacity-90 cursor-pointer flex items-center gap-1 shadow-2xs"
-                            title="View student ranks & scores"
-                          >
-                            <Trophy className="w-3.5 h-3.5" />
-                            <span>Results</span>
-                          </button>
-                          <button
-                            onClick={() => handleOpenEdit(test)}
-                            className="p-1.5 rounded-lg bg-[#F7EFE2] dark:bg-[#252A3A] text-slate-700 dark:text-[#FFF9EF] hover:text-[#800020] dark:hover:text-[#C99A45] cursor-pointer transition-colors"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(test.id)}
-                            disabled={deletingTestId === test.id}
-                            className={`p-1.5 rounded-lg bg-[#F7EFE2] dark:bg-[#252A3A] text-rose-500 hover:text-rose-700 cursor-pointer transition-colors ${
-                              deletingTestId === test.id ? "opacity-60 cursor-not-allowed" : ""
-                            }`}
-                          >
-                            {deletingTestId === test.id ? (
-                              <RefreshCw className="w-3.5 h-3.5 animate-spin text-rose-500" />
-                            ) : (
-                              <Trash2 className="w-3.5 h-3.5" />
-                            )}
-                          </button>
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {test.title}
+                        </h3>
+
+                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                          <span>{test.questionCount} Qs</span>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {test.durationMinutes}m
+                          </span>
+                          <span>·</span>
+                          <span>{test.totalMarks} Marks</span>
+                          <span>·</span>
+                          <span>{test.participantCount || 0} Attempts</span>
                         </div>
                       </div>
 
-                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-[#FFF9EF]">
-                        {test.title}
-                      </h3>
-
-                      <div className="text-[11px] font-bold text-slate-500 dark:text-[#E8D9C0]/70 flex items-center gap-3">
-                        <span>{test.questionCount} Questions</span>
-                        <span>{test.durationMinutes} Mins</span>
-                        <span>{test.totalMarks} Marks</span>
-                        <span>{test.participantCount || 0} Attempts</span>
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleViewSubmissions(test)}
+                          className="h-8 px-2.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                        >
+                          <Trophy className="w-3.5 h-3.5" />
+                          <span>Results</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Edit live test"
+                          onClick={() => handleOpenEdit(test)}
+                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Delete live test"
+                          onClick={() => handleDelete(test.id)}
+                          disabled={deletingTestId === test.id}
+                          className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                        >
+                          {deletingTestId === test.id ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -682,59 +806,64 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
 
       {/* QUESTION PICKER MODAL */}
       {showQuestionPicker && (
-        <div className="fixed inset-0 z-[220] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 animate-fade-in">
-          <div className="bg-[#FFF9EF] dark:bg-[#171923] border border-[#E8D9C0] dark:border-[#C99A45]/30 rounded-3xl w-full max-w-xl max-h-[82vh] flex flex-col p-5 space-y-3.5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8D9C0] dark:border-[#31374A]">
-              <h3 className="text-sm font-black text-slate-900 dark:text-[#FFF9EF]">
-                Pick Questions for Live Test
+        <div className="fixed inset-0 z-[220] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#1B1536] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                Pick Questions ({selectedQuestions.length} selected)
               </h3>
               <button
+                type="button"
                 onClick={() => setShowQuestionPicker(false)}
-                className="text-xs font-bold text-slate-500 hover:text-[#800020] dark:hover:text-[#C99A45] cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 flex items-center justify-center cursor-pointer"
               >
-                Done
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <input
-              type="text"
-              value={pickerSearch}
-              onChange={(e) => setPickerSearch(e.target.value)}
-              placeholder="Search question text..."
-              className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs font-bold text-slate-900 dark:text-[#FFF9EF] focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-[#C99A45]"
-            />
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={pickerSearch}
+                onChange={(e) => setPickerSearch(e.target.value)}
+                placeholder="Search question bank..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+              />
+            </div>
 
             <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
               {filteredPickerQuestions.map((q, idx) => {
                 const isSelected = selectedQuestions.some((sq) => sq.id === q.id);
-
                 return (
-                  <div
+                  <button
                     key={`${q.id}-${idx}`}
+                    type="button"
                     onClick={() => toggleSelectQuestionInPicker(q)}
-                    className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-all ${
+                    className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-all ${
                       isSelected
-                        ? "bg-white dark:bg-[#800020]/25 border-[#800020] dark:border-[#C99A45] text-slate-900 dark:text-[#FFF9EF] font-bold shadow-2xs"
-                        : "bg-white/70 dark:bg-[#1F2330] border-[#E8D9C0] dark:border-[#31374A] text-slate-800 dark:text-[#E8D9C0]"
+                        ? "bg-[#7045D8]/10 border-[#7045D8] text-slate-900 dark:text-white font-semibold"
+                        : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       readOnly
-                      className="mt-0.5 rounded text-[#800020] focus:ring-[#800020]"
+                      className="mt-0.5 rounded text-[#7045D8] focus:ring-[#7045D8]"
                     />
                     <span className="flex-1 leading-snug">{q.text}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
 
             <button
+              type="button"
               onClick={() => setShowQuestionPicker(false)}
-              className="w-full py-3 bg-gradient-to-r from-[#800020] via-[#5E0017] to-[#800020] hover:opacity-95 text-white rounded-xl text-xs font-black shadow-md border border-[#C99A45]/30 cursor-pointer active:scale-98 transition-all"
+              className="w-full h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer"
             >
-              Add Selected Questions ({selectedQuestions.length})
+              Confirm Selection ({selectedQuestions.length})
             </button>
           </div>
         </div>
@@ -742,42 +871,57 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
 
       {/* SUBMISSIONS MODAL */}
       {viewingSubmissionsTest && (
-        <div className="fixed inset-0 z-[220] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 animate-fade-in">
-          <div className="bg-[#FFF9EF] dark:bg-[#171923] border border-[#E8D9C0] dark:border-[#C99A45]/30 rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col p-5 space-y-3.5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8D9C0] dark:border-[#31374A]">
-              <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-[#FFF9EF]">
-                  Live Test Results & Leaderboard
+        <div className="fixed inset-0 z-[220] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#1B1536] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
+              <div className="min-w-0">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  Leaderboard &amp; Results
                 </h3>
-                <p className="text-[11px] text-[#C99A45] font-bold">{viewingSubmissionsTest.title}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {viewingSubmissionsTest.title}
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setViewingSubmissionsTest(null)}
-                className="text-xs font-bold text-slate-500 hover:text-[#800020] dark:hover:text-[#C99A45] cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 flex items-center justify-center cursor-pointer"
               >
-                Close
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-2">
-              {testSubmissions.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-6 font-bold">
+              {loadingSubmissions ? (
+                <div className="py-8 flex justify-center">
+                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
+                </div>
+              ) : testSubmissions.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-8 font-semibold">
                   No submissions yet for this test.
                 </p>
               ) : (
                 testSubmissions.map((sub, idx) => (
                   <div
                     key={sub.submissionId}
-                    className="p-3 rounded-2xl bg-white dark:bg-[#1F2330] border border-[#E8D9C0] dark:border-[#31374A] text-xs flex items-center justify-between shadow-2xs"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs flex items-center justify-between gap-2"
                   >
-                    <div>
-                      <span className="font-mono font-black text-[#C99A45] mr-2">#{idx + 1}</span>
-                      <span className="font-bold text-slate-900 dark:text-[#FFF9EF]">{sub.userName || "Student"}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-6 text-center font-mono font-black text-[#7045D8] dark:text-[#A78BFA]">
+                        #{idx + 1}
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white truncate">
+                        {sub.userName || "Student"}
+                      </span>
                     </div>
 
-                    <div className="text-right">
-                      <span className="font-black text-emerald-600 dark:text-emerald-400 block">{sub.score} / {sub.totalMarks} Marks</span>
-                      <span className="text-[10px] text-slate-400">{sub.accuracy.toFixed(0)}% Acc</span>
+                    <div className="text-right shrink-0">
+                      <span className="font-black text-emerald-600 dark:text-emerald-400 block tabular-nums">
+                        {sub.score} / {sub.totalMarks}
+                      </span>
+                      <span className="text-[10px] text-slate-400 tabular-nums">
+                        {sub.accuracy.toFixed(0)}% Acc
+                      </span>
                     </div>
                   </div>
                 ))
@@ -786,6 +930,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
           </div>
         </div>
       )}
+
       {/* BULK IMPORT MODAL */}
       {showBulkImport && (
         <AddQuestionsModal
@@ -794,9 +939,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
           initialMethod={importMethod}
           onClose={() => setShowBulkImport(false)}
           onImportQuestions={(newQs) => {
-            // 1. Add to the test's selected questions (deduplicated)
             setSelectedQuestions((prev) => deduplicateQuestions([...prev, ...newQs]));
-            // 2. Call the parent onImportQuestions to save to curriculum/global store
             onImportQuestions?.(newQs);
           }}
         />
@@ -839,10 +982,10 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       )}
 
       <ConfirmDialog
-        isOpen={!!pendingDeleteTestId}
+        isOpen={Boolean(pendingDeleteTestId)}
         title="Delete Live Test"
         message="Are you sure you want to delete this live test?"
-        isDeleting={!!deletingTestId}
+        isDeleting={Boolean(deletingTestId)}
         onConfirm={confirmDeleteLiveTest}
         onClose={() => setPendingDeleteTestId(null)}
       />

@@ -80,16 +80,10 @@ interface AdminNewsSectionProps {
   onPreviewArticle?: (slug: string) => void;
 }
 
-console.log("[AdminNewsSection] React object:", React);
-
 export function AdminNewsSection({
   onBackToAdmin,
   onPreviewArticle,
 }: AdminNewsSectionProps) {
-  React.useEffect(() => {
-    console.log("[AdminNewsSection] Mounted successfully");
-  }, []);
-
   const [articles, setArticles] = React.useState<NewsArticle[]>([]);
   const [categories, setCategories] = React.useState<string[]>(DEFAULT_ARTICLE_CATEGORIES);
   const [loading, setLoading] = React.useState(true);
@@ -789,12 +783,12 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                           )}
                         </div>
                         
-                        <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
                           {article.title}
                         </h3>
                         
                         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400 font-medium">
-                          <span className="text-slate-900">{article.category}</span>
+                          <span className="text-slate-700 dark:text-slate-200">{article.category}</span>
                           <span>/</span>
                           <span className="font-mono text-[10px] uppercase">/{article.slug.slice(0, 15)}...</span>
                         </div>
@@ -808,12 +802,12 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                           height={64}
                           loading="lazy"
                           decoding="async"
-                          className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-50"
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-[#31275E]"
                         />
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-4 border-t border-slate-50">
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#31275E]/60">
                       <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-tighter tabular-nums">
                         <div className="flex items-center gap-1">
                           <Eye className="w-3 h-3" />
@@ -827,21 +821,21 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                         <button
                           onClick={() => handleRefreshSingleArticleDate(article.id)}
                           disabled={actionLoading === `refresh-date-${article.id}`}
-                          className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#130E26] rounded-lg transition-colors cursor-pointer"
                           title="Sync Date"
                         >
                           <Clock className={`w-4 h-4 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
                         </button>
                         <button
                           onClick={() => handleOpenEdit(article)}
-                          className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#130E26] rounded-lg transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(article.id, article.title)}
-                          className="p-2 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -854,66 +848,66 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             </div>
 
             {/* DESKTOP TABLE VIEW (>= sm) — Phase 3 Redesign */}
-            <div className="hidden sm:block bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+            <div className="hidden sm:block bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100">
-                      <th className="px-6 py-4 w-10">
+                    <tr className="bg-slate-50 dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E]">
+                      <th className="px-5 py-3.5 w-10">
                         <input
                           type="checkbox"
                           checked={selectedIds.length === filteredArticles.length && filteredArticles.length > 0}
                           onChange={handleSelectAll}
-                          className="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900"
+                          className="w-4 h-4 rounded border-slate-300 dark:border-[#31275E] text-[#7045D8] focus:ring-[#7045D8]"
                         />
                       </th>
-                      <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Article Identity</th>
-                      <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Status</th>
-                      <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Metrics</th>
-                      <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Article Identity</th>
+                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
+                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Metrics</th>
+                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]/60">
                     {filteredArticles.map(article => {
                       const isSelected = selectedIds.includes(article.id);
-                      const statusColor = article.status === "published" ? "text-emerald-600" : "text-amber-600";
+                      const statusColor = article.status === "published" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400";
                       const statusDot = article.status === "published" ? "bg-emerald-500" : "bg-amber-500";
 
                       return (
-                        <tr key={article.id} className={`group hover:bg-slate-50/50 transition-colors ${isSelected ? 'bg-slate-50/30' : ''}`}>
-                          <td className="px-6 py-4">
+                        <tr key={article.id} className={`group hover:bg-slate-50/70 dark:hover:bg-[#241D48]/40 transition-colors ${isSelected ? 'bg-[#7045D8]/5 dark:bg-[#7045D8]/10' : ''}`}>
+                          <td className="px-5 py-3.5">
                             <input
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => handleToggleSelect(article.id)}
-                              className="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900"
+                              className="w-4 h-4 rounded border-slate-300 dark:border-[#31275E] text-[#7045D8] focus:ring-[#7045D8]"
                             />
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3.5">
+                              <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] overflow-hidden shrink-0">
                                 {article.coverImageUrl ? (
-                                  <img src={article.coverImageUrl} alt={article.title || "Article thumbnail"} width={48} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                                  <img src={article.coverImageUrl} alt={article.title || "Article thumbnail"} width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                    <Newspaper className="w-6 h-6" />
+                                  <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
+                                    <Newspaper className="w-5 h-5" />
                                   </div>
                                 )}
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 mb-0.5">
-                                  <span className="text-xs font-bold text-slate-900 truncate max-w-[300px]">{article.title}</span>
-                                  {article.isPinned && <Pin className="w-3 h-3 text-slate-400" />}
+                                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[300px]">{article.title}</span>
+                                  {article.isPinned && <Pin className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />}
                                 </div>
                                 <div className="flex items-center gap-2 text-[10px] font-medium text-slate-400 uppercase tracking-tighter">
-                                  <span className="text-slate-900">{article.category}</span>
+                                  <span className="text-slate-700 dark:text-slate-300">{article.category}</span>
                                   <span>/</span>
                                   <span className="font-mono">/{article.slug.slice(0, 20)}</span>
                                 </div>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-3.5">
                             <div className="flex justify-center">
                               <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-tight ${statusColor}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${statusDot}`} />
@@ -921,41 +915,41 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                               </span>
                             </div>
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-5 py-3.5 text-right">
                             <div className="flex flex-col items-end">
-                              <span className="text-xs font-bold text-slate-900 tabular-nums">{article.views || 0} views</span>
+                              <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">{article.views || 0} views</span>
                               <span className="text-[10px] font-medium text-slate-400 tabular-nums">
                                 {new Date(article.publishedAt || article.createdAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                               </span>
                             </div>
                           </td>
-                          <td className="px-6 py-4 text-right">
-                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <td className="px-5 py-3.5 text-right">
+                            <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                               <button
                                 onClick={() => handleRefreshSingleArticleDate(article.id)}
                                 disabled={actionLoading === `refresh-date-${article.id}`}
-                                className="p-2 text-slate-400 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-100 transition-all"
+                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-all cursor-pointer"
                                 title="Sync Date"
                               >
                                 <Clock className={`w-3.5 h-3.5 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
                               </button>
                               <button
                                 onClick={() => handleTogglePin(article)}
-                                className={`p-2 rounded-lg transition-all ${article.isPinned ? 'text-slate-900 bg-slate-100' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}
+                                className={`p-2 rounded-lg transition-all cursor-pointer ${article.isPinned ? 'text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10' : 'text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26]'}`}
                                 title="Pin"
                               >
                                 <Pin className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleOpenEdit(article)}
-                                className="p-2 text-slate-400 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-100 transition-all"
+                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-all cursor-pointer"
                                 title="Edit"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleDelete(article.id, article.title)}
-                                className="p-2 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                                className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-all cursor-pointer"
                                 title="Delete"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

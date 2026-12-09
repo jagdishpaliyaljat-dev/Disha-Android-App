@@ -1,0 +1,166 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+
+const PHONE_AUTH_DOMAIN = "phone.disha.app";
+const MOBILE_PATTERN = /^(?:\+?91|0)?([6-9]\d{9})$/;
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_ATTEMPTS = 10;
+const rateBuckets = new Map<string, { start: number; count: number }>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    rateBuckets.set(key, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX_ATTEMPTS;
+}
+
+function normalizeIndianMobile(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const compact = raw.trim().replace(/[\s()-]/g, "");
+  const match = compact.match(MOBILE_PATTERN);
+  return match ? match[1] : null;
+}
+
+const DEFAULT_ORIGIN = (() => {
+  const raw = Deno.env.get("APP_URL") || Deno.env.get("SITE_URL") || "";
+  try {
+    if (raw) {
+      const u = new URL(raw.includes("://") ? raw : `https://${raw}`);
+      if (u.protocol === "https:") return u.origin;
+    }
+  } catch {}
+  return "https://dishapyq.online";
+})();
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const allowed = [
+    DEFAULT_ORIGIN,
+    "https://dishapyq.online",
+    "https://www.dishapyq.online",
+    "https://localhost",
+    "http://localhost",
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "capacitor://localhost",
+  ];
+  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+
+Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const clientIp = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  if (isRateLimited(`ip:${clientIp}`)) {
+    return json({ error: "Too many login attempts. Please wait a minute and try again." }, 429);
+  }
+
+  let body: { phone?: string; password?: string } = {};
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid request payload" }, 400);
+  }
+
+  const normalizedPhone = normalizeIndianMobile(body.phone);
+  const password = typeof body.password === "string" ? body.password : "";
+
+  if (!normalizedPhone || password.length < 6) {
+    return json({ error: "Valid 10-digit mobile number and password are required." }, 400);
+  }
+
+  if (isRateLimited(`phone:${normalizedPhone}`)) {
+    return json({ error: "Too many login attempts for this mobile number. Please wait a minute." }, 429);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: "Server configuration missing" }, 500);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // Resolve candidate auth emails for this phone number without exposing PII on failure
+  const candidateEmails: string[] = [];
+  const { data: profileRow } = await adminClient
+    .from("profiles")
+    .select("id, email")
+    .eq("phone", normalizedPhone)
+    .maybeSingle();
+
+  if (profileRow?.id) {
+    const { data: authUserData } = await adminClient.auth.admin.getUserById(profileRow.id);
+    if (authUserData?.user?.email) {
+      candidateEmails.push(authUserData.user.email);
+    }
+  }
+  if (
+    profileRow?.email &&
+    typeof profileRow.email === "string" &&
+    profileRow.email.includes("@") &&
+    !candidateEmails.includes(profileRow.email.trim())
+  ) {
+    candidateEmails.push(profileRow.email.trim());
+  }
+
+  const syntheticEmail = `${normalizedPhone}@${PHONE_AUTH_DOMAIN}`;
+  if (!candidateEmails.includes(syntheticEmail)) {
+    candidateEmails.push(syntheticEmail);
+  }
+
+  for (const email of candidateEmails) {
+    try {
+      const tokenRes = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: anonKey || serviceRoleKey,
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (tokenRes.ok) {
+        const sessionData = await tokenRes.json();
+        if (sessionData?.access_token && sessionData?.refresh_token) {
+          return json({
+            session: {
+              access_token: sessionData.access_token,
+              refresh_token: sessionData.refresh_token,
+              expires_in: sessionData.expires_in,
+              token_type: sessionData.token_type,
+              user: sessionData.user,
+            },
+          });
+        }
+      }
+    } catch {
+      // Try next candidate or return generic credentials error
+    }
+  }
+
+  // Always return a generic error so unauthenticated callers cannot probe registered phones or emails
+  return json({ error: "Invalid login credentials" }, 401);
+});

@@ -49,16 +49,28 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
       } catch (_) {}
     }
 
+    const { normalizeIndianMobile } = await import("./authIdentifier");
+    const resolvedPhone = normalizeIndianMobile(
+      profile.phone ||
+      (session.user.user_metadata?.phone as string | undefined) ||
+      session.user.phone ||
+      ""
+    );
+    const upsertRow: Record<string, any> = {
+      id: profile.id,
+      email: profile.email || "",
+      display_name: profile.name || (profile as any).displayName || "User",
+      photo_url: profile.photoURL || profile.avatar || "",
+      role: finalRole,
+      last_active_at: now,
+      updated_at: now,
+    };
+    if (resolvedPhone) {
+      upsertRow.phone = resolvedPhone;
+    }
+
     const { error } = await supabase.from("profiles").upsert(
-      {
-        id: profile.id,
-        email: profile.email || "",
-        display_name: profile.name || (profile as any).displayName || "User",
-        photo_url: profile.photoURL || profile.avatar || "",
-        role: finalRole,
-        last_active_at: now,
-        updated_at: now,
-      },
+      upsertRow,
       { onConflict: "id" }
     );
     if (error) {

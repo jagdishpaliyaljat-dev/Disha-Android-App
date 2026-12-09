@@ -835,6 +835,7 @@ export interface UserProfile {
   full_name?: string; // Compatibility alias
   displayName?: string;
   email?: string;
+  phone?: string;
   photoURL?: string;
   avatar?: string;
   role: "admin" | "student" | "user" | StaffRole;

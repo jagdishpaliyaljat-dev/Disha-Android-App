@@ -9,9 +9,12 @@ let deepLinkCallback: ((session: any) => void) | null = null;
 let deepLinkErrorCallback: ((message: string) => void) | null = null;
 let supabaseConfigured = true;
 let nativePlatformFlag = true;
+let mockSupabaseUrl: string | undefined = undefined;
+let mockSupabaseAnonKey: string | undefined = undefined;
 
 const {
   mockSignInWithPassword,
+  mockSetSession,
   mockSignUp,
   mockResetPasswordForEmail,
   mockUpdateUser,
@@ -39,6 +42,10 @@ const {
     },
     error: null,
   })),
+  mockSetSession: vi.fn(async () => ({
+    data: { user: null, session: null },
+    error: null,
+  })),
   mockSignUp: vi.fn(async () => ({
     data: {
       user: {
@@ -64,10 +71,17 @@ const {
 }));
 
 vi.mock('../src/lib/supabase', () => ({
+  get SUPABASE_URL() {
+    return mockSupabaseUrl;
+  },
+  get SUPABASE_ANON_KEY() {
+    return mockSupabaseAnonKey;
+  },
   isSupabaseConfigured: () => supabaseConfigured,
   supabase: {
     auth: {
       signInWithPassword: mockSignInWithPassword,
+      setSession: mockSetSession,
       signUp: mockSignUp,
       resetPasswordForEmail: mockResetPasswordForEmail,
       updateUser: mockUpdateUser,
@@ -113,6 +127,8 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     window.localStorage?.removeItem('disha_last_login_email');
     supabaseConfigured = true;
     nativePlatformFlag = true;
+    mockSupabaseUrl = undefined;
+    mockSupabaseAnonKey = undefined;
     deepLinkCallback = null;
     deepLinkErrorCallback = null;
     container = document.createElement('div');
@@ -899,5 +915,256 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         email: 'student@disha.test',
       })
     );
+  });
+
+  test('supports 10-digit mobile number sign-in and auto-signup without SMS OTP', async () => {
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: {
+          id: 'mobile-user-1',
+          email: '9876543210@phone.disha.app',
+          user_metadata: { full_name: 'Rahul Meena', phone: '9876543210' },
+          created_at: '2026-12-09T00:00:00.000Z',
+        },
+        session: {
+          user: {
+            id: 'mobile-user-1',
+            email: '9876543210@phone.disha.app',
+            user_metadata: { full_name: 'Rahul Meena', phone: '9876543210' },
+            created_at: '2026-12-09T00:00:00.000Z',
+          },
+          access_token: 'mobile_access',
+          refresh_token: 'mobile_refresh',
+        },
+      },
+      error: null,
+    } as any);
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+    });
+
+    const identifierInput = container.querySelector('#login-email') as HTMLInputElement;
+    const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+
+    await act(async () => {
+      setInputValue(identifierInput, '+91 98765 43210');
+      setInputValue(passwordInput, 'MobilePass123');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+
+    expect(mockSignInWithPassword).toHaveBeenCalledWith({
+      email: '9876543210@phone.disha.app',
+      password: 'MobilePass123',
+    });
+
+    const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
+    expect(fullNameInput).toBeTruthy();
+    await act(async () => {
+      setInputValue(fullNameInput, 'Rahul Meena');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 40));
+    });
+
+    expect(mockSignUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: '9876543210@phone.disha.app',
+        password: 'MobilePass123',
+        options: expect.objectContaining({
+          data: { full_name: 'Rahul Meena', phone: '9876543210' },
+        }),
+      })
+    );
+    expect(window.localStorage.getItem('disha_last_login_email')).toBe('9876543210');
+    expect(onLoginSuccessMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'mobile-user-1',
+        name: 'Rahul Meena',
+      })
+    );
+  });
+
+  test('blocks password reset link for mobile-only identifiers with clear notice', async () => {
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    await act(async () => {
+      setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9876543210');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
+    expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Password reset link requires a valid email address');
+  });
+
+  test('links both email and mobile number during signup into a single unified account', async () => {
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: {
+          id: 'unified-user-1',
+          email: 'anita@disha.test',
+          user_metadata: { full_name: 'Anita Sharma', phone: '9829012345' },
+          created_at: '2026-12-09T00:00:00.000Z',
+        },
+        session: {
+          user: {
+            id: 'unified-user-1',
+            email: 'anita@disha.test',
+            user_metadata: { full_name: 'Anita Sharma', phone: '9829012345' },
+            created_at: '2026-12-09T00:00:00.000Z',
+          },
+          access_token: 'u_access',
+          refresh_token: 'u_refresh',
+        },
+      },
+      error: null,
+    } as any);
+
+    const onLoginSuccessMock = vi.fn();
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+    });
+
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    await act(async () => {
+      setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Anita Sharma');
+      setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9829012345');
+      setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Unified123');
+    });
+
+    const optionalEmailInput = container.querySelector('#login-optional-email') as HTMLInputElement;
+    expect(optionalEmailInput).toBeTruthy();
+
+    await act(async () => {
+      setInputValue(optionalEmailInput, 'anita@disha.test');
+    });
+
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 40));
+    });
+
+    expect(mockSignUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'anita@disha.test',
+        password: 'Unified123',
+        options: expect.objectContaining({
+          data: { full_name: 'Anita Sharma', phone: '9829012345' },
+        }),
+      })
+    );
+    expect(onLoginSuccessMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'unified-user-1',
+        email: 'anita@disha.test',
+        phone: '9829012345',
+      })
+    );
+  });
+
+  test('logs into a linked email+phone account using mobile number via phone-email-login Edge Function', async () => {
+    mockSupabaseUrl = 'https://mock.supabase.co';
+    mockSupabaseAnonKey = 'mock-anon-key-123456';
+
+    const originalFetch = globalThis.fetch;
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        session: {
+          access_token: 'edge_access_123',
+          refresh_token: 'edge_refresh_456',
+          user: {
+            id: 'unified-user-1',
+            email: 'anita@disha.test',
+            user_metadata: { full_name: 'Anita Sharma', phone: '9829012345' },
+          },
+        },
+      }),
+    }));
+    (globalThis as any).fetch = fetchSpy;
+
+    mockSetSession.mockResolvedValueOnce({
+      data: {
+        user: {
+          id: 'unified-user-1',
+          email: 'anita@disha.test',
+          user_metadata: { full_name: 'Anita Sharma', phone: '9829012345' },
+          created_at: '2026-12-09T00:00:00.000Z',
+        },
+        session: {
+          user: {
+            id: 'unified-user-1',
+            email: 'anita@disha.test',
+            user_metadata: { full_name: 'Anita Sharma', phone: '9829012345' },
+            created_at: '2026-12-09T00:00:00.000Z',
+          },
+          access_token: 'edge_access_123',
+          refresh_token: 'edge_refresh_456',
+        },
+      },
+      error: null,
+    } as any);
+
+    try {
+      const onLoginSuccessMock = vi.fn();
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+      });
+
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9829012345');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Unified123');
+      });
+
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://mock.supabase.co/functions/v1/phone-email-login',
+        expect.objectContaining({
+          method: 'POST',
+        })
+      );
+      expect(mockSetSession).toHaveBeenCalledWith({
+        access_token: 'edge_access_123',
+        refresh_token: 'edge_refresh_456',
+      });
+      expect(mockSignInWithPassword).not.toHaveBeenCalled();
+      expect(onLoginSuccessMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'unified-user-1',
+          email: 'anita@disha.test',
+          phone: '9829012345',
+        })
+      );
+    } finally {
+      (globalThis as any).fetch = originalFetch;
+    }
   });
 });

@@ -1,34 +1,33 @@
 import React from "react";
 import { Coaching, CoachingExam, CoachingTestSeries, LiveTest } from "../../types";
-import { 
-  fetchCoachings, 
-  addCoaching, 
-  updateCoaching, 
+import {
+  fetchCoachings,
+  addCoaching,
+  updateCoaching,
   deleteCoaching,
-  fetchCoachingExams, 
-  addCoachingExam, 
-  updateCoachingExam, 
+  fetchCoachingExams,
+  addCoachingExam,
+  updateCoachingExam,
   deleteCoachingExam,
-  fetchCoachingTestSeries, 
-  addCoachingTestSeries, 
-  updateCoachingTestSeries, 
-  deleteCoachingTestSeries 
+  fetchCoachingTestSeries,
+  addCoachingTestSeries,
+  updateCoachingTestSeries,
+  deleteCoachingTestSeries,
 } from "../../utils/coachingHierarchyStorage";
-import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
+import { triggerHaptic } from "../../utils/audioFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { 
-  X, 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  Building2, 
-  BookOpen, 
-  Layers, 
-  Check, 
-  AlertCircle, 
+import {
+  X,
+  Plus,
+  Edit2,
+  Trash2,
+  Building2,
+  BookOpen,
+  Layers,
+  AlertCircle,
   RefreshCw,
-  Eye,
-  EyeOff
+  CheckCircle2,
+  Search,
 } from "lucide-react";
 
 interface ManageCoachingHierarchyModalProps {
@@ -40,17 +39,20 @@ interface ManageCoachingHierarchyModalProps {
 export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModalProps> = ({
   isOpen,
   onClose,
-  liveTests = [],
 }) => {
   const [activeTab, setActiveTab] = React.useState<"coaching" | "exam" | "series">("coaching");
 
-  // State
+  // Data State
   const [coachings, setCoachings] = React.useState<Coaching[]>([]);
   const [exams, setExams] = React.useState<CoachingExam[]>([]);
   const [seriesList, setSeriesList] = React.useState<CoachingTestSeries[]>([]);
 
   const [loading, setLoading] = React.useState<boolean>(false);
-  const [actionMessage, setActionMessage] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [searchQuery, setSearchQuery] = React.useState<string>("");
+  const [actionMessage, setActionMessage] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // Selected Filters
   const [selectedCoachingId, setSelectedCoachingId] = React.useState<string>("");
@@ -107,11 +109,45 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     }
   }, [isOpen, loadData]);
 
+  const filteredCoachings = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return coachings;
+    return coachings.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.description || "").toLowerCase().includes(q)
+    );
+  }, [coachings, searchQuery]);
+
+  const filteredExams = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return exams.filter((eItem) => {
+      if (selectedCoachingId && eItem.coachingId !== selectedCoachingId) return false;
+      if (!q) return true;
+      return (
+        eItem.examName.toLowerCase().includes(q) ||
+        (eItem.description || "").toLowerCase().includes(q)
+      );
+    });
+  }, [exams, selectedCoachingId, searchQuery]);
+
+  const filteredSeries = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return seriesList.filter((sItem) => {
+      if (selectedCoachingId && sItem.coachingId !== selectedCoachingId) return false;
+      if (selectedExamId && sItem.examId !== selectedExamId) return false;
+      if (!q) return true;
+      return (
+        sItem.seriesName.toLowerCase().includes(q) ||
+        (sItem.description || "").toLowerCase().includes(q) ||
+        (sItem.badge || "").toLowerCase().includes(q)
+      );
+    });
+  }, [seriesList, selectedCoachingId, selectedExamId, searchQuery]);
+
   if (!isOpen) return null;
 
-  // ──────────────────────────────────────────
   // COACHING ACTIONS
-  // ──────────────────────────────────────────
   const handleSaveCoaching = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!coachingName.trim()) return;
@@ -153,9 +189,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     setPendingDelete({ type: "coaching", id });
   };
 
-  // ──────────────────────────────────────────
   // EXAM ACTIONS
-  // ──────────────────────────────────────────
   const handleSaveExam = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!examName.trim() || !selectedCoachingId) return;
@@ -199,9 +233,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     setPendingDelete({ type: "exam", id });
   };
 
-  // ──────────────────────────────────────────
   // SERIES ACTIONS
-  // ──────────────────────────────────────────
   const handleSaveSeries = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!seriesName.trim() || !selectedCoachingId || !selectedExamId) return;
@@ -271,106 +303,168 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
     if (res.success) loadData();
   };
 
+  const renderRowActions = (
+    isActive: boolean,
+    onToggle: () => void,
+    onEdit: () => void,
+    onDelete: () => void
+  ) => (
+    <div className="flex items-center justify-end gap-1.5 shrink-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        className={`h-8 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+          isActive
+            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+            : "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400"
+        }`}
+      >
+        {isActive ? "Live" : "Paused"}
+      </button>
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label="Edit item"
+        className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer transition-colors"
+      >
+        <Edit2 className="w-3.5 h-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label="Delete item"
+        className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        
-        {/* Header */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-              <Building2 size={20} />
+    <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
+      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+        {/* Minimal Header */}
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <Building2 className="w-4.5 h-4.5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Manage Test Series Hierarchy
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+                Coaching Hierarchy
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
-                Coaching Name → Exam → Test Series Architecture
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Institute → Exam → Test Series
               </p>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={loadData}
+              aria-label="Refresh hierarchy"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Action Alert Banner */}
+        {/* Feedback Banner */}
         {actionMessage && (
           <div
-            className={`p-3 text-xs font-bold flex items-center justify-between ${
+            className={`mx-4 mt-3 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between border shrink-0 ${
               actionMessage.type === "success"
-                ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                : "bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200"
+                : "bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200"
             }`}
           >
-            <div className="flex items-center gap-2">
-              <AlertCircle size={15} />
-              <span>{actionMessage.text}</span>
+            <div className="flex items-center gap-2 min-w-0">
+              {actionMessage.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span className="truncate">{actionMessage.text}</span>
             </div>
-            <button onClick={() => setActionMessage(null)} className="underline cursor-pointer">
-              Dismiss
+            <button
+              type="button"
+              onClick={() => setActionMessage(null)}
+              aria-label="Dismiss"
+              className="p-1 hover:opacity-70 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        {/* Sub-tab Selection */}
-        <div className="p-3 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-          {[
-            { id: "coaching", label: "1. Coachings", icon: Building2, count: coachings.length },
-            { id: "exam", label: "2. Exams", icon: BookOpen, count: exams.length },
-            { id: "series", label: "3. Test Series", icon: Layers, count: seriesList.length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                triggerHaptic("light");
-                setActiveTab(tab.id as any);
-              }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                activeTab === tab.id
-                  ? "bg-[#7045D8] text-white shadow-sm"
-                  : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <tab.icon size={14} />
-              <span>{tab.label} ({tab.count})</span>
-            </button>
-          ))}
+        {/* Segmented Step Bar + Search */}
+        <div className="px-4 pt-3 space-y-2.5 shrink-0">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+            {[
+              { id: "coaching", label: "Coachings", icon: Building2, count: coachings.length },
+              { id: "exam", label: "Exams", icon: BookOpen, count: exams.length },
+              { id: "series", label: "Series", icon: Layers, count: seriesList.length },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setActiveTab(tab.id as any);
+                  }}
+                  className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer ${
+                    isActive
+                      ? "bg-[#7045D8] text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {tab.label} ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeTab === "coaching" ? "institutes" : activeTab === "exam" ? "exams" : "test series"}...`}
+              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+            />
+          </div>
         </div>
 
         {/* Content Body */}
-        <div className="p-4 flex-1 overflow-y-auto space-y-5">
-          
+        <div className="p-4 flex-1 overflow-y-auto space-y-4">
           {/* TAB 1: COACHING MANAGEMENT */}
           {activeTab === "coaching" && (
             <div className="space-y-4">
-              <form onSubmit={handleSaveCoaching} className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <h3 className="text-xs font-black uppercase text-slate-400">
-                  {editingCoachingId ? "Edit Coaching Institute" : "+ Add New Coaching Institute"}
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Enter coaching institute name..."
-                    value={coachingName}
-                    onChange={(e) => setCoachingName(e.target.value)}
-                    required
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Description / Tagline (Optional)"
-                    value={coachingDesc}
-                    onChange={(e) => setCoachingDesc(e.target.value)}
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div className="flex justify-end gap-2">
+              <form
+                onSubmit={handleSaveCoaching}
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    {editingCoachingId ? "Edit Coaching Institute" : "Add Coaching Institute"}
+                  </h3>
                   {editingCoachingId && (
                     <button
                       type="button"
@@ -379,67 +473,71 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                         setCoachingName("");
                         setCoachingDesc("");
                       }}
-                      className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-700"
+                      className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
                     >
                       Cancel
                     </button>
                   )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    placeholder="Institute name *"
+                    value={coachingName}
+                    onChange={(e) => setCoachingName(e.target.value)}
+                    required
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Tagline / description (optional)"
+                    value={coachingDesc}
+                    onChange={(e) => setCoachingDesc(e.target.value)}
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                  />
+                </div>
+                <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold rounded-xl shadow-xs"
+                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
-                    {editingCoachingId ? "Update Coaching" : "Add Coaching"}
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{editingCoachingId ? "Update Coaching" : "Add Coaching"}</span>
                   </button>
                 </div>
               </form>
 
-              {/* Coaching List */}
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold text-slate-500 uppercase">Existing Coaching Institutes</h4>
-                {coachings.map((c) => (
-                  <div
-                    key={c.id}
-                    className="p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-extrabold text-slate-900 dark:text-white">{c.name}</span>
-                        <span
-                          className={`px-2 py-0.2 text-[9px] font-black uppercase rounded-full ${
-                            c.isActive ? "bg-emerald-500/10 text-emerald-600" : "bg-slate-200 text-slate-500"
-                          }`}
-                        >
-                          {c.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </div>
-                      {c.description && <p className="text-[11px] text-slate-400">{c.description}</p>}
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleToggleCoachingActive(c)}
-                        className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-500"
-                        title="Toggle Active"
-                      >
-                        {c.isActive ? <Eye size={15} className="text-emerald-500" /> : <EyeOff size={15} />}
-                      </button>
-                      <button
-                        onClick={() => handleEditCoachingClick(c)}
-                        className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-blue-600"
-                        title="Edit Coaching"
-                      >
-                        <Edit2 size={15} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteCoachingClick(c.id)}
-                        className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-rose-500"
-                        title="Delete Coaching"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
+                {filteredCoachings.length === 0 ? (
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                    No coaching institutes found.
                   </div>
-                ))}
+                ) : (
+                  filteredCoachings.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0">
+                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {c.name}
+                        </h4>
+                        {c.description && (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {c.description}
+                          </p>
+                        )}
+                      </div>
+
+                      {renderRowActions(
+                        Boolean(c.isActive),
+                        () => handleToggleCoachingActive(c),
+                        () => handleEditCoachingClick(c),
+                        () => handleDeleteCoachingClick(c.id)
+                      )}
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -447,18 +545,38 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
           {/* TAB 2: EXAM MANAGEMENT */}
           {activeTab === "exam" && (
             <div className="space-y-4">
-              <form onSubmit={handleSaveExam} className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <h3 className="text-xs font-black uppercase text-slate-400">
-                  {editingExamId ? "Edit Exam" : "+ Add Exam Under Selected Coaching"}
-                </h3>
-                
+              <form
+                onSubmit={handleSaveExam}
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    {editingExamId ? "Edit Exam" : "Add Exam Under Coaching"}
+                  </h3>
+                  {editingExamId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingExamId(null);
+                        setExamName("");
+                        setExamDesc("");
+                      }}
+                      className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+
                 <div>
-                  <label className="text-[11px] font-bold text-slate-500 block mb-1">Select Parent Coaching:</label>
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                    Parent Coaching Institute
+                  </label>
                   <select
                     value={selectedCoachingId}
                     onChange={(e) => setSelectedCoachingId(e.target.value)}
                     required
-                    className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                   >
                     <option value="">-- Choose Coaching Institute --</option>
                     {coachings.map((c) => (
@@ -469,93 +587,74 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="text"
-                    placeholder="Exam Name (e.g. RAS Preliminary 2026)"
+                    placeholder="Exam name (e.g. RAS Preliminary 2026) *"
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
                     required
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                   />
                   <input
                     type="text"
-                    placeholder="Exam Description (Optional)"
+                    placeholder="Description (optional)"
                     value={examDesc}
                     onChange={(e) => setExamDesc(e.target.value)}
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2">
-                  {editingExamId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingExamId(null);
-                        setExamName("");
-                        setExamDesc("");
-                      }}
-                      className="px-3 py-1.5 text-xs font-bold text-slate-500"
-                    >
-                      Cancel
-                    </button>
-                  )}
+                <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold rounded-xl shadow-xs"
+                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
-                    {editingExamId ? "Update Exam" : "Add Exam"}
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{editingExamId ? "Update Exam" : "Add Exam"}</span>
                   </button>
                 </div>
               </form>
 
-              {/* Exam List */}
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold text-slate-500 uppercase">Existing Exams</h4>
-                {exams.map((eItem) => {
-                  const parentCoaching = coachings.find((c) => c.id === eItem.coachingId);
-                  return (
-                    <div
-                      key={eItem.id}
-                      className="p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-extrabold text-slate-900 dark:text-white">{eItem.examName}</span>
-                          <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
-                            {parentCoaching?.name || eItem.coachingId}
-                          </span>
+                {filteredExams.length === 0 ? (
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                    No exams found for this selection.
+                  </div>
+                ) : (
+                  filteredExams.map((eItem) => {
+                    const parentCoaching = coachings.find((c) => c.id === eItem.coachingId);
+                    return (
+                      <div
+                        key={eItem.id}
+                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                              {eItem.examName}
+                            </h4>
+                            <span className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 px-2 py-0.5 rounded-full">
+                              {parentCoaching?.name || eItem.coachingId}
+                            </span>
+                          </div>
+                          {eItem.description && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {eItem.description}
+                            </p>
+                          )}
                         </div>
-                        {eItem.description && <p className="text-[11px] text-slate-400">{eItem.description}</p>}
-                      </div>
 
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => handleToggleExamActive(eItem)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500"
-                          title="Toggle Active"
-                        >
-                          {eItem.isActive ? <Eye size={15} className="text-emerald-500" /> : <EyeOff size={15} />}
-                        </button>
-                        <button
-                          onClick={() => handleEditExamClick(eItem)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-blue-600"
-                          title="Edit Exam"
-                        >
-                          <Edit2 size={15} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteExamClick(eItem.id)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-rose-500"
-                          title="Delete Exam"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        {renderRowActions(
+                          Boolean(eItem.isActive),
+                          () => handleToggleExamActive(eItem),
+                          () => handleEditExamClick(eItem),
+                          () => handleDeleteExamClick(eItem.id)
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
@@ -563,19 +662,40 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
           {/* TAB 3: TEST SERIES MANAGEMENT */}
           {activeTab === "series" && (
             <div className="space-y-4">
-              <form onSubmit={handleSaveSeries} className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <h3 className="text-xs font-black uppercase text-slate-400">
-                  {editingSeriesId ? "Edit Test Series" : "+ Create Test Series Under Coaching & Exam"}
-                </h3>
+              <form
+                onSubmit={handleSaveSeries}
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    {editingSeriesId ? "Edit Test Series" : "Create Test Series"}
+                  </h3>
+                  {editingSeriesId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingSeriesId(null);
+                        setSeriesName("");
+                        setSeriesDesc("");
+                        setSeriesBadge("");
+                      }}
+                      className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-bold text-slate-500 block mb-1">Coaching Institute:</label>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Coaching Institute
+                    </label>
                     <select
                       value={selectedCoachingId}
                       onChange={(e) => setSelectedCoachingId(e.target.value)}
                       required
-                      className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                     >
                       <option value="">-- Choose Coaching --</option>
                       {coachings.map((c) => (
@@ -587,12 +707,14 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-slate-500 block mb-1">Associated Exam:</label>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                      Associated Exam
+                    </label>
                     <select
                       value={selectedExamId}
                       onChange={(e) => setSelectedExamId(e.target.value)}
                       required
-                      className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                     >
                       <option value="">-- Choose Exam --</option>
                       {exams
@@ -606,116 +728,91 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="text"
-                    placeholder="Test Series Name (e.g. Full Length Mock Series 2026)"
+                    placeholder="Test series name (e.g. Full Length Mock Series 2026) *"
                     value={seriesName}
                     onChange={(e) => setSeriesName(e.target.value)}
                     required
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                   />
                   <input
                     type="text"
-                    placeholder="Badge / Tag (e.g. Bestseller, High Yield)"
+                    placeholder="Badge / tag (e.g. Bestseller)"
                     value={seriesBadge}
                     onChange={(e) => setSeriesBadge(e.target.value)}
-                    className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                   />
                 </div>
 
                 <input
                   type="text"
-                  placeholder="Series Description"
+                  placeholder="Series description (optional)"
                   value={seriesDesc}
                   onChange={(e) => setSeriesDesc(e.target.value)}
-                  className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                 />
 
-                <div className="flex justify-end gap-2">
-                  {editingSeriesId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingSeriesId(null);
-                        setSeriesName("");
-                        setSeriesDesc("");
-                        setSeriesBadge("");
-                      }}
-                      className="px-3 py-1.5 text-xs font-bold text-slate-500"
-                    >
-                      Cancel
-                    </button>
-                  )}
+                <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold rounded-xl shadow-xs"
+                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
-                    {editingSeriesId ? "Update Series" : "Create Test Series"}
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{editingSeriesId ? "Update Series" : "Create Test Series"}</span>
                   </button>
                 </div>
               </form>
 
-              {/* Series List */}
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold text-slate-500 uppercase">Existing Test Series</h4>
-                {seriesList.map((sItem) => {
-                  const pCoaching = coachings.find((c) => c.id === sItem.coachingId);
-                  const pExam = exams.find((e) => e.id === sItem.examId);
-                  return (
-                    <div
-                      key={sItem.id}
-                      className="p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-extrabold text-slate-900 dark:text-white">{sItem.seriesName}</span>
-                          {sItem.badge && (
-                            <span className="text-[9px] font-black uppercase bg-amber-400/20 text-amber-600 px-1.5 py-0.5 rounded">
-                              {sItem.badge}
-                            </span>
-                          )}
+                {filteredSeries.length === 0 ? (
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                    No test series found for this selection.
+                  </div>
+                ) : (
+                  filteredSeries.map((sItem) => {
+                    const pCoaching = coachings.find((c) => c.id === sItem.coachingId);
+                    const pExam = exams.find((e) => e.id === sItem.examId);
+                    return (
+                      <div
+                        key={sItem.id}
+                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                              {sItem.seriesName}
+                            </h4>
+                            {sItem.badge && (
+                              <span className="text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full">
+                                {sItem.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {pCoaching?.name || "Coaching"} → {pExam?.examName || "Exam"}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-slate-400">
-                          {pCoaching?.name || "Coaching"} → {pExam?.examName || "Exam"}
-                        </p>
-                      </div>
 
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => handleToggleSeriesActive(sItem)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500"
-                          title="Toggle Active"
-                        >
-                          {sItem.isActive ? <Eye size={15} className="text-emerald-500" /> : <EyeOff size={15} />}
-                        </button>
-                        <button
-                          onClick={() => handleEditSeriesClick(sItem)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-blue-600"
-                          title="Edit Series"
-                        >
-                          <Edit2 size={15} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteSeriesClick(sItem.id)}
-                          className="p-1.5 hover:bg-slate-100 rounded-lg text-rose-500"
-                          title="Delete Series"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        {renderRowActions(
+                          Boolean(sItem.isActive),
+                          () => handleToggleSeriesActive(sItem),
+                          () => handleEditSeriesClick(sItem),
+                          () => handleDeleteSeriesClick(sItem.id)
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
-
         </div>
       </div>
 
       <ConfirmDialog
-        isOpen={!!pendingDelete}
+        isOpen={Boolean(pendingDelete)}
         title={
           pendingDelete?.type === "coaching"
             ? "Delete Coaching Institute"

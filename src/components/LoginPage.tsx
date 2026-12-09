@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Mail,
+  Phone,
   Lock,
   User,
   Eye,
@@ -13,7 +14,14 @@ import {
   UserCheck,
 } from "lucide-react";
 import { UserProfile } from "../types";
+import * as supabaseModule from "../lib/supabase";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import {
+  EMAIL_PATTERN,
+  formatIdentifierForDisplay,
+  normalizeIndianMobile,
+  parseLoginIdentifier,
+} from "../utils/authIdentifier";
 import { AppLogo } from "./AppLogo";
 import { productionMonitor } from "../utils/productionMonitoring";
 import {
@@ -37,13 +45,12 @@ interface LoginPageProps {
 type AuthMode = "signin" | "signup" | "reset" | "update-password";
 type ActiveAuthAction = "email" | null;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LAST_LOGIN_EMAIL_KEY = "disha_last_login_email";
 
 function readLastLoginEmail(): string {
   try {
     if (typeof window === "undefined") return "";
-    return window.localStorage?.getItem(LAST_LOGIN_EMAIL_KEY) || "";
+    return formatIdentifierForDisplay(window.localStorage?.getItem(LAST_LOGIN_EMAIL_KEY) || "");
   } catch {
     return "";
   }
@@ -81,6 +88,7 @@ export function LoginPage({
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(() => (initialMode === "update-password" ? "" : readLastLoginEmail()));
+  const [secondaryContact, setSecondaryContact] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -123,15 +131,20 @@ export function LoginPage({
     (async () => {
       const saved = await getNativeSavedPassword();
       if (isCancelled || !saved || activeActionRef.current !== null) return;
-      setEmail(saved.email);
+      const parsedSaved = parseLoginIdentifier(saved.email);
+      const authEmail = parsedSaved ? parsedSaved.authEmail : saved.email;
+      const displayIdentifier = parsedSaved
+        ? parsedSaved.displayValue
+        : formatIdentifierForDisplay(saved.email);
+      setEmail(displayIdentifier);
       setPassword(saved.password);
-      persistLastLoginEmail(saved.email);
+      persistLastLoginEmail(displayIdentifier);
       setConfigNotice(null);
       setSuccessNotice("Signing in with saved credentials...");
       setActionState("email");
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email: saved.email,
+          email: authEmail,
           password: saved.password,
         });
         if (isCancelled) return;
@@ -166,6 +179,7 @@ export function LoginPage({
     if (activeActionRef.current !== null) return;
     autoSwitchedFromSignInRef.current = false;
     setAuthMode(nextMode);
+    setSecondaryContact("");
     setConfigNotice(null);
     setSuccessNotice(null);
     if (nextMode === "reset") {
@@ -201,9 +215,14 @@ export function LoginPage({
       authoritativeRole = "student";
     }
 
+    const linkedPhone = normalizeIndianMobile(
+      session.user.user_metadata?.phone || session.user.phone || ""
+    );
+
     const profile: UserProfile = {
       id: session.user.id,
       email: session.user.email || "",
+      ...(linkedPhone ? { phone: linkedPhone } : {}),
       name: resolvedName,
       photoURL: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || "",
       role: authoritativeRole,
@@ -242,12 +261,11 @@ export function LoginPage({
     return cleanup;
   }, []);
 
-  // Email & Password Sign In / Sign Up / Password Reset / Password Update handler
+  // Email / Mobile & Password Sign In / Sign Up / Password Reset / Password Update handler
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (activeActionRef.current !== null) return;
 
-    const trimmedEmail = email.trim();
     const trimmedName = fullName.trim();
 
     setConfigNotice(null);
@@ -288,8 +306,14 @@ export function LoginPage({
       return;
     }
 
-    if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
-      setConfigNotice("Please enter a valid email address.");
+    const parsedIdentifier = parseLoginIdentifier(email);
+    if (!parsedIdentifier) {
+      setConfigNotice("Please enter a valid email address or 10-digit mobile number.");
+      return;
+    }
+
+    if (authMode === "reset" && parsedIdentifier.kind === "phone") {
+      setConfigNotice("Password reset link requires a valid email address. Mobile-only accounts cannot receive reset emails.");
       return;
     }
 
@@ -298,10 +322,35 @@ export function LoginPage({
       return;
     }
 
+    let resolvedSignupEmail = parsedIdentifier.authEmail;
+    let resolvedSignupPhone: string | null =
+      parsedIdentifier.kind === "phone" ? parsedIdentifier.phone : null;
+    const trimmedSecondary = secondaryContact.trim();
+
+    if (authMode === "signup" && trimmedSecondary) {
+      if (parsedIdentifier.kind === "email") {
+        const optionalPhone = normalizeIndianMobile(trimmedSecondary);
+        if (!optionalPhone) {
+          setConfigNotice("Please enter a valid 10-digit mobile number or leave it blank.");
+          return;
+        }
+        resolvedSignupPhone = optionalPhone;
+      } else {
+        if (!EMAIL_PATTERN.test(trimmedSecondary)) {
+          setConfigNotice("Please enter a valid email address or leave it blank.");
+          return;
+        }
+        resolvedSignupEmail = trimmedSecondary;
+      }
+    }
+
     if (!isSupabaseConfigured()) {
       setConfigNotice("Supabase credentials not configured in environment.");
       return;
     }
+
+    const authEmail = authMode === "signup" ? resolvedSignupEmail : parsedIdentifier.authEmail;
+    const displayIdentifier = parsedIdentifier.displayValue;
 
     setActionState("email");
     productionMonitor.recordUserJourney("login", "start");
@@ -309,10 +358,65 @@ export function LoginPage({
 
     try {
       if (authMode === "signin") {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password,
-        });
+        let data: any = null;
+        let error: any = null;
+
+        // When signing in with a mobile number, first check unified phone-email-login Edge Function
+        // so accounts linked with a real email + phone resolve to the exact same user.
+        const supabaseUrl = (supabaseModule as any).SUPABASE_URL as string | undefined;
+        const supabaseAnonKey = (supabaseModule as any).SUPABASE_ANON_KEY as string | undefined;
+        const canUseUnifiedEdge =
+          parsedIdentifier.kind === "phone" &&
+          Boolean(supabaseUrl) &&
+          Boolean(supabaseAnonKey) &&
+          typeof fetch === "function" &&
+          typeof supabase.auth.setSession === "function";
+
+        let handledByUnifiedEdge = false;
+        if (canUseUnifiedEdge) {
+          try {
+            const edgeRes = await fetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                apikey: supabaseAnonKey!,
+              },
+              body: JSON.stringify({
+                phone: parsedIdentifier.phone,
+                password,
+              }),
+            });
+
+            if (edgeRes.ok) {
+              const payload = await edgeRes.json();
+              if (payload?.session?.access_token && payload?.session?.refresh_token) {
+                const setRes = await supabase.auth.setSession({
+                  access_token: payload.session.access_token,
+                  refresh_token: payload.session.refresh_token,
+                });
+                data = setRes.data;
+                error = setRes.error;
+                handledByUnifiedEdge = true;
+              }
+            } else if (edgeRes.status === 401 || edgeRes.status === 400 || edgeRes.status === 429) {
+              const errPayload = await edgeRes.json().catch(() => ({}));
+              error = { message: errPayload?.error || "Invalid login credentials" };
+              handledByUnifiedEdge = true;
+            }
+            // 404 / 5xx falls through to direct synthetic email login for backward compatibility
+          } catch {
+            // Network/offline error falls through to direct Supabase call
+          }
+        }
+
+        if (!handledByUnifiedEdge) {
+          const directRes = await supabase.auth.signInWithPassword({
+            email: authEmail,
+            password,
+          });
+          data = directRes.data;
+          error = directRes.error;
+        }
 
         if (error) {
           if (isInvalidCredentialsError(error.message)) {
@@ -324,16 +428,18 @@ export function LoginPage({
             setTimeout(() => fullNameInputRef.current?.focus(), 0);
             return;
           }
-          setConfigNotice(error.message || "Invalid email or password.");
+          setConfigNotice(error.message || "Invalid credentials.");
           setActionState(null);
           return;
         }
 
         if (data?.session?.user) {
-          persistLastLoginEmail(trimmedEmail);
+          persistLastLoginEmail(displayIdentifier);
           setSuccessNotice("Login successful! Welcome back.");
+          const vaultEmail =
+            handledByUnifiedEdge && data.session.user.email ? data.session.user.email : authEmail;
           await Promise.race([
-            saveNativeOrWebPassword(trimmedEmail, password),
+            saveNativeOrWebPassword(vaultEmail, password),
             new Promise<void>((r) => setTimeout(r, isNativePlatform() ? 12000 : 500)),
           ]);
           await syncProfileFromSession(data.session, "email");
@@ -349,19 +455,28 @@ export function LoginPage({
         const wasAutoSwitched = autoSwitchedFromSignInRef.current;
         autoSwitchedFromSignInRef.current = false;
         const redirectTo = getOAuthRedirectUrl();
+        const userMetadata: Record<string, string> = {};
+        if (trimmedName) userMetadata.full_name = trimmedName;
+        if (resolvedSignupPhone) userMetadata.phone = resolvedSignupPhone;
+
         const { data, error } = await supabase.auth.signUp({
-          email: trimmedEmail,
+          email: authEmail,
           password,
           options: {
             emailRedirectTo: redirectTo,
-            ...(trimmedName ? { data: { full_name: trimmedName } } : {}),
+            ...(Object.keys(userMetadata).length > 0 ? { data: userMetadata } : {}),
           },
         });
+
+        const existingMsg =
+          parsedIdentifier.kind === "phone" && !trimmedSecondary
+            ? "This mobile number is already registered. Check your password."
+            : "This email is already registered. Check your password or tap Forgot password?";
 
         if (error) {
           if (wasAutoSwitched && isExistingAccountError(error.message)) {
             setAuthMode("signin");
-            setConfigNotice("This email is already registered. Check your password or tap Forgot password?");
+            setConfigNotice(existingMsg);
           } else {
             setConfigNotice(error.message || "Unable to create account.");
           }
@@ -377,16 +492,16 @@ export function LoginPage({
 
         if (isObfuscatedExistingUser) {
           setAuthMode("signin");
-          setConfigNotice("This email is already registered. Check your password or tap Forgot password?");
+          setConfigNotice(existingMsg);
           setActionState(null);
           return;
         }
 
         if (data?.session?.user) {
-          persistLastLoginEmail(trimmedEmail);
+          persistLastLoginEmail(displayIdentifier);
           setSuccessNotice("Account created! Welcome to DISHA PYQ.");
           await Promise.race([
-            saveNativeOrWebPassword(trimmedEmail, password, trimmedName || undefined),
+            saveNativeOrWebPassword(authEmail, password, trimmedName || undefined),
             new Promise<void>((r) => setTimeout(r, 12000)),
           ]);
           await syncProfileFromSession(data.session, "email", true, trimmedName);
@@ -394,8 +509,8 @@ export function LoginPage({
         }
 
         if (data?.user) {
-          persistLastLoginEmail(trimmedEmail);
-          void saveNativeOrWebPassword(trimmedEmail, password, trimmedName || undefined);
+          persistLastLoginEmail(displayIdentifier);
+          void saveNativeOrWebPassword(authEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Please check your email to verify your address.");
           setActionState(null);
           return;
@@ -408,7 +523,7 @@ export function LoginPage({
 
       // Password reset mode
       const redirectTo = getOAuthRedirectUrl();
-      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+      const { error } = await supabase.auth.resetPasswordForEmail(authEmail, {
         redirectTo,
       });
 
@@ -588,25 +703,63 @@ export function LoginPage({
                     htmlFor="login-email"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                   >
-                    Email address
+                    {authMode === "reset" ? "Email address" : "Email or Mobile Number"}
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    {authMode !== "reset" && parseLoginIdentifier(email)?.kind === "phone" ? (
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    ) : (
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    )}
                     <input
                       id="login-email"
                       name="email"
                       type="email"
-                      inputMode="email"
+                      inputMode={authMode === "reset" ? "email" : "text"}
                       autoComplete="username"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="student@example.com"
+                      placeholder={authMode === "reset" ? "student@example.com" : "10-digit mobile or email"}
                       disabled={isLoading}
                       className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </div>
               )}
+
+              {authMode === "signup" && (() => {
+                const parsedPrimary = parseLoginIdentifier(email);
+                const isPhonePrimary = parsedPrimary?.kind === "phone";
+                return (
+                  <div>
+                    <label
+                      htmlFor={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    >
+                      {isPhonePrimary
+                        ? "Email Address (Optional — link for dual login & reset)"
+                        : "Mobile Number (Optional — link for dual login)"}
+                    </label>
+                    <div className="relative">
+                      {isPhonePrimary ? (
+                        <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      ) : (
+                        <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      )}
+                      <input
+                        id={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
+                        type="text"
+                        inputMode={isPhonePrimary ? "email" : "tel"}
+                        value={secondaryContact}
+                        onChange={(e) => setSecondaryContact(e.target.value)}
+                        placeholder={isPhonePrimary ? "student@example.com (optional)" : "10-digit mobile (optional)"}
+                        disabled={isLoading}
+                        className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
 
               {authMode !== "reset" && (
                 <div>

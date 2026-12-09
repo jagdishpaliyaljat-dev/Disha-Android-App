@@ -2581,7 +2581,15 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       "Student"
     );
 
-    const { error } = await supabase.from("profiles").upsert({
+    const { normalizeIndianMobile } = await import("./authIdentifier");
+    const resolvedPhone = normalizeIndianMobile(
+      profile.phone ||
+      (session?.user?.user_metadata?.phone as string | undefined) ||
+      session?.user?.phone ||
+      ""
+    );
+
+    const upsertPayload: Record<string, any> = {
       id: uid,
       email: profile.email || session?.user?.email || null,
       display_name: cleanDisplayName,
@@ -2591,7 +2599,12 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       last_login_at: session?.user?.last_sign_in_at || new Date().toISOString(),
       last_active_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
-    }, { onConflict: "id" });
+    };
+    if (resolvedPhone) {
+      upsertPayload.phone = resolvedPhone;
+    }
+
+    const { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
 
     if (error) throw error;
 

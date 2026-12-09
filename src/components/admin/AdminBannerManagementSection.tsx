@@ -1,33 +1,31 @@
 import * as React from "react";
-import { 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  Save, 
-  Image as ImageIcon, 
-  Link as LinkIcon, 
-  CheckCircle2, 
-  AlertCircle, 
-  RefreshCw, 
-  UploadCloud, 
-  X, 
-  ArrowUp, 
-  ArrowDown, 
-  ChevronLeft,
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  Image as ImageIcon,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
+  UploadCloud,
+  X,
+  ArrowUp,
+  ArrowDown,
   ChevronRight,
-  Loader2,
-  Layers,
-  Layout
+  Eye,
+  EyeOff,
+  Smartphone,
 } from "lucide-react";
 import { AppBanner } from "../../types";
-import { 
-  fetchAllBanners, 
-  saveBanner, 
-  deleteBanner, 
-  compressBannerImage 
+import {
+  fetchAllBanners,
+  saveBanner,
+  deleteBanner,
+  compressBannerImage,
 } from "../../utils/bannerStorage";
 import { triggerDatabaseSavedToast, triggerAdminToast } from "../../utils/adminToast";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => void }> = ({
   onBannerUpdated,
@@ -40,10 +38,15 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   const [urlInput, setUrlInput] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [compressing, setCompressing] = React.useState(false);
-  const [notification, setNotification] = React.useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [notification, setNotification] = React.useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
   const [deletingBanner, setDeletingBanner] = React.useState<AppBanner | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [previewIndex, setPreviewIndex] = React.useState(0);
+  const [showMobilePreview, setShowMobilePreview] = React.useState(false);
+  const [isOperating, setIsOperating] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const loadBanners = async (isManual = false) => {
@@ -93,9 +96,9 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     try {
       const compressedDataUrl = await compressBannerImage(file);
       setCurrentBanner((prev) => ({ ...prev, imageUrl: compressedDataUrl }));
-      setNotification({ type: "success", message: "Image optimized and loaded!" });
-    } catch (err: any) {
-      setNotification({ type: "error", message: "Optimization failed." });
+      setNotification({ type: "success", message: "Image optimized and loaded." });
+    } catch {
+      setNotification({ type: "error", message: "Image optimization failed." });
     } finally {
       setCompressing(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -103,44 +106,45 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     }
   };
 
-  const [isOperating, setIsOperating] = React.useState(false);
-
   const handleApplyUrl = () => {
     const trimmed = urlInput.trim();
     if (!trimmed) return;
-    // BUG-03: Block javascript: and other dangerous protocols
     const proto = trimmed.split(":")[0].toLowerCase();
     if (!["http", "https", "data"].includes(proto)) {
-      setNotification({ type: "error", message: "Invalid URL! Only https://, http://, or data: URLs are allowed." });
+      setNotification({
+        type: "error",
+        message: "Invalid URL. Only https://, http://, or data: URLs are allowed.",
+      });
       setTimeout(() => setNotification(null), 4000);
       return;
     }
     setCurrentBanner((prev) => ({ ...prev, imageUrl: trimmed }));
-    setNotification({ type: "success", message: "Remote asset linked." });
+    setNotification({ type: "success", message: "Remote image linked." });
     setTimeout(() => setNotification(null), 3000);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentBanner || !currentBanner.imageUrl) {
-      setNotification({ type: "error", message: "Visual asset is required." });
+      setNotification({ type: "error", message: "Banner image is required." });
       return;
     }
     setSaving(true);
     try {
       await saveBanner(currentBanner as AppBanner);
-      setNotification({ type: "success", message: "Campaign published." });
+      setNotification({ type: "success", message: "Banner published." });
       triggerDatabaseSavedToast({
         type: "add",
         title: "Banner Published to Supabase!",
-        message: "Banner has been successfully published to Supabase and is now live on the student app home screen.",
+        message:
+          "Banner has been successfully published to Supabase and is now live on the student app home screen.",
         itemName: currentBanner.title,
       });
       setIsEditing(false);
       setCurrentBanner(null);
       await loadBanners();
       onBannerUpdated?.();
-    } catch (err: any) {
+    } catch {
       setNotification({ type: "error", message: "Publishing failed." });
     } finally {
       setSaving(false);
@@ -148,14 +152,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     }
   };
 
-  // BUG-05: Locked toggle to prevent duplicate writes on rapid clicks
   const handleToggleActive = async (banner: AppBanner) => {
     if (isOperating) return;
     setIsOperating(true);
     try {
       const updated = { ...banner, isActive: !banner.isActive };
       await saveBanner(updated);
-      setBanners(prev => prev.map(b => b.id === banner.id ? updated : b));
+      setBanners((prev) => prev.map((b) => (b.id === banner.id ? updated : b)));
       triggerDatabaseSavedToast({
         type: "update",
         title: "Banner Status Updated!",
@@ -170,15 +173,20 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     }
   };
 
-  // BUG-05: Locked move to prevent duplicate order writes on rapid clicks
   const handleMoveOrder = async (banner: AppBanner, direction: "up" | "down") => {
     if (isOperating) return;
     setIsOperating(true);
     const sorted = [...banners].sort((a, b) => (a.order || 0) - (b.order || 0));
     const idx = sorted.findIndex((b) => b.id === banner.id);
-    if (idx === -1) { setIsOperating(false); return; }
+    if (idx === -1) {
+      setIsOperating(false);
+      return;
+    }
     const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (targetIdx < 0 || targetIdx >= sorted.length) { setIsOperating(false); return; }
+    if (targetIdx < 0 || targetIdx >= sorted.length) {
+      setIsOperating(false);
+      return;
+    }
     const other = sorted[targetIdx];
     try {
       await Promise.all([
@@ -199,7 +207,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     setIsDeleting(true);
     try {
       await deleteBanner(deletingBanner.id);
-      setBanners(prev => prev.filter(b => b.id !== deletingBanner.id));
+      setBanners((prev) => prev.filter((b) => b.id !== deletingBanner.id));
       triggerAdminToast(
         "delete",
         "Banner Removed from Supabase",
@@ -207,7 +215,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       );
       setDeletingBanner(null);
       onBannerUpdated?.();
-    } catch (err) {
+    } catch {
       setNotification({ type: "error", message: "Deletion failed." });
     } finally {
       setIsDeleting(false);
@@ -215,263 +223,538 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     }
   };
 
-  const activeBanners = banners.filter((b) => b.isActive).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const sortedBanners = React.useMemo(
+    () => [...banners].sort((a, b) => (a.order || 0) - (b.order || 0)),
+    [banners]
+  );
+
+  const activeBanners = React.useMemo(
+    () => sortedBanners.filter((b) => b.isActive),
+    [sortedBanners]
+  );
+
+  const renderPreviewCard = () => (
+    <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Smartphone className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+          <span className="text-xs font-black text-slate-900 dark:text-white">Live App Preview</span>
+        </div>
+        <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black">
+          {activeBanners.length} Live
+        </span>
+      </div>
+
+      <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-[#31275E] group">
+        {activeBanners.length > 0 ? (
+          (() => {
+            const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
+            const previewBanner = activeBanners[safePreviewIndex];
+            return (
+              <>
+                <img
+                  src={previewBanner?.imageUrl}
+                  alt={previewBanner?.title || "Banner preview"}
+                  width={800}
+                  height={400}
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent p-3.5 flex flex-col justify-end">
+                  {previewBanner?.badge && (
+                    <span className="self-start px-2 py-0.5 rounded bg-amber-400 text-[9px] font-black text-slate-900 mb-1.5 uppercase">
+                      {previewBanner.badge}
+                    </span>
+                  )}
+                  <h4 className="text-white font-bold text-sm leading-tight truncate">
+                    {previewBanner?.title}
+                  </h4>
+                  {previewBanner?.subtitle && (
+                    <p className="text-white/75 text-[10px] font-medium mt-0.5 truncate">
+                      {previewBanner.subtitle}
+                    </p>
+                  )}
+                </div>
+                <div className="absolute bottom-2.5 right-3 flex gap-1">
+                  {activeBanners.map((_, i) => (
+                    <div
+                      key={i}
+                      className={`h-1 rounded-full transition-all ${
+                        i === safePreviewIndex ? "w-4 bg-white" : "w-1.5 bg-white/40"
+                      }`}
+                    />
+                  ))}
+                </div>
+                {activeBanners.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Next preview slide"
+                    onClick={() => setPreviewIndex((safePreviewIndex + 1) % activeBanners.length)}
+                    className="absolute inset-y-0 right-0 w-10 flex items-center justify-center bg-black/20 hover:bg-black/35 text-white transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
+              </>
+            );
+          })()
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs gap-1">
+            <ImageIcon className="w-5 h-5 opacity-60" />
+            <span>No active slides</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+        <span>Home Carousel</span>
+        <span className="font-bold text-emerald-600 dark:text-emerald-400">Cloud Synced</span>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in slide-in-from-bottom-2 duration-500">
-      {/* 1. Header Area */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              <Layers className="w-3.5 h-3.5" />
-              <span>Asset Management</span>
+    <div className="space-y-4 pb-12">
+      {/* Minimal Header */}
+      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <ImageIcon className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                App Banners
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black shrink-0">
+                {activeBanners.length} Active
+              </span>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Campaign Banners</h2>
-            <p className="text-sm text-slate-500 font-medium max-w-lg leading-relaxed">
-              Design and deploy promotional slides to drive student engagement and highlight new content.
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Home screen promotional slides ({banners.length} total)
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={() => loadBanners(true)} 
-              className="h-10 w-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 rounded-lg transition-all shadow-sm"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-indigo-600" : ""}`} />
-            </button>
-            <button 
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowMobilePreview((v) => !v)}
+            className="lg:hidden h-9 px-3 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+          >
+            {showMobilePreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>Preview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => loadBanners(true)}
+            disabled={refreshing}
+            aria-label="Refresh banners"
+            className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#7045D8]" : ""}`} />
+          </button>
+
+          {!isEditing && (
+            <button
+              type="button"
               onClick={handleAddNew}
-              className="h-10 px-4 bg-[#7045D8] text-white rounded-lg font-bold text-xs uppercase tracking-wider transition-all active:scale-[0.98] shadow-sm shadow-indigo-100 flex items-center gap-2"
+              className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
             >
-              <Plus className="w-4 h-4" />
-              <span>Create Slide</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Slide</span>
             </button>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Notifications */}
+      {/* Inline Feedback Banner */}
       {notification && (
-        <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 animate-in zoom-in-95 duration-200 ${
-          notification.type === 'success' ? 'bg-emerald-50 border-emerald-100 text-emerald-900' : 'bg-rose-50 border-rose-100 text-rose-900'
-        }`}>
-          <div className="flex items-center gap-3">
-            {notification.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-600"/> : <AlertCircle className="w-4 h-4 text-rose-600"/>}
+        <div
+          className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
+            notification.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-200"
+              : "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-200"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {notification.type === "success" ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            )}
             <span className="text-xs font-bold">{notification.message}</span>
           </div>
-          <button onClick={() => setNotification(null)} className="p-1 hover:bg-black/5 rounded-lg"><X className="w-4 h-4 text-slate-400" /></button>
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
-      {/* 2. Visual Control Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Mobile Preview Simulation */}
-        <div className="lg:col-span-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-5">
-            <div className="flex items-center gap-2">
-              <Layout className="w-4 h-4 text-slate-400" />
-              <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mobile Preview</h3>
-            </div>
-            
-            <div className="relative aspect-[2/1] rounded-lg overflow-hidden bg-slate-900 shadow-md group border border-slate-100">
-              {activeBanners.length > 0 ? (() => {
-                const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
-                const previewBanner = activeBanners[safePreviewIndex];
-                return (
-                <>
-                  <img src={previewBanner?.imageUrl} alt={previewBanner?.title || "Banner preview"} width={800} height={400} decoding="async" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex flex-col justify-end">
-                    <span className="self-start px-2 py-0.5 rounded bg-amber-400 text-[8px] font-bold text-slate-900 mb-2 uppercase">{previewBanner?.badge}</span>
-                    <h4 className="text-white font-bold text-[15px] leading-tight truncate">{previewBanner?.title}</h4>
-                    <p className="text-white/70 text-[10px] font-medium mt-0.5 truncate">{previewBanner?.subtitle}</p>
-                  </div>
-                  <div className="absolute bottom-3 right-4 flex gap-1">
-                    {activeBanners.map((_, i) => (
-                      <div key={i} className={`h-1 rounded-full transition-all ${i === safePreviewIndex ? "w-4 bg-white" : "w-1 bg-white/40"}`} />
-                    ))}
-                  </div>
-                  <button onClick={() => setPreviewIndex((safePreviewIndex + 1) % activeBanners.length)} className="absolute inset-y-0 right-0 w-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ChevronRight className="w-5 h-5 text-white" />
-                  </button>
-                </>
-                );
-              })() : (
-                <div className="w-full h-full flex items-center justify-center text-slate-500 text-[10px] font-medium italic">No active campaigns</div>
-              )}
-            </div>
+      {/* Collapsible Mobile Live Preview */}
+      {showMobilePreview && <div className="lg:hidden">{renderPreviewCard()}</div>}
 
-            <div className="pt-4 border-t border-slate-50 space-y-3">
-              <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                <span>Infrastructure</span>
-                <span className="text-emerald-500">Supabase Storage</span>
-              </div>
-              <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                <span>Active Slides</span>
-                <span className="text-indigo-600 tabular-nums">{activeBanners.length} SLOTS</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Main Content Area */}
+      {/* Responsive Workspace: Main Area first on mobile, Preview side-card on desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8">
           {isEditing ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xl animate-in zoom-in-95 duration-300">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Slide Composer</h3>
-                <button onClick={() => setIsEditing(false)} className="p-2 hover:bg-slate-50 rounded-lg transition-colors"><X className="w-5 h-5 text-slate-400"/></button>
+            <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                    {currentBanner?.id ? "Edit Slide" : "Create Slide"}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Recommended 2:1 landscape artwork (800×400)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  aria-label="Close slide editor"
+                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <form onSubmit={handleSave} className="space-y-6">
-                {/* Visual Asset Upload */}
-                <div className="space-y-3">
+              <form onSubmit={handleSave} className="space-y-4">
+                {/* Image Upload & URL */}
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Creative Asset</label>
-                    {compressing && <span className="text-[10px] font-bold text-indigo-600 animate-pulse">OPTIMIZING...</span>}
-                  </div>
-                  
-                  <div className="relative aspect-[2.4/1] rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center overflow-hidden group">
-                    {currentBanner?.imageUrl ? (
-                      <>
-                        <img src={currentBanner.imageUrl} alt={currentBanner.title || "Uploaded banner preview"} width={800} height={333} decoding="async" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                          <button type="button" onClick={() => fileInputRef.current?.click()} className="h-9 px-4 bg-white text-slate-900 rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm">Replace</button>
-                          <button type="button" onClick={() => setCurrentBanner(p => ({...p, imageUrl: ""}))} className="h-9 px-4 bg-rose-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm">Remove</button>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-center space-y-2">
-                        <UploadCloud className="w-8 h-8 text-slate-300 mx-auto" />
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Upload Banner (Recommended: 800x400)</p>
-                      </div>
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      Banner Image
+                    </label>
+                    {compressing && (
+                      <span className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] animate-pulse">
+                        Optimizing...
+                      </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                    <button type="button" onClick={() => fileInputRef.current?.click()} className="h-11 bg-slate-900 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm transition-all active:scale-[0.98]">Upload Asset</button>
-                    <div className="flex gap-2">
-                      <input type="url" value={urlInput} onChange={e => setUrlInput(e.target.value)} placeholder="Remote URL..." className="flex-1 px-4 h-11 bg-slate-50 border border-slate-100 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500/10 transition-all" />
-                      <button type="button" onClick={handleApplyUrl} className="h-11 px-4 bg-[#7045D8] text-white rounded-lg font-bold text-xs uppercase">Link</button>
+                  <div className="relative aspect-[2.4/1] rounded-xl border-2 border-dashed border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] flex flex-col items-center justify-center overflow-hidden group">
+                    {currentBanner?.imageUrl ? (
+                      <>
+                        <img
+                          src={currentBanner.imageUrl}
+                          alt={currentBanner.title || "Uploaded banner preview"}
+                          width={800}
+                          height={333}
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/45 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="h-8 px-3 bg-white text-slate-900 rounded-lg font-bold text-xs cursor-pointer"
+                          >
+                            Replace
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCurrentBanner((p) => ({ ...p, imageUrl: "" }))}
+                            className="h-8 px-3 bg-rose-600 text-white rounded-lg font-bold text-xs cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="text-center space-y-1.5 p-4 cursor-pointer"
+                      >
+                        <UploadCloud className="w-7 h-7 text-slate-400 mx-auto" />
+                        <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                          Tap to upload image
+                        </p>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="h-10 px-4 bg-slate-900 dark:bg-[#241D48] text-white rounded-xl font-bold text-xs cursor-pointer shrink-0"
+                    >
+                      Upload File
+                    </button>
+                    <div className="flex flex-1 gap-2 min-w-0">
+                      <input
+                        type="url"
+                        value={urlInput}
+                        onChange={(e) => setUrlInput(e.target.value)}
+                        placeholder="Or paste image URL (https://...)"
+                        className="flex-1 min-w-0 px-3 h-10 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyUrl}
+                        className="h-10 px-3.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white rounded-xl font-bold text-xs transition-colors cursor-pointer shrink-0"
+                      >
+                        Apply
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Meta Inputs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Primary Title</label>
-                    <input type="text" value={currentBanner?.title || ""} onChange={e => setCurrentBanner(p => ({...p, title: e.target.value}))} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500/10" />
+                {/* Meta Fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      Title
+                    </label>
+                    <input
+                      type="text"
+                      value={currentBanner?.title || ""}
+                      onChange={(e) => setCurrentBanner((p) => ({ ...p, title: e.target.value }))}
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Subtitle Text</label>
-                    <input type="text" value={currentBanner?.subtitle || ""} onChange={e => setCurrentBanner(p => ({...p, subtitle: e.target.value}))} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500/10" />
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={currentBanner?.subtitle || ""}
+                      onChange={(e) => setCurrentBanner((p) => ({ ...p, subtitle: e.target.value }))}
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Badge Label</label>
-                    <input type="text" value={currentBanner?.badge || ""} onChange={e => setCurrentBanner(p => ({...p, badge: e.target.value}))} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500/10" />
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={currentBanner?.badge || ""}
+                      onChange={(e) => setCurrentBanner((p) => ({ ...p, badge: e.target.value }))}
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Button Label</label>
-                    <input type="text" value={currentBanner?.actionLabel || ""} onChange={e => setCurrentBanner(p => ({...p, actionLabel: e.target.value}))} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500/10" />
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      Button Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentBanner?.actionLabel || ""}
+                      onChange={(e) =>
+                        setCurrentBanner((p) => ({ ...p, actionLabel: e.target.value }))
+                      }
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-2 h-2 rounded-full ${currentBanner?.isActive ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"}`} />
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-900 uppercase">Active Deployment</p>
-                      <p className="text-[10px] text-slate-500 font-medium">Visible on all student mobile devices</p>
-                    </div>
+                {/* Active Toggle */}
+                <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      Visible in Student App
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Show this banner in the home carousel
+                    </p>
                   </div>
-                  <button type="button" onClick={() => setCurrentBanner(p => ({...p, isActive: !p?.isActive}))} className={`w-11 h-6 rounded-full p-1 transition-all ${currentBanner?.isActive ? "bg-emerald-500" : "bg-slate-300"}`}>
-                    <div className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${currentBanner?.isActive ? "translate-x-5" : "translate-x-0"}`} />
+                  <button
+                    type="button"
+                    aria-label="Toggle banner active status"
+                    onClick={() => setCurrentBanner((p) => ({ ...p, isActive: !p?.isActive }))}
+                    className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer ${
+                      currentBanner?.isActive ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
+                        currentBanner?.isActive ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
                   </button>
                 </div>
 
-                <div className="flex gap-3 pt-2">
-                  <button type="button" onClick={() => setIsEditing(false)} className="flex-1 h-12 bg-white border border-slate-200 text-slate-600 rounded-lg font-bold text-xs uppercase tracking-wider transition-all hover:bg-slate-50">Discard</button>
-                  <button type="submit" disabled={saving || compressing} className="flex-[2] h-12 bg-[#7045D8] text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-lg shadow-indigo-100 disabled:opacity-50 transition-all active:scale-[0.98]">
-                    {saving ? "Publishing..." : "Publish Campaign"}
+                <div className="flex gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="flex-1 h-10 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving || compressing}
+                    className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-bold text-xs disabled:opacity-50 transition-all cursor-pointer"
+                  >
+                    {saving ? "Publishing..." : "Publish Slide"}
                   </button>
                 </div>
               </form>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest">Campaign Registry</h3>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider tabular-nums">{banners.length} TOTAL</span>
+            <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Slides ({banners.length})
+                </h3>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  Tap arrows to reorder
+                </span>
               </div>
-              
-              <div className="divide-y divide-slate-50">
+
+              <div className="divide-y divide-slate-100 dark:divide-[#31275E]/60">
                 {loading ? (
-                  <ListRowSkeleton count={4} />
+                  <div className="p-4">
+                    <ListRowSkeleton count={4} />
+                  </div>
+                ) : sortedBanners.length === 0 ? (
+                  <div className="py-14 px-4 text-center space-y-2.5">
+                    <ImageIcon className="w-9 h-9 text-slate-300 dark:text-slate-600 mx-auto" />
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      No banners created yet
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddNew}
+                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-[#7045D8] text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Create First Slide</span>
+                    </button>
+                  </div>
                 ) : (
-                  banners.sort((a,b) => (a.order || 0) - (b.order || 0)).map((banner, i) => (
-                    <div key={banner.id} className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-colors ${banner.isActive ? "hover:bg-slate-50/50" : "opacity-60 bg-slate-50/20 grayscale-[0.5]"}`}>
-                      <div className="flex items-center gap-5 min-w-0">
-                        <div className="w-24 aspect-[2/1] rounded-lg overflow-hidden bg-slate-100 shadow-sm shrink-0 border border-slate-100">
-                          <img src={banner.imageUrl} alt={banner.title || "Campaign banner thumbnail"} width={96} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  sortedBanners.map((banner, i) => (
+                    <div
+                      key={banner.id}
+                      className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                        banner.isActive
+                          ? "hover:bg-slate-50/70 dark:hover:bg-[#241D48]/35"
+                          : "opacity-65 bg-slate-50/50 dark:bg-[#130E26]/40"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-20 sm:w-24 aspect-[2/1] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#130E26] shrink-0 border border-slate-200 dark:border-[#31275E]">
+                          <img
+                            src={banner.imageUrl}
+                            alt={banner.title || "Campaign banner thumbnail"}
+                            width={96}
+                            height={48}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-[15px] font-bold text-slate-900 truncate tracking-tight">{banner.title}</h4>
-                            {banner.isActive && <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                banner.isActive ? "bg-emerald-500" : "bg-slate-400"
+                              }`}
+                            />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                              {banner.title}
+                            </h4>
                           </div>
-                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight">{banner.actionTab || "HOME"} • ORDER {banner.order ?? i}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {(banner.actionTab || "home").toUpperCase()} · Slot #{i + 1}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 self-end sm:self-auto">
-                        <div className="flex bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-                          <button onClick={() => handleMoveOrder(banner, "up")} className="p-2 hover:bg-slate-50 transition-colors text-slate-400 hover:text-indigo-600"><ArrowUp className="w-4 h-4"/></button>
-                          <button onClick={() => handleMoveOrder(banner, "down")} className="p-2 hover:bg-slate-50 border-l border-slate-100 transition-colors text-slate-400 hover:text-indigo-600"><ArrowDown className="w-4 h-4"/></button>
+                      <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+                        <div className="flex items-center bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl overflow-hidden">
+                          <button
+                            type="button"
+                            aria-label="Move banner up"
+                            onClick={() => handleMoveOrder(banner, "up")}
+                            disabled={i === 0 || isOperating}
+                            className="p-2 text-slate-500 dark:text-slate-400 hover:text-[#7045D8] disabled:opacity-35 cursor-pointer"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Move banner down"
+                            onClick={() => handleMoveOrder(banner, "down")}
+                            disabled={i === sortedBanners.length - 1 || isOperating}
+                            className="p-2 border-l border-slate-200 dark:border-[#31275E] text-slate-500 dark:text-slate-400 hover:text-[#7045D8] disabled:opacity-35 cursor-pointer"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
                         </div>
-                        <button onClick={() => handleToggleActive(banner)} className={`h-8 px-3 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border ${banner.isActive ? "bg-emerald-50 border-emerald-100 text-emerald-600" : "bg-slate-100 border-slate-200 text-slate-500"}`}>
-                          {banner.isActive ? "ACTIVE" : "PAUSED"}
-                        </button>
-                        <button onClick={() => handleEdit(banner)} className="p-2.5 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors shadow-sm"><Edit2 className="w-4 h-4"/></button>
-                        <button onClick={() => setDeletingBanner(banner)} className="p-2.5 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition-colors shadow-sm"><Trash2 className="w-4 h-4"/></button>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(banner)}
+                            disabled={isOperating}
+                            className={`h-8 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                              banner.isActive
+                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                : "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400"
+                            }`}
+                          >
+                            {banner.isActive ? "Live" : "Paused"}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Edit banner"
+                            onClick={() => handleEdit(banner)}
+                            className="h-8 w-8 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Delete banner"
+                            onClick={() => setDeletingBanner(banner)}
+                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))
-                )}
-                
-                {banners.length === 0 && !loading && (
-                  <div className="py-20 text-center space-y-4">
-                    <ImageIcon className="w-12 h-12 text-slate-200 mx-auto" />
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">No Active Campaigns Registered</p>
-                    <button onClick={handleAddNew} className="text-[11px] font-bold text-indigo-600 underline uppercase tracking-wider hover:text-indigo-700">Create First Slide</button>
-                  </div>
                 )}
               </div>
             </div>
           )}
         </div>
+
+        {/* Desktop Live Preview Column */}
+        <div className="hidden lg:block lg:col-span-4 sticky top-20">{renderPreviewCard()}</div>
       </div>
 
-      {/* Delete Confirmation Modal */}
-      {deletingBanner && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="bg-white rounded-xl p-8 w-full max-w-sm shadow-2xl space-y-6 animate-in zoom-in-95 duration-200 text-center">
-            <div className="w-16 h-16 bg-rose-50 rounded-lg flex items-center justify-center mx-auto text-rose-600 shadow-sm">
-              <Trash2 className="w-8 h-8" />
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="text-xl font-bold text-slate-900 tracking-tight">Erase Campaign?</h3>
-              <p className="text-sm text-slate-500 font-medium italic">"{deletingBanner.title}"</p>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              <button disabled={isDeleting} onClick={handleDelete} className="w-full h-12 bg-rose-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-100 transition-all active:scale-[0.98]">
-                {isDeleting ? "Erase..." : "Confirm Deletion"}
-              </button>
-              <button disabled={isDeleting} onClick={() => setDeletingBanner(null)} className="w-full h-12 bg-white border border-slate-200 text-slate-600 rounded-lg font-bold text-xs uppercase tracking-wider transition-all hover:bg-slate-50">Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(deletingBanner)}
+        title="Delete Banner"
+        message={`Are you sure you want to delete "${deletingBanner?.title || ""}"? This removes it immediately from the student app.`}
+        confirmText="Delete Slide"
+        cancelText="Cancel"
+        isDeleting={isDeleting}
+        onConfirm={handleDelete}
+        onClose={() => {
+          if (!isDeleting) setDeletingBanner(null);
+        }}
+      />
     </div>
   );
 };

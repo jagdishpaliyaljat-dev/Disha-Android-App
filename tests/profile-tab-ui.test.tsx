@@ -120,4 +120,77 @@ describe("ProfileTab UI & UX Flow", () => {
     expect(text).toContain("Unlock Disha VIP Pass");
     expect(text).toContain("Sign In");
   });
+
+  it("displays linked phone and dual-login phone/email fields in Edit Profile modal", async () => {
+    await act(async () => {
+      root.render(
+        <ProfileTab
+          user={{
+            ...DEFAULT_USER_PROFILE,
+            id: "u_student_2",
+            name: "अनीता शर्मा",
+            email: "anita@example.com",
+            phone: "9829012345",
+          }}
+          isAuthenticated={true}
+          progressStore={{}}
+          settings={baseSettings}
+          onUpdateSettings={vi.fn()}
+          onResetProgress={vi.fn()}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain("anita@example.com");
+    expect(container.textContent).toContain("9829012345");
+
+    const editBtn = container.querySelector('button[aria-label="Edit Profile"]') as HTMLButtonElement;
+    await act(async () => {
+      editBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    const phoneInput = container.querySelector("#profile-edit-phone") as HTMLInputElement;
+    const emailInput = container.querySelector("#profile-edit-email") as HTMLInputElement;
+    expect(phoneInput?.value).toBe("9829012345");
+    expect(emailInput?.value).toBe("anita@example.com");
+  });
+
+  it("shows email-linking recovery nudge for mobile-only accounts and opens Edit Profile modal on click", async () => {
+    await act(async () => {
+      root.render(
+        <ProfileTab
+          user={{
+            ...DEFAULT_USER_PROFILE,
+            id: "u_student_mobile_only",
+            name: "राहुल मीणा",
+            email: "9876543210@phone.disha.app",
+            phone: "9876543210",
+          }}
+          isAuthenticated={true}
+          progressStore={{}}
+          settings={baseSettings}
+          onUpdateSettings={vi.fn()}
+          onResetProgress={vi.fn()}
+        />
+      );
+    });
+
+    const text = container.textContent || "";
+    expect(text).toContain("9876543210");
+    expect(text).not.toContain("@phone.disha.app");
+    expect(text).toContain("पासवर्ड रीसेट के लिए अपना ईमेल जोड़ें");
+
+    const nudgeBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Add Email")
+    ) as HTMLButtonElement;
+    expect(nudgeBtn).toBeTruthy();
+
+    await act(async () => {
+      nudgeBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(container.querySelector('[role="dialog"][aria-label="Edit Profile"]')).not.toBeNull();
+    expect((container.querySelector("#profile-edit-email") as HTMLInputElement)?.value).toBe("");
+    expect((container.querySelector("#profile-edit-phone") as HTMLInputElement)?.value).toBe("9876543210");
+  });
 });

@@ -9,6 +9,13 @@ import {
   UserProfile,
 } from "../types";
 import { loadUserProfile, DEFAULT_USER_PROFILE, saveUserProfile, isUserAdmin } from "../utils/userProfileStorage";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import {
+  EMAIL_PATTERN,
+  formatIdentifierForDisplay,
+  isSyntheticPhoneEmail,
+  normalizeIndianMobile,
+} from "../utils/authIdentifier";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { showAppToast } from "../utils/adminToast";
 import {
@@ -18,6 +25,7 @@ import {
   Info,
   ChevronRight,
   Mail,
+  Phone,
   Send,
   Check,
   X,
@@ -135,12 +143,27 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [editName, setEditName] = useState("");
   const [editTargetExam, setEditTargetExam] = useState("");
   const [editDailyGoal, setEditDailyGoal] = useState<number>(30);
+  const [editPhone, setEditPhone] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editProfileError, setEditProfileError] = useState<string | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   useEffect(() => {
     if (activeProfile) {
       setEditName(activeProfile.name || "");
       setEditTargetExam(activeProfile.targetExam || "RPSC RAS Pre");
       setEditDailyGoal(activeProfile.dailyGoalQuestions || settings.dailyGoal || 30);
+      setEditPhone(
+        activeProfile.phone ||
+          (isSyntheticPhoneEmail(activeProfile.email)
+            ? formatIdentifierForDisplay(activeProfile.email)
+            : "")
+      );
+      setEditEmail(
+        activeProfile.email && !isSyntheticPhoneEmail(activeProfile.email)
+          ? activeProfile.email
+          : ""
+      );
     }
   }, [activeProfile, settings.dailyGoal]);
 
@@ -248,20 +271,139 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     });
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingProfile) return;
+    setEditProfileError(null);
+
+    const nextName = editName.trim() || "Aspirant";
+    const nextExam = editTargetExam.trim() || "RPSC RAS Pre";
+    const nextGoal = Number(editDailyGoal) || 30;
+    const rawPhone = editPhone.trim();
+    const rawEmail = editEmail.trim();
+
+    let normalizedPhone: string | undefined;
+    if (rawPhone) {
+      const parsed = normalizeIndianMobile(rawPhone);
+      if (!parsed) {
+        setEditProfileError("Please enter a valid 10-digit Indian mobile number.");
+        return;
+      }
+      normalizedPhone = parsed;
+    }
+
+    if (rawEmail && !EMAIL_PATTERN.test(rawEmail)) {
+      setEditProfileError("Please enter a valid email address.");
+      return;
+    }
+
+    let finalEmail = activeProfile.email || "";
+    let emailConfirmationPending = false;
+    if (rawEmail && (!isAuthenticated || !isSupabaseConfigured())) {
+      finalEmail = rawEmail;
+    }
+
+    if (
+      isAuthenticated &&
+      isSupabaseConfigured() &&
+      activeProfile.id &&
+      activeProfile.id !== "guest" &&
+      activeProfile.id !== "student_default"
+    ) {
+      setIsSavingProfile(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && session.user.id === activeProfile.id) {
+          const emailChanged = Boolean(rawEmail && rawEmail.toLowerCase() !== String(session.user.email || "").toLowerCase());
+
+          // Check/persist phone first so duplicate mobile constraint is caught cleanly
+          const profileUpdatePayload: Record<string, any> = {
+            display_name: nextName,
+            phone: normalizedPhone || null,
+            updated_at: new Date().toISOString(),
+          };
+          const { error: profileDbErr } = await supabase
+            .from("profiles")
+            .update(profileUpdatePayload)
+            .eq("id", activeProfile.id);
+
+          if (profileDbErr) {
+            if (/duplicate|unique|23505/i.test(profileDbErr.message || "")) {
+              setEditProfileError("This mobile number is already linked to another account.");
+              setIsSavingProfile(false);
+              return;
+            }
+            setEditProfileError(profileDbErr.message || "Unable to update profile.");
+            setIsSavingProfile(false);
+            return;
+          }
+
+          const authPayload: Record<string, any> = {
+            data: {
+              full_name: nextName,
+              phone: normalizedPhone || null,
+            },
+          };
+          if (emailChanged) {
+            authPayload.email = rawEmail;
+          }
+
+          const { data: authUpdateData, error: authErr } = await supabase.auth.updateUser(authPayload);
+          if (authErr) {
+            setEditProfileError(authErr.message || "Unable to link email or mobile.");
+            setIsSavingProfile(false);
+            return;
+          }
+
+          if (emailChanged) {
+            const updatedAuthEmail = authUpdateData?.user?.email;
+            const pendingNewEmail = (authUpdateData?.user as any)?.new_email;
+            if (updatedAuthEmail && updatedAuthEmail.toLowerCase() === rawEmail.toLowerCase()) {
+              finalEmail = updatedAuthEmail;
+              await supabase
+                .from("profiles")
+                .update({ email: updatedAuthEmail, updated_at: new Date().toISOString() })
+                .eq("id", activeProfile.id);
+            } else if (pendingNewEmail) {
+              emailConfirmationPending = true;
+            } else {
+              finalEmail = rawEmail;
+              await supabase
+                .from("profiles")
+                .update({ email: rawEmail, updated_at: new Date().toISOString() })
+                .eq("id", activeProfile.id);
+            }
+          }
+        } else if (rawEmail) {
+          finalEmail = rawEmail;
+        }
+      } catch (err: any) {
+        setEditProfileError(err?.message || "Failed to save account changes.");
+        setIsSavingProfile(false);
+        return;
+      } finally {
+        setIsSavingProfile(false);
+      }
+    }
+
     const updated: UserProfile = {
       ...activeProfile,
-      name: editName.trim() || "Aspirant",
-      targetExam: editTargetExam.trim() || "RPSC RAS Pre",
-      dailyGoalQuestions: Number(editDailyGoal) || 30,
+      name: nextName,
+      email: finalEmail,
+      phone: normalizedPhone,
+      targetExam: nextExam,
+      dailyGoalQuestions: nextGoal,
     };
     setActiveProfile(updated);
     saveUserProfile(updated);
     onUpdateProfile?.(updated);
-    onUpdateSettings({ dailyGoal: Number(editDailyGoal) || 30 });
+    onUpdateSettings({ dailyGoal: nextGoal });
     setShowEditProfileModal(false);
-    showToast("Profile updated successfully!");
+    showToast(
+      emailConfirmationPending
+        ? "Profile saved! Check your new email inbox to confirm linking."
+        : "Profile updated successfully!"
+    );
   };
 
   return (
@@ -383,6 +525,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     aria-label="Edit Profile"
                     onClick={() => {
                       triggerHaptic("light");
+                      setEditProfileError(null);
                       setShowEditProfileModal(true);
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#241D48] hover:bg-[#7045D8]/10 text-slate-700 dark:text-slate-200 hover:text-[#7045D8] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
@@ -393,10 +536,20 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 )}
               </div>
 
-              {activeProfile?.email && (
+              {activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email) && (
                 <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                   <Mail size={11} className="shrink-0" />
                   <span className="truncate">{activeProfile.email}</span>
+                  <CheckCircle2 size={11} className="text-emerald-500 shrink-0" />
+                </div>
+              )}
+
+              {(activeProfile?.phone || isSyntheticPhoneEmail(activeProfile?.email)) && (
+                <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <Phone size={11} className="shrink-0" />
+                  <span className="truncate">
+                    {activeProfile?.phone || formatIdentifierForDisplay(activeProfile?.email)}
+                  </span>
                   <CheckCircle2 size={11} className="text-emerald-500 shrink-0" />
                 </div>
               )}
@@ -408,6 +561,32 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Recovery Nudge for Mobile-only accounts without linked email */}
+          {isAuthenticated && isSyntheticPhoneEmail(activeProfile?.email) && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                setEditProfileError(null);
+                setShowEditProfileModal(true);
+                setTimeout(() => {
+                  document.getElementById("profile-edit-email")?.focus();
+                }, 40);
+              }}
+              className="mt-2.5 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-left hover:bg-amber-100/70 dark:hover:bg-amber-950/50 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Mail size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 truncate">
+                  पासवर्ड रीसेट के लिए अपना ईमेल जोड़ें
+                </span>
+              </div>
+              <span className="text-[10px] font-black text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                Add Email →
+              </span>
+            </button>
+          )}
 
           {/* 3-Pill Study Stats Summary Strip */}
           <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#31275E]/60 grid grid-cols-3 gap-2">
@@ -1021,19 +1200,65 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 </div>
               </div>
 
+              {isAuthenticated && (
+                <div className="grid grid-cols-1 gap-3 pt-1 border-t border-slate-100 dark:border-[#31275E]">
+                  <div>
+                    <label htmlFor="profile-edit-phone" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                      Mobile Number (Dual Login)
+                    </label>
+                    <input
+                      id="profile-edit-phone"
+                      type="tel"
+                      inputMode="tel"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      disabled={isSavingProfile}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8] disabled:opacity-60"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-edit-email" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                      Email Address (Dual Login &amp; Reset)
+                    </label>
+                    <input
+                      id="profile-edit-email"
+                      type="email"
+                      inputMode="email"
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                      placeholder="student@example.com"
+                      disabled={isSavingProfile}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8] disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {editProfileError && (
+                <div
+                  role="alert"
+                  className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-[11px] font-medium text-rose-700 dark:text-rose-300"
+                >
+                  {editProfileError}
+                </div>
+              )}
+
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"
+                  disabled={isSavingProfile}
                   onClick={() => setShowEditProfileModal(false)}
-                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                  disabled={isSavingProfile}
+                  className="flex-1 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs active:scale-95 transition-all disabled:opacity-60"
                 >
-                  Save Profile
+                  {isSavingProfile ? "Saving..." : "Save Profile"}
                 </button>
               </div>
             </form>
