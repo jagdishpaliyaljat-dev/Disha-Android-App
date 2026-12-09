@@ -172,7 +172,6 @@ class SyncCoordinatorClass {
     const totalLocalMCQs = await countLocalMCQs();
     const eligibility = isSyncEligible(checkpoint, Date.now(), totalLocalMCQs);
     if (!isAdmin && !eligibility.eligible) {
-      console.log(`[SyncCoordinator] Sync rejected by 24-hour gate: ${eligibility.reason}`);
       return {
         success: false,
         uploadedEvents: 0,
@@ -236,7 +235,6 @@ class SyncCoordinatorClass {
       await saveSyncCheckpoint(checkpoint);
       await releaseSyncLock(this.activeOwnerId, true);
 
-      console.log(`[SyncCoordinator] 24h sync completed successfully: ${uploadedCount} events uploaded, ${downloadedCount} changes applied.`);
       return { success: true, uploadedEvents: uploadedCount, downloadedChanges: downloadedCount };
     } catch (err: any) {
       const errMsg = err?.message || "Sync session failed.";
@@ -299,16 +297,23 @@ class SyncCoordinatorClass {
                       },
                     }
                   : {});
+              const idempotencyKey = evt.payload?.attemptId || evt.eventId;
               const { error: attErr } = await supabase.from("attempts").insert({
                 user_id: validUserId,
                 topic_id: evt.payload?.topicId || null,
                 subject_id: evt.payload?.subjectId || null,
+                ...(validUserId && idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
                 score: derivedScore,
                 total_questions: derivedTotal,
-                answers: derivedAnswers,
+                answers: {
+                  ...derivedAnswers,
+                  ...(evt.payload?.mode
+                    ? { _student_meta: { mode: evt.payload.mode, clientUserId: userId || "anonymous" } }
+                    : {}),
+                },
                 time_spent_seconds: derivedTime,
               });
-              if (!attErr) {
+              if (!attErr || attErr.code === "23505") {
                 opCount++;
                 confirmedEventIds.push(evt.eventId);
                 confirmedEvents.push(evt);

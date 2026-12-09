@@ -2163,14 +2163,6 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={onShowAddSubject}
-            className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-          >
-            <PlusCircle className="w-4 h-4 text-white" />
-            <span>Add Subject</span>
-          </button>
-          <button
-            type="button"
             onClick={onShowManageSyllabus}
             className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
@@ -2186,6 +2178,49 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             <span>Categories</span>
           </button>
         </div>
+      </div>
+
+      {/* Quick-add buttons for each curriculum level (context-aware when drilled down) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button
+          type="button"
+          onClick={onShowAddSubject}
+          className="px-3 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+        >
+          <PlusCircle className="w-4 h-4 shrink-0" />
+          <span>Add Subject</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onShowAddChapter(drillSubject?.id)}
+          className="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+        >
+          <FolderPlus className="w-4 h-4 shrink-0" />
+          <span>Add Chapter</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onShowAddTopic(drillSubject?.id || drillChapter?.subjectId, drillChapter?.id)}
+          className="px-3 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+        >
+          <Layers className="w-4 h-4 shrink-0" />
+          <span>Add Topic</span>
+        </button>
+        <button
+          type="button"
+          disabled={!onShowAddSubTopic}
+          onClick={() =>
+            onShowAddSubTopic?.(
+              drillSubject?.id || drillChapter?.subjectId,
+              drillChapter?.id,
+              drillTopic?.id
+            )
+          }
+          className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+        >
+          <ListTree className="w-4 h-4 shrink-0" />
+          <span>Add Sub-Topic</span>
+        </button>
       </div>
 
       {/* Stats strip */}

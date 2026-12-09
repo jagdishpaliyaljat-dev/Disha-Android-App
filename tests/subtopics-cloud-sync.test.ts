@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { UserQuestionsStore } from "../src/types";
 import { idbClear, idbGet, idbPut, STORES } from "../src/utils/localDatabaseEngine";
+import { clearIndexedDB } from "../src/utils/indexedDbCache";
 
 const upsertMock = vi.fn().mockResolvedValue({ error: null });
 const updateInMock = vi.fn().mockResolvedValue({ error: null });
@@ -86,6 +87,7 @@ describe("SubTopic Cloud Sync Service", () => {
       idbClear(STORES.TOPICS),
       idbClear(STORES.SUBTOPICS),
       idbClear(STORES.MCQS),
+      clearIndexedDB(),
     ]);
   });
 

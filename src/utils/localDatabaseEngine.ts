@@ -816,7 +816,11 @@ export async function recordLocalAttempt(attempt: QuestionAttemptRecord, userId:
   if (typeof navigator === "undefined" || navigator.onLine) {
     import("./supabaseSyncService").then(({ recordStudentAttempt }) => {
       recordStudentAttempt({
+        idempotencyKey: attempt.attemptId,
         userId,
+        topicId: attempt.topicId,
+        subjectId: attempt.subjectId,
+        mode: attempt.mode,
         score: attempt.isCorrect ? 1 : 0,
         totalQuestions: 1,
         answers: {
@@ -1374,7 +1378,6 @@ export async function migrateLegacyLocalStorageToIndexedDB(userId = "guest"): Pr
       bookmarkCount,
     });
 
-    console.log(`[LocalDB Engine] Successfully migrated ${mcqCount} questions and ${bookmarkCount} bookmarks from localStorage to IndexedDB.`);
     return { migrated: true, mcqCount, attemptCount, bookmarkCount };
   } catch (err) {
     console.warn("[LocalDB Engine] Notice during localStorage migration:", err);

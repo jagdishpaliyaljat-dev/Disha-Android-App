@@ -64,6 +64,7 @@ export function recordQuestionAttempt(
     subjectId?: string;
     chapterId: string;
     topicId: string;
+    mode?: "practice" | "test" | "pyq";
     timeTakenSeconds: number;
     isCorrect: boolean;
     selectedOption: string;
@@ -94,6 +95,7 @@ export function recordQuestionAttempt(
     subjectId: attempt.subjectId || "economic-survey-2024",
     chapterId: attempt.chapterId,
     topicId: attempt.topicId,
+    mode: attempt.mode,
     timeTakenSeconds: Math.max(1, Math.min(180, Math.round(attempt.timeTakenSeconds))),
     selectedOption: attempt.selectedOption,
     correctOption: attempt.correctOption,
@@ -162,7 +164,10 @@ export function loadSmartTestHistory(): SmartTestRecord[] {
   }
 }
 
-export function saveSmartTestRecord(record: SmartTestRecord): void {
+export function saveSmartTestRecord(
+  record: SmartTestRecord,
+  opts?: { skipCloud?: boolean }
+): void {
   try {
     const history = loadSmartTestHistory();
     history.unshift(record);
@@ -170,6 +175,10 @@ export function saveSmartTestRecord(record: SmartTestRecord): void {
     localStorage.setItem(SMART_TEST_HISTORY_KEY, JSON.stringify(history));
   } catch (e) {
     console.error("Failed to save smart test record", e);
+  }
+
+  if (opts?.skipCloud) {
+    return;
   }
 
   // Persist into unified IndexedDB test_results repository & sync to Supabase

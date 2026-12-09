@@ -272,6 +272,7 @@ export interface QuestionAttemptRecord {
   subjectId?: string;
   chapterId?: string;
   topicId?: string;
+  mode?: "practice" | "test" | "pyq";
   timeTakenSeconds: number;
   selectedOption: string;
   correctOption: string;

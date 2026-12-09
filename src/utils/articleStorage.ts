@@ -846,17 +846,17 @@ export async function saveArticleCategory(name: string, _hindiName?: string): Pr
     }
   } catch {}
 
+  let categories = await fetchArticleCategories();
+  if (!categories.includes(cleanName)) {
+    categories = [...categories, cleanName];
+  }
   try {
-    const categories = await fetchArticleCategories();
-    if (!categories.includes(cleanName)) {
-      categories.push(cleanName);
-    }
     if (typeof window !== "undefined" && window.localStorage) {
       localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
     }
   } catch {}
 
-  return fetchArticleCategories();
+  return categories;
 }
 
 export async function deleteArticleCategory(name: string): Promise<string[]> {
@@ -865,14 +865,14 @@ export async function deleteArticleCategory(name: string): Promise<string[]> {
 
   addDeletedArticleCategory(cleanName);
 
+  const categories = (await fetchArticleCategories()).filter((c) => c !== cleanName);
   try {
-    const categories = (await fetchArticleCategories()).filter((c) => c !== cleanName);
     if (typeof window !== "undefined" && window.localStorage) {
       localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
     }
   } catch {}
 
-  return fetchArticleCategories();
+  return categories;
 }
 
 export interface InternalLinkRule {

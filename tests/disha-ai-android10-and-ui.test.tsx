@@ -150,19 +150,27 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     expect(adminApiSrc).toContain('ai-gateway');
   });
 
-  it('optimizes Disha AI latency across modal typewriter flush, gateway thinkingBudget, and zero-data diagnosis', () => {
+  it('optimizes Disha AI latency across modal typewriter flush, gateway thinkingBudget, streaming, and zero-data diagnosis', () => {
     const modalSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/DishaAITutorModal.tsx'), 'utf8');
     expect(modalSrc).toContain('streamDone ? remaining');
-    expect(modalSrc).toContain('messages.slice(-2)');
+    expect(modalSrc).toContain('messages.slice(-6)');
+    expect(modalSrc).toContain('loadPerformanceStore()');
+    expect(modalSrc).toContain('AbortController');
 
     const gatewaySrc = fs.readFileSync(path.join(REPO_ROOT, 'supabase/functions/ai-gateway/index.ts'), 'utf8');
     expect(gatewaySrc).toContain('thinkingBudget: 0');
     expect(gatewaySrc).toContain('AbortSignal.timeout');
     expect(gatewaySrc).toContain('Promise.all');
+    expect(gatewaySrc).toContain('text/event-stream');
+    expect(gatewaySrc).toContain('advance_ai_round_robin');
+    expect(gatewaySrc).toContain('consume_feature_quota');
 
     const rxSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/services/aiWeaknessPrescriptionService.ts'), 'utf8');
     expect(rxSrc).toContain('diagnosis.totalPracticed > 0');
-    expect(rxSrc).toContain('timeoutMs: 8000');
+    expect(rxSrc).toContain('timeoutMs: 10000');
+
+    const adminMgmtSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/admin/AIApiManagementSection.tsx'), 'utf8');
+    expect(adminMgmtSrc).toContain('"openrouter"');
   });
 
   it('prevents empty AI Gateway 200 responses and prioritizes faster providers on equal priority', () => {

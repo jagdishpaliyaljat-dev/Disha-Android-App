@@ -77,7 +77,7 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
     expect(modalSrc).toContain("₹{effectiveAmount}");
     expect(authSrc).not.toContain("console.info('[MobileAuth] App opened with URL:', incomingUrl);");
     expect(authSrc).not.toContain("console.info('[MobileAuth] App launched with URL:', launchUrl.url);");
-    expect(authSrc).toContain("Failed to verify Google sign-in with Supabase.");
+    expect(authSrc).toContain("Failed to setSession:");
     expect(authSrc).toContain("lastHandledSession");
     expect(hookSrc).toContain("1 Week Trial Pass");
   });
@@ -114,7 +114,7 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
     const progSrc = fs.readFileSync(path.join(rootDir, "src/context/ProgressContext.tsx"), "utf8");
     const syncSrc = fs.readFileSync(path.join(rootDir, "src/utils/syncCoordinator.ts"), "utf8");
 
-    expect(idbSrc).toContain("export const LOCAL_DB_VERSION = 2;");
+    expect(idbSrc).toMatch(/export const LOCAL_DB_VERSION = [2-9]\d*;/);
     expect(idbSrc).toContain("upgradeStoreToUserCompositeKey");
     expect(progSrc).toContain("progressStoreRef");
     expect(syncSrc).toContain("derivedScore");

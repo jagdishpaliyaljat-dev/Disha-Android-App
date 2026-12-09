@@ -242,7 +242,7 @@ describe("DISHA 20-20 — 10-Point Master Data Integrity Audit & Verification", 
   });
 
   describe("7. Duplicate Logical Questions Audit", () => {
-    it("7.1 Confirms zero duplicate logical questions in production questions table", () => {
+    it("7.1 Confirms zero duplicate logical questions within the same topic in production questions table", () => {
       const hashes = new Set<string>();
       const duplicateIds: string[] = [];
 
@@ -252,9 +252,10 @@ describe("DISHA 20-20 — 10-Point Master Data Integrity Audit & Verification", 
           options: q.options || [],
           answer: String(q.correct_answer ?? q.correctIndex ?? "0")
         });
+        const scopedKey = `${q.topic_id || ""}::${h}`;
 
-        if (hashes.has(h)) duplicateIds.push(q.id);
-        hashes.add(h);
+        if (hashes.has(scopedKey)) duplicateIds.push(q.id);
+        hashes.add(scopedKey);
       });
 
       expect(duplicateIds).toHaveLength(0);

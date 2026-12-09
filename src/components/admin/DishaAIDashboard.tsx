@@ -37,7 +37,7 @@ import {
   fetchLiveAIUsageSummary,
 } from "../../utils/aiUsageTracker";
 import { getActiveAICredentials } from "../../utils/aiTutorService";
-import { executeAICompletion } from "../../utils/aiProviderService";
+import { executeAICompletionWithMeta } from "../../utils/aiProviderService";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 
 export const DishaAIDashboard: React.FC = () => {
@@ -113,23 +113,28 @@ export const DishaAIDashboard: React.FC = () => {
     const startTime = Date.now();
 
     try {
-      const response = await executeAICompletion({
+      const result = await executeAICompletionWithMeta({
         provider: creds.provider,
         apiKey: creds.apiKey,
         model: creds.model,
         prompt,
         temperature: 0.2,
+        purpose: "admin_ping",
+        queryType: "doubt",
       });
 
       const latencyMs = Date.now() - startTime;
       const logged = recordAIUsage({
-        provider: creds.provider,
-        model: creds.model,
+        provider: result.provider || creds.provider,
+        model: result.model || creds.model,
         queryType: "doubt",
         prompt,
-        response,
+        response: result.text,
+        inputTokens: result.usage?.inputTokens,
+        outputTokens: result.usage?.outputTokens,
         latencyMs,
         status: "success",
+        skipCloudInsert: Boolean(result.serverTelemetryLogged),
       });
 
       setTestResult({
@@ -137,7 +142,7 @@ export const DishaAIDashboard: React.FC = () => {
         inputTokens: logged.inputTokens,
         outputTokens: logged.outputTokens,
         totalTokens: logged.totalTokens,
-        model: creds.model,
+        model: result.model || creds.model,
         success: true,
       });
 

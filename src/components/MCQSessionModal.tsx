@@ -108,6 +108,19 @@ function shuffleArray<T>(array: T[]): T[] {
   return arr;
 }
 
+function resolveSessionAttemptMode(
+  session: MCQSession,
+  isLive: boolean
+): "practice" | "test" | "pyq" {
+  if (session.isPYQ || session.testType === "pyq" || Boolean(session.pyqDetails)) {
+    return "pyq";
+  }
+  if (session.isTestMode || session.isExamSimulation || isLive) {
+    return "test";
+  }
+  return "practice";
+}
+
 interface MCQSessionModalProps {
   session: MCQSession;
   settings: AppSettings;
@@ -191,6 +204,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   const isLiveTestSession = Boolean(
     session.isLiveTest || session.testType === "live" || session.liveTestDetails
   );
+  const resolvedAttemptMode = resolveSessionAttemptMode(session, isLiveTestSession);
   const [serverGradedQuestions, setServerGradedQuestions] = useState<
     Record<string, { correctIndex: number; explanation?: string; importantFact?: string }>
   >({});
@@ -286,7 +300,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             topic_id: session.topicId || null,
             topic_name: session.title || "Practice Session",
             subject: (session as any).subject || null,
-            exam_type: (session as any).examType || null,
+            exam_type: (session as any).examType || resolvedAttemptMode,
             total_q: questions.length,
             correct_q: totalCorrect,
             wrong_q: wrongCount,
@@ -1197,6 +1211,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           subjectId: session.subjectId,
           chapterId: currentQuestion.chapterId,
           topicId: currentQuestion.topicId,
+          mode: resolvedAttemptMode,
           timeTakenSeconds: timeSpent,
           isCorrect,
           selectedOption: optionLabels[selectedOriginalIndex] || String(selectedOriginalIndex),
@@ -1343,13 +1358,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     const sessionAccuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
 
     // 3. Initiate authoritative server grading / cloud sync
-    console.log("[MCQSession] Starting submission process...", {
-      testType: session.testType,
-      isLive: session.isLiveTest,
-      isPYQ: session.isPYQ,
-      totalAttempted
-    });
-
     try {
       if (isLiveTestSession) {
         const testId = session.testId || session.liveTestDetails?.id || session.title;
@@ -1435,6 +1443,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         subjectId: session.subjectId,
                         chapterId: qObj?.chapterId || session.chapterId || "",
                         topicId: qObj?.topicId || session.topicId || "",
+                        mode: resolvedAttemptMode,
                         timeTakenSeconds: questionTimes[qId] || 1,
                         isCorrect: wasCorrect,
                         selectedOption: optionLabels[r.selectedIndex] || String(r.selectedIndex),
@@ -3930,6 +3939,7 @@ function RedesignedLiveAndPYQTestView({
           subjectId: session.subjectId,
           chapterId: currentQuestion.chapterId,
           topicId: currentQuestion.topicId,
+          mode: resolveSessionAttemptMode(session, isLive),
           timeTakenSeconds: timeSpent,
           isCorrect,
           selectedOption: optionLabels[originalOptIdx] || String(originalOptIdx),

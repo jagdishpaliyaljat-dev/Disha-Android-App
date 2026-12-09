@@ -30,7 +30,7 @@ describe('Phase 7: Final Production Smoke Test & Controlled Pilot Preparation', 
   });
 
   describe('1. Controlled Pilot Dataset Integrity & Schema Compliance', () => {
-    const pilotPath = path.resolve(__dirname, '../pilots/sample_pilot_import.json');
+    const pilotPath = path.resolve(__dirname, 'fixtures/sample_pilot_import.json');
     const pilotData = JSON.parse(fs.readFileSync(pilotPath, 'utf8'));
 
     test('P7-1A: Subject schema and Hindi/English properties valid', () => {

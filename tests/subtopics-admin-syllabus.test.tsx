@@ -571,6 +571,90 @@ describe("AdminSyllabusSection Sub-Topic Tree, Tab, Reorder, Edit, Delete & + Qs
     });
     expect(onShowAddQuestions).toHaveBeenCalledWith("ch_raj", "top_chauhan", "sub_hist", "paste", "st_existing");
   });
+
+  it("renders separate quick-add buttons under Syllabus Management with smart drill-down auto-select", async () => {
+    const onShowAddSubject = vi.fn();
+    const onShowAddChapter = vi.fn();
+    const onShowAddTopic = vi.fn();
+    const onShowAddSubTopic = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <AdminSyllabusSection
+          subjects={subjects}
+          chapters={makeChapters()}
+          onShowAddSubject={onShowAddSubject}
+          onShowAddChapter={onShowAddChapter}
+          onShowAddTopic={onShowAddTopic}
+          onShowAddSubTopic={onShowAddSubTopic}
+          onShowManageSyllabus={vi.fn()}
+          onShowManageExamCategories={vi.fn()}
+          promptDeleteSubject={vi.fn()}
+          promptDeleteChapter={vi.fn()}
+          promptDeleteTopic={vi.fn()}
+          promptDeleteSubTopic={vi.fn()}
+          isDeletingCloud={false}
+          syllabusViewTab="tree"
+          setSyllabusViewTab={vi.fn()}
+        />
+      );
+    });
+
+    const addSubjectBtn = findButtonByText(container, /^Add Subject$/i);
+    const addChapterBtn = findButtonByText(container, /^Add Chapter$/i);
+    const addTopicBtn = findButtonByText(container, /^Add Topic$/i);
+    const addSubTopicBtn = findButtonByText(container, /^Add Sub-Topic$/i);
+
+    expect(addSubjectBtn).toBeTruthy();
+    expect(addChapterBtn).toBeTruthy();
+    expect(addTopicBtn).toBeTruthy();
+    expect(addSubTopicBtn).toBeTruthy();
+
+    // At root level
+    await act(async () => {
+      addSubjectBtn!.click();
+      addChapterBtn!.click();
+      addTopicBtn!.click();
+      addSubTopicBtn!.click();
+    });
+
+    expect(onShowAddSubject).toHaveBeenCalledTimes(1);
+    expect(onShowAddChapter).toHaveBeenLastCalledWith(undefined);
+    expect(onShowAddTopic).toHaveBeenLastCalledWith(undefined, undefined);
+    expect(onShowAddSubTopic).toHaveBeenLastCalledWith(undefined, undefined, undefined);
+
+    // Drill down: Subject -> Chapter -> Topic
+    const subjTitle = Array.from(container.querySelectorAll("h3")).find((h) =>
+      h.textContent?.includes("Rajasthan History")
+    );
+    await act(async () => {
+      subjTitle!.click();
+    });
+
+    const chapTitle = Array.from(container.querySelectorAll("p")).find((p) =>
+      p.textContent?.includes("Rajvansh")
+    );
+    await act(async () => {
+      chapTitle!.click();
+    });
+
+    const topTitle = Array.from(container.querySelectorAll("p")).find((p) =>
+      p.textContent?.includes("Chauhan")
+    );
+    await act(async () => {
+      topTitle!.click();
+    });
+
+    await act(async () => {
+      addChapterBtn!.click();
+      addTopicBtn!.click();
+      addSubTopicBtn!.click();
+    });
+
+    expect(onShowAddChapter).toHaveBeenLastCalledWith("sub_hist");
+    expect(onShowAddTopic).toHaveBeenLastCalledWith("sub_hist", "ch_raj");
+    expect(onShowAddSubTopic).toHaveBeenLastCalledWith("sub_hist", "ch_raj", "top_chauhan");
+  });
 });
 
 describe("AdminTab safe Sub-Topic delete dialog preserves MCQs", () => {

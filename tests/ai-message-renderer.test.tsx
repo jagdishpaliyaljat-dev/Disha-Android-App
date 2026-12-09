@@ -95,7 +95,7 @@ describe("formatFriendlyAIError", () => {
       '{"error":{"code":404,"message":"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.","status":"NOT_FOUND"}}'
     );
     const result = formatFriendlyAIError(rawError);
-    expect(result.message).toContain("AI मॉडल को स्वतः अपडेट किया गया है");
+    expect(result.message).toContain("AI engine has been refreshed");
     expect(result.message).not.toContain('{"error":{"code":404');
   });
 
@@ -104,29 +104,38 @@ describe("formatFriendlyAIError", () => {
       "This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-flash-lite-latest for the latest features and improvements."
     );
     const result = formatFriendlyAIError(rawError);
-    expect(result.message).toContain("AI मॉडल को स्वतः अपडेट किया गया है");
+    expect(result.message).toContain("AI engine has been refreshed");
     expect(result.message).not.toContain("This model");
   });
 
-  it("identifies API key invalid errors and sets isApiKeyIssue to true", () => {
+  it("identifies API key invalid errors cleanly without prompting student for a personal key", () => {
     const rawError = new Error("API_KEY_INVALID: User api key is invalid or revoked.");
     const result = formatFriendlyAIError(rawError);
-    expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("API कुंजी अमान्य है");
+    expect(result.isApiKeyIssue).toBe(false);
+    expect(result.message).toContain("authorization failed");
   });
 
   it("handles quota exceeded / 429 gracefully", () => {
     const rawError = new Error("RESOURCE_EXHAUSTED: Rate limit exceeded (429)");
     const result = formatFriendlyAIError(rawError);
-    expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("दैनिक सीमा (Quota) पूरी हो चुकी है");
+    expect(result.isApiKeyIssue).toBe(false);
+    expect(result.message).toContain("high traffic");
   });
 
-  it("handles NO_API_KEY clearly", () => {
+  it("handles NO_API_KEY clearly for server-managed vault", () => {
     const rawError = new Error("NO_API_KEY");
     const result = formatFriendlyAIError(rawError);
-    expect(result.isApiKeyIssue).toBe(true);
-    expect(result.message).toContain("API कुंजी जोड़ें");
+    expect(result.isApiKeyIssue).toBe(false);
+    expect(result.message).toContain("admin configures AI keys");
+  });
+
+  it("handles aborted generation and quota limit errors cleanly", () => {
+    const abortErr = new Error("Request aborted");
+    abortErr.name = "AbortError";
+    expect(formatFriendlyAIError(abortErr).message).toContain("stopped");
+
+    const limitErr = new Error("daily_limit_exceeded");
+    expect(formatFriendlyAIError(limitErr).message).toContain("Daily free AI doubt limit reached");
   });
 });
 

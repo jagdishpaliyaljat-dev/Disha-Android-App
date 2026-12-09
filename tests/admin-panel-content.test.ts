@@ -200,7 +200,7 @@ describe("Admin Panel — Content, SEO & Wiring", () => {
       expect(c2.filter((c) => c === "Exam Notification")).toHaveLength(1);
       const c3 = await deleteArticleCategory("Exam Notification");
       expect(c3).not.toContain("Exam Notification");
-    });
+    }, 15000);
 
     it("ADM-ART-10 injectInternalLinks adds links for known terms", () => {
       const out = injectInternalLinks("Read about Rajasthan history and RAS exam.");

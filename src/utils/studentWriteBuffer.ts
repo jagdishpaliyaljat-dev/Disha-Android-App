@@ -1045,24 +1045,9 @@ export async function flushStudentWriteBuffer(
       }
 
       try {
-        // 1. Commit test attempt to Supabase PostgreSQL if attempt summary is present
-        if (workingItem.attemptSummary && isSupabaseConfigured()) {
-          const { recordStudentAttempt } = await import("./supabaseSyncService");
-          const ansMap: Record<string, any> = {};
-          if (Array.isArray(workingItem.attemptSummary.itemAttempts)) {
-            workingItem.attemptSummary.itemAttempts.forEach(it => {
-              ansMap[it.questionId] = it.selectedOption;
-            });
-          }
-          await recordStudentAttempt({
-            userId: workingItem.userId || undefined,
-            score: workingItem.attemptSummary.score || 0,
-            totalQuestions: workingItem.attemptSummary.totalQuestions || workingItem.attemptSummary.questionCount || 0,
-            answers: ansMap,
-            timeSpentSeconds: workingItem.attemptSummary.timeSpentSeconds || 0,
-          });
-          totalFirestoreWrites += 1;
-        }
+        // 1. Individual question attempts are already persisted idempotently via
+        //    recordLocalAttempt + SyncCoordinator (attemptId idempotency_key), so
+        //    avoid inserting duplicate summary rows into Supabase `attempts` here.
 
         // 2. Persist progress & study history to unified local IndexedDB repositories
         const { openLocalDatabase, idbPut, STORES } = await import("./localDatabaseEngine");

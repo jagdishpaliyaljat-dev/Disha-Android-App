@@ -659,6 +659,7 @@ export const AIApiManagementSection: React.FC = () => {
           { id: "openai", label: "OpenAI", count: configs.filter(c => c.provider === "openai").length },
           { id: "claude", label: "Claude", count: configs.filter(c => c.provider === "claude").length },
           { id: "groq", label: "Groq", count: configs.filter(c => c.provider === "groq").length },
+          { id: "openrouter", label: "OpenRouter", count: configs.filter(c => c.provider === "openrouter").length },
         ].map(tab => (
           <button
             key={tab.id}

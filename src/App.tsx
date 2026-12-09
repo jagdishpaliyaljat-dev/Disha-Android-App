@@ -1889,22 +1889,30 @@ function AppContent({
   // Pre-warm primary student tab & MCQ session chunks during idle time for instant tab switching
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
+    let cancelled = false;
     const warmChunks = () => {
-      void import('./components/TopicsTab');
-      void import('./components/PYQVaultTab');
-      void import('./components/LiveTestsTab');
-      void import('./components/WrongTab');
-      void import('./components/AnalyticsTab');
-      void import('./components/ProfileTab');
-      void import('./components/MCQSessionModal');
+      if (cancelled) return;
+      void import('./components/TopicsTab').catch(() => {});
+      void import('./components/PYQVaultTab').catch(() => {});
+      void import('./components/LiveTestsTab').catch(() => {});
+      void import('./components/WrongTab').catch(() => {});
+      void import('./components/AnalyticsTab').catch(() => {});
+      void import('./components/ProfileTab').catch(() => {});
+      void import('./components/MCQSessionModal').catch(() => {});
     };
     const ric = (window as any).requestIdleCallback;
     if (typeof ric === 'function') {
       const handle = ric(warmChunks, { timeout: 6000 });
-      return () => (window as any).cancelIdleCallback?.(handle);
+      return () => {
+        cancelled = true;
+        (window as any).cancelIdleCallback?.(handle);
+      };
     }
     const timer = window.setTimeout(warmChunks, 3500);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Initialize DishaPYQ Local-First Engine (Migration + Strict 24h Sync Coordinator)
@@ -2267,7 +2275,7 @@ function AppContent({
                     accuracy: acc,
                     averageTimeSeconds: totalQ > 0 && att.time_spent_seconds ? Math.round(Number(att.time_spent_seconds) / totalQ) : 0,
                     timeSpentSeconds: Number(att.time_spent_seconds || 0),
-                  });
+                  }, { skipCloud: true });
                 });
             }
           } catch {}

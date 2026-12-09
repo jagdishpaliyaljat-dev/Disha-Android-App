@@ -1,6 +1,6 @@
 import { supabase } from "../lib/supabase";
 import { UserProfile, AdminAuditLog, StaffRole } from "../types";
-import { ADMIN_UIDS, ADMIN_EMAILS, isUserAdmin, loadUserProfile, isSuperAdmin } from "./userProfileStorage";
+import { ADMIN_UIDS, ADMIN_EMAILS, KNOWN_STAFF_ROLES, isUserAdmin, loadUserProfile, isSuperAdmin } from "./userProfileStorage";
 import { fetchAllBanners } from "./bannerStorage";
 
 const AUDIT_LOGS_KEY = "disha2020_admin_audit_logs_v1";
@@ -293,6 +293,13 @@ export async function fetchRegisteredUserCounts(): Promise<{
 export interface DailyDauHistoryPoint {
   date: string; // YYYY-MM-DD (local calendar day)
   activeStudents: number;
+  questionsAttempted?: number;
+}
+
+export interface TodayQuestionBreakdown {
+  practice: number;
+  test: number;
+  pyq: number;
 }
 
 export interface DailyUserVelocityMetrics {
@@ -305,6 +312,7 @@ export interface DailyUserVelocityMetrics {
   activeGrowthPct: number;
   todayQuestionsAttempted: number;
   yesterdayQuestionsAttempted: number;
+  todayQuestionBreakdown?: TodayQuestionBreakdown;
   dauHistory: DailyDauHistoryPoint[];
 }
 
@@ -312,8 +320,38 @@ interface ActiveUserCandidate {
   id?: string;
   email?: string | null;
   role?: string | null;
+  staffRole?: string | null;
   lastActiveAt?: string | null;
   createdAt?: string | null;
+}
+
+const EXCLUDED_STAFF_ROLES = new Set([
+  ...KNOWN_STAFF_ROLES,
+  "student_support",
+  "finance_manager",
+  "content_manager",
+  "readonly_analyst",
+]);
+
+function isExcludedAdminOrStaff(row: {
+  id?: string | null;
+  email?: string | null;
+  role?: string | null;
+  staffRole?: string | null;
+}): boolean {
+  const role = (row.role || "").trim().toLowerCase();
+  const staffRole = (row.staffRole || "").trim().toLowerCase();
+  if (EXCLUDED_STAFF_ROLES.has(role) || EXCLUDED_STAFF_ROLES.has(staffRole)) {
+    return true;
+  }
+  const email = (row.email || "").trim().toLowerCase();
+  if (email && ADMIN_EMAILS.some((e) => e.trim().toLowerCase() === email)) {
+    return true;
+  }
+  if (row.id && ADMIN_UIDS.includes(row.id)) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -329,7 +367,7 @@ function countUniqueActiveStudents(
   const yesterdayUsers = new Set<string>();
 
   for (const row of rows) {
-    if ((row.role || "").toLowerCase() === "admin") continue;
+    if (isExcludedAdminOrStaff(row)) continue;
     const tsRaw = row.lastActiveAt || row.createdAt;
     if (!tsRaw) continue;
     const ts = new Date(tsRaw).getTime();
@@ -409,10 +447,83 @@ async function fetchDauHistoryFromActivityLogs(days = 7): Promise<DailyDauHistor
   }));
 }
 
+function computePctGrowth(todayVal: number, yesterdayVal: number): number {
+  if (yesterdayVal > 0) {
+    return Math.round(((todayVal - yesterdayVal) / yesterdayVal) * 100);
+  }
+  return todayVal > 0 ? 100 : 0;
+}
+
+function getResolvedLocalTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+  } catch {
+    return "Asia/Kolkata";
+  }
+}
+
 /**
- * Fetch real-time Daily User Velocity: Today vs Yesterday Registrations & Active Users
+ * Fetch real-time Daily User Velocity: Today vs Yesterday Registrations, DAU & Questions Attended
  */
 export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocityMetrics> {
+  // Primary source: server-side SECURITY DEFINER RPC that excludes admins/staff,
+  // deduplicates multi-pipeline attempts, and aggregates Practice + Test + PYQ + Live Tests.
+  try {
+    if (typeof (supabase as any)?.rpc === "function") {
+      const { data: rpcData, error: rpcError } = await (supabase as any).rpc(
+        "get_admin_live_velocity_metrics",
+        {
+          p_tz: getResolvedLocalTimeZone(),
+          p_days: 7,
+        }
+      );
+
+      if (!rpcError && rpcData && typeof rpcData === "object" && typeof rpcData.todayRegistered === "number") {
+        const todayRegistered = Number(rpcData.todayRegistered) || 0;
+        const yesterdayRegistered = Number(rpcData.yesterdayRegistered) || 0;
+        const todayActive = Number(rpcData.todayActive) || 0;
+        const yesterdayActive = Number(rpcData.yesterdayActive) || 0;
+        const totalRegistered = Number(rpcData.totalRegistered) || 0;
+        const todayQuestionsAttempted = Number(rpcData.todayQuestionsAttempted) || 0;
+        const yesterdayQuestionsAttempted = Number(rpcData.yesterdayQuestionsAttempted) || 0;
+        const rawBreakdown = rpcData.todayQuestionBreakdown;
+        const todayQuestionBreakdown: TodayQuestionBreakdown | undefined =
+          rawBreakdown && typeof rawBreakdown === "object"
+            ? {
+                practice: Number(rawBreakdown.practice) || 0,
+                test: Number(rawBreakdown.test) || 0,
+                pyq: Number(rawBreakdown.pyq) || 0,
+              }
+            : undefined;
+        const dauHistory: DailyDauHistoryPoint[] = Array.isArray(rpcData.dauHistory)
+          ? rpcData.dauHistory.map((pt: any) => ({
+              date: String(pt?.date || ""),
+              activeStudents: Number(pt?.activeStudents) || 0,
+              ...(pt?.questionsAttempted !== undefined
+                ? { questionsAttempted: Number(pt.questionsAttempted) || 0 }
+                : {}),
+            }))
+          : [];
+
+        return {
+          todayRegistered,
+          yesterdayRegistered,
+          todayActive,
+          yesterdayActive,
+          totalRegistered,
+          registrationGrowthPct: computePctGrowth(todayRegistered, yesterdayRegistered),
+          activeGrowthPct: computePctGrowth(todayActive, yesterdayActive),
+          todayQuestionsAttempted,
+          yesterdayQuestionsAttempted,
+          ...(todayQuestionBreakdown ? { todayQuestionBreakdown } : {}),
+          dauHistory,
+        };
+      }
+    }
+  } catch (rpcErr) {
+    console.warn("[DailyVelocityMetrics] RPC fallback note:", rpcErr);
+  }
+
   const now = new Date();
   const todayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const yesterdayTimestamp = todayTimestamp - 86400000;
@@ -428,6 +539,7 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
   let yesterdayQuestions = 0;
   let dauHistory: DailyDauHistoryPoint[] = [];
   let usedDailyHistory = false;
+  let supabaseSucceeded = false;
 
   try {
     const [
@@ -451,11 +563,13 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
     ]);
 
-    if (todayRegRes.status === "fulfilled" && todayRegRes.value.count !== null) {
+    if (todayRegRes.status === "fulfilled" && !todayRegRes.value.error && todayRegRes.value.count !== null) {
       todayRegistered = todayRegRes.value.count;
+      supabaseSucceeded = true;
     }
-    if (yestRegRes.status === "fulfilled" && yestRegRes.value.count !== null) {
+    if (yestRegRes.status === "fulfilled" && !yestRegRes.value.error && yestRegRes.value.count !== null) {
       yesterdayRegistered = yestRegRes.value.count;
+      supabaseSucceeded = true;
     }
 
     // Preferred source: real daily history (yesterday is a full historical day,
@@ -471,16 +585,18 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
         todayActive = historyToday;
         yesterdayActive = historyYesterday;
         usedDailyHistory = true;
+        supabaseSucceeded = true;
       }
     }
 
     // Legacy fallback if the activity log is empty/unavailable for both days.
-    if (!usedDailyHistory && activeProfilesRes.status === "fulfilled" && Array.isArray(activeProfilesRes.value.data)) {
+    if (!usedDailyHistory && activeProfilesRes.status === "fulfilled" && !activeProfilesRes.value.error && Array.isArray(activeProfilesRes.value.data)) {
       const counts = countUniqueActiveStudents(
         activeProfilesRes.value.data.map((row: any) => ({
           id: row.id,
           email: row.email,
           role: row.role,
+          staffRole: row.staff_role,
           lastActiveAt: row.last_active_at,
           createdAt: row.created_at,
         })),
@@ -489,40 +605,41 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       );
       todayActive = counts.todayActive;
       yesterdayActive = counts.yesterdayActive;
+      supabaseSucceeded = true;
     }
-    if (totalRegRes.status === "fulfilled" && totalRegRes.value.count !== null) {
+    if (totalRegRes.status === "fulfilled" && !totalRegRes.value.error && totalRegRes.value.count !== null) {
       totalRegistered = totalRegRes.value.count;
+      supabaseSucceeded = true;
     }
-    if (todayQRes.status === "fulfilled" && todayQRes.value.count !== null) {
+    if (todayQRes.status === "fulfilled" && !todayQRes.value.error && todayQRes.value.count !== null) {
       todayQuestions = todayQRes.value.count;
     }
-    if (yestQRes.status === "fulfilled" && yestQRes.value.count !== null) {
+    if (yestQRes.status === "fulfilled" && !yestQRes.value.error && yestQRes.value.count !== null) {
       yesterdayQuestions = yestQRes.value.count;
     }
   } catch (err) {
     console.warn("[DailyVelocityMetrics] Supabase fetch error, calculating from local directory:", err);
   }
 
-  // Fallback / complement from local directory if count returned 0 or error
-  const localUsers = getLocalUsersDirectory();
-  if (localUsers.length > 0) {
-    totalRegistered = Math.max(totalRegistered, localUsers.length);
-    if (todayRegistered === 0 && yesterdayRegistered === 0) {
-      todayRegistered = localUsers.filter(u => {
+  // Fallback ONLY when Supabase queries failed/offline (never override legitimate 0s)
+  if (!supabaseSucceeded) {
+    const localUsers = getLocalUsersDirectory().filter((u) => !isExcludedAdminOrStaff(u));
+    if (localUsers.length > 0) {
+      totalRegistered = localUsers.length;
+      todayRegistered = localUsers.filter((u) => {
         const t = u.createdAt ? new Date(u.createdAt).getTime() : 0;
         return t >= todayTimestamp;
       }).length;
-      yesterdayRegistered = localUsers.filter(u => {
+      yesterdayRegistered = localUsers.filter((u) => {
         const t = u.createdAt ? new Date(u.createdAt).getTime() : 0;
         return t >= yesterdayTimestamp && t < todayTimestamp;
       }).length;
-    }
-    if (todayActive === 0 && yesterdayActive === 0) {
       const localCounts = countUniqueActiveStudents(
         localUsers.map((u) => ({
           id: u.id,
           email: u.email,
           role: u.role,
+          staffRole: u.staffRole,
           lastActiveAt: u.lastLoginAt,
           createdAt: u.createdAt,
         })),
@@ -534,13 +651,8 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
     }
   }
 
-  const registrationGrowthPct = yesterdayRegistered > 0
-    ? Math.round(((todayRegistered - yesterdayRegistered) / yesterdayRegistered) * 100)
-    : (todayRegistered > 0 ? 100 : 0);
-
-  const activeGrowthPct = yesterdayActive > 0
-    ? Math.round(((todayActive - yesterdayActive) / yesterdayActive) * 100)
-    : (todayActive > 0 ? 100 : 0);
+  const registrationGrowthPct = computePctGrowth(todayRegistered, yesterdayRegistered);
+  const activeGrowthPct = computePctGrowth(todayActive, yesterdayActive);
 
   return {
     todayRegistered,

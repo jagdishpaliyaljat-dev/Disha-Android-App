@@ -429,6 +429,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             questionId: qId,
             chapterId: q.chapterId,
             topicId: q.topicId,
+            mode: "test",
             timeTakenSeconds: Math.max(5, state.timeSpentSeconds || 25),
             isCorrect,
             selectedOption: String(state.selectedIndex),

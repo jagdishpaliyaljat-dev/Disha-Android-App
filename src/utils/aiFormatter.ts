@@ -1,5 +1,4 @@
 import { formatMathAndChemistryLatex } from "./questionsParser";
-import { apiFetch } from "./api";
 
 export interface FormattedQuestionResult {
   questionType?: string;
@@ -20,8 +19,8 @@ export interface FormattedQuestionResult {
 }
 
 /**
- * Sends question text to the server-side AI endpoint to parse and normalize
- * single or multiple batch MCQs into structured format.
+ * Sends question text through the active AI gateway (`ai-gateway`) to parse and normalize
+ * single or multiple batch MCQs into structured format, falling back to local parser on failure.
  */
 export async function formatBatchQuestionsWithAI(rawText: string): Promise<FormattedQuestionResult[]> {
   if (!rawText || !rawText.trim()) {
@@ -29,52 +28,11 @@ export async function formatBatchQuestionsWithAI(rawText: string): Promise<Forma
   }
 
   try {
-    const response = await apiFetch("/api/ai/format-mcq", {
-      method: "POST",
-      body: JSON.stringify({ text: rawText }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server returned error status ${response.status}`);
-    }
-
-    const data = await response.json();
-    if (data && data.success) {
-      const list: any[] = Array.isArray(data.questions) && data.questions.length > 0
-        ? data.questions
-        : data.formatted
-        ? [data.formatted]
-        : [];
-
-      if (list.length > 0) {
-        return list.map((f: any) => ({
-          ...f,
-          questionType: f.questionType || f.type || "single_correct",
-          text: formatMathAndChemistryLatex(f.text || f.question || ""),
-          options: Array.isArray(f.options)
-            ? f.options
-                .filter((o: any) => String(o ?? "").trim() !== "")
-                .map((o: any) => formatMathAndChemistryLatex(String(o)))
-            : [],
-          correctIndex: typeof f.correctIndex === "number" ? f.correctIndex : -1,
-          explanation: formatMathAndChemistryLatex(f.explanation || ""),
-          importantFact: f.importantFact ? formatMathAndChemistryLatex(f.importantFact) : "",
-          assertion: f.assertion ? formatMathAndChemistryLatex(f.assertion) : undefined,
-          reason: f.reason ? formatMathAndChemistryLatex(f.reason) : undefined,
-          matchTable: f.matchTable,
-          table: f.table || f.tableData,
-        }));
-      }
-    }
-    throw new Error("Failed to receive formatted question structure from server.");
-  } catch (error: any) {
-    console.warn("AI formatting API endpoint unavailable, attempting direct client AI fallback:", error);
-    try {
-      const { getActiveAICredentials } = await import("./aiTutorService");
-      const creds = getActiveAICredentials();
-      if (creds.configured && creds.apiKey) {
-        const { executeAICompletion } = await import("./aiProviderService");
-        const prompt = `You are an expert exam question parser for competitive examinations (RPSC, RSMSSB, Disha PYQ).
+    const { getActiveAICredentials } = await import("./aiTutorService");
+    const creds = getActiveAICredentials();
+    if (creds.configured && creds.apiKey) {
+      const { executeAICompletion } = await import("./aiProviderService");
+      const prompt = `You are an expert exam question parser for competitive examinations (RPSC, RSMSSB, Disha PYQ).
 Convert the following text into standard structured MCQ JSON format.
 Identify question type accurately: "single_correct", "statement_based", "assertion_reason", "match_following", "table_based", "math".
 Return a valid JSON array only:
@@ -89,39 +47,43 @@ Return a valid JSON array only:
 ]
 Text to parse:
 ${rawText}`;
-        const aiResponse = await executeAICompletion({
-          prompt,
-          provider: creds.provider,
-          apiKey: creds.apiKey,
-          model: creds.model || (creds.provider === "gemini" ? "gemini-flash-lite-latest" : undefined),
-          jsonMode: true,
-        });
+      const aiResponse = await executeAICompletion({
+        prompt,
+        provider: creds.provider,
+        apiKey: creds.apiKey,
+        model: creds.model || (creds.provider === "gemini" ? "gemini-flash-lite-latest" : undefined),
+        jsonMode: true,
+        queryType: "ai_import",
+      });
 
-        const jsonMatch = aiResponse.match(/\[\s*\{[\s\S]*\}\s*\]/);
-        if (jsonMatch) {
-          const parsed = JSON.parse(jsonMatch[0]);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((item: any) => ({
-              questionType: item.type || item.questionType || "single_correct",
-              type: item.type || item.questionType || "single_correct",
-              text: formatMathAndChemistryLatex(item.text || item.question || ""),
-              options: Array.isArray(item.options) ? item.options.map(String).map(formatMathAndChemistryLatex) : [],
-              correctIndex: typeof item.correctIndex === "number" ? item.correctIndex : 0,
-              explanation: formatMathAndChemistryLatex(item.explanation || ""),
-              statements: item.statements,
-              assertion: item.assertion,
-              reason: item.reason,
-              matchTable: item.matchTable,
-              table: item.table,
-            }));
-          }
+      const jsonMatch = aiResponse.match(/\[\s*\{[\s\S]*\}\s*\]/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item: any) => ({
+            questionType: item.type || item.questionType || "single_correct",
+            type: item.type || item.questionType || "single_correct",
+            text: formatMathAndChemistryLatex(item.text || item.question || ""),
+            options: Array.isArray(item.options)
+              ? item.options.filter((o: any) => String(o ?? "").trim() !== "").map((o: any) => formatMathAndChemistryLatex(String(o)))
+              : [],
+            correctIndex: typeof item.correctIndex === "number" ? item.correctIndex : 0,
+            explanation: formatMathAndChemistryLatex(item.explanation || ""),
+            importantFact: item.importantFact ? formatMathAndChemistryLatex(item.importantFact) : "",
+            statements: item.statements,
+            assertion: item.assertion ? formatMathAndChemistryLatex(item.assertion) : undefined,
+            reason: item.reason ? formatMathAndChemistryLatex(item.reason) : undefined,
+            matchTable: item.matchTable,
+            table: item.table || item.tableData,
+          }));
         }
       }
-    } catch (directAiErr) {
-      console.warn("Direct client AI parse notice:", directAiErr);
     }
-    return [formatQuestionClientLocally(rawText)];
+  } catch (directAiErr) {
+    console.warn("AI question formatting notice, falling back to local parser:", directAiErr);
   }
+
+  return [formatQuestionClientLocally(rawText)];
 }
 
 /**

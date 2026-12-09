@@ -133,26 +133,29 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
     }));
     setTestResult(null);
 
-    // Fetch models if available
-    try {
-      const endpoint = provider === "gemini" ? "/api/gemini/models" : provider === "groq" ? "/api/groq/models" : null;
-      if (endpoint) {
-        const headers: Record<string, string> = {};
-        if (newConfig.apiKey && !newConfig.apiKey.includes("••••")) {
-          if (provider === "gemini") headers["x-gemini-api-key"] = newConfig.apiKey;
-          if (provider === "groq") headers["Authorization"] = `Bearer ${newConfig.apiKey}`;
-        }
-        
-        const res = await fetch(endpoint, { headers });
+    // Fetch live models via secure ai-gateway admin action when supported
+    if (provider === "gemini" || provider === "groq") {
+      try {
+        const headers = await getAdminHeaders();
+        const gatewayUrl = await getAiGatewayUrl();
+        const res = await fetch(gatewayUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            action: "list_provider_models",
+            provider,
+            ...(newConfig.apiKey && !newConfig.apiKey.includes("••••") ? { apiKey: newConfig.apiKey.trim() } : {}),
+          }),
+        });
         if (res.ok) {
-          const remoteModels = await res.json();
-          if (Array.isArray(remoteModels) && remoteModels.length > 0) {
-            setAvailableModels(remoteModels);
+          const data = await res.json().catch(() => null);
+          if (Array.isArray(data?.models) && data.models.length > 0) {
+            setAvailableModels(data.models);
           }
         }
+      } catch (err) {
+        console.warn(`Failed to fetch models for ${provider}:`, err);
       }
-    } catch (err) {
-      console.warn(`Failed to fetch models for ${provider}:`, err);
     }
   };
 
@@ -379,7 +382,6 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
         console.warn("[Admin ApiSettingsModal] Local config save notice:", err);
       }
 
-      console.log("[Admin ApiSettingsModal] API key saved successfully.");
       await onSaved();
       onClose();
     } catch (e: any) {

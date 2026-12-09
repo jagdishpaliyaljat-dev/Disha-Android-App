@@ -195,10 +195,10 @@ describe('Task 1: Native Android Stability', () => {
       expect(config).toContain('www.dishapyq.online');
     });
 
-    it('uses standard Google account picker style so all device Gmail accounts appear', () => {
+    it('keeps Google OAuth bottom picker removed and preserves native PasswordVault flow', () => {
       const mobileAuthPath = path.resolve(import.meta.dirname, '../src/utils/mobileAuthService.ts');
       const content = fs.readFileSync(mobileAuthPath, 'utf8');
-      expect(content).toContain("style: 'standard'");
+      expect(content).toContain('PasswordVault');
       expect(content).not.toContain("style: 'bottom'");
     });
   });

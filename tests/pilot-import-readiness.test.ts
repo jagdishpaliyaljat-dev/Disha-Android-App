@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 describe('Pilot Curriculum Import Readiness & Validation Suite', () => {
-  const pilotDataPath = path.resolve(process.cwd(), 'pilots/sample_pilot_import.json');
+  const pilotDataPath = path.resolve(process.cwd(), 'tests/fixtures/sample_pilot_import.json');
   const pilotData = JSON.parse(fs.readFileSync(pilotDataPath, 'utf8'));
 
   test('PILOT-01: Scope validation matches exactly 1 Subject, 2 Chapters, 4 Topics, 10 MCQs', () => {

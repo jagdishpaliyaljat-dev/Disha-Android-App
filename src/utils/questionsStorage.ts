@@ -402,6 +402,12 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
 
       const { reconciledQuestions } = resolveCanonicalForeignKeys(nextQs, nextSubs, nextChs, nextTops);
 
+      if (storeSaveGeneration !== hydrationStartGeneration) {
+        return Object.assign({}, inMemoryQuestionsStore, {
+          __restoredFromIdb: restored,
+          __restoredQuestionCount: restoredCount,
+        });
+      }
       inMemoryQuestionsStore = {
         ...current,
         customSubjects: nextSubs,
@@ -472,6 +478,12 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             v5Tops.length ? v5Tops : (current.customTopics || [])
           );
 
+          if (storeSaveGeneration !== hydrationStartGeneration) {
+            return Object.assign({}, inMemoryQuestionsStore, {
+              __restoredFromIdb: restored,
+              __restoredQuestionCount: restoredCount,
+            });
+          }
           inMemoryQuestionsStore = {
             ...current,
             customSubjects: v5Subs.length ? v5Subs : current.customSubjects,
@@ -491,7 +503,10 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
     }
 
     // Hydrate directly from Supabase if configured or incomplete (< 5000 questions)
-    if ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000) {
+    if (
+      storeSaveGeneration === hydrationStartGeneration &&
+      ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
+    ) {
       try {
         const { isSupabaseConfigured } = await import("../lib/supabase");
         if (isSupabaseConfigured()) {
@@ -608,9 +623,10 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
 }
 
 // Load user custom questions store from localStorage (with automatic IndexedDB fallback)
-export function loadUserQuestionsStore(): UserQuestionsStore {
+export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boolean }): UserQuestionsStore {
+  const skipBg = options?.skipBackgroundHydration === true;
   if (isMemoryStoreHydrated) {
-    if ((inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) === 0 && !isIdbHydrationPending) {
+    if (!skipBg && (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) === 0 && !isIdbHydrationPending) {
       isIdbHydrationPending = true;
       hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
         isIdbHydrationPending = false;
@@ -622,7 +638,7 @@ export function loadUserQuestionsStore(): UserQuestionsStore {
     const raw = safeGetLocalStorageItem(USER_QUESTIONS_KEY);
     if (!raw) {
       isMemoryStoreHydrated = true;
-      if (!isIdbHydrationPending) {
+      if (!skipBg && !isIdbHydrationPending) {
         isIdbHydrationPending = true;
         hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
           isIdbHydrationPending = false;
@@ -662,7 +678,7 @@ export function loadUserQuestionsStore(): UserQuestionsStore {
     inMemoryQuestionsStore = effective;
     isMemoryStoreHydrated = true;
 
-    if (!isIdbHydrationPending && !hasAttemptedIdbHydration) {
+    if (!skipBg && !isIdbHydrationPending && !hasAttemptedIdbHydration) {
       isIdbHydrationPending = true;
       hasAttemptedIdbHydration = true;
       hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
@@ -1167,7 +1183,7 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
   const logStateKey = `${allActive.length}-${finalActive.length}-${activeBaseQuestions.length}-${activeCustomQuestions.length}-${activeCachedQuestions.length}`;
   if (logStateKey !== lastLoggedCombinedState && (allActive.length > 0 || finalActive.length > 0)) {
     lastLoggedCombinedState = logStateKey;
-    console.log(`[getCombinedChapters] Total: ${allActive.length}, Deduped: ${finalActive.length}, Base: ${activeBaseQuestions.length}, Custom: ${activeCustomQuestions.length}, Cached: ${activeCachedQuestions.length}`);
+    console.info(`[getCombinedChapters] Total: ${allActive.length}, Deduped: ${finalActive.length}, Base: ${activeBaseQuestions.length}, Custom: ${activeCustomQuestions.length}, Cached: ${activeCachedQuestions.length}`);
   }
 
   // Flexible topic matching helper

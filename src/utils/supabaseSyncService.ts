@@ -223,7 +223,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const subjectQuestionCounts: Record<string, number> = {};
 
       const { loadUserQuestionsStore } = await import("./questionsStorage");
-      const currentQuestionsStore = loadUserQuestionsStore();
+      const currentQuestionsStore = loadUserQuestionsStore({ skipBackgroundHydration: true });
       const deletedQSet = new Set(currentQuestionsStore.deletedQuestionIds || []);
       const deletedSubSet = new Set(currentQuestionsStore.deletedSubjectIds || []);
       const deletedChapSet = new Set(currentQuestionsStore.deletedChapterIds || []);
@@ -954,6 +954,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
 function isUserDraftOrCustom(item: { id?: string; isUserAdded?: boolean; syncStatus?: string } | null | undefined): boolean {
   if (!item) return false;
   if (item.isUserAdded === true || item.syncStatus === 'pending') return true;
+  if (item.isUserAdded === false && item.syncStatus !== 'pending') return false;
   const id = String(item.id || '');
   return id.startsWith('draft-') || id.startsWith('qa-') || id.startsWith('qa_') || id.includes('admin_crud') || id.startsWith('subj-') || id.startsWith('custom-');
 }
@@ -2340,9 +2341,11 @@ export async function moveQuestionsInSupabase(
 
 export async function recordStudentAttempt(attempt: {
   id?: string;
+  idempotencyKey?: string;
   userId?: string;
   topicId?: string;
   subjectId?: string;
+  mode?: "practice" | "test" | "pyq";
   score: number;
   totalQuestions: number;
   answers: Record<string, any>;
@@ -2365,6 +2368,9 @@ export async function recordStudentAttempt(attempt: {
       : null;
 
     const isValidUUID = Boolean(attempt.id && UUID_REGEX.test(attempt.id));
+    const existingMeta = (attempt.answers && typeof attempt.answers._student_meta === "object")
+      ? attempt.answers._student_meta
+      : {};
     const row: any = {
       ...(isValidUUID ? { id: attempt.id } : {}),
       user_id: validUserId,
@@ -2372,9 +2378,12 @@ export async function recordStudentAttempt(attempt: {
       subject_id: attempt.subjectId || null,
       score: attempt.score,
       total_questions: attempt.totalQuestions,
+      ...(attempt.idempotencyKey && validUserId ? { idempotency_key: attempt.idempotencyKey } : {}),
       answers: {
         ...(attempt.answers || {}),
         _student_meta: {
+          ...existingMeta,
+          ...(attempt.mode ? { mode: attempt.mode } : {}),
           clientUserId: attempt.userId || "anonymous",
           recordedAt: new Date().toISOString()
         }
@@ -2382,12 +2391,13 @@ export async function recordStudentAttempt(attempt: {
       time_spent_seconds: attempt.timeSpentSeconds
     };
 
-    // Idempotent write: If client supplied a valid UUID, upsert safely
+    // Idempotent write: If client supplied a valid UUID, upsert safely;
+    // if idempotency_key triggers unique constraint (23505), treat as already recorded.
     const { error } = isValidUUID
       ? await supabase.from("attempts").upsert(row, { onConflict: "id" })
       : await supabase.from("attempts").insert(row);
 
-    if (error) {
+    if (error && error.code !== "23505") {
       console.warn("[Supabase] Attempt sync error:", error.message);
     }
   } catch (e: any) {

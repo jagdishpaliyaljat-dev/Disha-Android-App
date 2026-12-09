@@ -241,6 +241,23 @@ export interface TestKeyResult {
   };
 }
 
+export interface AICompletionUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+}
+
+export interface AICompletionMetadata {
+  provider?: string;
+  model?: string;
+  usage?: AICompletionUsage;
+  serverTelemetryLogged?: boolean;
+}
+
+export interface AICompletionResult extends AICompletionMetadata {
+  text: string;
+}
+
 export interface ExecuteAICallParams {
   provider: AIProvider;
   apiKey: string;
@@ -249,8 +266,13 @@ export interface ExecuteAICallParams {
   systemPrompt?: string;
   temperature?: number;
   jsonMode?: boolean;
+  queryType?: string;
+  purpose?: string;
+  idempotencyKey?: string;
+  signal?: AbortSignal;
   onRetry?: (failingKey: string) => Promise<{ apiKey: string; model?: string } | null>;
   onChunk?: (chunkText: string, accumulatedText: string) => void;
+  onMetadata?: (meta: AICompletionMetadata) => void;
   timeoutMs?: number;
 }
 
@@ -800,15 +822,20 @@ export async function executeAICompletion({
   systemPrompt,
   temperature = 0.2,
   jsonMode = false,
+  queryType,
+  purpose,
+  idempotencyKey,
+  signal,
   onRetry,
   onChunk,
+  onMetadata,
   timeoutMs,
 }: ExecuteAICallParams): Promise<string> {
     let currentKey = apiKey.trim();
   let currentModel = model?.trim() || PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "default";
   
   const DEFAULT_TIMEOUT = 18000;
-  const GATEWAY_TIMEOUT = 20000;
+  const GATEWAY_TIMEOUT = 24000;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -836,6 +863,7 @@ export async function executeAICompletion({
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${authKey}`,
               },
+              signal,
               body: JSON.stringify(body),
             }),
             DEFAULT_TIMEOUT,
@@ -848,7 +876,9 @@ export async function executeAICompletion({
           }
 
           const data = await response.json();
-          return data?.choices?.[0]?.message?.content || "";
+          const text = data?.choices?.[0]?.message?.content || "";
+          onMetadata?.({ provider: "cliproxy", model: targetModel, serverTelemetryLogged: false });
+          return text;
         }
 
         case "gemini": {
@@ -861,13 +891,29 @@ export async function executeAICompletion({
                 authToken = data.session.access_token;
               }
             } catch {}
+            const wantsStream = Boolean(onChunk) && !jsonMode;
             const headers: Record<string, string> = {
               "Content-Type": "application/json",
               apikey: SUPABASE_ANON_KEY,
               Authorization: `Bearer ${authToken}`,
+              ...(wantsStream ? { Accept: "text/event-stream" } : {}),
             };
 
             const gatewayController = new AbortController();
+            const onExternalAbort = () => {
+              try {
+                gatewayController.abort((signal as any)?.reason || new Error("Request aborted"));
+              } catch {
+                gatewayController.abort();
+              }
+            };
+            if (signal) {
+              if (signal.aborted) {
+                onExternalAbort();
+              } else {
+                signal.addEventListener("abort", onExternalAbort, { once: true });
+              }
+            }
             const gatewayMs = timeoutMs || GATEWAY_TIMEOUT;
             const gatewayTimer = setTimeout(() => gatewayController.abort(new Error("AI gateway timed out")), gatewayMs + 250);
             let proxyRes: Response;
@@ -884,31 +930,106 @@ export async function executeAICompletion({
                     model: currentModel,
                     temperature,
                     jsonMode,
+                    stream: wantsStream,
+                    ...(queryType ? { queryType } : {}),
+                    ...(purpose ? { purpose } : {}),
+                    ...(idempotencyKey ? { idempotencyKey } : {}),
                   }),
                 }),
                 gatewayMs,
                 "AI Gateway request timed out."
               );
+
+              if (!proxyRes.ok) {
+                const proxyData = await proxyRes.json().catch(() => ({}));
+                if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
+                  throw new Error("NO_API_KEY");
+                }
+                throw new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
+              }
+
+              const contentType = String(proxyRes.headers.get("content-type") || "").toLowerCase();
+              if (wantsStream && contentType.includes("text/event-stream") && proxyRes.body) {
+                const reader = proxyRes.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                let accumulated = "";
+                let doneMeta: AICompletionMetadata | null = null;
+                let streamErr: string | null = null;
+
+                try {
+                  while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split(/\r?\n/);
+                    buffer = lines.pop() ?? "";
+                    for (const line of lines) {
+                      const trimmed = line.trim();
+                      if (!trimmed || !trimmed.startsWith("data:")) continue;
+                      const dataStr = trimmed.slice(5).trim();
+                      if (!dataStr || dataStr === "[DONE]") continue;
+                      try {
+                        const evt = JSON.parse(dataStr);
+                        if (evt?.type === "delta" && typeof evt.text === "string") {
+                          accumulated += evt.text;
+                          onChunk?.(evt.text, accumulated);
+                        } else if (evt?.type === "done") {
+                          if (!accumulated && typeof evt.text === "string") {
+                            accumulated = evt.text;
+                            onChunk?.(evt.text, evt.text);
+                          }
+                          doneMeta = {
+                            provider: evt.provider,
+                            model: evt.model,
+                            usage: evt.usage,
+                            serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
+                          };
+                        } else if (evt?.type === "error") {
+                          streamErr = String(evt.error || "AI stream failed");
+                        }
+                      } catch {}
+                    }
+                  }
+                } finally {
+                  try {
+                    reader.releaseLock();
+                  } catch {}
+                }
+
+                if (streamErr && !accumulated.trim()) {
+                  throw new Error(streamErr);
+                }
+                if (doneMeta) {
+                  onMetadata?.(doneMeta);
+                }
+                if (accumulated.trim()) {
+                  return accumulated;
+                }
+                throw new Error("Empty response from AI Gateway");
+              }
+
+              const proxyData = await proxyRes.json().catch(() => ({}));
+              const text = String(proxyData?.text || "");
+              onMetadata?.({
+                provider: proxyData?.provider,
+                model: proxyData?.model,
+                usage: proxyData?.usage,
+                serverTelemetryLogged: Boolean(proxyData?.serverTelemetryLogged),
+              });
+              if (onChunk && text) {
+                onChunk(text, text);
+              }
+              if (text.trim()) {
+                return text;
+              }
+              throw new Error("Empty response from AI Gateway");
             } finally {
               clearTimeout(gatewayTimer);
-            }
-
-            const proxyData = await proxyRes.json().catch(() => ({}));
-            if (!proxyRes.ok) {
-              if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
-                throw new Error("NO_API_KEY");
+              if (signal) {
+                signal.removeEventListener("abort", onExternalAbort);
               }
-              throw new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
             }
-
-            const text = String(proxyData?.text || "");
-            if (onChunk && text) {
-              onChunk(text, text);
-            }
-            if (text.trim()) {
-              return text;
-            }
-            throw new Error("Empty response from AI Gateway");
           }
 
           const client = new GoogleGenAI({
@@ -1184,5 +1305,23 @@ export async function executeAICompletion({
     }
   }
   throw new Error("Max retries exceeded");
+}
+
+export async function executeAICompletionWithMeta(params: ExecuteAICallParams): Promise<AICompletionResult> {
+  let meta: AICompletionMetadata = {};
+  const text = await executeAICompletion({
+    ...params,
+    onMetadata: (m) => {
+      meta = m;
+      params.onMetadata?.(m);
+    },
+  });
+  return {
+    text,
+    provider: meta.provider || params.provider,
+    model: meta.model || params.model,
+    usage: meta.usage,
+    serverTelemetryLogged: meta.serverTelemetryLogged,
+  };
 }
 

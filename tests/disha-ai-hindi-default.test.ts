@@ -7,6 +7,10 @@ import {
   askDishaAITutor,
   explainQuestionWithAI,
   formatFriendlyAIError,
+  buildStudentLiveContext,
+  loadTutorChatHistory,
+  saveTutorChatHistory,
+  clearTutorChatHistory,
 } from "../src/utils/aiTutorService";
 import { Question } from "../src/types";
 
@@ -111,5 +115,43 @@ describe("Disha AI Tutor — Default Hindi & Detailed Explanations", () => {
     );
     // ApiSettingsModal must stack above DishaAITutorModal (z-[250])
     expect(apiSettingsSrc).toContain("z-[260]");
+  });
+
+  it("buildStudentLiveContext includes actual recent wrong questions and persists tutor chat history cleanly", () => {
+    const wrongQ: Question = {
+      id: "q_wrong_1",
+      text: "राजस्थान का क्षेत्रफल कितना है?",
+      options: ["3,42,239 वर्ग किमी", "3,28,726 वर्ग किमी", "2,42,239 वर्ग किमी", "4,42,239 वर्ग किमी"],
+      correctIndex: 0,
+    };
+    const ctx = buildStudentLiveContext({
+      questions: [wrongQ],
+      progressStore: {
+        q_wrong_1: {
+          status: "wrong",
+          stage: 0,
+          nextReviewAt: "2026-12-10",
+          wrongCount: 1,
+          bookmarked: false,
+          lastAnsweredAt: "2026-12-09T10:00:00Z",
+        },
+      },
+    });
+    expect(ctx).toContain("हाल के गलत प्रश्न");
+    expect(ctx).toContain("राजस्थान का क्षेत्रफल कितना है?");
+    expect(ctx).toContain("3,42,239 वर्ग किमी");
+
+    saveTutorChatHistory(
+      [
+        { id: "u1", role: "user", content: "Hi", timestamp: "10:00" },
+        { id: "e1", role: "assistant", content: "err", timestamp: "10:00" },
+      ].map((m) => (m.id === "e1" ? { ...m, id: "ai_err_1" } : m)),
+      "u_test"
+    );
+    const loaded = loadTutorChatHistory("u_test");
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0].id).toBe("u1");
+    clearTutorChatHistory("u_test");
+    expect(loadTutorChatHistory("u_test")).toHaveLength(0);
   });
 });

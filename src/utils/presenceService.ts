@@ -5,7 +5,9 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export interface LivePresenceUser {
   visitorId: string;
+  userId?: string;
   device: "mobile" | "desktop";
+  platform?: "app" | "web";
   page: string;
   onlineAt: string;
   isLoggedIn: boolean;
@@ -18,8 +20,23 @@ export interface LivePresenceSummary {
   onlineCount: number;
   mobileCount: number;
   desktopCount: number;
+  appCount: number;
+  webCount: number;
   pageBreakdown: Record<string, number>;
   activeUsers: LivePresenceUser[];
+}
+
+function isNativeAppRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return Boolean((window as any).Capacitor?.isNativePlatform?.());
+  } catch {
+    return false;
+  }
+}
+
+function isTabVisible(): boolean {
+  return typeof document === "undefined" || document.visibilityState === "visible";
 }
 
 const PRESENCE_CHANNEL_NAME = "disha_live_presence_pulse";
@@ -38,8 +55,11 @@ export function summarizePresenceState(
   state: Record<string, any>
 ): LivePresenceSummary {
   const users: LivePresenceUser[] = [];
+  const seenStudentKeys = new Set<string>();
   let mobile = 0;
   let desktop = 0;
+  let app = 0;
+  let web = 0;
   const pages: Record<string, number> = {};
 
   Object.values(state).forEach((presences: any) => {
@@ -51,9 +71,21 @@ export function summarizePresenceState(
       ) as LivePresenceUser | undefined;
       if (!user) return;
 
+      // Deduplicate multi-tab sessions for the same student account
+      const dedupeKey = (user.userId || user.visitorId || "").trim();
+      if (dedupeKey) {
+        if (seenStudentKeys.has(dedupeKey)) return;
+        seenStudentKeys.add(dedupeKey);
+      }
+
       users.push(user);
       if (user.device === "desktop") desktop++;
       else mobile++;
+
+      if (user.platform === "app") app++;
+      else if (user.platform === "web") web++;
+      else if (user.device === "desktop") web++;
+      else app++;
 
       const readablePage = user.page || "Home";
       pages[readablePage] = (pages[readablePage] || 0) + 1;
@@ -64,6 +96,8 @@ export function summarizePresenceState(
     onlineCount: users.length,
     mobileCount: mobile,
     desktopCount: desktop,
+    appCount: app,
+    webCount: web,
     pageBreakdown: pages,
     activeUsers: users,
   };
@@ -78,6 +112,8 @@ function calculatePresenceSummary(channel: RealtimeChannel): LivePresenceSummary
       onlineCount: 0,
       mobileCount: 0,
       desktopCount: 0,
+      appCount: 0,
+      webCount: 0,
       pageBreakdown: {},
       activeUsers: [],
     };
@@ -123,7 +159,7 @@ function getOrCreatePresenceChannel(): RealtimeChannel | null {
       .on("presence", { event: "leave" }, () => notifyAdminListeners());
 
     channel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED" && currentTrackedPayload) {
+      if (status === "SUBSCRIBED" && currentTrackedPayload && isTabVisible()) {
         try {
           await channel.track(currentTrackedPayload);
         } catch (err) {
@@ -156,11 +192,20 @@ export function initStudentPresence(info?: {
 
   const visitorId = getVisitorId();
   const device = getDeviceCategory();
+  const platform: "app" | "web" = isNativeAppRuntime() ? "app" : "web";
   const currentProfile = loadUserProfile();
+  const profileId =
+    currentProfile?.id &&
+    currentProfile.id !== "student_default" &&
+    !String(currentProfile.id).startsWith("guest_")
+      ? currentProfile.id
+      : undefined;
 
   currentTrackedPayload = {
     visitorId,
+    userId: profileId,
     device,
+    platform,
     page: info?.page || window.location.pathname || "Home",
     onlineAt: new Date().toISOString(),
     isLoggedIn: Boolean(info?.isLoggedIn),
@@ -170,7 +215,7 @@ export function initStudentPresence(info?: {
   };
 
   const channel = getOrCreatePresenceChannel();
-  if (channel && channel.state === "joined") {
+  if (channel && channel.state === "joined" && isTabVisible()) {
     channel.track(currentTrackedPayload).catch(() => {});
   }
 
@@ -195,20 +240,33 @@ export function initStudentPresence(info?: {
  * Updates the current student's active page in presence tracking (on SPA route change)
  */
 export function updateStudentPresencePage(newPage: string): void {
+  const currentProfile = loadUserProfile();
+  const profileId =
+    currentProfile?.id &&
+    currentProfile.id !== "student_default" &&
+    !String(currentProfile.id).startsWith("guest_")
+      ? currentProfile.id
+      : undefined;
+
   if (!currentTrackedPayload) {
     currentTrackedPayload = {
       visitorId: getVisitorId(),
+      userId: profileId,
       device: getDeviceCategory(),
+      platform: isNativeAppRuntime() ? "app" : "web",
       page: newPage,
       onlineAt: new Date().toISOString(),
       isLoggedIn: false,
-      isAdmin: isUserAdmin(loadUserProfile()),
+      isAdmin: isUserAdmin(currentProfile),
     };
   } else {
     currentTrackedPayload.page = newPage;
+    if (profileId && !currentTrackedPayload.userId) {
+      currentTrackedPayload.userId = profileId;
+    }
   }
 
-  if (sharedPresenceChannel && sharedPresenceChannel.state === "joined") {
+  if (sharedPresenceChannel && sharedPresenceChannel.state === "joined" && isTabVisible()) {
     sharedPresenceChannel.track(currentTrackedPayload).catch(() => {});
   }
 }
@@ -227,6 +285,8 @@ export function subscribeToAdminLivePresence(
     onlineCount: 0,
     mobileCount: 0,
     desktopCount: 0,
+    appCount: 0,
+    webCount: 0,
     pageBreakdown: {},
     activeUsers: [],
   };

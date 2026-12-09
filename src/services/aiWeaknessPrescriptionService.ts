@@ -370,6 +370,7 @@ Return strictly valid JSON only:
 }`;
 
     const startTime = Date.now();
+    let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
     try {
       const completionText = await executeAICompletion({
         provider: credentials.provider,
@@ -378,18 +379,25 @@ Return strictly valid JSON only:
         prompt,
         temperature: 0.2,
         jsonMode: true,
-        timeoutMs: 8000,
+        queryType: "exam_strategy",
+        timeoutMs: 10000,
+        onMetadata: (m) => {
+          resolvedMeta = m;
+        },
       });
 
       const latencyMs = Date.now() - startTime;
       recordAIUsage({
-        provider: credentials.provider,
-        model: credentials.model,
-        queryType: "doubt",
+        provider: resolvedMeta.provider || credentials.provider,
+        model: resolvedMeta.model || credentials.model,
+        queryType: "exam_strategy",
         prompt: "Student AI Weakness Prescription",
         response: completionText,
+        inputTokens: resolvedMeta.usage?.inputTokens,
+        outputTokens: resolvedMeta.usage?.outputTokens,
         latencyMs,
         status: "success",
+        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
       });
 
       const jsonMatch = completionText.match(/\{[\s\S]*\}/);

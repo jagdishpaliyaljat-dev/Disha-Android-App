@@ -68,12 +68,17 @@ const MODEL_PRICING: Record<string, { inputPerM: number; outputPerM: number }> =
   "gemini-3.5-flash-lite": { inputPerM: 0.075, outputPerM: 0.30 },
   "gemini-3.8-flash": { inputPerM: 0.15, outputPerM: 0.60 },
   "gemini-3.1-flash-lite": { inputPerM: 0.075, outputPerM: 0.30 },
-  "gemini-2.5-flash": { inputPerM: 0.075, outputPerM: 0.30 },
+  "gemini-2.5-flash": { inputPerM: 0.15, outputPerM: 0.60 },
   "gemini-2.5-pro": { inputPerM: 1.25, outputPerM: 5.00 },
   "gpt-4o-mini": { inputPerM: 0.15, outputPerM: 0.60 },
   "gpt-4o": { inputPerM: 2.50, outputPerM: 10.00 },
+  "claude-3-5-haiku-20241022": { inputPerM: 0.80, outputPerM: 4.00 },
+  "claude-3-5-sonnet-20241022": { inputPerM: 3.00, outputPerM: 15.00 },
+  "claude-3-7-sonnet-20250219": { inputPerM: 3.00, outputPerM: 15.00 },
   "deepseek/deepseek-chat": { inputPerM: 0.14, outputPerM: 0.28 },
+  "deepseek/deepseek-r1": { inputPerM: 0.55, outputPerM: 2.19 },
   "llama-3.3-70b-versatile": { inputPerM: 0.59, outputPerM: 0.79 },
+  "llama-3.1-8b-instant": { inputPerM: 0.05, outputPerM: 0.08 },
   default: { inputPerM: 0.10, outputPerM: 0.40 },
 };
 
@@ -116,6 +121,7 @@ export function recordAIUsage(record: {
   outputChars?: number;
   promptSnippet?: string;
   responseSnippet?: string;
+  skipCloudInsert?: boolean;
 }): AIUsageRecord {
   const profile = loadUserProfile();
   const userName = profile?.full_name || profile?.name || "Student";
@@ -169,8 +175,8 @@ export function recordAIUsage(record: {
     console.warn("[aiUsageTracker] Failed to save log:", err);
   }
 
-  // Asynchronously sync to Supabase Cloud ai_telemetry table
-  if (isSupabaseConfigured()) {
+  // Asynchronously sync to Supabase Cloud ai_telemetry table unless already logged by ai-gateway
+  if (!record.skipCloudInsert && isSupabaseConfigured()) {
     try {
       Promise.resolve(
         supabase.from("ai_telemetry").insert({

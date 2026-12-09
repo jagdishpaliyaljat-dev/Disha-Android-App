@@ -616,13 +616,30 @@ export async function setLocalMetadata(key: string, value: any): Promise<void> {
 export async function clearIndexedDB(): Promise<void> {
   if (!isIndexedDbSupported()) return;
   try {
-    const request = window.indexedDB.deleteDatabase(DB_NAME);
-    request.onsuccess = () => {
-      console.log("[IndexedDB] Cache cleared successfully.");
+    if (dbInstance) {
+      try {
+        dbInstance.close();
+      } catch {}
       dbInstance = null;
-      dbInitPromise = null;
-    };
-    request.onerror = (e) => console.error("[IndexedDB] Error clearing cache:", e);
+    }
+    dbInitPromise = null;
+
+    await new Promise<void>((resolve) => {
+      const request = window.indexedDB.deleteDatabase(DB_NAME);
+      request.onsuccess = () => {
+        console.info("[IndexedDB] Cache cleared successfully.");
+        dbInstance = null;
+        dbInitPromise = null;
+        resolve();
+      };
+      request.onerror = (e) => {
+        console.error("[IndexedDB] Error clearing cache:", e);
+        resolve();
+      };
+      request.onblocked = () => {
+        resolve();
+      };
+    });
   } catch (err) {
     console.error("[IndexedDB] Exception clearing cache:", err);
   }

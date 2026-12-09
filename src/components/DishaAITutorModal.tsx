@@ -18,6 +18,9 @@ import {
   Target,
   ClipboardCheck,
   Calendar,
+  Copy,
+  Check,
+  Square,
 } from "lucide-react";
 import { DishaAIIcon } from "./DishaAIIcon";
 import { Question, Chapter, Subject, ProgressStore, PerformanceStore, MCQSession } from "../types";
@@ -25,7 +28,10 @@ import {
   ChatMessage, 
   askDishaAITutor, 
   explainQuestionWithAI, 
-  formatFriendlyAIError 
+  formatFriendlyAIError,
+  loadTutorChatHistory,
+  saveTutorChatHistory,
+  clearTutorChatHistory,
 } from "../utils/aiTutorService";
 import {
   diagnoseStudentWeaknesses,
@@ -39,7 +45,7 @@ import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/pre
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { loadProgressFromStorage } from "../utils/storage";
-import { loadSmartTestHistory } from "../utils/performanceStorage";
+import { loadSmartTestHistory, loadPerformanceStore } from "../utils/performanceStorage";
 import { showAppToast } from "../utils/adminToast";
 
 interface DishaAITutorModalProps {
@@ -86,23 +92,60 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activeAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!isOpen && activeTypeTimerRef.current) {
-      clearInterval(activeTypeTimerRef.current);
-      activeTypeTimerRef.current = null;
+    if (!isOpen) {
+      if (activeTypeTimerRef.current) {
+        clearInterval(activeTypeTimerRef.current);
+        activeTypeTimerRef.current = null;
+      }
+      if (activeAbortRef.current) {
+        try {
+          activeAbortRef.current.abort();
+        } catch {}
+        activeAbortRef.current = null;
+      }
     }
   }, [isOpen]);
+
+  // Hydrate persisted chat history when opening without a specific context question
+  useEffect(() => {
+    if (isOpen && !contextQuestion) {
+      const profile = loadUserProfile();
+      const uid = profile?.id || (profile as any)?.uid || "guest";
+      const saved = loadTutorChatHistory(uid);
+      if (saved.length > 0 && messages.length === 0) {
+        setMessages(saved);
+      }
+    }
+  }, [isOpen, contextQuestion]);
+
+  // Persist chat history whenever messages change (skip standalone contextQuestion sessions)
+  useEffect(() => {
+    if (!contextQuestion && messages.length > 0) {
+      const profile = loadUserProfile();
+      const uid = profile?.id || (profile as any)?.uid || "guest";
+      saveTutorChatHistory(messages, uid);
+    }
+  }, [messages, contextQuestion]);
 
   useEffect(() => {
     return () => {
       if (activeTypeTimerRef.current) {
         clearInterval(activeTypeTimerRef.current);
         activeTypeTimerRef.current = null;
+      }
+      if (activeAbortRef.current) {
+        try {
+          activeAbortRef.current.abort();
+        } catch {}
+        activeAbortRef.current = null;
       }
     };
   }, []);
@@ -115,7 +158,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       .replace(/राजस्थान प्रतियोगी परीक्षाएं/g, "Rajasthan Competitive Exams")
       .trim() || "RPSC / RSMSSB";
     const effectiveProgress = progressStore || loadProgressFromStorage() || {};
-    const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress);
+    const perfStore = loadPerformanceStore();
+    const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
     const testHistory = loadSmartTestHistory().filter((t) => t && t.status === "completed");
     const lastTest = testHistory.length > 0 ? testHistory[testHistory.length - 1] : null;
     const weakTopics = [...diagnosis.criticalWeakTopics, ...diagnosis.borderlineTopics].slice(0, 3);
@@ -148,6 +192,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   useEffect(() => {
     if (isOpen && contextQuestion) {
       let isCancelled = false;
+      const profile = loadUserProfile();
+      const access = canAccess("ai_tutor", profile);
       const qText = contextQuestion.text || contextQuestion.question || "";
       const initialUserMsg: ChatMessage = {
         id: `user_${Date.now()}`,
@@ -156,32 +202,61 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
+      if (!access.allowed) {
+        const isLimit = access.reason === "daily_limit_exceeded";
+        setMessages([
+          initialUserMsg,
+          {
+            id: `ai_${Date.now()}`,
+            role: "assistant",
+            content: isLimit
+              ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
+              : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            suggestedAction: isVipProgramEnabled()
+              ? {
+                  label: "Unlock VIP Pass (from ₹10)",
+                  action: "open_premium_modal",
+                }
+              : undefined,
+          },
+        ]);
+        setIsLoading(false);
+        return;
+      }
+
       setMessages([initialUserMsg]);
       setIsLoading(true);
 
+      const abortController = new AbortController();
+      activeAbortRef.current = abortController;
       const aiMsgId = `ai_${Date.now()}`;
       let isAppended = false;
 
-      explainQuestionWithAI(contextQuestion, (_chunk, accumulated) => {
-        if (isCancelled) return;
-        if (!isAppended) {
-          isAppended = true;
-          setIsLoading(false);
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: aiMsgId,
-              role: "assistant",
-              content: accumulated,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            }
-          ]);
-        } else {
-          setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, content: accumulated } : m))
-          );
-        }
-      })
+      explainQuestionWithAI(
+        contextQuestion,
+        (_chunk, accumulated) => {
+          if (isCancelled) return;
+          if (!isAppended) {
+            isAppended = true;
+            setIsLoading(false);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: aiMsgId,
+                role: "assistant",
+                content: accumulated,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              }
+            ]);
+          } else {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === aiMsgId ? { ...m, content: accumulated } : m))
+            );
+          }
+        },
+        abortController.signal
+      )
         .then((explanation) => {
           if (isCancelled) return;
           if (!isAppended) {
@@ -194,6 +269,9 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               }
             ]);
+          }
+          if (!profile?.isPremium) {
+            trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
           }
         })
         .catch((err) => {
@@ -209,11 +287,17 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           setMessages((prev) => [...prev, errorMsg]);
         })
         .finally(() => {
+          if (activeAbortRef.current === abortController) {
+            activeAbortRef.current = null;
+          }
           if (!isCancelled) setIsLoading(false);
         });
 
       return () => {
         isCancelled = true;
+        try {
+          abortController.abort();
+        } catch {}
       };
     }
   }, [isOpen, contextQuestion]);
@@ -348,7 +432,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             },
           ]);
-        }, isPro);
+        }, isPro, profile?.id || (profile as any)?.uid);
       } catch (err) {
         console.warn("Rewarded ad trigger failed:", err);
       }
@@ -403,11 +487,13 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       const aiMsgId = `ai_${Date.now()}`;
 
       try {
+        const perfStore = loadPerformanceStore();
         const diag = diagnoseStudentWeaknesses(
           questions,
           chapters,
           subjects,
-          progressStore || {}
+          progressStore || {},
+          perfStore
         );
 
         const prescription = await generateAIWeaknessPrescription(diag);
@@ -557,8 +643,11 @@ ${stepsMarkdown}
       activeTypeTimerRef.current = typeTimer;
     };
 
+    const abortController = new AbortController();
+    activeAbortRef.current = abortController;
+
     try {
-      const history = messages.slice(-2).map((m) => ({ role: m.role, content: m.content }));
+      const history = messages.slice(-6).map((m) => ({ role: m.role, content: m.content }));
       const response = await askDishaAITutor(
         query,
         history,
@@ -566,7 +655,8 @@ ${stepsMarkdown}
           targetText = accumulated;
           startSmoothWriter();
         },
-        { questions, chapters, subjects, progressStore }
+        { questions, chapters, subjects, progressStore },
+        abortController.signal
       );
 
       const isDataQuery =
@@ -634,17 +724,55 @@ ${stepsMarkdown}
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
+      if (activeAbortRef.current === abortController) {
+        activeAbortRef.current = null;
+      }
       streamDone = true;
       setIsLoading(false);
     }
   };
 
+  const handleStopGenerating = () => {
+    triggerHaptic("light");
+    if (activeAbortRef.current) {
+      try {
+        activeAbortRef.current.abort();
+      } catch {}
+      activeAbortRef.current = null;
+    }
+    if (activeTypeTimerRef.current) {
+      clearInterval(activeTypeTimerRef.current);
+      activeTypeTimerRef.current = null;
+    }
+    setIsLoading(false);
+  };
+
+  const handleCopyMessage = async (msgId: string, text: string) => {
+    triggerHaptic("light");
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+        setCopiedId(msgId);
+        setTimeout(() => setCopiedId((prev) => (prev === msgId ? null : prev)), 1800);
+      }
+    } catch {}
+  };
+
   const handleResetChat = () => {
     triggerHaptic("light");
+    if (activeAbortRef.current) {
+      try {
+        activeAbortRef.current.abort();
+      } catch {}
+      activeAbortRef.current = null;
+    }
     if (speakingId) {
       window.speechSynthesis.cancel();
       setSpeakingId(null);
     }
+    const profile = loadUserProfile();
+    const uid = profile?.id || (profile as any)?.uid || "guest";
+    clearTutorChatHistory(uid);
     setMessages([]);
     onClearContextQuestion?.();
   };
@@ -701,7 +829,7 @@ ${stepsMarkdown}
                   const isPro = isAdFreeEntitled(profile);
                   const adStarted = await triggerRewardedAd('ai_doubts', (amount) => {
                     showAppToast(`🎉 +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
-                  }, isPro);
+                  }, isPro, profile?.id || (profile as any)?.uid);
                   if (!adStarted) {
                     showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
                   }
@@ -954,27 +1082,48 @@ ${stepsMarkdown}
                         </div>
                       )}
 
-                      {/* Audio Read-Aloud Button */}
+                      {/* Audio Read-Aloud & Copy Buttons */}
                       <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-[#31275E]/60 text-[11.5px] text-slate-400">
                         <span>{msg.timestamp}</span>
-                        <button
-                          onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] transition-colors cursor-pointer ${
-                            speakingId === msg.id ? "text-[#7045D8] dark:text-[#A78BFA] font-black" : "text-slate-500 dark:text-slate-200"
-                          }`}
-                        >
-                          {speakingId === msg.id ? (
-                            <>
-                              <VolumeX className="w-3.5 h-3.5" />
-                              <span>Stop</span>
-                            </>
-                          ) : (
-                            <>
-                              <Volume2 className="w-3.5 h-3.5" />
-                              <span>Listen</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyMessage(msg.id, msg.content)}
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
+                            title="Copy answer"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSpeak(msg.id, msg.content)}
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] transition-colors cursor-pointer ${
+                              speakingId === msg.id ? "text-[#7045D8] dark:text-[#A78BFA] font-black" : "text-slate-500 dark:text-slate-200"
+                            }`}
+                          >
+                            {speakingId === msg.id ? (
+                              <>
+                                <VolumeX className="w-3.5 h-3.5" />
+                                <span>Stop</span>
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="w-3.5 h-3.5" />
+                                <span>Listen</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -1069,14 +1218,26 @@ ${stepsMarkdown}
               className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-all"
             />
 
-            <button
-              type="submit"
-              disabled={!inputText.trim() || isLoading}
-              aria-label="Send message"
-              className="w-11 h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              <Send className="w-4.5 h-4.5" />
-            </button>
+            {isLoading ? (
+              <button
+                type="button"
+                onClick={handleStopGenerating}
+                aria-label="Stop generating"
+                title="Stop generating"
+                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                <Square className="w-4 h-4 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!inputText.trim() || isLoading}
+                aria-label="Send message"
+                className="w-11 h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              >
+                <Send className="w-4.5 h-4.5" />
+              </button>
+            )}
           </form>
         </div>
       </div>

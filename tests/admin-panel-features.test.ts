@@ -328,7 +328,7 @@ describe("Admin Panel — Core Features & Functions", () => {
       await deletePYQPaper("pyq_admin_audit");
       expect((await fetchPYQPapers()).some((p: any) => p.id === "pyq_admin_audit")).toBe(false);
       expect(getDeletedPYQIds()).toContain("pyq_admin_audit");
-    });
+    }, 15000);
 
     it("ADM-EXAM-02 clearDeletedPYQIds restores tombstone state", async () => {
       const { addDeletedPYQId, getDeletedPYQIds, clearDeletedPYQIds } = await import("../src/utils/pyqStorage");

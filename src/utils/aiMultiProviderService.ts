@@ -84,9 +84,9 @@ export const DEFAULT_PROVIDER_MODELS: Record<AIProvider, ProviderModelInfo[]> = 
   ],
   gemini: [
     { id: "gemini-flash-lite-latest", name: "gemini-flash-lite-latest", displayName: "Gemini Flash Lite (Ultra-Fast & Responsive)", badge: "Recommended" },
-    { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite", displayName: "Gemini 3.5 Flash Lite", badge: "Next-Gen" },
+    { id: "gemini-2.5-flash", name: "gemini-2.5-flash", displayName: "Gemini 2.5 Flash", badge: "Balanced" },
     { id: "gemini-flash-latest", name: "gemini-flash-latest", displayName: "Gemini Flash Latest", badge: "Standard" },
-    { id: "gemini-3.8-flash", name: "gemini-3.8-flash", displayName: "Gemini 3.8 Flash", badge: "Deep" },
+    { id: "gemini-2.0-flash", name: "gemini-2.0-flash", displayName: "Gemini 2.0 Flash", badge: "Fast" },
   ],
   openai: [
     { id: "gpt-4o-mini", name: "gpt-4o-mini", displayName: "GPT-4o Mini (Fast & Cost Efficient)", badge: "Recommended" },

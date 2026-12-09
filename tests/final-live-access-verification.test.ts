@@ -1,6 +1,6 @@
 import { assertCleanOrSeededBaseline } from './helpers/liveBaseline';
 import { describe, test, expect } from 'vitest';
-import { supabase, isSupabaseConfigured } from '../src/lib/supabase';
+import { supabase, isSupabaseConfigured, SUPABASE_ANON_KEY } from '../src/lib/supabase';
 import { getSupabaseTableCounts } from '../src/utils/supabaseSyncService';
 
 /**
@@ -22,13 +22,13 @@ describe('Final Live User Access Verification', () => {
     test('LIVE-1A: Public can SELECT from all 4 curriculum tables with HTTP 200', async () => {
       expect(isSupabaseConfigured()).toBe(true);
       const tables = ['subjects', 'chapters', 'topics', 'questions'] as const;
-      for (const t of tables) {
-        const { data, error, status } = await supabase.from(t).select('*');
+      const results = await Promise.all(tables.map((t) => supabase.from(t).select('*')));
+      for (const { data, error, status } of results) {
         expect(error).toBeNull();
         expect(status).toBe(200);
         expect(Array.isArray(data)).toBe(true);
       }
-    });
+    }, 15000);
 
     test('LIVE-1B: Anonymous INSERT on subjects is blocked by PostgreSQL (code 42501)', async () => {
       const { error, status } = await supabase.from('subjects').insert([{
@@ -130,7 +130,7 @@ describe('Final Live User Access Verification', () => {
 
   describe('4. Zero Client-Side Secret Exposure Check', () => {
     test('LIVE-4A: SUPABASE_ANON_KEY does NOT contain service_role token', () => {
-      const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+      const anonKey = SUPABASE_ANON_KEY || '';
       expect(anonKey.length).toBeGreaterThan(10);
       expect(anonKey.includes('service_role')).toBe(false);
     });

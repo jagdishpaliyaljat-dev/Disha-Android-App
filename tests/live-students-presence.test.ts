@@ -67,4 +67,16 @@ describe("Live Student Pulse presence counting", () => {
     expect(summary.onlineCount).toBe(1);
     expect(summary.pageBreakdown).toEqual({ Home: 1 });
   });
+
+  it("deduplicates multiple tabs for the same userId and distinguishes app vs web", () => {
+    const summary = summarizePresenceState({
+      tab1: [presence({ visitorId: "v1", userId: "stu-1", device: "mobile", platform: "web", page: "Home" })],
+      tab2: [presence({ visitorId: "v2", userId: "stu-1", device: "mobile", platform: "web", page: "PYQ (Exam Wise)" })],
+      appUser: [presence({ visitorId: "v3", userId: "stu-2", device: "mobile", platform: "app", page: "Test Series" })],
+    });
+
+    expect(summary.onlineCount).toBe(2);
+    expect(summary.appCount).toBe(1);
+    expect(summary.webCount).toBe(1);
+  });
 });

@@ -18,6 +18,36 @@ export interface ChatMessage {
 }
 
 const AI_TUTOR_CACHE_KEY = "disha2020_ai_tutor_cache_v1";
+const AI_TUTOR_HISTORY_PREFIX = "disha2020_ai_tutor_history_v1_";
+
+export function loadTutorChatHistory(userId?: string | null): ChatMessage[] {
+  try {
+    if (typeof window === "undefined" || typeof localStorage === "undefined") return [];
+    const key = `${AI_TUTOR_HISTORY_PREFIX}${userId || "guest"}`;
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(-40) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveTutorChatHistory(messages: ChatMessage[], userId?: string | null): void {
+  try {
+    if (typeof window === "undefined" || typeof localStorage === "undefined") return;
+    const key = `${AI_TUTOR_HISTORY_PREFIX}${userId || "guest"}`;
+    const clean = messages.filter((m) => m && !m.id.startsWith("ai_err_")).slice(-40);
+    localStorage.setItem(key, JSON.stringify(clean));
+  } catch {}
+}
+
+export function clearTutorChatHistory(userId?: string | null): void {
+  try {
+    if (typeof window === "undefined" || typeof localStorage === "undefined") return;
+    localStorage.removeItem(`${AI_TUTOR_HISTORY_PREFIX}${userId || "guest"}`);
+  } catch {}
+}
 
 function getCachedAnswer(cacheKey: string): string | null {
   try {
@@ -141,6 +171,31 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
       .slice(-3)
       .reverse();
 
+    const wrongItems: { text: string; correct: string; ts: string }[] = [];
+    if (Array.isArray(liveData?.questions)) {
+      for (const q of liveData.questions) {
+        if (!q?.id) continue;
+        const p = (progress as any)[q.id];
+        if (p?.status === "wrong") {
+          const idx = typeof q.correctIndex === "number" ? q.correctIndex : (q.correct_answer ?? 0);
+          const correctText = Array.isArray(q.options) && q.options[idx] ? String(q.options[idx]) : "";
+          const stem = String(q.text || q.question || "").replace(/\s+/g, " ").trim().slice(0, 90);
+          if (stem) {
+            wrongItems.push({
+              text: stem,
+              correct: correctText.slice(0, 50),
+              ts: String(p.lastAnsweredAt || ""),
+            });
+          }
+        }
+      }
+    }
+    const recentWrongSample = wrongItems
+      .sort((a, b) => b.ts.localeCompare(a.ts))
+      .slice(0, 4)
+      .map((w) => `"${w.text}" (सही: ${w.correct || "N/A"})`)
+      .join(" | ");
+
     const parts: string[] = [
       `लक्ष्य परीक्षा: ${targetExam}`,
       streak > 0 ? `स्ट्रीक: ${streak} दिन` : "",
@@ -158,6 +213,7 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
             .map((t) => `${t.title || t.type} -> स्कोर ${t.score ?? 0}${t.maxScore ? `/${t.maxScore}` : ""}, सटीकता ${Math.round(t.accuracy || 0)}%${t.wrongAnswers !== undefined ? `, गलत ${t.wrongAnswers}` : ""}`)
             .join(" | ")}`
         : "",
+      recentWrongSample ? `हाल के गलत प्रश्न: ${recentWrongSample}` : "",
     ].filter(Boolean);
 
     return `\n[छात्र का लाइव ऐप डेटा — ${parts.join(" ; ")}। यदि प्रश्न छात्र की परफॉर्मेंस, टेस्ट, कमज़ोरी या स्टडी प्लान से जुड़ा है, तो इसी वास्तविक डेटा का हवाला देकर व्यक्तिगत सलाह दें।]`;
@@ -170,7 +226,8 @@ export async function askDishaAITutor(
   userPrompt: string,
   chatHistory: { role: string; content: string }[] = [],
   onChunk?: (chunk: string, fullText: string) => void,
-  liveData?: StudentLiveDataInput
+  liveData?: StudentLiveDataInput,
+  signal?: AbortSignal
 ): Promise<string> {
   const credentials = getActiveAICredentials();
   if (!credentials.configured) {
@@ -196,14 +253,15 @@ export async function askDishaAITutor(
 
   const studentContext = buildStudentLiveContext(liveData);
 
-  // Format context with recent history
+  // Format context with recent history (up to last 6 turns)
   let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   if (chatHistory.length > 0) {
-    const recent = chatHistory.slice(-2).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
+    const recent = chatHistory.slice(-6).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
     fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   }
 
   const startTime = Date.now();
+  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
   try {
     const response = await executeAICompletion({
       provider: credentials.provider,
@@ -212,19 +270,27 @@ export async function askDishaAITutor(
       prompt: fullPrompt,
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
-      timeoutMs: 18000,
+      queryType: "doubt",
+      timeoutMs: 24000,
+      signal,
       onChunk,
+      onMetadata: (m) => {
+        resolvedMeta = m;
+      },
     });
 
     const latencyMs = Date.now() - startTime;
     recordAIUsage({
-      provider: credentials.provider,
-      model: credentials.model,
+      provider: resolvedMeta.provider || credentials.provider,
+      model: resolvedMeta.model || credentials.model,
       queryType: "doubt",
       prompt: userPrompt,
       response,
+      inputTokens: resolvedMeta.usage?.inputTokens,
+      outputTokens: resolvedMeta.usage?.outputTokens,
       latencyMs,
       status: "success",
+      skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
     });
 
     if (response && chatHistory.length === 0 && !isPersonalQuery) {
@@ -234,15 +300,19 @@ export async function askDishaAITutor(
     return response;
   } catch (err: any) {
     const latencyMs = Date.now() - startTime;
-    recordAIUsage({
-      provider: credentials.provider,
-      model: credentials.model,
-      queryType: "doubt",
-      prompt: userPrompt,
-      latencyMs,
-      status: "error",
-      errorMessage: err?.message || String(err),
-    });
+    const isAborted = err?.name === "AbortError" || /aborted/i.test(String(err?.message || ""));
+    if (!isAborted) {
+      recordAIUsage({
+        provider: resolvedMeta.provider || credentials.provider,
+        model: resolvedMeta.model || credentials.model,
+        queryType: "doubt",
+        prompt: userPrompt,
+        latencyMs,
+        status: "error",
+        errorMessage: err?.message || String(err),
+        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
+      });
+    }
     throw err;
   }
 }
@@ -252,7 +322,8 @@ export async function askDishaAITutor(
  */
 export async function explainQuestionWithAI(
   question: Question,
-  onChunk?: (chunk: string, fullText: string) => void
+  onChunk?: (chunk: string, fullText: string) => void,
+  signal?: AbortSignal
 ): Promise<string> {
   const qText = question.text || question.question || "";
   const cacheKey = `v2_hi_q_explain_${question.id || qText.slice(0, 40)}`;
@@ -287,6 +358,7 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
 4. 🧠 **याद रखने की स्मार्ट ट्रिक व निमोनिक**: इसे आसानी से याद रखने का एक सरल सूत्र या मेमोरी ट्रिक बताएं।`;
 
   const startTime = Date.now();
+  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
   try {
     const response = await executeAICompletion({
       provider: credentials.provider,
@@ -295,18 +367,27 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
       prompt,
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.2,
+      queryType: "question_explain",
+      timeoutMs: 24000,
+      signal,
       onChunk,
+      onMetadata: (m) => {
+        resolvedMeta = m;
+      },
     });
 
     const latencyMs = Date.now() - startTime;
     recordAIUsage({
-      provider: credentials.provider,
-      model: credentials.model,
+      provider: resolvedMeta.provider || credentials.provider,
+      model: resolvedMeta.model || credentials.model,
       queryType: "question_explain",
       prompt: qText,
       response,
+      inputTokens: resolvedMeta.usage?.inputTokens,
+      outputTokens: resolvedMeta.usage?.outputTokens,
       latencyMs,
       status: "success",
+      skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
     });
 
     if (response) {
@@ -316,15 +397,19 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
     return response;
   } catch (err: any) {
     const latencyMs = Date.now() - startTime;
-    recordAIUsage({
-      provider: credentials.provider,
-      model: credentials.model,
-      queryType: "question_explain",
-      prompt: qText,
-      latencyMs,
-      status: "error",
-      errorMessage: err?.message || String(err),
-    });
+    const isAborted = err?.name === "AbortError" || /aborted/i.test(String(err?.message || ""));
+    if (!isAborted) {
+      recordAIUsage({
+        provider: resolvedMeta.provider || credentials.provider,
+        model: resolvedMeta.model || credentials.model,
+        queryType: "question_explain",
+        prompt: qText,
+        latencyMs,
+        status: "error",
+        errorMessage: err?.message || String(err),
+        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
+      });
+    }
     throw err;
   }
 }
@@ -360,6 +445,27 @@ export function formatFriendlyAIError(err: any): {
   } catch {}
 
   const lower = parsedMessage.toLowerCase();
+
+  if (err?.name === "AbortError" || lower.includes("aborted") || lower.includes("request aborted")) {
+    return {
+      message: "Response generation was stopped.",
+      isApiKeyIssue: false,
+    };
+  }
+
+  if (
+    lower.includes("daily_limit_exceeded") ||
+    lower.includes("monthly_limit_exceeded") ||
+    lower.includes("locked_premium_only") ||
+    lower.includes("quota limit reached") ||
+    lower.includes("दैनिक सीमा") ||
+    lower.includes("मासिक सीमा")
+  ) {
+    return {
+      message: "Daily free AI doubt limit reached. Upgrade to Disha VIP Pass or watch a short ad for bonus doubts.",
+      isApiKeyIssue: false,
+    };
+  }
 
   if (
     lower.includes("valid signed-in account required") ||

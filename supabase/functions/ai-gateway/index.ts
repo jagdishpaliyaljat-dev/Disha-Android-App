@@ -147,6 +147,110 @@ const PROVIDER_SPEED_RANK: Record<string, number> = {
   openrouter: 4,
 };
 
+export interface UsageStats {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+const MODEL_PRICING: Record<string, { inputPerM: number; outputPerM: number }> = {
+  "gemini-flash-lite-latest": { inputPerM: 0.075, outputPerM: 0.30 },
+  "gemini-flash-latest": { inputPerM: 0.10, outputPerM: 0.40 },
+  "gemini-2.0-flash": { inputPerM: 0.10, outputPerM: 0.40 },
+  "gemini-2.5-flash": { inputPerM: 0.15, outputPerM: 0.60 },
+  "gemini-2.5-pro": { inputPerM: 1.25, outputPerM: 5.00 },
+  "gpt-4o-mini": { inputPerM: 0.15, outputPerM: 0.60 },
+  "gpt-4o": { inputPerM: 2.50, outputPerM: 10.00 },
+  "claude-3-5-haiku-20241022": { inputPerM: 0.80, outputPerM: 4.00 },
+  "claude-3-5-sonnet-20241022": { inputPerM: 3.00, outputPerM: 15.00 },
+  "claude-3-7-sonnet-20250219": { inputPerM: 3.00, outputPerM: 15.00 },
+  "llama-3.3-70b-versatile": { inputPerM: 0.59, outputPerM: 0.79 },
+  "llama-3.1-8b-instant": { inputPerM: 0.05, outputPerM: 0.08 },
+  "deepseek/deepseek-chat": { inputPerM: 0.14, outputPerM: 0.28 },
+  "deepseek/deepseek-r1": { inputPerM: 0.55, outputPerM: 2.19 },
+  default: { inputPerM: 0.10, outputPerM: 0.40 },
+};
+
+function estimateTokensFallback(text: string): number {
+  if (!text) return 0;
+  const hasDevanagari = /[\u0900-\u097F]/.test(text);
+  return Math.max(1, Math.ceil(text.length / (hasDevanagari ? 3.2 : 3.8)));
+}
+
+function normalizeUsage(
+  rawUsage: Partial<UsageStats> | undefined,
+  prompt: string,
+  systemPrompt: string,
+  responseText: string
+): UsageStats {
+  const inputTokens =
+    typeof rawUsage?.inputTokens === "number" && rawUsage.inputTokens > 0
+      ? Math.round(rawUsage.inputTokens)
+      : estimateTokensFallback(prompt) + estimateTokensFallback(systemPrompt);
+  const outputTokens =
+    typeof rawUsage?.outputTokens === "number" && rawUsage.outputTokens > 0
+      ? Math.round(rawUsage.outputTokens)
+      : estimateTokensFallback(responseText);
+  const totalTokens =
+    typeof rawUsage?.totalTokens === "number" && rawUsage.totalTokens > 0
+      ? Math.round(rawUsage.totalTokens)
+      : inputTokens + outputTokens;
+  return { inputTokens, outputTokens, totalTokens };
+}
+
+function calculateCostUsd(model: string, inputTokens: number, outputTokens: number): number {
+  const pricing = MODEL_PRICING[String(model || "").toLowerCase()] || MODEL_PRICING.default;
+  const cost = (inputTokens / 1_000_000) * pricing.inputPerM + (outputTokens / 1_000_000) * pricing.outputPerM;
+  return Number(cost.toFixed(6));
+}
+
+async function recordServerTelemetry(
+  adminClient: any,
+  params: {
+    userId: string;
+    userName: string;
+    provider: string;
+    model: string;
+    queryType: string;
+    prompt: string;
+    responseText: string;
+    usage: UsageStats;
+    latencyMs: number;
+    status: "success" | "error";
+    errorMessage?: string;
+  }
+): Promise<boolean> {
+  try {
+    const id = `ai_srv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const estimatedCostUsd = calculateCostUsd(params.model, params.usage.inputTokens, params.usage.outputTokens);
+    const { error } = await adminClient.from("ai_telemetry").insert({
+      id,
+      user_id: params.userId || "anonymous",
+      user_name: params.userName || "Student",
+      provider: params.provider,
+      model: params.model,
+      query_type: params.queryType || "doubt",
+      input_messages: 1,
+      output_messages: params.status === "success" ? 1 : 0,
+      input_chars: params.prompt.length,
+      output_chars: params.responseText.length,
+      input_tokens: params.usage.inputTokens,
+      output_tokens: params.usage.outputTokens,
+      total_tokens: params.usage.totalTokens,
+      latency_ms: params.latencyMs,
+      status: params.status,
+      error_message: params.errorMessage ? params.errorMessage.slice(0, 240) : null,
+      prompt_snippet: params.prompt.slice(0, 80),
+      response_snippet: params.responseText.slice(0, 100),
+      estimated_cost_usd: estimatedCostUsd,
+      created_at: new Date().toISOString(),
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 function extractOpenAIText(data: any): string {
   const content = data?.choices?.[0]?.message?.content;
   if (typeof content === "string") return content;
@@ -166,9 +270,9 @@ export async function callProviderChat(params: {
   systemPrompt?: string;
   temperature?: number;
   jsonMode?: boolean;
-}): Promise<{ text: string; model: string }> {
+}): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
   const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false } = params;
-  const reqTimeoutMs = jsonMode ? 22_000 : 12_000;
+  const reqTimeoutMs = jsonMode ? 22_000 : 16_000;
 
   if (provider === "gemini") {
     const modelsToTry = Array.from(
@@ -181,7 +285,7 @@ export async function callProviderChat(params: {
 
     const baseGenerationConfig: Record<string, unknown> = {
       temperature,
-      maxOutputTokens: jsonMode ? 3072 : 850,
+      maxOutputTokens: jsonMode ? 3072 : 2048,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
     };
 
@@ -249,7 +353,15 @@ export async function callProviderChat(params: {
         .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
         .join("");
       if (text.trim()) {
-        return { text, model: mName };
+        const meta = data?.usageMetadata;
+        const usage: Partial<UsageStats> | undefined = meta
+          ? {
+              inputTokens: Number(meta.promptTokenCount || 0) || undefined,
+              outputTokens: Number(meta.candidatesTokenCount || 0) || undefined,
+              totalTokens: Number(meta.totalTokenCount || 0) || undefined,
+            }
+          : undefined;
+        return { text, model: mName, usage };
       }
       lastStatus = 502;
       lastMsg = `Gemini (${mName}) returned an empty response`;
@@ -271,7 +383,7 @@ export async function callProviderChat(params: {
       signal: AbortSignal.timeout(reqTimeoutMs),
       body: JSON.stringify({
         model: model || "claude-3-5-haiku-20241022",
-        max_tokens: jsonMode ? 3072 : 900,
+        max_tokens: jsonMode ? 3072 : 2048,
         temperature,
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
@@ -293,7 +405,13 @@ export async function callProviderChat(params: {
       err.status = 502;
       throw err;
     }
-    return { text, model: model || "claude-3-5-haiku-20241022" };
+    const usage: Partial<UsageStats> | undefined = data?.usage
+      ? {
+          inputTokens: Number(data.usage.input_tokens || 0) || undefined,
+          outputTokens: Number(data.usage.output_tokens || 0) || undefined,
+        }
+      : undefined;
+    return { text, model: model || "claude-3-5-haiku-20241022", usage };
   }
 
   if (provider === "cliproxy") {
@@ -331,7 +449,7 @@ export async function callProviderChat(params: {
       model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
       messages,
       temperature,
-      max_tokens: jsonMode ? 3072 : 900,
+      max_tokens: jsonMode ? 3072 : 2048,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });
@@ -348,7 +466,302 @@ export async function callProviderChat(params: {
     err.status = 502;
     throw err;
   }
-  return { text, model: data?.model || model };
+  const usage: Partial<UsageStats> | undefined = data?.usage
+    ? {
+        inputTokens: Number(data.usage.prompt_tokens || 0) || undefined,
+        outputTokens: Number(data.usage.completion_tokens || 0) || undefined,
+        totalTokens: Number(data.usage.total_tokens || 0) || undefined,
+      }
+    : undefined;
+  return { text, model: data?.model || model, usage };
+}
+
+async function consumeSseLines(
+  body: ReadableStream<Uint8Array>,
+  onEvent: (dataStr: string) => void
+): Promise<void> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || !trimmed.startsWith("data:")) continue;
+        const dataStr = trimmed.slice(5).trim();
+        if (dataStr) onEvent(dataStr);
+      }
+    }
+    if (buffer.trim().startsWith("data:")) {
+      const dataStr = buffer.trim().slice(5).trim();
+      if (dataStr) onEvent(dataStr);
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {}
+  }
+}
+
+export async function callProviderChatStream(params: {
+  provider: string;
+  apiKey: string;
+  model: string;
+  prompt: string;
+  systemPrompt?: string;
+  temperature?: number;
+  onDelta: (delta: string) => void;
+}): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, onDelta } = params;
+  const reqTimeoutMs = 24_000;
+
+  if (provider === "cliproxy") {
+    const err: any = new Error("Local proxy cannot be invoked from cloud Edge Function");
+    err.status = 400;
+    throw err;
+  }
+
+  if (provider === "gemini") {
+    const modelsToTry = Array.from(
+      new Set([
+        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
+      ])
+    );
+
+    const makePayload = (includeZeroThinking: boolean): Record<string, unknown> => ({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature,
+        maxOutputTokens: 2048,
+        ...(includeZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      },
+      ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+    });
+
+    let lastStatus = 500;
+    let lastMsg = "Gemini stream failed";
+
+    for (const mName of modelsToTry) {
+      const useZeroThinking = !mName.includes("pro");
+      let res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:streamGenerateContent?alt=sse`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          signal: AbortSignal.timeout(reqTimeoutMs),
+          body: JSON.stringify(makePayload(useZeroThinking)),
+        }
+      );
+
+      if (res.status === 400 && useZeroThinking) {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:streamGenerateContent?alt=sse`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            signal: AbortSignal.timeout(reqTimeoutMs),
+            body: JSON.stringify(makePayload(false)),
+          }
+        );
+      }
+
+      if (res.status === 404) {
+        lastStatus = 404;
+        continue;
+      }
+
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => null);
+        lastStatus = res.status;
+        lastMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+        if (res.status === 401 || res.status === 403 || res.status === 429) {
+          const err: any = new Error(lastMsg);
+          err.status = res.status;
+          throw err;
+        }
+        continue;
+      }
+
+      let fullText = "";
+      let usage: Partial<UsageStats> | undefined;
+      await consumeSseLines(res.body, (dataStr) => {
+        if (dataStr === "[DONE]") return;
+        try {
+          const parsed = JSON.parse(dataStr);
+          const chunk = (parsed?.candidates?.[0]?.content?.parts || [])
+            .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+            .join("");
+          if (chunk) {
+            fullText += chunk;
+            onDelta(chunk);
+          }
+          if (parsed?.usageMetadata) {
+            usage = {
+              inputTokens: Number(parsed.usageMetadata.promptTokenCount || 0) || undefined,
+              outputTokens: Number(parsed.usageMetadata.candidatesTokenCount || 0) || undefined,
+              totalTokens: Number(parsed.usageMetadata.totalTokenCount || 0) || undefined,
+            };
+          }
+        } catch {}
+      });
+
+      if (fullText.trim()) {
+        return { text: fullText, model: mName, usage };
+      }
+      lastStatus = 502;
+      lastMsg = `Gemini (${mName}) returned an empty response`;
+    }
+
+    const err: any = new Error(lastMsg);
+    err.status = lastStatus;
+    throw err;
+  }
+
+  if (provider === "claude") {
+    const activeModel = model || "claude-3-5-haiku-20241022";
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      signal: AbortSignal.timeout(reqTimeoutMs),
+      body: JSON.stringify({
+        model: activeModel,
+        max_tokens: 2048,
+        temperature,
+        stream: true,
+        ...(systemPrompt ? { system: systemPrompt } : {}),
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => null);
+      const err: any = new Error(data?.error?.message || `Claude HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    let fullText = "";
+    let inputTokens = 0;
+    let outputTokens = 0;
+    await consumeSseLines(res.body, (dataStr) => {
+      if (dataStr === "[DONE]") return;
+      try {
+        const parsed = JSON.parse(dataStr);
+        if (parsed?.type === "message_start" && parsed?.message?.usage?.input_tokens) {
+          inputTokens = Number(parsed.message.usage.input_tokens) || 0;
+        } else if (parsed?.type === "content_block_delta" && typeof parsed?.delta?.text === "string") {
+          fullText += parsed.delta.text;
+          onDelta(parsed.delta.text);
+        } else if (parsed?.type === "message_delta" && parsed?.usage?.output_tokens) {
+          outputTokens = Number(parsed.usage.output_tokens) || 0;
+        }
+      } catch {}
+    });
+
+    if (!fullText.trim()) {
+      const err: any = new Error("Claude returned an empty response");
+      err.status = 502;
+      throw err;
+    }
+    return {
+      text: fullText,
+      model: activeModel,
+      usage: inputTokens || outputTokens ? { inputTokens, outputTokens } : undefined,
+    };
+  }
+
+  // OpenAI-compatible streaming (groq, openrouter, openai)
+  const endpoint =
+    provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.openai.com/v1/chat/completions";
+
+  const activeModel =
+    model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini");
+
+  const messages: Array<{ role: string; content: string }> = [];
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  messages.push({ role: "user", content: prompt });
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+  };
+  if (provider === "openrouter") {
+    headers["HTTP-Referer"] = "https://dishapyq.online";
+    headers["X-Title"] = "Disha PYQ";
+  }
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    signal: AbortSignal.timeout(reqTimeoutMs),
+    body: JSON.stringify({
+      model: activeModel,
+      messages,
+      temperature,
+      max_tokens: 2048,
+      stream: true,
+      ...(provider === "openai" || provider === "groq" ? { stream_options: { include_usage: true } } : {}),
+    }),
+  });
+
+  if (!res.ok || !res.body) {
+    const data = await res.json().catch(() => null);
+    const parsedErrStatus = Number(data?.error?.code || res.status || 502);
+    const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
+    err.status = Number.isFinite(parsedErrStatus) && parsedErrStatus >= 400 ? parsedErrStatus : 502;
+    throw err;
+  }
+
+  let fullText = "";
+  let resolvedModel = activeModel;
+  let usage: Partial<UsageStats> | undefined;
+  await consumeSseLines(res.body, (dataStr) => {
+    if (dataStr === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(dataStr);
+      if (parsed?.model) resolvedModel = parsed.model;
+      const delta = parsed?.choices?.[0]?.delta?.content;
+      if (typeof delta === "string" && delta.length > 0) {
+        fullText += delta;
+        onDelta(delta);
+      }
+      if (parsed?.usage) {
+        usage = {
+          inputTokens: Number(parsed.usage.prompt_tokens || 0) || undefined,
+          outputTokens: Number(parsed.usage.completion_tokens || 0) || undefined,
+          totalTokens: Number(parsed.usage.total_tokens || 0) || undefined,
+        };
+      }
+    } catch {}
+  });
+
+  if (!fullText.trim()) {
+    const err: any = new Error(`${provider} returned an empty response`);
+    err.status = 502;
+    throw err;
+  }
+  return { text: fullText, model: resolvedModel, usage };
 }
 
 Deno.serve(async (req: Request) => {
@@ -392,15 +805,17 @@ Deno.serve(async (req: Request) => {
 
     let rateLimitKey = "";
     let rateLimitMax = GUEST_CHAT_MAX_REQ;
+    let chatUser: any = null;
 
     // Identify signed-in Supabase user when a JWT bearer token is provided;
     // otherwise allow Guest / unauthenticated student chat with stricter IP rate limiting.
     if (token && token.split(".").length === 3) {
       try {
         const { data: chatAuthData, error: chatAuthErr } = await adminClient.auth.getUser(token);
-        const chatUser = chatAuthData?.user;
-        if (!chatAuthErr && chatUser && !chatUser.is_anonymous) {
-          rateLimitKey = `user:${chatUser.id}`;
+        const userObj = chatAuthData?.user;
+        if (!chatAuthErr && userObj && !userObj.is_anonymous) {
+          chatUser = userObj;
+          rateLimitKey = `user:${userObj.id}`;
           rateLimitMax = CHAT_MAX_REQ;
         }
       } catch {
@@ -431,12 +846,47 @@ Deno.serve(async (req: Request) => {
       ? Math.min(1.5, Math.max(0, body.temperature))
       : 0.2;
     const jsonMode = Boolean(body.jsonMode);
+    const wantsStream = Boolean(body.stream) && !jsonMode;
+    const queryType = typeof body.queryType === "string" && body.queryType.trim() ? body.queryType.trim().slice(0, 40) : "doubt";
+    const purpose = typeof body.purpose === "string" ? body.purpose.trim() : "";
 
     if (!prompt || prompt.length > 16000) {
       return json({ error: "Prompt must be between 1 and 16000 characters" }, 400);
     }
     if (systemPrompt.length > 8000) {
       return json({ error: "System prompt exceeds allowed length" }, 400);
+    }
+
+    // Server-side quota / VIP entitlement enforcement for signed-in students (skip for admin_ping)
+    if (chatUser && purpose !== "admin_ping") {
+      try {
+        const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || apiKeyHeader;
+        if (anonKey) {
+          const userClient = createClient(supabaseUrl, anonKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+            global: { headers: { Authorization: `Bearer ${token}` } },
+          });
+          const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : null;
+          const { data: quotaData, error: quotaErr } = await userClient.rpc("consume_feature_quota", {
+            p_feature_key: "ai_tutor",
+            p_amount: 1,
+            p_idempotency_key: idemKey || null,
+          });
+          if (!quotaErr && quotaData && quotaData.allowed === false) {
+            const reason = String(quotaData.reason || "quota_exceeded");
+            const status = reason.includes("limit_exceeded") ? 429 : 403;
+            return json(
+              {
+                code: reason,
+                error: quotaData.message || "Disha AI Tutor quota limit reached.",
+              },
+              status
+            );
+          }
+        }
+      } catch {
+        // Non-fatal fallback if RPC is temporarily unreachable
+      }
     }
 
     const nowIso = new Date().toISOString();
@@ -461,15 +911,17 @@ Deno.serve(async (req: Request) => {
     });
 
     if (rotSettings?.policy === "round_robin" && activePool.length > 1) {
-      const startIdx = (rotSettings.rr_index || 0) % activePool.length;
+      let startIdx = (rotSettings.rr_index || 0) % activePool.length;
+      try {
+        const { data: atomicIdx, error: rrErr } = await adminClient.rpc("advance_ai_round_robin", {
+          p_pool_size: activePool.length,
+        });
+        if (!rrErr && typeof atomicIdx === "number" && Number.isFinite(atomicIdx)) {
+          startIdx = atomicIdx % activePool.length;
+        }
+      } catch {}
       const rotated = [...activePool.slice(startIdx), ...activePool.slice(0, startIdx)];
       activePool.splice(0, activePool.length, ...rotated);
-      // Fire-and-forget round-robin cursor advance so it does not add pre-inference latency
-      void adminClient
-        .from("admin_ai_rotation_settings")
-        .update({ rr_index: (startIdx + 1) % activePool.length, updated_at: nowIso })
-        .eq("id", "default")
-        .then(() => {}, () => {});
     } else if (activePool.length > 1) {
       // Break priority ties in favor of faster direct providers so students don't wait 14s on slower gateways
       activePool.sort((a: any, b: any) => {
@@ -498,6 +950,155 @@ Deno.serve(async (req: Request) => {
       }, 503);
     }
 
+    const telemetryUserId = chatUser?.id || "anonymous";
+    const telemetryUserName =
+      String(chatUser?.user_metadata?.full_name || chatUser?.user_metadata?.name || chatUser?.email?.split("@")?.[0] || "Student").slice(0, 60);
+
+    const markCandidateSuccess = (candidate: any) => {
+      if (!candidate._ephemeral) {
+        void adminClient
+          .from("admin_ai_keys")
+          .update({
+            status: "available",
+            cooldown_until: null,
+            last_error: null,
+            request_count: (candidate.request_count || 0) + 1,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", candidate.id)
+          .then(() => {}, () => {});
+      }
+    };
+
+    const markCandidateFailure = (candidate: any, err: any) => {
+      const statusCode = Number(err?.status || 500);
+      if (!candidate._ephemeral) {
+        let nextStatus = "temporarily_unavailable";
+        let cooldownMs = 60_000;
+        if (statusCode === 429) {
+          nextStatus = "rate_limited";
+          cooldownMs = 120_000;
+        } else if (statusCode === 401 || statusCode === 403) {
+          nextStatus = "auth_failed";
+          cooldownMs = 3_600_000;
+        }
+        void adminClient
+          .from("admin_ai_keys")
+          .update({
+            status: nextStatus,
+            cooldown_until: new Date(Date.now() + cooldownMs).toISOString(),
+            last_error: String(err?.message || "Request failed").slice(0, 240),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", candidate.id)
+          .then(() => {}, () => {});
+      }
+    };
+
+    if (wantsStream) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const sendEvent = (payload: Record<string, unknown>) => {
+            try {
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+            } catch {}
+          };
+          const t0 = Date.now();
+          let succeeded = false;
+          let lastErrorMsg = "All configured AI keys are currently unavailable or rate-limited.";
+
+          for (const candidate of activePool) {
+            let emittedAny = false;
+            try {
+              const result = await callProviderChatStream({
+                provider: candidate.provider,
+                apiKey: candidate.api_key,
+                model: candidate.model,
+                prompt,
+                systemPrompt,
+                temperature,
+                onDelta: (delta) => {
+                  emittedAny = true;
+                  sendEvent({ type: "delta", text: delta });
+                },
+              });
+
+              if (!String(result?.text || "").trim()) {
+                const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
+                emptyErr.status = 502;
+                throw emptyErr;
+              }
+
+              markCandidateSuccess(candidate);
+              const latencyMs = Date.now() - t0;
+              const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
+              const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+                userId: telemetryUserId,
+                userName: telemetryUserName,
+                provider: candidate.provider,
+                model: result.model,
+                queryType,
+                prompt,
+                responseText: result.text,
+                usage,
+                latencyMs,
+                status: "success",
+              });
+
+              sendEvent({
+                type: "done",
+                text: result.text,
+                model: result.model,
+                provider: candidate.provider,
+                usage,
+                serverTelemetryLogged,
+              });
+              succeeded = true;
+              break;
+            } catch (err: any) {
+              markCandidateFailure(candidate, err);
+              lastErrorMsg = String(err?.message || lastErrorMsg);
+              if (emittedAny) {
+                break;
+              }
+            }
+          }
+
+          if (!succeeded) {
+            const latencyMs = Date.now() - t0;
+            const usage = normalizeUsage(undefined, prompt, systemPrompt, "");
+            await recordServerTelemetry(adminClient, {
+              userId: telemetryUserId,
+              userName: telemetryUserName,
+              provider: activePool[0]?.provider || "gemini",
+              model: activePool[0]?.model || "gemini-flash-lite-latest",
+              queryType,
+              prompt,
+              responseText: "",
+              usage,
+              latencyMs,
+              status: "error",
+              errorMessage: lastErrorMsg,
+            });
+            sendEvent({ type: "error", error: lastErrorMsg });
+          }
+
+          controller.close();
+        },
+      });
+
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          ...cors,
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+        },
+      });
+    }
+
+    const t0 = Date.now();
     for (const candidate of activePool) {
       try {
         const result = await callProviderChat({
@@ -516,46 +1117,47 @@ Deno.serve(async (req: Request) => {
           throw emptyErr;
         }
 
-        if (!candidate._ephemeral) {
-          void adminClient
-            .from("admin_ai_keys")
-            .update({
-              status: "available",
-              cooldown_until: null,
-              last_error: null,
-              request_count: (candidate.request_count || 0) + 1,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", candidate.id)
-            .then(() => {}, () => {});
-        }
+        markCandidateSuccess(candidate);
+        const latencyMs = Date.now() - t0;
+        const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
+        const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+          userId: telemetryUserId,
+          userName: telemetryUserName,
+          provider: candidate.provider,
+          model: result.model,
+          queryType,
+          prompt,
+          responseText: result.text,
+          usage,
+          latencyMs,
+          status: "success",
+        });
 
-        return json({ text: result.text, model: result.model, provider: candidate.provider }, 200);
+        return json({
+          text: result.text,
+          model: result.model,
+          provider: candidate.provider,
+          usage,
+          serverTelemetryLogged,
+        }, 200);
       } catch (err: any) {
-        const statusCode = Number(err?.status || 500);
-        if (!candidate._ephemeral) {
-          let nextStatus = "temporarily_unavailable";
-          let cooldownMs = 60_000;
-          if (statusCode === 429) {
-            nextStatus = "rate_limited";
-            cooldownMs = 120_000;
-          } else if (statusCode === 401 || statusCode === 403) {
-            nextStatus = "auth_failed";
-            cooldownMs = 3_600_000;
-          }
-          void adminClient
-            .from("admin_ai_keys")
-            .update({
-              status: nextStatus,
-              cooldown_until: new Date(Date.now() + cooldownMs).toISOString(),
-              last_error: String(err?.message || "Request failed").slice(0, 240),
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", candidate.id)
-            .then(() => {}, () => {});
-        }
+        markCandidateFailure(candidate, err);
       }
     }
+
+    await recordServerTelemetry(adminClient, {
+      userId: telemetryUserId,
+      userName: telemetryUserName,
+      provider: activePool[0]?.provider || "gemini",
+      model: activePool[0]?.model || "gemini-flash-lite-latest",
+      queryType,
+      prompt,
+      responseText: "",
+      usage: normalizeUsage(undefined, prompt, systemPrompt, ""),
+      latencyMs: Date.now() - t0,
+      status: "error",
+      errorMessage: "All configured AI keys are currently unavailable or rate-limited.",
+    });
 
     return json({ error: "All configured AI keys are currently unavailable or rate-limited." }, 502);
   }
@@ -773,6 +1375,76 @@ Deno.serve(async (req: Request) => {
         error: String(err?.message || "Verification failed").slice(0, 200),
       }, 200);
     }
+  }
+
+  if (action === "list_provider_models") {
+    const provider = String(body.provider || "gemini").trim().toLowerCase();
+    let apiKey = typeof body.apiKey === "string" && !body.apiKey.includes("••••") ? body.apiKey.trim() : "";
+
+    if (!apiKey) {
+      const { data: keyRow } = await adminClient
+        .from("admin_ai_keys")
+        .select("api_key")
+        .eq("provider", provider)
+        .eq("enabled", true)
+        .order("priority", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      apiKey = keyRow?.api_key || (provider === "gemini" ? (Deno.env.get("GEMINI_API_KEY") || "").trim() : "");
+    }
+
+    if (!apiKey) {
+      return json({ models: [] }, 200);
+    }
+
+    try {
+      if (provider === "gemini") {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+          headers: { "x-goog-api-key": apiKey },
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => null);
+        const models = Array.isArray(data?.models)
+          ? data.models
+              .filter((m: any) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+              .map((m: any) => {
+                const id = String(m.name || "").replace(/^models\//, "");
+                return {
+                  id,
+                  name: id,
+                  displayName: m.displayName || id,
+                  provider: "gemini",
+                  description: m.description || "",
+                };
+              })
+              .filter((m: any) => m.id)
+          : [];
+        return json({ models }, 200);
+      }
+
+      if (provider === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => null);
+        const models = Array.isArray(data?.data)
+          ? data.data
+              .filter((m: any) => m?.id && !String(m.id).includes("whisper"))
+              .map((m: any) => ({
+                id: m.id,
+                name: m.id,
+                displayName: m.id,
+                provider: "groq",
+                description: m.owned_by ? `Owned by ${m.owned_by}` : "",
+              }))
+          : [];
+        return json({ models }, 200);
+      }
+    } catch {
+      // Return empty list cleanly to allow UI recommended fallback
+    }
+    return json({ models: [] }, 200);
   }
 
   return json({ error: "Unsupported action" }, 400);
