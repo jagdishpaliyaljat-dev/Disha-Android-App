@@ -53,6 +53,7 @@ import {
   toAsciiYear
 } from "../lib/mcqImport";
 import { commitQuestions, formatDatabaseError, promiseWithTimeout } from "../lib/mcqImport/commit";
+import { loadLastMcqImportSelection, saveLastMcqImportSelection } from "../lib/mcqImport/lastSelection";
 import { loadLocalPYQPapers, fetchPYQPapers, savePYQPaper } from "../utils/pyqStorage";
 import { loadLocalLiveTests, fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
 import { loadUserQuestionsStore, saveUserQuestionsStore, getCombinedChapters, getCombinedSubjects, deduplicateQuestions, addSubTopic } from "../utils/questionsStorage";
@@ -171,6 +172,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   const [fetchedSubjects, setFetchedSubjects] = useState<Subject[]>(subjects || []);
   const [fetchedChapters, setFetchedChapters] = useState<Chapter[]>(chapters || []);
   const [isLoadingSyllabus, setIsLoadingSyllabus] = useState<boolean>(false);
+  const [hasLoadedSyllabus, setHasLoadedSyllabus] = useState<boolean>(false);
   const [syllabusError, setSyllabusError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -291,7 +293,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           setSyllabusError(err?.message || "Failed to load subjects and chapters from database.");
         }
       } finally {
-        if (isMounted) setIsLoadingSyllabus(false);
+        if (isMounted) {
+          setIsLoadingSyllabus(false);
+          setHasLoadedSyllabus(true);
+        }
       }
     }
     loadSyllabusData();
@@ -361,6 +366,14 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
     return [];
   }, [fetchedSubjects, subjects, fetchedChapters]);
 
+  const hasExplicitInitialContext = Boolean(
+    initialSubjectId || initialChapterId || initialTopicId || initialSubTopicId
+  );
+  const savedSelection = useMemo(
+    () => (hasExplicitInitialContext ? null : loadLastMcqImportSelection()),
+    [hasExplicitInitialContext]
+  );
+
   const defaultSubjectId = useMemo(() => {
     if (initialSubjectId && (initialSubjectId === "all" || availableSubjects.some((s) => String(s.id) === String(initialSubjectId)))) {
       return initialSubjectId;
@@ -371,10 +384,26 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         return String(ch.subjectId);
       }
     }
+    if (!hasExplicitInitialContext && savedSelection?.subjectId) {
+      if (
+        !hasLoadedSyllabus ||
+        availableSubjects.length === 0 ||
+        availableSubjects.some((s) => String(s.id) === String(savedSelection.subjectId))
+      ) {
+        return savedSelection.subjectId;
+      }
+    }
     return availableSubjects[0]?.id || "economics";
-  }, [initialSubjectId, initialChapterId, availableSubjects, fetchedChapters]);
+  }, [initialSubjectId, initialChapterId, availableSubjects, fetchedChapters, hasExplicitInitialContext, savedSelection, hasLoadedSyllabus]);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(defaultSubjectId);
+
+  useEffect(() => {
+    if (!hasLoadedSyllabus || availableSubjects.length === 0 || selectedSubjectId === "all") return;
+    if (!availableSubjects.some((s) => String(s.id) === String(selectedSubjectId))) {
+      setSelectedSubjectId(String(availableSubjects[0].id));
+    }
+  }, [hasLoadedSyllabus, availableSubjects, selectedSubjectId]);
 
   const availableChapters = useMemo(() => {
     if (!selectedSubjectId || selectedSubjectId === "all") return fetchedChapters;
@@ -386,16 +415,28 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
     if (initialChapterId && availableChapters.some((c) => String(c.id) === String(initialChapterId))) {
       return initialChapterId;
     }
+    if (!hasExplicitInitialContext && savedSelection?.chapterId) {
+      if (
+        !hasLoadedSyllabus ||
+        availableChapters.length === 0 ||
+        availableChapters.some((c) => String(c.id) === String(savedSelection.chapterId))
+      ) {
+        return savedSelection.chapterId;
+      }
+    }
     return availableChapters[0]?.id || fetchedChapters[0]?.id || "";
-  }, [initialChapterId, availableChapters, fetchedChapters]);
+  }, [initialChapterId, availableChapters, fetchedChapters, hasExplicitInitialContext, savedSelection, hasLoadedSyllabus]);
 
   const [selectedChapterId, setSelectedChapterId] = useState<string>(defaultChapterId);
 
   useEffect(() => {
+    if (!hasLoadedSyllabus && savedSelection?.chapterId && String(selectedChapterId) === String(savedSelection.chapterId)) {
+      return;
+    }
     if (availableChapters.length > 0 && !availableChapters.some((c) => String(c.id) === String(selectedChapterId))) {
       setSelectedChapterId(String(availableChapters[0].id));
     }
-  }, [availableChapters, selectedChapterId]);
+  }, [availableChapters, selectedChapterId, hasLoadedSyllabus, savedSelection]);
 
   const selectedChapter = useMemo(() => {
     return fetchedChapters.find((c) => String(c.id) === String(selectedChapterId)) || availableChapters[0] || fetchedChapters[0];
@@ -445,11 +486,22 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
     if (initialTopicId && availableTopics.some((t) => t.id === initialTopicId)) {
       return initialTopicId;
     }
+    if (!hasExplicitInitialContext && savedSelection?.topicId) {
+      if (
+        !hasLoadedSyllabus ||
+        availableTopics.length === 0 ||
+        availableTopics.some((t) => String(t.id) === String(savedSelection.topicId))
+      ) {
+        return savedSelection.topicId;
+      }
+    }
     return availableTopics[0]?.id || "";
-  }, [initialTopicId, availableTopics]);
+  }, [initialTopicId, availableTopics, hasExplicitInitialContext, savedSelection, hasLoadedSyllabus]);
 
   const [selectedTopicId, setSelectedTopicId] = useState<string>(defaultTopicId);
-  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(initialSubTopicId || "");
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(
+    initialSubTopicId || (!hasExplicitInitialContext ? savedSelection?.subTopicId || "" : "")
+  );
 
   // Inline Topic Creation State
   const [showAddTopicInput, setShowAddTopicInput] = useState<boolean>(false);
@@ -535,6 +587,9 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   };
 
   useEffect(() => {
+    if (!hasLoadedSyllabus && savedSelection?.topicId && String(selectedTopicId) === String(savedSelection.topicId)) {
+      return;
+    }
     // If we have a selected topic but it's not in the available topics list for the current chapter,
     // we should usually default it. BUT we must be careful not to reset it if it was just created.
     // We also only do this if there's an actual topic selected (not empty string which is "General Topic")
@@ -547,7 +602,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         }
       }
     }
-  }, [availableTopics, selectedTopicId]);
+  }, [availableTopics, selectedTopicId, hasLoadedSyllabus, savedSelection]);
 
   const handleSubjectChange = (newSubId: string) => {
     setSelectedSubjectId(newSubId);
@@ -615,12 +670,15 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   );
 
   useEffect(() => {
-    if (selectedSubTopicId && availableSubTopics.length > 0 && !availableSubTopics.some((st) => String(st.id) === String(selectedSubTopicId))) {
+    if (!hasLoadedSyllabus && savedSelection?.subTopicId && String(selectedSubTopicId) === String(savedSelection.subTopicId)) {
+      return;
+    }
+    if (selectedSubTopicId && (availableSubTopics.length > 0 || hasLoadedSyllabus) && !availableSubTopics.some((st) => String(st.id) === String(selectedSubTopicId))) {
       if (!selectedSubTopicId.startsWith("subtopic-")) {
         setSelectedSubTopicId("");
       }
     }
-  }, [availableSubTopics, selectedSubTopicId]);
+  }, [availableSubTopics, selectedSubTopicId, hasLoadedSyllabus, savedSelection]);
 
   const handleCreateSubTopic = async (titleToCreate?: string) => {
     const title = (titleToCreate || newSubTopicTitle).trim();
@@ -1393,7 +1451,6 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       console.warn("[MCQ Import] Blocked: Import already in progress (Synchronous Guard).");
       return;
     }
-    console.log("[MCQ Import] [Step: Parse] handleCommitImport triggered by user");
     isCommittingRef.current = true;
     setErrorMessage(null);
     setErrorCode(null);
@@ -1425,7 +1482,6 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
     const toImport = selectedItems;
 
     setIsCommitting(true);
-    console.log(`[MCQ Import] [Step: Parse] Beginning bulk import of ${toImport.length} questions...`);
 
     try {
       setProcessingStatus("Preparing questions for database...");
@@ -1449,8 +1505,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         }
 
         if (cleanImageUrl || cleanSvg) {
-          const imgSize = cleanImageUrl.length + cleanSvg.length;
-          console.log(`[MCQ Import] [Step: Image] Question index ${idx + 1}/${toImport.length}: SVG/diagram stored inline (${Math.round(imgSize / 1024)}KB).`);
+          // Inline SVG/diagram stored directly in document fields
         }
 
         // Resolve subject, chapter, and topic IDs with semantic fallback
@@ -1712,20 +1767,23 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       }
 
       const dedupedFinalQuestions = deduplicateQuestions(finalQuestions);
-      console.log(`[MCQ Import] [Step: Batch Commit] Initiating writeBatch for ${dedupedFinalQuestions.length} questions...`);
       setProcessingStatus("Connecting to database and committing questions...");
 
       const batchId = `batch_${Date.now()}`;
       const commitResult = await commitQuestions(dedupedFinalQuestions, batchId, (progress) => {
-        console.log(`[MCQ Import] [Step: Batch Commit] Progress: ${progress.progressText} (${progress.committedCount}/${progress.totalCount} docs saved)`);
         setCommitProgressText(progress.progressText);
         setProcessingStatus(`Saving to database: ${progress.progressText}`);
       });
 
       if (commitResult.success) {
+        saveLastMcqImportSelection({
+          subjectId: selectedSubjectId,
+          chapterId: selectedChapterId,
+          topicId: selectedTopicId,
+          subTopicId: selectedSubTopicId,
+        });
         const syncedToCloud = Boolean(commitResult.cloudSynced);
         if (commitResult.committedCount > 0) {
-          console.log(`[MCQ Import] [Step: Finished] Successfully imported ${commitResult.committedCount} questions (cloudSynced=${syncedToCloud}).`);
           const baseSuccessful = commitResult.failedCount === 0
             ? dedupedFinalQuestions
             : dedupedFinalQuestions.filter((q) => !commitResult.failedQuestionIds.includes(q.id));
@@ -1735,8 +1793,6 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
             syncStatus: syncedToCloud ? "synced" : "pending",
           }));
           await onImportQuestions(successful, true, syncedToCloud);
-        } else {
-          console.log(`[MCQ Import] [Step: Finished] All ${commitResult.skippedCount ?? dedupedFinalQuestions.length} questions already exist (0 writes).`);
         }
         setCommitSummary({
           importedCount: commitResult.committedCount,
@@ -1768,7 +1824,6 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       setIsCommitting(false);
       setCommitProgressText("");
       setProcessingStatus("");
-      console.log("[MCQ Import] [Step: Finished] Bulk import flow finished (loading state reset to false).");
     }
   };
 

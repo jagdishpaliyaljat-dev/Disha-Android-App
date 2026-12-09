@@ -39,6 +39,7 @@ import { InlineSpinner } from "../ui/LoadingScreen";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { generateQuestionHash } from "../../lib/mcqImport/dedupe";
 import { commitQuestions, CommitProgress } from "../../lib/mcqImport/commit";
+import { loadLastMcqImportSelection, saveLastMcqImportSelection } from "../../lib/mcqImport/lastSelection";
 import { detectQuestionExams } from "../../lib/mcqImport/examDetector";
 import { ensureStableUniqueDocId } from "../../utils/permanentDataIntegrity";
 import { fetchLiveTests, loadLocalLiveTests, saveLiveTest } from "../../utils/liveTestStorage";
@@ -143,10 +144,26 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Curriculum Mapping Selection
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialSubjectId || "");
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(initialChapterId || "");
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(initialTopicId || "");
-  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(initialSubTopicId || "");
+  const hasExplicitInitialContext = Boolean(
+    initialSubjectId || initialChapterId || initialTopicId || initialSubTopicId
+  );
+  const savedSelection = useMemo(
+    () => (hasExplicitInitialContext ? null : loadLastMcqImportSelection()),
+    [hasExplicitInitialContext]
+  );
+
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
+    initialSubjectId || (!hasExplicitInitialContext ? savedSelection?.subjectId || "" : "")
+  );
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(
+    initialChapterId || (!hasExplicitInitialContext ? savedSelection?.chapterId || "" : "")
+  );
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    initialTopicId || (!hasExplicitInitialContext ? savedSelection?.topicId || "" : "")
+  );
+  const [selectedSubTopicId, setSelectedSubTopicId] = useState<string>(
+    initialSubTopicId || (!hasExplicitInitialContext ? savedSelection?.subTopicId || "" : "")
+  );
 
   // Parsed Questions & Summary State
   const [parsedQuestions, setParsedQuestions] = useState<ParsedHtmlMCQ[]>([]);
@@ -316,15 +333,26 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
   // Sync initial subject/chapter/topic
   useEffect(() => {
-    if (initialSubjectId && !selectedSubjectId) {
-      setSelectedSubjectId(initialSubjectId);
-    } else if (!selectedSubjectId && subjects.length > 0) {
-      setSelectedSubjectId(subjects[0].id);
+    const derivedSubjectId =
+      initialSubjectId ||
+      (initialChapterId ? chapters.find((c) => c.id === initialChapterId)?.subjectId : undefined);
+
+    if (derivedSubjectId && !selectedSubjectId) {
+      setSelectedSubjectId(derivedSubjectId);
+    } else if (
+      subjects.length > 0 &&
+      (!selectedSubjectId || !subjects.some((s) => s.id === selectedSubjectId))
+    ) {
+      setSelectedSubjectId(
+        derivedSubjectId && subjects.some((s) => s.id === derivedSubjectId)
+          ? derivedSubjectId
+          : subjects[0].id
+      );
     }
     if (initialChapterId && !selectedChapterId) setSelectedChapterId(initialChapterId);
     if (initialTopicId && !selectedTopicId) setSelectedTopicId(initialTopicId);
     if (initialSubTopicId && !selectedSubTopicId) setSelectedSubTopicId(initialSubTopicId);
-  }, [initialSubjectId, initialChapterId, initialTopicId, initialSubTopicId, subjects, selectedSubjectId, selectedChapterId, selectedTopicId, selectedSubTopicId]);
+  }, [initialSubjectId, initialChapterId, initialTopicId, initialSubTopicId, subjects, chapters, selectedSubjectId, selectedChapterId, selectedTopicId, selectedSubTopicId]);
 
   // Derived filtered chapters for selected subject
   const availableChapters = useMemo(() => {
@@ -428,6 +456,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       .forEach((st) => {
         if (st?.id) stMap.set(st.id, st);
       });
+    try {
+      const localStore = loadUserQuestionsStore();
+      (localStore?.customSubTopics || [])
+        .filter((st) => st.topicId === selectedTopicId)
+        .forEach((st) => {
+          if (st?.id && !stMap.has(st.id)) stMap.set(st.id, st);
+        });
+    } catch {}
     return Array.from(stMap.values());
   }, [selectedTopicId, selectedTopic, questionsStore?.customSubTopics, localCreatedSubTopics]);
 
@@ -941,6 +977,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         if (!result.success) {
           throw new Error(result.error || "Failed to commit questions to the database.");
         }
+
+        saveLastMcqImportSelection({
+          subjectId: selectedSubjectId,
+          chapterId: selectedChapterId,
+          topicId: selectedTopicId,
+          subTopicId: selectedSubTopicId,
+        });
 
         const syncedToCloud = Boolean(result.cloudSynced);
         const questionsForStore: Question[] = targetQuestions.map((q) => ({

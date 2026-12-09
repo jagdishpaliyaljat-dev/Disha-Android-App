@@ -356,7 +356,7 @@
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
     "src/App.tsx": "839442502eaaba8c0c3b2d79a391d9164d274ca5cd9bd5b06cc754f4850d029b",
-    "src/components/AIImportModal.tsx": "b789e822a36a613adcf1821b430f22d87106400560979b04625360bd424f9478",
+    "src/components/AIImportModal.tsx": "3de2c5fad41a7a7abbbe102fbde8c2859e9797c2a50268a7f6f35979bf7c2429",
     "src/components/AIMessageRenderer.tsx": "0f99608b54828efe25e9907bd342a927ff87a8c40439bc347e50ee6a3b29d63a",
     "src/components/AboutPage.tsx": "ef1a843f7d2e077647cb350a867792fb834c4082bdb48460ed8d1c080540558b",
     "src/components/AddChapterModal.tsx": "055f3bdcd5178a4ae2c8e35ef27f66eb0bec4adb3fd0b250d6f2cb31ea591ef8",
@@ -467,7 +467,7 @@
     "src/components/admin/DuplicateQuestionsHubModal.tsx": "3a109bf2679d5b807d256a3d5b66525057f3f023d751af7f0ad0d889406732cf",
     "src/components/admin/ExcelCsvQuestionImporter.tsx": "27d96298392b701391da6da7a436cd2cf13a86ded609412bf0e222cac43a8528",
     "src/components/admin/ExportDataWidget.tsx": "e66fdf515124e2e690219d2c081a2dd3b5655b45ac078e7c8e0b0e4a59545cdd",
-    "src/components/admin/HTMLImportMCQModal.tsx": "dcba1476ff5010d341f26492675e6334f9e06987c5f914bb665b73559e08267d",
+    "src/components/admin/HTMLImportMCQModal.tsx": "431ef7a48a913355509c24ecc44c562740d10e193e9c8ba75d29b0929b345958",
     "src/components/admin/ImportTemplatesModal.tsx": "6d1079eeb2ed8fc7190c5a58e722a5a0bcce15fbd8a49b883eb3642ac9c67af8",
     "src/components/admin/LeaderboardManagerSection.tsx": "ff65666950ee043e02697e5a24595559ab4a7750ab06e67a72a32d44e22248fb",
     "src/components/admin/LiveBattleDashboard.tsx": "973d1d71d6a8d22aad7772bf066d915ed081844cfc992c5ef28fba5582d5f356",
@@ -610,6 +610,7 @@
     "src/lib/mcqImport/dedupe.ts": "e924f00f70c194b83bfedca0847cddebb7ff6066bb729166f2098ec7298d91a2",
     "src/lib/mcqImport/examDetector.ts": "85dfa7203ed2b32d812af8b16ad5b2fb7c8adba28413cd3ab1c41869882142c3",
     "src/lib/mcqImport/index.ts": "b1b92e78b0443ee7ac724d4651549f43fab8f2f8a8c9d78f7d094c920156a91b",
+    "src/lib/mcqImport/lastSelection.ts": "a059dd331a47e90e0a5db757d8f31a59d2771bcea28909f7861efc077b624159",
     "src/lib/mcqImport/normalize.ts": "9eeafbc5e94dc231a663fc45ffe6de2e1a31043f77781b122d0d9b8fd566a72e",
     "src/lib/mcqImport/schema.ts": "ddd03db787c2d8092054bb8d3cb3aeddc9aafa553111af2eed98a43f58f7c9c9",
     "src/lib/mcqImport/smartImport.ts": "88057b21a80b97f989be8d7330b47971a539d77af2d32697c184059227663822",
@@ -936,6 +937,7 @@
     "tests/login-native-fallback.test.tsx": "94e35e439c644c5d7b98c4364b1fe4936326bfd5449f111357f64ad311e2e5d6",
     "tests/login-system.test.ts": "30f993f39af3e1b98126428a6c3f61bd9c45742188c2f2534b35d1040ab5a98b",
     "tests/mandatory-login-gate.test.ts": "a3d8169e8421eb3cb9806e05af52297b0f7365626648964278d84dd72811438a",
+    "tests/mcq-import-last-selection.test.ts": "19f0cb1481a5f335161265c52f92dd6422f217a253313e0bf1717ac2ec5bf80c",
     "tests/mcq-micro-delights.test.ts": "559e4655818f192d51945fca018a38fdabed6ded4ddf654a90e32e00b576a9c2",
     "tests/mcq-timer-question-ordering.test.ts": "a70981f700bc362e4acea41d0b4ddb69626777d0754ccd7a86596a94053546b3",
     "tests/mobile-auth-redirect-and-retry.test.ts": "303e07f8a08c7d6f9314a1cd8424c7d18395a8ff5eb5ab837cd568f13ddf12d9",
@@ -1010,7 +1012,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T15:10:33.789Z",
+  "lastSealedAt": "2026-12-09T18:27:26.740Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
