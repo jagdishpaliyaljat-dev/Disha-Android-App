@@ -151,7 +151,6 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
         'src/lib/supabase.ts',
         'public/auth-callback.html',
         'android/app/src/main/java/com/rajexam/prep/MainActivity.java',
-        'android/app/src/main/java/com/rajexam/prep/NativeGoogleSignInPlugin.java',
         'android/app/src/main/java/com/rajexam/prep/PasswordVaultPlugin.java',
         'android/app/proguard-rules.pro',
         'android/app/src/main/AndroidManifest.xml',

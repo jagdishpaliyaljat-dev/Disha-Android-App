@@ -24,11 +24,6 @@ const config: CapacitorConfig = {
       backgroundColor: "#130E26",
       androidScaleType: "CENTER_CROP",
       showSpinner: false
-    },
-    SocialLogin: {
-      google: {
-        webClientId: '38055495414-iolqtsqpf2o5o6fbc77fvnql8na8vbam.apps.googleusercontent.com'
-      }
     }
   }
 };

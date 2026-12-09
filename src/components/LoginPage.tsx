@@ -18,10 +18,7 @@ import { AppLogo } from "./AppLogo";
 import { productionMonitor } from "../utils/productionMonitoring";
 import {
   isNativePlatform,
-  initNativeSocialLogin,
   getOAuthRedirectUrl,
-  openOAuthBrowser,
-  performNativeGoogleLogin,
   registerMobileDeepLinkListener,
   saveNativeOrWebPassword,
   getNativeSavedPassword,
@@ -38,7 +35,7 @@ interface LoginPageProps {
 }
 
 type AuthMode = "signin" | "signup" | "reset" | "update-password";
-type ActiveAuthAction = "email" | "google" | null;
+type ActiveAuthAction = "email" | null;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LAST_LOGIN_EMAIL_KEY = "disha_last_login_email";
@@ -103,14 +100,11 @@ export function LoginPage({
   const onLoginSuccessRef = React.useRef(onLoginSuccess);
   onLoginSuccessRef.current = onLoginSuccess;
 
-  // Never show banner ads on the login screen; pre-warm native Google Sign-In SDK
+  // Never show banner ads on the login screen
   useEffect(() => {
     import("../utils/admobService")
       .then(({ hideBannerAd }) => hideBannerAd().catch(() => {}))
       .catch(() => {});
-    if (isNativePlatform()) {
-      initNativeSocialLogin().catch(() => {});
-    }
   }, []);
 
   useEffect(() => {
@@ -182,7 +176,7 @@ export function LoginPage({
   // Establish user profile immediately from a verified Supabase session (remote profile merges in App.tsx)
   const syncProfileFromSession = async (
     session: any,
-    method: "google" | "email" = "google",
+    method: "email" = "email",
     isNewSignup = false,
     fallbackName = ""
   ) => {
@@ -229,20 +223,19 @@ export function LoginPage({
     }
   };
 
-  // Listen for mobile deep links when OAuth or email verification completes in external browser
+  // Listen for mobile deep links when email verification or password reset completes in external browser
   useEffect(() => {
     const cleanup = registerMobileDeepLinkListener(
       async (session) => {
         if (session?.user) {
-          const provider = session.user.app_metadata?.provider === "email" ? "email" : "google";
           setSuccessNotice("Login successful! Welcome back.");
-          await syncProfileFromSession(session, provider);
+          await syncProfileFromSession(session, "email");
         }
       },
       (errorMsg) => {
         setActionState(null);
         setSuccessNotice(null);
-        setConfigNotice(`Google Sign-In failed: ${errorMsg}`);
+        setConfigNotice(`Sign-In failed: ${errorMsg}`);
       }
     );
 
@@ -428,118 +421,6 @@ export function LoginPage({
     } catch (err: any) {
       setSuccessNotice(null);
       setConfigNotice(err?.message || "Authentication failed. Please try again.");
-      setActionState(null);
-    }
-  };
-
-  // Start Google Sign-In via In-App Chrome Custom Tab / Web OAuth Flow
-  const startBrowserOAuth = async (loginHint?: string) => {
-    setConfigNotice(null);
-    setSuccessNotice("Connecting to Google Sign-In...");
-    setActionState("google");
-
-    try {
-      const redirectTo = getOAuthRedirectUrl();
-      const queryParams: Record<string, string> = {
-        access_type: "offline",
-      };
-      if (loginHint && loginHint.trim()) {
-        queryParams.login_hint = loginHint.trim();
-      } else {
-        queryParams.prompt = "select_account";
-      }
-
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          skipBrowserRedirect: true,
-          queryParams,
-        },
-      });
-
-      if (error) {
-        setActionState(null);
-        setSuccessNotice(null);
-        console.warn("Supabase Google OAuth error:", error.message);
-        if (error.message?.toLowerCase().includes("not enabled")) {
-          setConfigNotice("Google Sign-In is initializing. Please try again or continue as Guest.");
-        } else {
-          setConfigNotice(`Authentication notice: ${error.message}`);
-        }
-      } else if (data?.url) {
-        await openOAuthBrowser(data.url);
-        if (isNativePlatform()) {
-          setActionState(null);
-        } else {
-          setTimeout(() => {
-            if (activeActionRef.current === "google") setActionState(null);
-          }, 5000);
-        }
-        setTimeout(() => {
-          setSuccessNotice((prev) => (prev === "Connecting to Google Sign-In..." ? null : prev));
-        }, 4000);
-      } else {
-        setActionState(null);
-        setSuccessNotice(null);
-        setConfigNotice("Unable to open Google Sign-In. Please check your internet connection.");
-      }
-    } catch (err: any) {
-      setActionState(null);
-      setSuccessNotice(null);
-      setConfigNotice(`Login error: ${err?.message || "Failed to initialize Google Sign-In."}`);
-    }
-  };
-
-  // Primary Google Login Handler
-  const handleGoogleLogin = async () => {
-    if (activeActionRef.current !== null) return;
-
-    setActionState("google");
-    setConfigNotice(null);
-    setSuccessNotice(null);
-    productionMonitor.recordUserJourney("login", "start");
-    triggerHaptic("light");
-
-    try {
-      if (!isSupabaseConfigured()) {
-        setConfigNotice("Supabase credentials not configured in environment.");
-        setActionState(null);
-        return;
-      }
-
-      if (isNativePlatform()) {
-        setSuccessNotice("Opening Google Sign-In...");
-        const nativeRes = await performNativeGoogleLogin();
-
-        if (nativeRes.cancelled) {
-          setSuccessNotice(null);
-          setActionState(null);
-          return;
-        }
-
-        if (nativeRes.success && nativeRes.session?.user) {
-          setSuccessNotice("Login successful! Welcome back.");
-          await syncProfileFromSession(nativeRes.session, "google");
-          return;
-        }
-
-        // Strictly keep Google Sign-In 100% inside the native app — no external Chrome/website OAuth fallback
-        console.warn("[LoginPage] Native Google Sign-In did not complete:", nativeRes.error || "no session");
-        setSuccessNotice(null);
-        setConfigNotice(
-          nativeRes.error ||
-            "Google Sign-In could not complete inside the app. Please ensure a Google account is active on this device or use Email & Password."
-        );
-        setActionState(null);
-        return;
-      }
-
-      await startBrowserOAuth();
-    } catch (err: any) {
-      console.warn("Login attempt error:", err);
-      setSuccessNotice(null);
-      setConfigNotice(`Login note: ${err?.message || "Failed to initialize login."}`);
       setActionState(null);
     }
   };
@@ -833,55 +714,6 @@ export function LoginPage({
                 </div>
               )}
             </div>
-
-            {authMode !== "update-password" && (
-              <>
-                {/* Divider */}
-                <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    or
-                  </span>
-                  <div className="h-px flex-1 bg-slate-200 dark:bg-[#31275E]" />
-                </div>
-
-                {/* Continue with Google Button */}
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  className="w-full min-h-[46px] py-2.5 px-4 bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 hover:bg-slate-50 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 rounded-xl flex items-center justify-center gap-3 shadow-2xs active:scale-[0.99] transition-all cursor-pointer font-bold text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                >
-                  {activeAction === "google" ? (
-                    <div className="w-5 h-5 border-2 border-[#7045D8] dark:border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 p-0.5">
-                        <svg className="w-full h-full" viewBox="0 0 24 24" aria-hidden="true">
-                          <path
-                            fill="#4285F4"
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                          />
-                          <path
-                            fill="#34A853"
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                          />
-                          <path
-                            fill="#FBBC05"
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                          />
-                          <path
-                            fill="#EA4335"
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 1.2-4.53z"
-                          />
-                        </svg>
-                      </span>
-                      <span>Continue with Google</span>
-                    </>
-                  )}
-                </button>
-              </>
-            )}
           </section>
 
           {/* Guest Mode & Legal Footer */}

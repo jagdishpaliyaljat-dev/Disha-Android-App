@@ -24,9 +24,8 @@ describe('DISHA 20-20 Login System Comprehensive Test Suite', () => {
     const settings = await response.json();
     expect(settings).toBeDefined();
     expect(settings.external).toBeDefined();
-    // Verify enabled authentication providers
+    // Verify enabled email authentication provider
     expect(settings.external.email).toBe(true);
-    expect(settings.external.google).toBe(true);
   });
 
   test('AUTH-03: Email/Password Auth - Rejection of Invalid Credentials', async () => {
@@ -38,23 +37,6 @@ describe('DISHA 20-20 Login System Comprehensive Test Suite', () => {
     expect(data.session).toBeNull();
     expect(error).not.toBeNull();
     expect(error?.message?.toLowerCase()).toContain('invalid login credentials');
-  });
-
-  test('AUTH-04: Google OAuth Authorization URL Generation', async () => {
-    const redirectTarget = 'https://disha-2020.vercel.app';
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: redirectTarget,
-      },
-    });
-
-    expect(error).toBeNull();
-    expect(data).toBeDefined();
-    expect(data?.url).toBeDefined();
-    // Supabase generates authorize endpoint pointing to Google provider and preserving redirect_to
-    expect(data.url).toContain('/auth/v1/authorize?provider=google');
-    expect(data.url).toContain(encodeURIComponent(redirectTarget));
   });
 
   test('AUTH-05: Guest Login Profile Structure & Persistence', () => {

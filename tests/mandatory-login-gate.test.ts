@@ -28,10 +28,9 @@ import { supabase, isSupabaseConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from 
 import {
   parseAuthTokensFromUrl,
   NATIVE_CUSTOM_SCHEME,
-  GOOGLE_WEB_CLIENT_ID,
 } from '../src/utils/mobileAuthService';
 
-describe('Mandatory Google Login Gate & Auth State Suite', () => {
+describe('Mandatory Login Gate & Auth State Suite', () => {
   beforeEach(() => {
     clearUserProfile();
     mockLocalStorage.clear();
@@ -67,10 +66,10 @@ describe('Mandatory Google Login Gate & Auth State Suite', () => {
     expect(isProfileAuthenticated(whitespaceEmail)).toBe(false);
   });
 
-  test('GATE-02: Verified Google user profile passes auth gate', () => {
+  test('GATE-02: Verified user profile passes auth gate', () => {
     const verifiedStudent: UserProfile = {
       ...DEFAULT_USER_PROFILE,
-      id: 'google-oauth2-sub-998877',
+      id: 'email-user-sub-998877',
       email: 'student.aspirant@gmail.com',
       name: 'Aspirant Student',
       role: 'student',
@@ -80,7 +79,7 @@ describe('Mandatory Google Login Gate & Auth State Suite', () => {
 
     const verifiedAdmin: UserProfile = {
       ...DEFAULT_USER_PROFILE,
-      id: 'google-oauth2-admin-112233',
+      id: 'email-user-admin-112233',
       email: 'director@disha2020.com',
       name: 'Admin Director',
       role: 'admin',
@@ -94,10 +93,10 @@ describe('Mandatory Google Login Gate & Auth State Suite', () => {
     const preLoginProfile = loadUserProfile();
     expect(isProfileAuthenticated(preLoginProfile)).toBe(false);
 
-    // Simulate Google Sign-In Success
+    // Simulate Sign-In Success
     const activeStudent: UserProfile = {
       ...DEFAULT_USER_PROFILE,
-      id: 'google-user-777',
+      id: 'email-user-777',
       email: 'student777@gmail.com',
       name: 'Student 777',
     };
@@ -117,7 +116,7 @@ describe('Mandatory Google Login Gate & Auth State Suite', () => {
     expect(isProfileAuthenticated(postLogoutProfile)).toBe(false);
   });
 
-  test('GATE-04: Live Supabase Google Auth Provider connectivity', async () => {
+  test('GATE-04: Live Supabase Email Auth Provider connectivity', async () => {
     expect(isSupabaseConfigured()).toBe(true);
 
     // Check remote Supabase auth provider settings
@@ -129,37 +128,15 @@ describe('Mandatory Google Login Gate & Auth State Suite', () => {
 
     expect(response.status).toBe(200);
     const settings = await response.json();
-    expect(settings?.external?.google).toBe(true);
+    expect(settings?.external?.email).toBe(true);
   });
 
-  test('GATE-05: Google OAuth URL generation with Native Custom Scheme', async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: NATIVE_CUSTOM_SCHEME,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
-        },
-      },
-    });
-
-    expect(error).toBeNull();
-    expect(data?.url).toBeDefined();
-    expect(data.url).toContain('/auth/v1/authorize?provider=google');
-    expect(data.url).toContain(encodeURIComponent(NATIVE_CUSTOM_SCHEME));
-  });
-
-  test('GATE-06: Deep link token parsing for Native Android callbacks', () => {
+  test('GATE-05: Deep link token parsing for Native Android callbacks', () => {
     const mockCallbackUrl = `${NATIVE_CUSTOM_SCHEME}#access_token=mock_jwt_access_token&refresh_token=mock_refresh_token&token_type=bearer&expires_in=3600`;
     const parsed = parseAuthTokensFromUrl(mockCallbackUrl);
 
     expect(parsed.accessToken).toBe('mock_jwt_access_token');
     expect(parsed.refreshToken).toBe('mock_refresh_token');
     expect(parsed.errorDescription).toBeNull();
-
-    // Verify Google Web Client ID for Android One-Tap
-    expect(GOOGLE_WEB_CLIENT_ID).toBeDefined();
-    expect(GOOGLE_WEB_CLIENT_ID).toContain('.apps.googleusercontent.com');
   });
 });

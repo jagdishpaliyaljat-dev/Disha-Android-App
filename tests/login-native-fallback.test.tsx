@@ -11,20 +11,13 @@ let supabaseConfigured = true;
 let nativePlatformFlag = true;
 
 const {
-  mockSignInWithOAuth,
   mockSignInWithPassword,
   mockSignUp,
   mockResetPasswordForEmail,
   mockUpdateUser,
-  mockOpenOAuthBrowser,
-  mockPerformNativeGoogleLogin,
   mockSaveNativeOrWebPassword,
   mockGetNativeSavedPassword,
 } = vi.hoisted(() => ({
-  mockSignInWithOAuth: vi.fn(async () => ({
-    data: { url: 'https://eaidivceejkdqsshlraj.supabase.co/auth/v1/authorize?provider=google&redirect_to=com.rajexam.prep%3A%2F%2Fauth-callback' },
-    error: null,
-  })),
   mockSignInWithPassword: vi.fn(async () => ({
     data: {
       user: {
@@ -66,12 +59,6 @@ const {
     data: { user: { id: 'email-user-1', email: 'student@disha.test' } },
     error: null,
   })),
-  mockOpenOAuthBrowser: vi.fn(async () => {}),
-  mockPerformNativeGoogleLogin: vi.fn(async () => ({
-    success: false,
-    error: 'Fallback to browser OAuth',
-    isNative: true,
-  })),
   mockSaveNativeOrWebPassword: vi.fn(async () => true),
   mockGetNativeSavedPassword: vi.fn(async () => null as { email: string; password: string } | null),
 }));
@@ -80,7 +67,6 @@ vi.mock('../src/lib/supabase', () => ({
   isSupabaseConfigured: () => supabaseConfigured,
   supabase: {
     auth: {
-      signInWithOAuth: mockSignInWithOAuth,
       signInWithPassword: mockSignInWithPassword,
       signUp: mockSignUp,
       resetPasswordForEmail: mockResetPasswordForEmail,
@@ -91,10 +77,7 @@ vi.mock('../src/lib/supabase', () => ({
 
 vi.mock('../src/utils/mobileAuthService', () => ({
   isNativePlatform: () => nativePlatformFlag,
-  initNativeSocialLogin: vi.fn(async () => true),
   getOAuthRedirectUrl: () => 'com.rajexam.prep://auth-callback',
-  openOAuthBrowser: mockOpenOAuthBrowser,
-  performNativeGoogleLogin: mockPerformNativeGoogleLogin,
   saveNativeOrWebPassword: mockSaveNativeOrWebPassword,
   getNativeSavedPassword: mockGetNativeSavedPassword,
   registerMobileDeepLinkListener: (cb: (session: any) => void, onError?: (message: string) => void) => {
@@ -144,62 +127,6 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     container.remove();
   });
 
-  test('clicking "Continue with Google" on native app never falls back to browser/website OAuth when native login fails', async () => {
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-    });
-
-    const primaryBtn = findButton(container, 'Continue with Google');
-    expect(primaryBtn).toBeTruthy();
-
-    await act(async () => {
-      primaryBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-
-    expect(mockPerformNativeGoogleLogin).toHaveBeenCalledTimes(1);
-    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
-    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Fallback to browser OAuth');
-  });
-
-  test('completes in-app login immediately when native Google bottom-sheet returns a valid session', async () => {
-    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
-      success: true,
-      isNative: true,
-      session: {
-        user: {
-          id: 'native-google-123',
-          email: 'jagdishpaliyaljat@gmail.com',
-          user_metadata: { full_name: 'JAGDISH CHOUDHARY' },
-          created_at: '2026-11-28T12:00:00.000Z',
-        },
-        access_token: 'native_access',
-        refresh_token: 'native_refresh',
-      },
-    } as any);
-
-    const onLoginSuccessMock = vi.fn();
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
-    });
-
-    const primaryBtn = findButton(container, 'Continue with Google');
-    await act(async () => {
-      primaryBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 300));
-    });
-
-    expect(mockPerformNativeGoogleLogin).toHaveBeenCalledTimes(1);
-    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
-    expect(onLoginSuccessMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'native-google-123',
-        email: 'jagdishpaliyaljat@gmail.com',
-      })
-    );
-  });
-
   test('completes login when mobile deep link callback receives authenticated session', async () => {
     const onLoginSuccessMock = vi.fn();
     await act(async () => {
@@ -234,7 +161,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('displays error notice when mobile deep link callback reports an OAuth error', async () => {
+  test('displays error notice when mobile deep link callback reports an auth error', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
@@ -246,17 +173,17 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 50));
     });
 
-    expect(container.textContent).toContain('Google Sign-In failed: access_denied');
+    expect(container.textContent).toContain('Sign-In failed: access_denied');
   });
 
-  test('renders institutional minimal UI with Sign In, Create Account, Continue with Google, and Continue as Guest (English-only)', async () => {
+  test('renders institutional minimal UI with Sign In, Create Account, and Continue as Guest without Google login', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
 
     expect(container.textContent).toContain('Sign In');
     expect(container.textContent).toContain('Create Account');
-    expect(container.textContent).toContain('Continue with Google');
+    expect(container.textContent).not.toContain('Continue with Google');
     expect(container.textContent).toContain('Continue as Guest');
     expect(container.textContent).not.toContain('Smart Analytics');
     expect(container.textContent).not.toContain('बिना लॉगिन जारी रखें');
@@ -566,21 +493,18 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(mockSignInWithPassword).toHaveBeenCalledTimes(1);
 
-    // Controls including mode tabs, Forgot password?, Google, Guest, and Skip must be disabled in flight
+    // Controls including mode tabs, Forgot password?, Guest, and Skip must be disabled in flight
     expect(findButton(container, 'Create Account')!.disabled).toBe(true);
     expect(findButton(container, 'Sign In')!.disabled).toBe(true);
     expect(findButton(container, 'Forgot password?')!.disabled).toBe(true);
-    expect(findButton(container, 'Continue with Google')!.disabled).toBe(true);
     expect(findButton(container, 'Continue as Guest')!.disabled).toBe(true);
     expect(findButton(container, 'Skip')!.disabled).toBe(true);
 
-    // Attempting to click Create Account or Google while email is in flight does nothing
+    // Attempting to click Create Account while email is in flight does nothing
     await act(async () => {
       findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(container.querySelector('#login-fullname')).toBeNull();
-    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
 
     await act(async () => {
       resolveLogin({
@@ -640,20 +564,13 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('Email not confirmed');
   });
 
-  test('blocks Create Account, Reset Password, and Google when Supabase is unconfigured and handles Skip button', async () => {
+  test('blocks Create Account and Reset Password when Supabase is unconfigured and handles Skip button', async () => {
     supabaseConfigured = false;
     const onCloseMock = vi.fn();
 
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={onCloseMock} isMandatory={false} />);
     });
-
-    // Google unconfigured
-    await act(async () => {
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Supabase credentials not configured in environment.');
 
     // Create Account unconfigured
     await act(async () => {
@@ -800,62 +717,6 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.innerHTML).not.toContain('dark:bg-[#130E26]/70');
     expect(container.innerHTML).not.toContain('dark:bg-[#1B1536]/70');
     expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');
-  });
-
-  test('surfaces clean in-app notice on native Google error without opening browser/website OAuth', async () => {
-    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
-      success: false,
-      error: 'Google Sign-In is unavailable on this build. Please install the Play Store / official release APK or sign in with Email & Password.',
-      isNative: true,
-    });
-
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-    });
-
-    await act(async () => {
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-
-    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
-    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Google Sign-In is unavailable on this build.');
-    expect(container.textContent).not.toContain('Opening browser Google Sign-In');
-    expect(container.textContent).not.toContain('Instant 1-Click Login');
-  });
-
-  test('uses browser OAuth on web platform only (when not native Capacitor)', async () => {
-    nativePlatformFlag = false;
-
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-    });
-
-    await act(async () => {
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-
-    expect(mockPerformNativeGoogleLogin).not.toHaveBeenCalled();
-    expect(mockSignInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(mockOpenOAuthBrowser).toHaveBeenCalledTimes(1);
-  });
-
-  test('surfaces error when web OAuth fails to launch on non-native browser', async () => {
-    nativePlatformFlag = false;
-    mockOpenOAuthBrowser.mockRejectedValueOnce(new Error('No browser available'));
-
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-    });
-
-    await act(async () => {
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-
-    expect(container.textContent).toContain('Login error: No browser available');
   });
 
   test('auto-switches from Sign In to Create Account preserving Email & Password when account does not exist, then completes login with Full Name', async () => {
@@ -1038,28 +899,5 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         email: 'student@disha.test',
       })
     );
-  });
-
-  test('keeps failed native token exchange in-app with error notice instead of opening website OAuth', async () => {
-    mockPerformNativeGoogleLogin.mockResolvedValueOnce({
-      success: false,
-      idToken: 'mock.id.token',
-      email: 'student@gmail.com',
-      error: 'Audience mismatch',
-      isNative: true,
-    });
-
-    await act(async () => {
-      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
-    });
-
-    await act(async () => {
-      findButton(container, 'Continue with Google')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-
-    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
-    expect(mockOpenOAuthBrowser).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Audience mismatch');
   });
 });

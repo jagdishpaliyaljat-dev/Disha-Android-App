@@ -1461,7 +1461,6 @@ function AppContent({
       CapApp.addListener("appUrlOpen", async (event) => {
         try {
           if (!event?.url) return;
-          console.log("[App DeepLink] Received URL:", event.url);
           const parsed = new URL(event.url);
           const orderId = parsed.searchParams.get("order_id");
           const subscriptionId = parsed.searchParams.get("subscription_id");
@@ -2328,7 +2327,7 @@ function AppContent({
       if (hasOAuthCallbackParams && currentUrl.includes('error_description=')) {
         const parsedErr = parseAuthTokensFromUrl(currentUrl);
         if (parsedErr.errorDescription) {
-          addToast('error', 'Google Sign-In Failed', parsedErr.errorDescription);
+          addToast('error', 'Sign-In Failed', parsedErr.errorDescription);
           setIsLoginOpen(true);
         }
       }
@@ -2345,14 +2344,14 @@ function AppContent({
               const parsed = parseAuthTokensFromUrl(currentUrl);
               if (parsed.code) {
                 const { data: exData, error: exErr } = await supabase.auth.exchangeCodeForSession(parsed.code);
-                if (exErr) addToast('error', 'Google Sign-In Failed', exErr.message);
+                if (exErr) addToast('error', 'Sign-In Failed', exErr.message);
                 else if (exData?.session) resolvedSession = exData.session;
               } else if (parsed.accessToken && parsed.refreshToken) {
                 const { data: setData, error: setErr } = await supabase.auth.setSession({
                   access_token: parsed.accessToken,
                   refresh_token: parsed.refreshToken,
                 });
-                if (setErr) addToast('error', 'Google Sign-In Failed', setErr.message);
+                if (setErr) addToast('error', 'Sign-In Failed', setErr.message);
                 else if (setData?.session) resolvedSession = setData.session;
               }
             } catch {}
@@ -2708,7 +2707,6 @@ function AppContent({
               filter: `id=eq.${currentUserId}`,
             },
             (payload) => {
-              console.log("[Supabase Realtime] Profile update received:", payload.new);
               refreshCurrentProfile();
             }
           )
