@@ -958,17 +958,6 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           destinationName: `PYQ Paper: "${targetPaperTitle}"`,
         });
       } else {
-        // Ensure parent subject/chapter/topic are synced to Supabase if created/edited locally
-        if (activeSubject && (activeSubject.isUserAdded || activeSubject.syncStatus === "pending")) {
-          await saveSubjectToSupabase(activeSubject).catch(() => {});
-        }
-        if (activeChapter && (activeChapter.isUserAdded || activeChapter.syncStatus === "pending")) {
-          await saveChapterToSupabase(activeChapter).catch(() => {});
-        }
-        if (activeTopic && (activeTopic.isUserAdded || activeTopic.syncStatus === "pending")) {
-          await saveTopicToSupabase(activeTopic).catch(() => {});
-        }
-
         // Question Bank (Default)
         const result = await commitQuestions(targetQuestions, batchId, (prog) => {
           setCommitProgress(prog);

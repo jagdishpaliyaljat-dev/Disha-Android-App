@@ -53,6 +53,27 @@ const CHAT_MAX_REQ = 30;
 const GUEST_CHAT_MAX_REQ = 12;
 const chatHits = new Map<string, { start: number; count: number }>();
 
+// Per-isolate short-TTL cache for active AI key pool & rotation policy so DB pool pressure never stalls chat
+const KEY_POOL_CACHE_TTL_MS = 30_000;
+let cachedKeyPool: {
+  keys: any[];
+  policy: string;
+  rrIndex: number;
+  fetchedAt: number;
+} | null = null;
+let localRrOffset = 0;
+
+function invalidateKeyPoolCache() {
+  cachedKeyPool = null;
+}
+
+function withSoftTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 function isChatRateLimited(key: string, maxReq = CHAT_MAX_REQ): boolean {
   const now = Date.now();
   if (chatHits.size > 5000) {
@@ -270,9 +291,10 @@ export async function callProviderChat(params: {
   systemPrompt?: string;
   temperature?: number;
   jsonMode?: boolean;
+  timeoutMs?: number;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false } = params;
-  const reqTimeoutMs = jsonMode ? 22_000 : 16_000;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, timeoutMs } = params;
+  const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 18_000);
 
   if (provider === "gemini") {
     const modelsToTry = Array.from(
@@ -303,21 +325,8 @@ export async function callProviderChat(params: {
 
     for (const mName of modelsToTry) {
       const useZeroThinking = !jsonMode && !mName.includes("pro");
-      let res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          signal: AbortSignal.timeout(reqTimeoutMs),
-          body: JSON.stringify(makePayload(useZeroThinking)),
-        }
-      );
-
-      // Clean fallback if a specific Gemini model alias does not accept thinkingConfig
-      if (res.status === 400 && useZeroThinking) {
+      let res: Response;
+      try {
         res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
           {
@@ -327,9 +336,33 @@ export async function callProviderChat(params: {
               "x-goog-api-key": apiKey,
             },
             signal: AbortSignal.timeout(reqTimeoutMs),
-            body: JSON.stringify(makePayload(false)),
+            body: JSON.stringify(makePayload(useZeroThinking)),
           }
         );
+
+        // Clean fallback if a specific Gemini model alias does not accept thinkingConfig
+        if (res.status === 400 && useZeroThinking) {
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
+              },
+              signal: AbortSignal.timeout(reqTimeoutMs),
+              body: JSON.stringify(makePayload(false)),
+            }
+          );
+        }
+      } catch (fetchErr: any) {
+        const msg = String(fetchErr?.message || "Gemini request timed out");
+        lastStatus = 504;
+        lastMsg = msg;
+        if (/timed?\s*out|TimeoutError/i.test(msg)) {
+          break;
+        }
+        continue;
       }
 
       if (res.status === 404) {
@@ -478,7 +511,8 @@ export async function callProviderChat(params: {
 
 async function consumeSseLines(
   body: ReadableStream<Uint8Array>,
-  onEvent: (dataStr: string) => void
+  onEvent: (dataStr: string) => void,
+  onActivity?: () => void
 ): Promise<void> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -487,6 +521,9 @@ async function consumeSseLines(
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (value && value.byteLength > 0) {
+        onActivity?.();
+      }
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() ?? "";
@@ -508,6 +545,75 @@ async function consumeSseLines(
   }
 }
 
+/**
+ * Fetches an upstream SSE stream with separate connection/first-byte, per-chunk idle,
+ * and overall safety timeouts so stalled connections fail fast while active streams finish.
+ */
+async function fetchStreamWithIdleTimeout(
+  url: string,
+  init: RequestInit,
+  options: { connectMs?: number; idleMs?: number; maxTotalMs?: number } = {}
+): Promise<{ response: Response; touch: () => void; cleanup: () => void }> {
+  const connectMs = options.connectMs ?? 16_000;
+  const idleMs = options.idleMs ?? 15_000;
+  const maxTotalMs = options.maxTotalMs ?? 48_000;
+
+  const controller = new AbortController();
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let totalTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const abortWithTimeout = (msg: string) => {
+    const err: any = new Error(msg);
+    err.status = 504;
+    try {
+      controller.abort(err);
+    } catch {
+      controller.abort();
+    }
+  };
+
+  const armIdleTimer = (ms: number, msg: string) => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => abortWithTimeout(msg), ms);
+  };
+
+  totalTimer = setTimeout(() => abortWithTimeout("Upstream AI stream exceeded max duration."), maxTotalMs);
+  armIdleTimer(connectMs, "Upstream AI connection timed out.");
+
+  const touch = () => {
+    armIdleTimer(idleMs, "Upstream AI stream stalled.");
+  };
+
+  const cleanup = () => {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    if (totalTimer) {
+      clearTimeout(totalTimer);
+      totalTimer = null;
+    }
+  };
+
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    // Headers arrived; switch to chunk idle timeout while reading stream
+    touch();
+    return { response, touch, cleanup };
+  } catch (err: any) {
+    cleanup();
+    const timedOut = controller.signal.aborted || err?.name === "TimeoutError" || /timed?\s*out/i.test(String(err?.message || ""));
+    if (timedOut) {
+      const timeoutErr: any = new Error(
+        (controller.signal.reason as any)?.message || err?.message || "Upstream AI request timed out."
+      );
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
+    throw err;
+  }
+}
+
 export async function callProviderChatStream(params: {
   provider: string;
   apiKey: string;
@@ -515,10 +621,10 @@ export async function callProviderChatStream(params: {
   prompt: string;
   systemPrompt?: string;
   temperature?: number;
+  connectMs?: number;
   onDelta: (delta: string) => void;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, onDelta } = params;
-  const reqTimeoutMs = 24_000;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, connectMs, onDelta } = params;
 
   if (provider === "cliproxy") {
     const err: any = new Error("Local proxy cannot be invoked from cloud Edge Function");
@@ -550,21 +656,9 @@ export async function callProviderChatStream(params: {
 
     for (const mName of modelsToTry) {
       const useZeroThinking = !mName.includes("pro");
-      let res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:streamGenerateContent?alt=sse`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          signal: AbortSignal.timeout(reqTimeoutMs),
-          body: JSON.stringify(makePayload(useZeroThinking)),
-        }
-      );
-
-      if (res.status === 400 && useZeroThinking) {
-        res = await fetch(
+      let streamReq: { response: Response; touch: () => void; cleanup: () => void };
+      try {
+        streamReq = await fetchStreamWithIdleTimeout(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:streamGenerateContent?alt=sse`,
           {
             method: "POST",
@@ -572,19 +666,43 @@ export async function callProviderChatStream(params: {
               "Content-Type": "application/json",
               "x-goog-api-key": apiKey,
             },
-            signal: AbortSignal.timeout(reqTimeoutMs),
-            body: JSON.stringify(makePayload(false)),
-          }
+            body: JSON.stringify(makePayload(useZeroThinking)),
+          },
+          { connectMs }
         );
+
+        if (streamReq.response.status === 400 && useZeroThinking) {
+          streamReq.cleanup();
+          streamReq = await fetchStreamWithIdleTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:streamGenerateContent?alt=sse`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
+              },
+              body: JSON.stringify(makePayload(false)),
+            },
+            { connectMs }
+          );
+        }
+      } catch (fetchErr: any) {
+        lastStatus = Number(fetchErr?.status || 504);
+        lastMsg = String(fetchErr?.message || "Gemini stream timed out");
+        if (lastStatus === 504) break;
+        continue;
       }
 
+      const res = streamReq.response;
       if (res.status === 404) {
+        streamReq.cleanup();
         lastStatus = 404;
         continue;
       }
 
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => null);
+        streamReq.cleanup();
         lastStatus = res.status;
         lastMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
         if (res.status === 401 || res.status === 403 || res.status === 429) {
@@ -597,26 +715,34 @@ export async function callProviderChatStream(params: {
 
       let fullText = "";
       let usage: Partial<UsageStats> | undefined;
-      await consumeSseLines(res.body, (dataStr) => {
-        if (dataStr === "[DONE]") return;
-        try {
-          const parsed = JSON.parse(dataStr);
-          const chunk = (parsed?.candidates?.[0]?.content?.parts || [])
-            .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
-            .join("");
-          if (chunk) {
-            fullText += chunk;
-            onDelta(chunk);
-          }
-          if (parsed?.usageMetadata) {
-            usage = {
-              inputTokens: Number(parsed.usageMetadata.promptTokenCount || 0) || undefined,
-              outputTokens: Number(parsed.usageMetadata.candidatesTokenCount || 0) || undefined,
-              totalTokens: Number(parsed.usageMetadata.totalTokenCount || 0) || undefined,
-            };
-          }
-        } catch {}
-      });
+      try {
+        await consumeSseLines(
+          res.body,
+          (dataStr) => {
+            if (dataStr === "[DONE]") return;
+            try {
+              const parsed = JSON.parse(dataStr);
+              const chunk = (parsed?.candidates?.[0]?.content?.parts || [])
+                .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+                .join("");
+              if (chunk) {
+                fullText += chunk;
+                onDelta(chunk);
+              }
+              if (parsed?.usageMetadata) {
+                usage = {
+                  inputTokens: Number(parsed.usageMetadata.promptTokenCount || 0) || undefined,
+                  outputTokens: Number(parsed.usageMetadata.candidatesTokenCount || 0) || undefined,
+                  totalTokens: Number(parsed.usageMetadata.totalTokenCount || 0) || undefined,
+                };
+              }
+            } catch {}
+          },
+          streamReq.touch
+        );
+      } finally {
+        streamReq.cleanup();
+      }
 
       if (fullText.trim()) {
         return { text: fullText, model: mName, usage };
@@ -632,14 +758,13 @@ export async function callProviderChatStream(params: {
 
   if (provider === "claude") {
     const activeModel = model || "claude-3-5-haiku-20241022";
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const streamReq = await fetchStreamWithIdleTimeout("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": apiKey,
         "anthropic-version": "2023-06-01",
       },
-      signal: AbortSignal.timeout(reqTimeoutMs),
       body: JSON.stringify({
         model: activeModel,
         max_tokens: 2048,
@@ -648,10 +773,12 @@ export async function callProviderChatStream(params: {
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
       }),
-    });
+    }, { connectMs });
 
+    const res = streamReq.response;
     if (!res.ok || !res.body) {
       const data = await res.json().catch(() => null);
+      streamReq.cleanup();
       const err: any = new Error(data?.error?.message || `Claude HTTP ${res.status}`);
       err.status = res.status;
       throw err;
@@ -660,20 +787,28 @@ export async function callProviderChatStream(params: {
     let fullText = "";
     let inputTokens = 0;
     let outputTokens = 0;
-    await consumeSseLines(res.body, (dataStr) => {
-      if (dataStr === "[DONE]") return;
-      try {
-        const parsed = JSON.parse(dataStr);
-        if (parsed?.type === "message_start" && parsed?.message?.usage?.input_tokens) {
-          inputTokens = Number(parsed.message.usage.input_tokens) || 0;
-        } else if (parsed?.type === "content_block_delta" && typeof parsed?.delta?.text === "string") {
-          fullText += parsed.delta.text;
-          onDelta(parsed.delta.text);
-        } else if (parsed?.type === "message_delta" && parsed?.usage?.output_tokens) {
-          outputTokens = Number(parsed.usage.output_tokens) || 0;
-        }
-      } catch {}
-    });
+    try {
+      await consumeSseLines(
+        res.body,
+        (dataStr) => {
+          if (dataStr === "[DONE]") return;
+          try {
+            const parsed = JSON.parse(dataStr);
+            if (parsed?.type === "message_start" && parsed?.message?.usage?.input_tokens) {
+              inputTokens = Number(parsed.message.usage.input_tokens) || 0;
+            } else if (parsed?.type === "content_block_delta" && typeof parsed?.delta?.text === "string") {
+              fullText += parsed.delta.text;
+              onDelta(parsed.delta.text);
+            } else if (parsed?.type === "message_delta" && parsed?.usage?.output_tokens) {
+              outputTokens = Number(parsed.usage.output_tokens) || 0;
+            }
+          } catch {}
+        },
+        streamReq.touch
+      );
+    } finally {
+      streamReq.cleanup();
+    }
 
     if (!fullText.trim()) {
       const err: any = new Error("Claude returned an empty response");
@@ -711,10 +846,9 @@ export async function callProviderChatStream(params: {
     headers["X-Title"] = "Disha PYQ";
   }
 
-  const res = await fetch(endpoint, {
+  const streamReq = await fetchStreamWithIdleTimeout(endpoint, {
     method: "POST",
     headers,
-    signal: AbortSignal.timeout(reqTimeoutMs),
     body: JSON.stringify({
       model: activeModel,
       messages,
@@ -723,10 +857,12 @@ export async function callProviderChatStream(params: {
       stream: true,
       ...(provider === "openai" || provider === "groq" ? { stream_options: { include_usage: true } } : {}),
     }),
-  });
+  }, { connectMs });
 
+  const res = streamReq.response;
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => null);
+    streamReq.cleanup();
     const parsedErrStatus = Number(data?.error?.code || res.status || 502);
     const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
     err.status = Number.isFinite(parsedErrStatus) && parsedErrStatus >= 400 ? parsedErrStatus : 502;
@@ -736,25 +872,33 @@ export async function callProviderChatStream(params: {
   let fullText = "";
   let resolvedModel = activeModel;
   let usage: Partial<UsageStats> | undefined;
-  await consumeSseLines(res.body, (dataStr) => {
-    if (dataStr === "[DONE]") return;
-    try {
-      const parsed = JSON.parse(dataStr);
-      if (parsed?.model) resolvedModel = parsed.model;
-      const delta = parsed?.choices?.[0]?.delta?.content;
-      if (typeof delta === "string" && delta.length > 0) {
-        fullText += delta;
-        onDelta(delta);
-      }
-      if (parsed?.usage) {
-        usage = {
-          inputTokens: Number(parsed.usage.prompt_tokens || 0) || undefined,
-          outputTokens: Number(parsed.usage.completion_tokens || 0) || undefined,
-          totalTokens: Number(parsed.usage.total_tokens || 0) || undefined,
-        };
-      }
-    } catch {}
-  });
+  try {
+    await consumeSseLines(
+      res.body,
+      (dataStr) => {
+        if (dataStr === "[DONE]") return;
+        try {
+          const parsed = JSON.parse(dataStr);
+          if (parsed?.model) resolvedModel = parsed.model;
+          const delta = parsed?.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta.length > 0) {
+            fullText += delta;
+            onDelta(delta);
+          }
+          if (parsed?.usage) {
+            usage = {
+              inputTokens: Number(parsed.usage.prompt_tokens || 0) || undefined,
+              outputTokens: Number(parsed.usage.completion_tokens || 0) || undefined,
+              totalTokens: Number(parsed.usage.total_tokens || 0) || undefined,
+            };
+          }
+        } catch {}
+      },
+      streamReq.touch
+    );
+  } finally {
+    streamReq.cleanup();
+  }
 
   if (!fullText.trim()) {
     const err: any = new Error(`${provider} returned an empty response`);
@@ -811,7 +955,11 @@ Deno.serve(async (req: Request) => {
     // otherwise allow Guest / unauthenticated student chat with stricter IP rate limiting.
     if (token && token.split(".").length === 3) {
       try {
-        const { data: chatAuthData, error: chatAuthErr } = await adminClient.auth.getUser(token);
+        const { data: chatAuthData, error: chatAuthErr } = await withSoftTimeout(
+          adminClient.auth.getUser(token),
+          3_500,
+          { data: { user: null }, error: new Error("Auth check timed out") } as any
+        );
         const userObj = chatAuthData?.user;
         if (!chatAuthErr && userObj && !userObj.is_anonymous) {
           chatUser = userObj;
@@ -867,11 +1015,15 @@ Deno.serve(async (req: Request) => {
             global: { headers: { Authorization: `Bearer ${token}` } },
           });
           const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : null;
-          const { data: quotaData, error: quotaErr } = await userClient.rpc("consume_feature_quota", {
-            p_feature_key: "ai_tutor",
-            p_amount: 1,
-            p_idempotency_key: idemKey || null,
-          });
+          const { data: quotaData, error: quotaErr } = await withSoftTimeout(
+            userClient.rpc("consume_feature_quota", {
+              p_feature_key: "ai_tutor",
+              p_amount: 1,
+              p_idempotency_key: idemKey || null,
+            }),
+            3_500,
+            { data: null, error: new Error("Quota check timed out") } as any
+          );
           if (!quotaErr && quotaData && quotaData.allowed === false) {
             const reason = String(quotaData.reason || "quota_exceeded");
             const status = reason.includes("limit_exceeded") ? 429 : 403;
@@ -889,37 +1041,62 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const nowIso = new Date().toISOString();
-    const [{ data: keys }, { data: rotSettings }] = await Promise.all([
-      adminClient
-        .from("admin_ai_keys")
-        .select("*")
-        .eq("enabled", true)
-        .order("priority", { ascending: true }),
-      adminClient
-        .from("admin_ai_rotation_settings")
-        .select("policy, rr_index")
-        .eq("id", "default")
-        .maybeSingle(),
-    ]);
+    const nowMs = Date.now();
+    let keys: any[] | null = null;
+    let rotPolicy = "priority_failover";
+    let rotRrIndex = 0;
 
-    const activePool = (keys || []).filter((k: any) => {
-      if (!k.api_key) return false;
-      if (k.status === "auth_failed") return false;
-      if (k.cooldown_until && k.cooldown_until > nowIso) return false;
-      return true;
-    });
+    if (cachedKeyPool && nowMs - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS) {
+      keys = cachedKeyPool.keys;
+      rotPolicy = cachedKeyPool.policy;
+      rotRrIndex = cachedKeyPool.rrIndex;
+    } else {
+      const dbPoolResult = await withSoftTimeout(
+        Promise.all([
+          adminClient
+            .from("admin_ai_keys")
+            .select("*")
+            .eq("enabled", true)
+            .order("priority", { ascending: true }),
+          adminClient
+            .from("admin_ai_rotation_settings")
+            .select("policy, rr_index")
+            .eq("id", "default")
+            .maybeSingle(),
+        ]).then(([kRes, rRes]) => ({ keys: kRes?.data || null, rot: rRes?.data || null })),
+        4_000,
+        null
+      );
 
-    if (rotSettings?.policy === "round_robin" && activePool.length > 1) {
-      let startIdx = (rotSettings.rr_index || 0) % activePool.length;
-      try {
-        const { data: atomicIdx, error: rrErr } = await adminClient.rpc("advance_ai_round_robin", {
-          p_pool_size: activePool.length,
-        });
-        if (!rrErr && typeof atomicIdx === "number" && Number.isFinite(atomicIdx)) {
-          startIdx = atomicIdx % activePool.length;
-        }
-      } catch {}
+      if (dbPoolResult && Array.isArray(dbPoolResult.keys)) {
+        keys = dbPoolResult.keys;
+        rotPolicy = String(dbPoolResult.rot?.policy || "priority_failover");
+        rotRrIndex = Number(dbPoolResult.rot?.rr_index || 0) || 0;
+        cachedKeyPool = {
+          keys,
+          policy: rotPolicy,
+          rrIndex: rotRrIndex,
+          fetchedAt: nowMs,
+        };
+      } else if (cachedKeyPool) {
+        keys = cachedKeyPool.keys;
+        rotPolicy = cachedKeyPool.policy;
+        rotRrIndex = cachedKeyPool.rrIndex;
+      }
+    }
+
+    const nonAuthFailedKeys = (keys || []).filter((k: any) => k.api_key && k.status !== "auth_failed");
+    const activePool = nonAuthFailedKeys.filter(
+      (k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs
+    );
+
+    if (rotPolicy === "round_robin" && activePool.length > 1) {
+      const startIdx = (rotRrIndex + localRrOffset) % activePool.length;
+      localRrOffset = (localRrOffset + 1) % activePool.length;
+      // Persist round-robin index asynchronously so Postgres row locks never block student AI chat
+      void adminClient
+        .rpc("advance_ai_round_robin", { p_pool_size: activePool.length })
+        .then(() => {}, () => {});
       const rotated = [...activePool.slice(startIdx), ...activePool.slice(0, startIdx)];
       activePool.splice(0, activePool.length, ...rotated);
     } else if (activePool.length > 1) {
@@ -929,6 +1106,15 @@ Deno.serve(async (req: Request) => {
         if (pDiff !== 0) return pDiff;
         return (PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9);
       });
+    }
+
+    // If enabled non-auth-failed keys exist but all are temporarily in cooldown,
+    // still try the soonest-recovering key instead of falsely returning SERVER_AI_NOT_CONFIGURED.
+    if (activePool.length === 0 && nonAuthFailedKeys.length > 0) {
+      const sortedCooldown = [...nonAuthFailedKeys].sort(
+        (a: any, b: any) => new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime()
+      );
+      activePool.push(...sortedCooldown);
     }
 
     // Fallback to env GEMINI_API_KEY if no keys exist in vault
@@ -970,14 +1156,15 @@ Deno.serve(async (req: Request) => {
       }
     };
 
+    const hasAlternateKey = nonAuthFailedKeys.length > 1;
     const markCandidateFailure = (candidate: any, err: any) => {
       const statusCode = Number(err?.status || 500);
       if (!candidate._ephemeral) {
-        let nextStatus = "temporarily_unavailable";
-        let cooldownMs = 60_000;
+        let nextStatus = hasAlternateKey ? "temporarily_unavailable" : "available";
+        let cooldownMs = hasAlternateKey ? 30_000 : 0;
         if (statusCode === 429) {
           nextStatus = "rate_limited";
-          cooldownMs = 120_000;
+          cooldownMs = hasAlternateKey ? 120_000 : 10_000;
         } else if (statusCode === 401 || statusCode === 403) {
           nextStatus = "auth_failed";
           cooldownMs = 3_600_000;
@@ -986,7 +1173,7 @@ Deno.serve(async (req: Request) => {
           .from("admin_ai_keys")
           .update({
             status: nextStatus,
-            cooldown_until: new Date(Date.now() + cooldownMs).toISOString(),
+            cooldown_until: cooldownMs > 0 ? new Date(Date.now() + cooldownMs).toISOString() : null,
             last_error: String(err?.message || "Request failed").slice(0, 240),
             updated_at: new Date().toISOString(),
           })
@@ -1004,87 +1191,156 @@ Deno.serve(async (req: Request) => {
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
             } catch {}
           };
+          const sendKeepalive = () => {
+            try {
+              controller.enqueue(encoder.encode(`: keepalive\n\n`));
+            } catch {}
+          };
+          const keepaliveTimer = setInterval(sendKeepalive, 4_000);
+          const stopKeepalive = () => {
+            clearInterval(keepaliveTimer);
+          };
+
           const t0 = Date.now();
           let succeeded = false;
+          let anyDeltaEmitted = false;
           let lastErrorMsg = "All configured AI keys are currently unavailable or rate-limited.";
 
-          for (const candidate of activePool) {
-            let emittedAny = false;
-            try {
-              const result = await callProviderChatStream({
-                provider: candidate.provider,
-                apiKey: candidate.api_key,
-                model: candidate.model,
-                prompt,
-                systemPrompt,
-                temperature,
-                onDelta: (delta) => {
-                  emittedAny = true;
-                  sendEvent({ type: "delta", text: delta });
-                },
-              });
+          try {
+            for (let idx = 0; idx < activePool.length; idx++) {
+              const candidate = activePool[idx];
+              const hasMoreCandidates = idx < activePool.length - 1;
+              const candidateConnectMs = hasMoreCandidates ? 10_000 : 16_000;
+              let emittedAny = false;
+              try {
+                const result = await callProviderChatStream({
+                  provider: candidate.provider,
+                  apiKey: candidate.api_key,
+                  model: candidate.model,
+                  prompt,
+                  systemPrompt,
+                  temperature,
+                  connectMs: candidateConnectMs,
+                  onDelta: (delta) => {
+                    if (!emittedAny) stopKeepalive();
+                    emittedAny = true;
+                    anyDeltaEmitted = true;
+                    sendEvent({ type: "delta", text: delta });
+                  },
+                });
 
-              if (!String(result?.text || "").trim()) {
-                const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
-                emptyErr.status = 502;
-                throw emptyErr;
-              }
+                if (!String(result?.text || "").trim()) {
+                  const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
+                  emptyErr.status = 502;
+                  throw emptyErr;
+                }
 
-              markCandidateSuccess(candidate);
-              const latencyMs = Date.now() - t0;
-              const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
-              const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
-                userId: telemetryUserId,
-                userName: telemetryUserName,
-                provider: candidate.provider,
-                model: result.model,
-                queryType,
-                prompt,
-                responseText: result.text,
-                usage,
-                latencyMs,
-                status: "success",
-              });
+                markCandidateSuccess(candidate);
+                const latencyMs = Date.now() - t0;
+                const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
+                const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+                  userId: telemetryUserId,
+                  userName: telemetryUserName,
+                  provider: candidate.provider,
+                  model: result.model,
+                  queryType,
+                  prompt,
+                  responseText: result.text,
+                  usage,
+                  latencyMs,
+                  status: "success",
+                });
 
-              sendEvent({
-                type: "done",
-                text: result.text,
-                model: result.model,
-                provider: candidate.provider,
-                usage,
-                serverTelemetryLogged,
-              });
-              succeeded = true;
-              break;
-            } catch (err: any) {
-              markCandidateFailure(candidate, err);
-              lastErrorMsg = String(err?.message || lastErrorMsg);
-              if (emittedAny) {
+                sendEvent({
+                  type: "done",
+                  text: result.text,
+                  model: result.model,
+                  provider: candidate.provider,
+                  usage,
+                  serverTelemetryLogged,
+                });
+                succeeded = true;
                 break;
+              } catch (err: any) {
+                markCandidateFailure(candidate, err);
+                lastErrorMsg = String(err?.message || lastErrorMsg);
+                if (emittedAny) {
+                  break;
+                }
               }
             }
-          }
 
-          if (!succeeded) {
-            const latencyMs = Date.now() - t0;
-            const usage = normalizeUsage(undefined, prompt, systemPrompt, "");
-            await recordServerTelemetry(adminClient, {
-              userId: telemetryUserId,
-              userName: telemetryUserName,
-              provider: activePool[0]?.provider || "gemini",
-              model: activePool[0]?.model || "gemini-flash-lite-latest",
-              queryType,
-              prompt,
-              responseText: "",
-              usage,
-              latencyMs,
-              status: "error",
-              errorMessage: lastErrorMsg,
-            });
-            sendEvent({ type: "error", error: lastErrorMsg });
-          }
+            // Fast non-streaming fallback inside the same request if streaming stalled before first token
+            if (!succeeded && !anyDeltaEmitted && Date.now() - t0 < 22_000) {
+              for (const candidate of activePool) {
+                try {
+                  const result = await callProviderChat({
+                    provider: candidate.provider,
+                    apiKey: candidate.api_key,
+                    model: candidate.model,
+                    prompt,
+                    systemPrompt,
+                    temperature,
+                    jsonMode: false,
+                    timeoutMs: 12_000,
+                  });
+                  if (String(result?.text || "").trim()) {
+                    stopKeepalive();
+                    markCandidateSuccess(candidate);
+                    const latencyMs = Date.now() - t0;
+                    const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
+                    const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+                      userId: telemetryUserId,
+                      userName: telemetryUserName,
+                      provider: candidate.provider,
+                      model: result.model,
+                      queryType,
+                      prompt,
+                      responseText: result.text,
+                      usage,
+                      latencyMs,
+                      status: "success",
+                    });
+                    sendEvent({ type: "delta", text: result.text });
+                    sendEvent({
+                      type: "done",
+                      text: result.text,
+                      model: result.model,
+                      provider: candidate.provider,
+                      usage,
+                      serverTelemetryLogged,
+                    });
+                    succeeded = true;
+                    break;
+                  }
+                } catch (fallbackErr: any) {
+                  lastErrorMsg = String(fallbackErr?.message || lastErrorMsg);
+                }
+              }
+            }
 
-          controller.close();
+            if (!succeeded) {
+              const latencyMs = Date.now() - t0;
+              const usage = normalizeUsage(undefined, prompt, systemPrompt, "");
+              await recordServerTelemetry(adminClient, {
+                userId: telemetryUserId,
+                userName: telemetryUserName,
+                provider: activePool[0]?.provider || "gemini",
+                model: activePool[0]?.model || "gemini-flash-lite-latest",
+                queryType,
+                prompt,
+                responseText: "",
+                usage,
+                latencyMs,
+                status: "error",
+                errorMessage: lastErrorMsg,
+              });
+              sendEvent({ type: "error", error: lastErrorMsg });
+            }
+          } finally {
+            stopKeepalive();
+            controller.close();
+          }
         },
       });
 
@@ -1099,49 +1355,71 @@ Deno.serve(async (req: Request) => {
     }
 
     const t0 = Date.now();
-    for (const candidate of activePool) {
+    const attemptNonStream = async (candidate: any, timeoutOverride?: number) => {
+      const result = await callProviderChat({
+        provider: candidate.provider,
+        apiKey: candidate.api_key,
+        model: candidate.model,
+        prompt,
+        systemPrompt,
+        temperature,
+        jsonMode,
+        timeoutMs: timeoutOverride,
+      });
+
+      if (!String(result?.text || "").trim()) {
+        const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
+        emptyErr.status = 502;
+        throw emptyErr;
+      }
+
+      markCandidateSuccess(candidate);
+      const latencyMs = Date.now() - t0;
+      const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
+      const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+        userId: telemetryUserId,
+        userName: telemetryUserName,
+        provider: candidate.provider,
+        model: result.model,
+        queryType,
+        prompt,
+        responseText: result.text,
+        usage,
+        latencyMs,
+        status: "success",
+      });
+
+      return json({
+        text: result.text,
+        model: result.model,
+        provider: candidate.provider,
+        usage,
+        serverTelemetryLogged,
+      }, 200);
+    };
+
+    const retryCandidates: any[] = [];
+    for (let idx = 0; idx < activePool.length; idx++) {
+      const candidate = activePool[idx];
+      const hasMoreCandidates = idx < activePool.length - 1;
+      const timeoutOverride = hasMoreCandidates ? (jsonMode ? 14_000 : 12_000) : undefined;
       try {
-        const result = await callProviderChat({
-          provider: candidate.provider,
-          apiKey: candidate.api_key,
-          model: candidate.model,
-          prompt,
-          systemPrompt,
-          temperature,
-          jsonMode,
-        });
-
-        if (!String(result?.text || "").trim()) {
-          const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
-          emptyErr.status = 502;
-          throw emptyErr;
-        }
-
-        markCandidateSuccess(candidate);
-        const latencyMs = Date.now() - t0;
-        const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
-        const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
-          userId: telemetryUserId,
-          userName: telemetryUserName,
-          provider: candidate.provider,
-          model: result.model,
-          queryType,
-          prompt,
-          responseText: result.text,
-          usage,
-          latencyMs,
-          status: "success",
-        });
-
-        return json({
-          text: result.text,
-          model: result.model,
-          provider: candidate.provider,
-          usage,
-          serverTelemetryLogged,
-        }, 200);
+        return await attemptNonStream(candidate, timeoutOverride);
       } catch (err: any) {
         markCandidateFailure(candidate, err);
+        const status = Number(err?.status || 500);
+        if (status >= 500 && Date.now() - t0 < 18_000) {
+          retryCandidates.push(candidate);
+        }
+      }
+    }
+
+    for (const candidate of retryCandidates) {
+      if (Date.now() - t0 >= 22_000) break;
+      try {
+        return await attemptNonStream(candidate, 12_000);
+      } catch {
+        // Already recorded failure on primary pass
       }
     }
 
@@ -1238,6 +1516,7 @@ Deno.serve(async (req: Request) => {
       }, { onConflict: "id" });
 
     if (error) return json({ error: "Could not save AI configuration" }, 500);
+    invalidateKeyPoolCache();
     return json({ success: true, id, apiKey: maskKey(finalKey) }, 200);
   }
 
@@ -1246,6 +1525,7 @@ Deno.serve(async (req: Request) => {
     if (!id) return json({ error: "Missing config id" }, 400);
     const { error } = await adminClient.from("admin_ai_keys").delete().eq("id", id);
     if (error) return json({ error: "Failed to delete config" }, 500);
+    invalidateKeyPoolCache();
     return json({ success: true }, 200);
   }
 
@@ -1263,6 +1543,7 @@ Deno.serve(async (req: Request) => {
       })
       .eq("id", id);
     if (error) return json({ error: "Failed to toggle config" }, 500);
+    invalidateKeyPoolCache();
     return json({ success: true }, 200);
   }
 
@@ -1279,6 +1560,7 @@ Deno.serve(async (req: Request) => {
       })
       .eq("id", id);
     if (error) return json({ error: "Failed to reset status" }, 500);
+    invalidateKeyPoolCache();
     return json({ success: true }, 200);
   }
 
@@ -1292,6 +1574,7 @@ Deno.serve(async (req: Request) => {
           .eq("id", id);
       }
     }
+    invalidateKeyPoolCache();
     return json({ success: true }, 200);
   }
 
@@ -1324,6 +1607,7 @@ Deno.serve(async (req: Request) => {
     await adminClient
       .from("admin_ai_rotation_settings")
       .upsert({ id: "default", policy, updated_at: new Date().toISOString() }, { onConflict: "id" });
+    invalidateKeyPoolCache();
     return json({ success: true, policy }, 200);
   }
 

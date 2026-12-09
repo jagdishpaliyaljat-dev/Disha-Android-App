@@ -1629,9 +1629,7 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
 
   // Always save locally to IndexedDB immediately so all imported questions are available offline
   try {
-    for (const q of uniqueQuestions) {
-      await idbPut(STORES.MCQS, { ...q, isUserAdded: true, syncStatus: q.syncStatus || 'pending' });
-    }
+    await idbPutBatch(STORES.MCQS, uniqueQuestions.map(q => ({ ...q, isUserAdded: true, syncStatus: q.syncStatus || 'pending' })));
   } catch (idbErr) {
     console.warn('[LocalDB] Failed to save questions locally:', idbErr);
   }
@@ -1707,70 +1705,103 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
         return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504/.test(msg);
       };
 
+      // Build all chunks upfront; each chunk is independent so they can run concurrently.
+      const chunks: Question[][] = [];
       for (let i = 0; i < uniqueQuestions.length; i += BATCH_SIZE) {
-        const chunk = uniqueQuestions.slice(i, i + BATCH_SIZE);
-        const buildRows = (includeExtended: boolean) =>
-          chunk.map(q => {
-            const base = {
-              id: q.id,
-              subject_id: normalizeFkId(q.subjectId),
-              chapter_id: normalizeFkId(q.chapterId),
-              topic_id: normalizeFkId(q.topicId),
-              subtopic_id: normalizeFkId(q.subtopicId ?? (q as any).subtopic_id),
-              question: q.text,
-              options: Array.isArray(q.options) ? q.options : [],
-              correct_answer: clampCorrectIndex(q.correctIndex),
-              explanation: q.explanation || '',
-              exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
-              year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
-              level: q.difficulty || 'medium',
-              verified: true,
-              updated_at: new Date().toISOString(),
-            };
-            if (!includeExtended) return base;
-            return {
-              ...base,
-              approval_status: q.approvalStatus || (q as any).approval_status || 'published',
-              submitted_by: q.submittedBy || (q as any).submitted_by || null,
-              submitted_at: q.submittedAt || (q as any).submitted_at || null,
-              reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
-              reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
-              review_notes: q.reviewNotes || (q as any).review_notes || null,
-              deleted_at: q.deleted_at || q.deletedAt || null,
-            };
-          });
+        chunks.push(uniqueQuestions.slice(i, i + BATCH_SIZE));
+      }
 
-        const upsertChunkOnce = async () => {
-          let useExtended = true;
-          let { error } = await supabase.from('questions').upsert(buildRows(true), { onConflict: 'id' });
-          if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
-            useExtended = false;
-            console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
-            const retryRes = await supabase.from('questions').upsert(buildRows(false), { onConflict: 'id' });
-            error = retryRes.error;
-          }
-          // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
-          if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
-            await ensureParentsSyncedForChunk(chunk);
-            const fkRetryRes = await supabase.from('questions').upsert(buildRows(useExtended), { onConflict: 'id' });
-            error = fkRetryRes.error;
-          }
-          if (error) {
-            throw error;
-          }
-        };
+      const buildRows = (chunk: Question[], includeExtended: boolean) =>
+        chunk.map(q => {
+          const base = {
+            id: q.id,
+            subject_id: normalizeFkId(q.subjectId),
+            chapter_id: normalizeFkId(q.chapterId),
+            topic_id: normalizeFkId(q.topicId),
+            subtopic_id: normalizeFkId(q.subtopicId ?? (q as any).subtopic_id),
+            question: q.text,
+            options: Array.isArray(q.options) ? q.options : [],
+            correct_answer: clampCorrectIndex(q.correctIndex),
+            explanation: q.explanation || '',
+            exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
+            year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
+            level: q.difficulty || 'medium',
+            verified: true,
+            updated_at: new Date().toISOString(),
+          };
+          if (!includeExtended) return base;
+          return {
+            ...base,
+            approval_status: q.approvalStatus || (q as any).approval_status || 'published',
+            submitted_by: q.submittedBy || (q as any).submitted_by || null,
+            submitted_at: q.submittedAt || (q as any).submitted_at || null,
+            reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
+            reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
+            review_notes: q.reviewNotes || (q as any).review_notes || null,
+            deleted_at: q.deleted_at || q.deletedAt || null,
+          };
+        });
 
-        try {
-          await upsertChunkOnce();
-        } catch (chunkErr: any) {
-          if (isTransientSyncError(chunkErr)) {
-            await new Promise((r) => setTimeout(r, 600));
-            await upsertChunkOnce();
-          } else {
-            throw chunkErr;
+      const upsertChunkOnce = async (chunk: Question[], useExtended: boolean) => {
+        let { error } = await supabase.from('questions').upsert(buildRows(chunk, useExtended), { onConflict: 'id' });
+        if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
+          useExtended = false;
+          console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
+          const retryRes = await supabase.from('questions').upsert(buildRows(chunk, false), { onConflict: 'id' });
+          error = retryRes.error;
+        }
+        // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
+        if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
+          await ensureParentsSyncedForChunk(chunk);
+          const fkRetryRes = await supabase.from('questions').upsert(buildRows(chunk, useExtended), { onConflict: 'id' });
+          error = fkRetryRes.error;
+        }
+        if (error) {
+          throw error;
+        }
+      };
+
+      // Run chunks with bounded concurrency so the network isn't overwhelmed but chunks don't wait on each other serially.
+      const CONCURRENCY = 4;
+      for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+        const group = chunks.slice(i, i + CONCURRENCY);
+        type ChunkOk = { ok: true; idx: number };
+        type ChunkErr = { ok: false; idx: number; err: any };
+        type ChunkResult = ChunkOk | ChunkErr;
+        const groupResults = await Promise.allSettled<ChunkResult>(
+          group.map((chunk, chunkIdx) => upsertChunkOnce(chunk, true).then(
+            (): ChunkOk => ({ ok: true, idx: chunkIdx }),
+            (err): ChunkErr => ({ ok: false, idx: chunkIdx, err })
+          ))
+        );
+        let groupFailed = false;
+        for (const res of groupResults) {
+          if (res.status === "rejected") {
+            groupFailed = true;
+            throw res.reason;
+          }
+          const value = res.value;
+          if (!value.ok) {
+            const chunkErr = value.err;
+            if (isTransientSyncError(chunkErr)) {
+              // Retry the failed chunk once after a short backoff
+              const failedChunk = group[value.idx];
+              await new Promise((r) => setTimeout(r, 600));
+              try {
+                await upsertChunkOnce(failedChunk, true);
+              } catch (retryErr) {
+                groupFailed = true;
+                throw retryErr;
+              }
+            } else {
+              groupFailed = true;
+              throw chunkErr;
+            }
           }
         }
-        uploadedCount += chunk.length;
+        if (!groupFailed) {
+          uploadedCount += group.reduce((sum, c) => sum + c.length, 0);
+        }
       }
       cloudSynced = true;
     } catch (err: any) {

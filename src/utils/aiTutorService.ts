@@ -271,7 +271,7 @@ export async function askDishaAITutor(
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
       queryType: "doubt",
-      timeoutMs: 24000,
+      timeoutMs: 30000,
       signal,
       onChunk,
       onMetadata: (m) => {
@@ -368,7 +368,7 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.2,
       queryType: "question_explain",
-      timeoutMs: 24000,
+      timeoutMs: 30000,
       signal,
       onChunk,
       onMetadata: (m) => {
@@ -503,6 +503,32 @@ export function formatFriendlyAIError(err: any): {
   ) {
     return {
       message: "Disha AI Tutor is receiving high traffic right now. Please try again in a moment.",
+      isApiKeyIssue: false,
+    };
+  }
+
+  if (
+    lower.includes("all configured ai keys are currently unavailable") ||
+    lower.includes("temporarily_unavailable")
+  ) {
+    return {
+      message: "Disha AI Tutor is temporarily busy. Please try again in a few seconds.",
+      isApiKeyIssue: false,
+    };
+  }
+
+  if (
+    lower.includes("ai gateway") ||
+    lower.includes("signal timed out") ||
+    lower.includes("upstream ai") ||
+    lower.includes("gemini timed out") ||
+    lower.includes("openrouter request timed out") ||
+    lower.includes("groq request timed out") ||
+    lower.includes("openai request timed out") ||
+    lower.includes("claude request timed out")
+  ) {
+    return {
+      message: "AI response timed out while generating your answer. Please tap Send to try again.",
       isApiKeyIssue: false,
     };
   }

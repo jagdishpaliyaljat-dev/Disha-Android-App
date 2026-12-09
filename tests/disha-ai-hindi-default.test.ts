@@ -90,6 +90,101 @@ describe("Disha AI Tutor — Default Hindi & Detailed Explanations", () => {
     expect(formatFriendlyAIError(new Error("401 unauthorized")).message).toMatch(/authorization failed/i);
     expect(formatFriendlyAIError(new Error("429 quota exceeded")).message).toMatch(/high traffic/i);
     expect(formatFriendlyAIError(new Error("network timeout")).message).toMatch(/timed out/i);
+    expect(formatFriendlyAIError(new Error("Failed to fetch")).message).toMatch(/internet connection/i);
+    expect(formatFriendlyAIError(new Error("AI gateway timed out")).message).toMatch(/AI response timed out/i);
+    expect(formatFriendlyAIError(new Error("Signal timed out.")).message).toMatch(/AI response timed out/i);
+    expect(
+      formatFriendlyAIError(new Error("All configured AI keys are currently unavailable or rate-limited.")).message
+    ).toMatch(/temporarily busy/i);
+  });
+
+  it("executeAICompletion handles SSE keepalive and falls back to non-streaming with same idempotencyKey on pre-delta failure", async () => {
+    const encoder = new TextEncoder();
+    const fetchMock = vi.fn()
+      // First attempt (stream: true) fails with 502 before emitting any delta
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Upstream AI connection timed out." }), {
+          status: 504,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      // Fallback attempt (stream: false) succeeds
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            text: "मेवाड़ का गौरवशाली इतिहास",
+            provider: "openrouter",
+            model: "deepseek/deepseek-chat",
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        )
+      );
+
+    vi.stubGlobal("fetch", fetchMock);
+    const onChunk = vi.fn();
+    try {
+      const result = await aiProviderService.executeAICompletion({
+        provider: "gemini",
+        apiKey: "__SERVER_PROXY__",
+        model: "gemini-flash-lite-latest",
+        prompt: "मेवाड़ का इतिहास",
+        onChunk,
+      });
+
+      expect(result).toBe("मेवाड़ का गौरवशाली इतिहास");
+      expect(onChunk).toHaveBeenCalledWith("मेवाड़ का गौरवशाली इतिहास", "मेवाड़ का गौरवशाली इतिहास");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      const firstBody = JSON.parse(String(fetchMock.mock.calls[0][1]?.body || "{}"));
+      const secondBody = JSON.parse(String(fetchMock.mock.calls[1][1]?.body || "{}"));
+      expect(firstBody.stream).toBe(true);
+      expect(secondBody.stream).toBe(false);
+      expect(firstBody.idempotencyKey).toBeTruthy();
+      expect(secondBody.idempotencyKey).toBe(firstBody.idempotencyKey);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    // Also verify SSE stream ignores keepalive comments and collects deltas cleanly
+    const sseStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode(": keepalive\n\n"));
+        controller.enqueue(encoder.encode('data: {"type":"delta","text":"नमस्ते "}\n\n'));
+        controller.enqueue(encoder.encode('data: {"type":"done","text":"नमस्ते छात्र","provider":"openrouter","model":"deepseek/deepseek-chat"}\n\n'));
+        controller.close();
+      },
+    });
+    const sseFetch = vi.fn().mockResolvedValueOnce(
+      new Response(sseStream, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+      })
+    );
+    vi.stubGlobal("fetch", sseFetch);
+    try {
+      const chunks: string[] = [];
+      const sseRes = await aiProviderService.executeAICompletion({
+        provider: "gemini",
+        apiKey: "__SERVER_PROXY__",
+        prompt: "Hii",
+        onChunk: (c) => chunks.push(c),
+      });
+      expect(sseRes).toBe("नमस्ते ");
+      expect(chunks).toEqual(["नमस्ते "]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("ai-gateway keeps SSE alive, uses idle timeout, and falls back to cooled-down keys instead of NO_API_KEY", () => {
+    const gatewaySrc = fs.readFileSync(path.join(ROOT, "supabase/functions/ai-gateway/index.ts"), "utf8");
+    expect(gatewaySrc).toContain("fetchStreamWithIdleTimeout");
+    expect(gatewaySrc).toContain(": keepalive");
+    expect(gatewaySrc).toContain("nonAuthFailedKeys");
+    expect(gatewaySrc).toContain("hasAlternateKey");
   });
 
   it("Gemini completion config raises maxOutputTokens to 4096 and DishaAITutorModal defaults to Hindi UI", () => {

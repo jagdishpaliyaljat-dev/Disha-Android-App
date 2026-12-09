@@ -835,7 +835,9 @@ export async function executeAICompletion({
   let currentModel = model?.trim() || PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "default";
   
   const DEFAULT_TIMEOUT = 18000;
-  const GATEWAY_TIMEOUT = 24000;
+  const GATEWAY_TIMEOUT = 28000;
+  const effectiveIdempotencyKey =
+    idempotencyKey || `ai_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -891,35 +893,57 @@ export async function executeAICompletion({
                 authToken = data.session.access_token;
               }
             } catch {}
-            const wantsStream = Boolean(onChunk) && !jsonMode;
-            const headers: Record<string, string> = {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${authToken}`,
-              ...(wantsStream ? { Accept: "text/event-stream" } : {}),
-            };
 
-            const gatewayController = new AbortController();
-            const onExternalAbort = () => {
+            const idleMs = timeoutMs || GATEWAY_TIMEOUT;
+            const runGatewayAttempt = async (useStream: boolean): Promise<{ text: string; emittedAny: boolean }> => {
+              const headers: Record<string, string> = {
+                "Content-Type": "application/json",
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${authToken}`,
+                ...(useStream ? { Accept: "text/event-stream" } : {}),
+              };
+
+              const gatewayController = new AbortController();
+              const onExternalAbort = () => {
+                try {
+                  gatewayController.abort((signal as any)?.reason || new Error("Request aborted"));
+                } catch {
+                  gatewayController.abort();
+                }
+              };
+              if (signal) {
+                if (signal.aborted) {
+                  onExternalAbort();
+                } else {
+                  signal.addEventListener("abort", onExternalAbort, { once: true });
+                }
+              }
+
+              const maxTotalMs = useStream ? Math.max(idleMs + 25_000, 55_000) : idleMs;
+              let idleTimer: ReturnType<typeof setTimeout> | null = null;
+              let totalTimer: ReturnType<typeof setTimeout> | null = null;
+              const armIdle = () => {
+                if (idleTimer) clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                  try {
+                    gatewayController.abort(new Error("AI gateway timed out"));
+                  } catch {
+                    gatewayController.abort();
+                  }
+                }, idleMs);
+              };
+              armIdle();
+              totalTimer = setTimeout(() => {
+                try {
+                  gatewayController.abort(new Error("AI gateway timed out"));
+                } catch {
+                  gatewayController.abort();
+                }
+              }, maxTotalMs);
+
+              let emittedAny = false;
               try {
-                gatewayController.abort((signal as any)?.reason || new Error("Request aborted"));
-              } catch {
-                gatewayController.abort();
-              }
-            };
-            if (signal) {
-              if (signal.aborted) {
-                onExternalAbort();
-              } else {
-                signal.addEventListener("abort", onExternalAbort, { once: true });
-              }
-            }
-            const gatewayMs = timeoutMs || GATEWAY_TIMEOUT;
-            const gatewayTimer = setTimeout(() => gatewayController.abort(new Error("AI gateway timed out")), gatewayMs + 250);
-            let proxyRes: Response;
-            try {
-              proxyRes = await withTimeout(
-                fetch(gatewayUrl, {
+                const proxyRes = await fetch(gatewayUrl, {
                   method: "POST",
                   headers,
                   signal: gatewayController.signal,
@@ -930,105 +954,159 @@ export async function executeAICompletion({
                     model: currentModel,
                     temperature,
                     jsonMode,
-                    stream: wantsStream,
+                    stream: useStream,
                     ...(queryType ? { queryType } : {}),
                     ...(purpose ? { purpose } : {}),
-                    ...(idempotencyKey ? { idempotencyKey } : {}),
+                    idempotencyKey: effectiveIdempotencyKey,
                   }),
-                }),
-                gatewayMs,
-                "AI Gateway request timed out."
-              );
+                });
 
-              if (!proxyRes.ok) {
-                const proxyData = await proxyRes.json().catch(() => ({}));
-                if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
-                  throw new Error("NO_API_KEY");
-                }
-                throw new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
-              }
+                armIdle();
 
-              const contentType = String(proxyRes.headers.get("content-type") || "").toLowerCase();
-              if (wantsStream && contentType.includes("text/event-stream") && proxyRes.body) {
-                const reader = proxyRes.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = "";
-                let accumulated = "";
-                let doneMeta: AICompletionMetadata | null = null;
-                let streamErr: string | null = null;
-
-                try {
-                  while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
-                    buffer += decoder.decode(value, { stream: true });
-                    const lines = buffer.split(/\r?\n/);
-                    buffer = lines.pop() ?? "";
-                    for (const line of lines) {
-                      const trimmed = line.trim();
-                      if (!trimmed || !trimmed.startsWith("data:")) continue;
-                      const dataStr = trimmed.slice(5).trim();
-                      if (!dataStr || dataStr === "[DONE]") continue;
-                      try {
-                        const evt = JSON.parse(dataStr);
-                        if (evt?.type === "delta" && typeof evt.text === "string") {
-                          accumulated += evt.text;
-                          onChunk?.(evt.text, accumulated);
-                        } else if (evt?.type === "done") {
-                          if (!accumulated && typeof evt.text === "string") {
-                            accumulated = evt.text;
-                            onChunk?.(evt.text, evt.text);
-                          }
-                          doneMeta = {
-                            provider: evt.provider,
-                            model: evt.model,
-                            usage: evt.usage,
-                            serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
-                          };
-                        } else if (evt?.type === "error") {
-                          streamErr = String(evt.error || "AI stream failed");
-                        }
-                      } catch {}
-                    }
+                if (!proxyRes.ok) {
+                  const proxyData = await proxyRes.json().catch(() => ({}));
+                  if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
+                    throw new Error("NO_API_KEY");
                   }
-                } finally {
-                  try {
-                    reader.releaseLock();
-                  } catch {}
+                  const err: any = new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
+                  err.status = proxyRes.status;
+                  err.code = proxyData?.code;
+                  throw err;
                 }
 
-                if (streamErr && !accumulated.trim()) {
-                  throw new Error(streamErr);
+                const contentType = String(proxyRes.headers.get("content-type") || "").toLowerCase();
+                if (useStream && contentType.includes("text/event-stream") && proxyRes.body) {
+                  const reader = proxyRes.body.getReader();
+                  const decoder = new TextDecoder();
+                  let buffer = "";
+                  let accumulated = "";
+                  let doneMeta: AICompletionMetadata | null = null;
+                  let streamErr: string | null = null;
+
+                  try {
+                    while (true) {
+                      const { value, done } = await reader.read();
+                      if (done) break;
+                      if (value && value.byteLength > 0) {
+                        armIdle();
+                      }
+                      buffer += decoder.decode(value, { stream: true });
+                      const lines = buffer.split(/\r?\n/);
+                      buffer = lines.pop() ?? "";
+                      for (const line of lines) {
+                        const trimmed = line.trim();
+                        if (!trimmed || !trimmed.startsWith("data:")) continue;
+                        const dataStr = trimmed.slice(5).trim();
+                        if (!dataStr || dataStr === "[DONE]") continue;
+                        try {
+                          const evt = JSON.parse(dataStr);
+                          if (evt?.type === "delta" && typeof evt.text === "string") {
+                            emittedAny = true;
+                            accumulated += evt.text;
+                            onChunk?.(evt.text, accumulated);
+                          } else if (evt?.type === "done") {
+                            if (!accumulated && typeof evt.text === "string") {
+                              emittedAny = true;
+                              accumulated = evt.text;
+                              onChunk?.(evt.text, evt.text);
+                            }
+                            doneMeta = {
+                              provider: evt.provider,
+                              model: evt.model,
+                              usage: evt.usage,
+                              serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
+                            };
+                          } else if (evt?.type === "error") {
+                            streamErr = String(evt.error || "AI stream failed");
+                          }
+                        } catch {}
+                      }
+                    }
+                  } finally {
+                    try {
+                      reader.releaseLock();
+                    } catch {}
+                  }
+
+                  if (streamErr && !accumulated.trim()) {
+                    throw new Error(streamErr);
+                  }
+                  if (doneMeta) {
+                    onMetadata?.(doneMeta);
+                  }
+                  if (accumulated.trim()) {
+                    return { text: accumulated, emittedAny };
+                  }
+                  throw new Error("Empty response from AI Gateway");
                 }
-                if (doneMeta) {
-                  onMetadata?.(doneMeta);
+
+                const proxyData = await proxyRes.json().catch(() => ({}));
+                const text = String(proxyData?.text || "");
+                onMetadata?.({
+                  provider: proxyData?.provider,
+                  model: proxyData?.model,
+                  usage: proxyData?.usage,
+                  serverTelemetryLogged: Boolean(proxyData?.serverTelemetryLogged),
+                });
+                if (onChunk && text) {
+                  emittedAny = true;
+                  onChunk(text, text);
                 }
-                if (accumulated.trim()) {
-                  return accumulated;
+                if (text.trim()) {
+                  return { text, emittedAny };
                 }
                 throw new Error("Empty response from AI Gateway");
+              } catch (err: any) {
+                const reasonMsg = (gatewayController.signal.reason as any)?.message;
+                if (gatewayController.signal.aborted && reasonMsg && !signal?.aborted) {
+                  const timeoutErr: any = new Error(reasonMsg);
+                  timeoutErr.emittedAny = emittedAny;
+                  throw timeoutErr;
+                }
+                if (err && typeof err === "object") {
+                  err.emittedAny = emittedAny;
+                }
+                throw err;
+              } finally {
+                if (idleTimer) clearTimeout(idleTimer);
+                if (totalTimer) clearTimeout(totalTimer);
+                if (signal) {
+                  signal.removeEventListener("abort", onExternalAbort);
+                }
               }
+            };
 
-              const proxyData = await proxyRes.json().catch(() => ({}));
-              const text = String(proxyData?.text || "");
-              onMetadata?.({
-                provider: proxyData?.provider,
-                model: proxyData?.model,
-                usage: proxyData?.usage,
-                serverTelemetryLogged: Boolean(proxyData?.serverTelemetryLogged),
-              });
-              if (onChunk && text) {
-                onChunk(text, text);
+            const wantsStream = Boolean(onChunk) && !jsonMode;
+            try {
+              const res = await runGatewayAttempt(wantsStream);
+              return res.text;
+            } catch (firstErr: any) {
+              const msg = String(firstErr?.message || "");
+              const lowerMsg = msg.toLowerCase();
+              const isUserAborted = Boolean(signal?.aborted) || firstErr?.name === "AbortError" || lowerMsg.includes("request aborted");
+              const isNonRetryable =
+                isUserAborted ||
+                msg === "NO_API_KEY" ||
+                firstErr?.status === 401 ||
+                firstErr?.status === 403 ||
+                firstErr?.status === 429 ||
+                lowerMsg.includes("limit_exceeded") ||
+                lowerMsg.includes("locked_premium_only");
+              const shouldFallbackRetry =
+                !isNonRetryable &&
+                !firstErr?.emittedAny &&
+                (lowerMsg.includes("timed out") ||
+                  lowerMsg.includes("timeout") ||
+                  lowerMsg.includes("empty response") ||
+                  firstErr?.status === 502 ||
+                  firstErr?.status === 503 ||
+                  firstErr?.status === 504);
+
+              if (shouldFallbackRetry) {
+                const retryRes = await runGatewayAttempt(false);
+                return retryRes.text;
               }
-              if (text.trim()) {
-                return text;
-              }
-              throw new Error("Empty response from AI Gateway");
-            } finally {
-              clearTimeout(gatewayTimer);
-              if (signal) {
-                signal.removeEventListener("abort", onExternalAbort);
-              }
+              throw firstErr;
             }
           }
 

@@ -647,7 +647,7 @@ ${stepsMarkdown}
     activeAbortRef.current = abortController;
 
     try {
-      const history = messages.slice(-6).map((m) => ({ role: m.role, content: m.content }));
+      const history = messages.slice(-6).filter((m) => m && !m.id.startsWith("ai_err_")).map((m) => ({ role: m.role, content: m.content }));
       const response = await askDishaAITutor(
         query,
         history,

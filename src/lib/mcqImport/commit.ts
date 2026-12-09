@@ -1,7 +1,7 @@
 import { Question } from "../../types";
 import { isUserAdmin, loadUserProfile, ADMIN_EMAILS } from "../../utils/userProfileStorage";
 import { upsertQuestionsToSupabase, deleteQuestionsBulkFromSupabase } from "../../utils/supabaseSyncService";
-import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { isSupabaseConfigured } from "../../lib/supabase";
 import {
   loadUserQuestionsStore,
   saveUserQuestionsStore,
@@ -142,103 +142,13 @@ export const commitQuestions = async (
   }
   const uniqueQuestions = Array.from(dedupedMap.values());
 
-  // 2. Persist to Supabase if configured
-  let cloudSynced = false;
-  let syncMessage = "";
-  let cloudErrorMsg = "";
-  try {
-    if (isSupabaseConfigured()) {
-      const sbRes = await upsertQuestionsToSupabase(uniqueQuestions) as {
-        success: boolean;
-        count: number;
-        cloudSynced: boolean;
-        message: string;
-        cloudErrorCode?: string;
-        cloudErrorMessage?: string;
-      };
-      // As an offline-first app, if local DB saved the questions, sbRes.success is true
-      if (!sbRes.success) {
-        throw new Error(sbRes.message || "Database write failed: Local & remote write were rejected.");
-      }
-      const isPermissionRejection =
-        !sbRes.cloudSynced &&
-        (/sign in with admin|permission|42501|violates row-level security|policy|jwt/i.test(sbRes.message || "") ||
-          sbRes.cloudErrorCode === "42501");
-      if (isPermissionRejection) {
-        return {
-          success: false,
-          committedCount: 0,
-          skippedCount: 0,
-          failedCount: uniqueQuestions.length,
-          error: sbRes.message || "Sign in with Admin Google Account to import questions to Supabase.",
-          errorCode: "permission-denied",
-          failedQuestionIds: uniqueQuestions.map((q) => q.id),
-          skippedQuestionIds: duplicateSkippedIds,
-          batchErrors: [{ chunkIndex: 0, error: sbRes.message || "Permission denied", affectedIds: uniqueQuestions.map((q) => q.id) }],
-        };
-      }
-      const hardConstraintCodes = new Set(["23503", "23514", "23502", "22P02", "21000", "400", "409", "413"]);
-      const isHardConstraintError =
-        !sbRes.cloudSynced &&
-        (hardConstraintCodes.has(String(sbRes.cloudErrorCode || "")) ||
-          /foreign key constraint|check constraint|cannot affect row a second time|invalid input syntax/i.test(
-            sbRes.cloudErrorMessage || ""
-          ));
-      if (isHardConstraintError) {
-        const errText = sbRes.cloudErrorMessage || sbRes.message || "Database constraint error during import.";
-        return {
-          success: false,
-          committedCount: 0,
-          skippedCount: duplicateSkippedIds.length,
-          failedCount: uniqueQuestions.length,
-          error: errText,
-          errorCode: sbRes.cloudErrorCode || "db-constraint-error",
-          failedQuestionIds: uniqueQuestions.map((q) => q.id),
-          skippedQuestionIds: duplicateSkippedIds,
-          batchErrors: [{ chunkIndex: 0, error: errText, affectedIds: uniqueQuestions.map((q) => q.id) }],
-        };
-      }
-      cloudSynced = Boolean(sbRes.cloudSynced);
-      syncMessage = sbRes.message || "";
-      cloudErrorMsg = sbRes.cloudErrorMessage || "";
-
-      // 2b. Authoritatively verify actual insertion in Supabase database IF cloud synced
-      if (cloudSynced) {
-        const sampleIds = uniqueQuestions.slice(0, 10).map((q) => q.id);
-        const { data: verifiedRows, error: verifyErr } = await supabase
-          .from("questions")
-          .select("id")
-          .in("id", sampleIds);
-
-        if (verifyErr) {
-          console.warn(`[MCQ Import] Supabase verification query warning: ${verifyErr.message}`);
-        } else if (!verifiedRows || verifiedRows.length === 0) {
-          console.warn("[MCQ Import] Supabase verification returned 0 rows, but write succeeded.");
-        }
-      }
-    }
-  } catch (err: any) {
-    console.error("[MCQ Import] Supabase upsert error:", err);
-    return {
-      success: false,
-      committedCount: 0,
-      skippedCount: 0,
-      failedCount: uniqueQuestions.length,
-      error: err?.message || "Database write failed",
-      errorCode: err?.code || "db-error",
-      failedQuestionIds: uniqueQuestions.map((q) => q.id),
-      skippedQuestionIds: duplicateSkippedIds,
-      batchErrors: [{ chunkIndex: 0, error: err?.message || "Database error", affectedIds: uniqueQuestions.map((q) => q.id) }],
-    };
-  }
-
+  // 2. Local writes FIRST — instant, so the loader can close right away.
   const localMarkedQuestions: Question[] = uniqueQuestions.map((q) => ({
     ...q,
-    isUserAdded: cloudSynced ? q.isUserAdded : true,
-    syncStatus: cloudSynced ? "synced" : "pending",
+    isUserAdded: true,
+    syncStatus: "pending",
   }));
 
-  // 3. Update Local Storage & IndexedDB Store
   try {
     mergeQuestionsIntoStore(localMarkedQuestions);
     await openLocalDatabase();
@@ -247,7 +157,7 @@ export const commitQuestions = async (
     console.warn("[MCQ Import] Local cache update warning:", localErr);
   }
 
-  // 4. Record batch in localStorage for undo tracking
+  // 3. Record batch in localStorage for undo tracking
   try {
     const batchesRaw = localStorage.getItem(IMPORT_BATCHES_STORAGE_KEY) || localStorage.getItem(LEGACY_IMPORT_BATCHES_STORAGE_KEY) || "{}";
     const batches = JSON.parse(batchesRaw);
@@ -259,7 +169,6 @@ export const commitQuestions = async (
       committedAt: new Date().toISOString(),
     };
 
-    // Prune to latest 20 batches to prevent localStorage QuotaExceededError
     const batchKeys = Object.keys(batches);
     if (batchKeys.length > 20) {
       const keysToDelete = batchKeys.slice(0, batchKeys.length - 20);
@@ -270,29 +179,58 @@ export const commitQuestions = async (
     localStorage.setItem(IMPORT_BATCHES_STORAGE_KEY, JSON.stringify(batches));
   } catch {}
 
+  // Report progress immediately — data is already saved locally
   if (onProgress) {
     onProgress({
       currentChunk: 1,
       totalChunks: 1,
       committedCount: uniqueQuestions.length,
       totalCount: uniqueQuestions.length,
-      progressText: `${uniqueQuestions.length}/${uniqueQuestions.length} saved`,
+      progressText: `${uniqueQuestions.length}/${uniqueQuestions.length} saved locally`,
     });
   }
 
-  return {
+  // Return immediately: local persistence is complete. Cloud sync happens in background.
+  const result: CommitQuestionsResult = {
     success: true,
     committedCount: uniqueQuestions.length,
     skippedCount: duplicateSkippedIds.length,
     failedCount: 0,
     batchId,
-    cloudSynced,
-    cloudError: cloudErrorMsg || undefined,
-    message: syncMessage,
+    cloudSynced: false,
+    cloudError: undefined,
+    message: `${uniqueQuestions.length} question(s) saved locally! Cloud sync starting in background…`,
     failedQuestionIds: [],
     skippedQuestionIds: duplicateSkippedIds,
     batchErrors: [],
   };
+
+  // 4. Cloud sync in BACKGROUND (non-blocking) — does not delay the UI at all.
+  if (isSupabaseConfigured()) {
+    void (async () => {
+      try {
+        const sbRes = await upsertQuestionsToSupabase(uniqueQuestions);
+        if (sbRes.cloudSynced) {
+          // Update local syncStatus now that cloud confirmed
+          try {
+            await idbPutBatch(
+              STORES.MCQS,
+              uniqueQuestions.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" }))
+            );
+          } catch {}
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
+              detail: { batchId, count: sbRes.count },
+            }));
+          }
+        }
+      } catch (err) {
+        console.error("[MCQ Import] Background cloud sync failed:", err);
+      }
+    })();
+  }
+
+  return result;
 };
 
 /**

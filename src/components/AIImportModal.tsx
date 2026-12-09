@@ -1491,6 +1491,21 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       );
 
       const finalQuestions: Question[] = [];
+      // Pre-build a hash -> existing-question map for O(1) duplicate exam-history merge lookups
+      const existingByHash = new Map<string, Question>();
+      const hashExisting = (q: Question) => {
+        if (!q || !q.id) return;
+        const h = (q as any).hash || generateQuestionHash({
+          question: q.text,
+          options: q.options || [],
+          answer: ["A", "B", "C", "D", "E"][q.correctIndex ?? 0] || "A",
+          table: q.table,
+        } as any);
+        if (h) existingByHash.set(h, q);
+      };
+      (questionsStore.customQuestions || []).forEach(hashExisting);
+      (questionsStore.cloudCacheQuestions || []).forEach(hashExisting);
+      Object.values(questionsStore.editedQuestions || {}).forEach(hashExisting);
       for (let idx = 0; idx < toImport.length; idx++) {
         const d = toImport[idx];
 
@@ -1597,19 +1612,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           examHistory: (() => {
             let hist = Array.isArray(d.examHistory) ? [...d.examHistory] : [];
             if (duplicateResolutionMode === "merge" && d.isDuplicate) {
-              const allExisting = [
-                ...(questionsStore.customQuestions || []),
-                ...(questionsStore.cloudCacheQuestions || []),
-                ...Object.values(questionsStore.editedQuestions || {}),
-              ];
-              const matched = allExisting.find((ex) => {
-                const exHash = (ex as any).hash || generateQuestionHash({
-                  question: ex.text,
-                  options: ex.options || [],
-                  answer: ["A", "B", "C", "D", "E"][ex.correctIndex ?? 0] || "A",
-                } as any);
-                return exHash === contentHash;
-              });
+              const matched = existingByHash.get(contentHash);
               if (matched && Array.isArray((matched as any).examHistory)) {
                 hist = mergeExamHistories((matched as any).examHistory, hist);
               }
