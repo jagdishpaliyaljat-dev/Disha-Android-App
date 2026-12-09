@@ -449,7 +449,7 @@
     "src/components/admin/AdminPDFControlSection.tsx": "57db5a29c04dc52f5a743de84ba61bfe35abcc7ea86a627d06cdbe146dc5ffdd",
     "src/components/admin/AdminQuotaAlert.tsx": "5b4c97b1c7c2964b29df2b58ea8b18dee62efcdd78f16eaddeaf4bee719f2ec5",
     "src/components/admin/AdminSkeletonLoaders.tsx": "91caea050b200d0bee6c871991e002771b66b475d45a629d8b454e2f534a9399",
-    "src/components/admin/AdminSyllabusSection.tsx": "e21b59577de333731ae986d94ced6b85e6dfbb91537f096555f324fb4ce34375",
+    "src/components/admin/AdminSyllabusSection.tsx": "3e1a60059ed47b13c9bfcc72c87f3543ac4265e33d7dcdd6475b0ebd475b59b9",
     "src/components/admin/AdminUserActivitySection.tsx": "22b226170603e54498b6c4d7fe888821828e418825d2f5be6e73fed92486649c",
     "src/components/admin/AdminUserDetailDrawer.tsx": "c5b1282bc24b7c17d2ecd507fc3e19a826041cdac396ac282d08f1eba75cedcb",
     "src/components/admin/ApiSettingsModal.tsx": "5461b9c08e143138325c30a64dac2f4331aefbde2994ebcfa4a420aa40b1b9ea",
@@ -866,6 +866,7 @@
     "tests/admin-panel-redesign.test.tsx": "e7203c02251650bb8eccdd46fa93a565925c6f38ead844dd1bced51c11af85dd",
     "tests/admin-question-bank-cleanliness.test.ts": "cdf018bd55d9c51d05efc0b8d8eb4bc16d89b0dba6fc1c36bda324f5f7675ebf",
     "tests/admin-subject-management.test.ts": "f9ed44f8bb0fff2dcbd6a026052cda992bfd5433654e8f76398b5b9978fc3bcf",
+    "tests/admin-syllabus-serial-order.test.tsx": "10d883991d2d16deed76947ed138d6986623e742bbe9ff95e4e825b47f6cd874",
     "tests/admin-topic-add-comprehensive.test.ts": "a888d67625ec2313454db5a8da62b7b3f361fb59b09d1e5153ab7b8a44784019",
     "tests/admin-user-enforcement-e2e.test.ts": "508a48e64ef4cf8c863b812c8bd5033ba8791f9de4f9ed138bae71827eddc8e5",
     "tests/admin-user-management.test.ts": "8e52984b3e24828e3132467420ffd6726fbe8bce0421536bde6301a701c66e05",
@@ -1003,7 +1004,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "e6184b8d6ac02e5aeac4419afd2d2a8ba3c533231aef5f64c3723dad362445c5"
   },
-  "lastSealedAt": "2026-12-09T09:37:33.918Z",
+  "lastSealedAt": "2026-12-09T12:12:00.226Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
