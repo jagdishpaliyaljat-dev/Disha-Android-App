@@ -1115,14 +1115,21 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
           <div className="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
             {/* Left: Menu trigger + context */}
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
-                className="lg:hidden w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Open admin menu"
+                aria-expanded={isSidebarOpen}
+                aria-controls="admin-mobile-menu"
+                className="lg:hidden group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-slate-200/90 dark:border-[#3A2F66] bg-white/90 dark:bg-[#1B1536]/90 text-slate-700 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_16px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.25),0_8px_18px_rgba(0,0,0,0.18)] transition-all duration-150 cursor-pointer hover:-translate-y-[1px] hover:border-slate-300 dark:hover:border-[#5B4A93] hover:bg-white dark:hover:bg-[#211A40] active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#130E26]"
               >
-                <Menu className="w-5 h-5" strokeWidth={1.8} />
+                <span className="absolute inset-0 rounded-[14px] bg-gradient-to-b from-white/70 to-transparent dark:from-white/[0.06] pointer-events-none" aria-hidden="true" />
+                <span className="relative flex flex-col items-start justify-center gap-[3px]" aria-hidden="true">
+                  <span className={`h-[1.75px] rounded-full bg-current transition-all duration-150 ${isSidebarOpen ? "w-4" : "w-4"}`} />
+                  <span className={`h-[1.75px] rounded-full bg-current/80 transition-all duration-150 ${isSidebarOpen ? "w-3" : "w-3"}`} />
+                  <span className={`h-[1.75px] rounded-full bg-current/60 transition-all duration-150 ${isSidebarOpen ? "w-4" : "w-2.5"}`} />
+                </span>
               </button>
 
               <div className="min-w-0">
@@ -2395,7 +2402,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open full admin menu"
               aria-expanded={isSidebarOpen}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-all duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
                   ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16 text-[#7045D8] dark:text-[#C4B5FD]"
                   : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
@@ -2409,7 +2416,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 }`}
                 aria-hidden="true"
               />
-              <Menu className="w-[20px] h-[20px]" strokeWidth={isSidebarOpen ? 2 : 1.7} />
+              <span className="relative flex h-5 w-5 flex-col items-start justify-center gap-[3px]" aria-hidden="true">
+                <span className="h-[1.75px] w-[16px] rounded-full bg-current" />
+                <span className="h-[1.75px] w-[11px] rounded-full bg-current/75" />
+                <span className="h-[1.75px] w-[14px] rounded-full bg-current/55" />
+              </span>
               <span className={`text-[10px] leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
             </button>
           </div>

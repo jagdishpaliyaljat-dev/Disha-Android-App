@@ -364,7 +364,7 @@
     "src/components/AddSubTopicModal.tsx": "d59e22f36df377ce78fa9be2083f107a18a42154a540b47b338cb1f5b61aa5c9",
     "src/components/AddSubjectModal.tsx": "c1ba2c7b4ed27a8a6d359a900531d3fd4427056f3f5cdc86c0c23bdbfba9b937",
     "src/components/AddTopicModal.tsx": "b7144c1336dba40e9418af45d2324497ceddf28acf551b13220f847b848199e2",
-    "src/components/AdminTab.tsx": "95aa0bf652e3044f35a01e52f5d53eab7e5d9456dc1cf966c783a6d9e78f80e9",
+    "src/components/AdminTab.tsx": "a0217b3d1ce4b1ce85f8aab34153e2a0563c30dc2b1032eb0f02a3a38659fa55",
     "src/components/AnalyticsTab.tsx": "c20161d9c0d99832771ab4e2aa6907650dbf9ad51c80e6fbf5d7e4ea91774e0b",
     "src/components/ApiSettingsModal.tsx": "e6f71edd30816e40dafe5eab08f3541e01cc0672b4d09469f485157c43288156",
     "src/components/AppErrorBoundary.tsx": "74b2072b6cf674bba58c54128f9e06431b90528e5a656698609e34459fffd7e1",
@@ -443,7 +443,7 @@
     "src/components/admin/AdminFeatureControlSection.tsx": "f2e0c087693324b87586326bf30fe94b3360435abdec2e3a32cb3100b269516e",
     "src/components/admin/AdminLiveUserPulseStrip.tsx": "b1a4c0f575c384a45aff6c10d9df09f1fd45a5ed7a4077a3871f6a212ddb1714",
     "src/components/admin/AdminMessagesSection.tsx": "c70c486309bed34d3cc71c9f5d7c9f2631cafd91c0203feea45020f6783690e5",
-    "src/components/admin/AdminNavigationMenu.tsx": "5dca77efd96c7906249a894c9f9afb79a6e42e118bc126e1612c1b76e6dc4637",
+    "src/components/admin/AdminNavigationMenu.tsx": "27607e16f87fe8350b994fb6ac58d0f32d0b3f18d864083641de893a51da28a5",
     "src/components/admin/AdminNewsSectionV2.tsx": "2e4c8ce80276c034c73dad219f1e0a0debcc680d69163bc37e2c1beaf75e421f",
     "src/components/admin/AdminNotificationBroadcastSection.tsx": "c02f4c983a1944d7f29f92ea4989f294a968d7fb2eb3f7dc9c058aedb9169620",
     "src/components/admin/AdminPDFControlSection.tsx": "57db5a29c04dc52f5a743de84ba61bfe35abcc7ea86a627d06cdbe146dc5ffdd",
@@ -1017,7 +1017,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-10T07:45:56.684Z",
+  "lastSealedAt": "2026-12-10T08:30:18.259Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

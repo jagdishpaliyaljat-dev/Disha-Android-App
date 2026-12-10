@@ -429,7 +429,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
       {/* Mobile drawer */}
       <AnimatePresence>
         {isMobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Admin Navigation Menu">
+          <div id="admin-mobile-menu" className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Admin Navigation Menu">
             <motion.button
               type="button"
               initial={{ opacity: 0 }}
