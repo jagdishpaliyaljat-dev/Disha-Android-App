@@ -1112,26 +1112,26 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* ===================================================================== */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
-        <header className="sticky top-0 z-30 bg-white/92 dark:bg-[#130E26]/92 backdrop-blur-md border-b border-slate-200/90 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 max-w-6xl mx-auto w-full">
-            {/* Left: Minimal Hamburger Trigger + Active Pillar Breadcrumb */}
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
+          <div className="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
+            {/* Left: Menu trigger + context */}
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
-                className="lg:hidden w-10 h-10 rounded-xl bg-slate-50 dark:bg-[#1B1536] hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-[#31275E] shrink-0 cursor-pointer active:scale-95 transition-transform"
+                className="lg:hidden w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Open admin menu"
               >
-                <Menu className="w-[18px] h-[18px]" strokeWidth={2} />
+                <Menu className="w-5 h-5" strokeWidth={1.8} />
               </button>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <h1 className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
+                  <h1 className="font-semibold text-[15px] sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
                     {currentPillarMeta.title}
                   </h1>
-                  <span className="text-slate-300 dark:text-slate-600 text-xs font-bold shrink-0">/</span>
-                  <span className="text-[11px] sm:text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] truncate">
+                  <span className="text-slate-300 dark:text-slate-600 text-xs shrink-0">/</span>
+                  <span className="text-[12px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
                     {currentSubItemLabel}
                   </span>
                 </div>
@@ -1141,36 +1141,24 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               </div>
             </div>
 
-            {/* Right: Student App (sm+) + Cloud Sync + Theme + Profile */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {props.onExitAdmin && (
-                <button
-                  type="button"
-                  onClick={props.onExitAdmin}
-                  className="hidden sm:flex items-center gap-1.5 h-9 sm:h-10 px-3 rounded-xl bg-[#7045D8]/10 hover:bg-[#7045D8]/18 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20 font-bold text-xs transition-colors active:scale-95 cursor-pointer"
-                  title="Switch to Student App"
-                >
-                  <Home className="w-3.5 h-3.5 shrink-0" />
-                  <span>Student App</span>
-                </button>
-              )}
-
+            {/* Right: actions */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {rbacPermissions.canSyncCloud && (
                 <button
                   type="button"
                   onClick={handleSyncInit}
-                  className={`relative flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl font-bold text-xs transition-colors active:scale-95 cursor-pointer border ${
+                  className={`relative flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-medium transition-colors active:scale-95 cursor-pointer ${
                     pendingSyncCount > 0
-                      ? "bg-amber-500/12 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/35"
-                      : "bg-emerald-500/10 hover:bg-emerald-500/18 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                      ? "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1536]"
                   }`}
                   title={pendingSyncCount > 0 ? `Push ${pendingSyncCount} pending local item(s) to Supabase` : "Sync to Supabase Cloud"}
                   aria-label="Cloud Sync"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${syncProgress && syncProgress.status === "syncing" ? "animate-spin" : ""}`} />
-                  <span className="hidden md:inline">Sync</span>
+                  <RefreshCw className={`w-4 h-4 shrink-0 ${syncProgress && syncProgress.status === "syncing" ? "animate-spin" : ""}`} />
+                  <span className="hidden sm:inline">{pendingSyncCount > 0 ? "Sync" : "Synced"}</span>
                   {pendingSyncCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none bg-amber-500 text-white tabular-nums">
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold leading-[18px] text-center bg-amber-500 text-white tabular-nums">
                       {pendingSyncCount > 99 ? "99+" : pendingSyncCount}
                     </span>
                   )}
@@ -1180,24 +1168,25 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 dark:bg-[#1B1536] hover:bg-slate-100 dark:hover:bg-[#241D48] border border-slate-200/90 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-[#A78BFA] cursor-pointer active:scale-95 transition-transform"
+                className="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
                 aria-label="Toggle theme"
               >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-[#7045D8]" />}
+                {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
               </button>
 
               <div className="relative" ref={adminMenuRef}>
                 <button
                   type="button"
                   onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
-                  className="flex items-center gap-1.5 h-9 sm:h-10 pl-1.5 pr-2 sm:pr-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536] hover:bg-slate-100 dark:hover:bg-[#241D48] border border-slate-200/90 dark:border-[#31275E] transition-colors cursor-pointer"
+                  className="flex items-center gap-1 h-10 pl-1 pr-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   aria-label="Admin Account Menu"
+                  aria-expanded={isAdminMenuOpen}
                 >
-                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#7045D8] text-white flex items-center justify-center font-black text-xs">
-                    {props.userProfile?.name?.charAt(0) || "A"}
+                  <div className="w-7 h-7 rounded-full bg-[#7045D8] text-white flex items-center justify-center font-semibold text-xs">
+                    {(props.userProfile?.name?.charAt(0) || "A").toUpperCase()}
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hidden sm:block" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
                 </button>
 
                 {isAdminMenuOpen && (
@@ -2366,10 +2355,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* 5. MOBILE BOTTOM NAVIGATION BAR (< lg)                                */}
       {/* ===================================================================== */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-md border-t border-slate-200/90 dark:border-[#31275E] px-2 pt-1 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/96 dark:bg-[#130E26]/96 backdrop-blur-md border-t border-slate-200 dark:border-[#31275E] px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
         aria-label="Admin Mobile Navigation"
       >
-        <div className="flex items-center justify-around max-w-lg mx-auto">
+        <div className="grid grid-cols-5 gap-1 max-w-lg mx-auto">
           {visiblePillars.slice(0, 4).map((pillar) => {
             const Icon = pillar.icon;
             const isActive = activePillar === pillar.id && !isSidebarOpen;
@@ -2378,16 +2367,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 key={pillar.id}
                 type="button"
                 onClick={() => handleSelectPillar(pillar.id)}
-                className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors cursor-pointer min-h-[48px] ${
+                aria-current={isActive ? "page" : undefined}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? "text-[#7045D8] dark:text-[#A78BFA] font-bold"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                    ? "text-[#7045D8] dark:text-[#A78BFA]"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                <div className={`px-3 py-1 rounded-full transition-colors ${isActive ? "bg-[#7045D8]/12 dark:bg-[#7045D8]/25" : ""}`}>
-                  <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.2 : 1.85} />
-                </div>
-                <span className="text-[10px] tracking-tight mt-0.5 truncate max-w-[64px]">
+                <Icon className="w-5 h-5" strokeWidth={isActive ? 2 : 1.7} />
+                <span className={`text-[10px] tracking-tight truncate max-w-[64px] ${isActive ? "font-semibold" : "font-medium"}`}>
                   {pillar.shortTitle}
                 </span>
               </button>
@@ -2398,22 +2386,14 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             type="button"
             onClick={() => setIsSidebarOpen(true)}
             aria-label="Open full admin menu"
-            className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors cursor-pointer min-h-[48px] ${
+            className={`flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-xl transition-colors cursor-pointer ${
               isSidebarOpen || activePillar === "ai" || activePillar === "system" || activePillar === "revenue"
-                ? "text-[#7045D8] dark:text-[#A78BFA] font-bold"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                ? "text-[#7045D8] dark:text-[#A78BFA]"
+                : "text-slate-500 dark:text-slate-400"
             }`}
           >
-            <div
-              className={`px-3 py-1 rounded-full transition-colors ${
-                isSidebarOpen || activePillar === "ai" || activePillar === "system" || activePillar === "revenue"
-                  ? "bg-[#7045D8]/12 dark:bg-[#7045D8]/25"
-                  : ""
-              }`}
-            >
-              <Menu className="w-[18px] h-[18px]" strokeWidth={2} />
-            </div>
-            <span className="text-[10px] tracking-tight mt-0.5">Menu</span>
+            <Menu className="w-5 h-5" strokeWidth={isSidebarOpen ? 2 : 1.7} />
+            <span className={`text-[10px] tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
           </button>
         </div>
       </nav>
