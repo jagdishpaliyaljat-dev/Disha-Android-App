@@ -1,7 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Home,
@@ -122,14 +121,6 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   onSignOut,
 }) => {
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [expandedPillars, setExpandedPillars] = React.useState<Record<string, boolean>>(() => ({
-    [activePillar]: true,
-  }));
-
-  React.useEffect(() => {
-    setExpandedPillars((prev) => (prev[activePillar] ? prev : { ...prev, [activePillar]: true }));
-  }, [activePillar]);
-
   React.useEffect(() => {
     if (!isMobileOpen) setSearchQuery("");
   }, [isMobileOpen]);
@@ -153,10 +144,6 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   const adminName = userProfile?.name || "Administrator";
   const adminEmail = userProfile?.email || "admin@dishapyq.com";
   const adminInitial = (adminName.trim().charAt(0) || "A").toUpperCase();
-
-  const toggleExpand = (pillarId: AdminPillar) => {
-    setExpandedPillars((prev) => ({ ...prev, [pillarId]: !prev[pillarId] }));
-  };
 
   const handleSelect = (dest: AdminNavigationDestination, closeMobile = false) => {
     onSelectDestination(dest);
@@ -196,8 +183,6 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 {items.map((pillar) => {
                   const Icon = pillar.icon;
                   const isActive = activePillar === pillar.id;
-                  const hasSubItems = pillar.subItems.length > 0;
-                  const isExpanded = !compactMode && hasSubItems && (isSearching || Boolean(expandedPillars[pillar.id]));
 
                   return (
                     <div key={pillar.id}>
@@ -208,12 +193,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                       >
                         <button
                           type="button"
-                          onClick={() => {
-                            handleSelect({ pillar: pillar.id }, mobileMode);
-                            if (!compactMode && hasSubItems) {
-                              setExpandedPillars((prev) => ({ ...prev, [pillar.id]: true }));
-                            }
-                          }}
+                          onClick={() => handleSelect({ pillar: pillar.id }, mobileMode)}
                           title={compactMode ? pillar.title : undefined}
                           aria-current={isActive ? "page" : undefined}
                           className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
@@ -243,72 +223,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                             </>
                           )}
                         </button>
-
-                        {!compactMode && hasSubItems && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleExpand(pillar.id);
-                            }}
-                            aria-expanded={isExpanded}
-                            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${pillar.title} sections`}
-                            className="mr-1.5 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/70 dark:hover:bg-[#241D48] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                          >
-                            <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${isExpanded ? "rotate-180" : ""}`} />
-                          </button>
-                        )}
                       </div>
-
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.16, ease: "easeOut" }}
-                            className="overflow-hidden"
-                          >
-                            <div className="ml-5 pl-3 border-l border-slate-200 dark:border-[#31275E] py-1 space-y-0.5">
-                              {pillar.subItems.map((sub) => {
-                                const isSubActive = isActive && activeSubItemId === sub.id;
-                                return (
-                                  <button
-                                    key={sub.id}
-                                    type="button"
-                                    onClick={() =>
-                                      handleSelect(
-                                        {
-                                          pillar: pillar.id,
-                                          subTab: sub.subTab,
-                                          featureOrConfig: sub.featureOrConfig,
-                                          staffOrLeaderboard: sub.staffOrLeaderboard,
-                                          activeQATool: sub.activeQATool,
-                                        },
-                                        mobileMode
-                                      )
-                                    }
-                                    aria-current={isSubActive ? "location" : undefined}
-                                    className={`w-full flex items-center gap-2.5 px-3 min-h-[42px] rounded-xl text-left cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
-                                      isSubActive
-                                        ? "bg-slate-100 dark:bg-[#1B1536] text-slate-900 dark:text-white font-medium"
-                                        : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536]/70 hover:text-slate-900 dark:hover:text-slate-100"
-                                    }`}
-                                  >
-                                    <span
-                                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                        isSubActive ? "bg-[#7045D8] dark:bg-[#A78BFA]" : "bg-slate-300 dark:bg-slate-600"
-                                      }`}
-                                    />
-                                    <span className="text-[13px] truncate flex-1">{sub.label}</span>
-                                    {sub.isLive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-label="Live" />}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
                     </div>
                   );
                 })}

@@ -87,7 +87,7 @@ describe("AdminNavigationMenu", () => {
     expect(none).toHaveLength(0);
   });
 
-  it("renders grouped pillars and allows direct jump to nested sub-sections", async () => {
+  it("renders grouped pillars and navigates from main menu items (no sub-buttons)", async () => {
     const onSelectDestination = vi.fn();
     const onCloseMobile = vi.fn();
 
@@ -117,33 +117,23 @@ describe("AdminNavigationMenu", () => {
       );
     });
 
-    // Expand Cloud & System section via its expand button
-    const expandBtn = container.querySelector(
-      'button[aria-label="Expand Cloud & System sections"]'
-    ) as HTMLButtonElement | null;
-    expect(expandBtn).not.toBeNull();
+    // Sub-item expand buttons should not exist in the simplified menu
+    expect(container.querySelector('button[aria-label="Expand Cloud & System sections"]')).toBeNull();
+    expect(Array.from(container.querySelectorAll("button")).some((btn) => btn.textContent?.includes("AdMob Ads"))).toBe(false);
+
+    const systemBtns = Array.from(container.querySelectorAll("button")).filter((btn) =>
+      btn.textContent?.includes("Cloud & System")
+    ) as HTMLButtonElement[];
+    expect(systemBtns.length).toBeGreaterThan(0);
+    // Click the mobile drawer instance (last match is inside mobile drawer)
+    const systemBtn = systemBtns[systemBtns.length - 1];
 
     await act(async () => {
-      expandBtn!.click();
+      systemBtn.click();
     });
 
-    // Click AdMob Ads sub-item
-    const admobButtons = Array.from(container.querySelectorAll("button")).filter((btn) =>
-      btn.textContent?.includes("AdMob Ads")
-    );
-    expect(admobButtons.length).toBeGreaterThan(0);
-
-    await act(async () => {
-      admobButtons[0].click();
-    });
-
-    expect(onSelectDestination).toHaveBeenCalledWith({
-      pillar: "system",
-      subTab: "features",
-      featureOrConfig: "ads",
-      staffOrLeaderboard: undefined,
-      activeQATool: undefined,
-    });
+    expect(onSelectDestination).toHaveBeenCalledWith({ pillar: "system" });
+    expect(onCloseMobile).toHaveBeenCalled();
   });
 
   it("closes mobile drawer when Escape key is pressed", async () => {
