@@ -38,15 +38,22 @@ interface AdminDashboardSectionProps {
   onNavigateSection?: (
     section:
       | "dashboard"
+      | "analytics"
+      | "activity"
       | "curriculum"
       | "questions"
       | "users"
+      | "banners"
+      | "news"
+      | "messages"
+      | "tests"
+      | "health"
       | "ai-api"
       | "battle"
-      | "banners"
-      | "health"
   ) => void;
   onSelectUser?: (user: UserProfile) => void;
+  onOpenQARunner?: () => void;
+  questionsStore?: UserQuestionsStore;
 }
 
 export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
@@ -66,7 +73,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState<Date>(new Date());
 
   const [aiSummary, setAiSummary] = React.useState<AIUsageSummary>(() =>
-    getAIUsageSummary("7d")
+    getAIUsageSummary("7days")
   );
   const [battleSummary, setBattleSummary] = React.useState<BattleAnalyticsSummary>(() =>
     getBattleAnalyticsSummary()
@@ -77,11 +84,12 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     const loadData = async () => {
       setLoading(true);
       try {
-        const [fetchedUsers, fetchedBanners, fetchedUserCounts] = await Promise.all([
-          fetchRegisteredUsers(120),
+        const [usersRes, fetchedBanners, fetchedUserCounts] = await Promise.all([
+          fetchRegisteredUsers(undefined, 120),
           fetchAllBanners(),
           fetchRegisteredUserCounts(),
         ]);
+        const fetchedUsers = Array.isArray(usersRes?.users) ? usersRes.users : [];
 
         let resolvedLiveTestsCount = 0;
         try {
@@ -95,7 +103,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
         if (mounted) {
           setUsers(fetchedUsers);
-          setUserTotalCount(fetchedUserCounts.total);
+          setUserTotalCount(fetchedUserCounts.totalRegistered || 0);
           setBanners(fetchedBanners);
           setLiveTestsCount(resolvedLiveTestsCount);
           setLastUpdatedAt(new Date());
@@ -125,7 +133,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     const refreshPulse = async () => {
       try {
         const [liveAiSummary, liveBattleSummary] = await Promise.all([
-          fetchLiveAIUsageSummary("7d"),
+          fetchLiveAIUsageSummary("7days"),
           fetchLiveBattleAnalyticsSummary(),
         ]);
         if (!mounted) return;
@@ -145,9 +153,11 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   }, [refreshTrigger]);
 
   React.useEffect(() => {
-    const unsubscribe = initGlobalBattleMonitor();
+    const unsubscribe = initGlobalBattleMonitor(() => {
+      fetchLiveBattleAnalyticsSummary().then(setBattleSummary).catch(() => {});
+    });
     return () => {
-      if (unsubscribe) unsubscribe();
+      unsubscribe();
     };
   }, []);
 
@@ -160,7 +170,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         return;
       }
       const parsed = JSON.parse(raw) as UserQuestionsStore;
-      const subjectCount = Object.keys(parsed?.subjects || {}).length;
+      const subjectCount = (parsed?.customSubjects || []).length;
       const questionCount = getTotalDisplayCount(parsed);
       setLocalSubjectCount(subjectCount);
       setLocalQuestionCount(questionCount);
@@ -174,20 +184,14 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
   const totalUsers = Math.max(userTotalCount, users.length);
   const activeBanners = banners.filter((b) => b.isActive).length;
-  const totalQuestionsDisplay =
-    databaseCounts && databaseCounts.questions > 0
-      ? databaseCounts.questions
-      : localQuestionCount;
-  const totalSubjectsDisplay =
-    databaseCounts && databaseCounts.subjects > 0
-      ? databaseCounts.subjects
-      : localSubjectCount;
+  const totalQuestionsDisplay = Math.max(databaseCounts?.mcqs ?? 0, localQuestionCount);
+  const totalSubjectsDisplay = Math.max(databaseCounts?.subjects ?? 0, localSubjectCount);
 
   const recentUsers = [...users]
     .sort(
       (a, b) =>
-        new Date(b.lastLogin || b.createdAt || 0).getTime() -
-        new Date(a.lastLogin || a.createdAt || 0).getTime()
+        new Date(b.lastLoginAt || b.createdAt || 0).getTime() -
+        new Date(a.lastLoginAt || a.createdAt || 0).getTime()
     )
     .slice(0, 5);
 
@@ -264,8 +268,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       </div>
 
       <AdminLiveUserPulseStrip
-        refreshTrigger={refreshTrigger}
-        totalRegisteredUsers={totalUsers}
         onNavigateSection={(section) => {
           if (section === "students") {
             onNavigateSection?.("users");
