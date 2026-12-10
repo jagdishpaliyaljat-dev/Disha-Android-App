@@ -1232,7 +1232,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         <AdminQuotaAlert />
 
         {/* MAIN SCROLLABLE CONTENT */}
-        <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+        <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
           <div className="max-w-6xl mx-auto space-y-5">
 
             {/* ============================================================== */}
@@ -2355,46 +2355,64 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* 5. MOBILE BOTTOM NAVIGATION BAR (< lg)                                */}
       {/* ===================================================================== */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/96 dark:bg-[#130E26]/96 backdrop-blur-md border-t border-slate-200 dark:border-[#31275E] px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 pointer-events-none"
         aria-label="Admin Mobile Navigation"
       >
-        <div className="grid grid-cols-5 gap-1 max-w-lg mx-auto">
-          {visiblePillars.slice(0, 4).map((pillar) => {
-            const Icon = pillar.icon;
-            const isActive = activePillar === pillar.id && !isSidebarOpen;
-            return (
-              <button
-                key={pillar.id}
-                type="button"
-                onClick={() => handleSelectPillar(pillar.id)}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-xl transition-colors cursor-pointer ${
-                  isActive
-                    ? "text-[#7045D8] dark:text-[#A78BFA]"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
-              >
-                <Icon className="w-5 h-5" strokeWidth={isActive ? 2 : 1.7} />
-                <span className={`text-[10px] tracking-tight truncate max-w-[64px] ${isActive ? "font-semibold" : "font-medium"}`}>
-                  {pillar.shortTitle}
-                </span>
-              </button>
-            );
-          })}
+        <div className="pointer-events-auto mx-auto max-w-md rounded-2xl border border-slate-200/90 dark:border-[#31275E] bg-white/96 dark:bg-[#15102B]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
+          <div className="grid grid-cols-5 gap-1 px-1.5 py-1.5">
+            {visiblePillars.slice(0, 4).map((pillar) => {
+              const Icon = pillar.icon;
+              const isActive = activePillar === pillar.id && !isSidebarOpen;
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  onClick={() => handleSelectPillar(pillar.id)}
+                  aria-label={pillar.title}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`group relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    isActive
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16 text-[#7045D8] dark:text-[#C4B5FD]"
+                      : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity ${
+                      isActive ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]" : "opacity-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <Icon className="w-[20px] h-[20px]" strokeWidth={isActive ? 2 : 1.7} />
+                  <span className={`text-[10px] leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
+                    {pillar.shortTitle}
+                  </span>
+                </button>
+              );
+            })}
 
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(true)}
-            aria-label="Open full admin menu"
-            className={`flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-xl transition-colors cursor-pointer ${
-              isSidebarOpen || activePillar === "ai" || activePillar === "system" || activePillar === "revenue"
-                ? "text-[#7045D8] dark:text-[#A78BFA]"
-                : "text-slate-500 dark:text-slate-400"
-            }`}
-          >
-            <Menu className="w-5 h-5" strokeWidth={isSidebarOpen ? 2 : 1.7} />
-            <span className={`text-[10px] tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open full admin menu"
+              aria-expanded={isSidebarOpen}
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
+                  ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16 text-[#7045D8] dark:text-[#C4B5FD]"
+                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
+              }`}
+            >
+              <span
+                className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity ${
+                  isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
+                    ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]"
+                    : "opacity-0"
+                }`}
+                aria-hidden="true"
+              />
+              <Menu className="w-[20px] h-[20px]" strokeWidth={isSidebarOpen ? 2 : 1.7} />
+              <span className={`text-[10px] leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
+            </button>
+          </div>
         </div>
       </nav>
     </div>

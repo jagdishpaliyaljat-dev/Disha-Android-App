@@ -364,7 +364,7 @@
     "src/components/AddSubTopicModal.tsx": "d59e22f36df377ce78fa9be2083f107a18a42154a540b47b338cb1f5b61aa5c9",
     "src/components/AddSubjectModal.tsx": "c1ba2c7b4ed27a8a6d359a900531d3fd4427056f3f5cdc86c0c23bdbfba9b937",
     "src/components/AddTopicModal.tsx": "b7144c1336dba40e9418af45d2324497ceddf28acf551b13220f847b848199e2",
-    "src/components/AdminTab.tsx": "e81d57fb18d19c73ec27afc2b0dc8a6a08138dd1cfbf25c217a2909676bd6672",
+    "src/components/AdminTab.tsx": "95aa0bf652e3044f35a01e52f5d53eab7e5d9456dc1cf966c783a6d9e78f80e9",
     "src/components/AnalyticsTab.tsx": "c20161d9c0d99832771ab4e2aa6907650dbf9ad51c80e6fbf5d7e4ea91774e0b",
     "src/components/ApiSettingsModal.tsx": "e6f71edd30816e40dafe5eab08f3541e01cc0672b4d09469f485157c43288156",
     "src/components/AppErrorBoundary.tsx": "74b2072b6cf674bba58c54128f9e06431b90528e5a656698609e34459fffd7e1",
@@ -1017,7 +1017,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-10T07:33:16.068Z",
+  "lastSealedAt": "2026-12-10T07:45:56.684Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
