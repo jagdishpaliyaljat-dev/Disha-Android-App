@@ -4,13 +4,10 @@ import {
   Image as ImageIcon,
   RefreshCw,
   ChevronRight,
-  Activity,
-  Database,
   ArrowUpRight,
   Bot,
   Swords,
-  CheckCircle2,
-  AlertCircle,
+  Database,
 } from "lucide-react";
 import { UserProfile, AppBanner, UserQuestionsStore } from "../../types";
 import {
@@ -41,246 +38,244 @@ interface AdminDashboardSectionProps {
   onNavigateSection?: (
     section:
       | "dashboard"
-      | "users"
-      | "banners"
       | "curriculum"
-      | "health"
+      | "questions"
+      | "users"
       | "ai-api"
-      | "analytics"
-      | "news"
-      | "messages"
-      | "tests"
       | "battle"
+      | "banners"
+      | "health"
   ) => void;
   onSelectUser?: (user: UserProfile) => void;
-  onOpenQARunner?: () => void;
-  questionsStore: UserQuestionsStore;
 }
 
 export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   onNavigateSection,
   onSelectUser,
-  questionsStore,
 }) => {
-  const cachedUsers = getLocalUsersDirectory();
-  const cachedBanners = getLocalBanners();
-  const [users, setUsers] = React.useState<UserProfile[]>(() => cachedUsers);
-  const [banners, setBanners] = React.useState<AppBanner[]>(() => cachedBanners);
-  const [totalUserCount, setTotalUserCount] = React.useState<number>(() => cachedUsers.length);
-  const [databaseCounts, setDatabaseCounts] = React.useState<DatabaseInventoryCounts | null>(null);
-  const [refreshTrigger, setRefreshTrigger] = React.useState<number>(0);
-  const [loading, setLoading] = React.useState(
-    () => cachedUsers.length === 0 && cachedBanners.length === 0
-  );
-  const [refreshing, setRefreshing] = React.useState(false);
+  const [users, setUsers] = React.useState<UserProfile[]>([]);
+  const [banners, setBanners] = React.useState<AppBanner[]>([]);
+  const [userTotalCount, setUserTotalCount] = React.useState<number>(0);
+  const [databaseCounts, setDatabaseCounts] =
+    React.useState<DatabaseInventoryCounts | null>(null);
+  const [localSubjectCount, setLocalSubjectCount] = React.useState(0);
+  const [localQuestionCount, setLocalQuestionCount] = React.useState(0);
+  const [liveTestsCount, setLiveTestsCount] = React.useState(0);
+  const [loading, setLoading] = React.useState(true);
+  const [refreshTrigger, setRefreshTrigger] = React.useState(0);
+  const [lastUpdatedAt, setLastUpdatedAt] = React.useState<Date>(new Date());
+
   const [aiSummary, setAiSummary] = React.useState<AIUsageSummary>(() =>
-    getAIUsageSummary("7days")
+    getAIUsageSummary("7d")
   );
   const [battleSummary, setBattleSummary] = React.useState<BattleAnalyticsSummary>(() =>
     getBattleAnalyticsSummary()
   );
-  const [healthStatus, setHealthStatus] = React.useState<{
-    success: boolean;
-    latencyMs: number;
-    error?: string;
-  } | null>(null);
-  const [isCheckingHealth, setIsCheckingHealth] = React.useState(false);
-  const [healthCooldown, setHealthCooldown] = React.useState(0);
 
-  const loadData = async (isManual = false) => {
-    if (isManual) {
-      setRefreshing(true);
-      setRefreshTrigger((prev) => prev + 1);
-    } else if (users.length === 0 && banners.length === 0) {
+  React.useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
       setLoading(true);
-    }
-
-    try {
-      const [usersRes, bannersRes, userCountsRes, aiRes, battleRes] =
-        await Promise.allSettled([
-          fetchRegisteredUsers(),
+      try {
+        const [fetchedUsers, fetchedBanners, fetchedUserCounts] = await Promise.all([
+          fetchRegisteredUsers(120),
           fetchAllBanners(),
           fetchRegisteredUserCounts(),
-          fetchLiveAIUsageSummary("7days"),
+        ]);
+
+        let resolvedLiveTestsCount = 0;
+        try {
+          const { count, error } = await supabase
+            .from("live_tests")
+            .select("id", { count: "exact", head: true });
+          if (!error) resolvedLiveTestsCount = count || 0;
+        } catch (err) {
+          console.warn("[AdminDashboard] Failed to fetch live_tests count", err);
+        }
+
+        if (mounted) {
+          setUsers(fetchedUsers);
+          setUserTotalCount(fetchedUserCounts.total);
+          setBanners(fetchedBanners);
+          setLiveTestsCount(resolvedLiveTestsCount);
+          setLastUpdatedAt(new Date());
+        }
+      } catch (e) {
+        console.error("Failed to load dashboard data", e);
+        if (mounted) {
+          setUsers(getLocalUsersDirectory());
+          setUserTotalCount(0);
+          setBanners(getLocalBanners());
+          setLiveTestsCount(0);
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadData();
+    return () => {
+      mounted = false;
+    };
+  }, [refreshTrigger]);
+
+  React.useEffect(() => {
+    let mounted = true;
+
+    const refreshPulse = async () => {
+      try {
+        const [liveAiSummary, liveBattleSummary] = await Promise.all([
+          fetchLiveAIUsageSummary("7d"),
           fetchLiveBattleAnalyticsSummary(),
         ]);
-      if (usersRes.status === "fulfilled") setUsers(usersRes.value.users);
-      if (bannersRes.status === "fulfilled") setBanners(bannersRes.value);
-      if (
-        userCountsRes.status === "fulfilled" &&
-        userCountsRes.value.totalRegistered > 0
-      ) {
-        setTotalUserCount(userCountsRes.value.totalRegistered);
+        if (!mounted) return;
+        setAiSummary(liveAiSummary);
+        setBattleSummary(liveBattleSummary);
+      } catch (err) {
+        console.warn("[AdminDashboard] Failed to refresh live pulse cards", err);
       }
-      if (aiRes.status === "fulfilled") setAiSummary(aiRes.value);
-      if (battleRes.status === "fulfilled") setBattleSummary(battleRes.value);
-    } catch (err) {
-      console.warn("Failed to load dashboard metrics", err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
+    };
 
-  const checkHealth = async () => {
-    if (healthCooldown > 0 || isCheckingHealth) return;
-    setIsCheckingHealth(true);
-    const start = performance.now();
-    try {
-      const { error } = await supabase.from("subjects").select("id").limit(1);
-      const latency = Math.round(performance.now() - start);
-      setHealthStatus({
-        success: !error,
-        latencyMs: latency,
-        error: error?.message,
-      });
-    } catch (err: any) {
-      setHealthStatus({ success: false, latencyMs: 0, error: err.message });
-    } finally {
-      setIsCheckingHealth(false);
-      setHealthCooldown(60);
-    }
-  };
-
-  React.useEffect(() => {
-    if (healthCooldown <= 0) return;
-    const timer = setInterval(
-      () => setHealthCooldown((prev) => Math.max(0, prev - 1)),
-      1000
-    );
-    return () => clearInterval(timer);
-  }, [healthCooldown]);
-
-  React.useEffect(() => {
-    loadData();
-    const unsubBattle = initGlobalBattleMonitor(() => {
-      fetchLiveBattleAnalyticsSummary().then(setBattleSummary).catch(() => {});
-    });
+    refreshPulse();
+    const timer = window.setInterval(refreshPulse, 15000);
     return () => {
-      unsubBattle();
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, [refreshTrigger]);
+
+  React.useEffect(() => {
+    const unsubscribe = initGlobalBattleMonitor();
+    return () => {
+      if (unsubscribe) unsubscribe();
     };
   }, []);
 
-  const storeQuestionCount = React.useMemo(
-    () => getTotalDisplayCount(questionsStore),
-    [questionsStore]
-  );
-  const effectiveQuestionCount = Math.max(
-    storeQuestionCount,
-    databaseCounts?.mcqs ?? 0
-  );
-  const effectiveUserCount = Math.max(users.length, totalUserCount);
-  const activeBannersCount = React.useMemo(
-    () => banners.filter((b) => b.isActive !== false).length,
-    [banners]
-  );
-  const recentUsers = React.useMemo(() => users.slice(0, 5), [users]);
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem("disha_questions_store");
+      if (!raw) {
+        setLocalSubjectCount(0);
+        setLocalQuestionCount(0);
+        return;
+      }
+      const parsed = JSON.parse(raw) as UserQuestionsStore;
+      const subjectCount = Object.keys(parsed?.subjects || {}).length;
+      const questionCount = getTotalDisplayCount(parsed);
+      setLocalSubjectCount(subjectCount);
+      setLocalQuestionCount(questionCount);
+    } catch {
+      setLocalSubjectCount(0);
+      setLocalQuestionCount(0);
+    }
+  }, [refreshTrigger]);
+
+  const handleRefresh = () => setRefreshTrigger((prev) => prev + 1);
+
+  const totalUsers = Math.max(userTotalCount, users.length);
+  const activeBanners = banners.filter((b) => b.isActive).length;
+  const totalQuestionsDisplay =
+    databaseCounts && databaseCounts.questions > 0
+      ? databaseCounts.questions
+      : localQuestionCount;
+  const totalSubjectsDisplay =
+    databaseCounts && databaseCounts.subjects > 0
+      ? databaseCounts.subjects
+      : localSubjectCount;
+
+  const recentUsers = [...users]
+    .sort(
+      (a, b) =>
+        new Date(b.lastLogin || b.createdAt || 0).getTime() -
+        new Date(a.lastLogin || a.createdAt || 0).getTime()
+    )
+    .slice(0, 5);
+
+  const lastUpdatedLabel = lastUpdatedAt.toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
   const kpiCards = [
     {
-      label: "Question Bank",
-      val: effectiveQuestionCount.toLocaleString(),
-      sub: "Canonical MCQs",
-      icon: Database,
-      action: () => onNavigateSection?.("curriculum"),
-      badge: "Live",
+      label: "Students",
+      val: totalUsers.toLocaleString("en-IN"),
+      icon: Users,
+      tint: "text-[#7045D8] dark:text-[#A78BFA]",
+      bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/18",
+      action: () => onNavigateSection?.("users"),
     },
     {
-      label: "Students",
-      val: effectiveUserCount.toLocaleString(),
-      sub: "Registered profiles",
-      icon: Users,
-      action: () => onNavigateSection?.("users"),
-      badge: "Directory",
+      label: "Questions",
+      val: totalQuestionsDisplay.toLocaleString("en-IN"),
+      icon: Database,
+      tint: "text-emerald-600 dark:text-emerald-400",
+      bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
+      action: () => onNavigateSection?.("curriculum"),
+    },
+    {
+      label: "Live Tests",
+      val: liveTestsCount.toLocaleString("en-IN"),
+      icon: Swords,
+      tint: "text-amber-600 dark:text-amber-400",
+      bg: "bg-amber-500/10 dark:bg-amber-500/15",
+      action: () => onNavigateSection?.("battle"),
     },
     {
       label: "Banners",
-      val: `${activeBannersCount}/${banners.length}`,
-      sub: "Active promotions",
+      val: activeBanners.toLocaleString("en-IN"),
       icon: ImageIcon,
+      tint: "text-sky-600 dark:text-sky-400",
+      bg: "bg-sky-500/10 dark:bg-sky-500/15",
       action: () => onNavigateSection?.("banners"),
-      badge: "Active",
     },
-    {
-      label: "Cloud DB",
-      val: healthStatus
-        ? healthStatus.success
-          ? `${healthStatus.latencyMs}ms`
-          : "Error"
-        : "Online",
-      sub: "Tap to ping Supabase",
-      icon: Activity,
-      action: checkHealth,
-      badge: healthStatus?.success === false ? "Check" : "OK",
-    },
+  ] as const;
+
+  const quickLinks = [
+    { label: "Syllabus", sec: "curriculum" as const },
+    { label: "Students", sec: "users" as const },
+    { label: "AI", sec: "ai-api" as const },
+    { label: "Battles", sec: "battle" as const },
+    { label: "Health", sec: "health" as const },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* Minimalist Top Bar */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-            Overview
+    <div className="space-y-4 animate-in fade-in duration-300">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Dashboard
           </h2>
-          {healthStatus && (
-            <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
-                healthStatus.success
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-              }`}
-            >
-              {healthStatus.success ? (
-                <CheckCircle2 className="w-3 h-3" />
-              ) : (
-                <AlertCircle className="w-3 h-3" />
-              )}
-              {healthStatus.success ? `${healthStatus.latencyMs}ms` : "Offline"}
-            </span>
-          )}
         </div>
-
-        <button
-          type="button"
-          onClick={() => loadData(true)}
-          disabled={refreshing}
-          aria-label="Refresh dashboard"
-          className="h-9 px-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#7045D8]" : ""}`} />
-          <span className="hidden sm:inline">Refresh</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden sm:inline-flex items-center h-9 px-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+            {lastUpdatedLabel}
+          </span>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            aria-label="Refresh dashboard"
+            title="Refresh"
+            className="w-10 h-10 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:border-[#7045D8]/30 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </div>
 
-      {/* Live Student Pulse */}
       <AdminLiveUserPulseStrip
-        onNavigateSection={(sec) => onNavigateSection?.(sec)}
+        refreshTrigger={refreshTrigger}
+        totalRegisteredUsers={totalUsers}
+        onNavigateSection={(section) => {
+          if (section === "students") {
+            onNavigateSection?.("users");
+            return;
+          }
+          onNavigateSection?.("health");
+        }}
       />
 
-      {/* Quick Jump Strip (Mobile & Desktop 1-Tap Navigation) */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-        {[
-          { label: "Syllabus", sec: "curriculum" as const },
-          { label: "Students", sec: "users" as const },
-          { label: "AI Engine", sec: "ai-api" as const },
-          { label: "Battles", sec: "battle" as const },
-          { label: "Banners", sec: "banners" as const },
-          { label: "Health", sec: "health" as const },
-        ].map((item) => (
-          <button
-            key={item.sec}
-            type="button"
-            onClick={() => onNavigateSection?.(item.sec)}
-            className="px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-95"
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {/* 4 Premium Minimal KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -288,101 +283,108 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               key={card.label}
               type="button"
               onClick={card.action}
-              className="text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 transition-all cursor-pointer group active:scale-[0.99]"
+              className="group relative overflow-hidden text-left rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5 hover:border-[#7045D8]/25 dark:hover:border-[#7045D8]/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-all duration-200 cursor-pointer active:scale-[0.99]"
             >
-              <div className="flex items-center justify-between mb-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center group-hover:bg-[#7045D8] group-hover:text-white transition-colors">
-                  <Icon className="w-4.5 h-4.5" />
+              <div className="flex items-start justify-between gap-3">
+                <div className={`w-10 h-10 rounded-xl ${card.bg} ${card.tint} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400">
-                  {card.badge}
-                </span>
+                <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
               </div>
-              <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
-                {card.val}
-              </p>
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5 truncate">
-                {card.label}
-              </p>
-              <p className="text-[11px] text-slate-400 truncate">{card.sub}</p>
+              <div className="mt-5">
+                <p className="text-2xl sm:text-[28px] leading-none font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums">
+                  {card.val}
+                </p>
+                <p className="mt-2 text-[13px] font-medium text-slate-500 dark:text-slate-400">
+                  {card.label}
+                </p>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Balanced 2-Column Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Recent Enrolments + Cloud Inventory */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">
-                  Recent Enrolments
-                </h3>
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {quickLinks.map((item) => (
+          <button
+            key={item.sec}
+            type="button"
+            onClick={() => onNavigateSection?.(item.sec)}
+            className="h-9 px-3 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-[#4A3E78] text-[12px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            {item.label}
+          </button>
+        ))}
+        <span className="ml-auto hidden lg:inline text-[11px] text-slate-400 dark:text-slate-500 shrink-0 pl-2">
+          {totalSubjectsDisplay.toLocaleString("en-IN")} subjects
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-7 space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] overflow-hidden">
+            <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Recent students</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateSection?.("users")}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#130E26] hover:bg-[#7045D8]/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#7045D8] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors cursor-pointer shrink-0"
               >
-                View All
+                View all
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="p-2">
+            <div className="p-2 sm:p-3">
               {loading ? (
                 <ContentLoader
-                  message="Loading students..."
-                  submessage="Syncing directory"
-                  minHeight="min-h-[120px]"
+                  message="Loading students"
+                  minHeight="min-h-[140px]"
                   size="sm"
                 />
               ) : recentUsers.length === 0 ? (
-                <div className="py-10 text-center text-xs font-semibold text-slate-400">
-                  No recent student records.
+                <div className="py-12 text-center">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-400 flex items-center justify-center mx-auto">
+                    <Users className="w-5 h-5" />
+                  </div>
+                  <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">No students yet</p>
+                  <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">New registrations will appear here.</p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-[#31275E]/50">
+                <div className="space-y-1">
                   {recentUsers.map((user) => (
                     <button
                       key={user.id}
                       type="button"
                       onClick={() => onSelectUser?.(user)}
-                      className="w-full text-left flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer group"
+                      className="w-full text-left flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48]/60 transition-colors cursor-pointer group"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-xs shrink-0 uppercase">
-                          {user.name?.slice(0, 1) || "S"}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                            {user.name || "Unknown Student"}
-                          </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {user.email || "No email"}
-                          </p>
-                        </div>
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm shrink-0 uppercase">
+                        {user.name?.slice(0, 1) || "S"}
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                          {user.name || "Unknown student"}
+                        </p>
+                        <p className="text-[12px] text-slate-500 dark:text-slate-400 truncate">
+                          {user.email || "No email"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            user.status === "blocked"
-                              ? "bg-rose-500/15 text-rose-600"
-                              : "bg-emerald-500/15 text-emerald-600"
+                          className={`text-[11px] font-medium ${
+                            user.role === "admin"
+                              ? "text-[#7045D8] dark:text-[#A78BFA]"
+                              : user.status === "blocked"
+                                ? "text-rose-500"
+                                : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         >
-                          {user.role === "admin"
-                            ? "Admin"
-                            : user.status === "blocked"
-                              ? "Blocked"
-                              : "Active"}
+                          {user.role === "admin" ? "Admin" : user.status === "blocked" ? "Blocked" : "Active"}
                         </span>
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#7045D8]" />
+                        <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-300 transition-colors" />
                       </div>
                     </button>
                   ))}
@@ -397,104 +399,86 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           />
         </div>
 
-        {/* Right: AI Telemetry + Live Battle + Recent Activity */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* Disha AI Telemetry */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 text-slate-900 dark:text-white border border-slate-200 dark:border-[#31275E] space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
-                  <Bot className="w-4.5 h-4.5" />
+        <div className="xl:col-span-5 space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/18 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <Bot className="w-5 h-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-black">Disha AI</h4>
-                  <span className="text-[10px] text-slate-400">7-day telemetry</span>
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">AI usage</h4>
                 </div>
               </div>
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Live
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Queries</span>
-                <span className="text-sm font-black tabular-nums">
-                  {aiSummary.totalMessages}
-                </span>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Queries</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{aiSummary.totalMessages.toLocaleString("en-IN")}</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Tokens</span>
-                <span className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">
-                  {(aiSummary.totalTokens / 1000).toFixed(1)}k
-                </span>
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Tokens</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{(aiSummary.totalTokens / 1000).toFixed(1)}k</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Cost</span>
-                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  ₹{aiSummary.totalCostInr}
-                </span>
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Cost</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">₹{aiSummary.totalCostInr}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigateSection?.("ai-api")}
-              className="w-full h-9 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+              className="mt-4 w-full h-10 rounded-xl bg-[#7045D8] hover:bg-[#5F38C7] text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>Open AI Engine</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              Open AI Engine
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Live Battle Telemetry */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                  <Swords className="w-4.5 h-4.5" />
+          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <Swords className="w-5 h-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    Live Battles
-                  </h4>
-                  <span className="text-[10px] text-slate-400">Real-time PvP</span>
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Live battles</h4>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {battleSummary.liveNowPlayersCount} Live
+                {battleSummary.liveNowPlayersCount} live
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Rooms</span>
-                <span className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
-                  {battleSummary.liveNowRoomsCount}
-                </span>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Rooms</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.liveNowRoomsCount}</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Today</span>
-                <span className="text-sm font-black text-emerald-600 tabular-nums">
-                  +{battleSummary.todayBattlesCount}
-                </span>
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Today</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">+{battleSummary.todayBattlesCount}</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
-                <span className="text-[10px] text-slate-400 block">Accuracy</span>
-                <span className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
-                  {battleSummary.avgAccuracyPercent}%
-                </span>
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Accuracy</p>
+                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.avgAccuracyPercent}%</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigateSection?.("battle")}
-              className="w-full h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-amber-500 hover:text-white text-slate-800 dark:text-slate-100 text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+              className="mt-4 w-full h-10 rounded-xl border border-slate-200 dark:border-[#3A2F66] bg-slate-50 dark:bg-[#1E1840] hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>Open Battle Monitor</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              Open Battle Monitor
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 

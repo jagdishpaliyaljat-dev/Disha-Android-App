@@ -436,7 +436,7 @@
     "src/components/admin/AdminAnalyticsDashboard.tsx": "246415a440890b00c15804d3e950024979a25721df89574ece37e39d50bb005f",
     "src/components/admin/AdminBannerManagementSection.tsx": "1d11d92851fd9805d9d6ffa197317c2fb259c3c6b458d9bfe2ba0a6478077a2a",
     "src/components/admin/AdminCard.tsx": "a0503b58cfa4a5582a2b0ca4204c1f5d0f218553f1bc599ce64b1c56a6335f4c",
-    "src/components/admin/AdminDashboardSection.tsx": "e7fd04e9cf47f7e31c2bc3f67e4008dc01e1ab2797c5cfdaec9cbdb24fe99cc9",
+    "src/components/admin/AdminDashboardSection.tsx": "844666bde1727fffc66952eb23aafff5c23a5f1b4d1f136f5400b6246cd12059",
     "src/components/admin/AdminDiagnosticsSection.tsx": "740ad98c53ef756ad754a671e0ee85f6e60701a61e5d6fd4e12c012b7f573886",
     "src/components/admin/AdminErrorBoundary.tsx": "231ec62cb1f02968ebd6312a6c871cbaa61279987c8c0edb3e7068efcae919f0",
     "src/components/admin/AdminFeatureAccessSection.tsx": "f4702f8cb27297b3afa1e56a6c0260c4b58ff080bf59c202a1e145a241ab9171",
@@ -1017,7 +1017,7 @@
     "vercel.json": "9c5d88f30893f033d2b5b52f602af6a3e112704788ea6aad07ec6e87fdac5c54",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-10T08:47:37.543Z",
+  "lastSealedAt": "2026-12-10T08:52:08.289Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
