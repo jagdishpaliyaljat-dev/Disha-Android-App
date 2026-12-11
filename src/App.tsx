@@ -2800,7 +2800,7 @@ function AppContent({
     const syncFromSupabase = async (force: boolean = false) => {
       try {
         const { fetchFullAuthoritativeCurriculum } = await import('./utils/supabaseSyncService');
-        const { subjects: subs, chapters: chaps, topics: tops, questions: mcqs } = await fetchFullAuthoritativeCurriculum({ force });
+        const { subjects: subs, chapters: chaps, topics: tops, subTopics: subTops, questions: mcqs } = await fetchFullAuthoritativeCurriculum({ force });
         if (!isSubscribed) return;
         if (subs && subs.length > 0) {
           setQuestionsStore((prev) => {
@@ -2821,6 +2821,22 @@ function AppContent({
               (t) => (t.isUserAdded || String(t.id).startsWith("custom-topic-")) && !tops.some((top) => top.id === t.id)
             );
             const mergedTops = [...(tops && tops.length > 0 ? tops : prev.customTopics || []), ...existingUserTops];
+
+            // 3b. Non-destructive merge for sub-topics (preserving deletedSubTopicIds & pending local drafts)
+            const deletedSubTopSet = new Set(prev.deletedSubTopicIds || []);
+            const serverSubTops = (subTops || []).filter((st) => st && st.id && !deletedSubTopSet.has(st.id));
+            const existingUserSubTops = (prev.customSubTopics || []).filter(
+              (st) =>
+                st &&
+                st.id &&
+                !deletedSubTopSet.has(st.id) &&
+                (st.isUserAdded || st.syncStatus === "pending" || String(st.id).startsWith("subtopic-")) &&
+                !serverSubTops.some((sst) => sst.id === st.id)
+            );
+            const mergedSubTops = [
+              ...(serverSubTops.length > 0 ? serverSubTops : (prev.customSubTopics || []).filter((st) => st && !deletedSubTopSet.has(st.id))),
+              ...existingUserSubTops,
+            ];
 
             // 4. Server questions take authoritative place in cloudCacheQuestions, respecting local deletions
             const deletedSet = new Set(prev.deletedQuestionIds || []);
@@ -2851,29 +2867,40 @@ function AppContent({
             const mergedMcqs = Array.from(serverMcqsMap.values());
             const mergedCustomQs = Array.from(pendingCustomMap.values());
 
-            // 5. Signature comparison (lengths + start/mid/end content checksums) to avoid dropping in-place admin edits
+            // 5. Full-array O(N) hash signature comparison so edits/additions anywhere in the list are never missed
             const arrSig = (arr: any[], pick: (x: any) => string) => {
-              if (arr.length <= 120) return `${arr.length}:${arr.map(pick).join("|")}`;
-              const mid = Math.floor(arr.length / 2);
-              return `${arr.length}:${arr.slice(0, 50).map(pick).join("|")}:${arr.slice(mid - 15, mid + 15).map(pick).join("|")}:${arr.slice(-20).map(pick).join("|")}`;
+              let h = 2166136261;
+              for (let i = 0; i < arr.length; i++) {
+                const s = pick(arr[i]);
+                for (let j = 0; j < s.length; j++) {
+                  h ^= s.charCodeAt(j);
+                  h = Math.imul(h, 16777619);
+                }
+                h ^= 124; // '|'
+                h = Math.imul(h, 16777619);
+              }
+              return `${arr.length}:${h >>> 0}`;
             };
             const subsEqual =
               arrSig(mergedSubs, (s) => `${s.id}:${s.name}:${s.order}`) ===
               arrSig(prev.customSubjects || [], (s) => `${s.id}:${s.name}:${s.order}`);
             const chapsEqual =
-              arrSig(mergedChaps, (c) => `${c.id}:${c.title}:${c.number}`) ===
-              arrSig(prev.customChapters || [], (c) => `${c.id}:${c.title}:${c.number}`);
+              arrSig(mergedChaps, (c) => `${c.id}:${c.title}:${c.number}:${c.subjectId || ""}`) ===
+              arrSig(prev.customChapters || [], (c) => `${c.id}:${c.title}:${c.number}:${c.subjectId || ""}`);
             const topsEqual =
-              arrSig(mergedTops, (t) => `${t.id}:${t.title}:${t.number}`) ===
-              arrSig(prev.customTopics || [], (t) => `${t.id}:${t.title}:${t.number}`);
+              arrSig(mergedTops, (t) => `${t.id}:${t.title}:${t.number}:${t.chapterId || ""}`) ===
+              arrSig(prev.customTopics || [], (t) => `${t.id}:${t.title}:${t.number}:${t.chapterId || ""}`);
+            const subTopsEqual =
+              arrSig(mergedSubTops, (st) => `${st.id}:${st.title}:${st.number || 0}:${st.topicId || ""}`) ===
+              arrSig(prev.customSubTopics || [], (st) => `${st.id}:${st.title}:${st.number || 0}:${st.topicId || ""}`);
             const mcqsEqual =
-              arrSig(mergedMcqs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`) ===
-              arrSig(prev.cloudCacheQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`);
+              arrSig(mergedMcqs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`) ===
+              arrSig(prev.cloudCacheQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`);
             const customQsEqual =
-              arrSig(mergedCustomQs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`) ===
-              arrSig(prev.customQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}`);
+              arrSig(mergedCustomQs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`) ===
+              arrSig(prev.customQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`);
 
-            if (subsEqual && chapsEqual && topsEqual && mcqsEqual && customQsEqual) {
+            if (subsEqual && chapsEqual && topsEqual && subTopsEqual && mcqsEqual && customQsEqual) {
               return prev; // No state change -> prevents re-render cascade
             }
 
@@ -2882,6 +2909,7 @@ function AppContent({
               customSubjects: mergedSubs,
               customChapters: mergedChaps,
               customTopics: mergedTops,
+              customSubTopics: mergedSubTops,
               customQuestions: mergedCustomQs,
               cloudCacheQuestions: mergedMcqs,
             };

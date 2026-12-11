@@ -407,10 +407,11 @@ class SyncCoordinatorClass {
 
       // Fetch full paginated curriculum hierarchy from Supabase (bypasses PostgREST 1,000-row cap)
       const { fetchAllCurriculumRows } = await import("./supabaseSyncService");
-      const [subsRes, chsRes, topsRes] = await Promise.all([
+      const [subsRes, chsRes, topsRes, subTopsRes] = await Promise.all([
         fetchAllCurriculumRows("subjects", "id,name,hindi_name,description,icon,color,order_index,created_at,updated_at"),
         fetchAllCurriculumRows("chapters", "id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
         fetchAllCurriculumRows("topics", "id,chapter_id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
+        fetchAllCurriculumRows("subtopics", "id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium"),
       ]);
 
       if (subsRes.data && subsRes.data.length > 0) {
@@ -463,6 +464,27 @@ class SyncCoordinatorClass {
           action: "upsert" as const
         }));
         await stageIncomingRecords(batchId, STORES.TOPICS, records);
+        changedCount += records.length;
+      }
+
+      if (!subTopsRes?.error && subTopsRes?.data && subTopsRes.data.length > 0) {
+        const records = subTopsRes.data.map(d => ({
+          recordId: d.id,
+          data: {
+            id: d.id,
+            topicId: d.topic_id,
+            chapterId: d.chapter_id,
+            subjectId: d.subject_id,
+            title: d.name,
+            hindiTitle: d.hindi_name || d.name,
+            number: d.order_index || 0,
+            questions: [],
+            isUserAdded: false,
+            isPremium: d.is_premium === true,
+          },
+          action: "upsert" as const
+        }));
+        await stageIncomingRecords(batchId, STORES.SUBTOPICS, records);
         changedCount += records.length;
       }
     } catch (err: any) {

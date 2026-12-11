@@ -374,6 +374,8 @@ export function LoginPage({
 
         let handledByUnifiedEdge = false;
         if (canUseUnifiedEdge) {
+          const edgeController = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const edgeTimer = edgeController ? setTimeout(() => edgeController.abort(), 6000) : null;
           try {
             const edgeRes = await fetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
               method: "POST",
@@ -385,6 +387,7 @@ export function LoginPage({
                 phone: parsedIdentifier.phone,
                 password,
               }),
+              ...(edgeController ? { signal: edgeController.signal } : {}),
             });
 
             if (edgeRes.ok) {
@@ -405,7 +408,9 @@ export function LoginPage({
             }
             // 404 / 5xx falls through to direct synthetic email login for backward compatibility
           } catch {
-            // Network/offline error falls through to direct Supabase call
+            // Network/offline/timeout error falls through to direct Supabase call
+          } finally {
+            if (edgeTimer) clearTimeout(edgeTimer);
           }
         }
 
@@ -438,10 +443,7 @@ export function LoginPage({
           setSuccessNotice("Login successful! Welcome back.");
           const vaultEmail =
             handledByUnifiedEdge && data.session.user.email ? data.session.user.email : authEmail;
-          await Promise.race([
-            saveNativeOrWebPassword(vaultEmail, password),
-            new Promise<void>((r) => setTimeout(r, isNativePlatform() ? 12000 : 500)),
-          ]);
+          void saveNativeOrWebPassword(vaultEmail, password).catch(() => {});
           await syncProfileFromSession(data.session, "email");
           return;
         }
@@ -500,10 +502,7 @@ export function LoginPage({
         if (data?.session?.user) {
           persistLastLoginEmail(displayIdentifier);
           setSuccessNotice("Account created! Welcome to DISHA PYQ.");
-          await Promise.race([
-            saveNativeOrWebPassword(authEmail, password, trimmedName || undefined),
-            new Promise<void>((r) => setTimeout(r, 12000)),
-          ]);
+          void saveNativeOrWebPassword(authEmail, password, trimmedName || undefined).catch(() => {});
           await syncProfileFromSession(data.session, "email", true, trimmedName);
           return;
         }
@@ -535,7 +534,13 @@ export function LoginPage({
       setActionState(null);
     } catch (err: any) {
       setSuccessNotice(null);
-      setConfigNotice(err?.message || "Authentication failed. Please try again.");
+      const rawMsg = String(err?.message || "");
+      const isTimeout = err?.name === "AbortError" || /abort|timed?\s*out/i.test(rawMsg);
+      setConfigNotice(
+        isTimeout
+          ? "Connection timed out. Please check your internet and try again."
+          : rawMsg || "Authentication failed. Please try again."
+      );
       setActionState(null);
     }
   };
