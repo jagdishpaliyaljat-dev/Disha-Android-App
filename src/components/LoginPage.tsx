@@ -97,6 +97,7 @@ export function LoginPage({
   const fullNameInputRef = React.useRef<HTMLInputElement | null>(null);
   const autoSwitchedFromSignInRef = React.useRef(false);
   const didAttemptSavedPasswordRef = React.useRef(false);
+  const userEditedRef = React.useRef(false);
   const setActionState = (next: ActiveAuthAction) => {
     activeActionRef.current = next;
     setActiveAction(next);
@@ -130,7 +131,7 @@ export function LoginPage({
 
     (async () => {
       const saved = await getNativeSavedPassword();
-      if (isCancelled || !saved || activeActionRef.current !== null) return;
+      if (isCancelled || !saved || userEditedRef.current || activeActionRef.current !== null) return;
       const parsedSaved = parseLoginIdentifier(saved.email);
       const authEmail = parsedSaved ? parsedSaved.authEmail : saved.email;
       const displayIdentifier = parsedSaved
@@ -164,7 +165,13 @@ export function LoginPage({
       } catch (err: any) {
         if (!isCancelled) {
           setSuccessNotice(null);
-          setConfigNotice(err?.message || "Saved password sign-in failed.");
+          const rawMsg = String(err?.message || "");
+          const isTimeout = err?.name === "AbortError" || /abort|timed?\s*out/i.test(rawMsg);
+          setConfigNotice(
+            isTimeout
+              ? "Connection timed out. Please check your internet and try again."
+              : rawMsg || "Saved password sign-in failed."
+          );
           setActionState(null);
         }
       }
@@ -177,6 +184,7 @@ export function LoginPage({
 
   const switchMode = (nextMode: AuthMode) => {
     if (activeActionRef.current !== null) return;
+    userEditedRef.current = true;
     autoSwitchedFromSignInRef.current = false;
     setAuthMode(nextMode);
     setSecondaryContact("");
@@ -365,19 +373,21 @@ export function LoginPage({
         // so accounts linked with a real email + phone resolve to the exact same user.
         const supabaseUrl = (supabaseModule as any).SUPABASE_URL as string | undefined;
         const supabaseAnonKey = (supabaseModule as any).SUPABASE_ANON_KEY as string | undefined;
+        const edgeFetch: typeof fetch =
+          ("supabaseFetch" in supabaseModule ? (supabaseModule as any).supabaseFetch : undefined) || fetch;
         const canUseUnifiedEdge =
           parsedIdentifier.kind === "phone" &&
           Boolean(supabaseUrl) &&
           Boolean(supabaseAnonKey) &&
-          typeof fetch === "function" &&
+          typeof edgeFetch === "function" &&
           typeof supabase.auth.setSession === "function";
 
         let handledByUnifiedEdge = false;
         if (canUseUnifiedEdge) {
           const edgeController = typeof AbortController !== "undefined" ? new AbortController() : null;
-          const edgeTimer = edgeController ? setTimeout(() => edgeController.abort(), 6000) : null;
+          const edgeTimer = edgeController ? setTimeout(() => edgeController.abort(), 8000) : null;
           try {
-            const edgeRes = await fetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
+            const edgeRes = await edgeFetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -723,7 +733,10 @@ export function LoginPage({
                       inputMode={authMode === "reset" ? "email" : "text"}
                       autoComplete="username"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setEmail(e.target.value);
+                      }}
                       placeholder={authMode === "reset" ? "student@example.com" : "10-digit mobile or email"}
                       disabled={isLoading}
                       className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
@@ -795,7 +808,10 @@ export function LoginPage({
                       autoComplete={authMode === "signin" ? "current-password" : "new-password"}
                       minLength={6}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setPassword(e.target.value);
+                      }}
                       placeholder="Minimum 6 characters"
                       disabled={isLoading}
                       className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"

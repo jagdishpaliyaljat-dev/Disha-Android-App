@@ -109,6 +109,7 @@ Deno.serve(async (req: Request) => {
     .from("profiles")
     .select("id, email")
     .eq("phone", normalizedPhone)
+    .limit(1)
     .maybeSingle();
 
   if (profileRow?.id) {
@@ -140,6 +141,7 @@ Deno.serve(async (req: Request) => {
           apikey: anonKey || serviceRoleKey,
         },
         body: JSON.stringify({ email, password }),
+        signal: AbortSignal.timeout(8000),
       });
 
       if (tokenRes.ok) {

@@ -24,10 +24,110 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-// Global fetch wrapper with method-aware timeouts (12s reads/auth, 30s data writes), explicit abort reasons, and 1x GET retry on transient abort
+// Global fetch wrapper with fast ISP-block failover to Vercel Supabase proxy (/sb/*),
+// method-aware timeouts (4s direct probe when unswitched, 12s reads, 20s auth, 30s data writes).
 const SUPABASE_READ_TIMEOUT_MS = 12000;
-const SUPABASE_AUTH_TIMEOUT_MS = 12000;
+const SUPABASE_AUTH_TIMEOUT_MS = 20000;
 const SUPABASE_WRITE_TIMEOUT_MS = 30000;
+const DIRECT_PROBE_TIMEOUT_MS = 4000;
+const PROXY_PREF_STORAGE_KEY = 'disha_prefer_sb_proxy';
+const PROXY_PREF_TTL_MS = 30 * 60 * 1000;
+
+function readInitialProxyPref(): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    const raw = window.localStorage.getItem(PROXY_PREF_STORAGE_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    if (!Number.isFinite(ts) || Date.now() - ts > PROXY_PREF_TTL_MS) {
+      window.localStorage.removeItem(PROXY_PREF_STORAGE_KEY);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let preferSupabaseProxy = readInitialProxyPref();
+
+function setPreferSupabaseProxy(next: boolean): void {
+  preferSupabaseProxy = next;
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (next) {
+      window.localStorage.setItem(PROXY_PREF_STORAGE_KEY, String(Date.now()));
+    } else {
+      window.localStorage.removeItem(PROXY_PREF_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors in private/non-browser contexts
+  }
+}
+
+function isValidProxyResponse(res: Response): boolean {
+  if (res.status === 404 || res.status === 405 || res.status === 502 || res.status === 503 || res.status === 504) {
+    return false;
+  }
+  const contentType = (res.headers?.get?.('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    return false;
+  }
+  return true;
+}
+
+function getSupabaseProxyBase(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    const origin = window.location.origin;
+    if (origin === 'https://dishapyq.online' || origin === 'https://www.dishapyq.online') {
+      return `${origin}/sb`;
+    }
+  }
+  return 'https://dishapyq.online/sb';
+}
+
+function rewriteToProxyUrl(input: RequestInfo | URL): RequestInfo | URL | null {
+  const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input || ''));
+  if (!urlStr.startsWith(SUPABASE_URL)) return null;
+  const suffix = urlStr.slice(SUPABASE_URL.length);
+  const proxiedUrl = `${getSupabaseProxyBase()}${suffix}`;
+  if (input instanceof Request) {
+    return new Request(proxiedUrl, input.clone());
+  }
+  return proxiedUrl;
+}
+
+async function doTimedFetch(
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const externalSignal = init?.signal;
+  let onExternalAbort: (() => void) | null = null;
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort((externalSignal as any).reason || new Error('Request aborted'));
+    } else {
+      onExternalAbort = () =>
+        controller.abort((externalSignal as any).reason || new Error('Request aborted'));
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(
+    () => controller.abort(new Error(`Supabase request timed out after ${timeoutMs / 1000}s`)),
+    timeoutMs
+  );
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal && onExternalAbort) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+}
+
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   if (typeof AbortController === 'undefined') {
     return fetch(input, init);
@@ -37,52 +137,52 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   const isAuthRequest = urlStr.includes('/auth/v1/');
   const method = String(init?.method || 'GET').toUpperCase();
   const isIdempotent = method === 'GET' || method === 'HEAD';
-  const timeoutMs = isIdempotent
+  const fullTimeoutMs = isIdempotent
     ? SUPABASE_READ_TIMEOUT_MS
     : isAuthRequest
     ? SUPABASE_AUTH_TIMEOUT_MS
     : SUPABASE_WRITE_TIMEOUT_MS;
-  const maxAttempts = isIdempotent ? 2 : 1;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const controller = new AbortController();
-    const externalSignal = init?.signal;
-    let onExternalAbort: (() => void) | null = null;
-    if (externalSignal) {
-      if (externalSignal.aborted) {
-        controller.abort((externalSignal as any).reason || new Error('Request aborted'));
-      } else {
-        onExternalAbort = () =>
-          controller.abort((externalSignal as any).reason || new Error('Request aborted'));
-        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-      }
-    }
-    const timer = setTimeout(
-      () => controller.abort(new Error(`Supabase request timed out after ${timeoutMs / 1000}s`)),
-      timeoutMs
-    );
+  const proxiedInput = rewriteToProxyUrl(input);
+
+  // Once direct supabase.co failed on this network, route straight through proxy with 0ms delay
+  if (preferSupabaseProxy && proxiedInput) {
     try {
-      return await fetch(input, { ...init, signal: controller.signal });
-    } catch (err: any) {
-      const isAbort =
-        err?.name === 'AbortError' ||
-        /abort|timed?\s*out/i.test(String(err?.message || ''));
-      const externalAborted = Boolean(externalSignal?.aborted);
-      if (attempt < maxAttempts && isAbort && !externalAborted) {
-        await new Promise((r) => setTimeout(r, 400));
-        continue;
+      const proxyRes = await doTimedFetch(proxiedInput, init, fullTimeoutMs);
+      if (isValidProxyResponse(proxyRes)) {
+        return proxyRes;
       }
-      throw err;
-    } finally {
-      clearTimeout(timer);
-      if (externalSignal && onExternalAbort) {
-        externalSignal.removeEventListener('abort', onExternalAbort);
-      }
+      setPreferSupabaseProxy(false);
+    } catch {
+      setPreferSupabaseProxy(false);
+      // Fall through to direct attempt if proxy itself failed
     }
   }
 
-  return fetch(input, init);
+  const directTimeoutMs = proxiedInput && (isIdempotent || isAuthRequest)
+    ? DIRECT_PROBE_TIMEOUT_MS
+    : fullTimeoutMs;
+
+  try {
+    return await doTimedFetch(input, init, directTimeoutMs);
+  } catch (err: any) {
+    const externalAborted = Boolean(init?.signal?.aborted);
+    if (!externalAborted && proxiedInput) {
+      try {
+        const proxyRes = await doTimedFetch(proxiedInput, init, fullTimeoutMs);
+        if (isValidProxyResponse(proxyRes)) {
+          setPreferSupabaseProxy(true);
+          return proxyRes;
+        }
+      } catch {
+        // Fall through and throw original/timeout error
+      }
+    }
+    throw err;
+  }
 };
+
+export const supabaseFetch: typeof fetch = fetchWithTimeout;
 
 // Safe fallback client to prevent client-side crashes if credentials are not yet entered
 const createSafeClient = (): SupabaseClient => {
