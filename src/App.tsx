@@ -88,7 +88,7 @@ import {
   isSessionRevoked,
   mergeRemoteEnforcementIntoProfile,
 } from './utils/accountEnforcement';
-import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated } from './utils/userProfileStorage';
+import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
 import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab } from './utils/routeNavigation';
@@ -263,6 +263,22 @@ const DirectNotificationAlertModal = safeLazy<typeof import('./components/notifi
 
 export default function App() {
   const [userProfile, setUserProfile] = React.useState<UserProfile | null>(() => loadUserProfile());
+  React.useEffect(() => {
+    setUserProfile((prev) => {
+      if (!prev) return prev;
+      const nextStreak = updateDailyAppStreak({
+        userId: prev.id,
+        currentStreakDays: prev.streakDays ?? prev.streak,
+        studyHistory: loadStudyHistoryFromStorage(),
+      });
+      if (nextStreak === (prev.streakDays ?? 0) && nextStreak === (prev.streak ?? 0)) {
+        return prev;
+      }
+      const updated: UserProfile = { ...prev, streakDays: nextStreak, streak: nextStreak };
+      saveUserProfile(updated);
+      return updated;
+    });
+  }, []);
   return (
     <SubscriptionProvider userProfile={userProfile}>
       <AppContent userProfile={userProfile} setUserProfile={setUserProfile} />
@@ -1146,6 +1162,17 @@ function AppContent({
     });
 
     const updatedHistory = recordStudyAnswerToHistory(isCorrect, today);
+    const nextStreak = updateDailyAppStreak({
+      userId: userProfile?.id,
+      currentStreakDays: userProfile?.streakDays ?? userProfile?.streak,
+      todayStr: today,
+      studyHistory: updatedHistory,
+    });
+    if (userProfile && nextStreak !== (userProfile.streakDays ?? 0)) {
+      const nextProf: UserProfile = { ...userProfile, streakDays: nextStreak, streak: nextStreak };
+      setUserProfile(nextProf);
+      saveUserProfile(nextProf);
+    }
     bufferProgressUpdate(questionId, updatedItem, { userProfile });
     if (updatedHistory && updatedHistory[today]) {
       bufferHistoryUpdate(today, updatedHistory[today], { userProfile });
@@ -2147,6 +2174,12 @@ function AppContent({
           );
 
           // Establish UI session immediately without blocking on remote profile fetch
+          const localCachedStreak = localCached?.id === u.id ? (localCached?.streakDays ?? localCached?.streak ?? 0) : 0;
+          const fastStreak = updateDailyAppStreak({
+            userId: u.id,
+            currentStreakDays: localCachedStreak,
+            studyHistory: loadStudyHistoryFromStorage(),
+          });
           const fastProfile: UserProfile = {
             id: u.id,
             name: (localCached?.id === u.id && localCached?.name && localCached.name !== "Guest Aspirant" ? localCached.name : "") || u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split("@")[0] || "Student",
@@ -2155,7 +2188,8 @@ function AppContent({
             role: hasFastAdminRole ? "admin" : "student",
             status: "active",
             targetExam: localCached?.id === u.id ? localCached?.targetExam : undefined,
-            streak: localCached?.id === u.id ? localCached?.streak : undefined,
+            streakDays: fastStreak,
+            streak: fastStreak,
             totalScore: localCached?.id === u.id ? localCached?.totalScore : undefined,
             createdAt: u.created_at || new Date().toISOString(),
           };
@@ -2182,6 +2216,15 @@ function AppContent({
 
           const hasAdminRole = Boolean(hasFastAdminRole || remoteProfile?.role === "admin");
 
+          const resolvedStreak = updateDailyAppStreak({
+            userId: u.id,
+            currentStreakDays: Math.max(
+              typeof remoteProfile?.streakDays === "number" ? remoteProfile.streakDays : 0,
+              typeof remoteProfile?.streak === "number" ? remoteProfile.streak : 0,
+              fastStreak
+            ),
+            studyHistory: loadStudyHistoryFromStorage(),
+          });
           const profile: UserProfile = {
             id: u.id,
             name: remoteProfile?.name || remoteProfile?.displayName || fastProfile.name,
@@ -2190,7 +2233,8 @@ function AppContent({
             role: hasAdminRole ? "admin" : "student",
             status: remoteProfile?.status || "active",
             targetExam: remoteProfile?.targetExam || fastProfile.targetExam,
-            streak: typeof remoteProfile?.streak === "number" ? remoteProfile.streak : fastProfile.streak,
+            streakDays: resolvedStreak,
+            streak: resolvedStreak,
             totalScore: typeof remoteProfile?.totalScore === "number" ? remoteProfile.totalScore : fastProfile.totalScore,
             createdAt: remoteProfile?.createdAt || fastProfile.createdAt,
           };

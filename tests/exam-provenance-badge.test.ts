@@ -65,4 +65,32 @@ describe("Exam & Year Provenance Tags — Detection & Formatting", () => {
     expect(res56.items[1].text).toContain("1. अचलेश्वर प्रसाद शर्मा");
     expect(res56.outro).toBe("नीचे दिए गए कूट से सही उत्तर चुनिए:");
   });
+
+  it("formats paired सूची-I -> सूची-II arrow rows cleanly into separate सूची-I and सूची-II blocks", () => {
+    const qPaired = `प्रमुख मेलों को उनके सही जिले एवं तहसील/स्थान से सुमेलित कीजिए:
+सूची-I (मेला) -> सूची-II (जिला व स्थान)
+A. डिग्गी कल्याणजी का मेला ->
+1. करौली जिले की हिन्डौन तहसील (चंदनगांव)
+B. श्री महावीरजी का मेला ->
+2. बीकानेर जिले की नोखा तहसील (देशनोक)
+C. करणी माता का मेला ->
+3. टोंक जिले की मालपुरा तहसील (डिग्गीपुरी)`;
+
+    const res = formatStructuredQuestion(qPaired);
+    expect(res.isStructured).toBe(true);
+    expect(res.intro).toBe("प्रमुख मेलों को उनके सही जिले एवं तहसील/स्थान से सुमेलित कीजिए:");
+    expect(res.items).toHaveLength(2);
+    expect(res.items[0].label).toBe("सूची-I");
+    expect(res.items[0].text).toContain("(मेला)");
+    expect(res.items[0].text).toContain("A. डिग्गी कल्याणजी का मेला");
+    expect(res.items[0].text).toContain("B. श्री महावीरजी का मेला");
+    expect(res.items[0].text).toContain("C. करणी माता का मेला");
+    expect(res.items[0].text).not.toContain("करौली");
+    expect(res.items[1].label).toBe("सूची-II");
+    expect(res.items[1].text).toContain("(जिला व स्थान)");
+    expect(res.items[1].text).toContain("1. करौली जिले की हिन्डौन तहसील (चंदनगांव)");
+    expect(res.items[1].text).toContain("2. बीकानेर जिले की नोखा तहसील (देशनोक)");
+    expect(res.items[1].text).toContain("3. टोंक जिले की मालपुरा तहसील (डिग्गीपुरी)");
+    expect(res.items[1].text).not.toContain("डिग्गी कल्याणजी");
+  });
 });

@@ -2093,10 +2093,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         exit={{ opacity: 0, scale: 0.98, y: -12 }}
         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
         id="session-summary-screen"
-        className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full"
+        className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full overflow-hidden"
       >
-        {/* Minimal Sticky Header */}
-        <header className="sticky top-0 z-[110] bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+        {/* Minimal Solid Header (avoids Android WebView backdrop-blur scroll flicker) */}
+        <header className="relative z-[110] bg-white dark:bg-[#130E26] border-b border-slate-200/80 dark:border-[#31275E] shrink-0 pt-[env(safe-area-inset-top,0px)]">
           <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <button
               type="button"
@@ -2134,7 +2134,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto overscroll-y-contain flex flex-col items-center justify-start px-3.5 py-4 sm:p-6 w-full">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain flex flex-col items-center justify-start px-3.5 py-4 sm:p-6 w-full [touch-action:pan-y]">
         {/* Confetti Animation for 100% Accuracy Perfect Score */}
         {showPerfectCelebration && (
           <MotionConfettiCelebration
@@ -2603,6 +2603,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   <div
                     key={`${q.id}-${idx}`}
                     id={`analytics-q-${q.id}`}
+                    style={{ contentVisibility: "auto", containIntrinsicSize: "340px" }}
                     className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-hidden shadow-xs flex flex-col"
                   >
                     {/* Card Header */}

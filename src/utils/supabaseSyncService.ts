@@ -72,6 +72,48 @@ function isMissingSubtopicsTableError(err: any): boolean {
   );
 }
 
+export async function fetchAllCurriculumRows(
+  table: "subjects" | "chapters" | "topics" | "subtopics",
+  selectColumns: string
+): Promise<{ data: any[] | null; error: any }> {
+  const pageSize = 1000;
+  const allRows: any[] = [];
+  let page = 0;
+
+  while (true) {
+    let query: any = supabase
+      .from(table)
+      .select(selectColumns)
+      .order("order_index", { ascending: true });
+
+    // Deterministic tie-breaker when multiple rows share order_index; guard for lightweight test mocks
+    if (query && typeof query.order === "function") {
+      query = query.order("id", { ascending: true });
+    }
+
+    const supportsRange = Boolean(query && typeof query.range === "function");
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const res = supportsRange ? await query.range(from, to) : await query;
+
+    if (res?.error) {
+      return { data: null, error: res.error };
+    }
+    if (!res || res.data === null) {
+      return { data: null, error: null };
+    }
+    const rows = Array.isArray(res.data) ? res.data : [];
+    allRows.push(...rows);
+
+    if (!supportsRange || rows.length < pageSize || page >= 50) {
+      break;
+    }
+    page += 1;
+  }
+
+  return { data: allRows, error: null };
+}
+
 /**
  * Fetches all questions from Supabase by paginating in 1,000-row chunks
  * to safely bypass PostgREST's default max limit of 1,000 rows.
@@ -177,16 +219,11 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
     await openLocalDatabase();
 
     try {
-      const qSubs = supabase.from("subjects").select("id, name, hindi_name, description, icon, color, order_index, is_premium").order("order_index", { ascending: true });
-      const qChaps = supabase.from("chapters").select("id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
-      const qTops = supabase.from("topics").select("id, chapter_id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
-      const qSubTops = supabase.from("subtopics").select("id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium").order("order_index", { ascending: true });
-
       const [subsRes, chapsRes, topsRes, subTopsRes, serverQuestions] = await Promise.all([
-        typeof (qSubs as any).range === "function" ? (qSubs as any).range(0, 9999) : qSubs,
-        typeof (qChaps as any).range === "function" ? (qChaps as any).range(0, 9999) : qChaps,
-        typeof (qTops as any).range === "function" ? (qTops as any).range(0, 9999) : qTops,
-        typeof (qSubTops as any).range === "function" ? (qSubTops as any).range(0, 9999) : qSubTops,
+        fetchAllCurriculumRows("subjects", "id, name, hindi_name, description, icon, color, order_index, is_premium"),
+        fetchAllCurriculumRows("chapters", "id, subject_id, name, hindi_name, order_index, is_premium"),
+        fetchAllCurriculumRows("topics", "id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
+        fetchAllCurriculumRows("subtopics", "id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
         fetchAllServerQuestions(),
       ]);
 
@@ -540,10 +577,10 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
   if ((!subs || subs.length === 0) && isSupabaseConfigured()) {
     try {
       const [sRes, cRes, tRes, stRes, serverQuestions] = await Promise.all([
-        supabase.from("subjects").select("id,name,hindi_name,description,icon,color,order_index").order("order_index", { ascending: true }),
-        supabase.from("chapters").select("id,subject_id,name,hindi_name,order_index").order("order_index", { ascending: true }),
-        supabase.from("topics").select("id,chapter_id,subject_id,name,hindi_name,order_index").order("order_index", { ascending: true }),
-        supabase.from("subtopics").select("id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium").order("order_index", { ascending: true }),
+        fetchAllCurriculumRows("subjects", "id,name,hindi_name,description,icon,color,order_index"),
+        fetchAllCurriculumRows("chapters", "id,subject_id,name,hindi_name,order_index"),
+        fetchAllCurriculumRows("topics", "id,chapter_id,subject_id,name,hindi_name,order_index"),
+        fetchAllCurriculumRows("subtopics", "id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium"),
         fetchAllServerQuestions(),
       ]);
       if (sRes.data && sRes.data.length > 0) {
@@ -2529,7 +2566,7 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,status,blocked,account_restricted_until,restriction_reason,session_revoked_at,deletion_status,is_premium,premium_plan,premium_until,created_at,updated_at")
+      .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,status,blocked,account_restricted_until,restriction_reason,session_revoked_at,deletion_status,is_premium,premium_plan,premium_until,streak_days,created_at,updated_at")
       .eq("id", uid)
       .maybeSingle();
 
@@ -2559,6 +2596,8 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
       isPremium: Boolean(data.is_premium),
       premiumPlan: data.premium_plan || undefined,
       premiumUntil: data.premium_until || undefined,
+      streakDays: Number(data.streak_days || 0),
+      streak: Number(data.streak_days || 0),
       createdAt: data.created_at,
       updatedAt: data.updated_at
     };
@@ -2630,6 +2669,7 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       ""
     );
 
+    const resolvedStreakDays = Math.max(0, Number(profile.streakDays ?? profile.streak ?? 0) || 0);
     const upsertPayload: Record<string, any> = {
       id: uid,
       email: profile.email || session?.user?.email || null,
@@ -2641,6 +2681,9 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       last_active_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
+    if (resolvedStreakDays > 0) {
+      upsertPayload.streak_days = resolvedStreakDays;
+    }
     if (resolvedPhone) {
       upsertPayload.phone = resolvedPhone;
     }

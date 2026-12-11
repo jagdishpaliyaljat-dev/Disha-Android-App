@@ -405,11 +405,12 @@ class SyncCoordinatorClass {
         return { changedCount: 0, remoteVersion: localVersion };
       }
 
-      // Fetch curriculum hierarchy from Supabase
+      // Fetch full paginated curriculum hierarchy from Supabase (bypasses PostgREST 1,000-row cap)
+      const { fetchAllCurriculumRows } = await import("./supabaseSyncService");
       const [subsRes, chsRes, topsRes] = await Promise.all([
-        supabase.from("subjects").select("id,name,hindi_name,description,icon,color,order_index,created_at,updated_at"),
-        supabase.from("chapters").select("id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
-        supabase.from("topics").select("id,chapter_id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
+        fetchAllCurriculumRows("subjects", "id,name,hindi_name,description,icon,color,order_index,created_at,updated_at"),
+        fetchAllCurriculumRows("chapters", "id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
+        fetchAllCurriculumRows("topics", "id,chapter_id,subject_id,name,hindi_name,order_index,created_at,updated_at"),
       ]);
 
       if (subsRes.data && subsRes.data.length > 0) {

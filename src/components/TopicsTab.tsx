@@ -916,7 +916,7 @@ function SubTopicListItem({
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors font-hindi truncate flex items-center gap-1.5">
             {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-            <span>{getSubTopicDisplayName(subTopic)}</span>
+            <span className="truncate">{getSubTopicDisplayName(subTopic)}</span>
             {isLocked && (
               <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
                 Premium
@@ -970,7 +970,8 @@ function TopicDetailView({
   vipEnabled: vipEnabledProp,
   onOpenPremium,
 }: TopicDetailViewProps) {
-  const [isFetching, setIsFetching] = React.useState(false);
+  const [fetchingMode, setFetchingMode] = React.useState<"practice" | "test" | null>(null);
+  const isFetching = fetchingMode !== null;
 
   const isCompleteQ = (q: any): q is Question =>
     Boolean(q && (q.text || (q as any).question) && Array.isArray(q.options) && q.options.length >= 2);
@@ -1054,7 +1055,7 @@ function TopicDetailView({
       return;
     }
 
-    setIsFetching(true);
+    setFetchingMode(isTestMode ? "test" : "practice");
     triggerHaptic("medium");
     playClickSound();
 
@@ -1208,7 +1209,7 @@ function TopicDetailView({
     } catch (e) {
       console.error("Failed to start topic MCQ session:", e);
     } finally {
-      setIsFetching(false);
+      setFetchingMode(null);
     }
   };
 
@@ -1373,24 +1374,30 @@ function TopicDetailView({
       {/* Institutional Academic Header */}
       <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-xl border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-4 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onBack}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1B1536] dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-all cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1B1536] dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               title="Go Back"
               aria-label="Go Back"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4.5 h-4.5" />
             </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] truncate">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
                 <span className="truncate">{getSubjectDisplayName(activeSubject)}</span>
-                <span className="text-slate-300 dark:text-slate-600">/</span>
+                <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
                 <span className="truncate text-slate-500 dark:text-slate-400">{getChapterDisplayName(activeChapter)}</span>
+                {(subTopic || isUnassignedBucket) && (
+                  <>
+                    <span className="text-slate-300 dark:text-slate-600 shrink-0 hidden sm:inline">/</span>
+                    <span className="truncate text-slate-500 dark:text-slate-400 hidden sm:inline">{getTopicDisplayName(topic)}</span>
+                  </>
+                )}
               </div>
-              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate font-hindi">
                 {displayTitle}
               </h2>
             </div>
@@ -1402,7 +1409,7 @@ function TopicDetailView({
             data-testid="offline-download-btn"
             onClick={handleOfflineDownload}
             disabled={isDownloading || isDownloaded}
-            className={`offlineDownload shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 border ${
+            className={`offlineDownload shrink-0 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 border ${
               isDownloaded
                 ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
                 : "bg-[#7045D8]/10 hover:bg-[#7045D8]/15 dark:bg-[#7045D8]/20 dark:hover:bg-[#7045D8]/30 text-[#5B32BF] dark:text-[#A78BFA] border-[#7045D8]/25 cursor-pointer"
@@ -1443,46 +1450,47 @@ function TopicDetailView({
             </div>
 
             <div className="relative z-10">
-              <h1 className="text-lg sm:text-xl font-black text-white leading-snug tracking-tight">
+              <h1 className="text-lg sm:text-xl font-black text-white leading-snug tracking-tight font-hindi break-words">
                 {displayTitle}
               </h1>
               {displaySecondary && (
-                <p className="text-xs sm:text-sm text-purple-100/95 mt-0.5 font-hindi">
+                <p className="text-xs sm:text-sm text-purple-100/95 mt-0.5 font-hindi break-words">
                   {displaySecondary}
                 </p>
               )}
-              <p className="text-xs text-purple-100/80 mt-1">
+              <p className="text-xs text-purple-100/80 mt-1 break-words">
                 {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
+                {(subTopic || isUnassignedBucket) ? ` · ${getTopicDisplayName(topic)}` : ""}
               </p>
             </div>
           </div>
 
           {/* Structured 3-Column Academic Metadata Strip (Zero Truncation) */}
           <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-[#31275E] bg-slate-50/80 dark:bg-[#130E26]/70 border-t border-slate-200 dark:border-[#31275E]">
-            <div className="p-2.5 sm:p-3 text-center">
+            <div className="p-2.5 sm:p-3 text-center min-w-0">
               <div className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <HelpCircle className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
-                <span>Questions</span>
+                <HelpCircle className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <span className="truncate">Questions</span>
               </div>
               <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 {questionCount} MCQs
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 text-center">
+            <div className="p-2.5 sm:p-3 text-center min-w-0">
               <div className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Live Time</span>
+                <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="truncate">Live Time</span>
               </div>
               <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 {estimatedMinutes} Mins
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 text-center">
+            <div className="p-2.5 sm:p-3 text-center min-w-0">
               <div className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>Marking</span>
+                <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="truncate">Marking</span>
               </div>
               <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 +1 / -⅓
@@ -1498,7 +1506,7 @@ function TopicDetailView({
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Your Topic Readiness
+                  {subTopic ? "Your Sub-Topic Readiness" : "Your Topic Readiness"}
                 </span>
               </div>
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -1542,42 +1550,40 @@ function TopicDetailView({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             {/* Direct Action 1: Practice Mode (Compact Academic Textbook Card) */}
             <button
               type="button"
               data-testid="topic-practice-mode-btn"
               onClick={() => handleStartTopicMCQ(false)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex flex-col justify-between gap-2 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                    {isFetching ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <BookOpen className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
-                        Practice Mode
-                      </span>
-                      {isPracticeLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
-                    </div>
-                    <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300 truncate">
-                      No Negative · Instant Explanation
-                    </p>
-                  </div>
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                  {fetchingMode === "practice" ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <BookOpen className="w-4 h-4" />
+                  )}
                 </div>
-
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
-                  <span>{isFetching ? "..." : "Start"}</span>
-                  <ChevronRight className="w-3 h-3" />
-                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                      Practice Mode
+                    </span>
+                    {isPracticeLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
+                    No Negative · Instant Explanation
+                  </p>
+                </div>
               </div>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
+                <span>{fetchingMode === "practice" ? "..." : "Start"}</span>
+                <ChevronRight className="w-3 h-3" />
+              </span>
             </button>
 
             {/* Direct Action 2: Live Test Mode (Compact Academic Textbook Card) */}
@@ -1586,35 +1592,33 @@ function TopicDetailView({
               data-testid="topic-test-mode-btn"
               onClick={() => handleStartTopicMCQ(true)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] dark:border-l-[#A78BFA] shadow-2xs hover:shadow-sm active:scale-[0.99] flex flex-col justify-between gap-2 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] dark:border-l-[#A78BFA] shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/25 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
-                    {isFetching ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Target className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
-                        Live Test Mode
-                      </span>
-                      {isTestLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
-                    </div>
-                    <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300 truncate">
-                      {estimatedMinutes} Min · -⅓ Negative · Rank Card
-                    </p>
-                  </div>
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/25 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                  {fetchingMode === "test" ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Target className="w-4 h-4" />
+                  )}
                 </div>
-
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
-                  <span>{isFetching ? "..." : "Take Test"}</span>
-                  <ChevronRight className="w-3 h-3" />
-                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                      Live Test Mode
+                    </span>
+                    {isTestLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
+                    {estimatedMinutes} Min · -⅓ Negative · Rank Card
+                  </p>
+                </div>
               </div>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0">
+                <span>{fetchingMode === "test" ? "..." : "Take Test"}</span>
+                <ChevronRight className="w-3 h-3" />
+              </span>
             </button>
           </div>
         </section>

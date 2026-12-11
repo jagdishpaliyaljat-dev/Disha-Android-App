@@ -1,4 +1,5 @@
 import type { UserProfile, StaffMember } from "../types";
+import { getTodayDateString, addDaysToDate } from "./revision";
 import {
   safeGetLocalStorageItem,
   safeSetLocalStorageItem,
@@ -254,6 +255,81 @@ export function isUserAdmin(profileOrRole?: UserProfile | string | null): boolea
 
 export function isAdmin(profileOrRole?: UserProfile | string | null): boolean {
   return isUserAdmin(profileOrRole);
+}
+
+const DAILY_STREAK_KEY_PREFIX = "disha_daily_streak_v1_";
+
+function computeHistoryStreak(
+  studyHistory: Record<string, { correct: number; wrong: number }> | undefined,
+  todayStr: string
+): number {
+  if (!studyHistory) return 0;
+  const todayEntry = studyHistory[todayStr];
+  const todayHasActivity = Boolean(todayEntry && (todayEntry.correct || 0) + (todayEntry.wrong || 0) > 0);
+  const startOffset = todayHasActivity ? 0 : 1;
+  let streak = 0;
+  for (let i = startOffset; i < 365 + startOffset; i++) {
+    const dStr = addDaysToDate(todayStr, -i);
+    const entry = studyHistory[dStr];
+    if (entry && (entry.correct || 0) + (entry.wrong || 0) > 0) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+/**
+ * Updates and persists the user's consecutive daily app-open / study streak.
+ * Increments when opened on consecutive calendar days; preserves same-day opens.
+ */
+export function updateDailyAppStreak(options?: {
+  userId?: string | null;
+  currentStreakDays?: number;
+  todayStr?: string;
+  studyHistory?: Record<string, { correct: number; wrong: number }>;
+}): number {
+  const uid = options?.userId && options.userId !== "student_default" ? options.userId : "guest";
+  const key = `${DAILY_STREAK_KEY_PREFIX}${uid}`;
+  const today = options?.todayStr || getTodayDateString();
+  const yesterday = addDaysToDate(today, -1);
+  const historyStreak = computeHistoryStreak(options?.studyHistory, today);
+  const incomingStreak = Math.max(0, Number(options?.currentStreakDays || 0) || 0);
+
+  let stored: { lastActiveDate?: string; streakDays?: number } = {};
+  try {
+    const raw = safeGetLocalStorageItem(key);
+    if (raw) {
+      stored = JSON.parse(raw) || {};
+    }
+  } catch {
+    stored = {};
+  }
+
+  const storedStreak = Math.max(0, Number(stored.streakDays || 0) || 0);
+  let nextStreak = 1;
+
+  if (stored.lastActiveDate === today) {
+    nextStreak = Math.max(1, storedStreak, incomingStreak, historyStreak);
+  } else if (stored.lastActiveDate === yesterday) {
+    const base = Math.max(storedStreak, incomingStreak);
+    nextStreak = Math.max(1, base + 1, historyStreak);
+  } else if (!stored.lastActiveDate) {
+    nextStreak = Math.max(1, incomingStreak, historyStreak);
+  } else {
+    // Gap >= 2 days since last recorded app open; fall back to study history if active, else reset to 1
+    nextStreak = historyStreak > 0 ? historyStreak : 1;
+  }
+
+  try {
+    safeSetLocalStorageItem(
+      key,
+      JSON.stringify({ lastActiveDate: today, streakDays: nextStreak })
+    );
+  } catch {}
+
+  return nextStreak;
 }
 
 

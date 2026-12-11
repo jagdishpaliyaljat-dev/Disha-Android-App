@@ -42,6 +42,63 @@ function formatSubItemsInline(text: string): string {
     .trim();
 }
 
+function splitPairedListColumns(rawBody: string): { leftItems: string[]; rightItems: string[] } | null {
+  // Join lines where an arrow separator sits at the end of the line (e.g., "A. मेला ->\n1. स्थान")
+  const normalized = rawBody.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ").trim();
+  const lines = normalized
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const pairSep = /\s*(?:->|→|=>|\||\t)\s*/;
+  const leftItems: string[] = [];
+  const rightItems: string[] = [];
+
+  for (const line of lines) {
+    const parts = line.split(pairSep);
+    if (parts.length >= 2) {
+      const left = parts[0].trim();
+      const right = parts.slice(1).join(" ").trim();
+      if (left && right) {
+        leftItems.push(left);
+        rightItems.push(right);
+      }
+    }
+  }
+
+  if (leftItems.length >= 2 && rightItems.length >= 2) {
+    return { leftItems, rightItems };
+  }
+
+  // Fallback: interleaved or sequential lettered vs numbered items (e.g., A./B./C. mixed with 1./2./3.)
+  const flatLines = formatSubItemsInline(normalized)
+    .split(/\n+/)
+    .map((l) => l.replace(/\s*(?:->|→|=>)\s*$/, "").trim())
+    .filter(Boolean);
+
+  const letterItems: string[] = [];
+  const numberItems: string[] = [];
+  let firstType: "letter" | "number" | null = null;
+
+  for (const line of flatLines) {
+    if (/^(?:\([a-dA-D]\)|[a-dA-D]\.)\s+/.test(line)) {
+      if (!firstType) firstType = "letter";
+      letterItems.push(line);
+    } else if (/^(?:\([1-4]\)|[1-4]\.)\s+/.test(line)) {
+      if (!firstType) firstType = "number";
+      numberItems.push(line);
+    }
+  }
+
+  if (letterItems.length >= 2 && numberItems.length >= 2) {
+    return firstType === "number"
+      ? { leftItems: numberItems, rightItems: letterItems }
+      : { leftItems: letterItems, rightItems: numberItems };
+  }
+
+  return null;
+}
+
 /**
  * Splits inline multi-statement, assertion-reason, or match-the-following RPSC questions
  * into readable Intro + Numbered/Labeled Items + Closing Question.
@@ -85,8 +142,8 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   const leadingIntro = introMatch ? introMatch[1].trim() : "";
   const bodyAfterIntro = introMatch ? clean.slice(introMatch[0].length).trim() : clean;
 
-  const listHeading1 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*[:\-–]?)/i;
-  const listHeading2 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:II|2)\b(?:\s*\([^)]+\))?\s*[:\-–]?)/i;
+  const listHeading1 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
+  const listHeading2 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:II|2)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
   const m1 = bodyAfterIntro.match(listHeading1);
   if (m1 && m1.index !== undefined) {
     const preList1 = bodyAfterIntro.slice(0, m1.index).trim();
@@ -100,17 +157,30 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
       // Extract optional parenthetical subtitle like "(समाचार पत्र)" from the heading token
       const h1SubMatch = m1[1].match(/\(([^)]+)\)/);
       const h2SubMatch = m2[1].match(/\(([^)]+)\)/);
-      const list1Text = [h1SubMatch ? `(${h1SubMatch[1]})` : "", formatSubItemsInline(list1ItemsRaw)]
+      const { body: list2Body, outro } = extractOutro(list2ItemsAndOutro);
+
+      const list1HasContent = /[a-zA-Z0-9\u0900-\u097F]/.test(list1ItemsRaw);
+      let resolvedList1 = list1ItemsRaw;
+      let resolvedList2 = list2Body;
+
+      if (!list1HasContent && list2Body) {
+        const paired = splitPairedListColumns(list2Body);
+        if (paired) {
+          resolvedList1 = paired.leftItems.join("\n");
+          resolvedList2 = paired.rightItems.join("\n");
+        }
+      }
+
+      const list1Text = [h1SubMatch ? `(${h1SubMatch[1]})` : "", formatSubItemsInline(resolvedList1)]
         .filter(Boolean)
         .join("\n");
 
-      const { body: list2Body, outro } = extractOutro(list2ItemsAndOutro);
-      const list2Text = [h2SubMatch ? `(${h2SubMatch[1]})` : "", formatSubItemsInline(list2Body)]
+      const list2Text = [h2SubMatch ? `(${h2SubMatch[1]})` : "", formatSubItemsInline(resolvedList2)]
         .filter(Boolean)
         .join("\n");
 
       const combinedIntro = [leadingIntro, preList1].filter(Boolean).join(" ").trim();
-      if (list1ItemsRaw && list2Body) {
+      if (resolvedList1 && resolvedList2 && /[a-zA-Z0-9\u0900-\u097F]/.test(resolvedList1)) {
         return {
           isStructured: true,
           intro: combinedIntro,
