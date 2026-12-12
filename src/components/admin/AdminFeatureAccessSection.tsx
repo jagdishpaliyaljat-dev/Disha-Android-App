@@ -32,6 +32,7 @@ import {
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { showAppToast } from "../../utils/adminToast";
+import { buildIlikeOrFilter } from "../../utils/postgrestFilter";
 
 interface AdminFeatureAccessSectionProps {
   adminEmail?: string;
@@ -186,11 +187,13 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
     if (!searchQuery.trim() || !isSupabaseConfigured()) return;
     setIsSearchingUsers(true);
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from("profiles")
         .select("id, email, display_name, is_premium, premium_plan, premium_until, vip_expiry")
-        .or(`email.ilike.%${searchQuery.trim()}%,display_name.ilike.%${searchQuery.trim()}%`)
         .limit(10);
+      const orFilter = buildIlikeOrFilter(["email", "display_name"], searchQuery);
+      if (orFilter) q = q.or(orFilter);
+      const { data, error } = await q;
 
       if (!error && data) {
         setSearchResults(

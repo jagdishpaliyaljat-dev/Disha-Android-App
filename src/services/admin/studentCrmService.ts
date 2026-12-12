@@ -6,6 +6,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { buildIlikeOrFilter } from '../../utils/postgrestFilter';
 import { UserProfile } from '../../types';
 import { getStaffRole, isSuperAdminRole } from '../../utils/rbac';
 import {
@@ -208,8 +209,8 @@ export async function searchStudentDirectory(
         .range(offset, offset + query.pageSize - 1);
 
       if (query.search?.trim()) {
-        const term = query.search.trim();
-        q = q.or(`display_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,target_exam.ilike.%${term}%`);
+        const orFilter = buildIlikeOrFilter(['display_name', 'email', 'phone', 'target_exam'], query.search);
+        if (orFilter) q = q.or(orFilter);
       }
       if (query.exam && query.exam !== 'all') {
         q = q.ilike('target_exam', `%${query.exam}%`);
@@ -756,8 +757,8 @@ export async function fetchSupportTickets(filters?: {
       if (filters?.status && filters.status !== 'all') q = q.eq('status', filters.status);
       if (filters?.priority && filters.priority !== 'all') q = q.eq('priority', filters.priority);
       if (filters?.search?.trim()) {
-        const s = filters.search.trim();
-        q = q.or(`subject.ilike.%${s}%,ticket_number.ilike.%${s}%,user_email.ilike.%${s}%`);
+        const orFilter = buildIlikeOrFilter(['subject', 'ticket_number', 'user_email'], filters.search);
+        if (orFilter) q = q.or(orFilter);
       }
 
       const { data, error } = await q;

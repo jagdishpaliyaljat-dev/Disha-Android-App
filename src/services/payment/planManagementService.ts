@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
+import { buildIlikeOrFilter } from "../../utils/postgrestFilter";
 import {
   SubscriptionPlan,
   PlanType,
@@ -1422,12 +1423,13 @@ export async function saveAllFeatureMatrix(
 export async function searchStudentAccounts(query: string): Promise<StudentPlanAssignment[]> {
   if (!isSupabaseConfigured() || !query.trim()) return [];
   try {
-    const term = query.trim();
-    const { data, error } = await supabase
+    let q = supabase
       .from("profiles")
-      .select("id, email, display_name, phone_number, is_premium, premium_plan, premium_plan_id, premium_until, vip_expiry")
-      .or(`email.ilike.%${term}%,display_name.ilike.%${term}%,phone_number.ilike.%${term}%`)
+      .select("id, email, display_name, phone, is_premium, premium_plan, premium_plan_id, premium_until, vip_expiry")
       .limit(20);
+    const orFilter = buildIlikeOrFilter(["email", "display_name", "phone"], query);
+    if (orFilter) q = q.or(orFilter);
+    const { data, error } = await q;
 
     if (error || !data) return [];
 
@@ -1438,7 +1440,7 @@ export async function searchStudentAccounts(query: string): Promise<StudentPlanA
         userId: u.id,
         email: u.email || "",
         displayName: u.display_name || "Student",
-        phone: u.phone_number || undefined,
+        phone: u.phone || undefined,
         isPremium: isStillVip,
         currentPlanId: isStillVip ? (u.premium_plan_id || u.premium_plan || "monthly") : "free",
         currentPlanName: isStillVip ? (u.premium_plan || "VIP Pass") : "Free Plan",

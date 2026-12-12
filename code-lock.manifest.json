@@ -444,7 +444,7 @@
     "src/components/admin/AdminDashboardSection.tsx": "8dca663fa07fde3d36ec20514304e5bb9c436d587bffc954d8243bed8dbfe5b2",
     "src/components/admin/AdminDiagnosticsSection.tsx": "740ad98c53ef756ad754a671e0ee85f6e60701a61e5d6fd4e12c012b7f573886",
     "src/components/admin/AdminErrorBoundary.tsx": "231ec62cb1f02968ebd6312a6c871cbaa61279987c8c0edb3e7068efcae919f0",
-    "src/components/admin/AdminFeatureAccessSection.tsx": "f4702f8cb27297b3afa1e56a6c0260c4b58ff080bf59c202a1e145a241ab9171",
+    "src/components/admin/AdminFeatureAccessSection.tsx": "38c33cb1d35387dcac5369be320a490930c2e0253aafe189d41df7fe832da248",
     "src/components/admin/AdminFeatureControlSection.tsx": "f2e0c087693324b87586326bf30fe94b3360435abdec2e3a32cb3100b269516e",
     "src/components/admin/AdminLiveUserPulseStrip.tsx": "b1a4c0f575c384a45aff6c10d9df09f1fd45a5ed7a4077a3871f6a212ddb1714",
     "src/components/admin/AdminMessagesSection.tsx": "c70c486309bed34d3cc71c9f5d7c9f2631cafd91c0203feea45020f6783690e5",
@@ -624,7 +624,7 @@
     "src/lib/supabase.ts": "b21e09db4c678a3e1b7e94ac2dc69db49e34d5b325cd0411566c5071c76ca21c",
     "src/main.tsx": "8027d7dc657c2e5be49e492be39b23e27002c9aa6aa1c95c86bea8b84c27b484",
     "src/services/admin/appConfigCenterService.ts": "c9657c356d230e09996a934050e67be9ccb137baf78f64ff3367db7c2b12a7cc",
-    "src/services/admin/studentCrmService.ts": "2cd9589d7daec1309363f62e84bae3e07aa928e2d27c4964d24ceffc90834b14",
+    "src/services/admin/studentCrmService.ts": "73a0eec25d2eb080af6b121fe0406fd5927d16ff0c536066c2d8c15416541527",
     "src/services/aiWeaknessPrescriptionService.ts": "add6274c8080e6224264e1b5739ce2a76b80deb57fee5dd6ab1710d18b9683c4",
     "src/services/britishPronunciationService.ts": "799594ad6e3c8beace06eecc80f5b918e0bbc1ba38a4f44f376cc9dabd444e34",
     "src/services/contentHealthAuditorService.ts": "705a49816b25106359952dfb57752ce6dbaca9ae9f372c887fc22be833d212ec",
@@ -640,7 +640,7 @@
     "src/services/payment/invoiceService.ts": "e66d38a827bde216c6cd6a7f4fef9e906f3a759be33b47a00c246834af8a907b",
     "src/services/payment/monetizationIntelligenceService.ts": "2b454e3effef0e2b6ccc71d35229e26f04a9c93bc9ca9f073f82252ac830747a",
     "src/services/payment/monetizationService.ts": "706f2b963ad361ed1c452285529e4385e3e6a769b926829d42f285598e2ba7bc",
-    "src/services/payment/planManagementService.ts": "86e260ef9fd0ece2d911566220d06d238014cc3f3eae21688a11a8b5515068b5",
+    "src/services/payment/planManagementService.ts": "c9b2e8cf8146a7e15668890c9d5c796cdbd1e7936a8476092ef75aad1d12705d",
     "src/services/payment/premiumConfigService.ts": "bfab7c11c1bd34f1044d6ea2bde8d5c6389a9f411fe866e9f0d400b1bae45089",
     "src/services/payment/reportExportService.ts": "15a7f0ae336bc91b2938c1c5b125b56b2ef048551cd5f933deebc5398a43d658",
     "src/services/payment/upiPaymentService.ts": "d3048ac951a986af69066d2fa7221d70f5f63763efa2869917eea750837cd2d1",
@@ -734,6 +734,7 @@
     "src/utils/performanceOptimizer.ts": "e155589f55d9a8e329efd0ac6fad3bc31bfbc4b9a21c46bfbb16880729e60d7c",
     "src/utils/performanceStorage.ts": "4b67b87e4d513f538d62e8a513ca9860f2967475df0999a89bcaabe3da38e6b6",
     "src/utils/permanentDataIntegrity.ts": "04ba88e84916b05b2443b1b7dc3c7bb55453efd9f810721d21eaa0ae33417eff",
+    "src/utils/postgrestFilter.ts": "ade68ac1cd2961e2cbb9802712385f06434a2b603295cd573f747608dd382176",
     "src/utils/presenceService.ts": "02a1d0aa7511bf14ea7094a9478827dbc514e1dd9604d545f4d14101b526e741",
     "src/utils/productionMonitoring.ts": "2d7aa5a6ae631e92ea05e771c96effa6c9dcb28212712ade70b427ca7fb3d85d",
     "src/utils/pyqStorage.ts": "46e2c9dd52b73744e27e1dfcb5ddf658e4eb7750c8ec5cd93d895216bf1f7abc",
@@ -1030,7 +1031,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T13:49:59.264Z",
+  "lastSealedAt": "2026-12-12T13:58:05.369Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
