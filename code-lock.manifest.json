@@ -91,7 +91,7 @@
     "api/og-crawler.js": "0cb7f5a1a9e4972e59e488a75d912d7a3f7732b63e836ecfed39696d28b6f32d",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
     "api/question-seo.js": "ad962ff1c45fbbbea605aad546d56c11f51d1edadc65aa2fc0cb231d2c580ed1",
-    "api/sb.js": "1c6c271fdb134a56db49e50a8fe8aad23dad3ad68b6262e6e2d6644066839ddb",
+    "api/sb.js": "0635d361cc3999a32edf7e2826872bf06671288a9a4ff6eb48bcdf8ab31f0732",
     "api/sitemap.js": "7bc0fb6cfa331132fdc533221aeb354263d02082d33edde58f9ab46399e7f938",
     "app/applet/.data/ai_api_configs.json": "de8a184539e4619ed013157b944a43abcd4f21bcca1bf76b43b41c6bcc87560b",
     "app/applet/backup_576.ts": "c7bdad1579c28144fbbd5e13967888491aab2cbd545a01a5e914ba23acc723a9",
@@ -1032,7 +1032,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T14:27:22.116Z",
+  "lastSealedAt": "2026-12-12T14:31:49.333Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

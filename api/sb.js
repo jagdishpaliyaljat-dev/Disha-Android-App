@@ -41,6 +41,17 @@ export default async function handler(req, res) {
   }
 
   try {
+    // TEMP DEBUG (remove after diagnosing /sb rewrite shape): echoes the
+    // raw request shape so we can see what Vercel's rewrite actually
+    // delivers to this function. No headers/secrets are echoed.
+    if (req.query?.__debug_sb === 'echo-req-shape') {
+      return res.status(200).json({
+        url: req.url || null,
+        query: req.query || null,
+        method: req.method || null,
+      });
+    }
+
     const rawPath = req.query?.__sbpath;
     const subPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
     if (!subPath || subPath.includes('..')) {
