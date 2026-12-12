@@ -267,6 +267,15 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
 
   const [range, setRange] = React.useState<RangeDays>(30);
   const [refreshToken, setRefreshToken] = React.useState(0);
+
+  // Auto-refresh analytics every 45s while the admin panel is visible
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setRefreshToken((prev) => prev + 1);
+    }, 45000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [lastUpdated, setLastUpdated] = React.useState<Date | null>(null);
 
   const [telemetry, setTelemetry] = React.useState<CloudTelemetrySummary | null>(null);

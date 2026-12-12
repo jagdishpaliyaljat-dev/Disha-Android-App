@@ -69,6 +69,15 @@ export const CrashReportsSection: React.FC = () => {
     loadLogs();
   }, [loadLogs]);
 
+  // Auto-refresh crash feed every 60s while visible (new student crashes appear without manual refresh)
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      loadLogs(true);
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [loadLogs]);
+
   // Statistics
   const stats = React.useMemo(() => {
     const total = logs.length;

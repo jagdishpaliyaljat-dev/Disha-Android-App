@@ -17,6 +17,7 @@ import {
   StudentDirectoryRow,
 } from '../../../types/studentCrm';
 import { searchStudentDirectory } from '../../../services/admin/studentCrmService';
+import { subscribeToProfilesChanges } from '../../../utils/userManagementStorage';
 
 interface Props {
   role: CrmAdminRole;
@@ -75,6 +76,16 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
     }, 200);
     return () => clearTimeout(timer);
   }, [query, role]);
+
+  const queryRef = React.useRef(query);
+  queryRef.current = query;
+
+  // Live directory refresh when profiles change (throttled in the subscription helper)
+  useEffect(() => {
+    return subscribeToProfilesChanges(() => {
+      loadDirectory(queryRef.current);
+    });
+  }, []);
 
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
   const duplicateEmailCounts = React.useMemo(() => {

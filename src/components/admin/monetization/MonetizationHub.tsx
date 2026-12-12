@@ -308,6 +308,58 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     if (activeTab === "campaigns" && !loadedTabsRef.current.has("intel")) loadConsolidatedIntel();
   }, [activeTab, loadOrders, loadSubscriptions, loadRefunds, loadCoupons, loadReferrals, loadAbandoned, loadInvoices, loadAuditLogs, loadConsolidatedIntel]);
 
+  // Auto-refresh active monetization tab data every 60s while the panel is visible
+  const [autoRefreshTick, setAutoRefreshTick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setAutoRefreshTick((prev) => prev + 1);
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (autoRefreshTick === 0) return;
+    loadAnalytics();
+    switch (activeTab) {
+      case "orders":
+        loadOrders(true);
+        break;
+      case "subscriptions":
+        loadSubscriptions(true);
+        break;
+      case "refunds":
+        loadRefunds(true);
+        break;
+      case "coupons":
+        loadCoupons(true);
+        break;
+      case "referrals":
+        loadReferrals(true);
+        break;
+      case "abandoned":
+        loadAbandoned(true);
+        break;
+      case "invoices":
+        loadInvoices(true);
+        break;
+      case "audit":
+        loadAuditLogs(true);
+        break;
+      case "campaigns":
+      case "alerts":
+      case "subscription-intel":
+      case "plan-performance":
+      case "cashfree-intel":
+      case "expiry-renewals":
+      case "student-insights":
+        loadConsolidatedIntel();
+        break;
+      default:
+        break;
+    }
+  }, [autoRefreshTick, activeTab, loadAnalytics, loadOrders, loadSubscriptions, loadRefunds, loadCoupons, loadReferrals, loadAbandoned, loadInvoices, loadAuditLogs, loadConsolidatedIntel]);
+
   // Categorized Navigation Items
   const analyticsNav = [
     { id: "overview", label: "Revenue", icon: TrendingUp },

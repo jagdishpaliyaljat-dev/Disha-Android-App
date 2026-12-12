@@ -870,6 +870,69 @@ export async function deleteUserAccountFromFirestore(userId: string, _reason?: s
 
 export const deleteUserAccount = deleteUserAccountFromFirestore;
 
+// ── Admin Realtime (throttled): profiles changes → subscribed admin surfaces refresh ──
+type ProfilesChangeListener = () => void;
+const profilesChangeListeners = new Set<ProfilesChangeListener>();
+let profilesRealtimeChannel: any = null;
+let profilesLastNotifyAt = 0;
+let profilesNotifyTimer: ReturnType<typeof setTimeout> | null = null;
+
+const PROFILES_NOTIFY_MIN_INTERVAL_MS = 15000;
+
+function notifyProfilesListeners(): void {
+  const now = Date.now();
+  const elapsed = now - profilesLastNotifyAt;
+  if (elapsed >= PROFILES_NOTIFY_MIN_INTERVAL_MS) {
+    profilesLastNotifyAt = now;
+    profilesChangeListeners.forEach((fn) => {
+      try { fn(); } catch {}
+    });
+    return;
+  }
+  if (!profilesNotifyTimer) {
+    profilesNotifyTimer = setTimeout(() => {
+      profilesNotifyTimer = null;
+      profilesLastNotifyAt = Date.now();
+      profilesChangeListeners.forEach((fn) => {
+        try { fn(); } catch {}
+      });
+    }, PROFILES_NOTIFY_MIN_INTERVAL_MS - elapsed);
+  }
+}
+
+/**
+ * Subscribe to profile changes (signups, premium/role/status updates, last-active pings).
+ * One shared Realtime channel for the whole admin panel; notifications are
+ * throttled to at most once per 15s so last-active pings don't storm refetches.
+ */
+export function subscribeToProfilesChanges(listener: ProfilesChangeListener): () => void {
+  profilesChangeListeners.add(listener);
+  if (!profilesRealtimeChannel) {
+    try {
+      profilesRealtimeChannel = supabase
+        .channel("admin-profiles-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => notifyProfilesListeners())
+        .subscribe();
+    } catch {
+      profilesRealtimeChannel = null;
+    }
+  }
+  return () => {
+    profilesChangeListeners.delete(listener);
+    if (profilesChangeListeners.size === 0 && profilesRealtimeChannel) {
+      const channel = profilesRealtimeChannel;
+      profilesRealtimeChannel = null;
+      if (profilesNotifyTimer) {
+        clearTimeout(profilesNotifyTimer);
+        profilesNotifyTimer = null;
+      }
+      try {
+        void supabase.removeChannel(channel).catch(() => {});
+      } catch {}
+    }
+  };
+}
+
 export async function fetchUserActivityData(user: UserProfile): Promise<{
   totalTestsAttempted: number;
   totalLiveTests: number;

@@ -14,6 +14,7 @@ import {
   fetchRegisteredUsers,
   getLocalUsersDirectory,
   fetchRegisteredUserCounts,
+  subscribeToProfilesChanges,
 } from "../../utils/userManagementStorage";
 import { fetchAllBanners, getLocalBanners } from "../../utils/bannerStorage";
 import { supabase } from "../../lib/supabase";
@@ -70,6 +71,12 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const [liveTestsCount, setLiveTestsCount] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [refreshTrigger, setRefreshTrigger] = React.useState(0);
+
+  // Live-refresh dashboard data when profiles change elsewhere (new signup, premium, role).
+  // Throttled inside subscribeToProfilesChanges so last-active pings don't storm refetches.
+  React.useEffect(() => {
+    return subscribeToProfilesChanges(() => setRefreshTrigger((prev) => prev + 1));
+  }, []);
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState<Date>(new Date());
 
   const [aiSummary, setAiSummary] = React.useState<AIUsageSummary>(() =>
