@@ -359,7 +359,7 @@
     "seo/outreach-batch-2026-12-07.md": "a2951d62acdd2e2eb0387a1016a7e32f2fe56dee1581218e534547e71b1f458f",
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
-    "src/App.tsx": "89fca05392fcfb2464b4c2b6a2969a1b9cae8d42a5ff9350e5782f40e5c29e43",
+    "src/App.tsx": "6fc98bb59201f09057cdcc44407336de39be49bf1ab87cb61307a6b7c1a77e84",
     "src/components/AIImportModal.tsx": "3de2c5fad41a7a7abbbe102fbde8c2859e9797c2a50268a7f6f35979bf7c2429",
     "src/components/AIMessageRenderer.tsx": "0f99608b54828efe25e9907bd342a927ff87a8c40439bc347e50ee6a3b29d63a",
     "src/components/AboutPage.tsx": "ef1a843f7d2e077647cb350a867792fb834c4082bdb48460ed8d1c080540558b",
@@ -1027,7 +1027,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T12:45:53.644Z",
+  "lastSealedAt": "2026-12-12T13:12:52.864Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

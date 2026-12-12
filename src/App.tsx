@@ -2723,7 +2723,28 @@ function AppContent({
             fetchUserProfileFromSupabase(currentUserId),
             supabase.auth.getSession().catch(() => ({ data: { session: null } })),
           ]);
-          if (isDisposed || !remote) return;
+          if (isDisposed) return;
+          if (!remote) {
+            // Distinguish "profile deleted by admin" from a transient fetch failure:
+            // fetchUserProfileFromSupabase returns null in both cases, so probe the row
+            // directly — only a confirmed missing row (no error) forces logout.
+            try {
+              const { data: probe, error: probeError } = await supabase
+                .from("profiles")
+                .select("id")
+                .eq("id", currentUserId)
+                .maybeSingle();
+              if (isDisposed || probeError || probe) return;
+            } catch {
+              return;
+            }
+            if (!forcedLogoutTriggered) {
+              forcedLogoutTriggered = true;
+              showAppToast("Your account was deleted by an administrator.", "error");
+              handleLogout();
+            }
+            return;
+          }
 
           const activeSessionObj = sessionRes?.data?.session || null;
           const sessionIssuedMs = getSupabaseSessionIssuedAtMs(activeSessionObj);
@@ -2761,6 +2782,9 @@ function AppContent({
       };
 
       // 1. Listen to Realtime WebSocket updates on profiles table
+      // UPDATE is server-filtered to this user; DELETE is listened to unfiltered
+      // (filtered DELETE delivery needs REPLICA IDENTITY FULL) and verified by
+      // re-fetching the own profile inside refreshCurrentProfile before logout.
       try {
         channel = supabase
           .channel(`user-profile-sync-${currentUserId}`)
@@ -2773,6 +2797,19 @@ function AppContent({
               filter: `id=eq.${currentUserId}`,
             },
             (payload) => {
+              refreshCurrentProfile();
+            }
+          )
+          .on(
+            'postgres_changes',
+            {
+              event: 'DELETE',
+              schema: 'public',
+              table: 'profiles',
+            },
+            (payload) => {
+              const deletedId = (payload?.old as any)?.id;
+              if (deletedId && deletedId !== currentUserId) return;
               refreshCurrentProfile();
             }
           )
