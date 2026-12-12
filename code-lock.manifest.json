@@ -379,7 +379,7 @@
     "src/components/AppSettingsModal.tsx": "253251f5fe30f0af79151f6f68c7e6fee926b28e031899e8921e8669c967fd02",
     "src/components/AppUpdateModal.tsx": "b78d38167c160300a32b40cb86946db979b90b219350bfa17f13526dc6f84815",
     "src/components/BannerSlides.tsx": "767e0580dc505c8dd6bb882c409ebaa2fe28211970b057496b22db54b590fcc2",
-    "src/components/BottomNav.tsx": "b0d32b26ce01846e22cc50da4d1cdc737fe4d5c72c40316654e181186457bba0",
+    "src/components/BottomNav.tsx": "2dc2923635bca850f3063dca4947342021756212d08c6d0ac5b4449f77d7bb0d",
     "src/components/BrandSplashAndOnboarding.tsx": "62c44dfe8b56fc61a1e9e7017025e22575b360ebcfab38cbb1c31e25cab82e28",
     "src/components/ChapterDetailView.tsx": "ba562f7daab78b334281dc662bde33a0dbf0397e4bf43ad29e35ab39a6c5b317",
     "src/components/CoachingHierarchySection.tsx": "74aa44419e7d7e0b635291dd271cd111c41e21ed8931acc7bd033d0d324232e8",
@@ -387,7 +387,7 @@
     "src/components/CreateTestModal.tsx": "e64df9a8fa934050d120848c5f1da1ab9d7e313349447d60c7f4e757b8116d59",
     "src/components/CustomSmartTestModal.tsx": "e9b7d9f0eb99064ad106165e0b2e135ad4f9a9352a843a36cb33583fdd0b7981",
     "src/components/DisclaimerPage.tsx": "891c20e724b7f89b641a2a4e9782c1f1041a44ac0c95455dfc9b335c080d1afb",
-    "src/components/DishaAIIcon.tsx": "6400d812ce4ab6ce178e98d2d7a2881ba7f29956af2b04769b68c5f515e20d39",
+    "src/components/DishaAIIcon.tsx": "e7e37a22b7c068df80dc1112144b2c2cd9e10804b50a09fb2834c94f1a6e4c9f",
     "src/components/DishaAITutorModal.tsx": "e3421f33839b3e5e64802c5598cd7b8af261857cfe3732349fb20c04ff1bfc27",
     "src/components/FloatingAIAssistant.tsx": "7a60293630244c3c0a27507aa324daa79444cfc9beecfe10c044670aa627d1d8",
     "src/components/FullExamModal.tsx": "71e53cdaf32f1759cf25cd50be7655c3dca76924fb38db4c9c218263d5985040",
@@ -1036,7 +1036,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T16:43:56.329Z",
+  "lastSealedAt": "2026-12-12T16:48:24.796Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

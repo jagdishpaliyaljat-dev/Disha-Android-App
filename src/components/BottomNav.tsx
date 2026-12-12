@@ -26,7 +26,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const showDishaAI = isEnabled("disha_ai") && typeof onOpenDishaAI === "function";
 
   type NavItem =
-    | { kind: "tab"; id: ActiveTab; label: string; icon: any; hasLiveIndicator?: boolean }
+    | { kind: "tab"; id: ActiveTab; label: string; icon: any }
     | { kind: "ai"; id: "disha_ai"; label: string };
 
   const items: NavItem[] = [
@@ -39,7 +39,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   }
 
   if (isEnabled("live_tests")) {
-    items.push({ kind: "tab", id: "live_tests", label: "Tests", icon: Trophy, hasLiveIndicator: true });
+    items.push({ kind: "tab", id: "live_tests", label: "Tests", icon: Trophy });
   }
 
   items.push({ kind: "tab", id: "profile", label: "Profile", icon: User });
@@ -97,13 +97,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <span
                       aria-hidden="true"
                       className={`absolute inset-0 rounded-[20px] bg-gradient-to-br from-[#8B5CF6] to-[#5B32BF] blur-md transition-opacity duration-300 ${
-                        isDishaAIOpen ? "opacity-70" : "opacity-40 group-hover:opacity-60"
+                        isDishaAIOpen ? "opacity-[0.63]" : "opacity-[0.36] group-hover:opacity-[0.54]"
                       }`}
                     />
                     <motion.div
                       animate={{ scale: isDishaAIOpen ? 1.04 : 1, y: isDishaAIOpen ? -2 : 0 }}
                       transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-200 ${
+                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.405),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-200 ${
                         isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
                       }`}
                     >
@@ -165,12 +165,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       strokeWidth={isActive ? 2.2 : 1.8}
                     />
                   </motion.span>
-                  {item.hasLiveIndicator && !isActive && (
-                    <span className="absolute top-1 right-1.5 z-10 flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#17122C]" />
-                    </span>
-                  )}
                 </div>
                 <span
                   className={`text-[10px] sm:text-[11px] tracking-tight transition-all duration-200 truncate w-full text-center leading-tight ${
