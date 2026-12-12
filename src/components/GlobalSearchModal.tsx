@@ -180,7 +180,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 key={f.id}
                 type="button"
                 onClick={() => setActiveFilter(f.id as any)}
-                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   activeFilter === f.id
                     ? "bg-[#7045D8] text-white shadow-sm"
                     : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-[#31275E]"
@@ -225,7 +225,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 key={item.id}
                 onClick={() => handleSelect(item)}
                 onMouseEnter={() => setSelectedIndex(idx)}
-                className={`p-3 rounded-xl cursor-pointer transition-all flex items-start gap-3 select-none ${
+                className={`p-3 rounded-[14px] cursor-pointer transition-[background-color,box-shadow] flex items-start gap-3 select-none ${
                   selectedIndex === idx
                     ? "bg-[#F8FAFC] dark:bg-[#241D48] border border-[#7045D8]/30 dark:border-[#A78BFA]/30"
                     : "hover:bg-slate-50 dark:hover:bg-[#241D48]/60"

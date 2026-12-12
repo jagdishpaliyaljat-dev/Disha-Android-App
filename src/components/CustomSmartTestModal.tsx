@@ -191,7 +191,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 id="select-smart-test-subject"
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-all cursor-pointer"
+                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
               >
                 <option value="all">★ All Subjects Combined</option>
                 {subjects.map((sub) => (
@@ -216,7 +216,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 setSelectedChapterId(e.target.value);
                 setSelectedTopicId("all");
               }}
-              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-all cursor-pointer"
+              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
             >
               <option value="all">All Chapters ({chapters.length} Chapters Combined)</option>
               {chapters.map((ch) => (
@@ -238,7 +238,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 id="select-smart-test-topic"
                 value={selectedTopicId}
                 onChange={(e) => setSelectedTopicId(e.target.value)}
-                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-all cursor-pointer"
+                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
               >
                 <option value="all">All Topics in this Chapter ({availableTopics.length} Topics)</option>
                 {availableTopics.map((tp, tpIdx) => (
@@ -295,7 +295,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
 
             {/* Inline Custom Input */}
             {questionCountType === "custom" && (
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] mt-2">
+              <div className="flex items-center gap-3 p-3 rounded-[20px] bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] mt-2">
                 <span className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA]">
                   Custom Question Count:
                 </span>
@@ -360,7 +360,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   type="button"
                   id={`btn-source-${src.id}`}
                   onClick={() => setQuestionSource(src.id as any)}
-                  className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-[14px] border text-left transition-[border-color,background-color,box-shadow] cursor-pointer ${
                     questionSource === src.id
                       ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-slate-50 shadow-xs"
                       : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#A78BFA]"
@@ -455,7 +455,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {isPoolLimited && (
             <div
               id="banner-pool-limited-warning"
-              className="p-3.5 rounded-2xl bg-[#7045D8]/10 border border-[#7045D8]/30 flex items-start gap-2.5 animate-in fade-in"
+              className="p-3.5 rounded-[20px] bg-[#7045D8]/10 border border-[#7045D8]/30 flex items-start gap-2.5 animate-in fade-in"
             >
               <AlertCircle className="w-4 h-4 text-[#7045D8] shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
@@ -498,7 +498,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-3 rounded-2xl border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
+            className="px-4 py-3 rounded-[14px] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -508,7 +508,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
             id="btn-create-smart-test"
             disabled={selectedQuestions.length === 0}
             onClick={() => handleCreateTest()}
-            className="flex-1 py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-[#7045D8]/20 dark:shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="flex-1 py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[14px] font-bold text-xs sm:text-sm shadow-lg shadow-[#7045D8]/20 dark:shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-amber-500 dark:text-white" />
             <span>

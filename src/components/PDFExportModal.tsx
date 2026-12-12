@@ -489,7 +489,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
           {activeTab === "config" ? (
             <>
               {/* 1. Source Picker */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   1. Content Source
                 </p>
@@ -603,7 +603,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               </section>
 
               {/* 2. Format */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-2.5">
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-2.5">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   2. PDF Format
                 </p>
@@ -634,7 +634,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               </section>
 
               {/* 3. Simple Layout & Limit */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   3. Layout &amp; Limit
                 </p>
@@ -690,7 +690,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
           ) : (
             <div
               ref={previewContainerRef}
-              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-2 overflow-hidden min-h-[360px]"
+              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-2 overflow-hidden min-h-[360px]"
             >
               {!generatedHTML ? (
                 <div className="py-16 text-center text-xs text-slate-400">

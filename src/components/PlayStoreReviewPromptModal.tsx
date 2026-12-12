@@ -147,7 +147,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
 
           {/* Policy-Compliant Actions: All ratings can rate on Play Store or optionally send feedback */}
           {feedbackSent ? (
-            <div className="py-4 space-y-2 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300">
+            <div className="py-4 space-y-2 bg-emerald-50 dark:bg-emerald-950/30 rounded-[20px] border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="w-6 h-6 mx-auto text-emerald-500" />
               <p className="text-xs font-bold">Thank you! Your feedback has been received.</p>
             </div>
@@ -178,7 +178,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
             <div className="space-y-2.5">
               <button
                 onClick={handleOpenPlayStore}
-                className="w-full py-4 px-4 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+                className="w-full py-4 px-4 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 text-white rounded-[14px] font-black text-xs uppercase tracking-wider shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 cursor-pointer transition-[filter,transform] active:scale-98"
               >
                 <span>Rate on Google Play</span>
                 <ExternalLink size={16} />

@@ -484,7 +484,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
       <main className="flex-1 p-4 sm:p-6 max-w-4xl w-full mx-auto">
         {/* Real-time Extraction Status Banner */}
         {isExtracting && extractionProgress && (
-          <div className="mb-4 p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-[#7045D8]/30 flex items-center gap-3.5 shadow-xs">
+          <div className="mb-4 p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-[#7045D8]/30 flex items-center gap-3.5 shadow-xs">
             <InlineSpinner size="md" />
             <div>
               <p className="text-xs font-bold text-slate-900 dark:text-slate-50">{extractionProgress}</p>
@@ -495,7 +495,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
         {/* Extraction Error Alert */}
         {extractionError && (
-          <div className="mb-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="mb-4 p-4 rounded-[20px] bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <div>

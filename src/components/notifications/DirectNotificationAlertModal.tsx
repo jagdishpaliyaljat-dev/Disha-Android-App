@@ -66,7 +66,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         aria-modal="true"
         aria-labelledby="direct-notif-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[376px] bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_-12px_rgba(112,69,216,0.3)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] border border-[#7045D8]/20 dark:border-[#31275E] animate-in zoom-in-95 duration-200 relative overflow-hidden"
+        className="w-full max-w-[376px] bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-xl rounded-[20px] shadow-[0_20px_50px_-12px_rgba(112,69,216,0.3)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] border border-[#7045D8]/20 dark:border-[#31275E] animate-in zoom-in-95 duration-200 relative overflow-hidden"
       >
         {/* Top Brand Gradient Accent Bar */}
         <div

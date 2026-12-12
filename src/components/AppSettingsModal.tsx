@@ -212,7 +212,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 Practice &amp; Reading
               </h4>
 
-              <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xs divide-y divide-slate-100 dark:divide-[#31275E]/70 overflow-hidden">
+              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs divide-y divide-slate-100 dark:divide-[#31275E]/70 overflow-hidden">
                 {/* Question Font Size */}
                 <div className="p-4 space-y-3">
                   <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 Data Backup &amp; Restore
               </h4>
 
-              <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xs p-4 space-y-3.5">
+              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs p-4 space-y-3.5">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Database size={18} />

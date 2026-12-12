@@ -121,7 +121,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className={`w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 cursor-pointer ${cardCls}`}
+                className={`w-full text-left p-3.5 rounded-[20px] border-2 transition-[border-color,background-color,box-shadow] flex items-center justify-between gap-3 cursor-pointer ${cardCls}`}
               >
                 <div className="flex items-start gap-3">
                   <span className="w-7 h-7 rounded-lg bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-xs font-black shrink-0">
@@ -141,7 +141,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         </div>
 
         {isAnswered && (
-          <div className="rounded-2xl p-4 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2">
+          <div className="rounded-[20px] p-4 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2">
             <p
               className={`text-xs font-black uppercase tracking-wider ${
                 isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"

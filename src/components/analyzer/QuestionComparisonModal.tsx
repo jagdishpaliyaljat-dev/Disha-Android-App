@@ -139,7 +139,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
           <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
             {/* Match Status Banner */}
             <div
-              className={`p-4 rounded-2xl border flex items-start gap-3 ${getBadgeStyle(
+              className={`p-4 rounded-[20px] border flex items-start gap-3 ${getBadgeStyle(
                 questionMatch.primaryMatchCategory
               )}`}
             >
@@ -166,7 +166,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
             {/* Meaningful Differences (if any) */}
             {questionMatch.meaningfulDifferences && questionMatch.meaningfulDifferences.length > 0 && (
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-2xl">
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-[20px]">
                 <div className="flex items-center gap-1.5 text-amber-800 dark:text-[#A78BFA] font-bold mb-1">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Important Differences Detected:</span>
@@ -182,7 +182,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Comparison Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {/* Left Column: Exam Paper Question */}
-              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] space-y-2.5">
+              <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
                     Exam Paper Question
@@ -213,7 +213,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
               </div>
 
               {/* Right Column: Question Bank Match */}
-              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#241D48] border-2 border-[#7045D8]/60 dark:border-[#A78BFA]/40 space-y-2.5">
+              <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#241D48] border-2 border-[#7045D8]/60 dark:border-[#A78BFA]/40 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider">
                     Disha PYQ Question Bank Match
@@ -329,7 +329,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
             {/* Manual Review / Reclassify Section */}
             {onUpdateCategory && (
-              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] space-y-2">
+              <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] space-y-2">
                 <span className="text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider flex items-center gap-1">
                   <Edit3 className="w-3 h-3" />
                   Manual Match Review & Override:

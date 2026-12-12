@@ -613,7 +613,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               </div>
 
               {subMode === "smart" && (
-                <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-5 border border-slate-200 dark:border-[#31275E] shadow-sm space-y-5">
+                <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-sm space-y-5">
                   <div>
                     <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 uppercase tracking-wider">
                       Select Question Count
@@ -697,7 +697,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
               {subMode === "custom-select" && (
                 <div className="space-y-4">
-                  <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] shadow-sm space-y-3">
+                  <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] shadow-sm space-y-3">
                     <div className="flex flex-col sm:flex-row gap-2">
                       <div className="relative flex-1">
                         <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

@@ -109,7 +109,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                 return (
                   <div
                     key={a.analysisId}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all space-y-3"
+                    className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div

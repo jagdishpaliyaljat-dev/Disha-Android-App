@@ -162,7 +162,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
               {/* Release Notes Card */}
               {updateInfo.releaseNotes && updateInfo.releaseNotes.length > 0 && (
-                <div className="mb-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-left">
+                <div className="mb-6 p-4 rounded-[20px] bg-white/[0.04] border border-white/10 text-left">
                   <div className="flex items-center gap-1.5 text-[10px] font-black text-amber-300/90 uppercase tracking-[0.12em] mb-2.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>What&apos;s New</span>
@@ -189,7 +189,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   type="button"
                   whileTap={{ scale: 0.98 }}
                   onClick={handleUpdateClick}
-                  className={`w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg ${
+                  className={`w-full py-3.5 px-5 rounded-[14px] font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition-[background-color,filter,transform] cursor-pointer shadow-lg ${
                     isHardLock
                       ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-amber-500/25'
                       : 'bg-gradient-to-r from-[#8B5CF6] via-[#7045D8] to-[#5B32BF] hover:from-[#9D74F7] hover:to-[#6D41D8] text-white shadow-[#7045D8]/35'

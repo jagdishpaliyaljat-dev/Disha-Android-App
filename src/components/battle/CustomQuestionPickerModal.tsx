@@ -116,7 +116,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
         {/* Royal Header */}
         <div className="bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#5B32BF] text-white p-4 sm:p-5 flex items-center justify-between shadow-md border-b border-amber-400/20">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-amber-400/20 text-amber-300 border border-amber-300/30">
+            <div className="p-2.5 rounded-[14px] bg-amber-400/20 text-amber-300 border border-amber-300/30">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
@@ -242,7 +242,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                 <div
                   key={q.id}
                   onClick={() => toggleSelect(q.id)}
-                  className={`p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-start gap-3 active:scale-99 ${
+                  className={`p-3.5 rounded-[20px] border-2 transition cursor-pointer flex items-start gap-3 active:scale-99 ${
                     isSelected
                       ? "bg-amber-50/90 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 ring-1 ring-amber-400/50 dark:ring-amber-400/30 shadow-xs"
                       : "bg-white dark:bg-[#1B1536] border-slate-200/90 dark:border-[#31275E] hover:border-amber-300 dark:hover:border-amber-500/50"

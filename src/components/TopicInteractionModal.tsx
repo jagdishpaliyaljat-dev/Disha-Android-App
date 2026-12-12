@@ -277,7 +277,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
           <div className="p-6 sm:p-7 space-y-5 overflow-y-auto flex-1">
             {/* Stats Overview */}
             <div className="grid grid-cols-2 gap-3.5">
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
+              <div className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0">
                   <HelpCircle className="w-5 h-5" />
                 </div>
@@ -287,7 +287,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
+              <div className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
@@ -413,7 +413,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
             )}
 
             {/* Quick Notes / Summary Section */}
-            <div className="p-5 rounded-2xl bg-slate-100/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5">
+            <div className="p-5 rounded-[20px] bg-slate-100/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
                 <Sparkles className="w-4 h-4 text-[#7045D8]" />
                 <span>Topic Overview & Key Objectives</span>

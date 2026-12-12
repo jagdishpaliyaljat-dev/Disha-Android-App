@@ -125,7 +125,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
             </p>
 
             {/* 3 Key Benefits */}
-            <div className="w-full mt-4 space-y-2.5 text-left bg-white/70 dark:bg-[#130E26]/60 rounded-2xl p-3.5 border border-slate-200 dark:border-[#31275E]/80">
+            <div className="w-full mt-4 space-y-2.5 text-left bg-white/70 dark:bg-[#130E26]/60 rounded-[20px] p-3.5 border border-slate-200 dark:border-[#31275E]/80">
               <div className="flex items-start gap-2.5">
                 <div className="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
                   <TrendingUp className="w-3.5 h-3.5" />
@@ -174,7 +174,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               <button
                 type="button"
                 onClick={handleLoginClick}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#B31942] hover:brightness-110 active:scale-98 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md shadow-[#7045D8]/25 transition-all cursor-pointer"
+                className="w-full py-3 px-4 rounded-[14px] bg-gradient-to-r from-[#7045D8] to-[#B31942] hover:brightness-110 active:scale-98 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md shadow-[#7045D8]/25 transition-all cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>लॉगिन करें / मुफ़्त खाता बनाएं</span>

@@ -871,19 +871,19 @@ ${stepsMarkdown}
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Total Practice</p>
                     <p className="text-sm font-black text-slate-900 dark:text-white mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Accuracy</p>
                     <p className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Last Test</p>
                     <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
@@ -891,7 +891,7 @@ ${stepsMarkdown}
                         : "No Tests Yet"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Weak Topic</p>
                     <p className="text-xs font-black text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
                       {liveSummary.weakest
@@ -911,7 +911,7 @@ ${stepsMarkdown}
                   <button
                     type="button"
                     onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-[#7045D8]/12 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                       <Target className="w-4.5 h-4.5" />
@@ -938,7 +938,7 @@ ${stepsMarkdown}
                           : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <ClipboardCheck className="w-4.5 h-4.5" />
@@ -963,7 +963,7 @@ ${stepsMarkdown}
                         `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-[#E5B869] flex items-center justify-center shrink-0">
                       <TrendingUp className="w-4.5 h-4.5" />
@@ -988,7 +988,7 @@ ${stepsMarkdown}
                         `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-2xl hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all flex items-start gap-3 group shadow-2xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
                       <Calendar className="w-4.5 h-4.5" />

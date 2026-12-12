@@ -954,7 +954,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         setError("");
                       }}
                       disabled={isBusy}
-                      className={`w-full min-h-[74px] text-left px-4 py-3.5 rounded-2xl border transition-colors duration-150 cursor-pointer relative disabled:opacity-50 flex items-center justify-between gap-3 ${
+                      className={`w-full min-h-[74px] text-left px-4 py-3.5 rounded-[20px] border transition-colors duration-150 cursor-pointer relative disabled:opacity-50 flex items-center justify-between gap-3 ${
                         isBestValue ? "disha-shine-sweep" : ""
                       } ${
                         isSelected
@@ -1027,7 +1027,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             {/* Active VIP Status & My Subscription Summary */}
             {premium.isPremium && (
               <div
-                className={`p-3.5 rounded-2xl text-xs font-medium space-y-2 ${
+                className={`p-3.5 rounded-[20px] text-xs font-medium space-y-2 ${
                   isAlreadyActiveAndLocked
                     ? "bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200"
                     : "bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200"
@@ -1079,7 +1079,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             {/* Status / Error Alert */}
             {(error || (message && status !== "idle" && status !== "verifying" && status !== "ready_to_pay")) && (
               <div
-                className={`p-3 rounded-2xl text-xs font-medium flex items-center gap-2 ${
+                className={`p-3 rounded-[20px] text-xs font-medium flex items-center gap-2 ${
                   error
                     ? "bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300"
                     : "bg-purple-50 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/30 text-purple-900 dark:text-purple-100"
@@ -1135,7 +1135,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               >
                 {status === "verifying" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-2xl bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-black text-sm">
                         <Loader2 className="w-5 h-5 animate-spin text-[#7045D8] dark:text-amber-400" />
                         <span>Verifying payment...</span>
@@ -1164,7 +1164,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   </div>
                 ) : status === "ready_to_pay" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-2xl bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-purple-400/40 backdrop-blur-md text-center space-y-2 shadow-md">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-purple-400/40 backdrop-blur-md text-center space-y-2 shadow-md">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
                         <span>Checkout Window Opened</span>
@@ -1221,7 +1221,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   <div className="space-y-3 w-full">
                     {/* Promo Code / Coupon Section */}
                     {!isAlreadyActiveAndLocked && (
-                      <div className="rounded-2xl border border-purple-200/60 dark:border-purple-800/40 bg-purple-50/50 dark:bg-purple-950/20 p-3 space-y-2">
+                      <div className="rounded-[20px] border border-purple-200/60 dark:border-purple-800/40 bg-purple-50/50 dark:bg-purple-950/20 p-3 space-y-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-purple-200">
                             <Tag className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
@@ -1308,7 +1308,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       data-testid="premium-unlock-cta"
                       onClick={handlePrimaryAction}
                       disabled={isBusy || isAlreadyActiveAndLocked}
-                      className="w-full min-h-[52px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-[#A78BFA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full min-h-[52px] py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-[#A78BFA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isBusy ? (
                         <>

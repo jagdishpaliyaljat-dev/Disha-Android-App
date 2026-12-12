@@ -147,7 +147,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
           <div className="p-5 overflow-y-auto space-y-4">
             {/* Content Preview Box */}
-            <div className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E]">
+            <div className="p-3.5 rounded-[20px] bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E]">
               <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] mb-1">
                 <Sparkles className="w-3 h-3" />
                 <span>{data.category || "Disha PYQ Practice"}</span>
@@ -171,7 +171,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 {/* 1. WhatsApp */}
                 <button
                   onClick={shareToWhatsApp}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366] transition-all active:scale-95 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-[14px] bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366] transition-all active:scale-95 cursor-pointer group"
                   title="Share to WhatsApp"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-[#25D366] text-white flex items-center justify-center shadow-md shadow-[#25D366]/30 group-hover:scale-105 transition-transform">
@@ -188,7 +188,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 {/* 2. Telegram */}
                 <button
                   onClick={shareToTelegram}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#0088cc] transition-all active:scale-95 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-[14px] bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#0088cc] transition-all active:scale-95 cursor-pointer group"
                   title="Share to Telegram"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-[#0088cc] text-white flex items-center justify-center shadow-md shadow-[#0088cc]/30 group-hover:scale-105 transition-transform">
@@ -205,7 +205,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 {/* 3. Twitter / X */}
                 <button
                   onClick={shareToTwitter}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-slate-900/10 hover:bg-slate-900/20 text-slate-900 dark:text-white transition-all active:scale-95 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-[14px] bg-slate-900/10 hover:bg-slate-900/20 text-slate-900 dark:text-white transition-all active:scale-95 cursor-pointer group"
                   title="Share to Twitter / X"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center shadow-md shadow-black/20 group-hover:scale-105 transition-transform">
@@ -222,7 +222,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 {/* 4. Facebook */}
                 <button
                   onClick={shareToFacebook}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] transition-all active:scale-95 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-[14px] bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] transition-all active:scale-95 cursor-pointer group"
                   title="Share to Facebook"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center shadow-md shadow-[#1877F2]/30 group-hover:scale-105 transition-transform">
@@ -239,7 +239,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 {/* 5. LinkedIn */}
                 <button
                   onClick={shareToLinkedIn}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 text-[#0A66C2] transition-all active:scale-95 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-[14px] bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 text-[#0A66C2] transition-all active:scale-95 cursor-pointer group"
                   title="Share to LinkedIn"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-[#0A66C2] text-white flex items-center justify-center shadow-md shadow-[#0A66C2]/30 group-hover:scale-105 transition-transform">
@@ -295,7 +295,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
             <div className="pt-2">
               <button
                 onClick={handleNativeShare}
-                className="w-full py-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:border-[#7045D8] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                className="w-full py-3 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:border-[#7045D8] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
               >
                 <Share2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
                 <span>More Sharing Options (Device Apps)</span>

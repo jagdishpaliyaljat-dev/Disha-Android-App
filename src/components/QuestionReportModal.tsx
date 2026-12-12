@@ -193,7 +193,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
             ) : (
               <>
                 {alreadyReported && (
-                  <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-3 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200">
+                  <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-[20px] p-3 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200">
                     <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold block">Note:</span>
@@ -203,7 +203,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 )}
 
                 {/* Question Preview Box */}
-                <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-[20px] p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
                     <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/15 dark:text-[#A78BFA]">
                       QID: {question.id.slice(0, 8)}
@@ -236,7 +236,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                             playClickSound();
                             setSelectedIssue(type);
                           }}
-                          className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start gap-3 cursor-pointer ${
+                          className={`w-full text-left p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow] flex items-start gap-3 cursor-pointer ${
                             isChosen
                               ? "bg-amber-500/10 border-amber-500 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20 shadow-xs"
                               : "bg-white dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-700/60"
@@ -276,7 +276,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                     placeholder="e.g. Option (B) should be correct according to Rajasthan Board / Hindi Granth Academy textbook..."
                     rows={3}
                     maxLength={1000}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-[14px] text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
                   />
                   <div className="text-right text-[11px] text-slate-400 mt-1">
                     {comment.length}/1000 chars
@@ -309,7 +309,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
 
                 {/* Error Banner */}
                 {errorMsg && (
-                  <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-300">
+                  <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-[20px] flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-300">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>{errorMsg}</span>
                   </div>
