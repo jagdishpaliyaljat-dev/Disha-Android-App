@@ -312,7 +312,7 @@
     "scripts/setup_app_logo_icons.py": "e4cfd3a0e99cac63454181ccc65a4adcfe631b9bc21efdcb56903f6e9b47ef19",
     "scripts/start_quota_sentinel.sh": "0ac045091cd408391076cdd63b42a71d6e6774b7bdb6d73be22bc9f305bc45a2",
     "scripts/sync_firestore_to_snapshot.ts": "2164fb0a53a74ec5c5d6b56a7e434dd6c67c8228144d82a550f491b5988b36dc",
-    "scripts/sync_r2_curriculum.mjs": "27ab36404bedebc6636b9c607433d484cc19a11445df0655b9bcb99ab0d25e2f",
+    "scripts/sync_r2_curriculum.mjs": "9a171ae398497596cc989d060d9cd9fbdb55a115799484528b196e26732fc5ee",
     "scripts/test_admin_diagnostics_scan.ts": "3d185a2c6a162ef8ccad331f111a4134adc7e8afc00bb3baf3e9ab7f77fdb430",
     "scripts/test_checkpoint7_e2e.ts": "60a161dd370973667d97aa4c19825f21e59c3c2238fe61eb193b7f8102b85f9f",
     "scripts/test_coaching_hierarchy_suite.ts": "17616ada82b77f609a7ca30509f3a10c2b4e1805f5c9034b760cffb39a3cf5a8",
@@ -740,8 +740,8 @@
     "src/utils/questionReviewService.ts": "dec7064b3cd44fcde7c8bbe5ddd40dcb2901958dadcb26ca95ffd5f7a3dedb46",
     "src/utils/questionSimilarity.ts": "7333c1b036eec3b939c4193c1a56eb3b3f91b802299dfb68e19c0ffafcb2abc4",
     "src/utils/questionsParser.ts": "7ded6f627aa2167eefef0e32e2cbab2e495aa1ec6cfe908cf471395a0262b056",
-    "src/utils/questionsStorage.ts": "d18da72bac3c5c580c9be6797fc597feaeeebd9db2ee808048fdfef42abed8a1",
-    "src/utils/r2CurriculumLoader.ts": "25886b8f16606f27c187ec6cf77aa7209d578fc0f9db45c2671efda1edec395c",
+    "src/utils/questionsStorage.ts": "323088185aa0c49ff23ef87bdfcb6ca0aea478966785dc6c5e7c814950b5221a",
+    "src/utils/r2CurriculumLoader.ts": "e4d13a27b552e3613ad33032614d628b5abbbee41751c4437e0d0bda910687df",
     "src/utils/ratingReviewService.ts": "cc10b3e8091995cdb80931d3d2b9f854eced6359b825d6e813f58b409b607300",
     "src/utils/rbac.ts": "ba6347b6c39e67863716da981e2cecac078f88767222db505d27058837a62905",
     "src/utils/realtimeBattleService.ts": "3f9d4f63bdcb9c05c0f7e03f41f60ce9307e7703de9618c9af016765893c8eab",
@@ -985,6 +985,7 @@
     "tests/question-report-editor.test.ts": "6deffc6b9ef9e1f8ee85bbf20733f15156b80b35b3944f49feb350d71b1ef617",
     "tests/question-report-system.test.ts": "6e3ab5ade8137097fece23bf96aa4d39f80febfc3007b02041c4301ea23a1dc2",
     "tests/questionSimilarity.test.ts": "8b719f1109dcc58caa1049b608c16cb9e0b9606afff92a969848265f1d98db7e",
+    "tests/r2-curriculum-counts.test.ts": "3ac508e443a20c125193ebfa50b17c8a0d8075c414686f5b482c7dee94912526",
     "tests/realtime-battle.test.ts": "694ebb00590d6b71f0ebe35b2f02c6f36e4e21bcbe2b661b1977fa9efa33a50b",
     "tests/release-readiness-e2e.test.ts": "1da7c0aefd086f49756b9e549704a865d57e2ccc6fc110faa5f022dbed7d8f42",
     "tests/root-error-boundary-recovery.test.ts": "c1a5e8b750539bfc1c55f5c15b6d591c959334efe00c610f1a6c66fa543bfc07",
@@ -1023,7 +1024,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T10:18:31.290Z",
+  "lastSealedAt": "2026-12-12T10:43:14.012Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

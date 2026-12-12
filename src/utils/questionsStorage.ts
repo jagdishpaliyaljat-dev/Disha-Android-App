@@ -508,8 +508,9 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
     ) {
       try {
-        const { fetchR2Curriculum } = await import("./r2CurriculumLoader");
-        const r2 = await fetchR2Curriculum();
+        const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
+        const [r2Raw, r2Manifest] = await Promise.all([fetchR2Curriculum(), fetchR2Manifest()]);
+        const r2 = r2Raw ? resolveR2CurriculumCounts(r2Raw, r2Manifest) : null;
         if (storeSaveGeneration !== hydrationStartGeneration) {
           return Object.assign({}, inMemoryQuestionsStore, {
             __restoredFromIdb: restored,
@@ -527,6 +528,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             icon: s.icon || "book",
             color: s.color || "#8B1E3F",
             order: s.order_index || 0,
+            questionCount: typeof s.questionCount === "number" ? s.questionCount : undefined,
             isUserAdded: false,
             isPremium: s.is_premium === true,
           }));
@@ -537,6 +539,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             hindiTitle: c.hindi_name || c.name,
             number: c.order_index || 0,
             topics: [],
+            questionCount: typeof c.questionCount === "number" ? c.questionCount : undefined,
             isUserAdded: false,
             isPremium: c.is_premium === true,
           }));
@@ -548,6 +551,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             hindiTitle: t.hindi_name || t.name,
             number: t.order_index || 0,
             questions: [],
+            questionCount: typeof t.questionCount === "number" ? t.questionCount : undefined,
             isUserAdded: false,
             isPremium: t.is_premium === true,
           }));
@@ -562,6 +566,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
               hindiTitle: st.hindi_name || st.name,
               number: st.order_index || 0,
               questions: [],
+              questionCount: typeof st.questionCount === "number" ? st.questionCount : undefined,
               isUserAdded: false,
               syncStatus: "synced" as const,
               isPremium: st.is_premium === true,

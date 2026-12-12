@@ -222,6 +222,29 @@ async function main() {
     byTopic.get(tid).push(q);
   }
 
+  // Per-level question counts so the student app can show exact MCQ counts
+  // (Subject / Chapter / Topic / SubTopic) on first paint without loading questions.
+  const topicCounts = {};
+  for (const t of topics) topicCounts[t.id] = byTopic.get(t.id)?.length || 0;
+  for (const [tid, qs] of byTopic.entries()) {
+    if (!(tid in topicCounts)) topicCounts[tid] = qs.length;
+  }
+  const subTopicCounts = {};
+  for (const q of questions) {
+    if (q.subtopic_id) subTopicCounts[q.subtopic_id] = (subTopicCounts[q.subtopic_id] || 0) + 1;
+  }
+  const chapterQuestionCounts = {};
+  const subjectQuestionCounts = {};
+  for (const t of topics) {
+    const n = topicCounts[t.id] || 0;
+    if (t.chapter_id) chapterQuestionCounts[t.chapter_id] = (chapterQuestionCounts[t.chapter_id] || 0) + n;
+    if (t.subject_id) subjectQuestionCounts[t.subject_id] = (subjectQuestionCounts[t.subject_id] || 0) + n;
+  }
+  const subjectsWithCounts = subjects.map((s) => ({ ...s, question_count: subjectQuestionCounts[s.id] || 0 }));
+  const chaptersWithCounts = chapters.map((c) => ({ ...c, question_count: chapterQuestionCounts[c.id] || 0 }));
+  const topicsWithCounts = topics.map((t) => ({ ...t, question_count: topicCounts[t.id] || 0 }));
+  const subtopicsWithCounts = subtopics.map((st) => ({ ...st, question_count: subTopicCounts[st.id] || 0 }));
+
   const topicHashes = {};
   let uploadedTopics = 0;
 
@@ -242,10 +265,10 @@ async function main() {
 
   const curriculumPayload = JSON.stringify({
     generatedAt: new Date().toISOString(),
-    subjects,
-    chapters,
-    topics,
-    subtopics,
+    subjects: subjectsWithCounts,
+    chapters: chaptersWithCounts,
+    topics: topicsWithCounts,
+    subtopics: subtopicsWithCounts,
   });
   await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=300, stale-while-revalidate=86400');
 
@@ -255,6 +278,7 @@ async function main() {
     totalQuestions: questions.length,
     curriculumHash: sha256Hex(curriculumPayload).slice(0, 12),
     topicHashes,
+    topicCounts,
   });
   await uploadToR2('manifest.json', manifestPayload, 'public, max-age=60, stale-while-revalidate=300');
 

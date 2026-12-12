@@ -10,6 +10,8 @@ export interface R2Manifest {
   totalQuestions: number;
   curriculumHash: string;
   topicHashes: Record<string, string>;
+  /** Exact question count per topic id (present in manifests exported after 2026-12-12). */
+  topicCounts?: Record<string, number>;
 }
 
 const DEFAULT_R2_CDN_URL = 'https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev';
@@ -57,6 +59,67 @@ export async function fetchR2Curriculum(): Promise<{
   subtopics: any[];
 } | null> {
   return fetchCdnJson('curriculum.json', 8000);
+}
+
+export interface R2CurriculumRows {
+  subjects: any[];
+  chapters: any[];
+  topics: any[];
+  subtopics: any[];
+}
+
+/**
+ * Resolves exact question counts at Subject/Chapter/Topic/SubTopic level from
+ * curriculum row `question_count` fields and/or manifest `topicCounts`, so the
+ * student UI can show correct counts on first paint without loading questions.
+ * Rows keep their original fields; `questionCount` is added when resolved
+ * (absent only when neither the row nor the manifest carries any count data).
+ */
+export function resolveR2CurriculumCounts(
+  curriculum: R2CurriculumRows,
+  manifest?: Pick<R2Manifest, "topicCounts"> | null
+): R2CurriculumRows {
+  const rowCount = (row: any): number | undefined =>
+    typeof row?.question_count === "number"
+      ? row.question_count
+      : typeof row?.questionCount === "number"
+      ? row.questionCount
+      : undefined;
+
+  const manifestCounts = manifest?.topicCounts || {};
+  const topics = (curriculum.topics || []).map((t: any) => {
+    const resolved =
+      rowCount(t) ?? (typeof manifestCounts[t.id] === "number" ? manifestCounts[t.id] : undefined);
+    return resolved === undefined ? t : { ...t, questionCount: resolved };
+  });
+
+  const chapterSums = new Map<string, number>();
+  const subjectSums = new Map<string, number>();
+  const chapterToSubject = new Map<string, string>();
+  for (const c of curriculum.chapters || []) {
+    if (c?.id && c?.subject_id) chapterToSubject.set(c.id, c.subject_id);
+  }
+  for (const t of topics) {
+    if (typeof t.questionCount !== "number") continue;
+    if (t.chapter_id) chapterSums.set(t.chapter_id, (chapterSums.get(t.chapter_id) || 0) + t.questionCount);
+    const sid = t.subject_id || (t.chapter_id ? chapterToSubject.get(t.chapter_id) : undefined);
+    if (sid) subjectSums.set(sid, (subjectSums.get(sid) || 0) + t.questionCount);
+  }
+
+  const chapters = (curriculum.chapters || []).map((c: any) => {
+    const resolved = rowCount(c) ?? (chapterSums.has(c.id) ? chapterSums.get(c.id) : undefined);
+    return resolved === undefined ? c : { ...c, questionCount: resolved };
+  });
+  const subjects = (curriculum.subjects || []).map((s: any) => {
+    const resolved = rowCount(s) ?? (subjectSums.has(s.id) ? subjectSums.get(s.id) : undefined);
+    return resolved === undefined ? s : { ...s, questionCount: resolved };
+  });
+  const subtopics = (curriculum.subtopics || []).map((st: any) => {
+    const resolved = rowCount(st);
+    return resolved === undefined ? st : { ...st, questionCount: resolved };
+  });
+
+  return { subjects, chapters, topics, subtopics };
 }
 
 export async function fetchR2TopicQuestions(topicId: string): Promise<any[] | null> {
