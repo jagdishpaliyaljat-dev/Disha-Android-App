@@ -366,6 +366,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         .catch(() => {});
     };
     refreshPendingCount();
+    // Retry any locally-pending MCQ imports (offline/failed cloud syncs) as
+    // soon as the admin panel opens, then refresh the pending count.
+    import("../lib/mcqImport/commit")
+      .then(({ flushPendingQuestionSync }) => flushPendingQuestionSync())
+      .then(() => refreshPendingCount())
+      .catch(() => {});
     window.addEventListener("disha_cloud_sync_completed", refreshPendingCount);
     return () => {
       active = false;
