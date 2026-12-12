@@ -1474,7 +1474,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label="Delete Account and Data"
-              className="relative w-full max-w-sm bg-white dark:bg-[#1B1536] rounded-2xl p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
+              className="relative w-full max-w-sm bg-white dark:bg-[#1B1536] rounded-[20px] p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
             >
               <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
                 <Trash2 size={24} />

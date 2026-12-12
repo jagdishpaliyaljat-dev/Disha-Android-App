@@ -1535,7 +1535,7 @@ function TopicDetailView({
         </section>
 
         {questionCount === 0 && (
-          <section className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-xs flex items-start gap-3">
+          <section className="rounded-[20px] border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-xs flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
@@ -1698,7 +1698,7 @@ function TopicDetailView({
 
         {/* 5. KEY CONCEPTS & SYLLABUS BRIEF */}
         {(topic.introText || topic.seoDescription) && (
-          <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
+          <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] rounded-[20px] p-4 sm:p-5 shadow-xs space-y-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
               <Sparkles className="w-4 h-4" />
               <span>Key Concepts &amp; Exam Pointers</span>

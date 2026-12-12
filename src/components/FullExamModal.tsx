@@ -1494,7 +1494,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
         {/* Chapter-wise Breakdown */}
         {Object.keys(breakdownByChapter).length > 1 && (
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-800 rounded-[20px] p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Subject-wise Analysis
             </h3>
@@ -1582,7 +1582,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               return (
                 <div
                   key={qId}
-                  className={`p-4 rounded-2xl border transition-all ${
+                  className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow] ${
                     !isAnswered
                       ? "bg-slate-50/70 dark:bg-slate-900/30 border-slate-200 dark:border-slate-800"
                       : isCorrect

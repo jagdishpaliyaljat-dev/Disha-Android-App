@@ -367,7 +367,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 );
               })
             )}
-          </main>
+          </motion.main>
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */

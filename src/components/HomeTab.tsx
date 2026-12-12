@@ -577,7 +577,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* ASYNC ANNOUNCEMENTS, BROADCASTS & VIP STRIP (placed below core above-the-fold grid to keep CLS < 0.1) */}
         {centerConfig.announcement?.enabled && centerConfig.announcement?.message && (
           <div
-            className={`rounded-2xl px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
+            className={`rounded-[20px] px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
               centerConfig.announcement.type === "critical"
                 ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
                 : centerConfig.announcement.type === "warning"

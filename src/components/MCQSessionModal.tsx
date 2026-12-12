@@ -2495,7 +2495,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           </div>
 
           {/* Question Navigator Grid */}
-          <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider">
                 Question Grid
@@ -2599,7 +2599,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     key={`${q.id}-${idx}`}
                     id={`analytics-q-${q.id}`}
                     style={{ contentVisibility: "auto", containIntrinsicSize: "340px" }}
-                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-hidden shadow-xs flex flex-col"
+                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] overflow-hidden shadow-xs flex flex-col"
                   >
                     {/* Card Header */}
                     <div className="px-4 py-2.5 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#241D48]/60">
@@ -5551,7 +5551,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
                           return (
                             <div
                               key={originalIdx}
-                              className={`p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border flex items-start gap-3 transition-all duration-300 ${cardClass}`}
+                              className={`p-3 sm:p-3.5 rounded-[14px] sm:rounded-[20px] border flex items-start gap-3 transition-[border-color,background-color,box-shadow] duration-300 ${cardClass}`}
                             >
                               <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 ${badgeClass}`}>
                                 {optionLabels[displayIdx]}

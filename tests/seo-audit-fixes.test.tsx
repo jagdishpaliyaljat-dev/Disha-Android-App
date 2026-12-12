@@ -30,15 +30,22 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).not.toContain('<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>');
     });
 
-    it("configures <html lang='hi'> and provides crawler-friendly pre-rendered fallback skeleton inside #root", () => {
+    it("configures <html lang='hi'>, keeps noscript fallback, and drops the hidden crawler shell (UA prerender serves bots instead)", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).toContain('<html lang="hi" xml:lang="hi">');
-      expect(html).toContain('id="crawler-fallback-shell"');
+      expect(html).not.toContain('id="crawler-fallback-shell"');
+      expect(html).toContain("<noscript>");
+      expect(html).toContain('id="initial-app-splash"');
       expect(html).toContain('href="/topics"');
       expect(html).toContain('href="/pyq-vault"');
       expect(html).toContain('href="/live-tests"');
       expect(html).toContain('href="/test-series"');
       expect(html).toContain('href="/news"');
+      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+      const qRewrite = vercel.rewrites.find((r: any) => r.source === "/question/:id");
+      expect(qRewrite).toBeDefined();
+      expect(qRewrite.has[0].value).toContain("Googlebot");
+      expect(qRewrite.has[0].value).toContain("meta-externalagent");
     });
 
     it("includes official WebSite Schema with SearchAction and preconnects to Supabase", () => {
@@ -664,7 +671,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
   describe("Direct Answer (80-120 words) & Semantic HTML <table>", () => {
     it("renders Direct Answer lead (75-130 words) + semantic <table> & Q&A in index.html", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-      const shellMatch = html.match(/id="crawler-fallback-shell"[\s\S]*?<header>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
+      const shellMatch = html.match(/<noscript>[\s\S]*?<header>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
       expect(shellMatch).toBeTruthy();
       const plainWords = shellMatch![1].replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
       expect(plainWords.length).toBeGreaterThanOrEqual(75);
@@ -752,7 +759,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
 
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       const navBlocks = html.match(/<nav aria-label="मुख्य नेविगेशन">[\s\S]*?<\/nav>/g) || [];
-      expect(navBlocks.length).toBeGreaterThanOrEqual(2);
+      expect(navBlocks.length).toBeGreaterThanOrEqual(1);
       for (const navBlock of navBlocks) {
         expect(navBlock).toContain('href="/pyq-vault"');
         expect(navBlock).toContain('href="/news"');

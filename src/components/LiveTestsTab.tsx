@@ -901,7 +901,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         {activeSubTab === "leaderboard" && (
           <div className="space-y-3.5">
             {/* Filter Selector Header */}
-            <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
+            <div className="bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <Trophy size={16} className="text-amber-500 shrink-0" />
                 <span className="text-xs font-black text-slate-900 dark:text-slate-50 truncate">
@@ -940,7 +940,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               <>
                 {/* Podium for Top 3 */}
                 {leaderboardEntries.length >= 3 && (
-                  <div className="bg-gradient-to-b from-[#7045D8]/15 via-[#A78BFA]/10 to-transparent dark:from-[#7045D8]/30 p-4 rounded-2xl border border-[#A78BFA]/40 shadow-sm">
+                  <div className="bg-gradient-to-b from-[#7045D8]/15 via-[#A78BFA]/10 to-transparent dark:from-[#7045D8]/30 p-4 rounded-[20px] border border-[#A78BFA]/40 shadow-sm">
                     <div className="flex items-end justify-center gap-2 pt-2 pb-1">
                       {/* Rank 2 - Silver */}
                       <div className="flex-1 max-w-[95px] flex flex-col items-center">
@@ -1004,7 +1004,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   </h3>
 
                   {!canAccess("state_merit_rank", userProfile).allowed ? (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-600/5 to-transparent border border-amber-500/30 text-center space-y-3">
+                    <div className="p-4 sm:p-5 rounded-[20px] bg-gradient-to-br from-amber-500/10 via-amber-600/5 to-transparent border border-amber-500/30 text-center space-y-3">
                       <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center">
                         <Lock size={18} />
                       </div>
@@ -1044,7 +1044,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     leaderboardEntries.map((entry) => (
                       <article
                         key={entry.id}
-                        className={`p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                        className={`p-2.5 sm:p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow] flex items-center justify-between gap-3 ${
                           entry.isCurrentUser
                             ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8]/50 dark:border-[#A78BFA]/50 shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"

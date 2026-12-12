@@ -344,6 +344,9 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
           Authorization: `Bearer ${supabaseKey}`,
           Accept: "application/json",
         },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
       }
     );
     if (!resp.ok) return "";
@@ -745,7 +748,7 @@ export default async function handler(req, res) {
           headline: article?.title || title,
           description,
           image: [image],
-          ...(article?.published_at ? { datePublished: article.published_at, dateModified: article.published_at } : {}),
+          ...(article?.published_at ? { datePublished: article.published_at, dateModified: article.updated_at || article.published_at } : {}),
           inLanguage: "hi-IN",
           author: [{ "@type": "Person", name: article?.author_name || "DishaPYQ Editorial Team" }],
           publisher: {

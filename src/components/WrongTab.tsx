@@ -957,7 +957,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {chaptersBreakdown.length === 0 ? (
-                <div className="md:col-span-2 p-8 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
+                <div className="md:col-span-2 p-8 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
                   <div className="w-12 h-12 bg-[#7045D8]/10 dark:bg-[#7045D8]/15 rounded-2xl flex items-center justify-center mb-2.5">
                     <Sparkles size={22} className="text-[#7045D8] dark:text-[#A78BFA]" />
                   </div>
@@ -970,7 +970,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 chaptersBreakdown.map(({ chapter, wrongQs, bookmarkedQs, wrongCount, bookmarkedCount }) => (
                   <div
                     key={chapter.id}
-                    className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 shadow-2xs space-y-3"
+                    className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 shadow-xs space-y-3 transition-[border-color,box-shadow]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">

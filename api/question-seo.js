@@ -54,6 +54,7 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${supabaseKey}`,
           Accept: "application/json",
         },
+        signal: timeoutSignal(),
       }
     );
     if (resp.ok) {
@@ -169,6 +170,7 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${supabaseKey}`,
           Accept: "application/json",
         },
+        signal: timeoutSignal(),
       }
     );
     if (relResp.ok) {
