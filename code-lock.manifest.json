@@ -16,6 +16,7 @@
     ".github/workflows/build-apk.yml": "fc1ea572be9f788a911916749969b5b47486a21c97dbe6ac14f1dc661f4ef2ae",
     ".github/workflows/build-check.yml": "aa7b1c629366d38fa15ddc36af0be80d58edb1eed1d645559cc5949e7f55eb0b",
     ".github/workflows/cashfree-reconcile.yml": "f12662943ef91c61b3c96b6e52664197b4d40983bf38950525de362d36612e8c",
+    ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
     ".github/workflows/smart-notifications-cron.yml": "1fdb9ecc18c8aa4e8f868919a8f22df8360303271156f5e6ff528422bfad5fe5",
     ".github/workflows/sync-r2.yml": "7a559f539f516e03e2d4f7acb0505ec129313b3643dcd2847984ec9482bc59b4",
     ".gitignore": "88ffd8e8716add0b4568cf83f5416107a2e6161d8fae9fad443a75a80f3569d7",
@@ -866,6 +867,7 @@
     "supabase/migrations/20261209_align_telemetry_and_velocity_breakdown.sql": "a335be9e7242ce2dbe1f2dab3797e213d6a72cc3f64e204240d2f2b3f9fd083f",
     "supabase/migrations/20261209_disha_ai_v2_upgrades.sql": "06b4e815a3792f9f37e61533dc0381d2025cffb7e9075ca02bb5fbfe9feb18b5",
     "supabase/migrations/20261209_unified_phone_email_auth.sql": "a76d4f09638e65bc614c835a34c31cb7221101e30c0faf7bcdd74d9db3ea6c5f",
+    "supabase/migrations/20261212_notification_realtime_publication.sql": "b5be2af3dff696da0ae2c06f1c4bc5966533a9ece5fdcbd1e4ff00a8ca307883",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
     "supabase/sql/cleanup_legacy_empty_attempts.sql": "81731b163ba229769a805d038997ab048dbeb64aeee8f54729c9b22d8b048cd5",
@@ -1027,7 +1029,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T13:12:52.864Z",
+  "lastSealedAt": "2026-12-12T13:29:10.489Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

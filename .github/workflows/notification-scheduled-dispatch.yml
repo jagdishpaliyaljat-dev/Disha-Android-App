@@ -1,0 +1,42 @@
+name: Run Scheduled Notification Campaigns
+
+# Invokes the smart-notification-dispatcher edge function with
+# action=run_scheduled (secret-gated via x-reconcile-secret) so campaigns
+# scheduled from the Admin Panel fire automatically within ~10 minutes.
+# GitHub cron schedules are best-effort and can be delayed at peak times.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-notification-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Dispatch due notification campaigns
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Invoke dispatcher run_scheduled
+        env:
+          RECONCILE_SECRET: ${{ secrets.RECONCILE_SECRET }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0' }}
+        run: |
+          if [ -z "$RECONCILE_SECRET" ]; then
+            echo "RECONCILE_SECRET secret is missing - cannot authorize scheduled dispatch."
+            exit 1
+          fi
+          curl -fsS -X POST "$SUPABASE_URL/functions/v1/smart-notification-dispatcher" \
+            -H "x-reconcile-secret: $RECONCILE_SECRET" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"run_scheduled"}' | head -c 1500
+          echo ""
+          echo "Scheduled notification dispatch completed."
