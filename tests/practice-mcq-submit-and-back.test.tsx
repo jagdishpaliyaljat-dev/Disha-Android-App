@@ -294,7 +294,7 @@ describe("Practice MCQ Submit Button & Back-Before-Submit Protection", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   }, 15000);
 
-  it("reveals Mastery Keys without calling scrollIntoView and adjusts inner scrollTop only when below viewport", async () => {
+  it("reveals Mastery Keys in place without scrolling the question away on submit", async () => {
     const scrollIntoViewSpy = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoViewSpy;
 
@@ -349,6 +349,9 @@ describe("Practice MCQ Submit Button & Back-Before-Submit Protection", () => {
     expect(container.textContent).toContain("Mastery Keys");
     expect(container.textContent).toContain("Next Question");
     expect(scrollIntoViewSpy).not.toHaveBeenCalled();
-    expect(scrollEl.scrollTop).toBeGreaterThan(0);
+    // Regression guard (2026-12-12): submitting must never move the scroll
+    // position — the question stays in place and the explanation renders
+    // below it for manual reading. scrollTop must remain untouched (0).
+    expect(scrollEl.scrollTop).toBe(0);
   }, 15000);
 });

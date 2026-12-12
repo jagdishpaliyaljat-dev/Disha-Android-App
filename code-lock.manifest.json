@@ -398,7 +398,7 @@
     "src/components/LiveTestsTab.tsx": "1d14836b71bf7568c43c6223123ab69928bc0828c5ba24199be6282bce0d43af",
     "src/components/LoginPage.tsx": "8ca84fc957b86182f53a2d35bec8bd6786e5070a64ff610758097eb3b7312931",
     "src/components/MCQQuestionBlocks.tsx": "74c6f3c3d6a043ca36fdac313d39d9ffda16360482444cdc293bb3fd6d579148",
-    "src/components/MCQSessionModal.tsx": "4ffb124df7a8434b263510609162973ff967a405b99a41463b4c0da1cd0c4674",
+    "src/components/MCQSessionModal.tsx": "1e85bc82e5f1e4f5b435f436bab70846dec5b7cdc485485b75cf431ba41ce412",
     "src/components/ManageExamCategoriesModal.tsx": "610990eafe0c9a41aa54f8c68548beaf753c8f2fd92642741e4fc81b94cfbef6",
     "src/components/ManageLiveTestsModal.tsx": "c62dde1af72f74ba01887d188c0d31936876637dc63789ca76213987361f419c",
     "src/components/ManagePYQVaultModal.tsx": "f266193df5c99fe75ea46427cd3783c7984cdc3b3d71618357b3825a6a5576f4",
@@ -986,7 +986,7 @@
     "tests/phase8_gap_remediation_test.ts": "5fa8afe02ff9c056951f24ad4033ea86b0ebda0e49a8d5e6d142ebfd584d83cd",
     "tests/pilot-import-readiness.test.ts": "4947ccc5f655b86455dcae963b0521ccf7569f51c1741f60f45d9f82deeb70b0",
     "tests/postgrest-filter.test.ts": "0e6693fb5a053c66e7411c6e67ec97aaf6b0f71a95bcc60e9dfa22ce40a5be94",
-    "tests/practice-mcq-submit-and-back.test.tsx": "df899fb5fbd1a9a5503b6c0dd36de621e8eb8ddf6bb65b285498301ddd0481ea",
+    "tests/practice-mcq-submit-and-back.test.tsx": "f6fb62fbb5ee8dff1f879276d08f44c201589ef8e2f5038ce88dd06c4f3baf3f",
     "tests/premium-plans-config.test.ts": "20ca7adde62c7c6ad5060d0c290e551cf31a9bf2d00ad6ed6705978d2d851df7",
     "tests/premium-plans-user-e2e.test.tsx": "f5e17f2f124d6fe312e6a6750ba315b3fb72116d23ac03779ff78471e520d5b9",
     "tests/profile-tab-ui.test.tsx": "9ae4ac39909d9f194cd789902eaeae9d3b86eeec730b76b7fe42c2547d81ba43",
@@ -1036,7 +1036,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T16:16:17.556Z",
+  "lastSealedAt": "2026-12-12T16:43:56.329Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

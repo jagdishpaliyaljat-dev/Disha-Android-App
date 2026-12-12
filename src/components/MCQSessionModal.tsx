@@ -1007,34 +1007,12 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     }
   }, [currentIndex]);
 
-  // In Practice Mode: gently scroll inner container only if Mastery Keys sits below viewport,
-  // avoiding smooth scrollIntoView() + GPU animation compositor stalls in Android WebView
-  useEffect(() => {
-    if (isSubmitted && !isTestMode) {
-      let rafId = 0;
-      const timer = setTimeout(() => {
-        rafId = window.requestAnimationFrame(() => {
-          const scrollEl = scrollRef.current;
-          const expEl = explanationRef.current;
-          if (!scrollEl || !expEl) return;
-          if (typeof expEl.getBoundingClientRect === "function" && typeof scrollEl.getBoundingClientRect === "function") {
-            const containerRect = scrollEl.getBoundingClientRect();
-            const expRect = expEl.getBoundingClientRect();
-            if (expRect.bottom > containerRect.bottom) {
-              const delta = Math.min(expRect.bottom - containerRect.bottom + 16, expRect.top - containerRect.top - 12);
-              if (delta > 0) {
-                scrollEl.scrollTop += delta;
-              }
-            }
-          }
-        });
-      }, 40);
-      return () => {
-        clearTimeout(timer);
-        if (rafId) window.cancelAnimationFrame(rafId);
-      };
-    }
-  }, [isSubmitted, isTestMode]);
+  // NOTE (2026-12-12): submitting an answer must NOT auto-scroll. The
+  // previous effect scrolled the container so Mastery Keys (explanation)
+  // entered the viewport, which pushed the question itself up/off-screen —
+  // reported by users as a bug. The question now stays exactly where it
+  // was; the explanation simply renders below the options and the student
+  // scrolls manually only if they want to read it.
 
   // Options letter labels (Supports RPSC 5-option standard)
   const optionLabels = ["A", "B", "C", "D", "E"];
