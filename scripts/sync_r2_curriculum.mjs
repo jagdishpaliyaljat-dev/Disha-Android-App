@@ -215,6 +215,16 @@ async function main() {
   const questions = await fetchAllQuestions();
   console.log(`[R2 Sync] Loaded ${subjects.length} subjects, ${chapters.length} chapters, ${topics.length} topics, ${questions.length} questions.`);
 
+  console.log('[R2 Sync] Fetching news articles...');
+  const allNewsRows = await fetchAllRestRows('news_articles').catch(() => []);
+  const nowMs = Date.now();
+  const visibleNews = allNewsRows.filter((r) => {
+    if (r.status === 'published') return true;
+    if (r.status === 'scheduled' && r.scheduled_for) return new Date(r.scheduled_for).getTime() <= nowMs;
+    return false;
+  });
+  console.log(`[R2 Sync] Loaded ${visibleNews.length} visible news articles (of ${allNewsRows.length} total).`);
+
   const byTopic = new Map();
   for (const q of questions) {
     const tid = q.topic_id || 'uncategorized';
@@ -272,17 +282,25 @@ async function main() {
   });
   await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=300, stale-while-revalidate=86400');
 
+  const newsPayload = JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    count: visibleNews.length,
+    articles: visibleNews,
+  });
+  await uploadToR2('news.json', newsPayload, 'public, max-age=300, stale-while-revalidate=86400');
+
   const manifestPayload = JSON.stringify({
     version: 1,
     generatedAt: new Date().toISOString(),
     totalQuestions: questions.length,
+    newsCount: visibleNews.length,
     curriculumHash: sha256Hex(curriculumPayload).slice(0, 12),
     topicHashes,
     topicCounts,
   });
   await uploadToR2('manifest.json', manifestPayload, 'public, max-age=60, stale-while-revalidate=300');
 
-  console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + curriculum.json + manifest.json.`);
+  console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + curriculum.json + manifest.json + news.json (${visibleNews.length} articles).`);
   console.log('[R2 Sync] Students fetch these files from VITE_CURRICULUM_CDN_URL (bucket public r2.dev / custom domain).');
 }
 

@@ -12,6 +12,8 @@ export interface R2Manifest {
   topicHashes: Record<string, string>;
   /** Exact question count per topic id (present in manifests exported after 2026-12-12). */
   topicCounts?: Record<string, number>;
+  /** Published news articles mirrored into news.json (present in manifests after 2026-12-12). */
+  newsCount?: number;
 }
 
 const DEFAULT_R2_CDN_URL = 'https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev';
@@ -181,6 +183,12 @@ export async function fetchR2QuestionsBySubTopic(subtopicId: string): Promise<an
   
   // Filter questions by subtopic_id
   return topicQuestions.filter((q: any) => q.subtopic_id === subtopicId);
+}
+
+export async function fetchR2News(): Promise<{ generatedAt?: string; count?: number; articles: any[] } | null> {
+  const data = await fetchCdnJson<{ generatedAt?: string; count?: number; articles?: any[] }>("news.json", 8000);
+  if (!data || !Array.isArray(data.articles)) return null;
+  return { generatedAt: data.generatedAt, count: data.count, articles: data.articles };
 }
 
 export function clearR2CurriculumCache(): void {

@@ -407,14 +407,32 @@ export async function fetchPublishedArticles(): Promise<NewsArticle[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("news_articles")
-        .select("*")
-        .eq("status", "published")
-        .order("created_at", { ascending: false });
-
-      if (!error && Array.isArray(data)) {
-        data.forEach((r) => {
+      // Students/guests read the Cloudflare R2 mirror first (zero Supabase reads);
+      // admins keep direct Supabase so fresh edits show instantly in preview.
+      let cloudRows: any[] | null = null;
+      let isAdminViewer = false;
+      try {
+        isAdminViewer = isUserAdmin(loadUserProfile());
+      } catch {}
+      if (!isAdminViewer) {
+        try {
+          const { fetchR2News } = await import("./r2CurriculumLoader");
+          const r2News = await fetchR2News();
+          if (r2News && Array.isArray(r2News.articles) && r2News.articles.length > 0) {
+            cloudRows = r2News.articles;
+          }
+        } catch {}
+      }
+      if (!cloudRows) {
+        const { data, error } = await supabase
+          .from("news_articles")
+          .select("*")
+          .eq("status", "published")
+          .order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) cloudRows = data;
+      }
+      if (cloudRows) {
+        cloudRows.forEach((r) => {
           const art = mapRowToArticle(r);
           if (!deletedIds.has(art.id)) {
             map.set(art.id, art);
@@ -459,6 +477,25 @@ export async function fetchArticleBySlug(slug: string): Promise<NewsArticle | nu
 
   if (isSupabaseConfigured()) {
     try {
+      // R2 mirror first for students/guests (see fetchPublishedArticles); admins go direct.
+      let isAdminViewer = false;
+      try {
+        isAdminViewer = isUserAdmin(loadUserProfile());
+      } catch {}
+      if (!isAdminViewer) {
+        try {
+          const { fetchR2News } = await import("./r2CurriculumLoader");
+          const r2News = await fetchR2News();
+          const row = r2News?.articles?.find(
+            (r: any) =>
+              r &&
+              ((r.slug || "").toLowerCase() === cleanSlug || String(r.id || "").toLowerCase() === cleanSlug)
+          );
+          if (row && !deletedIds.has(row.id)) {
+            return mapRowToArticle(row);
+          }
+        } catch {}
+      }
       const { data, error } = await supabase
         .from("news_articles")
         .select("*")
