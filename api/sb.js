@@ -41,30 +41,21 @@ export default async function handler(req, res) {
   }
 
   try {
-    // TEMP DEBUG (remove after diagnosing /sb rewrite shape): echoes the
-    // raw request shape so we can see what Vercel's rewrite actually
-    // delivers to this function. No headers/secrets are echoed.
-    if (req.query?.__debug_sb === 'echo-req-shape') {
-      return res.status(200).json({
-        url: req.url || null,
-        query: req.query || null,
-        method: req.method || null,
-      });
-    }
-
     const rawPath = req.query?.__sbpath;
     const subPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
     if (!subPath || subPath.includes('..')) {
       return res.status(400).json({ error: 'Invalid Supabase proxy path' });
     }
 
-    // The Vercel rewrite (/sb/:path* -> /api/sb?__sbpath=:path*) leaks the
-    // captured path itself as an extra bare query key (e.g.
-    // "rest/v1/broadcast_notifications" -> ""). Forwarding it makes
+    // The Vercel rewrite (/sb/:path* -> /api/sb?__sbpath=:path*) delivers
+    // TWO params carrying the captured path: `__sbpath` (from the
+    // destination query) AND `path` (Vercel also exposes the wildcard by
+    // name). Forwarding `path=rest/v1/broadcast_notifications` makes
     // PostgREST fail with PGRST100 "failed to parse filter (...)".
-    // Legit PostgREST param names (select, order, limit, eq filters, ...)
-    // never contain '/', so drop any such key. Fall back to parsing
-    // req.url when req.query carries nothing usable.
+    // So: drop `path` when it just echoes subPath, drop `__sbpath`, and
+    // drop any param name containing '/' (legit PostgREST param names —
+    // select, order, limit, eq filters, ... — never contain one).
+    // Fall back to parsing req.url when req.query carries nothing usable.
     const params = new URLSearchParams();
     const appendParam = (k, v) => {
       if (!k || k === '__sbpath') return;
@@ -74,6 +65,7 @@ export default async function handler(req, res) {
       } catch {
         // Keep the raw key if it is not valid percent-encoding.
       }
+      if (key === 'path' && String(v) === subPath) return;
       if (key.includes('/') || key.toLowerCase().includes('%2f') || key === subPath) return;
       params.append(key, String(v));
     };

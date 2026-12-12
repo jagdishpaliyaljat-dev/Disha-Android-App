@@ -114,8 +114,9 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
   });
 
   // Regression: the Vercel rewrite /sb/:path* -> /api/sb?__sbpath=:path*
-  // leaks the captured path as a bare query key ("rest/v1/...": "").
-  // Forwarding it made PostgREST return PGRST100 "failed to parse filter
+  // delivers the captured path TWICE: as `__sbpath` and as `path` (the
+  // wildcard name). Forwarding `path=rest/v1/broadcast_notifications`
+  // made PostgREST return PGRST100 "failed to parse filter
   // (rest/v1/broadcast_notifications)", breaking admin broadcast sends
   // whenever the app fell back to the /sb proxy.
   test('api/sb.js drops the leaked rewrite path key from REST requests', async () => {
@@ -140,6 +141,7 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
       },
       query: {
         __sbpath: 'rest/v1/broadcast_notifications',
+        path: 'rest/v1/broadcast_notifications',
         'rest/v1/broadcast_notifications': '',
         is_active: 'eq.true',
         order: 'created_at.desc',
@@ -193,6 +195,7 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
       },
       query: {
         __sbpath: 'rest/v1/broadcast_notifications',
+        path: 'rest/v1/broadcast_notifications',
         'rest/v1/broadcast_notifications': '',
       },
       body: payload,
