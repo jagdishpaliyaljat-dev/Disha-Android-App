@@ -62,92 +62,135 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <nav
       id="bottom-navigation-bar"
       aria-label="Primary Navigation"
-      className="fixed inset-x-3 z-50 mx-auto w-full max-w-md md:hidden"
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
+      className="fixed inset-x-0 z-50 mx-auto w-full max-w-[430px] px-4 md:hidden"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
     >
-      <div className="w-full flex items-center justify-around gap-1 px-2 min-h-[62px] rounded-full bg-white/90 dark:bg-[#1B1536]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_16px_40px_rgba(112,69,216,0.22)] ring-1 ring-black/[0.03] dark:ring-white/[0.05] transition-colors">
-        {items.map((item) => {
-          if (item.kind === "ai") {
+      <div className="relative">
+        {/* soft premium glow under the bar */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-2 -bottom-2 top-4 rounded-[32px] bg-gradient-to-r from-[#7045D8]/25 via-[#A78BFA]/15 to-[#7045D8]/25 blur-2xl"
+        />
+
+        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/88 dark:bg-[#17122C]/92 backdrop-blur-2xl border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
+          {/* top highlight for glassy premium feel */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent dark:via-[#A78BFA]/50"
+          />
+
+          {items.map((item) => {
+            if (item.kind === "ai") {
+              return (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  data-testid="nav-tab-disha_ai"
+                  onClick={handleAIClick}
+                  aria-label="Open Disha AI Tutor"
+                  aria-pressed={isDishaAIOpen}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-end pb-0.5 px-0.5 overflow-visible select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                >
+                  <div className="relative -mt-7 mb-1">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-0 rounded-[20px] bg-gradient-to-br from-[#8B5CF6] to-[#5B32BF] blur-md transition-opacity duration-300 ${
+                        isDishaAIOpen ? "opacity-70" : "opacity-40 group-hover:opacity-60"
+                      }`}
+                    />
+                    <motion.div
+                      animate={{ scale: isDishaAIOpen ? 1.04 : 1, y: isDishaAIOpen ? -2 : 0 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-200 ${
+                        isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
+                      }`}
+                    >
+                      <DishaAIIcon size={22} glow />
+                    </motion.div>
+                  </div>
+                  <span
+                    className={`text-[10px] sm:text-[11px] tracking-tight leading-tight truncate w-full text-center transition-colors duration-200 ${
+                      isDishaAIOpen
+                        ? "text-[#5B32BF] dark:text-[#C4B5FD] font-extrabold"
+                        : "text-[#7045D8] dark:text-[#A78BFA] font-bold"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-all duration-300 ${
+                      isDishaAIOpen ? "w-4 opacity-100" : "w-0 opacity-0"
+                    }`}
+                  />
+                </motion.button>
+              );
+            }
+
+            const isActive = activeTab === item.id;
+            const Icon = item.icon;
             return (
               <motion.button
                 key={item.id}
                 type="button"
-                data-testid="nav-tab-disha_ai"
-                onClick={handleAIClick}
-                aria-label="Open Disha AI Tutor"
-                whileTap={{ scale: 0.9 }}
+                data-testid={`nav-tab-${item.id}`}
+                onClick={() => handleTabClick(item.id)}
+                aria-current={isActive ? "page" : undefined}
+                aria-label={item.label}
+                whileTap={{ scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className="flex-1 min-w-0 min-h-[54px] flex flex-col items-center justify-center py-1 px-0.5 overflow-hidden select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-end pb-0.5 px-0.5 overflow-visible select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
-                <motion.div
-                  animate={{ scale: isDishaAIOpen ? 1.08 : 1 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 24 }}
-                  className={`w-10 h-10 -mt-2 rounded-2xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/35 border border-[#A78BFA]/40 group-hover:scale-105 transition-shadow duration-200 ${
-                    isDishaAIOpen ? "ring-2 ring-[#A78BFA] shadow-lg shadow-[#7045D8]/45" : ""
+                <div className="relative flex items-center justify-center w-12 h-10 mb-1">
+                  {isActive && (
+                    <motion.span
+                      layoutId="bottom-nav-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
+                      className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#7C4DFF] to-[#5B32BF] shadow-[0_8px_18px_rgba(112,69,216,0.38),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                    />
+                  )}
+                  <motion.span
+                    animate={{ y: isActive ? -1 : 0, scale: isActive ? 1.04 : 1 }}
+                    transition={{ type: "spring", stiffness: 450, damping: 24 }}
+                    className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
+                      isActive
+                        ? "text-white"
+                        : "text-slate-500 dark:text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#C4B5FD]"
+                    }`}
+                  >
+                    <Icon
+                      className="w-[22px] h-[22px]"
+                      strokeWidth={isActive ? 2.2 : 1.8}
+                    />
+                  </motion.span>
+                  {item.hasLiveIndicator && !isActive && (
+                    <span className="absolute top-1 right-1.5 z-10 flex h-2.5 w-2.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#17122C]" />
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`text-[10px] sm:text-[11px] tracking-tight transition-all duration-200 truncate w-full text-center leading-tight ${
+                    isActive
+                      ? "text-[#5B32BF] dark:text-[#C4B5FD] font-extrabold"
+                      : "text-slate-500 dark:text-slate-400 font-semibold group-hover:text-slate-700 dark:group-hover:text-slate-200"
                   }`}
                 >
-                  <DishaAIIcon size={20} glow />
-                </motion.div>
-                <span className="text-[11px] sm:text-xs mt-1 tracking-tight leading-tight truncate w-full text-center text-[#7045D8] dark:text-[#A78BFA] font-extrabold">
                   {item.label}
                 </span>
+                <span
+                  aria-hidden="true"
+                  className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-all duration-300 ${
+                    isActive ? "w-4 opacity-100" : "w-0 opacity-0"
+                  }`}
+                />
               </motion.button>
             );
-          }
-
-          const isActive = activeTab === item.id;
-          const Icon = item.icon;
-          return (
-            <motion.button
-              key={item.id}
-              type="button"
-              data-testid={`nav-tab-${item.id}`}
-              onClick={() => handleTabClick(item.id)}
-              aria-current={isActive ? "page" : undefined}
-              whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex-1 min-w-0 min-h-[52px] flex flex-col items-center justify-center py-1 px-0.5 overflow-hidden select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-            >
-              <div
-                className={`relative flex items-center justify-center px-3.5 py-1.5 rounded-full transition-colors duration-200 ${
-                  isActive
-                    ? "text-white"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="bottom-nav-active-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-full bg-[#7045D8] shadow-md shadow-[#7045D8]/35"
-                  />
-                )}
-                <motion.span
-                  animate={{ scale: isActive ? 1.08 : 1 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 24 }}
-                  className="relative z-10 flex items-center justify-center"
-                >
-                  <Icon
-                    className="w-5 h-5"
-                    strokeWidth={isActive ? 2.5 : 1.8}
-                  />
-                </motion.span>
-                {item.hasLiveIndicator && !isActive && (
-                  <span className="absolute top-1 right-2 z-10 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0F0A1E] animate-pulse" />
-                )}
-              </div>
-              <span
-                className={`text-[11px] sm:text-xs mt-1 tracking-tight transition-colors duration-200 truncate w-full text-center leading-tight ${
-                  isActive
-                    ? "text-[#7045D8] dark:text-[#A78BFA] font-extrabold"
-                    : "text-slate-600 dark:text-slate-400 font-semibold"
-                }`}
-              >
-                {item.label}
-              </span>
-            </motion.button>
-          );
-        })}
+          })}
+        </div>
       </div>
     </nav>
   );
