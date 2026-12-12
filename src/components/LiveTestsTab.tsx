@@ -288,7 +288,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       id="tests-hub-mobile-view"
     >
       <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-3.5 sm:px-4 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
+        <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
           {/* Back & Title */}
           <div className="flex items-center gap-2.5 min-w-0">
             {(onBack || onNavigateTab) && (
@@ -339,7 +339,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       </header>
 
       {/* ── MAIN CONTENT CONTAINER ────────────────────────────────────────── */}
-      <main className="p-3.5 sm:p-4 space-y-3.5 max-w-4xl mx-auto w-full">
+      <main className="p-3.5 sm:p-4 lg:px-8 space-y-3.5 max-w-6xl mx-auto w-full">
         {/* ── 2. NAVIGATION TABS (PILL BAR) ─────────────────────────────────── */}
         <nav
           aria-label="Exam Portal Sections"
@@ -442,7 +442,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
 
         {/* ── 3. LIVE TESTS TAB CONTENT ───────────────────────────────────── */}
         {activeSubTab === "live" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
             {isLoading ? (
               <div className="md:col-span-2 p-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
                 <RefreshCw size={24} className="text-[#7045D8] dark:text-[#C5A059] animate-spin mb-2.5" />

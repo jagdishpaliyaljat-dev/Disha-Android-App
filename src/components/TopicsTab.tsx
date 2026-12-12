@@ -350,7 +350,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       return (
         <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26]" id="subtopics-explorer">
           <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-            <div className="px-4 py-2.5 min-h-[60px] flex items-center gap-3 max-w-4xl mx-auto w-full">
+            <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
               <button
                 type="button"
                 onClick={() => handleSelectTopic(null)}
@@ -370,7 +370,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full space-y-3">
+          <main className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-28 md:pb-8 max-w-6xl mx-auto w-full space-y-3">
             <div className="flex items-center justify-between px-0.5">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Sub-Topics ({activeSubTopics.length})
@@ -383,7 +383,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               )}
             </div>
 
-            <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+            <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
               {activeSubTopics.map((subTopic, idx) => {
                 const isSubLocked =
                   vipEnabled &&
@@ -488,7 +488,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     return (
       <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26]" id="topics-explorer">
         <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-          <div className="px-4 py-2.5 min-h-[60px] flex items-center gap-3 max-w-4xl mx-auto w-full">
+          <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
               onClick={() => {
@@ -511,8 +511,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+        <main className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-28 md:pb-8 max-w-6xl mx-auto w-full">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
             {[...(activeChapter.topics || [])]
               .sort((a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || ""))
               .map((topic, idx) => (
@@ -546,7 +546,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     return (
       <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26]" id="subject-chapters">
         <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-          <div className="px-4 py-2.5 min-h-[60px] flex items-center gap-3 max-w-4xl mx-auto w-full">
+          <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
               onClick={() => {
@@ -569,8 +569,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+        <main className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-28 md:pb-8 max-w-6xl mx-auto w-full">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
               const chQuestionCount =
@@ -648,7 +648,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26]" id="all-subjects">
       <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="max-w-4xl mx-auto w-full px-3.5 sm:px-4 py-2.5 space-y-2.5">
+        <div className="max-w-6xl mx-auto w-full px-3.5 sm:px-4 lg:px-8 py-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -686,10 +686,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto px-4 pt-5 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
+      <main className="flex-1 overflow-y-auto px-4 lg:px-8 pt-5 pb-28 md:pb-8 max-w-6xl mx-auto w-full">
         {/* Topic landing intro for /topics/:slug (web only, null otherwise) */}
         <SeoLandingStrip className="mb-3" />
-        <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
               type="button"
@@ -1408,7 +1408,7 @@ function TopicDetailView({
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#0F0A1E]" id="topic-detail-view">
       {/* Institutional Academic Header */}
       <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-xl border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
+        <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
@@ -1471,7 +1471,7 @@ function TopicDetailView({
       </header>
 
       {/* Main Institutional Exam Module Canvas */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl mx-auto w-full pb-36 md:pb-16">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 space-y-4 max-w-6xl mx-auto w-full pb-36 md:pb-16">
         {/* 1. INSTITUTIONAL COURSE / TEST SERIES HEADER CARD */}
         <section className="rounded-[20px] overflow-hidden bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
           {/* Top Institutional Header */}

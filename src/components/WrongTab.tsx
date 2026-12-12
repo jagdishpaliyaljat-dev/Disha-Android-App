@@ -633,7 +633,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] overflow-y-auto pb-28 md:pb-8 select-none">
       {/* Header */}
       <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 py-2.5 min-h-[60px] flex items-center justify-between max-w-4xl mx-auto w-full">
+        <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#A78BFA]" />
@@ -668,7 +668,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         </div>
       </header>
 
-      <main className="p-4 space-y-4 max-w-4xl mx-auto w-full">
+      <main className="p-4 lg:px-8 space-y-4 max-w-6xl mx-auto w-full">
         {/* Top Summary CTA Cards: Mistakes & Bookmarked */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {/* Bookmarked Questions Quick Card */}

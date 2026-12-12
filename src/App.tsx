@@ -3799,13 +3799,13 @@ function AppContent({
 
       {/* Desktop Top Navigation Header */}
       <OverlayErrorBoundary viewName="Desktop Navigation Header" fallbackComponent={null}>
-        <header className="hidden md:block sticky top-0 z-40 bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <header className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-[#130E26]/90 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
             {/* Brand Logo */}
             <button
               type="button"
               onClick={() => handleDesktopNavigateTab('home')}
-              className="flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.02] shrink-0 min-h-[44px] px-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.02] shrink-0 min-h-[44px] px-1 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Disha PYQ Home"
             >
               <AppLogo size="sm" variant="horizontal" showTagline={false} />
@@ -3833,7 +3833,7 @@ function AppContent({
                       handleDesktopNavigateTab(item.id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-[14px] text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-[background-color,border-color,box-shadow] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                       isActive
                         ? 'bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#221B3E]'
@@ -3851,7 +3851,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('wrong')}
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   activeTab === 'wrong'
                     ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
                     : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
@@ -3865,7 +3865,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analyzer')}
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   isExamAnalyzerOpen || activeTab === 'analyzer'
                     ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
                     : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
@@ -3879,7 +3879,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analytics')}
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   activeTab === 'analytics'
                     ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
                     : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
@@ -3894,7 +3894,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => handleDesktopNavigateTab('admin')}
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     activeTab === 'admin'
                       ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
                       : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
@@ -3909,7 +3909,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => setIsGlobalSearchOpen(true)}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Search"
                 title="Global Search (Ctrl+K)"
               >
@@ -3919,7 +3919,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('notifications')}
-                className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="relative w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Notifications"
                 title="Notifications"
               >
@@ -3932,7 +3932,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={handleCycleTheme}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-[#A78BFA] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-[#A78BFA] active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label={!settings.darkMode ? 'Light Mode' : !settings.amoledBlack ? 'Charcoal Dark' : 'AMOLED Black'}
                 title={!settings.darkMode ? 'Light Mode (Tap for Charcoal Dark)' : !settings.amoledBlack ? 'Charcoal Dark (Tap for AMOLED Black)' : 'AMOLED Black (Tap for Light)'}
               >
@@ -3949,7 +3949,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => setIsLoginOpen(true)}
-                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-[14px] bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold shadow-xs transition-[background-color,transform,box-shadow] active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -3958,7 +3958,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => handleDesktopNavigateTab('profile')}
-                  className="w-11 h-11 rounded-full ring-2 ring-[#7045D8]/50 hover:ring-[#7045D8] flex items-center justify-center overflow-hidden active:scale-95 transition-all cursor-pointer bg-slate-100 dark:bg-[#241D48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-11 h-11 rounded-full ring-2 ring-[#7045D8]/50 hover:ring-[#7045D8] flex items-center justify-center overflow-hidden active:scale-95 transition-[transform,box-shadow] cursor-pointer bg-slate-100 dark:bg-[#241D48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   aria-label="Profile"
                   title={userProfile?.name || 'User Profile'}
                 >

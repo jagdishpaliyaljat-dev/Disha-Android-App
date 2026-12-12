@@ -1119,7 +1119,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
+          <div className="px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
             {/* Left: Menu trigger + context */}
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -1245,7 +1245,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         <AdminQuotaAlert />
 
         {/* MAIN SCROLLABLE CONTENT */}
-        <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+        <main className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
           <div className="max-w-6xl mx-auto space-y-5">
 
             {/* ============================================================== */}

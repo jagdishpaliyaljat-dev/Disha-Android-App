@@ -318,7 +318,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       id="pyq-vault-view"
     >
       <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-3 sm:px-4 py-2.5 sm:py-3 min-h-[56px] sm:min-h-[64px] flex items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full">
+        <div className="px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3 min-h-[56px] sm:min-h-[64px] flex items-center justify-between gap-2.5 sm:gap-3 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {(onBack || onNavigateTab) && (
               <button
@@ -360,7 +360,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       </header>
 
       {/* MAIN CONTENT CONTAINER */}
-      <main className="p-3 sm:p-5 space-y-3 sm:space-y-4 max-w-5xl mx-auto w-full">
+      <main className="p-3 sm:p-5 lg:px-8 space-y-3 sm:space-y-4 max-w-6xl mx-auto w-full">
         {/* Exam landing intro for /exam/:slug (web only, null otherwise) */}
         <SeoLandingStrip />
         {/* COMPACT EXAM FILTER */}
@@ -428,7 +428,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
           </div>
         ) : (
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
             initial="hidden"
             animate="show"
           >

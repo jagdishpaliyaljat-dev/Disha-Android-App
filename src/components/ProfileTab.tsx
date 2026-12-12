@@ -415,7 +415,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
       <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="min-h-[56px] sm:min-h-[60px] px-3 sm:px-6 py-2.5 max-w-2xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="min-h-[56px] sm:min-h-[60px] px-3 sm:px-6 lg:px-8 py-2.5 max-w-4xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -462,7 +462,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT CONTAINER (PRIORITIZED ARCHITECTURE)
       ───────────────────────────────────────────────────────────── */}
-      <main className="px-4 sm:px-6 pt-4 space-y-5 max-w-2xl mx-auto w-full">
+      <main className="px-4 sm:px-6 lg:px-8 pt-4 space-y-5 max-w-4xl mx-auto w-full">
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"

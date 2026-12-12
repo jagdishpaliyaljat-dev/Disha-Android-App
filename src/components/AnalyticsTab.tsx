@@ -387,7 +387,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
     <div className="min-h-full bg-[#F8FAFC] dark:bg-[#130E26] pb-28">
       {/* VIP Gate Banner (only if VIP program is ON and user lacks access) */}
       {vipEnabled && !analyticsAccess.allowed && (
-        <div className="max-w-4xl mx-auto px-4 pt-3">
+        <div className="max-w-6xl mx-auto px-4 lg:px-8 pt-3">
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <Lock className="w-4 h-4 text-amber-500 shrink-0" />
@@ -413,7 +413,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
       {/* Minimalist Sticky Header */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#31275E]">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -448,7 +448,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         </div>
 
         {/* 3-Column Segmented Nav */}
-        <div className="max-w-4xl mx-auto px-4 pb-2.5">
+        <div className="max-w-6xl mx-auto px-4 lg:px-8 pb-2.5">
           <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#1B1536] rounded-xl">
             {[
               { id: "overview" as const, label: "Summary" },
@@ -478,7 +478,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+      <main className="max-w-6xl mx-auto px-4 lg:px-8 pt-4 space-y-4">
         {/* TAB 1: PERFORMANCE SUMMARY */}
         {activeTab === "overview" && (
           <>

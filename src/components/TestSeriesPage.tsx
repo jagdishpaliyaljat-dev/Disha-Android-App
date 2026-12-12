@@ -278,7 +278,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
     >
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
       {coachingId && examId && seriesId ? (
-        <div className="w-full max-w-4xl mx-auto p-3.5 sm:p-4 space-y-4">
+        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
           <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -371,7 +371,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
-        <div className="w-full max-w-4xl mx-auto p-3.5 sm:p-4 space-y-4">
+        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
           <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -438,7 +438,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
-        <div className="w-full max-w-4xl mx-auto p-3.5 sm:p-4 space-y-4">
+        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
           <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -505,7 +505,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
-        <div className="w-full max-w-4xl mx-auto p-3.5 sm:p-4 space-y-4">
+        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
           <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               {(onBack || onNavigateTab) && (

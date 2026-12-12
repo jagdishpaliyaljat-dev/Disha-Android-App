@@ -373,7 +373,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       </header>
 
       {/* MAIN CONTENT CANVAS */}
-      <main className="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 space-y-3.5 sm:space-y-4 pb-32 md:pb-10 select-none">
+      <main className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 space-y-3.5 sm:space-y-4 pb-32 md:pb-10 select-none">
         {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
         {!isNativePlatform() && (
           <div className="px-0.5">
