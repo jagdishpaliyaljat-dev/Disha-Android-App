@@ -502,14 +502,128 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       }
     }
 
-    // Hydrate directly from Supabase if configured or incomplete (< 5000 questions)
+    // Hydrate curriculum hierarchy from Cloudflare R2 CDN (primary student source, zero Supabase reads)
+    if (
+      storeSaveGeneration === hydrationStartGeneration &&
+      ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
+    ) {
+      try {
+        const { fetchR2Curriculum } = await import("./r2CurriculumLoader");
+        const r2 = await fetchR2Curriculum();
+        if (storeSaveGeneration !== hydrationStartGeneration) {
+          return Object.assign({}, inMemoryQuestionsStore, {
+            __restoredFromIdb: restored,
+            __restoredQuestionCount: restoredCount,
+          });
+        }
+        if (r2 && Array.isArray(r2.subjects) && r2.subjects.length > 0) {
+          const current = inMemoryQuestionsStore;
+          const deletedSubTopSet = new Set(current.deletedSubTopicIds || []);
+          const r2Subjects: Subject[] = (r2.subjects || []).map((s: any) => ({
+            id: s.id,
+            name: s.name,
+            hindiName: s.hindi_name || s.name,
+            description: s.description || "",
+            icon: s.icon || "book",
+            color: s.color || "#8B1E3F",
+            order: s.order_index || 0,
+            isUserAdded: false,
+            isPremium: s.is_premium === true,
+          }));
+          const r2Chapters: Chapter[] = (r2.chapters || []).map((c: any) => ({
+            id: c.id,
+            subjectId: c.subject_id,
+            title: c.name,
+            hindiTitle: c.hindi_name || c.name,
+            number: c.order_index || 0,
+            topics: [],
+            isUserAdded: false,
+            isPremium: c.is_premium === true,
+          }));
+          const r2Topics: Topic[] = (r2.topics || []).map((t: any) => ({
+            id: t.id,
+            chapterId: t.chapter_id,
+            subjectId: t.subject_id,
+            title: t.name,
+            hindiTitle: t.hindi_name || t.name,
+            number: t.order_index || 0,
+            questions: [],
+            isUserAdded: false,
+            isPremium: t.is_premium === true,
+          }));
+          const r2SubTopics: SubTopic[] = (r2.subtopics || [])
+            .filter((st: any) => st && st.id && !deletedSubTopSet.has(st.id))
+            .map((st: any) => ({
+              id: st.id,
+              topicId: st.topic_id,
+              chapterId: st.chapter_id,
+              subjectId: st.subject_id,
+              title: st.name,
+              hindiTitle: st.hindi_name || st.name,
+              number: st.order_index || 0,
+              questions: [],
+              isUserAdded: false,
+              syncStatus: "synced" as const,
+              isPremium: st.is_premium === true,
+            }));
+
+          const mergeById = <T extends { id: string; isUserAdded?: boolean; syncStatus?: string }>(
+            server: T[],
+            local: T[] | undefined,
+            deletedSet: Set<string>
+          ): T[] => {
+            const serverIds = new Set(server.map((s) => s.id));
+            const userAdded = (local || []).filter(
+              (item) =>
+                item &&
+                item.id &&
+                !deletedSet.has(item.id) &&
+                (item.isUserAdded || item.syncStatus === "pending") &&
+                !serverIds.has(item.id)
+            );
+            return [...server, ...userAdded];
+          };
+
+          inMemoryQuestionsStore = {
+            ...current,
+            customSubjects: mergeById(r2Subjects, current.customSubjects, new Set(current.deletedSubjectIds || [])),
+            customChapters: mergeById(r2Chapters, current.customChapters, new Set(current.deletedChapterIds || [])),
+            customTopics: mergeById(r2Topics, current.customTopics, new Set(current.deletedTopicIds || [])),
+            customSubTopics: mergeById(r2SubTopics, current.customSubTopics, deletedSubTopSet),
+          };
+          isMemoryStoreHydrated = true;
+          restored = true;
+          restoredCount = Math.max(
+            restoredCount,
+            inMemoryQuestionsStore.cloudCacheQuestions.length + inMemoryQuestionsStore.customQuestions.length
+          );
+
+          const { saveCachedCurriculum } = await import("./indexedDbCache");
+          await saveCachedCurriculum(
+            inMemoryQuestionsStore.customSubjects || [],
+            inMemoryQuestionsStore.customChapters || [],
+            inMemoryQuestionsStore.customTopics || [],
+            undefined,
+            undefined,
+            inMemoryQuestionsStore.customSubTopics || []
+          ).catch(() => {});
+
+          dispatchStoreUpdated(inMemoryQuestionsStore);
+        }
+      } catch (r2Err) {
+        console.warn("[QuestionsStorage] R2 curriculum hydration notice:", r2Err);
+      }
+    }
+
+    // Hydrate directly from Supabase only for admins (student reads are served by R2/local cache)
     if (
       storeSaveGeneration === hydrationStartGeneration &&
       ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
     ) {
       try {
         const { isSupabaseConfigured } = await import("../lib/supabase");
-        if (isSupabaseConfigured()) {
+        const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
+        if (isSupabaseConfigured() && isUserAdmin(loadUserProfile())) {
           const { fetchFullAuthoritativeCurriculum } = await import("./supabaseSyncService");
           const curriculumRes: any = await fetchFullAuthoritativeCurriculum({ force: true });
           if (storeSaveGeneration !== hydrationStartGeneration) {
@@ -3113,7 +3227,23 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
     console.warn("IndexedDB topic question fetch fallback:", e);
   }
 
-  // 4. Check Supabase (quota-free PostgreSQL)
+  // 4. Check Cloudflare R2 CDN topic chunk (primary student MCQ source)
+  try {
+    const { fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
+    const r2Qs = await fetchR2TopicQuestions(topicId);
+    if (r2Qs && r2Qs.length > 0) {
+      const normalized = r2Qs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+      if (normalized.length > 0) {
+        mergeQuestionsIntoStore(normalized);
+        saveCachedQuestionBundle(topicId, normalized).catch(() => {});
+        return deduplicateQuestions(normalized);
+      }
+    }
+  } catch (e) {
+    console.warn("R2 topic question fetch fallback:", e);
+  }
+
+  // 5. Check Supabase (quota-free PostgreSQL) as last resort
   try {
     const { isSupabaseConfigured } = await import("../lib/supabase");
     if (isSupabaseConfigured()) {
@@ -3130,6 +3260,35 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
   }
 
   return [];
+}
+
+/**
+ * Normalizes a raw Cloudflare R2 / Supabase question row (snake_case) into the app Question shape.
+ */
+export function normalizeR2QuestionRow(q: any): Question {
+  const raw = q && q.data && typeof q.data === "object" ? { ...q, ...q.data } : q || {};
+  const subtopicId = raw.subtopicId || raw.subtopic_id;
+  return {
+    id: raw.id,
+    text: raw.text || raw.question || "",
+    options: Array.isArray(raw.options) ? raw.options : [],
+    correctIndex:
+      typeof raw.correctIndex === "number"
+        ? raw.correctIndex
+        : typeof raw.correct_answer === "number"
+        ? raw.correct_answer
+        : parseInt(raw.correct_answer, 10) || 0,
+    explanation: raw.explanation || "",
+    subjectId: raw.subjectId || raw.subject_id,
+    chapterId: raw.chapterId || raw.chapter_id,
+    topicId: raw.topicId || raw.topic_id,
+    ...(subtopicId ? { subtopicId } : {}),
+    exam: raw.exam,
+    year: raw.year,
+    difficulty: raw.difficulty || raw.level || "medium",
+    isUserAdded: false,
+    updatedAt: raw.updatedAt || raw.updated_at || raw.created_at,
+  } as Question;
 }
 
 /**
@@ -3171,7 +3330,22 @@ export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promis
     console.warn("IndexedDB subtopic question fetch fallback:", e);
   }
 
-  // 3. Check Supabase (with graceful fallback to topic fetch if fetchQuestionsBySubTopic is not yet present)
+  // 3. Check Cloudflare R2 CDN (resolve subtopic -> parent topic from curriculum.json, then filter)
+  try {
+    const { fetchR2QuestionsBySubTopic } = await import("./r2CurriculumLoader");
+    const r2SubQs = await fetchR2QuestionsBySubTopic(subtopicId);
+    if (r2SubQs && r2SubQs.length > 0) {
+      const normalized = r2SubQs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+      if (normalized.length > 0) {
+        mergeQuestionsIntoStore(normalized);
+        return deduplicateQuestions(normalized);
+      }
+    }
+  } catch (e) {
+    console.warn("R2 subtopic question fetch fallback:", e);
+  }
+
+  // 4. Check Supabase (with graceful fallback to topic fetch if fetchQuestionsBySubTopic is not yet present)
   try {
     const { isSupabaseConfigured } = await import("../lib/supabase");
     if (isSupabaseConfigured()) {
@@ -3218,7 +3392,20 @@ export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promis
 export async function fetchChapterQuestionsOnDemand(chapterId: string): Promise<Question[]> {
   if (!chapterId) return [];
 
-  // 1. First attempt high-speed single-query indexed fetch from Supabase/IDB
+  // 1. Aggregate topic-by-topic from local cache / Cloudflare R2 first (zero Supabase reads)
+  const store = loadUserQuestionsStore();
+  const chapters = getCombinedChapters(store);
+  const targetChapter = chapters.find((ch) => ch.id === chapterId);
+  if (targetChapter) {
+    const topicIds = (targetChapter.topics || []).map((t) => t.id);
+    const results = await Promise.all(topicIds.map((tid) => fetchTopicQuestionsOnDemand(tid)));
+    const allQs = results.flat();
+    if (allQs.length > 0) {
+      return deduplicateQuestions(allQs);
+    }
+  }
+
+  // 2. Last resort: single indexed Supabase chapter query
   try {
     const { fetchQuestionsByChapter } = await import("./supabaseSyncService");
     const chapterQs = await fetchQuestionsByChapter(chapterId);
@@ -3226,18 +3413,9 @@ export async function fetchChapterQuestionsOnDemand(chapterId: string): Promise<
       return deduplicateQuestions(chapterQs);
     }
   } catch (e) {
-    console.warn("[questionsStorage] fetchQuestionsByChapter fallback to topics:", e);
+    console.warn("[questionsStorage] fetchQuestionsByChapter fallback failed:", e);
   }
 
-  // 2. Fallback to topic-by-topic aggregation if chapter query returns empty
-  const store = loadUserQuestionsStore();
-  const chapters = getCombinedChapters(store);
-  const targetChapter = chapters.find((ch) => ch.id === chapterId);
-  if (!targetChapter) return [];
-
-  const topicIds = (targetChapter.topics || []).map((t) => t.id);
-  const results = await Promise.all(topicIds.map((tid) => fetchTopicQuestionsOnDemand(tid)));
-  const allQs = results.flat();
-  return deduplicateQuestions(allQs);
+  return [];
 }
 

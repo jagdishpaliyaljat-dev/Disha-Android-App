@@ -402,6 +402,18 @@ Explanation: Missing all options.`;
 
   describe('4. Multi-Device, Cache Invalidation & Force Refresh', () => {
     test('P6-4A: fetchSubjects with forceRefresh: true triggers authoritative reconciliation', async () => {
+      // Supabase curriculum sync is admin-only now (students read local cache + Cloudflare R2),
+      // so seed an admin profile — forceRefresh must still reconcile for admins.
+      const { saveUserProfile, loadUserProfile, clearUserProfile } = await import('../src/utils/userProfileStorage');
+      const prevProfile = loadUserProfile();
+      saveUserProfile({
+        id: 'admin-test-uuid-0001',
+        email: 'jagdishpaliyaljat@gmail.com',
+        name: 'Test Admin',
+        role: 'admin',
+        createdAt: new Date().toISOString(),
+      } as any);
+
       // Mock Supabase returning updated server subjects
       const originalFrom = supabase.from;
       // @ts-ignore
@@ -426,6 +438,8 @@ Explanation: Missing all options.`;
         expect(stored?.hindiName).toBe('ताज़ा विषय');
       } finally {
         supabase.from = originalFrom;
+        if (prevProfile) saveUserProfile(prevProfile);
+        else clearUserProfile();
       }
     });
   });

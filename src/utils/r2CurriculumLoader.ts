@@ -67,3 +67,59 @@ export async function fetchR2TopicQuestions(topicId: string): Promise<any[] | nu
   );
   return Array.isArray(data?.questions) ? data.questions : null;
 }
+
+// R2 stores questions by topic, not subtopic. Resolve subtopic -> parent topic
+// from curriculum.json, then fetch the topic chunk and filter by subtopic_id.
+const R2_CURRICULUM_CACHE_TTL_MS = 5 * 60 * 1000;
+let r2CurriculumCache: {
+  subjects: any[];
+  chapters: any[];
+  topics: any[];
+  subtopics: any[];
+  subtopicToTopicMap: Map<string, string>;
+  fetchedAt: number;
+} | null = null;
+
+async function loadR2CurriculumForMapping(): Promise<{
+  subtopicToTopicMap: Map<string, string>;
+} | null> {
+  if (r2CurriculumCache && Date.now() - r2CurriculumCache.fetchedAt < R2_CURRICULUM_CACHE_TTL_MS) {
+    return { subtopicToTopicMap: r2CurriculumCache.subtopicToTopicMap };
+  }
+  const curriculum = await fetchR2Curriculum();
+  if (!curriculum) return null;
+
+  const subtopicToTopicMap = new Map<string, string>();
+  for (const st of curriculum.subtopics || []) {
+    if (st.id && st.topic_id) {
+      subtopicToTopicMap.set(st.id, st.topic_id);
+    }
+  }
+
+  r2CurriculumCache = {
+    ...curriculum,
+    subtopicToTopicMap,
+    fetchedAt: Date.now(),
+  };
+  return { subtopicToTopicMap };
+}
+
+export async function fetchR2QuestionsBySubTopic(subtopicId: string): Promise<any[] | null> {
+  if (!subtopicId) return null;
+  
+  const mapping = await loadR2CurriculumForMapping();
+  if (!mapping) return null;
+  
+  const topicId = mapping.subtopicToTopicMap.get(subtopicId);
+  if (!topicId) return null;
+  
+  const topicQuestions = await fetchR2TopicQuestions(topicId);
+  if (!topicQuestions) return null;
+  
+  // Filter questions by subtopic_id
+  return topicQuestions.filter((q: any) => q.subtopic_id === subtopicId);
+}
+
+export function clearR2CurriculumCache(): void {
+  r2CurriculumCache = null;
+}

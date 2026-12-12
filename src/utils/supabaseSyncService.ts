@@ -44,6 +44,19 @@ const inFlightTopicFetches = new Map<string, Promise<Question[]>>();
 const inFlightSubTopicFetches = new Map<string, Promise<Question[]>>();
 const inFlightChapterFetches = new Map<string, Promise<Question[]>>();
 
+/**
+ * Students read curriculum/MCQs from the local cache + Cloudflare R2 CDN.
+ * Direct Supabase curriculum pulls stay available to admins and explicit admin actions only.
+ */
+async function isAdminUser(): Promise<boolean> {
+  try {
+    const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
+    return isUserAdmin(loadUserProfile());
+  } catch {
+    return false;
+  }
+}
+
 function mapServerSubTopicRow(st: any, questionCount = 0): SubTopic {
   return {
     id: st.id,
@@ -659,8 +672,9 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
 
 export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promise<Subject[]> {
   await openLocalDatabase();
+  const admin = await isAdminUser();
 
-  if (options?.forceRefresh && isSupabaseConfigured()) {
+  if (options?.forceRefresh && isSupabaseConfigured() && admin) {
     await syncCurriculumAuthoritative({ force: true }).catch(() => {});
     const refreshed = await idbGetAll<Subject>(STORES.SUBJECTS);
     return refreshed.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -668,13 +682,13 @@ export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promi
 
   const localSubjects = await idbGetAll<Subject>(STORES.SUBJECTS);
   if (localSubjects.length > 0) {
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured() && admin) {
       syncCurriculumAuthoritative().catch(() => {});
     }
     return localSubjects.sort((a, b) => (a.order || 0) - (b.order || 0));
   }
 
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !admin) {
     return localSubjects;
   }
 
@@ -690,8 +704,9 @@ export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promi
 
 export async function fetchChapters(subjectId?: string, options?: { forceRefresh?: boolean }): Promise<Chapter[]> {
   await openLocalDatabase();
+  const admin = await isAdminUser();
 
-  if (options?.forceRefresh && isSupabaseConfigured()) {
+  if (options?.forceRefresh && isSupabaseConfigured() && admin) {
     await syncCurriculumAuthoritative({ force: true }).catch(() => {});
     const local = await idbGetAll<Chapter>(STORES.CHAPTERS);
     const filtered = subjectId ? local.filter(c => c.subjectId === subjectId) : local;
@@ -701,13 +716,13 @@ export async function fetchChapters(subjectId?: string, options?: { forceRefresh
   const localChapters = await idbGetAll<Chapter>(STORES.CHAPTERS);
   const filtered = subjectId ? localChapters.filter(c => c.subjectId === subjectId) : localChapters;
   if (filtered.length > 0) {
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured() && admin) {
       syncCurriculumAuthoritative().catch(() => {});
     }
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
   }
 
-  if (!isSupabaseConfigured()) return filtered;
+  if (!isSupabaseConfigured() || !admin) return filtered;
 
   try {
     await syncCurriculumAuthoritative();
@@ -722,8 +737,9 @@ export async function fetchChapters(subjectId?: string, options?: { forceRefresh
 
 export async function fetchTopics(chapterId?: string, options?: { forceRefresh?: boolean }): Promise<Topic[]> {
   await openLocalDatabase();
+  const admin = await isAdminUser();
 
-  if (options?.forceRefresh && isSupabaseConfigured()) {
+  if (options?.forceRefresh && isSupabaseConfigured() && admin) {
     await syncCurriculumAuthoritative({ force: true }).catch(() => {});
     const local = await idbGetAll<Topic>(STORES.TOPICS);
     const filtered = chapterId ? local.filter(t => t.chapterId === chapterId) : local;
@@ -733,13 +749,13 @@ export async function fetchTopics(chapterId?: string, options?: { forceRefresh?:
   const localTopics = await idbGetAll<Topic>(STORES.TOPICS);
   const filtered = chapterId ? localTopics.filter(t => t.chapterId === chapterId) : localTopics;
   if (filtered.length > 0) {
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured() && admin) {
       syncCurriculumAuthoritative().catch(() => {});
     }
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
   }
 
-  if (!isSupabaseConfigured()) return filtered;
+  if (!isSupabaseConfigured() || !admin) return filtered;
 
   try {
     await syncCurriculumAuthoritative();

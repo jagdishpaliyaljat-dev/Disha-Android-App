@@ -222,13 +222,16 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
 
       if (extraQs.length === 0) {
         try {
-          const { fetchQuestionsBySubTopic } = await import("../utils/supabaseSyncService");
-          const fromSb = await fetchQuestionsBySubTopic(activeSubTopic.id);
-          if (fromSb && fromSb.length > 0) {
-            extraQs = fromSb;
+          const [{ fetchR2QuestionsBySubTopic }, { normalizeR2QuestionRow }] = await Promise.all([
+            import("../utils/r2CurriculumLoader"),
+            import("../utils/questionsStorage"),
+          ]);
+          const fromR2 = await fetchR2QuestionsBySubTopic(activeSubTopic.id);
+          if (fromR2 && fromR2.length > 0) {
+            extraQs = scopeFilter(fromR2.map(normalizeR2QuestionRow));
           }
         } catch (e) {
-          console.error("Failed to fetch Supabase questions for sub-topic in chapter detail view", e);
+          console.error("Failed to fetch R2 questions for sub-topic in chapter detail view", e);
         }
       }
 
@@ -264,13 +267,16 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
 
       if (extraQs.length === 0) {
         try {
-          const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
-          const fromSb = await fetchQuestionsByTopic(topic.id);
-          if (fromSb && fromSb.length > 0) {
-            extraQs = scopeFilter(fromSb);
+          const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow }] = await Promise.all([
+            import("../utils/r2CurriculumLoader"),
+            import("../utils/questionsStorage"),
+          ]);
+          const fromR2 = await fetchR2TopicQuestions(topic.id);
+          if (fromR2 && fromR2.length > 0) {
+            extraQs = scopeFilter(fromR2.map(normalizeR2QuestionRow));
           }
         } catch (e) {
-          console.error("Failed to fetch Supabase questions for topic in chapter detail view", e);
+          console.error("Failed to fetch R2 questions for topic in chapter detail view", e);
         }
       }
 

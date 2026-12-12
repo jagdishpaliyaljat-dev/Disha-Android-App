@@ -2,7 +2,7 @@
 /**
  * Zero-dependency Cloudflare R2 Curriculum & Topic-wise MCQ Exporter/Uploader.
  *
- * Required env vars (in .env or shell):
+ * Required env vars (in .env.local/.env or shell; R2_* only needed for live upload, not DRY_RUN):
  *   R2_ACCOUNT_ID         - Cloudflare Account ID
  *   R2_ACCESS_KEY_ID      - R2 S3 API Access Key ID
  *   R2_SECRET_ACCESS_KEY  - R2 S3 API Secret Access Key
@@ -19,8 +19,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-function loadDotEnv() {
-  const envPath = path.resolve(process.cwd(), '.env');
+function loadDotEnvFile(fileName) {
+  const envPath = path.resolve(process.cwd(), fileName);
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
@@ -37,6 +37,13 @@ function loadDotEnv() {
       process.env[key] = val;
     }
   }
+}
+
+function loadDotEnv() {
+  // Project convention is .env.local (see .env.example); fall back to .env.
+  // Shell/environment values always win over file values.
+  loadDotEnvFile('.env.local');
+  loadDotEnvFile('.env');
 }
 
 loadDotEnv();
@@ -174,6 +181,22 @@ async function fetchAllQuestions() {
   return all;
 }
 
+async function fetchAllRestRows(table, select = '*') {
+  const all = [];
+  const pageSize = 800;
+  let offset = 0;
+  while (true) {
+    const rows = await fetchSupabaseRest(
+      `${table}?select=${select}&order=id.asc&offset=${offset}&limit=${pageSize}`
+    );
+    if (!Array.isArray(rows) || rows.length === 0) break;
+    all.push(...rows);
+    if (rows.length < pageSize) break;
+    offset += pageSize;
+  }
+  return all;
+}
+
 async function main() {
   if (!DRY_RUN && (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME)) {
     console.error('Missing R2 credentials. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME in .env (or use DRY_RUN=1).');
@@ -182,10 +205,10 @@ async function main() {
 
   console.log('[R2 Sync] Fetching curriculum metadata from Supabase...');
   const [subjects, chapters, topics, subtopics] = await Promise.all([
-    fetchSupabaseRest('subjects?select=*&order=id.asc'),
-    fetchSupabaseRest('chapters?select=*&order=id.asc'),
-    fetchSupabaseRest('topics?select=*&order=id.asc'),
-    fetchSupabaseRest('subtopics?select=*&order=id.asc').catch(() => []),
+    fetchAllRestRows('subjects'),
+    fetchAllRestRows('chapters'),
+    fetchAllRestRows('topics'),
+    fetchAllRestRows('subtopics').catch(() => []),
   ]);
 
   console.log('[R2 Sync] Fetching verified questions...');
@@ -236,6 +259,7 @@ async function main() {
   await uploadToR2('manifest.json', manifestPayload, 'public, max-age=60, stale-while-revalidate=300');
 
   console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + curriculum.json + manifest.json.`);
+  console.log('[R2 Sync] Students fetch these files from VITE_CURRICULUM_CDN_URL (bucket public r2.dev / custom domain).');
 }
 
 main().catch((err) => {

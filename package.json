@@ -12,6 +12,8 @@
     "seed:supabase": "node scripts/seed_supabase.mjs",
     "seed:pilot": "node scripts/seed_pilot.mjs",
     "seed:dry-run": "node scripts/seed_pilot.mjs --dry-run",
+    "sync:r2": "node scripts/sync_r2_curriculum.mjs",
+    "sync:r2:dry": "DRY_RUN=1 node scripts/sync_r2_curriculum.mjs",
     "lint": "tsc --noEmit",
     "test": "vitest run --fileParallelism=false --testTimeout=15000",
     "app:sync": "cap sync android",

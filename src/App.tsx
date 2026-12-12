@@ -2793,9 +2793,17 @@ function AppContent({
   }, [isAuthenticated, userProfile?.id]);
 
   // Background fetch of curriculum from Supabase on startup (non-destructive merge, single run)
+  // Admins keep live Supabase sync. Students/guests load curriculum from local cache +
+  // Cloudflare R2 (via questionsStorage hydration) — no full-bank Supabase pull on startup.
   React.useEffect(() => {
     let isSubscribed = true;
     let syncThrottleTimeout: any = null;
+
+    if (!isUserAdmin(loadUserProfile())) {
+      return () => {
+        isSubscribed = false;
+      };
+    }
 
     const syncFromSupabase = async (force: boolean = false) => {
       try {

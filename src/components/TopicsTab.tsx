@@ -1099,13 +1099,16 @@ function TopicDetailView({
 
         if (validQuestions.length === 0) {
           try {
-            const { fetchQuestionsBySubTopic } = await import("../utils/supabaseSyncService");
-            const sbSubQs = await fetchQuestionsBySubTopic(subTopic.id);
-            if (sbSubQs && sbSubQs.length > 0) {
-              validQuestions = sbSubQs.filter(isCompleteQ);
+            const [{ fetchR2QuestionsBySubTopic }, { normalizeR2QuestionRow }] = await Promise.all([
+              import("../utils/r2CurriculumLoader"),
+              import("../utils/questionsStorage"),
+            ]);
+            const r2SubQs = await fetchR2QuestionsBySubTopic(subTopic.id);
+            if (r2SubQs && r2SubQs.length > 0) {
+              validQuestions = r2SubQs.map(normalizeR2QuestionRow).filter(isCompleteQ);
             }
-          } catch (sbErr) {
-            console.warn("[TopicsTab] Supabase sub-topic fetch notice:", sbErr);
+          } catch (r2Err) {
+            console.warn("[TopicsTab] R2 sub-topic fetch notice:", r2Err);
           }
         }
       } else {
@@ -1143,13 +1146,16 @@ function TopicDetailView({
 
         if (validQuestions.length === 0) {
           try {
-            const { fetchQuestionsByTopic } = await import("../utils/supabaseSyncService");
-            const sbQs = await fetchQuestionsByTopic(topic.id);
-            if (sbQs && sbQs.length > 0) {
-              validQuestions = filterQuestionsForScope(sbQs);
+            const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow }] = await Promise.all([
+              import("../utils/r2CurriculumLoader"),
+              import("../utils/questionsStorage"),
+            ]);
+            const r2Qs = await fetchR2TopicQuestions(topic.id);
+            if (r2Qs && r2Qs.length > 0) {
+              validQuestions = filterQuestionsForScope(r2Qs.map(normalizeR2QuestionRow));
             }
-          } catch (sbErr) {
-            console.warn("[TopicsTab] Supabase topic fetch notice:", sbErr);
+          } catch (r2Err) {
+            console.warn("[TopicsTab] R2 topic fetch notice:", r2Err);
           }
         }
       }
