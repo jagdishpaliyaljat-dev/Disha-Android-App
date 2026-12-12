@@ -980,6 +980,7 @@
     "tests/phase8.4-admin-compatibility.test.ts": "cd244cf8e556fdb7918369aac58e4aa7bf29571d15b9548c0e0cd3d75340ceab",
     "tests/phase8_gap_remediation_test.ts": "5fa8afe02ff9c056951f24ad4033ea86b0ebda0e49a8d5e6d142ebfd584d83cd",
     "tests/pilot-import-readiness.test.ts": "4947ccc5f655b86455dcae963b0521ccf7569f51c1741f60f45d9f82deeb70b0",
+    "tests/postgrest-filter.test.ts": "0e6693fb5a053c66e7411c6e67ec97aaf6b0f71a95bcc60e9dfa22ce40a5be94",
     "tests/practice-mcq-submit-and-back.test.tsx": "df899fb5fbd1a9a5503b6c0dd36de621e8eb8ddf6bb65b285498301ddd0481ea",
     "tests/premium-plans-config.test.ts": "20ca7adde62c7c6ad5060d0c290e551cf31a9bf2d00ad6ed6705978d2d851df7",
     "tests/premium-plans-user-e2e.test.tsx": "f5e17f2f124d6fe312e6a6750ba315b3fb72116d23ac03779ff78471e520d5b9",
@@ -1029,7 +1030,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T13:29:10.489Z",
+  "lastSealedAt": "2026-12-12T13:49:59.264Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
