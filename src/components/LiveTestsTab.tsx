@@ -474,6 +474,11 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   <Layers size={13} className="text-amber-500" />
                   <span>Explore Test Series</span>
                 </button>
+                {isAdmin && (
+                  <p className="mt-3.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl px-3 py-2 max-w-xs leading-relaxed">
+                    Admin: कोई Live Test scheduled नहीं है। ऊपर Manage बटन से नया test बनाकर Live स्थिति में publish करें — cloud save सफल होने पर ही students को दिखेगा।
+                  </p>
+                )}
               </div>
             ) : (
               liveAndUpcoming.map((test, index) => {

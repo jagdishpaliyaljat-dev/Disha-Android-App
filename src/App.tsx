@@ -340,6 +340,20 @@ function AppContent({
     const id = "toast_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
     setToasts((prev) => [...prev, { id, type, title, message }]);
   }, []);
+
+  // Surface cloud-save failures for admin-created content (e.g. live test saved only locally)
+  React.useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail || {};
+      addToast(
+        "error",
+        "Cloud save failed",
+        `${detail.title ? `"${detail.title}" ` : ""}सिर्फ़ इस device पर saved है — students को नहीं दिखेगा। Internet / admin permission check करके दोबारा save करें।${detail.message ? ` (${detail.message})` : ""}`
+      );
+    };
+    window.addEventListener("disha_live_test_cloud_warning", handler);
+    return () => window.removeEventListener("disha_live_test_cloud_warning", handler);
+  }, [addToast]);
   
   const {
     handleAddSubject,

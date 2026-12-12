@@ -224,15 +224,41 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
     };
     try {
       let { error } = await supabase.from("live_tests").upsert(upsertRow);
-      if (error && /abort|timed?\s*out/i.test(error.message || "")) {
+      const isTransientError = (err: any) =>
+        /abort|timed?\s*out|fetch|network|429|502|503|504/i.test(`${err?.code || ""} ${err?.message || ""}`);
+      if (error && isTransientError(error)) {
         const retry = await supabase.from("live_tests").upsert(upsertRow);
         error = retry.error;
       }
       if (error) {
         console.error("[LiveTestStorage] Supabase upsert error:", error.message);
+        // Surface cloud-save failures to the admin UI: without this, a test that
+        // only saved locally looks published on this device but students never see it.
+        if (typeof window !== "undefined") {
+          try {
+            window.dispatchEvent(
+              new CustomEvent("disha_live_test_cloud_warning", {
+                detail: { testId: updatedTest.id, title: updatedTest.title, message: error.message },
+              })
+            );
+          } catch {}
+        }
       }
     } catch (e) {
       console.error("[LiveTestStorage] Failed to save live test to Supabase:", e);
+      if (typeof window !== "undefined") {
+        try {
+          window.dispatchEvent(
+            new CustomEvent("disha_live_test_cloud_warning", {
+              detail: {
+                testId: updatedTest.id,
+                title: updatedTest.title,
+                message: e instanceof Error ? e.message : "Cloud save failed",
+              },
+            })
+          );
+        } catch {}
+      }
     }
   }
 

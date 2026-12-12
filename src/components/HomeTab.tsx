@@ -18,6 +18,8 @@ import {
 import { HomeBroadcastBanner } from "./notifications/HomeBroadcastBanner";
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
+import { fetchPublishedArticles } from "../utils/articleStorage";
+import type { NewsArticle } from "../types";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
 import { isNativePlatform } from "../utils/mobileAuthService";
@@ -218,6 +220,21 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   const userName = !isAuthenticated ? "Guest Aspirant" : (currentUserProfile?.name || "Aspirant");
   const isAdmin = isUserAdmin(currentUserProfile);
   const { features, isEnabled } = useAppFeatures();
+
+  const [latestNews, setLatestNews] = useState<NewsArticle[]>([]);
+
+  useEffect(() => {
+    if (!isEnabled("news_articles")) return;
+    let cancelled = false;
+    fetchPublishedArticles()
+      .then((list) => {
+        if (!cancelled && Array.isArray(list)) setLatestNews(list.slice(0, 3));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Master VIP switch is admin-controlled; hide all upsell UI while it is OFF.
   const [vipEnabled, setVipEnabled] = useState<boolean>(() => isVipProgramEnabled());
@@ -607,6 +624,50 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <ChevronRight size={13} />
             </span>
           </button>
+        )}
+
+        {/* Exam News & Guides — latest published guides */}
+        {isEnabled("news_articles") && latestNews.length > 0 && (
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+                <Newspaper className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                <span>Exam News &amp; Guides</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigateTab?.("news")}
+                className="inline-flex items-center gap-0.5 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] cursor-pointer shrink-0"
+              >
+                <span>सभी देखें</span>
+                <ChevronRight size={13} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              {latestNews.map((art) => (
+                <motion.button
+                  key={art.id}
+                  type="button"
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => onNavigateTab?.("news")}
+                  className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 transition-all cursor-pointer group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block px-1.5 py-0.5 rounded bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/15 dark:text-[#A78BFA] text-[9px] font-black uppercase tracking-wider truncate max-w-full">
+                      {art.category || "Exam News"}
+                    </span>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug line-clamp-2 mt-1 font-hindi">
+                      {art.title}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+                      {new Date(art.publishedAt || art.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+                </motion.button>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* 3.5 SMART PRACTICE & EXAM TOOLS */}

@@ -358,7 +358,7 @@
     "seo/outreach-batch-2026-12-07.md": "a2951d62acdd2e2eb0387a1016a7e32f2fe56dee1581218e534547e71b1f458f",
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
-    "src/App.tsx": "34783ed5dc91dc1a6a12cef6a1c82083012c42b7fddf7a4963c26cd25281abbf",
+    "src/App.tsx": "89fca05392fcfb2464b4c2b6a2969a1b9cae8d42a5ff9350e5782f40e5c29e43",
     "src/components/AIImportModal.tsx": "3de2c5fad41a7a7abbbe102fbde8c2859e9797c2a50268a7f6f35979bf7c2429",
     "src/components/AIMessageRenderer.tsx": "0f99608b54828efe25e9907bd342a927ff87a8c40439bc347e50ee6a3b29d63a",
     "src/components/AboutPage.tsx": "ef1a843f7d2e077647cb350a867792fb834c4082bdb48460ed8d1c080540558b",
@@ -389,9 +389,9 @@
     "src/components/FullExamModal.tsx": "71e53cdaf32f1759cf25cd50be7655c3dca76924fb38db4c9c218263d5985040",
     "src/components/GlobalSearchModal.tsx": "e4d46b29c735e7a0e32317c4350653637b358b36e1e4bd319de5ef7ea72ecd1f",
     "src/components/GuestLoginPromptModal.tsx": "b45d4f758e7cbb0db1522d0c46a996ef3e00561f04bf06c335027b65c8282fc0",
-    "src/components/HomeTab.tsx": "77097622955ef8577b6bfe2608b02ee4d52f9776c813cbaf1c310541b9e02935",
+    "src/components/HomeTab.tsx": "e15be18f937b6b126b93c472105f55e107c6e10d4d6a1296ba95f78aafd3f26b",
     "src/components/KeyboardShortcutsModal.tsx": "ed4be652cba4b48b7a55dc9644476fbdc0c14c674c43c0be4ceb3cf028e4b7a7",
-    "src/components/LiveTestsTab.tsx": "0b4cbb5b658c62c7985008473ce3973addc3761ebe3c8a73115522b8fce2da64",
+    "src/components/LiveTestsTab.tsx": "1d14836b71bf7568c43c6223123ab69928bc0828c5ba24199be6282bce0d43af",
     "src/components/LoginPage.tsx": "8ca84fc957b86182f53a2d35bec8bd6786e5070a64ff610758097eb3b7312931",
     "src/components/MCQQuestionBlocks.tsx": "74c6f3c3d6a043ca36fdac313d39d9ffda16360482444cdc293bb3fd6d579148",
     "src/components/MCQSessionModal.tsx": "4ffb124df7a8434b263510609162973ff967a405b99a41463b4c0da1cd0c4674",
@@ -720,7 +720,7 @@
     "src/utils/indexNowService.ts": "99899dd956dc34199ecd255d6f8d5057ddd98e879b67fcafb5703eac5f46ecfa",
     "src/utils/indexedDbCache.ts": "50117ce9873a4fca7610755f4551eeefd46fb0508a7d55d970f3e7f8d16e1515",
     "src/utils/leaderboardManagerService.ts": "fba127d5283097e1605d57779098d6466c1e952b9243d654a2966e86e5981a10",
-    "src/utils/liveTestStorage.ts": "f5642ff665535f174235c0de96ea586bc7a63c8bdcd9dd6661de6a6441954317",
+    "src/utils/liveTestStorage.ts": "809128f46d720487df61558fe687b6211a2452714d0c054b9745dbc24a16758d",
     "src/utils/localDatabaseEngine.ts": "934cf69b3ed5ff121793469a78aa61cbd103edc9be0a2901832cd31bd6577ac0",
     "src/utils/mcqSampleFormats.ts": "2662d76a7c584c413bffd2c3035f4878e66828fbe55fc3e28ba472bcbdb5d09b",
     "src/utils/mobileAuthService.ts": "58d39c7ac68a21943181348384afd2104dd851f5700851369733d41ab58c87d0",
@@ -1026,7 +1026,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T11:28:05.636Z",
+  "lastSealedAt": "2026-12-12T11:54:23.573Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
