@@ -1,0 +1,54 @@
+name: Sync Curriculum to Cloudflare R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (export only, do not upload to R2)"
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-r2
+  cancel-in-progress: false
+
+jobs:
+  sync-r2:
+    name: Export Supabase curriculum to R2 CDN
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Zero-dependency script: reads curriculum + verified questions from
+      # Supabase and uploads curriculum.json / manifest.json / topics/*.json to R2.
+      - name: Sync curriculum to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/sync_r2_curriculum.mjs
+
+      - name: Verify public manifest
+        if: ${{ !inputs.dry_run }}
+        env:
+          CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL }}
+        run: |
+          BASE="${CDN_URL:-https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev}"
+          curl -fsS --max-time 30 "$BASE/manifest.json" | head -c 400
+          echo ""
+          echo "R2 manifest is live at $BASE/manifest.json"
