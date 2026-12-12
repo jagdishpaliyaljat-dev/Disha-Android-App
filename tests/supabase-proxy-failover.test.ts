@@ -112,4 +112,114 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
     expect(JSON.parse(Buffer.from(resState.body).toString('utf8'))).toEqual({ error: 'invalid_grant' });
     expect(resState.headers['Access-Control-Allow-Origin']).toBe('https://dishapyq.online');
   });
+
+  // Regression: the Vercel rewrite /sb/:path* -> /api/sb?__sbpath=:path*
+  // leaks the captured path as a bare query key ("rest/v1/...": "").
+  // Forwarding it made PostgREST return PGRST100 "failed to parse filter
+  // (rest/v1/broadcast_notifications)", breaking admin broadcast sends
+  // whenever the app fell back to the /sb proxy.
+  test('api/sb.js drops the leaked rewrite path key from REST requests', async () => {
+    const mockFetch = vi.fn(async (url: string, opts: any) => {
+      expect(url).toBe(
+        'https://eaidivceejkdqsshlraj.supabase.co/rest/v1/broadcast_notifications?is_active=eq.true&order=created_at.desc&limit=50',
+      );
+      expect(opts.method).toBe('GET');
+      return new Response(JSON.stringify([{ id: 'bcast_1' }]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    globalThis.fetch = mockFetch as typeof fetch;
+
+    const req: any = {
+      method: 'GET',
+      headers: {
+        origin: 'https://dishapyq.online',
+        apikey: 'test-key',
+        authorization: 'Bearer test-key',
+      },
+      query: {
+        __sbpath: 'rest/v1/broadcast_notifications',
+        'rest/v1/broadcast_notifications': '',
+        is_active: 'eq.true',
+        order: 'created_at.desc',
+        limit: '50',
+      },
+    };
+
+    const resState: any = { statusCode: 200, headers: {}, body: null };
+    const res: any = {
+      setHeader: (k: string, v: string) => {
+        resState.headers[k] = v;
+      },
+      status: (code: number) => {
+        resState.statusCode = code;
+        return res;
+      },
+      send: (buf: any) => {
+        resState.body = buf;
+        return res;
+      },
+      json: (obj: any) => {
+        resState.body = obj;
+        return res;
+      },
+      end: () => res,
+    };
+
+    await sbHandler(req, res);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(resState.statusCode).toBe(200);
+    expect(JSON.parse(Buffer.from(resState.body).toString('utf8'))).toEqual([{ id: 'bcast_1' }]);
+  });
+
+  test('api/sb.js drops the leaked rewrite path key from broadcast INSERTs', async () => {
+    const payload = { id: 'bcast_2', title: 'Study Streak', is_active: true };
+    const mockFetch = vi.fn(async (url: string, opts: any) => {
+      expect(url).toBe('https://eaidivceejkdqsshlraj.supabase.co/rest/v1/broadcast_notifications');
+      expect(opts.method).toBe('POST');
+      expect(opts.body).toBe(JSON.stringify(payload));
+      return new Response(null, { status: 201 });
+    });
+    globalThis.fetch = mockFetch as typeof fetch;
+
+    const req: any = {
+      method: 'POST',
+      headers: {
+        origin: 'https://dishapyq.online',
+        apikey: 'test-key',
+        authorization: 'Bearer test-key',
+        'content-type': 'application/json',
+      },
+      query: {
+        __sbpath: 'rest/v1/broadcast_notifications',
+        'rest/v1/broadcast_notifications': '',
+      },
+      body: payload,
+    };
+
+    const resState: any = { statusCode: 200, headers: {}, body: null };
+    const res: any = {
+      setHeader: (k: string, v: string) => {
+        resState.headers[k] = v;
+      },
+      status: (code: number) => {
+        resState.statusCode = code;
+        return res;
+      },
+      send: (buf: any) => {
+        resState.body = buf;
+        return res;
+      },
+      json: (obj: any) => {
+        resState.body = obj;
+        return res;
+      },
+      end: () => res,
+    };
+
+    await sbHandler(req, res);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(resState.statusCode).toBe(201);
+  });
 });

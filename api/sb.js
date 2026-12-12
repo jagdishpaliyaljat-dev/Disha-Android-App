@@ -47,13 +47,39 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid Supabase proxy path' });
     }
 
+    // The Vercel rewrite (/sb/:path* -> /api/sb?__sbpath=:path*) leaks the
+    // captured path itself as an extra bare query key (e.g.
+    // "rest/v1/broadcast_notifications" -> ""). Forwarding it makes
+    // PostgREST fail with PGRST100 "failed to parse filter (...)".
+    // Legit PostgREST param names (select, order, limit, eq filters, ...)
+    // never contain '/', so drop any such key. Fall back to parsing
+    // req.url when req.query carries nothing usable.
     const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(req.query || {})) {
-      if (k === '__sbpath') continue;
-      if (Array.isArray(v)) {
-        for (const item of v) params.append(k, String(item));
-      } else if (v !== undefined) {
-        params.append(k, String(v));
+    const appendParam = (k, v) => {
+      if (!k || k === '__sbpath') return;
+      let key = String(k);
+      try {
+        key = decodeURIComponent(key);
+      } catch {
+        // Keep the raw key if it is not valid percent-encoding.
+      }
+      if (key.includes('/') || key.toLowerCase().includes('%2f') || key === subPath) return;
+      params.append(key, String(v));
+    };
+
+    const queryEntries = Object.entries(req.query || {});
+    if (queryEntries.length > 0) {
+      for (const [k, v] of queryEntries) {
+        if (Array.isArray(v)) {
+          for (const item of v) appendParam(k, item);
+        } else if (v !== undefined) {
+          appendParam(k, v);
+        }
+      }
+    } else if (typeof req.url === 'string' && req.url.includes('?')) {
+      const urlParams = new URLSearchParams(req.url.slice(req.url.indexOf('?') + 1));
+      for (const [k, v] of urlParams.entries()) {
+        appendParam(k, v);
       }
     }
     const qs = params.toString();
