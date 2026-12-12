@@ -110,6 +110,81 @@ function formatSlugDisplay(slug: string): string {
     .join(" ");
 }
 
+/**
+ * Single source of truth for the home-page FAQ: rendered visibly in
+ * HomeTab's SEO section AND emitted as FAQPage JSON-LD below, so the
+ * visible text and the schema can never drift apart.
+ */
+export const HOME_FAQS: ReadonlyArray<{ question: string; answer: string }> = [
+  {
+    question: "DishaPYQ क्या है?",
+    answer:
+      "DishaPYQ राजस्थान की सभी प्रतियोगी परीक्षाओं जैसे RPSC RAS, REET, CET, Patwar, Police SI के पिछले वर्षों के प्रश्नों (PYQs) और लाइव टेस्ट का डिजिटल अभ्यास मंच है।",
+  },
+  {
+    question: "क्या प्रश्न हिंदी और अंग्रेजी दोनों भाषाओं में हैं?",
+    answer: "हाँ, प्रश्न, विकल्प और व्याख्या हिंदी तथा अंग्रेजी दोनों में उपलब्ध हैं।",
+  },
+  {
+    question: "क्या DishaPYQ पर PYQs का अभ्यास निशुल्क है?",
+    answer:
+      "हाँ, DishaPYQ पर हजारों पूर्व परीक्षा प्रश्न, विषयवार टेस्ट और विस्तृत हिंदी व्याख्या निशुल्क उपलब्ध हैं। फ्री प्लान ₹0 में है, और Disha VIP ₹1 (7-दिन ट्रायल), ₹10/माह व ₹149/वर्ष में उपलब्ध है।",
+  },
+  {
+    question: "क्या प्रश्नों के साथ 5वां विकल्प (अनुत्तरित प्रश्न) OMR नियम लागू है?",
+    answer:
+      "हाँ, RPSC और RSMSSB के नवीनतम नियमों के अनुसार 5वें विकल्प (E) और 1/3 नेगेटिव मार्किंग की सटीक सिमुलेशन प्रदान की जाती है। लाइव मॉक टेस्ट व फुल एग्जाम मोड में 5th Option (E) नियम लागू रहता है।",
+  },
+];
+
+export interface SeoLandingMeta {
+  /** Visible heading for the landing strip (mirrors the <title> preset name). */
+  heading: string;
+  /** Visible description — intentionally identical to the meta description. */
+  description: string;
+  parentLabel: string;
+  parentHref: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+function cleanSlug(slugRaw: string | null | undefined): string {
+  return slugRaw?.trim().toLowerCase() || "";
+}
+
+/** Landing-strip copy for /exam/:slug — reuses EXAM_SEO_META so head and body match. */
+export function getExamLandingMeta(slugRaw: string | null | undefined): SeoLandingMeta | null {
+  const slug = cleanSlug(slugRaw);
+  if (!slug) return null;
+  const preset = EXAM_SEO_META[slug];
+  const name = preset?.name || formatSlugDisplay(slug);
+  return {
+    heading: `${name} PYQ Papers & Mock Tests`,
+    description:
+      preset?.desc ||
+      `Attempt ${name} previous year question papers with official answer keys, Hindi/English solutions & 5th Option (E) OMR tests on DishaPYQ.`,
+    parentLabel: "Official PYQ Vault",
+    parentHref: "/pyq-vault",
+    ctaLabel: "Practice Topic-Wise",
+    ctaHref: "/topics",
+  };
+}
+
+/** Landing-strip copy for /topics/:slug — same templates as the topics <head> config. */
+export function getTopicLandingMeta(slugRaw: string | null | undefined): SeoLandingMeta | null {
+  const slug = cleanSlug(slugRaw);
+  if (!slug) return null;
+  const name = formatSlugDisplay(slug);
+  return {
+    heading: `${name} PYQs & MCQs Practice`,
+    description: `Practice ${name} bilingual MCQs and previous year questions with official answer keys, Hindi solutions and negative marking tests on DishaPYQ.`,
+    parentLabel: "Topics & Syllabus",
+    parentHref: "/topics",
+    ctaLabel: "Open Official PYQ Vault",
+    ctaHref: "/pyq-vault",
+  };
+}
+
 function buildBreadcrumbSchema(items: Array<{ name: string; url: string }>): object {
   return {
     "@context": "https://schema.org",
@@ -504,20 +579,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             },
             sameAs: ["https://t.me/disha2020_official"],
           },
-          buildFAQSchema([
-            {
-              question: "DishaPYQ क्या है?",
-              answer: "DishaPYQ राजस्थान की सभी प्रतियोगी परीक्षाओं जैसे RPSC RAS, REET, CET, Patwar, Police SI के पिछले वर्षों के प्रश्नों (PYQs) और लाइव टेस्ट का डिजिटल अभ्यास मंच है।",
-            },
-            {
-              question: "क्या DishaPYQ पर PYQs का अभ्यास निशुल्क है?",
-              answer: "हाँ, DishaPYQ पर हजारों पूर्व परीक्षा प्रश्न, विषयवार टेस्ट और विस्तृत हिंदी व्याख्या निशुल्क उपलब्ध हैं।",
-            },
-            {
-              question: "क्या प्रश्नों के साथ 5वां विकल्प (अनुत्तरित प्रश्न) OMR नियम लागू है?",
-              answer: "हाँ, RPSC और RSMSSB के नवीनतम नियमों के अनुसार 5वें विकल्प (E) और 1/3 नेगेटिव मार्किंग की सटीक सिमुलेशन प्रदान की जाती है।",
-            },
-          ]),
+          buildFAQSchema([...HOME_FAQS]),
         ],
       };
   }

@@ -5,6 +5,7 @@ import { AnimatedCount } from "./motion/AnimatedCount";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
+import { SeoLandingStrip } from "./seo/SeoLandingStrip";
 import {
   Chapter,
   ProgressStore,
@@ -686,6 +687,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 pt-5 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
+        {/* Topic landing intro for /topics/:slug (web only, null otherwise) */}
+        <SeoLandingStrip className="mb-3" />
         <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
@@ -1549,7 +1552,7 @@ function TopicDetailView({
 
         {/* 2. STUDENT READINESS & PROGRESS STRIP (Real Stored Progress) */}
         {topicStats.attempted > 0 && (
-          <section className="rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs">
+          <section className="rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
@@ -1672,7 +1675,7 @@ function TopicDetailView({
         </section>
 
         {/* 4. INSTITUTIONAL EXAM GUIDELINES */}
-        <section className="rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs">
+        <section className="rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">
             <Shield className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
             <span>Exam Instructions &amp; Marking Scheme</span>

@@ -444,7 +444,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         {activeSubTab === "live" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {isLoading ? (
-              <div className="md:col-span-2 p-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
+              <div className="md:col-span-2 p-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
                 <RefreshCw size={24} className="text-[#7045D8] dark:text-[#C5A059] animate-spin mb-2.5" />
                 <p className="font-black text-xs sm:text-sm text-slate-900 dark:text-slate-50">
                   Syncing Live Tests...
@@ -454,7 +454,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 </p>
               </div>
             ) : liveAndUpcoming.length === 0 ? (
-              <div className="md:col-span-2 p-8 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
+              <div className="md:col-span-2 p-8 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-2.5 border border-[#7045D8]/15 dark:border-[#A78BFA]/30">
                   <Radio size={22} />
                 </div>
@@ -784,7 +784,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         {activeSubTab === "results" && (
           <div className="space-y-3">
             {submissions.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
+              <div className="p-8 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-amber-500 mb-2.5 border border-slate-200 dark:border-[#31275E]">
                   <Trophy size={24} />
                 </div>
@@ -925,7 +925,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
 
             {/* Empty State vs Standings */}
             {leaderboardEntries.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
+              <div className="p-8 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-2.5 border border-[#7045D8]/15 dark:border-[#A78BFA]/30">
                   <Trophy size={22} />
                 </div>

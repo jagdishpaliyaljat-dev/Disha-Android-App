@@ -733,7 +733,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
             Community & Sharing
           </h3>
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
             {/* Rate on Google Play */}
             <button
               type="button"
@@ -954,7 +954,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </h3>
 
           {/* Safe Account Actions */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
             <button
               type="button"
               onClick={() => {

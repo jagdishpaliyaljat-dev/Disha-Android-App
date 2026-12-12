@@ -1,6 +1,7 @@
 import * as React from "react";
-import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2 } from "lucide-react";
+import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
 import { Question } from "../types";
+import { navigateInApp } from "../utils/routeNavigation";
 
 interface QuestionLandingModalProps {
   question: Question;
@@ -43,6 +44,19 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 sm:p-4">
       <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#1B1536] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-5 sm:p-6 space-y-4">
+        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+          <a href="/" onClick={(e) => navigateInApp("/", e)} className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors">
+            Home
+          </a>
+          <ChevronRight size={12} className="shrink-0" aria-hidden="true" />
+          <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors">
+            Official PYQ Vault
+          </a>
+          <ChevronRight size={12} className="shrink-0" aria-hidden="true" />
+          <span aria-current="page" className="text-[#7045D8] dark:text-[#A78BFA] truncate max-w-[45vw]">
+            {examBadge || "Question"}
+          </span>
+        </nav>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
@@ -148,25 +162,25 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         )}
 
         <div className="flex flex-wrap items-center gap-2.5 pt-2">
-          {onExplainWithAI && (
-            <button
-              type="button"
-              onClick={() => onExplainWithAI(question)}
-              className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Explain with Disha AI</span>
-            </button>
-          )}
           {onPracticeTopic && (
             <button
               type="button"
               onClick={() => onPracticeTopic(question.topicId, question.chapterId, question.subjectId)}
-              className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform"
+              className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <BookOpen className="w-4 h-4" />
               <span>Practice Full Topic</span>
               <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {onExplainWithAI && (
+            <button
+              type="button"
+              onClick={() => onExplainWithAI(question)}
+              className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-white dark:bg-transparent border border-[#7045D8]/40 dark:border-[#A78BFA]/40 text-[#7045D8] dark:text-[#A78BFA] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Explain with Disha AI</span>
             </button>
           )}
         </div>

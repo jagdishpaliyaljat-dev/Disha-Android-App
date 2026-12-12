@@ -40,6 +40,7 @@ import { buildPYQShareData } from "../utils/shareService";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
+import { SeoLandingStrip } from "./seo/SeoLandingStrip";
 
 interface PYQVaultTabProps {
   onStartSession: (session: MCQSession) => void;
@@ -359,6 +360,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
       {/* MAIN CONTENT CONTAINER */}
       <main className="p-3 sm:p-5 space-y-3 sm:space-y-4 max-w-5xl mx-auto w-full">
+        {/* Exam landing intro for /exam/:slug (web only, null otherwise) */}
+        <SeoLandingStrip />
         {/* COMPACT EXAM FILTER */}
         {examBoardOptions.length > 1 && (
         <section aria-label="Exam Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-[#31275E]">

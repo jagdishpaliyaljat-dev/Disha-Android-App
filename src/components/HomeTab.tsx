@@ -21,6 +21,7 @@ import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
 import { isNativePlatform } from "../utils/mobileAuthService";
+import { HOME_FAQS } from "../utils/routeSeoConfig";
 import {
   CHAPTERS_DATA,
   ALL_QUESTIONS,
@@ -78,6 +79,41 @@ import { useBackHandler } from "../hooks/useBackHandler";
 
 const CreateTestModal = React.lazy(() => import("./CreateTestModal"));
 const ShareModal = React.lazy(() => import("./ShareModal"));
+
+// Web-only SEO section data (single source for mobile cards + desktop table).
+const SEO_PLANS = [
+  { name: "Free Plan", price: "₹0", benefits: "Bilingual PYQs, Topic Quizzes & Demo Live Tests" },
+  { name: "7-Day Trial", price: "₹1", benefits: "Ad-Free VIP Practice, Full Series & AI Doubt Tutor" },
+  { name: "Monthly VIP", price: "₹10 / mo", benefits: "Unlimited Mock Tests, OMR Tests & AI Solutions" },
+  { name: "Yearly VIP", price: "₹149 / yr", benefits: "Full 1-Year VIP Access, State Merit Rank & PDFs" },
+] as const;
+
+const SEO_LINK_GROUPS = [
+  {
+    label: "Practice & Tests",
+    links: [
+      { href: "/pyq-vault", label: "Official PYQ Vault" },
+      { href: "/topics", label: "Topic-Wise MCQs" },
+      { href: "/live-tests", label: "Live Mock Tests" },
+      { href: "/test-series", label: "Test Series" },
+      { href: "/news", label: "Exam News" },
+    ],
+  },
+  {
+    label: "Exam Papers",
+    links: [
+      { href: "/exam/ras", label: "RPSC RAS" },
+      { href: "/exam/reet", label: "REET Level 1 & 2" },
+      { href: "/exam/cet", label: "Rajasthan CET" },
+      { href: "/exam/patwar", label: "Patwar PYQ" },
+      { href: "/exam/high-court-ldc", label: "High Court LDC" },
+    ],
+  },
+  {
+    label: "Popular Topic",
+    links: [{ href: "/topics/rajasthan-history", label: "Rajasthan History" }],
+  },
+] as const;
 
 interface HomeTabProps {
   progressStore: ProgressStore;
@@ -264,7 +300,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all shrink-0 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Open menu drawer"
             >
               <Menu className="w-5 h-5" />
@@ -277,7 +313,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Notifications"
             >
               <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -289,7 +325,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-[#A78BFA] active:scale-95 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-[#A78BFA] active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label={!settings.darkMode ? "Light Mode" : !settings.amoledBlack ? "Charcoal Dark" : "AMOLED Black"}
               title={!settings.darkMode ? "Light Mode (Tap for Charcoal Dark)" : !settings.amoledBlack ? "Charcoal Dark (Tap for AMOLED Black)" : "AMOLED Black (Tap for Light)"}
             >
@@ -355,7 +391,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
           {/* Performance Summary Card */}
-          <section className="lg:col-span-5 bg-white dark:bg-[#1B1536] rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+          <section className="lg:col-span-5 bg-white dark:bg-[#1B1536] rounded-[20px] p-3.5 sm:p-4 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2.5 sm:mb-3">
                 <div className="flex items-center gap-2">
@@ -377,7 +413,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-[14px] bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                   <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Attempted
                   </p>
@@ -385,7 +421,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     {attemptedCount}
                   </p>
                 </div>
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-[14px] bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                   <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Accuracy
                   </p>
@@ -393,7 +429,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     {accuracy}%
                   </p>
                 </div>
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
+                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-[14px] bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
                   <p className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Correct
                   </p>
@@ -415,7 +451,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => onNavigateTab?.("live_tests")}
-              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -454,7 +490,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   onNavigateTab?.("current_affairs");
                 }
               }}
-              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/12 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -490,7 +526,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 setShowCreateTestModal(true);
               }}
-              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -516,7 +552,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => onNavigateTab?.("wrong")}
-              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -581,11 +617,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <button
             type="button"
             onClick={() => onOpenPremium()}
-            className="w-full text-left relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-3.5 bg-white dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-all cursor-pointer group"
+            className="w-full text-left relative overflow-hidden rounded-[20px] px-3 py-2.5 sm:px-3.5 bg-white dark:bg-[#1B1536] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-[border-color,box-shadow,transform] cursor-pointer group"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-[#7045D8]/[0.07] via-transparent to-amber-500/[0.06] dark:from-[#7045D8]/20 dark:via-transparent dark:to-amber-500/10 pointer-events-none" />
             <div className="relative flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#7045D8]/12 dark:bg-[#7045D8]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#7045D8]/12 dark:bg-[#7045D8]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                 <Crown size={16} />
               </div>
               <div className="min-w-0">
@@ -628,7 +664,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpenLiveBattle?.()}
-              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20">
@@ -650,7 +686,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0" />
+              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
             </motion.button>
             )}
 
@@ -659,7 +695,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => onNavigateTab?.("analytics")}
-              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
@@ -674,7 +710,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0" />
+              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
             </motion.button>
 
             {/* Paper Scanner & OMR Analyzer */}
@@ -692,7 +728,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 onOpenExamAnalyzer?.();
               }}
-              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-all cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-full min-h-[56px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-[0_10px_24px_-10px_rgba(112,69,216,0.28)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25">
@@ -709,17 +745,17 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0" />
+              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
             </motion.button>
             )}
           </div>
         </section>
 
-        {/* 4. DIRECT ANSWER SUMMARY, PLANS TABLE & FAQ (SEO & Quick Clarity — webapp only) */}
+        {/* 4. DIRECT ANSWER SUMMARY, PLANS, FAQ & QUICK LINKS (SEO & Quick Clarity — webapp only) */}
         {!isNativePlatform() && (
         <section
           aria-label="Exam Overview, Plans Table and FAQ"
-          className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4 select-text"
+          className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-5 select-text"
         >
           <div className="space-y-1.5">
             <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50">
@@ -730,83 +766,88 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#31275E]">
-            <table className="w-full text-left border-collapse text-xs">
-              <caption className="sr-only">DishaPYQ Plans and Features Comparison Table</caption>
-              <thead>
-                <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
-                  <th scope="col" className="py-2 px-3 font-black">Plan</th>
-                  <th scope="col" className="py-2 px-3 font-black">Price</th>
-                  <th scope="col" className="py-2 px-3 font-black">Key Benefits</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
-                <tr>
-                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Free Plan</th>
-                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹0</td>
-                  <td className="py-2 px-3">Bilingual PYQs, Topic Quizzes &amp; Demo Live Tests</td>
-                </tr>
-                <tr>
-                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">7-Day Trial</th>
-                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹1</td>
-                  <td className="py-2 px-3">Ad-Free VIP Practice, Full Series &amp; AI Doubt Tutor</td>
-                </tr>
-                <tr>
-                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Monthly VIP</th>
-                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹10 / mo</td>
-                  <td className="py-2 px-3">Unlimited Mock Tests, OMR Tests &amp; AI Solutions</td>
-                </tr>
-                <tr>
-                  <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">Yearly VIP</th>
-                  <td className="py-2 px-3 whitespace-nowrap font-semibold">₹149 / yr</td>
-                  <td className="py-2 px-3">Full 1-Year VIP Access, State Merit Rank &amp; PDFs</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="space-y-2.5 pt-1">
+          <div className="space-y-2">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
-              अक्सर पूछे जाने वाले प्रश्न (FAQ)
+              Plans &amp; Pricing
             </h2>
-            <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300 font-hindi">
-              <div>
-                <h3 className="font-bold text-slate-900 dark:text-slate-100">क्या प्रश्न हिंदी और अंग्रेजी दोनों भाषाओं में हैं?</h3>
-                <p>हाँ, प्रश्न, विकल्प और व्याख्या हिंदी तथा अंग्रेजी दोनों में उपलब्ध हैं।</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 dark:text-slate-100">क्या इसमें RPSC का 5वां विकल्प (E) OMR नियम शामिल है?</h3>
-                <p>हाँ, लाइव मॉक टेस्ट व फुल एग्जाम मोड में 5th Option (E) और 1/3rd नेगेटिव मार्किंग नियम लागू रहता है।</p>
-              </div>
+            {/* Mobile: 2-col plan cards instead of a horizontally scrolling table */}
+            <div className="grid grid-cols-2 gap-2 sm:hidden">
+              {SEO_PLANS.map((plan) => (
+                <div
+                  key={plan.name}
+                  className="rounded-[14px] bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E] px-3 py-2.5 space-y-1 min-w-0"
+                >
+                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{plan.name}</p>
+                  <p className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] tabular-nums">{plan.price}</p>
+                  <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300">{plan.benefits}</p>
+                </div>
+              ))}
+            </div>
+            {/* sm+: comparison table */}
+            <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 dark:border-[#31275E]">
+              <table className="w-full text-left border-collapse text-xs">
+                <caption className="sr-only">DishaPYQ Plans and Features Comparison Table</caption>
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                    <th scope="col" className="py-2 px-3 font-black">Plan</th>
+                    <th scope="col" className="py-2 px-3 font-black">Price</th>
+                    <th scope="col" className="py-2 px-3 font-black">Key Benefits</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+                  {SEO_PLANS.map((plan) => (
+                    <tr key={plan.name}>
+                      <th scope="row" className="py-2 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">{plan.name}</th>
+                      <td className="py-2 px-3 whitespace-nowrap font-semibold tabular-nums">{plan.price}</td>
+                      <td className="py-2 px-3">{plan.benefits}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] space-y-2">
+          <div className="space-y-2.5">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
+              अक्सर पूछे जाने वाले प्रश्न (FAQ)
+            </h2>
+            {/* HOME_FAQS is the single source for both this list and the FAQPage schema */}
+            <dl className="grid sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 font-hindi">
+              {HOME_FAQS.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-[14px] bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E] px-3 py-2.5 space-y-1 min-w-0"
+                >
+                  <dt className="font-bold text-slate-900 dark:text-slate-100 leading-snug">{faq.question}</dt>
+                  <dd className="leading-relaxed">{faq.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 dark:border-[#31275E] space-y-3">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Quick Exam &amp; Topic Practice Links
             </h2>
-            <div className="flex flex-wrap gap-2 text-xs font-bold">
-              {[
-                { href: "/pyq-vault", label: "Official PYQ Vault" },
-                { href: "/topics", label: "Topic-Wise MCQs" },
-                { href: "/live-tests", label: "Live Mock Tests" },
-                { href: "/test-series", label: "Test Series" },
-                { href: "/news", label: "Exam News" },
-                { href: "/exam/ras", label: "RPSC RAS" },
-                { href: "/exam/reet", label: "REET Level 1 & 2" },
-                { href: "/exam/cet", label: "Rajasthan CET" },
-                { href: "/exam/patwar", label: "Patwar PYQ" },
-                { href: "/exam/high-court-ldc", label: "High Court LDC" },
-                { href: "/topics/rajasthan-history", label: "Rajasthan History" },
-              ].map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => navigateInApp(link.href, e)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-colors"
-                >
-                  {link.label}
-                </a>
+            <div className="grid sm:grid-cols-3 gap-x-4 gap-y-3">
+              {SEO_LINK_GROUPS.map((group) => (
+                <div key={group.label} className="space-y-1.5 min-w-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {group.label}
+                  </h3>
+                  <div className="flex flex-wrap gap-2 text-xs font-bold">
+                    {group.links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        onClick={(e) => navigateInApp(link.href, e)}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] hover:border-[#7045D8] transition-[border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
