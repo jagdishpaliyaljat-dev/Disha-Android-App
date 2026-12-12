@@ -364,6 +364,22 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
       </div>
 
       <main className="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-3xl mx-auto w-full">
+        {(chapter.topics || []).length === 0 && (
+          <div className="col-span-full rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-6 shadow-xs flex flex-col items-center text-center gap-2">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white font-hindi">
+              इस चैप्टर के टॉपिक्स जल्द आ रहे हैं
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs">
+              हम इस चैप्टर के टॉपिक्स और सवाल जोड़ रहे हैं। तब तक बाकी चैप्टर्स से अभ्यास जारी रखें।
+            </p>
+            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+              Coming Soon
+            </span>
+          </div>
+        )}
         {[...(chapter.topics || [])]
           .sort((a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || ""))
           .map((topic, index) => {
@@ -398,8 +414,12 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                     {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mt-0.5 tabular-nums">
-                    {subTopicsCount > 0
+                  <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-600 dark:text-slate-300"}`}>
+                    {qCount === 0
+                      ? subTopicsCount > 0
+                        ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
+                        : "Coming Soon"
+                      : subTopicsCount > 0
                       ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
                       : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
                   </p>

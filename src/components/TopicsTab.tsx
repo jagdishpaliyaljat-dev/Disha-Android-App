@@ -611,9 +611,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                             Premium
                           </span>
                         )}
+                        {chQuestionCount === 0 && !(vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin) && <ComingSoonChip />}
                       </h4>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                        {(chapter.topics || []).length} Topics · {chQuestionCount} {chQuestionCount === 1 ? "Question" : "Questions"}
+                      <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${chQuestionCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+                        {chQuestionCount === 0
+                          ? (chapter.topics || []).length > 0
+                            ? `${(chapter.topics || []).length} Topics · Coming Soon`
+                            : "Coming Soon"
+                          : `${(chapter.topics || []).length} Topics · ${chQuestionCount} ${chQuestionCount === 1 ? "Question" : "Questions"}`}
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -767,6 +772,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                                 Premium
                               </span>
                             )}
+                            {stats.questionsCount === 0 && <ComingSoonChip />}
                           </h4>
                           {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
                             <span className="shrink-0 px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/20 dark:text-[#A78BFA] text-xs font-black uppercase tracking-wider">
@@ -774,8 +780,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mt-0.5 tabular-nums">
-                          {stats.questionsCount} {stats.questionsCount === 1 ? "Question" : "Questions"}
+                        <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${stats.questionsCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+                          {stats.questionsCount === 0 ? "Coming Soon" : `${stats.questionsCount} ${stats.questionsCount === 1 ? "Question" : "Questions"}`}
                         </p>
                       </div>
                     </div>
@@ -790,6 +796,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     </div>
   );
 };
+
+function ComingSoonChip() {
+  return (
+    <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-wider">
+      Coming Soon
+    </span>
+  );
+}
 
 interface TopicListItemProps {
   topic: Topic;
@@ -850,8 +864,12 @@ function TopicListItem({
               </span>
             )}
           </h4>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-            {subTopicsCount > 0
+          <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+            {qCount === 0
+              ? subTopicsCount > 0
+                ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
+                : "Coming Soon"
+              : subTopicsCount > 0
               ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
               : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
           </p>
@@ -928,8 +946,8 @@ function SubTopicListItem({
               {secondary}
             </p>
           )}
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-            {qCount} {qCount === 1 ? "Question" : "Questions"}
+          <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+            {qCount === 0 ? "Coming Soon" : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
           </p>
         </div>
       </div>
@@ -1478,8 +1496,8 @@ function TopicDetailView({
                 <HelpCircle className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
                 <span className="truncate">Questions</span>
               </div>
-              <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {questionCount} MCQs
+              <p className={`text-sm sm:text-base font-black mt-0.5 tabular-nums ${questionCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"}`}>
+                {questionCount === 0 ? "Coming Soon" : `${questionCount} MCQs`}
               </p>
             </div>
 
@@ -1504,6 +1522,22 @@ function TopicDetailView({
             </div>
           </div>
         </section>
+
+        {questionCount === 0 && (
+          <section className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-xs flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white font-hindi">
+                इस टॉपिक के सवाल जल्द आ रहे हैं
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                हम लगातार नए सवाल जोड़ रहे हैं। तब तक दूसरे टॉपिक्स से अभ्यास जारी रखें — आपके बाकी टॉपिक्स में ढेर सारे सवाल उपलब्ध हैं।
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* 2. STUDENT READINESS & PROGRESS STRIP (Real Stored Progress) */}
         {topicStats.attempted > 0 && (

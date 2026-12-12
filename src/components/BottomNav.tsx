@@ -62,10 +62,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <nav
       id="bottom-navigation-bar"
       aria-label="Primary Navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0F0A1E]/95 backdrop-blur-md border-t border-slate-200/70 dark:border-white/10 shadow-[0_-4px_24px_rgba(112,69,216,0.06)] md:hidden transition-colors"
-      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      className="fixed inset-x-3 z-50 mx-auto w-full max-w-md md:hidden"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
     >
-      <div className="max-w-md mx-auto w-full flex items-center justify-around gap-1 px-1.5 min-h-[66px]">
+      <div className="w-full flex items-center justify-around gap-1 px-2 min-h-[62px] rounded-full bg-white/90 dark:bg-[#1B1536]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_16px_40px_rgba(112,69,216,0.22)] ring-1 ring-black/[0.03] dark:ring-white/[0.05] transition-colors">
         {items.map((item) => {
           if (item.kind === "ai") {
             return (
