@@ -7,6 +7,7 @@
 
 import { supabase } from '../lib/supabase';
 import packageJson from '../../package.json';
+import { validateVersionControl } from './versionUtils';
 
 const CURRENT_PKG_VERSION: string = packageJson.version || '1.0.159';
 
@@ -233,6 +234,11 @@ class AppConfigService {
       updatedAt: new Date().toISOString(),
       updatedBy: adminEmail,
     };
+    const vcWarning = validateVersionControl(merged.versionControl);
+    if (vcWarning) {
+      return { ok: false, error: vcWarning };
+    }
+
     this.config = partial.versionControl ? this.syncCenterVersionsFromVersionControl(merged) : merged;
 
     if (typeof localStorage !== 'undefined') {

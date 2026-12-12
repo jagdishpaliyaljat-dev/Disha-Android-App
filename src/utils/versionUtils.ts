@@ -120,3 +120,29 @@ export function checkAppUpdateStatus(
     releaseNotes,
   };
 }
+
+/**
+ * Guardrail for admin force-update publishing: catches the two dangerous
+ * misconfigurations before they reach students -
+ * 1) forceUpdate on but latestVersion not newer than the running app
+ *    (nobody gets prompted; a stale config silently no-ops), and
+ * 2) minSupportedVersion above the current app version
+ *    (everyone hard-locked, even after updating from the store).
+ * Returns a human-readable warning, or null when the config is safe.
+ */
+export function validateVersionControl(
+  vc?: { latestVersion?: string; minSupportedVersion?: string; forceUpdate?: boolean } | null,
+  currentVersion: string = CURRENT_APP_VERSION
+): string | null {
+  if (!vc) return null;
+  if (vc.minSupportedVersion && compareSemver(vc.minSupportedVersion, currentVersion) > 0) {
+    return `Minimum supported version (${vc.minSupportedVersion}) is above the current app version (${currentVersion}) - publishing this would hard-lock every user.`;
+  }
+  if (vc.latestVersion && vc.minSupportedVersion && compareSemver(vc.minSupportedVersion, vc.latestVersion) > 0) {
+    return `Minimum supported version (${vc.minSupportedVersion}) is higher than latest version (${vc.latestVersion}) - users could stay locked even after updating.`;
+  }
+  if (vc.forceUpdate && vc.latestVersion && compareSemver(vc.latestVersion, currentVersion) < 0) {
+    return `Latest version (${vc.latestVersion}) is below the current app version (${currentVersion}) - force update would not reach anyone. Publish a newer store release first.`;
+  }
+  return null;
+}

@@ -15,6 +15,7 @@ import { StudentEntitlementOverride } from '../../types/studentCrm';
 import { UserProfile } from '../../types';
 import { canAccess, fetchFeatureRulesFromCloud, saveFeatureRuleToCloud } from '../payment/featureAccessService';
 import { appConfigService } from '../../utils/appConfigService';
+import { validateVersionControl } from '../../utils/versionUtils';
 
 const isTestEnv = () =>
   typeof process !== 'undefined' && Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
@@ -348,6 +349,15 @@ export async function saveOrPublishAppConfiguration(params: {
   const validation = validateAppConfiguration(params.config);
   if (!validation.valid) {
     return { success: false, error: validation.errors.join(' ') };
+  }
+
+  if (params.mode === 'publish') {
+    const vcWarning =
+      validateVersionControl((params.config as any)?.versions?.android) ||
+      validateVersionControl((params.config as any)?.versions?.web);
+    if (vcWarning) {
+      return { success: false, error: vcWarning };
+    }
   }
 
   const actionMap = {

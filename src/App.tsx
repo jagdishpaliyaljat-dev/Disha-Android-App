@@ -829,6 +829,7 @@ function AppContent({
                 "postgres_changes",
                 { event: "*", schema: "public", table: "app_settings" },
                 () => {
+                  appConfigService.fetchFromCloud().then(setAppConfig).catch(() => {});
                   import("./utils/admobService")
                     .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
                     .catch(() => {});

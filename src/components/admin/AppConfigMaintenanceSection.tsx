@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { appConfigService, GlobalAppConfig, VersionControlConfig } from '../../utils/appConfigService';
 import { triggerAdminToast } from '../../utils/adminToast';
-import { CURRENT_APP_VERSION, checkAppUpdateStatus, compareSemver } from '../../utils/versionUtils';
+import { CURRENT_APP_VERSION, checkAppUpdateStatus, compareSemver, validateVersionControl } from '../../utils/versionUtils';
 import { AppUpdateModal } from '../AppUpdateModal';
 
 export const AppConfigMaintenanceSection: React.FC = () => {
@@ -46,6 +46,11 @@ export const AppConfigMaintenanceSection: React.FC = () => {
   };
 
   const handleSave = async () => {
+    const vcWarning = validateVersionControl(config.versionControl);
+    if (vcWarning) {
+      triggerAdminToast(vcWarning, 'error');
+      return;
+    }
     setSaving(true);
     try {
       const res = await appConfigService.updateConfigAsync(config);
