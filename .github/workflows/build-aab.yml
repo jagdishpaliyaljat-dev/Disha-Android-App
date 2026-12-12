@@ -43,6 +43,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0' }}
+          VITE_CURRICULUM_CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL || 'https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev' }}
         run: pnpm run build
 
       - name: Sync Capacitor Android
