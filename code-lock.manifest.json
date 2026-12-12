@@ -392,7 +392,7 @@
     "src/components/HomeTab.tsx": "77097622955ef8577b6bfe2608b02ee4d52f9776c813cbaf1c310541b9e02935",
     "src/components/KeyboardShortcutsModal.tsx": "ed4be652cba4b48b7a55dc9644476fbdc0c14c674c43c0be4ceb3cf028e4b7a7",
     "src/components/LiveTestsTab.tsx": "0b4cbb5b658c62c7985008473ce3973addc3761ebe3c8a73115522b8fce2da64",
-    "src/components/LoginPage.tsx": "5d768efae4a8b5967004c592aa7de4ffde613dc81b87f5b285d39921751d6c55",
+    "src/components/LoginPage.tsx": "8ca84fc957b86182f53a2d35bec8bd6786e5070a64ff610758097eb3b7312931",
     "src/components/MCQQuestionBlocks.tsx": "74c6f3c3d6a043ca36fdac313d39d9ffda16360482444cdc293bb3fd6d579148",
     "src/components/MCQSessionModal.tsx": "4ffb124df7a8434b263510609162973ff967a405b99a41463b4c0da1cd0c4674",
     "src/components/ManageExamCategoriesModal.tsx": "610990eafe0c9a41aa54f8c68548beaf753c8f2fd92642741e4fc81b94cfbef6",
@@ -1026,7 +1026,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T11:16:45.362Z",
+  "lastSealedAt": "2026-12-12T11:28:05.636Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   UserCheck,
 } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import { UserProfile } from "../types";
 import * as supabaseModule from "../lib/supabase";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
@@ -594,48 +596,83 @@ export function LoginPage({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(112,69,216,0.08),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.12),transparent_55%)]"
       />
+      {/* Ambient floating glow blobs (transform-only; auto-disabled with reduced motion) */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, -16, 0], x: [0, 10, 0] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none fixed -top-28 -left-24 w-64 h-64 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/10 blur-3xl"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, 12, 0], x: [0, -8, 0] }}
+        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none fixed -bottom-32 -right-24 w-72 h-72 rounded-full bg-amber-400/10 dark:bg-amber-400/5 blur-3xl"
+      />
 
       <div className="relative z-10 min-h-full flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-8">
         {/* Top Skip Bar */}
         <div className="w-full max-w-[400px] mx-auto flex justify-end items-center min-h-[44px]">
           {!isMandatory && onClose && (
-            <button
+            <motion.button
               type="button"
               onClick={onClose}
               disabled={isLoading}
+              whileTap={{ scale: 0.95 }}
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>Skip</span>
               <X className="w-3.5 h-3.5" />
-            </button>
+            </motion.button>
           )}
         </div>
 
         {/* Center Minimal Card */}
         <main className="w-full max-w-[400px] mx-auto my-auto py-3">
           {/* Compact Institutional Header */}
-          <div className="flex flex-col items-center text-center mb-5">
-            <div className="mb-3 p-1.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
-              <AppLogo size="lg" variant="icon" showText={false} />
-            </div>
-            <div className="inline-flex items-center gap-1.5 mb-2">
+          <motion.div
+            className="flex flex-col items-center text-center mb-5"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
+            <motion.div
+              variants={staggerItem}
+              className="mb-3 p-1.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] shadow-xs overflow-hidden"
+            >
+              <motion.div animate={{ y: [0, -3, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
+                <AppLogo size="lg" variant="icon" showText={false} />
+              </motion.div>
+            </motion.div>
+            <motion.div variants={staggerItem} className="inline-flex items-center gap-1.5 mb-2">
               <span className="text-xs font-extrabold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400">
                 DISHA
               </span>
               <span className="px-2 py-0.5 rounded-md bg-[#7045D8] text-white text-[10px] font-black tracking-wider uppercase">
                 PYQ
               </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+            </motion.div>
+            <motion.h1
+              variants={staggerItem}
+              className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight"
+            >
               {headingText}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
+            </motion.h1>
+            <motion.p
+              variants={staggerItem}
+              className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1"
+            >
               {subtitleText}
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
 
           {/* Primary Surface Card */}
-          <section className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4">
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4"
+          >
             {/* Mode Switcher */}
             {authMode === "signin" || authMode === "signup" ? (
               <div
@@ -643,34 +680,50 @@ export function LoginPage({
                 aria-label="Authentication mode"
                 className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]"
               >
-                <button
+                <motion.button
                   type="button"
                   role="tab"
                   aria-selected={authMode === "signin"}
                   disabled={isLoading}
                   onClick={() => switchMode("signin")}
-                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  whileTap={{ scale: 0.97 }}
+                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signin"
-                      ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
+                      ? "text-slate-900 dark:text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
-                  Sign In
-                </button>
-                <button
+                  {authMode === "signin" && (
+                    <motion.span
+                      layoutId="login-mode-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#241D48] shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">Sign In</span>
+                </motion.button>
+                <motion.button
                   type="button"
                   role="tab"
                   aria-selected={authMode === "signup"}
                   disabled={isLoading}
                   onClick={() => switchMode("signup")}
-                  className={`min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  whileTap={{ scale: 0.97 }}
+                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     authMode === "signup"
-                      ? "bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-2xs"
+                      ? "text-slate-900 dark:text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
-                  Create Account
-                </button>
+                  {authMode === "signup" && (
+                    <motion.span
+                      layoutId="login-mode-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#241D48] shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">Create Account</span>
+                </motion.button>
               </div>
             ) : authMode === "reset" ? (
               <button
@@ -685,9 +738,19 @@ export function LoginPage({
             ) : null}
 
             {/* Email & Password Form */}
-            <form method="post" action="#" onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
+            <motion.form
+              key={authMode}
+              method="post"
+              action="#"
+              onSubmit={handleEmailSubmit}
+              noValidate
+              className="space-y-3.5"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="show"
+            >
               {authMode === "signup" && (
-                <div>
+                <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-fullname"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
@@ -709,11 +772,11 @@ export function LoginPage({
                       className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {authMode !== "update-password" && (
-                <div>
+                <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-email"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
@@ -742,14 +805,14 @@ export function LoginPage({
                       className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {authMode === "signup" && (() => {
                 const parsedPrimary = parseLoginIdentifier(email);
                 const isPhonePrimary = parsedPrimary?.kind === "phone";
                 return (
-                  <div>
+                  <motion.div variants={staggerItem}>
                     <label
                       htmlFor={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
@@ -775,12 +838,12 @@ export function LoginPage({
                         className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                       />
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })()}
 
               {authMode !== "reset" && (
-                <div>
+                <motion.div variants={staggerItem}>
                   <div className="flex items-center justify-between mb-1">
                     <label
                       htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
@@ -823,14 +886,22 @@ export function LoginPage({
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      <motion.span
+                        key={showPassword ? "eye-off" : "eye"}
+                        initial={{ scale: 0.5, opacity: 0, rotate: -20 }}
+                        animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                        className="flex items-center justify-center"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </motion.span>
                     </button>
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {authMode === "update-password" && (
-                <div>
+                <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-confirm-password"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
@@ -851,24 +922,51 @@ export function LoginPage({
                       className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
                     />
                   </div>
-                </div>
+                </motion.div>
               )}
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-[#7045D8]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#7045D8]"
+                whileTap={{ scale: 0.98 }}
+                className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-sm shadow-sm shadow-[#7045D8]/25 transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#7045D8]"
               >
-                {activeAction === "email" ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <span>{submitLabel}</span>
-                )}
-              </button>
-            </form>
+                <AnimatePresence mode="wait" initial={false}>
+                  {activeAction === "email" ? (
+                    <motion.span
+                      key="loading"
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      transition={{ duration: 0.15 }}
+                      className="flex items-center justify-center"
+                    >
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key={submitLabel}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      {submitLabel}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            </motion.form>
 
             {/* Inline Status Notices */}
-            <div aria-live="polite" className="space-y-2 empty:hidden">
+            <motion.div
+              aria-live="polite"
+              key={`${configNotice || ""}|${successNotice || ""}`}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0, x: configNotice ? [0, -8, 8, -4, 4, 0] : 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="space-y-2 empty:hidden"
+            >
               {configNotice && (
                 <div
                   role="alert"
@@ -887,22 +985,23 @@ export function LoginPage({
                   <span>{successNotice}</span>
                 </div>
               )}
-            </div>
-          </section>
+            </motion.div>
+          </motion.section>
 
           {/* Guest Mode & Legal Footer */}
           <div className="mt-4 space-y-3">
             {authMode !== "update-password" && (
-              <button
+              <motion.button
                 type="button"
                 onClick={handleContinueAsGuest}
                 disabled={isLoading}
+                whileTap={{ scale: 0.98 }}
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-[#1B1536] hover:bg-white dark:hover:bg-[#241D48] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#31275E] transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
                 <span>Continue as Guest</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              </button>
+              </motion.button>
             )}
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
