@@ -163,7 +163,7 @@ export default async function handler(req, res) {
         ? `&subject_id=eq.${encodeURIComponent(row.subject_id)}`
         : "";
     const relResp = await fetch(
-      `${supabaseUrl}/rest/v1/questions?select=id,question&deleted_at=is.null&id=neq.${encodeURIComponent(cleanId)}${relFilter}&limit=5`,
+      `${supabaseUrl}/rest/v1/questions?select=id,question&deleted_at=is.null&id=neq.${encodeURIComponent(cleanId)}${relFilter}&limit=8`,
       {
         headers: {
           apikey: supabaseKey,

@@ -90,9 +90,9 @@
     "api/ai-proxy.js": "6b1cf5bbc21ade384664e92dda7f4d220978b1474e8ac0e0b30343d8c164a03f",
     "api/curriculum-sync.js": "a122ae8a7ea1e75668fde32c04959c0914fa7faae2ee6cb0243aca3126912bac",
     "api/indexnow.js": "54bd3b06ccbaaefa246c790361eef4b004345a8dfc387f9b15bb259eb0256bcc",
-    "api/og-crawler.js": "26a7305599182f9985695829e6fc96d015ee8032803dccacd10b6cd2dd62698f",
+    "api/og-crawler.js": "d231c0350625f4b325b97bae34e2d6e5835ccf4f32d390c23ea78a3f3629e07c",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
-    "api/question-seo.js": "a3c51016458c74cbc98db57f1f29913ee2e704e05c74cf439966bfb67024366f",
+    "api/question-seo.js": "86ca6302e7f3303e8fb70e127f5756d4cb3398943e23e653fff2f3e7acc40f95",
     "api/sb.js": "6313859a3b6f832b5cd137ce1178c2d6bcb38be9e918a770cb0ebc0d0aa8c9c9",
     "api/sitemap.js": "cc1be19b51638355ff56a49c43a98fa9caf716a3de73b29335ca899b1284d177",
     "app/applet/.data/ai_api_configs.json": "de8a184539e4619ed013157b944a43abcd4f21bcca1bf76b43b41c6bcc87560b",
@@ -1040,7 +1040,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-12T19:40:38.044Z",
+  "lastSealedAt": "2026-12-12T20:20:05.637Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

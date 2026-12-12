@@ -186,6 +186,131 @@ const BUNDLED_NEWS_FALLBACKS = new Set([
   "about-disha-20-20",
 ]);
 
+// Exam-specific hub content (bot-rendered pages). Claims stay generic and
+// exam-structural; aspirants are pointed to the official notification for
+// the latest pattern/syllabus instead of hard-coding volatile details.
+const EXAM_HUB_CONTENT = {
+  "reet": {
+    overview: "REET (Rajasthan Eligibility Examination for Teachers) makes teachers eligible for Classes 1-5 (Level 1) and Classes 6-8 (Level 2). Level 1 practice centres on Hindi, English, Sanskrit, Mathematics and Environmental Studies with child pedagogy. Level 2 adds one language (Hindi, English or Sanskrit) and a chosen subject such as Social Studies, Science, Mathematics or Hindi, along with pedagogy. Topic-wise bilingual PYQ practice is the fastest way to revise both levels before the exam.",
+    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "ras": {
+    overview: "The RPSC RAS Prelims General Studies paper draws heavily on Rajasthan-specific knowledge: history, polity, geography, economy, art and culture, plus Indian history, polity, geography, science and current affairs. Because the Rajasthan GK share is large, separate topic-wise practice for Rajasthan subjects gives a clear edge over generic GS-only preparation. DishaPYQ separates Rajasthan GK topics so every topic can be revised on its own.",
+    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Art & Culture", "/topics/rajasthan-art-culture"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "cet": {
+    overview: "Rajasthan CET is the common eligibility test through which candidates qualify for many state posts, offered at Graduate level and 12th (Senior Secondary) level. The papers lean heavily on General Knowledge with a strong Rajasthan GK component, alongside language, mathematics and reasoning sections as notified for the level. Since one CET score serves multiple recruitments, broad topic coverage matters more than deep study of a single subject.",
+    topics: [["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"]],
+  },
+  "patwar": {
+    overview: "Rajasthan Patwari (and allied VDO/LDC-style) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification. Village-level administration questions reward factual Rajasthan GK revision, so practising previous-year Patwar-pattern MCQs topic-wise is more effective than reading long notes.",
+    topics: [["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "rajasthan-police": {
+    overview: "Rajasthan Police Constable and Sub-Inspector (SI) papers combine reasoning and mathematics, General Knowledge of Rajasthan and India, Hindi, and computer awareness sections as notified. Physical tests decide eligibility separately, but the written paper is where most candidates lose marks, so timed topic-wise MCQ practice with negative marking awareness improves both speed and accuracy.",
+    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "1st-grade-teacher": {
+    overview: "RPSC 1st Grade Teacher (School Lecturer) selection combines a subject paper for the chosen subject with pedagogy and Rajasthan GK components as notified. Subject depth matters most here, but consistent GK and teaching-aptitude practice protects the overall merit, because small score differences decide final selection.",
+    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "2nd-grade-teacher": {
+    overview: "RPSC 2nd Grade Teacher (Senior Teacher) selection combines the chosen subject paper with pedagogy and General Knowledge components as notified. Candidates preparing alongside REET or CET benefit from shared GK and pedagogy revisions, so a single bilingual practice bank covering all three exams saves duplicated effort.",
+    topics: [["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "high-court-ldc": {
+    overview: "Rajasthan High Court LDC recruitment tests General Knowledge, Hindi, English and mathematics/reasoning sections as notified, with later stages as applicable. Format accuracy matters: practising previous-pattern MCQs in Hindi and English reduces silly mistakes on language sections, which decide merit in clerical recruitments.",
+    topics: [["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+};
+
+const TOPIC_HUB_CONTENT = {
+  "rajasthan-history": {
+    overview: "Rajasthan History PYQs cover ancient civilisations such as Kalibanga and Ahar, the major dynasties (Guhil, Chauhan, Rathore and others), the 1857 revolt centres, the freedom movement and the integration of Rajasthan. Questions repeat themes heavily across RAS, REET, CET and Patwar, so mastering the timeline once serves every Rajasthan exam.",
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+  },
+  "rajasthan-geography": {
+    overview: "Rajasthan Geography questions focus on physical divisions, rivers and lakes, climate and rainfall, soils, minerals, forests, agriculture and irrigation projects, and Census 2011 facts. District-level facts (headquarters, rivers, dams) are asked repeatedly, so topic-wise revision with maps in mind is more effective than unstructured reading.",
+    exams: [["/exam/cet", "Rajasthan CET"], ["/exam/ras", "RPSC RAS"], ["/exam/patwar", "Patwar"]],
+  },
+  "rajasthan-art-culture": {
+    overview: "Art and Culture is a scoring Rajasthan GK area covering forts and palaces, temples, folk deities and goddesses, handicrafts, painting styles, folk dances and instruments, and festivals. Most questions are direct factual recalls from previous papers, which makes this topic one of the highest-return revision areas per hour studied.",
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"]],
+  },
+  "rajasthan-polity": {
+    overview: "Rajasthan Polity questions cover the Governor and Chief Minister, the Legislative Assembly, the Rajasthan High Court, Panchayati Raj institutions and the RPSC itself. Constitutional articles frequently asked in previous papers form a stable, repeatable set, so practising them with explanations locks in easy marks across RAS, Police and CET papers.",
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/rajasthan-police", "Rajasthan Police"], ["/exam/cet", "Rajasthan CET"]],
+  },
+  "rajasthan-economy": {
+    overview: "Rajasthan Economy questions draw from the Economic Survey, the state budget, major schemes, agriculture and allied sectors, industry and infrastructure data. Because figures change every year, practising the latest survey-based PYQs matters more than memorising one fixed dataset.",
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+  },
+  "general-science": {
+    overview: "General Science in Rajasthan exams tests everyday physics, chemistry and biology: light, electricity, acids and bases, metals, human body systems, diseases and nutrition. Questions stay conceptual and example-based, so solving previous MCQs with explanations builds application ability better than theory-only reading.",
+    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/rajasthan-police", "Rajasthan Police"]],
+  },
+  "hindi-grammar": {
+    overview: "Hindi Grammar (हिंदी व्याकरण) questions cover sandhi, samas, upsarg-pratyay, muhavare and lokoktiyan, paryayvachi and vilom shabd, and one-word substitutions. These are among the most predictable scoring areas in REET, CET and Patwar papers because the same rule families repeat every cycle.",
+    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+  },
+  "current-affairs": {
+    overview: "Current Affairs questions for Rajasthan exams focus on state schemes, appointments, awards, sports, books and recent developments, along with national events of the last six to twelve months. Daily revision in short MCQ sets retains far more than monthly compilation reading, which is why live tests on DishaPYQ include a daily current-affairs stream.",
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"], ["/exam/patwar", "Patwar"]],
+  },
+};
+
+function renderHubSpecificHtml(cleanRoute) {
+  const linkList = (items) =>
+    items
+      .map(([label, href]) => {
+        if (typeof label === "string" && typeof href === "string" && href.startsWith("/")) {
+          return `<li><a href="${SITE_URL}${href}" style="color: #7045d8; text-decoration: underline;">${escapeHtml(label)}</a></li>`;
+        }
+        return `<li>${escapeHtml(String(label))}</li>`;
+      })
+      .join("\n        ");
+
+  if (cleanRoute.startsWith("/exam/")) {
+    const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "").toLowerCase();
+    const content = EXAM_HUB_CONTENT[slug];
+    if (!content) return "";
+    return `
+  <section aria-label="Exam Pattern and Syllabus Topics" style="margin-top: 20px;">
+    <h2>Exam Pattern, Syllabus Topics &amp; How to Practice</h2>
+    <p style="font-size: 15px; line-height: 1.75; color: #334155;">${escapeHtml(content.overview)}</p>
+    <h3>Key topics to practice first</h3>
+    <ul style="padding-left: 20px; line-height: 1.8;">
+        ${linkList(content.topics)}
+    </ul>
+    <h3>How to practice on DishaPYQ</h3>
+    <ol style="padding-left: 20px; line-height: 1.8; color: #334155;">
+      <li>Start with topic-wise PYQs below and read the Hindi explanation after every attempt.</li>
+      <li>Re-attempt wrong questions from the Mistake Bank until accuracy stabilises.</li>
+      <li>Finish with a timed live mock test in 5th Option (E) OMR mode to simulate the real paper.</li>
+    </ol>
+    <p style="font-size: 13px; color: #64748b;">Note: always confirm the latest exam pattern and syllabus from the official RPSC / RSSB notification.</p>
+  </section>`;
+  }
+
+  if (cleanRoute.startsWith("/topics/")) {
+    const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "").toLowerCase();
+    const content = TOPIC_HUB_CONTENT[slug];
+    if (!content) return "";
+    return `
+  <section aria-label="Topic Overview" style="margin-top: 20px;">
+    <h2>Topic Overview — What Gets Asked</h2>
+    <p style="font-size: 15px; line-height: 1.75; color: #334155;">${escapeHtml(content.overview)}</p>
+    <h3>Exams where this topic matters most</h3>
+    <ul style="padding-left: 20px; line-height: 1.8;">
+        ${linkList(content.exams)}
+    </ul>
+    <p style="font-size: 15px; line-height: 1.75; color: #334155;">Practice the sample MCQs below with explanations, then continue topic-wise in the DishaPYQ app for the full question bank, bookmarks and spaced revision.</p>
+  </section>`;
+  }
+
+  return "";
+}
+
 function renderPrimaryNavHtml() {
   return `<nav aria-label="Primary Navigation" style="margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px;">
     <a href="${SITE_URL}/" style="color: #7045d8; font-weight: 700; text-decoration: none;">Home</a>
@@ -365,6 +490,64 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
       })
       .join("\n");
     return `<section aria-label="Sample Practice MCQs" style="margin-top: 24px;"><h2>Practice MCQs &amp; Previous Year Questions</h2>${cards}</section>`;
+  } catch {
+    return "";
+  }
+}
+
+async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
+  if (!cleanRoute.startsWith("/exam/")) return "";
+  const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "").toLowerCase();
+  const termMap = {
+    "reet": "REET",
+    "ras": "RAS",
+    "cet": "CET",
+    "patwar": "Patwar",
+    "rajasthan-police": "Police",
+    "1st-grade-teacher": "1st Grade",
+    "2nd-grade-teacher": "2nd Grade",
+    "high-court-ldc": "LDC",
+  };
+  const term = termMap[slug] || formatSlugLabel(slug).split(" ")[0];
+  if (!term) return "";
+  const enc = encodeURIComponent(term);
+  try {
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/pyq_papers?select=title,paper_year,question_count&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&order=paper_year.desc&limit=8`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
+      }
+    );
+    if (!resp.ok) return "";
+    const rows = await resp.json();
+    if (!Array.isArray(rows) || rows.length === 0) return "";
+    const items = rows
+      .map((r) => {
+        const y = String((r && r.paper_year) || "").trim();
+        const title = String((r && r.title) || "").trim();
+        const qc = Number(r && r.question_count) || 0;
+        const label = [y, title].filter(Boolean).join(" — ").slice(0, 110);
+        if (!label) return "";
+        return `<li><a href="${SITE_URL}/pyq-vault" style="color: #7045d8; text-decoration: underline;">${escapeHtml(label)}</a>${qc ? ` (${qc} questions)` : ""}</li>`;
+      })
+      .filter(Boolean)
+      .join("\n        ");
+    if (!items) return "";
+    return `
+  <section aria-label="Previous Year Papers Available" style="margin-top: 20px;">
+    <h2>Previous Year Papers Available — ${escapeHtml(formatSlugLabel(slug))}</h2>
+    <p style="font-size: 15px; line-height: 1.75; color: #334155;">Published PYQ papers currently in the DishaPYQ vault for this exam. Open the PYQ Vault to practise paper-wise with official answer keys and Hindi explanations.</p>
+    <ul style="padding-left: 20px; line-height: 1.8;">
+        ${items}
+    </ul>
+  </section>`;
   } catch {
     return "";
   }
@@ -559,7 +742,7 @@ export default async function handler(req, res) {
     const extraBodyHtml = cleanRoute === "/"
       ? renderHomeExtraHtml()
       : isKnownRoute
-        ? `${renderRouteExtraHtml(cleanRoute, seo)}${await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey)}`
+        ? `${renderRouteExtraHtml(cleanRoute, seo)}${renderHubSpecificHtml(cleanRoute)}${await fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey)}${await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey)}`
         : "";
     const routeSchemas = isKnownRoute
       ? [
