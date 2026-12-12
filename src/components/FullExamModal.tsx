@@ -1431,7 +1431,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
         {/* 4 Score Metrics Bento Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Correct Answers</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -1446,7 +1446,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Incorrect</span>
               <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -1461,7 +1461,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Skipped</span>
               <HelpCircle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -1476,7 +1476,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Total Questions</span>
               <Award className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />

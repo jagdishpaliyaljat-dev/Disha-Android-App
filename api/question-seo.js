@@ -14,6 +14,21 @@ function stripTags(str) {
   return String(str || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function truncateAtWord(text, max, ellipsis = true) {
+  const str = String(text || "");
+  if (str.length <= max) return str;
+  const cut = str.slice(0, max + 1);
+  const lastBreak = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("।"), cut.lastIndexOf(","));
+  const trimmed = (lastBreak > 20 ? cut.slice(0, lastBreak) : str.slice(0, max)).trim();
+  return ellipsis ? `${trimmed}…` : trimmed;
+}
+
+function timeoutSignal(ms = 5000) {
+  return typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+    ? AbortSignal.timeout(ms)
+    : undefined;
+}
+
 export default async function handler(req, res) {
   const rawId = typeof req.query.id === "string" ? req.query.id.trim() : "";
   if (!rawId) {
@@ -76,14 +91,15 @@ export default async function handler(req, res) {
   const explanation = stripTags(row.explanation);
   const examTag = [row.exam, row.year].filter(Boolean).join(" ").trim();
 
-  const shortQuestion = qText.length > 44 ? `${qText.slice(0, 43).trim()}…` : qText;
-  const pageTitle = `${shortQuestion} | DishaPYQ`;
+  const shortQuestion = truncateAtWord(qText, 56);
+  const examShort =
+    examTag && examTag.length <= 26 ? examTag.replace(/\bpyq\b/gi, "").replace(/\s+/g, " ").trim() : "";
+  const pageTitle = examShort
+    ? `${shortQuestion} | ${examShort} PYQ | DishaPYQ`
+    : `${shortQuestion} | DishaPYQ`;
 
-  const optionsSummary = options
-    .slice(0, 4)
-    .map((opt, idx) => `${String.fromCharCode(65 + idx)}) ${opt}`)
-    .join(" ");
-  const metaDesc = `${qText} ${optionsSummary}`.slice(0, 154).trim();
+  const metaFull = `${qText} — सही उत्तर: ${correctText}। व्याख्या सहित मुफ़्त प्रैक्टिस करें DishaPYQ पर।`;
+  const metaDesc = truncateAtWord(metaFull, 160, false);
 
   const answerText = explanation
     ? `सही उत्तर: ${correctText}. व्याख्या: ${explanation}`

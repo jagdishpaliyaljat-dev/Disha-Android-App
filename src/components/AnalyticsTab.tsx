@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import {
   ProgressStore,
   AppSettings,
@@ -482,7 +483,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         {activeTab === "overview" && (
           <>
             {/* Readiness Hero Card */}
-            <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
                   <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
@@ -552,7 +553,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
             {/* 4-Card KPI Grid */}
             <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
                   <span className="text-[10px] font-bold uppercase">Practiced</span>
                   <BookOpen className="w-3.5 h-3.5 text-[#7045D8]" />
@@ -563,7 +564,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 <p className="text-[10px] text-slate-500">{stats.syllabusCoverage}% of bank</p>
               </div>
 
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
                   <span className="text-[10px] font-bold uppercase">Accuracy</span>
                   <Target className="w-3.5 h-3.5 text-emerald-500" />
@@ -576,7 +577,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
                   <span className="text-[10px] font-bold uppercase">Negative Loss</span>
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
@@ -587,7 +588,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 <p className="text-[10px] text-slate-500">@ 0.33 per wrong</p>
               </div>
 
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
                   <span className="text-[10px] font-bold uppercase">Streak</span>
                   <Flame className="w-3.5 h-3.5 text-amber-500" />
@@ -601,7 +602,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
             {/* 7-Day Activity & Quick Actions */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-[#7045D8]" /> Last 7 Days Activity
@@ -633,7 +634,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 </div>
               </section>
 
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-2.5">
+              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2.5">
                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <RotateCcw className="w-3.5 h-3.5 text-amber-500" /> Quick Revision Actions
                 </h2>
@@ -678,7 +679,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         {/* TAB 2: WEAK AREAS */}
         {activeTab === "weakness" && (
           <div className="space-y-3">
-            <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-[#7045D8]" /> Smart Remedial Drill
@@ -698,7 +699,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             </div>
 
             {weakTopics.length === 0 ? (
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-8 text-center space-y-2">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-8 text-center space-y-2">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
                 <p className="text-sm font-black text-slate-900 dark:text-white">No Weak Topics Flagged</p>
                 <p className="text-xs text-slate-500">
@@ -706,11 +707,17 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                variants={staggerContainer}
+                initial="hidden"
+                animate="show"
+              >
                 {weakTopics.map((topic) => (
-                  <div
+                  <motion.div
                     key={topic.id}
-                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 flex flex-col justify-between gap-3"
+                    variants={staggerItem}
+                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-col justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -737,9 +744,9 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                         Fix Topic →
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             )}
           </div>
         )}
@@ -769,15 +776,21 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             </div>
 
             {filteredSubjects.length === 0 ? (
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-8 text-center text-xs text-slate-500">
                 No subjects match this filter yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                variants={staggerContainer}
+                initial="hidden"
+                animate="show"
+              >
                 {filteredSubjects.map((sub) => (
-                  <div
+                  <motion.div
                     key={sub.subject.id}
-                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-2.5"
+                    variants={staggerItem}
+                    className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-xs font-black text-slate-900 dark:text-white truncate">
@@ -809,9 +822,9 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                         Practice →
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             )}
           </div>
         )}

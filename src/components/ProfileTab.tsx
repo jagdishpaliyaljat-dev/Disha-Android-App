@@ -466,7 +466,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
+          className="bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
         >
           <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
@@ -660,7 +660,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {vipEnabled && (
           <section
             aria-label="VIP Pass Status"
-            className={`relative overflow-hidden p-4 rounded-2xl border shadow-xs flex items-center justify-between gap-3 ${
+            className={`relative overflow-hidden p-4 rounded-[20px] border shadow-xs flex items-center justify-between gap-3 ${
               isVipActive
                 ? "bg-emerald-700 border-emerald-500/40 text-white"
                 : "bg-[#1B1536] border-[#7045D8]/40 text-white"
@@ -700,7 +700,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
         {/* 3. ADMIN PORTAL QUICK ACCESS (IF ADMIN) */}
         {isAdmin && (
-          <section className="bg-slate-900 dark:bg-[#1B1536] text-white p-4 rounded-2xl border border-slate-800 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
+          <section className="bg-slate-900 dark:bg-[#1B1536] text-white p-4 rounded-[20px] border border-slate-800 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                 <Shield size={18} className="text-amber-400" />
@@ -806,7 +806,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
             Legal & Support
           </h3>
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden transition-all duration-200">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
             <button
               type="button"
               onClick={() => {
@@ -1001,7 +1001,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
 
           {/* Collapsible Danger Zone */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-all duration-200">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
             <button
               type="button"
               onClick={() => {
@@ -1112,7 +1112,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Edit Profile"
-            className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-4"
+            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center gap-2.5">
@@ -1279,7 +1279,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Reset Study Progress"
-            className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
               <AlertCircle size={24} />
@@ -1351,7 +1351,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Clear Offline Cache"
-            className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-[#7045D8]/10 text-[#7045D8] flex items-center justify-center mx-auto">
               <RefreshCw size={24} />
@@ -1405,7 +1405,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="About Disha PYQ"
-            className="relative bg-white dark:bg-[#1B1536] rounded-2xl p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5"
+            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5"
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
               <AppLogo size="sm" variant="horizontal" showTagline={true} />

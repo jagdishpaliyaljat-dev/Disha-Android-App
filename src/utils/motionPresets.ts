@@ -25,6 +25,20 @@ export const staggerItem: Variants = {
   },
 };
 
+/**
+ * Stagger item for long lists: delay caps at item 8 (8 × 0.045s ≈ 0.36s max)
+ * so a 100-row list doesn't cascade for seconds. Pass `custom={index}`.
+ * Pair with a plain `initial="hidden" animate="show"` container (no staggerChildren).
+ */
+export const staggerItemCapped: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  show: (i: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.28, delay: Math.min(i, 8) * 0.045, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 14 },
   show: {

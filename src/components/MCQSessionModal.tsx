@@ -2179,7 +2179,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           <motion.section
             initial={{ y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-6 shadow-xs relative overflow-hidden space-y-4"
+            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-6 shadow-xs relative overflow-hidden space-y-4"
           >
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#7045D8]" />
 
@@ -2386,7 +2386,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             initial={{ y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.08 }}
-            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4"
+            className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 shadow-xs space-y-4"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

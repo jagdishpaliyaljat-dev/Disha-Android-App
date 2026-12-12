@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from "react";
+import { motion } from "motion/react";
+import { staggerItemCapped, pressSpring } from "../utils/motionPresets";
 import { AppNotification, ActiveTab, MCQSession } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
@@ -515,16 +517,25 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
             </div>
           </div>
         ) : (
-          filteredNotifications.map((item) => {
+          <motion.div
+            className="space-y-3"
+            initial="hidden"
+            animate="show"
+          >
+          {filteredNotifications.map((item, idx) => {
             const meta = getCategoryMeta(item.category);
             const Icon = meta.icon;
 
             return (
-              <div
+              <motion.div
                 key={item.id}
+                custom={idx}
+                variants={staggerItemCapped}
+                whileTap={{ scale: 0.99 }}
+                transition={pressSpring}
                 id={`notification-card-${item.id}`}
                 onClick={() => handleMarkAsRead(item.id)}
-                className={`relative rounded-2xl p-3.5 sm:p-4 transition-all border select-none ${
+                className={`relative rounded-2xl p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
                     ? "bg-white dark:bg-[#1B1536] border-[#7045D8]/35 dark:border-[#A78BFA]/40 shadow-[0_4px_16px_-4px_rgba(112,69,216,0.12)] ring-1 ring-[#7045D8]/15"
                     : "bg-white/85 dark:bg-[#1B1536]/75 border-slate-200 dark:border-[#31275E] hover:bg-white dark:hover:bg-[#1B1536]"
@@ -611,9 +622,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             );
-          })
+          })}
+          </motion.div>
         )}
       </main>
 

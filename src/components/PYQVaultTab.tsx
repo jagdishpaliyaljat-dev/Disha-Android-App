@@ -1,6 +1,7 @@
 import React from "react";
 import { Capacitor } from "@capacitor/core";
 import { motion, AnimatePresence } from "motion/react";
+import { staggerItemCapped, pressSpring } from "../utils/motionPresets";
 import { PYQPaper, PYQPaperAttempt, MCQSession, Question, ActiveTab } from "../types";
 import {
   fetchPYQPapers,
@@ -364,27 +365,29 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
         <SeoLandingStrip />
         {/* COMPACT EXAM FILTER */}
         {examBoardOptions.length > 1 && (
-        <section aria-label="Exam Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-[#31275E]">
+        <section aria-label="Exam Filters" className="bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-[20px] border border-slate-200/80 dark:border-[#31275E]">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <BookOpen size={14} className="text-amber-500 shrink-0 mr-1" />
               {examBoardOptions.map((board) => {
                 const isActive = selectedExamBoard === board;
                 return (
-                  <button
+                  <motion.button
                     key={board}
                     type="button"
+                    whileTap={{ scale: 0.95 }}
+                    transition={pressSpring}
                     onClick={() => {
                       triggerHaptic("light");
                       setSelectedExamBoard(board);
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer ${
                       isActive
                         ? "bg-[#7045D8] text-white"
                         : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     {board === "all" ? "All Exams" : board}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -424,8 +427,12 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredPapers.map((paper) => {
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            initial="hidden"
+            animate="show"
+          >
+            {filteredPapers.map((paper, idx) => {
               const bestAttempt = getPaperBestAttempt(paper.id);
               const safeTitle = getSafePaperTitle(paper);
               const questionCount =
@@ -434,9 +441,11 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               const totalMarks = paper.totalMarks || (questionCount > 0 ? questionCount * 2 : 200);
 
               return (
-                <article
+                <motion.article
                   key={paper.id}
-                  className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/80 dark:border-[#31275E] p-4 shadow-xs space-y-3 transition-all hover:border-[#7045D8]/40"
+                  custom={idx}
+                  variants={staggerItemCapped}
+                  className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] p-4 shadow-xs space-y-3 transition-[border-color,box-shadow] hover:border-[#7045D8]/40"
                 >
                   <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -510,10 +519,10 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       <span className="uppercase tracking-wider">{fetchingPaperId === paper.id ? "Loading..." : "Exam"}</span>
                     </button>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         )}
 
         {/* Official PYQ Vault Direct Answer, Exam Coverage Table & Q&A (Web Only) */}
@@ -531,7 +540,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#31275E]">
+          <div className="overflow-x-auto rounded-[20px] border border-slate-200 dark:border-[#31275E]">
             <table className="w-full text-left border-collapse text-xs">
               <caption className="sr-only">Official PYQ Vault Supported Exams and Formats</caption>
               <thead>
@@ -666,7 +675,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
                           <ParsedQuestion text={q.text} fontSizeClass="text-sm sm:text-base" question={q} />
                         </div>
                       </div>
@@ -681,7 +690,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                           return (
                             <div
                               key={optIdx}
-                              className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all ${
+                              className={`p-3.5 rounded-[20px] border flex items-center justify-between transition-[border-color,background-color] ${
                                 isCorrect
                                   ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700 shadow-xs"
                                   : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
@@ -714,7 +723,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       </div>
 
                       {q.explanation && (
-                        <div className="p-4 bg-slate-100/70 dark:bg-[#1B1536] rounded-2xl border border-[#A78BFA]/40 space-y-1.5">
+                        <div className="p-4 bg-slate-100/70 dark:bg-[#1B1536] rounded-[20px] border border-[#A78BFA]/40 space-y-1.5">
                           <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
                             <Sparkles size={15} />
                             <span className="text-xs font-extrabold uppercase tracking-wider">Solution Explanation</span>

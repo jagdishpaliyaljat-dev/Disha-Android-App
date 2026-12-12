@@ -425,7 +425,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       handleSelectSubTopic(UNASSIGNED_SUBTOPIC_KEY);
                     }
                   }}
-                  className={`w-full bg-white dark:bg-[#1B1536] border rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-all shadow-xs ${
+                  className={`w-full bg-white dark:bg-[#1B1536] border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
                     isParentLocked
                       ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
                       : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
@@ -598,7 +598,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectChapter(chapter.id);
                     }}
-                    className={`w-full min-h-[64px] bg-white dark:bg-[#1B1536] border rounded-xl p-3.5 flex items-center gap-3.5 group transition-all text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`w-full min-h-[64px] bg-white dark:bg-[#1B1536] border rounded-[14px] p-3.5 flex items-center gap-3.5 group transition-[border-color,box-shadow] text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                       vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
                         : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
@@ -700,7 +700,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 playClickSound();
                 onOpenPYQVault();
               }}
-              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-2xl py-3 px-4 flex items-center justify-between gap-3 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-[20px] py-3 px-4 flex items-center justify-between gap-3 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -761,7 +761,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectSubject(subject.id);
                     }}
-                    className={`bg-white dark:bg-[#1B1536] border rounded-2xl py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`bg-white dark:bg-[#1B1536] border rounded-[20px] py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-[border-color,box-shadow] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                       vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
                         : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
@@ -854,7 +854,7 @@ function TopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickTopic}
-      className={`w-full bg-white dark:bg-[#1B1536] border rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-all shadow-xs ${
+      className={`w-full bg-white dark:bg-[#1B1536] border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
         isLocked
           ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
           : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
@@ -932,7 +932,7 @@ function SubTopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickSubTopic}
-      className={`w-full bg-white dark:bg-[#1B1536] border rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-all shadow-xs ${
+      className={`w-full bg-white dark:bg-[#1B1536] border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
         isLocked
           ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
           : "border-slate-200 dark:border-[#31275E] cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
@@ -1473,7 +1473,7 @@ function TopicDetailView({
       {/* Main Institutional Exam Module Canvas */}
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl mx-auto w-full pb-36 md:pb-16">
         {/* 1. INSTITUTIONAL COURSE / TEST SERIES HEADER CARD */}
-        <section className="rounded-2xl overflow-hidden bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
+        <section className="rounded-[20px] overflow-hidden bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
           {/* Top Institutional Header */}
           <div className="relative p-3.5 sm:p-4 bg-slate-900 dark:bg-[#130E26] border-b border-slate-800 dark:border-[#31275E] text-white">
             <div className="absolute top-0 right-0 w-44 h-44 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl pointer-events-none" />

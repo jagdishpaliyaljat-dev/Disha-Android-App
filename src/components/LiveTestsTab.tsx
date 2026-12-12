@@ -492,7 +492,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 return (
                   <article
                     key={test.id}
-                    className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex flex-col justify-between space-y-3"
+                    className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2.5">
                       {/* Top Badges Row */}
@@ -702,7 +702,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
             {!isNativePlatform() && (
             <section
               aria-label="Live Test Marking & 5th Option Rules"
-              className="md:col-span-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-3 select-text"
+              className="md:col-span-2 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-3 select-text"
             >
               <div className="space-y-1">
                 <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
@@ -826,7 +826,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   {historyGate.items.map((sub) => (
                 <article
                   key={sub.submissionId}
-                  className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-2.5"
+                  className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs space-y-2.5"
                 >
                   <div className="flex justify-between items-center">
                     <span className="text-[11px] font-black text-stone-500 dark:text-stone-400 uppercase tracking-wider flex items-center gap-1">

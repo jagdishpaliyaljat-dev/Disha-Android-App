@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "motion/react";
+import { staggerContainer, staggerItem, staggerItemCapped, pressSpring } from "../utils/motionPresets";
 import {
   Coaching,
   CoachingExam,
@@ -300,7 +302,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             </span>
           </header>
 
-          <main className="space-y-3">
+          <motion.main className="space-y-3" initial="hidden" animate="show">
             {seriesTests.length === 0 ? (
               <div className="p-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] text-stone-500 dark:text-stone-400">
                 <BookOpen size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />

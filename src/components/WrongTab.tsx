@@ -469,7 +469,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return (
       <div
         key={`${badgeType}_${q.id}`}
-        className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 shadow-2xs space-y-3 transition-all"
+        className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 shadow-xs space-y-3 transition-[border-color,box-shadow]"
       >
         {/* Top Row: Badges & Bookmark Toggle */}
         <div className="flex items-start justify-between gap-2">
@@ -865,7 +865,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             )}
 
             {bookmarkedQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
+              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
                 <div className="w-12 h-12 bg-[#A78BFA]/15 rounded-2xl flex items-center justify-center mb-2.5 text-[#946B1E] dark:text-[#E5BC6B]">
                   <Bookmark size={22} />
                 </div>
@@ -877,7 +877,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 </p>
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
-              <div className="p-5 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-2">
+              <div className="p-5 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2">
                 <p className="font-extrabold text-xs text-slate-900 dark:text-slate-50">
                   No bookmarked questions in this tag
                 </p>
@@ -926,7 +926,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 featureKey="mistake_bank"
               />
             ) : wrongQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
+              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
                 <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-2.5 text-emerald-600 dark:text-emerald-400">
                   <Sparkles size={22} />
                 </div>
