@@ -130,7 +130,7 @@ export const PlanChangeHistoryTab: React.FC = () => {
 
                   {isExpanded && (
                     <div className="mt-3 pl-8 pr-2">
-                      <div className="p-3 rounded-2xl bg-slate-900 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-60 no-scrollbar">
+                      <div className="p-3 rounded-[20px] bg-slate-900 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-60 no-scrollbar">
                         <pre>{JSON.stringify(log.details, null, 2)}</pre>
                       </div>
                     </div>

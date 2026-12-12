@@ -479,7 +479,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   onChange={e => setPastedText(e.target.value)}
                   placeholder={`# Your Article Title Here\n\nIntroductory overview paragraph...\n\nKey Points:\n* Highlight 1\n* Highlight 2\n\n## 1. Exam Pattern & Marking Scheme\n| Stage | Marks | Duration |\n| Prelims | 200 | 3 Hours |\n\n## Conclusion\nSummary and strategy advice...\n\n## Frequently Asked Questions\nQ: What is the age limit?\nA: 21 to 40 years as of official notification.`}
                   rows={12}
-                  className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"
+                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"
                 />
               </div>
             )}
@@ -527,7 +527,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   onChange={e => setHtmlInput(e.target.value)}
                   placeholder={`<h1>RPSC RAS 2025 Complete Guide</h1>\n<p>Overview text...</p>\n<table>\n  <tr><th>Subject</th><th>Marks</th></tr>\n  <tr><td>General Knowledge</td><td>200</td></tr>\n</table>`}
                   rows={12}
-                  className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"
+                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"
                 />
               </div>
             )}
@@ -907,7 +907,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                       {editingArticleData?.blocks?.map((block, idx) => (
                         <div
                           key={block.id || idx}
-                          className="group relative p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 hover:border-blue-500/40 shadow-xs transition-all"
+                          className="group relative p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 hover:border-blue-500/40 shadow-xs transition-[border-color,background-color,box-shadow,transform]"
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
@@ -1197,7 +1197,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 2. SEO META TAB */}
                 {reviewTab === "seo" && (
-                  <div className="space-y-5 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-5 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-slate-800">
                     <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                       <Sliders className="w-4 h-4 text-blue-600" />
                       <span>SEO & Metadata Configuration</span>
@@ -1368,7 +1368,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 3. AUDIT CHECKLIST TAB */}
                 {reviewTab === "audit" && (
-                  <div className="space-y-4 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-4 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-slate-800">
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -1408,7 +1408,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 4. JSON-LD SCHEMA TAB */}
                 {reviewTab === "schema" && (
-                  <div className="space-y-4 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-4 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-slate-800">
                     <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -1435,7 +1435,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 5. INTERNAL & EXTERNAL LINKS TAB */}
                 {reviewTab === "links" && (
-                  <div className="space-y-5 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-5 bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-slate-800">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
                       <div className="space-y-0.5">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">

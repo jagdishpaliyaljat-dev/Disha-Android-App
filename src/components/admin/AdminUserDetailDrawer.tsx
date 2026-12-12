@@ -511,7 +511,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
                   {/* Send Direct Notification Form */}
                   <form
                     onSubmit={handleSendNotification}
-                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5"
+                    className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold text-slate-800 dark:text-white">

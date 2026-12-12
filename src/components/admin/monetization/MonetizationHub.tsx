@@ -403,7 +403,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold animate-in fade-in slide-in-from-bottom-4 duration-200 ${
+          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[20px] shadow-xl border text-xs font-bold animate-in fade-in slide-in-from-bottom-4 duration-200 ${
             toast.type === "success"
               ? "bg-emerald-600 text-white border-emerald-500 shadow-emerald-500/20"
               : "bg-rose-600 text-white border-rose-500 shadow-rose-500/20"
@@ -457,7 +457,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       </div>
 
       {/* Wrapping Sub-Tab Pills (no hidden horizontal scroll on mobile or desktop) */}
-      <div className="p-1.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-wrap items-center gap-1">
+      <div className="p-1.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-wrap items-center gap-1">
         {currentNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;

@@ -79,7 +79,7 @@ export const LeaderboardManagerSection: React.FC = () => {
     <div className="space-y-6">
       {/* Top Banner & Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col">
+        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-[20px] flex flex-col">
           <span className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
             <Users className="w-3.5 h-3.5 text-blue-400" /> Total Students
           </span>
@@ -87,7 +87,7 @@ export const LeaderboardManagerSection: React.FC = () => {
           <span className="text-[11px] text-slate-500 mt-0.5">{stats.activeThisWeek} active</span>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col">
+        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-[20px] flex flex-col">
           <span className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
             <Trophy className="w-3.5 h-3.5 text-amber-400" /> Top Score
           </span>
@@ -95,7 +95,7 @@ export const LeaderboardManagerSection: React.FC = () => {
           <span className="text-[11px] text-slate-500 mt-0.5">Rank #1 leader</span>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col">
+        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-[20px] flex flex-col">
           <span className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> Avg Score
           </span>
@@ -103,7 +103,7 @@ export const LeaderboardManagerSection: React.FC = () => {
           <span className="text-[11px] text-slate-500 mt-0.5">Cohort average</span>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col">
+        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-[20px] flex flex-col">
           <span className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
             <ShieldAlert className="w-3.5 h-3.5 text-rose-400" /> Banned / Cheaters
           </span>
@@ -113,7 +113,7 @@ export const LeaderboardManagerSection: React.FC = () => {
       </div>
 
       {/* Control Bar */}
-      <div className="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="bg-slate-900/70 border border-slate-800 p-4 rounded-[20px] flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="flex items-center gap-2 flex-1">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -144,7 +144,7 @@ export const LeaderboardManagerSection: React.FC = () => {
       </div>
 
       {/* Table of Ranks */}
-      <div className="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-slate-900/50 border border-slate-800 rounded-[20px] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/80 border-b border-slate-800 uppercase text-[10px] text-slate-400 tracking-wider">

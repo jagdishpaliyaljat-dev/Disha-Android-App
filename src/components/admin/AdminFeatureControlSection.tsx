@@ -188,7 +188,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
           </div>
 
           {/* Active Count Metric */}
-          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15 shrink-0 self-start md:self-auto">
+          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-3 rounded-[20px] border border-white/15 shrink-0 self-start md:self-auto">
             <div className="text-center">
               <div className="text-2xl font-black text-amber-300">
                 {activeCount} / {totalCount}
@@ -239,7 +239,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
       {/* Toast Notification */}
       {feedbackMsg && (
         <div
-          className={`p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all animate-in fade-in shadow-md ${
+          className={`p-3.5 rounded-[20px] text-xs font-bold flex items-center gap-2.5 transition-all animate-in fade-in shadow-md ${
             feedbackMsg.type === "success"
               ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800"
               : "bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-800"
@@ -291,7 +291,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                   return (
                     <div
                       key={item.key}
-                      className={`p-4 rounded-2xl border transition-all ${
+                      className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
                         item.enabled
                           ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                           : "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50"

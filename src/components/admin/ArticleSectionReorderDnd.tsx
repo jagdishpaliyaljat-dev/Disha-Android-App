@@ -219,7 +219,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
   return (
     <div className="space-y-4">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-slate-100/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shadow-sm">
             <GripVertical className="w-5 h-5" />
@@ -263,7 +263,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
               onDragOver={e => handleDragOver(e, index)}
               onDragLeave={handleDragLeave}
               onDrop={e => handleDrop(e, index)}
-              className={`rounded-2xl border transition-all ${cfg.cardBg} ${cfg.border} ${
+              className={`rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${cfg.cardBg} ${cfg.border} ${
                 isDragging
                   ? "opacity-30 border-dashed border-indigo-500 scale-98"
                   : isOver

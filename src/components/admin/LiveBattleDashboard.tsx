@@ -258,7 +258,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           {/* Action Bar */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Auto refresh dropdown */}
-            <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-2xl border border-white/15 text-xs font-bold">
+            <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-[20px] border border-white/15 text-xs font-bold">
               <Clock className="w-3.5 h-3.5 text-amber-300" />
               <span className="hidden sm:inline text-white/80">Auto:</span>
               <select
@@ -566,7 +566,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                   return (
                     <div
                       key={sb.id}
-                      className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-2"
+                      className="p-3 rounded-[20px] bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
@@ -728,7 +728,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       </div>
 
                       {/* Host & Config */}
-                      <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800">
+                      <div className="flex items-center gap-3 p-2.5 rounded-[20px] bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800">
                         <BattleAvatar avatar={room.hostAvatar} name={room.hostName} size="sm" />
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
@@ -785,7 +785,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
       {activeSubTab === "history" && (
         <div className="space-y-4">
           {/* Search & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-stone-200 dark:border-stone-800 shadow-xs">
             <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
               <input

@@ -265,7 +265,7 @@ export const CrashReportsSection: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">Total Logs</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-slate-900 dark:text-white">{stats.total}</span>
@@ -273,7 +273,7 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-2xl border border-rose-200/60 dark:border-rose-950/60 shadow-2xs">
+        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-[20px] border border-rose-200/60 dark:border-rose-950/60 shadow-2xs">
           <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 block mb-1">Critical Issues</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-rose-600 dark:text-rose-400">{stats.critical}</span>
@@ -281,7 +281,7 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-2xl border border-amber-200/60 dark:border-amber-950/60 shadow-2xs">
+        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-[20px] border border-amber-200/60 dark:border-amber-950/60 shadow-2xs">
           <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 block mb-1">Open / Unresolved</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-amber-600 dark:text-amber-400">{stats.open}</span>
@@ -289,7 +289,7 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="bg-white dark:bg-[#111A2E] p-4 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">Platform Split</span>
           <div className="flex items-center gap-3 mt-1 text-xs font-bold text-slate-700 dark:text-slate-300">
             <span className="flex items-center gap-1">
@@ -305,7 +305,7 @@ export const CrashReportsSection: React.FC = () => {
       </div>
 
       {/* Filter Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 sm:p-4 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400 mr-2">
             <Filter className="w-3.5 h-3.5" />
@@ -370,7 +370,7 @@ export const CrashReportsSection: React.FC = () => {
             return (
               <div
                 key={log.id}
-                className={`bg-white dark:bg-[#111A2E] rounded-2xl border transition-all shadow-xs ${
+                className={`bg-white dark:bg-[#111A2E] rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] shadow-xs ${
                   isCritical
                     ? "border-rose-200 dark:border-rose-950/80"
                     : isHigh

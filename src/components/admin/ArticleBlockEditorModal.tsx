@@ -219,7 +219,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2 sm:p-4 overflow-hidden animate-in fade-in duration-200">
       <div
-        className={`bg-white dark:bg-[#1A1D27] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col border border-[#E8D9C0] dark:border-[#2D3345] transition-all duration-200 ${
+        className={`bg-white dark:bg-[#1A1D27] rounded-[20px] sm:rounded-3xl shadow-2xl flex flex-col border border-[#E8D9C0] dark:border-[#2D3345] transition-[border-color,background-color,box-shadow,transform] duration-200 ${
           isFullscreen ? "w-full h-full rounded-none" : "w-full max-w-[96vw] xl:max-w-7xl h-[94vh]"
         }`}
       >
@@ -591,7 +591,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 {/* Preview Frame Container */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
                   <div
-                    className={`bg-white dark:bg-[#1A1D27] p-6 sm:p-8 rounded-2xl shadow-md border border-[#E8D9C0] dark:border-[#2D3345] transition-all duration-200 ${
+                    className={`bg-white dark:bg-[#1A1D27] p-6 sm:p-8 rounded-[20px] shadow-md border border-[#E8D9C0] dark:border-[#2D3345] transition-[border-color,background-color,box-shadow,transform] duration-200 ${
                       previewDevice === "desktop"
                         ? "w-full max-w-4xl"
                         : previewDevice === "tablet"

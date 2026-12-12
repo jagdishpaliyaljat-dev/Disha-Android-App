@@ -139,7 +139,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
       </div>
 
       {toast && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in flex items-center gap-2">
+        <div className="p-4 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toast}</span>
         </div>
@@ -158,7 +158,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
               return (
                 <div
                   key={plan.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1"
+                  className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1"
                 >
                   <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">
                     {plan.hindiName}

@@ -168,7 +168,7 @@ export const AdMobTestConsoleTab: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex rounded-2xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div className="flex rounded-[20px] p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => {
                 triggerHaptic('light');

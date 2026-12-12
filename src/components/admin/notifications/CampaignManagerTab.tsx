@@ -442,7 +442,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
             </div>
 
             {/* A/B TEST VARIANT B TOGGLE */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
               <label className="flex items-center justify-between cursor-pointer">
                 <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <FlaskConical className="w-4 h-4 text-purple-500" />
@@ -535,7 +535,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
               <span className="text-[10px] px-2 py-0.5 rounded bg-white/10">Android / PWA</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-2">
+            <div className="p-4 rounded-[20px] bg-white/10 border border-white/15 space-y-2">
               <div className="flex items-center justify-between text-[10px] text-slate-300">
                 <span className="font-bold text-amber-300">DISHA PYQ • अभी</span>
                 <span>{deepLinkScreen}</span>

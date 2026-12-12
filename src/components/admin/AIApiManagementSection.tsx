@@ -466,7 +466,7 @@ export const AIApiManagementSection: React.FC = () => {
     <div className="space-y-6 sm:space-y-8 pb-16 animate-in fade-in slide-in-from-bottom-3 duration-700">
       {/* Toast Feedback Banner */}
       {toastMessage && (
-        <div className={`p-4 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2 shadow-sm animate-in fade-in ${
+        <div className={`p-4 rounded-[20px] border text-xs font-bold flex items-center justify-between gap-2 shadow-sm animate-in fade-in ${
           toastMessage.type === "success"
             ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
             : "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
@@ -486,7 +486,7 @@ export const AIApiManagementSection: React.FC = () => {
       )}
 
       {/* 1. Minimalist Header */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
@@ -533,7 +533,7 @@ export const AIApiManagementSection: React.FC = () => {
       </div>
 
       {/* Rotation Policy Selector */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
             <Layers className="w-4.5 h-4.5" />
@@ -681,7 +681,7 @@ export const AIApiManagementSection: React.FC = () => {
       </div>
 
       {/* Shared Platform Key Announcement */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-blue-500/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-blue-500/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
             <Globe className="w-5 h-5" />

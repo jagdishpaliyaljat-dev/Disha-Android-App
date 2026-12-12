@@ -33,7 +33,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-amber-900/10 via-purple-900/10 to-transparent rounded-2xl border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-amber-900/10 via-purple-900/10 to-transparent rounded-[20px] border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-amber-500 text-white rounded-lg">
@@ -59,7 +59,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
       </div>
 
       {/* Multi-Plan Comparison Matrix Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -144,7 +144,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
           return (
             <div
               key={p.planId}
-              className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2"
+              className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-800 dark:text-slate-200">{p.planName}</span>

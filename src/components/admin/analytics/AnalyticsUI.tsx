@@ -48,7 +48,7 @@ export const AnalyticsCard: React.FC<{
   bodyClassName?: string;
 }> = ({ icon: Icon, title, subtitle, action, children, className = "", bodyClassName = "" }) => (
   <section
-    className={`overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-[#31275E] dark:bg-[#1B1536] ${className}`}
+    className={`overflow-hidden rounded-[20px] border border-slate-200 bg-white dark:border-[#31275E] dark:bg-[#1B1536] ${className}`}
   >
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-[#31275E] sm:px-5">
       <div className="flex min-w-0 items-start gap-2.5">
@@ -110,7 +110,7 @@ export const AnalyticsKpiCard: React.FC<{
       <button
         type="button"
         onClick={onClick}
-        className="rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-all hover:border-[#7045D8]/50 active:scale-[0.99] dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4"
+        className="rounded-[20px] border border-slate-200 bg-white p-3.5 text-left transition-[border-color,background-color,box-shadow,transform] hover:border-[#7045D8]/50 active:scale-[0.99] dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4"
       >
         {content}
       </button>
@@ -118,7 +118,7 @@ export const AnalyticsKpiCard: React.FC<{
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4">
+    <div className="rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4">
       {content}
     </div>
   );
@@ -169,7 +169,7 @@ export const AnalyticsEmptyState: React.FC<{
   icon?: React.ElementType;
 }> = ({ title, hint, icon: Icon = Inbox }) => (
   <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
-    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-[#241D48] dark:text-slate-500">
+    <div className="flex h-10 w-10 items-center justify-center rounded-[20px] bg-slate-100 text-slate-400 dark:bg-[#241D48] dark:text-slate-500">
       <Icon className="h-5 w-5" />
     </div>
     <p className="text-xs font-bold text-slate-600 dark:text-slate-300">{title}</p>

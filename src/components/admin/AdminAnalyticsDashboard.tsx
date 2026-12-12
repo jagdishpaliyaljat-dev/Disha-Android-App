@@ -661,7 +661,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   return (
     <div className="space-y-4 pb-16">
       {/* Header + tab switcher */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#31275E] dark:bg-[#1B1536]">
+      <div className="rounded-[20px] border border-slate-200 bg-white p-4 dark:border-[#31275E] dark:bg-[#1B1536]">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">

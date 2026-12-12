@@ -51,7 +51,7 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
   return (
     <div className="space-y-6">
       {/* Granular RBAC Matrix */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4 overflow-x-auto">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4 overflow-x-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#7045D8]" /> Granular RBAC Matrix (Active Role: {activeRole})
@@ -93,7 +93,7 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
       </div>
 
       {/* Unified Immutable Audit Log */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-black uppercase text-slate-500 flex items-center gap-1.5">
             <History className="w-3.5 h-3.5 text-[#7045D8]" /> Recent Unified Admin Audit Trail

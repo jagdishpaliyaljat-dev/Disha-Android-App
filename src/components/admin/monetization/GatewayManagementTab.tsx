@@ -95,7 +95,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-[#7045D8]" />
@@ -235,7 +235,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             </div>
 
             {/* Webhook URL Endpoint */}
-            <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#2D2355] space-y-1.5">
+            <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355] space-y-1.5">
               <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
                 Cashfree Merchant Webhook URL
               </span>
@@ -345,7 +345,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             </div>
 
             {/* Generated QR Preview */}
-            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#2D2355]">
+            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355]">
               <img
                 src={sampleQrUrl}
                 alt="UPI Payment Live QR Code Preview"

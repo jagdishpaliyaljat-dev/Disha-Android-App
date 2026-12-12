@@ -133,7 +133,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
       }
     >
       {/* Count Reconciliation & Explanation Overview Banner */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-900/50 space-y-3">
+      <div className="p-4 rounded-[20px] bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-900/50 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -233,7 +233,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
         <div className="space-y-4 pt-2">
           {/* Status Message Banner */}
           <div
-            className={`p-3.5 rounded-2xl border flex items-start gap-3 ${
+            className={`p-3.5 rounded-[20px] border flex items-start gap-3 ${
               result.duplicateTextGroupCount > 0 || result.duplicateIdCount > 0
                 ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50 text-amber-900 dark:text-amber-200"
                 : "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-900 dark:text-emerald-200"
@@ -268,7 +268,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
                   return (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"
+                      className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"
                     >
                       <div
                         onClick={() => setExpandedGroupIdx(isExpanded ? null : idx)}

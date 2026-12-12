@@ -71,7 +71,7 @@ export const HomeScreenManagerTab: React.FC<Props> = ({ draft, onChange, canEdit
       {/* Configuration Controls */}
       <div className="lg:col-span-7 space-y-5">
         {/* Section Visibility & Ordering */}
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
           <div className="flex items-center gap-2 border-b border-slate-100 dark:border-[#31275E] pb-3">
             <Layout className="w-4 h-4 text-[#7045D8]" />
             <h3 className="text-sm font-black text-slate-900 dark:text-white">Home Sections Visibility &amp; Ordering</h3>
@@ -128,7 +128,7 @@ export const HomeScreenManagerTab: React.FC<Props> = ({ draft, onChange, canEdit
         </div>
 
         {/* Quick Actions & Featured Exams */}
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
           <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Quick 2x2 Matrix Actions</h4>
           <div className="grid grid-cols-2 gap-2.5">
             {quickActions.map((qa) => (
@@ -176,7 +176,7 @@ export const HomeScreenManagerTab: React.FC<Props> = ({ draft, onChange, canEdit
       </div>
 
       {/* Interactive Pre-Publish Mobile Home Preview */}
-      <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4">
+      <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
           <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#7045D8]" /> Pre-Publish Home Screen Preview

@@ -43,7 +43,7 @@ export const InvoiceManagementTab: React.FC<InvoiceManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <FileText className="w-5 h-5 text-[#7045D8]" />
@@ -64,7 +64,7 @@ export const InvoiceManagementTab: React.FC<InvoiceManagementTabProps> = ({
       </div>
 
       {/* Invoice Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-200 dark:border-[#31275E]">
           <div className="relative max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />

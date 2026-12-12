@@ -543,7 +543,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         {/* Metric Badges Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
           {/* Main Bank Health Score */}
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-md ${overallColor.bg}`}>
               {summary ? summary.averageHealthScore : "--"}
             </div>
@@ -564,7 +564,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
           </div>
 
           {/* Total Questions Scanned */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total MCQs</p>
               <Layers className="w-4 h-4 text-slate-400" />
@@ -581,7 +581,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               setActiveTab("issues");
               setSelectedRatingFilter("critical");
             }}
-            className="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 cursor-pointer hover:border-rose-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 cursor-pointer hover:border-rose-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Critical Issues</p>
@@ -599,7 +599,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               setActiveTab("issues");
               setSelectedRatingFilter("needs_review");
             }}
-            className="p-3.5 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 cursor-pointer hover:border-amber-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 cursor-pointer hover:border-amber-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Warnings</p>
@@ -617,7 +617,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               setActiveTab("anomalies");
               setSelectedRatingFilter("all");
             }}
-            className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/50 cursor-pointer hover:border-purple-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/50 cursor-pointer hover:border-purple-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">Anomalies</p>
@@ -635,7 +635,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               setActiveTab("overview");
               setSelectedRatingFilter("optimal");
             }}
-            className="p-3.5 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 cursor-pointer hover:border-emerald-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 cursor-pointer hover:border-emerald-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Optimal (90-100)</p>
@@ -650,7 +650,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       </AdminCard>
 
       {/* 2. Controls Toolbar & Category Filters */}
-      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-2xl sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Sub-tab view buttons */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
@@ -834,7 +834,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               return (
                 <div
                   key={item.questionId}
-                  className={`p-4 sm:p-5 bg-white dark:bg-[#1F2330] border rounded-2xl sm:rounded-3xl shadow-xs transition-all ${
+                  className={`p-4 sm:p-5 bg-white dark:bg-[#1F2330] border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
                     item.rating === "critical"
                       ? "border-rose-300 dark:border-rose-900/60"
                       : item.rating === "needs_review"
@@ -1030,7 +1030,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             {/* Modal Body */}
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {isAILoading && (
-                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-[20px] border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
                   <Sparkles className="w-4 h-4 text-indigo-600 animate-spin" />
                   <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
                     AI Auditor analyzing question against academic reference sources & KaTeX grammar...
@@ -1041,7 +1041,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               {/* Side-by-Side Comparison Container */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left Column: Current Question */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                       Current Repository Question
@@ -1115,7 +1115,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                 </div>
 
                 {/* Right Column: AI Suggestion & Editable Fix Form */}
-                <div className="p-4 rounded-2xl bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+                <div className="p-4 rounded-[20px] bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-indigo-200 dark:border-indigo-900/60">
                     <div className="flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-indigo-600" />

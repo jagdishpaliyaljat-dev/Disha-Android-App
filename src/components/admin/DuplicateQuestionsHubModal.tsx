@@ -488,7 +488,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {/* Progress Banner */}
           {isScanning && (
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-2.5">
+            <div className="p-4 rounded-[20px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
                   <RefreshCw className="w-4 h-4 text-amber-600 animate-spin shrink-0" />
@@ -515,19 +515,19 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
           {/* Stats Cards */}
           {scanReport && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] font-black uppercase text-slate-400 block">Total Checked MCQs</span>
                 <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono">
                   {scanReport.totalScanned}
                 </span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] font-black uppercase text-slate-400 block">Unique Questions</span>
                 <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                   {scanReport.uniqueCount}
                 </span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 text-center">
+              <div className="p-3.5 rounded-[20px] bg-amber-50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 text-center">
                 <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 block">
                   Duplicate Groups (&ge;{Math.round(threshold * 100)}%)
                 </span>
@@ -535,7 +535,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                   {scanReport.duplicateGroupCount}
                 </span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 text-center">
+              <div className="p-3.5 rounded-[20px] bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 text-center">
                 <span className="text-[10px] font-black uppercase text-rose-700 dark:text-rose-400 block">
                   Excess Duplicate Copies
                 </span>
@@ -621,7 +621,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                         {/* Comparison Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {/* Master / Canonical Question Card */}
-                          <div className="p-4 rounded-2xl bg-emerald-50/30 dark:bg-emerald-950/10 border-2 border-emerald-500/30 dark:border-emerald-500/20 space-y-3">
+                          <div className="p-4 rounded-[20px] bg-emerald-50/30 dark:bg-emerald-950/10 border-2 border-emerald-500/30 dark:border-emerald-500/20 space-y-3">
                             <div className="flex items-center justify-between">
                               <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                                 <Check className="w-3 h-3" />
@@ -677,7 +677,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                             {group.duplicates.map((dup, dIdx) => (
                               <div
                                 key={dup.question.id || dIdx}
-                                className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-rose-200 dark:border-rose-900/50 space-y-3 relative shadow-xs"
+                                className="p-4 rounded-[20px] bg-white dark:bg-slate-850 border border-rose-200 dark:border-rose-900/50 space-y-3 relative shadow-xs"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2">

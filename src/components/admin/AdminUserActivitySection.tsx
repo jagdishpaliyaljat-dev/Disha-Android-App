@@ -219,7 +219,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
       {error && <AnalyticsErrorBanner message={error} onRetry={() => void fetchActivityData()} />}
 
       {loading && !funnel ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-12 dark:border-[#31275E] dark:bg-[#1B1536]">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-[20px] border border-slate-200 bg-white py-12 dark:border-[#31275E] dark:bg-[#1B1536]">
           <Loader2 className="h-6 w-6 animate-spin text-[#7045D8]" />
           <span className="text-xs font-semibold text-slate-500">Loading growth analytics…</span>
         </div>

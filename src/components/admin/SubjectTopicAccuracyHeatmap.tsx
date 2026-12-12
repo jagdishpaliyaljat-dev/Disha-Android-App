@@ -299,7 +299,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
         {/* KPI Cards Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {/* Card 1: Overall Accuracy */}
-          <div className="p-4 rounded-2xl bg-[#F8F6FF] dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E]">
+          <div className="p-4 rounded-[20px] bg-[#F8F6FF] dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E]">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-[#52576A] dark:text-[#A0AEC0]">Platform Accuracy</span>
               <BarChart3 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
@@ -313,7 +313,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
           </div>
 
           {/* Card 2: Monitored Topics */}
-          <div className="p-4 rounded-2xl bg-[#F8F6FF] dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E]">
+          <div className="p-4 rounded-[20px] bg-[#F8F6FF] dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E]">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-[#52576A] dark:text-[#A0AEC0]">Monitored Topics</span>
               <BookOpen className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
@@ -337,7 +337,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                 setSelectedTier(selectedTier === "critical" ? "all" : "critical");
               }
             }}
-            className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
               selectedTier === "critical"
                 ? "bg-rose-100 dark:bg-rose-950/60 border-rose-500 shadow-sm"
                 : "bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 hover:border-rose-400"
@@ -366,7 +366,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                 setSelectedTier(selectedTier === "healthy" ? "all" : "healthy");
               }
             }}
-            className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
               selectedTier === "healthy"
                 ? "bg-emerald-100 dark:bg-emerald-950/60 border-emerald-500 shadow-sm"
                 : "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 hover:border-emerald-400"
@@ -386,7 +386,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
         </div>
 
         {/* Filter & Search Toolbar */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F8F6FF]/60 dark:bg-[#1A1D27]/60 border border-[#E2E8F0] dark:border-[#31275E] space-y-3 mb-6">
+        <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#F8F6FF]/60 dark:bg-[#1A1D27]/60 border border-[#E2E8F0] dark:border-[#31275E] space-y-3 mb-6">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             {/* Search Input */}
             <div className="sm:col-span-5 relative">
@@ -516,7 +516,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
 
         {/* Heatmap Grid */}
         {filteredMetrics.length === 0 ? (
-          <div className="py-12 text-center border border-dashed border-[#E2E8F0] dark:border-[#31275E] rounded-2xl">
+          <div className="py-12 text-center border border-dashed border-[#E2E8F0] dark:border-[#31275E] rounded-[20px]">
             <HelpCircle className="w-8 h-8 mx-auto text-[#8A92A6] mb-2 opacity-60" />
             <h4 className="text-sm font-bold text-[#171923] dark:text-white">No topics found</h4>
             <p className="text-xs text-[#52576A] dark:text-[#A0AEC0] mt-1 max-w-sm mx-auto">
@@ -549,7 +549,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               return (
                 <div
                   key={`${item.chapterId}-${item.topicId}`}
-                  className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] flex flex-col justify-between ${
                     isCrit
                       ? "bg-white dark:bg-[#1F2330] border-rose-300/80 dark:border-rose-900/60 shadow-xs hover:border-rose-500"
                       : "bg-white dark:bg-[#1F2330] border-[#E2E8F0] dark:border-[#31275E] shadow-xs hover:border-[#7045D8]/40 dark:hover:border-[#A78BFA]/40"

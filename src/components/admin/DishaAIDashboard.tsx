@@ -275,7 +275,7 @@ export const DishaAIDashboard: React.FC = () => {
       {/* Live Test Feedback Banner (If run) */}
       {testResult && (
         <div
-          className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs animate-in fade-in duration-300 ${
+          className={`p-3.5 rounded-[20px] border flex items-center justify-between gap-3 text-xs animate-in fade-in duration-300 ${
             testResult.success
               ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
               : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300"
@@ -565,7 +565,7 @@ export const DishaAIDashboard: React.FC = () => {
                 return (
                   <div
                     key={mName}
-                    className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs"
+                    className="p-2.5 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs"
                   >
                     <div>
                       <span className="font-mono font-bold text-slate-900 dark:text-white block">
@@ -635,7 +635,7 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <div className="overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-slate-800">
           <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-[10px] uppercase font-black text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
               <tr>
@@ -807,7 +807,7 @@ export const DishaAIDashboard: React.FC = () => {
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Student Query (Prompt):
               </span>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-36 overflow-y-auto">
+              <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-36 overflow-y-auto">
                 {selectedLog.promptSnippet}
               </div>
             </div>
@@ -817,7 +817,7 @@ export const DishaAIDashboard: React.FC = () => {
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Disha AI Answer (Response):
               </span>
-              <div className="p-3 rounded-2xl bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-48 overflow-y-auto">
+              <div className="p-3 rounded-[20px] bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-48 overflow-y-auto">
                 {selectedLog.responseSnippet || (
                   <span className="text-rose-500 italic">
                     {selectedLog.errorMessage || "No response received"}

@@ -240,7 +240,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       <div className="p-5 rounded-3xl bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 space-y-4">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="p-3 rounded-[20px] bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <Shield className="w-6 h-6" />
             </div>
             <div>
@@ -299,7 +299,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
       {saveFeedback && (
         <div
-          className={`p-4 rounded-2xl border flex items-center gap-2 text-xs font-bold ${
+          className={`p-4 rounded-[20px] border flex items-center gap-2 text-xs font-bold ${
             saveFeedback.type === "success"
               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
               : "bg-rose-500/10 border-rose-500/20 text-rose-600"
@@ -620,7 +620,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
             return (
               <div
                 key={f.key}
-                className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
+                className={`flex items-center justify-between p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
                   isAccessible
                     ? "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/10"
                     : "bg-slate-100/50 dark:bg-white/[0.01] border-dashed border-slate-200 dark:border-white/5 opacity-60"
@@ -678,7 +678,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
             ))}
           </select>
           <div
-            className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
+            className={`p-3.5 rounded-[20px] border text-xs space-y-1 ${
               simulatedAccess.allowed
                 ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                 : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"

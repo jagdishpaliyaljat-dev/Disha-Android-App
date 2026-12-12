@@ -276,7 +276,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-700/80 rounded-[20px] w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -567,7 +567,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
       {/* Confirmation Dialog Modal */}
       {confirmAction && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-700 rounded-[20px] max-w-md w-full p-5 space-y-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <div
                 className={`p-3 rounded-xl ${

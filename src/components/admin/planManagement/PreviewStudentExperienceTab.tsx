@@ -75,7 +75,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
       {/* Banner */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="p-3 rounded-[20px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <Eye className="w-6 h-6" />
           </div>
           <div>
@@ -107,7 +107,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
                 triggerHaptic("light");
                 setPersona(item.id as any);
               }}
-              className={`p-3 rounded-2xl border text-xs font-bold flex items-center gap-2 cursor-pointer transition-all ${
+              className={`p-3 rounded-[20px] border text-xs font-bold flex items-center gap-2 cursor-pointer transition-[border-color,background-color,box-shadow,transform] ${
                 persona === item.id
                   ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/20"
                   : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
@@ -138,7 +138,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
                   triggerHaptic("light");
                   setSelectedFeature(feat.key);
                 }}
-                className={`w-full p-2.5 rounded-2xl flex items-center justify-between text-xs font-semibold transition-all cursor-pointer ${
+                className={`w-full p-2.5 rounded-[20px] flex items-center justify-between text-xs font-semibold transition-all cursor-pointer ${
                   isSelected
                     ? "bg-violet-500/15 border border-violet-500/40 text-violet-700 dark:text-violet-300 font-bold"
                     : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300"
@@ -178,7 +178,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
 
           {/* Access Banner */}
           {accessResult.allowed ? (
-            <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 space-y-2 animate-in fade-in">
+            <div className="p-5 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 space-y-2 animate-in fade-in">
               <div className="flex items-center gap-2 font-bold text-sm">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 <span>एक्सेस अनुमत (Access Granted)</span>
@@ -193,7 +193,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="p-5 rounded-2xl bg-gradient-to-b from-amber-500/10 to-rose-500/10 border border-amber-500/30 text-slate-800 dark:text-white space-y-4 animate-in fade-in">
+            <div className="p-5 rounded-[20px] bg-gradient-to-b from-amber-500/10 to-rose-500/10 border border-amber-500/30 text-slate-800 dark:text-white space-y-4 animate-in fade-in">
               <div className="flex items-center gap-2 font-bold text-sm text-amber-600 dark:text-amber-400">
                 <Lock className="w-5 h-5" />
                 <span>फ़ीचर लॉक है (Feature Locked — Paywall Triggered)</span>

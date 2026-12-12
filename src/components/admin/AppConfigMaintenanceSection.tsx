@@ -91,7 +91,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
       className="space-y-4"
     >
       {/* Minimalist Header */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
             <Rocket className="w-5 h-5" />
@@ -136,7 +136,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
 
       {/* Warning when Force Lock is ON but Latest Version <= Running App Version */}
       {isForceLockIneffectiveForCurrent && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200">
             <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
             <div>
@@ -160,7 +160,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
 
       {/* 3-Column Version & Mode Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-1.5">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
             Latest Version
           </label>
@@ -174,7 +174,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
           <p className="text-[11px] text-slate-400">Newest release on Store</p>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-1.5">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
             Minimum Supported
           </label>
@@ -188,7 +188,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
           <p className="text-[11px] text-slate-400">Older versions are blocked</p>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 flex flex-col justify-between gap-2">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
               Update Mode
@@ -242,7 +242,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
       </div>
 
       {/* Update Details Card */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">

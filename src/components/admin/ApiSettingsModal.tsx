@@ -396,7 +396,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-[20px] border border-slate-100 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between shrink-0">

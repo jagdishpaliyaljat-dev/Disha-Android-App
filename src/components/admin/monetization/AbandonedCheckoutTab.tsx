@@ -58,7 +58,7 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <TrendingDown className="w-5 h-5 text-rose-500" />
@@ -80,28 +80,28 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
 
       {/* Funnel Stages Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Total Drop-Offs</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{total}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs text-amber-500 font-semibold">Awaiting Recovery</div>
           <div className="text-2xl font-black text-amber-500 mt-1">{unrecovered}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs text-blue-500 font-semibold">Reminded</div>
           <div className="text-2xl font-black text-blue-500 mt-1">
             {checkouts.filter((c) => c.recovery_status === "NOTIFICATION_SENT").length}
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs text-emerald-500 font-semibold">Recovered (Converted)</div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{recovered}</div>
         </div>
       </div>
 
       {/* Abandoned Checkouts Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-200 dark:border-[#31275E]">
           <div className="relative max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />

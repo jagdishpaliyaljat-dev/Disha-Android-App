@@ -54,7 +54,7 @@ export const CardGridSkeleton: React.FC<{ count?: number; cols?: 1 | 2 | 3 | 4 }
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white dark:bg-[#121724] border border-[#E8D9C0] dark:border-[#252E42] rounded-2xl p-5 shadow-xs animate-pulse space-y-4"
+          className="bg-white dark:bg-[#121724] border border-[#E8D9C0] dark:border-[#252E42] rounded-[20px] p-5 shadow-xs animate-pulse space-y-4"
         >
           <div className="flex items-center space-x-3.5">
             <div className="w-12 h-12 rounded-2xl bg-[#EDE7DE] dark:bg-[#1A2234] border border-[#C99A45]/20 shrink-0" />
@@ -82,7 +82,7 @@ export const StatMetricsSkeleton: React.FC<{ count?: number }> = ({ count = 4 })
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="p-5 bg-white dark:bg-[#121724] border border-[#E8D9C0] dark:border-[#252E42] rounded-2xl shadow-xs animate-pulse space-y-3"
+          className="p-5 bg-white dark:bg-[#121724] border border-[#E8D9C0] dark:border-[#252E42] rounded-[20px] shadow-xs animate-pulse space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="h-3 bg-[#EDE7DE] dark:bg-[#1A2234] rounded-md w-24" />
@@ -104,7 +104,7 @@ export const TableSkeleton: React.FC<{ rows?: number; cols?: number }> = ({
   cols = 4,
 }) => {
   return (
-    <div className="w-full overflow-hidden border border-[#E8D9C0] dark:border-[#252E42] rounded-2xl bg-white dark:bg-[#121724] shadow-xs">
+    <div className="w-full overflow-hidden border border-[#E8D9C0] dark:border-[#252E42] rounded-[20px] bg-white dark:bg-[#121724] shadow-xs">
       <div className="bg-[#FAF7F2] dark:bg-[#161D2E] p-4 flex items-center gap-4 border-b border-[#E8D9C0] dark:border-[#252E42]">
         {Array.from({ length: cols }).map((_, cIdx) => (
           <div key={cIdx} className="h-3.5 bg-[#EDE7DE] dark:bg-[#20293D] rounded-md flex-1" />

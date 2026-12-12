@@ -228,7 +228,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
     <div className="space-y-6">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-bold backdrop-blur-md transition-all animate-in fade-in slide-in-from-top-2 ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[20px] shadow-xl border text-sm font-bold backdrop-blur-md transition-[border-color,background-color,box-shadow,transform] animate-in fade-in slide-in-from-top-2 ${
           toast.type === "success" 
             ? "bg-emerald-500/90 text-white border-emerald-400" 
             : "bg-rose-500/90 text-white border-rose-400"
@@ -261,7 +261,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
         {/* View Tabs & Actions */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center">
+          <div className="p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700 flex items-center">
             <button
               onClick={() => setActiveViewTab("staff")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -297,7 +297,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <button
             onClick={() => loadData(true)}
             disabled={isLoading}
-            className="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="p-2.5 rounded-[20px] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             title="Refresh Staff Directory"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -306,7 +306,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           {isViewerSuper && (
             <button
               onClick={() => setShowInviteModal(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-all hover:shadow-md cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-[20px] bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-all hover:shadow-md cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Invite Staff Member</span>
@@ -317,7 +317,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
       {/* KPI Statistic Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Total Staff</span>
             <Users className="w-4 h-4 text-indigo-500" />
@@ -325,7 +325,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-slate-900 dark:text-white mt-1.5">{stats.total}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-purple-200/60 dark:border-purple-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-purple-200/60 dark:border-purple-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Super Admins</span>
             <Shield className="w-4 h-4 text-purple-500" />
@@ -333,7 +333,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-purple-700 dark:text-purple-300 mt-1.5">{stats.superAdmins}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-blue-200/60 dark:border-blue-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-blue-200/60 dark:border-blue-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">SME / Teachers</span>
             <GraduationCap className="w-4 h-4 text-blue-500" />
@@ -341,7 +341,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-blue-700 dark:text-blue-300 mt-1.5">{stats.smes}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-amber-200/60 dark:border-amber-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-amber-200/60 dark:border-amber-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">Reviewers</span>
             <FileCheck className="w-4 h-4 text-amber-500" />
@@ -349,7 +349,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-amber-700 dark:text-amber-300 mt-1.5">{stats.reviewers}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-emerald-200/60 dark:border-emerald-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-emerald-200/60 dark:border-emerald-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Support Desk</span>
             <Headphones className="w-4 h-4 text-emerald-500" />
@@ -357,7 +357,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-1.5">{stats.support}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Pending / Susp.</span>
             <Clock className="w-4 h-4 text-amber-500" />
@@ -372,7 +372,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {activeViewTab === "staff" && (
         <div className="space-y-4">
           {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -880,7 +880,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
             <div>
               <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Payload Details</span>
-              <pre className="p-3 rounded-2xl bg-slate-900 text-emerald-400 text-[11px] font-mono overflow-x-auto max-h-48">
+              <pre className="p-3 rounded-[20px] bg-slate-900 text-emerald-400 text-[11px] font-mono overflow-x-auto max-h-48">
                 {JSON.stringify(selectedAuditLog.details || {}, null, 2)}
               </pre>
             </div>
@@ -971,7 +971,7 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold flex items-center gap-2">
+          <div className="p-3 rounded-[20px] bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -1013,7 +1013,7 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
                     key={r}
                     type="button"
                     onClick={() => setRole(r)}
-                    className={`p-3 rounded-2xl border text-left transition-all ${
+                    className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] ${
                       isSelected
                         ? "border-[#7045D8] bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-950 dark:text-white shadow-xs"
                         : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"
@@ -1120,7 +1120,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold flex items-center gap-2">
+          <div className="p-3 rounded-[20px] bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -1138,7 +1138,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
                     key={r}
                     type="button"
                     onClick={() => setRole(r)}
-                    className={`p-3 rounded-2xl border text-left transition-all ${
+                    className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] ${
                       isSelected
                         ? "border-[#7045D8] bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-950 dark:text-white shadow-xs"
                         : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"

@@ -98,7 +98,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
     <div className="space-y-6">
       {/* KPI Overview Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Layers className="w-4 h-4 text-violet-500" />
             <span>कुल प्लान्स (Total)</span>
@@ -108,7 +108,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-1">
             <CheckCircle2 className="w-4 h-4" />
             <span>सक्रिय प्लान्स (Active)</span>
@@ -118,7 +118,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center gap-2 text-amber-500 text-xs font-semibold mb-1">
             <Crown className="w-4 h-4" />
             <span>VIP टियर्स (Tiers)</span>
@@ -128,7 +128,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>सबसे लोकप्रिय (Top)</span>
@@ -140,7 +140,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
       </div>
 
       {/* Control Bar: Filters & Create Button */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {[
             { id: "all", label: "सभी (All)" },
@@ -362,7 +362,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
 
       {/* Live Monetization Diagnostics & Safe Reconciliation */}
       {diag && (
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-violet-500" />

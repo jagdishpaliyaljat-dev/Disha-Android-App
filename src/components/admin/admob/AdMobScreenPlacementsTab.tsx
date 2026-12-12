@@ -158,7 +158,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
       {/* 1. EDUCATIONAL INTEGRITY SHIELD BANNER */}
       <div className="p-4 rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-900 dark:text-blue-200">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-2xl bg-blue-600 text-white shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-[20px] bg-blue-600 text-white shrink-0 mt-0.5">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="space-y-1">

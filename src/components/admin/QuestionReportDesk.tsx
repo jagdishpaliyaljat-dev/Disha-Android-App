@@ -400,7 +400,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       </div>
 
       {/* Arranged Filter & Search Toolbar */}
-      <div className="bg-white dark:bg-[#1B1536] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-2.5">
+      <div className="bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2.5">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -457,7 +457,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
       {/* Reports List */}
       {filteredReports.length === 0 ? (
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-10 text-center text-slate-400">
+        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-10 text-center text-slate-400">
           <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-500 mb-2 opacity-70" />
           <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">
             No objections found
@@ -479,7 +479,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             return (
               <div
                 key={report.id}
-                className={`bg-white dark:bg-[#1B1536] rounded-2xl border p-4 transition-all space-y-3 ${
+                className={`bg-white dark:bg-[#1B1536] rounded-[20px] border p-4 transition-[border-color,background-color,box-shadow,transform] space-y-3 ${
                   isPending
                     ? "border-amber-300 dark:border-amber-800/70"
                     : "border-slate-200 dark:border-[#31275E]"
@@ -656,7 +656,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               ) : (
                 <>
                   {/* Student reported issue box */}
-                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-[20px] p-4">
                     <div className="flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200 mb-1">
                       <span>छात्र की आपत्ति ({editingReport.studentName || "Student"}):</span>
                       <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/20">
@@ -839,7 +839,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                   </div>
 
                   {/* Resolution & Notification Controls */}
-                  <div className="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-[20px] border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -938,7 +938,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       {/* Quick Action Note Dialog (e.g. Reject / Mark Under Review) */}
       {quickActionReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white dark:bg-[#0B1220] max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+          <div className="bg-white dark:bg-[#0B1220] max-w-md w-full rounded-[20px] border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <div
                 className={`p-2.5 rounded-xl ${

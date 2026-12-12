@@ -73,7 +73,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
   const renderPlatformCard = (platform: 'android' | 'web', title: string, icon: React.ReactNode) => {
     const cfg = draft.versions[platform];
     return (
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2.5">
           <div className="flex items-center gap-2">
             {icon}
@@ -152,7 +152,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
       </div>
 
       {/* 2. Emergency Kill Switches (Instant Live Guardrails) */}
-      <div className="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 space-y-3">
+      <div className="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-5 space-y-3">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-rose-600" />
           <h4 className="text-xs font-black text-rose-800 dark:text-rose-200 uppercase tracking-wider">
@@ -189,7 +189,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
       </div>
 
       {/* 3. Draft / Schedule / Publish Controls */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
             Publish &amp; Schedule Center
@@ -282,7 +282,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
       </div>
 
       {/* 4. Version History & Instant Rollback */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
         <div className="flex items-center gap-2 border-b border-slate-100 dark:border-[#31275E] pb-2.5">
           <History className="w-4 h-4 text-[#7045D8]" />
           <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">

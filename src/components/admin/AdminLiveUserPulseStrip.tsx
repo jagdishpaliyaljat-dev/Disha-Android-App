@@ -369,7 +369,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Expandable Today Question Breakdown (Practice • Test • PYQ) ── */}
       {showQuestionBreakdown && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-sky-500/25 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-sky-500/25 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <Target size={13} className="text-sky-500" />
@@ -410,7 +410,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Real 7-Day History Chart (DAU | Questions toggle) ──────── */}
       {velocity.dauHistory.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <BarChart3
@@ -526,7 +526,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Expandable Live Page Breakdown ─────────────────────────── */}
       {showLiveBreakdown && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Sparkles size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />

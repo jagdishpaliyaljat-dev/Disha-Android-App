@@ -574,7 +574,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
   return (
     <div className="space-y-4 max-w-7xl mx-auto pb-20">
       {/* 1. Minimalist Header & Quick Actions */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
             <Newspaper className="w-5 h-5" />
@@ -639,7 +639,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       </div>
 
       {/* 2. Search & Filter Bar */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 space-y-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -732,12 +732,12 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 3. Article Directory Content */}
       <div className="space-y-4">
         {loading ? (
-          <div className="py-16 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+          <div className="py-16 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3">
             <RefreshCw className="w-8 h-8 text-[#7045D8] animate-spin mx-auto opacity-60" />
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading articles...</p>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="py-16 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-2xl space-y-3">
+          <div className="py-16 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-[20px] space-y-3">
             <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
             <div className="space-y-1">
               <p className="text-sm font-black text-slate-900 dark:text-white">No articles found</p>
@@ -756,7 +756,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                 return (
                   <div
                     key={article.id}
-                    className={`p-4 rounded-2xl bg-white dark:bg-[#1B1536] border transition-all ${
+                    className={`p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border transition-[border-color,background-color,box-shadow,transform] ${
                       isSelected ? "border-[#7045D8] shadow-sm" : "border-slate-200 dark:border-[#31275E]"
                     } space-y-3`}
                   >
@@ -848,7 +848,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             </div>
 
             {/* DESKTOP TABLE VIEW (>= sm) — Phase 3 Redesign */}
-            <div className="hidden sm:block bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-hidden">
+            <div className="hidden sm:block bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -970,7 +970,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 4. MANAGE CATEGORIES MODAL */}
       {isManageCategoriesOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-[#111A2E] w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 my-auto">
+          <div className="bg-white dark:bg-[#111A2E] w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
@@ -1185,7 +1185,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-32px)] max-w-md"
           >
-            <div className={`p-4 rounded-2xl shadow-2xl border flex items-start gap-3 ${
+            <div className={`p-4 rounded-[20px] shadow-2xl border flex items-start gap-3 ${
               notification.type === 'success' 
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-200' 
                 : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/90 dark:border-rose-800 dark:text-rose-200'

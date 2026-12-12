@@ -625,7 +625,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
         {/* Top Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
           {/* Total Audited */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Scanned</p>
               <Database className="w-4 h-4 text-slate-400" />
@@ -642,7 +642,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("critical");
               setSelectedStalenessFilter("critical_superseded");
             }}
-            className="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 cursor-pointer hover:border-rose-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 cursor-pointer hover:border-rose-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -662,7 +662,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("flagged");
               setSelectedStalenessFilter("needs_refresh");
             }}
-            className="p-3.5 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 cursor-pointer hover:border-amber-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 cursor-pointer hover:border-amber-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
@@ -682,7 +682,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("historical");
               setSelectedStalenessFilter("historical_pyq");
             }}
-            className="p-3.5 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 cursor-pointer hover:border-blue-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 cursor-pointer hover:border-blue-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
@@ -702,7 +702,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("vault");
               setSelectedStalenessFilter("all");
             }}
-            className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/50 cursor-pointer hover:border-purple-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/50 cursor-pointer hover:border-purple-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">
@@ -722,7 +722,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("flagged");
               setSelectedStalenessFilter("evergreen");
             }}
-            className="p-3.5 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 cursor-pointer hover:border-emerald-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 cursor-pointer hover:border-emerald-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -739,7 +739,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
       </AdminCard>
 
       {/* 2. Controls & Filter Bar */}
-      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-2xl sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Subtabs */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto no-scrollbar">
@@ -912,7 +912,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               return (
                 <div
                   key={item.questionId}
-                  className={`p-4 sm:p-5 bg-white dark:bg-[#1F2330] border rounded-2xl sm:rounded-3xl shadow-xs transition-all ${
+                  className={`p-4 sm:p-5 bg-white dark:bg-[#1F2330] border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
                     item.isArchived
                       ? "border-purple-300 dark:border-purple-900/60 bg-purple-50/10 dark:bg-purple-950/10"
                       : item.classification === "critical_superseded"
@@ -1128,7 +1128,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             {/* Modal Body */}
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {isAILoading && (
-                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-[20px] border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
                   <Sparkles className="w-4 h-4 text-indigo-600 animate-spin" />
                   <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
                     Querying Economic Survey 2024-25, Union Budget & Rajasthan official gazettes...
@@ -1139,7 +1139,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               {/* Side-by-Side Comparison Container */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left Column: Outdated Question */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                       Original Outdated Question
@@ -1194,7 +1194,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                 </div>
 
                 {/* Right Column: Refreshed 2024-25 Question (Editable) */}
-                <div className="p-4 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 space-y-3">
+                <div className="p-4 rounded-[20px] bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-emerald-200 dark:border-emerald-900/60">
                     <div className="flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600" />

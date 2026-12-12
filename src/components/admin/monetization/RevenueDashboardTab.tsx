@@ -176,7 +176,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* Custom Date Range Picker */}
       {showCustomRange && (
-        <div className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-[#7045D8]/30 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-[#7045D8]/30 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
             <span>From:</span>
             <input
@@ -210,7 +210,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* 4 Primary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             <span>Gross Revenue</span>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
@@ -232,7 +232,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             <span>Net Revenue</span>
             <Wallet className="w-4 h-4 text-[#7045D8]" />
@@ -245,7 +245,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             <span>ARPU</span>
             <Sparkles className="w-4 h-4 text-blue-500" />
@@ -258,7 +258,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             <span>Orders</span>
             <CheckCircle2 className="w-4 h-4 text-amber-500" />
@@ -307,7 +307,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
       </div>
 
       {/* Daily Revenue Timeline */}
-      <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-4">
+      <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#7045D8]" />
@@ -367,7 +367,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* Plan & Channel Breakdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3.5">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-[#7045D8]" />
@@ -416,7 +416,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3.5">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Zap className="w-4 h-4 text-emerald-500" />

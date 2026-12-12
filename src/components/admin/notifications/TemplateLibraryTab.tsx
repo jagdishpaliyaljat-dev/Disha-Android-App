@@ -188,7 +188,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                       {tpl.category}
                     </span>
                   </div>
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 space-y-1">
+                  <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 space-y-1">
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {renderTemplateText(tpl.titleHi, sampleVars)}
                     </p>

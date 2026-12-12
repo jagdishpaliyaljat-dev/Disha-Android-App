@@ -67,7 +67,7 @@ export const AdMobRewardedEconomyTab: React.FC<AdMobRewardedEconomyTabProps> = (
       {/* 1. HEADER CARD */}
       <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-2xl bg-amber-500 text-white shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-[20px] bg-amber-500 text-white shrink-0 mt-0.5">
             <Gift className="w-5 h-5" />
           </div>
           <div>
@@ -261,7 +261,7 @@ export const AdMobRewardedEconomyTab: React.FC<AdMobRewardedEconomyTabProps> = (
       </div>
 
       {/* 3. ANTI-FRAUD VERIFICATION BADGE */}
-      <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
+      <div className="p-4 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-600" />
           <div>

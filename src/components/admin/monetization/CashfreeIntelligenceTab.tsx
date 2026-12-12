@@ -76,7 +76,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-emerald-900/10 via-teal-900/10 to-transparent rounded-2xl border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-emerald-900/10 via-teal-900/10 to-transparent rounded-[20px] border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-emerald-600 text-white rounded-lg">
@@ -103,7 +103,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
 
       {/* KPI Status Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Successful Payments</span>
             <span className="p-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-lg">
@@ -116,7 +116,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">100% verified & activated</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Failed Payments</span>
             <span className="p-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-500 rounded-lg">
@@ -129,7 +129,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">Bank or UPI dropoffs</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Pending Verification</span>
             <span className="p-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-500 rounded-lg">
@@ -142,7 +142,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">Awaiting bank settlement</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Abandoned Checkouts</span>
             <span className="p-1.5 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-lg">
@@ -158,7 +158,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
 
       {/* Duplicate Payment Detector Card */}
       {duplicateOrders.length > 0 ? (
-        <div className="p-5 bg-rose-50/70 dark:bg-rose-950/20 rounded-2xl border border-rose-200 dark:border-rose-900/40 shadow-xs space-y-3">
+        <div className="p-5 bg-rose-50/70 dark:bg-rose-950/20 rounded-[20px] border border-rose-200 dark:border-rose-900/40 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -200,7 +200,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           </div>
         </div>
       ) : (
-        <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/20 rounded-2xl border border-emerald-200/50 dark:border-emerald-900/30 flex items-center justify-between text-xs">
+        <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/20 rounded-[20px] border border-emerald-200/50 dark:border-emerald-900/30 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span className="font-bold text-emerald-900 dark:text-emerald-300">
@@ -216,7 +216,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
       {/* Webhook Delivery Health & Instant Order Verification Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Webhook Delivery Health */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-emerald-500" />
             Cashfree Webhook Delivery Status
@@ -252,7 +252,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         </div>
 
         {/* Instant Order Verification */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Search className="w-4 h-4 text-[#7045D8]" />
             Instant Cashfree Order Lookup & Verification
@@ -282,7 +282,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
       </div>
 
       {/* Gateway Transaction Logs Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">

@@ -74,7 +74,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Gift className="w-5 h-5 text-amber-500" />
@@ -96,19 +96,19 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Total Referrals</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalReferrals}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Converted (Paid)</div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{converted}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Conversion Rate</div>
           <div className="text-2xl font-black text-[#7045D8] mt-1">{conversionRate}%</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">VIP Days Granted</div>
           <div className="text-2xl font-black text-amber-500 mt-1">{totalRewardedDays}d</div>
         </div>
@@ -116,7 +116,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
 
       {/* Top Advocates Leaderboard */}
       {topReferrers.length > 0 && (
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
             <Trophy className="w-4 h-4 text-amber-500" />
             Top Student Advocates (Leaderboard)
@@ -146,7 +146,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
       )}
 
       {/* Referrals List */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-200 dark:border-[#31275E]">
           <div className="relative max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />

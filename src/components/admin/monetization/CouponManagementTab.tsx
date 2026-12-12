@@ -153,7 +153,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Tag className="w-5 h-5 text-amber-500" />
@@ -186,7 +186,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
         {coupons.map((c) => (
           <div
             key={c.id}
-            className={`p-5 rounded-2xl border transition-all ${
+            className={`p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
               c.is_active
                 ? "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"
                 : "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60"

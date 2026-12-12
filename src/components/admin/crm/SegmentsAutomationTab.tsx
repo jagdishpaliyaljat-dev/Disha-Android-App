@@ -68,7 +68,7 @@ export const SegmentsAutomationTab: React.FC<Props> = ({ role, onSelectStudent }
   return (
     <div className="space-y-5">
       {/* Header Controls */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
             <Users className="w-4 h-4 text-[#7045D8]" /> Live Student Segmentation (10 Cohorts)
@@ -105,7 +105,7 @@ export const SegmentsAutomationTab: React.FC<Props> = ({ role, onSelectStudent }
             key={seg.key}
             type="button"
             onClick={() => setSelectedSegKey(seg.key)}
-            className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+            className={`text-left p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
               selectedSegKey === seg.key
                 ? 'bg-[#7045D8]/10 border-[#7045D8]'
                 : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]'
@@ -120,7 +120,7 @@ export const SegmentsAutomationTab: React.FC<Props> = ({ role, onSelectStudent }
 
       {/* Segment Sample + Engagement Trigger */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+        <div className="lg:col-span-6 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
           <h4 className="text-xs font-black uppercase text-slate-500">
             Matched Aspirants Preview — {activeSeg?.label || ''}
           </h4>
@@ -150,7 +150,7 @@ export const SegmentsAutomationTab: React.FC<Props> = ({ role, onSelectStudent }
           )}
         </div>
 
-        <div className="lg:col-span-6 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-3">
+        <div className="lg:col-span-6 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-black uppercase text-slate-500 flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5 text-[#7045D8]" /> Engagement Automation Trigger

@@ -55,7 +55,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
       {/* 1. LIVE AUDIENCE ESTIMATE BANNER */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-[#7045D8]/10 to-emerald-500/10 border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3.5 rounded-2xl bg-[#7045D8] text-white shadow-md">
+          <div className="p-3.5 rounded-[20px] bg-[#7045D8] text-white shadow-md">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -108,7 +108,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
               triggerHaptic('light');
               setSegmentType(seg.id);
             }}
-            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+            className={`p-4 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
               segmentType === seg.id
                 ? 'bg-[#7045D8]/10 border-[#7045D8] shadow-xs'
                 : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-slate-300'

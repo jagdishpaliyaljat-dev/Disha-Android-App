@@ -120,7 +120,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
   return (
     <div className="space-y-3">
       {/* Search + Quick Controls */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 space-y-2.5">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 space-y-2.5">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -291,12 +291,12 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
       {/* Mobile-First Student Card List */}
       {loading ? (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl py-12 text-center text-xs text-slate-400">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] py-12 text-center text-xs text-slate-400">
           <RefreshCw className="w-4 h-4 animate-spin inline mr-2" />
           Loading students...
         </div>
       ) : rows.length === 0 ? (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl py-12 text-center text-xs text-slate-400">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] py-12 text-center text-xs text-slate-400">
           No students match your filters.
         </div>
       ) : (
@@ -310,7 +310,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 key={st.id}
                 type="button"
                 onClick={() => onSelectStudent(st.id)}
-                className="w-full text-left bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 flex items-center gap-3 transition-all active:scale-[0.99] cursor-pointer group"
+                className="w-full text-left bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 flex items-center gap-3 transition-[border-color,background-color,box-shadow,transform] active:scale-[0.99] cursor-pointer group"
               >
                 {/* Avatar */}
                 <div

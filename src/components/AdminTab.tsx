@@ -1203,7 +1203,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </button>
 
                 {isAdminMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xl p-1.5 z-50">
+                  <div className="absolute right-0 mt-2 w-56 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xl p-1.5 z-50">
                     <div className="px-3 py-2 border-b border-slate-100 dark:border-[#31275E] mb-1">
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {props.userProfile?.name || "Administrator"}
@@ -1252,7 +1252,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* RBAC ACCESS GUARD FOR DIRECT URL / RESTRICTED PILLARS          */}
             {/* ============================================================== */}
             {!isActivePillarAllowed && (
-              <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-6 sm:p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
+              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-6 sm:p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
@@ -1443,7 +1443,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 2. Question Bank */}
                 {subTabAcademic === "questions" && (
                   <div className="space-y-4">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                           <Database className="w-4.5 h-4.5" />
@@ -1493,7 +1493,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         return (
                           <div
                             key={subj.id}
-                            className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2"
+                            className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-slate-900 dark:text-white truncate font-hindi">
@@ -1522,7 +1522,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 3. Unified Import Hub */}
                 {subTabAcademic === "import" && rbacPermissions.canCreateQ && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                           <FileSpreadsheet className="w-5 h-5" />
@@ -1543,7 +1543,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                           <Sparkles className="w-5 h-5" />
@@ -1564,7 +1564,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                           <FileCode className="w-5 h-5" />
@@ -1585,7 +1585,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
                           <PlusCircle className="w-5 h-5" />
@@ -1611,7 +1611,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 4. Content QA & Health Station */}
                 {subTabAcademic === "qa" && (
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#1B1536] p-2.5 rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#1B1536] p-2.5 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
                       {/* View Switcher */}
                       <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
                         <button
@@ -1707,7 +1707,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {activePillar === "tests" && isActivePillarAllowed && (
               <div className="space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs self-start">
+                  <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs self-start">
                     <button
                       onClick={() => setSubTabTests("mock")}
                       className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1741,7 +1741,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   </React.Suspense>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -1770,7 +1770,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -1799,7 +1799,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="w-11 h-11 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
@@ -2069,7 +2069,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   {/* 1. App & Features */}
                   {subTabSystem === "features" && rbacPermissions.canViewAppSettings && (
                     <div className="space-y-4">
-                      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
                         {[
                           { id: "config_center", label: "Config Center", allowed: true },
                           { id: "features", label: "Features", allowed: rbacPermissions.canEditAppSettings },
@@ -2371,7 +2371,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 pointer-events-none"
         aria-label="Admin Mobile Navigation"
       >
-        <div className="pointer-events-auto mx-auto max-w-md rounded-2xl border border-slate-200/90 dark:border-[#31275E] bg-white/96 dark:bg-[#15102B]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
+        <div className="pointer-events-auto mx-auto max-w-md rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white/96 dark:bg-[#15102B]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
           <div className="grid grid-cols-5 gap-1 px-1.5 py-1.5">
             {visiblePillars.slice(0, 4).map((pillar) => {
               const Icon = pillar.icon;

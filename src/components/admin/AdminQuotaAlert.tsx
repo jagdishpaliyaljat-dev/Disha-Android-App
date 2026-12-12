@@ -18,7 +18,7 @@ export const AdminQuotaAlert: React.FC = () => {
   }
 
   return (
-    <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 flex items-center justify-between gap-3 text-amber-800 dark:text-amber-300">
+    <div className="p-4 rounded-[20px] bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 flex items-center justify-between gap-3 text-amber-800 dark:text-amber-300">
       <div className="flex items-center gap-2.5 text-xs">
         <WifiOff className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <span>

@@ -283,7 +283,7 @@ export const AdMobOptimizationSuiteTab: React.FC<AdMobOptimizationSuiteTabProps>
         </h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-3">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-3">
             <div>
               <div className="text-xs font-black text-slate-900 dark:text-white">
                 Activity-Based Ad Throttling
@@ -305,7 +305,7 @@ export const AdMobOptimizationSuiteTab: React.FC<AdMobOptimizationSuiteTabProps>
             </button>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-3">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-3">
             <div>
               <div className="text-xs font-black text-slate-900 dark:text-white">
                 Checkout & Payment Suppression

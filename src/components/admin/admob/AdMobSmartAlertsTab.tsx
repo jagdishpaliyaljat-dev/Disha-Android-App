@@ -63,7 +63,7 @@ export const AdMobSmartAlertsTab: React.FC<AdMobSmartAlertsTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div className="flex items-center gap-3">
           <div
-            className={`p-3 rounded-2xl text-white ${
+            className={`p-3 rounded-[20px] text-white ${
               openAlertsCount > 0 ? 'bg-rose-600 shadow-md shadow-rose-600/20' : 'bg-emerald-600'
             }`}
           >

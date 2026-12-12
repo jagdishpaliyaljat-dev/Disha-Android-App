@@ -1021,7 +1021,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#0B1220] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#0B1220] rounded-[20px] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/40">
@@ -1566,7 +1566,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`p-6 sm:p-8 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+                  className={`p-6 sm:p-8 border-2 border-dashed rounded-[20px] flex flex-col items-center justify-center text-center transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
                     isDragging
                       ? "border-orange-500 bg-orange-50/50 dark:bg-orange-950/20"
                       : "border-slate-200 dark:border-slate-800 hover:border-orange-400 dark:hover:border-orange-600 bg-slate-50/40 dark:bg-slate-900/20"
@@ -2017,7 +2017,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         {/* Explicit Confirmation Dialog */}
         {showConfirmModal && (
           <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-            <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="bg-white dark:bg-[#111A2E] rounded-[20px] border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full shadow-2xl space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center">
                 <FileCode className="w-6 h-6" />
               </div>

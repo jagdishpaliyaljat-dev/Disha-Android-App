@@ -190,7 +190,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
 
       {feedback && (
         <div
-          className={`p-4 rounded-2xl border flex items-center gap-2 text-xs font-bold animate-in fade-in ${
+          className={`p-4 rounded-[20px] border flex items-center gap-2 text-xs font-bold animate-in fade-in ${
             feedback.type === "success"
               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
               : "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
@@ -220,7 +220,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
             >
               <div className="flex items-center gap-3.5">
                 <div
-                  className={`p-3 rounded-2xl shrink-0 ${
+                  className={`p-3 rounded-[20px] shrink-0 ${
                     isVip
                       ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                       : "bg-slate-100 dark:bg-white/5 text-slate-500"

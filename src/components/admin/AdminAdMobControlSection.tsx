@@ -246,7 +246,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   return (
     <div className="max-w-4xl mx-auto space-y-4">
       {/* MINIMAL HEADER */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center justify-between sm:justify-start gap-3">
             <div>
@@ -358,7 +358,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       {activeTab === 'overview' && (
         <div className="space-y-4">
           {/* Quick Toggles */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] divide-y divide-slate-100 dark:divide-[#31275E]">
             <div className="p-4 flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">Test Mode</p>
@@ -397,7 +397,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
           </div>
 
           {/* Ad Formats */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
                 Ad Formats
@@ -557,7 +557,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
 
       {/* TAB 2: UNIT IDS */}
       {activeTab === 'units' && (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="inline-flex bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl self-start">
               {(['android', 'ios'] as const).map((p) => (
@@ -682,7 +682,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
 
       {/* TAB 3: SCREENS */}
       {activeTab === 'placements' && (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] divide-y divide-slate-100 dark:divide-[#31275E]">
           {(Object.keys(SCREEN_LABELS) as ScreenId[]).map((screenId) => {
             const locked = screenId === 'pyq_practice' || screenId === 'mcq_practice';
             const placement = config.screenPlacements[screenId] || { enabled: false };
@@ -747,7 +747,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       {/* TAB 4: LIMITS & PRIVACY */}
       {activeTab === 'limits' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {[
               {
                 key: 'minInterstitialIntervalSeconds' as const,
@@ -796,7 +796,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
             ))}
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl divide-y divide-slate-100 dark:divide-[#31275E]">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] divide-y divide-slate-100 dark:divide-[#31275E]">
             <div className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <Shield className="w-4 h-4 text-[#7045D8] shrink-0" />

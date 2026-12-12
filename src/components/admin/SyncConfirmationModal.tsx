@@ -14,7 +14,7 @@ export const SyncConfirmationModal: React.FC<{
           <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5"/></button>
         </div>
         
-        <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-200 dark:border-blue-800 space-y-2">
+        <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-[20px] border border-blue-200 dark:border-blue-800 space-y-2">
             <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold">
                 <AlertTriangle className="w-5 h-5"/>
                 <span>Cloud Sync Confirmation</span>

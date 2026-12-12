@@ -107,7 +107,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-amber-900/10 via-orange-900/10 to-transparent rounded-2xl border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-amber-900/10 via-orange-900/10 to-transparent rounded-[20px] border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-amber-500 text-white rounded-lg">
@@ -124,7 +124,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
       </div>
 
       {/* Sub-Navigation Buttons */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <button
           onClick={() => setActiveSubTab("expiring")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -178,7 +178,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
       {activeSubTab === "expiring" && (
         <div className="space-y-4">
           {/* Filter Strip */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {(["all", "today", "3d", "7d", "15d"] as const).map((b) => (
                 <button
@@ -216,7 +216,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
           </div>
 
           {/* Students Table */}
-          <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+          <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
             {filteredExpiring.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">
                 No students currently expiring in this timeframe. All passes healthy!
@@ -309,7 +309,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
 
       {/* 2. Renewal Reminder Queue Panel */}
       {activeSubTab === "queue" && (
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Send className="w-4 h-4 text-[#7045D8]" />
@@ -358,7 +358,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
 
       {/* 3. Expired Users Recovery Panel */}
       {activeSubTab === "expired" && (
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -402,7 +402,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
 
       {/* 4. Reminder Templates & Schedules Panel */}
       {activeSubTab === "templates" && (
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#7045D8]" />
             Customizable Renewal Reminder Notification Templates
@@ -437,7 +437,7 @@ export const ExpiryRenewalManagementTab: React.FC<ExpiryRenewalManagementTabProp
       {/* Manual Extension Modal */}
       {selectedStudentForExtension && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-emerald-500" />
               Extend Student VIP Membership

@@ -190,7 +190,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {error && (
-            <div className="p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center gap-2.5 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+            <div className="p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-[20px] flex items-center gap-2.5 text-rose-600 dark:text-rose-400 text-xs font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -265,7 +265,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           </div>
 
           {/* Row 3: Pricing & Discounts */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[20px] bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Final Price (₹ INR)
@@ -354,7 +354,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           </div>
 
           {/* Row 5: Flags (Popular, AutoPay, Active, Display Order) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-[20px] bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"

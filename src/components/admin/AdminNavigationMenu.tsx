@@ -187,7 +187,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                   return (
                     <div key={pillar.id}>
                       <div
-                        className={`flex items-center rounded-2xl transition-colors ${
+                        className={`flex items-center rounded-[20px] transition-colors ${
                           isActive ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16" : "hover:bg-slate-100 dark:hover:bg-[#1B1536]"
                         }`}
                       >
@@ -196,7 +196,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                           onClick={() => handleSelect({ pillar: pillar.id }, mobileMode)}
                           title={compactMode ? pillar.title : undefined}
                           aria-current={isActive ? "page" : undefined}
-                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                             compactMode ? "justify-center h-11 px-0" : "px-3 min-h-[48px] py-2.5"
                           }`}
                         >

@@ -126,7 +126,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-blue-900/10 via-purple-900/10 to-transparent rounded-2xl border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-blue-900/10 via-purple-900/10 to-transparent rounded-[20px] border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-blue-600 text-white rounded-lg">
@@ -143,7 +143,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: "all", label: "All Aspirants" },
@@ -179,7 +179,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       </div>
 
       {/* Student Roster Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         {filteredRoster.length === 0 ? (
           <div className="py-12 text-center text-xs text-slate-400">
             No student monetization records matching your search or filter.
@@ -278,7 +278,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       {/* Student Profile & Monetization Drawer Modal */}
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-xl rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-xl rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2D2355] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">

@@ -162,7 +162,7 @@ export const NotificationDashboardTab: React.FC = () => {
               return (
                 <div
                   key={ch.id}
-                  className={`p-3.5 rounded-2xl border space-y-1.5 ${
+                  className={`p-3.5 rounded-[20px] border space-y-1.5 ${
                     cap.configured
                       ? 'bg-emerald-500/5 border-emerald-500/20'
                       : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'

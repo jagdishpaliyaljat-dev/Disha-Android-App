@@ -397,7 +397,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
         </div>
 
         {errorMessage && (
-          <div className="mt-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-3">
+          <div className="mt-4 p-4 rounded-[20px] bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-3">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -406,7 +406,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
         {/* 4 Stats Cards */}
         {report && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-5">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Questions</span>
               <p className="text-xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
                 {report.counts.questions.toLocaleString()}
@@ -414,7 +414,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               <p className="text-[10px] text-slate-500 mt-0.5">Physical records in Supabase</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hierarchy Nodes</span>
               <p className="text-xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
                 {report.counts.subjects}S / {report.counts.chapters}C / {report.counts.topics}T
@@ -422,7 +422,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               <p className="text-[10px] text-slate-500 mt-0.5">Subjects, Chapters, Topics</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Orphaned Nodes</span>
               <p className={`text-xl font-black mt-1 tabular-nums ${report.orphans.length === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
                 {report.orphans.length}
@@ -430,7 +430,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               <p className="text-[10px] text-slate-500 mt-0.5">Missing parent assignments</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Data Anomalies</span>
               <p className={`text-xl font-black mt-1 tabular-nums ${report.anomalies.length === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"}`}>
                 {report.anomalies.length}
@@ -469,16 +469,16 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
           const drift = dbCount !== null && r2Total !== null ? dbCount - r2Total : null;
           return (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Supabase Questions</span>
                 <p className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">{dbCount === null ? "…" : dbCount.toLocaleString()}</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">R2 Published</span>
                 <p className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">{r2Total === null ? "…" : r2Total.toLocaleString()}</p>
                 <p className="text-[10px] text-slate-500 mt-0.5">{generatedAt ? `Snapshot: ${new Date(generatedAt).toLocaleString()}` : "No snapshot data"}</p>
               </div>
-              <div className={`p-3.5 rounded-2xl border ${drift === 0 ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900" : drift !== null && drift !== 0 ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900" : "bg-slate-50 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800/80"}`}>
+              <div className={`p-3.5 rounded-[20px] border ${drift === 0 ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900" : drift !== null && drift !== 0 ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900" : "bg-slate-50 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800/80"}`}>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Drift</span>
                 <p className={`text-lg font-black mt-1 tabular-nums ${drift === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
                   {drift === null ? "…" : drift === 0 ? "0 ✓ in sync" : `${drift > 0 ? "+" : ""}${drift} unpublished`}
@@ -487,7 +487,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
                   <p className="text-[10px] text-amber-600 mt-0.5">Run auto-publish (sync-r2) — students cannot see the difference yet.</p>
                 )}
               </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pending Local Sync</span>
                 <p className={`text-lg font-black mt-1 tabular-nums ${pendingLocal ? "text-amber-600" : "text-slate-900 dark:text-white"}`}>
                   {pendingLocal === null ? "…" : pendingLocal}
@@ -559,7 +559,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
           <div className="p-5">
             {activeTab === "summary" && (
               <div className="space-y-4">
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200/60 text-emerald-900 dark:text-emerald-200 text-xs">
+                <div className="flex items-center gap-3 p-4 rounded-[20px] bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200/60 text-emerald-900 dark:text-emerald-200 text-xs">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
                     <p className="font-bold">Supabase PostgreSQL Schema Validated</p>
@@ -598,7 +598,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               ) : (
                 <div className="space-y-2">
                   {filteredOrphans.map((o) => (
-                    <div key={o.id} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-amber-200/60 dark:border-amber-900/40 text-xs space-y-1">
+                    <div key={o.id} className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-amber-200/60 dark:border-amber-900/40 text-xs space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-mono font-bold text-slate-900 dark:text-white">{o.id}</span>
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -620,7 +620,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               ) : (
                 <div className="space-y-2">
                   {filteredAnomalies.map((a) => (
-                    <div key={a.id} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 text-xs space-y-1">
+                    <div key={a.id} className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 text-xs space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-mono font-bold text-slate-900 dark:text-white">{a.id}</span>
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">

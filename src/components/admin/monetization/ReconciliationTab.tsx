@@ -90,7 +90,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <RotateCcw className="w-5 h-5 text-[#7045D8]" />
           Automated Payment Recovery & Reconciliation Center
@@ -131,7 +131,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
           </button>
 
           {batchSummary && (
-            <div className="p-4 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-2 text-xs">
+            <div className="p-4 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2 text-xs">
               <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                 <span>Batch Scan Summary</span>
                 <span className="text-emerald-500">Completed</span>
@@ -194,7 +194,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
 
           {singleResult && (
             <div
-              className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
+              className={`p-3.5 rounded-[20px] border text-xs flex items-start gap-2.5 ${
                 singleResult.success
                   ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                   : "bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800"
@@ -209,7 +209,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
             </div>
           )}
 
-          <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#2D2355] text-[11px] text-slate-500 space-y-1">
+          <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355] text-[11px] text-slate-500 space-y-1">
             <div className="font-semibold text-slate-700 dark:text-slate-300">
               Security Guarantee:
             </div>

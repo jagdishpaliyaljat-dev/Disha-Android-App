@@ -72,7 +72,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div
-              className={`p-3.5 rounded-2xl ${
+              className={`p-3.5 rounded-[20px] ${
                 config.emergencyKillSwitch
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30 animate-pulse'
                   : config.enabled
@@ -149,7 +149,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
           <div className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#1E1738] border border-rose-500/30 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
-              <div className="p-3 rounded-2xl bg-rose-500/10">
+              <div className="p-3 rounded-[20px] bg-rose-500/10">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
@@ -299,7 +299,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           {/* Banner */}
           <div
             onClick={() => handleFormatToggle('banner')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
+            className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.banner?.enabled
                 ? 'bg-[#7045D8]/5 border-[#7045D8]/30 dark:border-[#7045D8]/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
@@ -323,7 +323,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           {/* Interstitial */}
           <div
             onClick={() => handleFormatToggle('interstitial')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
+            className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.interstitial?.enabled
                 ? 'bg-blue-500/5 border-blue-500/30 dark:border-blue-500/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
@@ -347,7 +347,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           {/* Rewarded */}
           <div
             onClick={() => handleFormatToggle('rewarded')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
+            className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.rewarded?.enabled
                 ? 'bg-amber-500/5 border-amber-500/30 dark:border-amber-500/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
@@ -371,7 +371,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           {/* App Open */}
           <div
             onClick={() => handleFormatToggle('appOpen')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
+            className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.appOpen?.enabled
                 ? 'bg-purple-500/5 border-purple-500/30 dark:border-purple-500/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
@@ -395,7 +395,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           {/* Native In-Feed */}
           <div
             onClick={() => handleFormatToggle('native')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
+            className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.native?.enabled
                 ? 'bg-emerald-500/5 border-emerald-500/30 dark:border-emerald-500/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'

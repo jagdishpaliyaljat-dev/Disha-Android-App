@@ -67,7 +67,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-rose-900/10 via-amber-900/10 to-transparent rounded-2xl border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-rose-900/10 via-amber-900/10 to-transparent rounded-[20px] border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-rose-600 text-white rounded-lg">
@@ -98,7 +98,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
 
       {/* Alert Severity Counter Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-rose-200/50 dark:border-rose-900/30 shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-rose-200/50 dark:border-rose-900/30 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-rose-600">
             <span>Critical Alerts</span>
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
@@ -107,7 +107,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
           <div className="text-[11px] text-slate-400 mt-1">Requires immediate admin remediation</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-amber-200/50 dark:border-amber-900/30 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-amber-600">
             <span>Warnings</span>
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -116,7 +116,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
           <div className="text-[11px] text-slate-400 mt-1">Approaching threshold limits</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-emerald-200/50 dark:border-emerald-900/30 shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-emerald-200/50 dark:border-emerald-900/30 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-emerald-600">
             <span>Automated Rules Active</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -136,7 +136,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
           return (
             <div
               key={alert.id}
-              className={`p-5 rounded-2xl border transition-all ${
+              className={`p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
                 isCritical
                   ? "bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40"
                   : isWarning

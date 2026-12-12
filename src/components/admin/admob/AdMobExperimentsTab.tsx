@@ -133,7 +133,7 @@ export const AdMobExperimentsTab: React.FC<AdMobExperimentsTabProps> = ({
       {/* 1. POLICY & HEADER BANNER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20">
         <div className="flex items-start gap-3">
-          <div className="p-3 rounded-2xl bg-indigo-600 text-white shrink-0">
+          <div className="p-3 rounded-[20px] bg-indigo-600 text-white shrink-0">
             <FlaskConical className="w-5 h-5" />
           </div>
           <div>
@@ -350,7 +350,7 @@ export const AdMobExperimentsTab: React.FC<AdMobExperimentsTabProps> = ({
 
               {/* A vs B Metrics Comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 space-y-1">
+                <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/60 space-y-1">
                   <div className="flex items-center justify-between text-xs font-black text-slate-700 dark:text-slate-200">
                     <span>Variant A: {exp.variantALabel}</span>
                     <span className="text-[10px] text-slate-400">{100 - exp.trafficSplitPercent}% Traffic</span>
@@ -362,7 +362,7 @@ export const AdMobExperimentsTab: React.FC<AdMobExperimentsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#7045D8]/5 border border-[#7045D8]/20 space-y-1">
+                <div className="p-3.5 rounded-[20px] bg-[#7045D8]/5 border border-[#7045D8]/20 space-y-1">
                   <div className="flex items-center justify-between text-xs font-black text-[#7045D8] dark:text-[#A78BFA]">
                     <span>Variant B: {exp.variantBLabel}</span>
                     <span className="text-[10px]">{exp.trafficSplitPercent}% Traffic</span>

@@ -93,7 +93,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Feature Selector List */}
-      <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-2 max-h-[640px] overflow-y-auto">
+      <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2 max-h-[640px] overflow-y-auto">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
           <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
             <Sliders className="w-3.5 h-3.5 text-[#7045D8]" /> Controlled Modules ({features.length})
@@ -146,7 +146,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
 
       {/* Feature Detail Editor */}
       {selected && (
-        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-5">
+        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white">{selected.titleEn}</h3>

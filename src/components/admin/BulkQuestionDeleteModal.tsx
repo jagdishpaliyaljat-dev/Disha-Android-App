@@ -730,7 +730,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         {/* Scrollable Questions List */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-2.5">
           {filteredMCQs.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6">
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#111A2E] rounded-[20px] border border-slate-200/80 dark:border-slate-800 p-6">
               <BookOpen className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
@@ -762,7 +762,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                 <div
                   key={q.id}
                   onClick={() => handleToggleSelectOne(q.id)}
-                  className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer select-none group ${
+                  className={`p-3.5 sm:p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none group ${
                     isSelected
                       ? "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-900/60 shadow-xs ring-1 ring-rose-400/30"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
@@ -981,7 +981,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
             </div>
 
             {/* Audit Breakdown Box */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
               <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                 <span>Total Questions to Delete:</span>
                 <span className="font-mono font-black text-rose-600 dark:text-rose-400 text-sm">

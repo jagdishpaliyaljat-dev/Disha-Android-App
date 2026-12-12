@@ -205,7 +205,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
         {/* Content Body */}
         <div className="flex-1 p-5 sm:p-8 overflow-y-auto space-y-6">
           {/* Add New Link Rule Form */}
-          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-indigo-600" />
@@ -327,7 +327,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           {activeTab === "custom" && (
             <div className="space-y-3">
               {customRules.length === 0 ? (
-                <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
+                <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[20px] space-y-2">
                   <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mx-auto">
                     <LinkIcon className="w-5 h-5" />
                   </div>

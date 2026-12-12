@@ -196,7 +196,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
       </div>
 
       {notification && (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 rounded-2xl text-xs font-bold flex items-center gap-3 animate-fade-in">
+        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 rounded-[20px] text-xs font-bold flex items-center gap-3 animate-fade-in">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{notification}</span>
         </div>
@@ -290,7 +290,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-black text-slate-900 dark:text-white">Purge Orphaned References</p>
               <p className="text-xs text-slate-500 mt-0.5">Remove references to deleted question IDs from PYQ papers and Live Tests.</p>
@@ -304,7 +304,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
             </button>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-black text-slate-900 dark:text-white">Clear Local Client Cache</p>
               <p className="text-xs text-slate-500 mt-0.5">Force reload questions store from Supabase by wiping stale localStorage cache.</p>

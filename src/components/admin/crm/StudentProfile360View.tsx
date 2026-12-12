@@ -378,7 +378,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   return (
     <div className="space-y-4">
       {/* 1. MINIMALIST PROFILE HEADER */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3.5">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -507,7 +507,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 3. OVERVIEW TAB: MCQ, MOCK TESTS & ACTIVITY */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <ClipboardCheck className="w-4 h-4 text-[#7045D8]" /> Practice &amp; Test Breakdown
             </h4>
@@ -552,7 +552,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <FileWarning className="w-4 h-4 text-rose-500" /> Objections &amp; Saved Bookmarks
             </h4>
@@ -582,7 +582,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             </div>
           </div>
 
-          <div className="lg:col-span-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="lg:col-span-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-[#7045D8]" /> Recent App Activity (Screen, Duration &amp; Action)
             </h4>
@@ -631,7 +631,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 4. NOTIFY TAB: PER-USER DIRECT NOTIFICATION */}
       {activeTab === 'notify' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
                 <Send className="w-4 h-4 text-[#7045D8]" /> Send Notification to {p.display_name}
@@ -723,7 +723,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             </button>
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <Bell className="w-4 h-4 text-amber-500" /> Direct Inbox History ({data.notifications.length})
             </h4>
@@ -759,7 +759,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {activeTab === 'access' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Manual Membership Management */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3.5">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
                 <Crown className="w-4 h-4 text-amber-500" /> VIP Membership
@@ -919,7 +919,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
           </div>
 
           {/* Account Security Controls */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3.5">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-rose-500" /> Account Controls
@@ -1078,7 +1078,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 6. LEDGER & NOTES TAB */}
       {activeTab === 'ledger' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <CreditCard className="w-4 h-4 text-[#7045D8]" /> Verified Cashfree Payment Ledger
             </h4>
@@ -1111,7 +1111,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <StickyNote className="w-4 h-4 text-amber-500" /> Staff Notes &amp; Audit Trail
             </h4>
@@ -1181,7 +1181,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* SUPER ADMIN PERMANENT DELETE MODAL */}
       {showDeleteModal && isSuperAdminRole && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white dark:bg-[#1B1536] border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-sm bg-white dark:bg-[#1B1536] border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-5 shadow-2xl space-y-4">
             <div className="flex items-center gap-2.5 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />

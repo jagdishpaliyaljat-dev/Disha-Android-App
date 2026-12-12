@@ -372,7 +372,7 @@ export const AdminNotificationBroadcastSection: React.FC = () => {
         <form
           ref={composerRef}
           onSubmit={handleBroadcast}
-          className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-3.5"
+          className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-3.5"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -519,7 +519,7 @@ export const AdminNotificationBroadcastSection: React.FC = () => {
         </form>
 
         {/* RIGHT: Recent Broadcasts */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Recent Broadcasts ({filteredBroadcasts.length})

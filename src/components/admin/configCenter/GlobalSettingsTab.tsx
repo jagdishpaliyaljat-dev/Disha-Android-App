@@ -24,7 +24,7 @@ export const GlobalSettingsTab: React.FC<Props> = ({ draft, onChange, canEdit })
   return (
     <div className="space-y-6">
       {/* 1. Branding & Identity */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
         <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-[#31275E] pb-3">
           <Globe className="w-4 h-4 text-[#7045D8]" />
           <h3 className="text-sm font-black text-slate-900 dark:text-white">App Branding &amp; Legal Identity</h3>
@@ -153,7 +153,7 @@ export const GlobalSettingsTab: React.FC<Props> = ({ draft, onChange, canEdit })
       </div>
 
       {/* 2. Global Announcement */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
           <div className="flex items-center gap-2.5">
             <Megaphone className="w-4 h-4 text-amber-500" />
@@ -222,7 +222,7 @@ export const GlobalSettingsTab: React.FC<Props> = ({ draft, onChange, canEdit })
       </div>
 
       {/* 3. Maintenance Configuration */}
-      <div className="bg-white dark:bg-[#1B1536] border border-rose-200 dark:border-rose-900/40 rounded-2xl p-5 space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-rose-200 dark:border-rose-900/40 rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
           <div className="flex items-center gap-2.5">
             <ShieldAlert className="w-4 h-4 text-rose-500" />

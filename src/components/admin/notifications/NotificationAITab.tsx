@@ -40,7 +40,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
     <div className="space-y-6">
       {/* HUMAN-IN-THE-LOOP GUARANTEE BANNER */}
       <div className="p-4 rounded-3xl bg-purple-500/10 border border-purple-500/20 text-purple-900 dark:text-purple-200 flex items-start gap-3">
-        <div className="p-2.5 rounded-2xl bg-[#7045D8] text-white shrink-0">
+        <div className="p-2.5 rounded-[20px] bg-[#7045D8] text-white shrink-0">
           <Brain className="w-5 h-5" />
         </div>
         <div>

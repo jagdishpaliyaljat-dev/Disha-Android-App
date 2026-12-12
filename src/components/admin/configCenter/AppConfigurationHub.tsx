@@ -115,7 +115,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-black text-slate-900 dark:text-white">App Configuration Center</h2>
@@ -146,7 +146,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
       </div>
 
       {/* Sub-Navigation */}
-      <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] overflow-x-auto no-scrollbar">
         {[
           { id: 'global', label: 'Global Settings', icon: Settings },
           { id: 'features', label: 'Feature Control Matrix', icon: Sliders },

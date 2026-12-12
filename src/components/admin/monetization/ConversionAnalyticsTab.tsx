@@ -53,7 +53,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-violet-900/10 via-purple-900/10 to-transparent rounded-2xl border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-violet-900/10 via-purple-900/10 to-transparent rounded-[20px] border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-[#7045D8] text-white rounded-lg">
@@ -81,7 +81,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
       {/* KPI Counters */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Total Free Users */}
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Free Aspirants</span>
             <span className="p-1.5 bg-slate-100 dark:bg-[#251C48] text-slate-600 dark:text-slate-300 rounded-lg">
@@ -97,7 +97,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         </div>
 
         {/* Total Premium Users */}
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Active VIP Members</span>
             <span className="p-1.5 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-lg">
@@ -113,7 +113,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         </div>
 
         {/* Overall Conversion Rate */}
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Overall Conversion Rate</span>
             <span className="p-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-lg">
@@ -129,7 +129,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         </div>
 
         {/* Monthly Conversion Rate */}
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Monthly Run-rate</span>
             <span className="p-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
@@ -146,7 +146,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
       </div>
 
       {/* Full Journey Funnel Visualization */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -197,7 +197,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
       {/* Attribution Sources & Popup Performance Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Conversion Source Attribution */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Target className="w-4 h-4 text-emerald-600" />
@@ -226,7 +226,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         </div>
 
         {/* Popup & Campaign Conversion Efficiency */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
@@ -301,7 +301,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
       </div>
 
       {/* Most Viewed vs Purchased Plans Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
           <ShoppingBag className="w-4 h-4 text-purple-600" />
           Plan Interest vs Purchase Conversion Efficiency

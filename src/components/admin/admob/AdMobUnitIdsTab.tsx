@@ -122,7 +122,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
       </div>
 
       {/* 2. PLATFORM TAB SELECTOR */}
-      <div className="flex rounded-2xl p-1.5 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 max-w-md">
+      <div className="flex rounded-[20px] p-1.5 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 max-w-md">
         <button
           onClick={() => {
             triggerHaptic('light');

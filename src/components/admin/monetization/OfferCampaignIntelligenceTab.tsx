@@ -157,7 +157,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-purple-900/10 via-pink-900/10 to-transparent rounded-2xl border border-pink-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-purple-900/10 via-pink-900/10 to-transparent rounded-[20px] border border-pink-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-pink-600 text-white rounded-lg">
@@ -184,7 +184,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
 
       {/* Campaign KPI Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Total Campaign Revenue</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
             ₹{totalCampaignRevenue.toLocaleString("en-IN")}
@@ -194,7 +194,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Campaign Conversions</div>
           <div className="text-2xl font-black text-[#7045D8] mt-1">
             {totalConversions}
@@ -204,7 +204,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Average Promo CTR</div>
           <div className="text-2xl font-black text-blue-600 mt-1">
             {avgCtr}%
@@ -214,7 +214,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Marketing ROI</div>
           <div className="text-2xl font-black text-amber-500 mt-1">
             {avgRoi}%
@@ -252,7 +252,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         {filteredCampaigns.map((camp) => (
           <div
             key={camp.id}
-            className="p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4"
+            className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4"
           >
             <div className="flex items-center justify-between">
               <span className="px-2 py-0.5 bg-purple-100 dark:bg-purple-950/60 text-[#7045D8] dark:text-[#a88bf8] text-[10px] font-bold rounded-md">
@@ -325,7 +325,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
       {/* Create Campaign Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-[#7045D8]" />
               Create Exam-Specific Monetization Campaign

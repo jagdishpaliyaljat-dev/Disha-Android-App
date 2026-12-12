@@ -133,7 +133,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
   return (
     <div className="space-y-4">
       {/* Top Toolbar */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
@@ -190,7 +190,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
       {showCreate && canManage && (
         <form
           onSubmit={handleCreate}
-          className="bg-white dark:bg-[#1B1536] border border-[#7045D8]/40 rounded-2xl p-5 space-y-3"
+          className="bg-white dark:bg-[#1B1536] border border-[#7045D8]/40 rounded-[20px] p-5 space-y-3"
         >
           <h4 className="text-xs font-black uppercase text-[#7045D8]">Create Student Support Ticket</h4>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -254,7 +254,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
       {/* Split Ticket Queue & Conversation Thread */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Queue */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-2 max-h-[580px] overflow-y-auto">
+        <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2 max-h-[580px] overflow-y-auto">
           <h4 className="text-xs font-black uppercase text-slate-500 pb-2 border-b border-slate-100 dark:border-[#31275E] flex items-center gap-1.5">
             <LifeBuoy className="w-3.5 h-3.5 text-[#7045D8]" /> Ticket Queue ({tickets.length})
           </h4>
@@ -293,7 +293,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
         </div>
 
         {/* Conversation Detail */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-5 flex flex-col justify-between min-h-[460px]">
+        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 flex flex-col justify-between min-h-[460px]">
           {!selected ? (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-400 text-xs">
               <MessageSquare className="w-8 h-8 mb-2 opacity-40" />

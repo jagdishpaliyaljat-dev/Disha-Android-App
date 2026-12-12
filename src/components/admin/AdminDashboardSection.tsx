@@ -292,7 +292,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               key={card.label}
               type="button"
               onClick={card.action}
-              className="group relative overflow-hidden text-left rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5 hover:border-[#7045D8]/25 dark:hover:border-[#7045D8]/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-all duration-200 cursor-pointer active:scale-[0.99]"
+              className="group relative overflow-hidden text-left rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5 hover:border-[#7045D8]/25 dark:hover:border-[#7045D8]/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-[border-color,background-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className={`w-10 h-10 rounded-xl ${card.bg} ${card.tint} flex items-center justify-center shrink-0`}>
@@ -331,7 +331,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-7 space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] overflow-hidden">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] overflow-hidden">
             <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Recent students</h3>
@@ -409,7 +409,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         </div>
 
         <div className="xl:col-span-5 space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/18 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -450,7 +450,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             </button>
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">

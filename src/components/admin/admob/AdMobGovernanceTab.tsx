@@ -96,7 +96,7 @@ export const AdMobGovernanceTab: React.FC<AdMobGovernanceTabProps> = ({
                 triggerHaptic('light');
                 if (onRoleChange) onRoleChange(r.id);
               }}
-              className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+              className={`p-3.5 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
                 adminRole === r.id
                   ? 'bg-[#7045D8]/10 border-[#7045D8] shadow-xs'
                   : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700/60 hover:border-slate-300'
@@ -162,7 +162,7 @@ export const AdMobGovernanceTab: React.FC<AdMobGovernanceTabProps> = ({
           {versions.map((ver) => (
             <div
               key={ver.id}
-              className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              className={`p-3.5 rounded-[20px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 ver.isActive
                   ? 'bg-emerald-500/5 border-emerald-500/30'
                   : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800'

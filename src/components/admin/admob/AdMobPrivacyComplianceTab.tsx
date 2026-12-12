@@ -48,7 +48,7 @@ export const AdMobPrivacyComplianceTab: React.FC<AdMobPrivacyComplianceTabProps>
       {/* 1. HEADER CARD */}
       <div className="p-4 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-900 dark:text-indigo-200">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-2xl bg-indigo-600 text-white shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-[20px] bg-indigo-600 text-white shrink-0 mt-0.5">
             <Shield className="w-5 h-5" />
           </div>
           <div>

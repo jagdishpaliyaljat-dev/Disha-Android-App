@@ -386,7 +386,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
         {/* LEFT COLUMN: REAL-TIME INPUTS & COUNTERS */}
         <div className="lg:col-span-7 space-y-4">
           {/* SEO Page Title */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                 SEO Title (&lt;title&gt;) *
@@ -432,7 +432,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
           </div>
 
           {/* Meta Description */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                 Meta Description *
@@ -479,7 +479,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
 
           {/* Focus Keyword & URL Slug */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+            <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                   Focus Keyword
@@ -497,7 +497,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+            <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                   Canonical URL Slug
@@ -522,7 +522,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
           </div>
 
           {/* Author EEAT & Social Media OpenGraph & Cover Image */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-xs">
             <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
               Author EEAT & Cover Image (OpenGraph Asset)
             </label>
@@ -661,7 +661,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             </div>
 
             {/* Google Result Card Simulation */}
-            <div className={`p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1 font-sans ${
+            <div className={`p-4 rounded-[20px] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1 font-sans ${
               serpView === "mobile" ? "max-w-xs mx-auto shadow-sm" : "w-full"
             }`}>
               {/* Site Identity & Breadcrumb */}

@@ -459,7 +459,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveCoaching}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -509,14 +509,14 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredCoachings.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
                     No coaching institutes found.
                   </div>
                 ) : (
                   filteredCoachings.map((c) => (
                     <div
                       key={c.id}
-                      className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                      className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                     >
                       <div className="min-w-0">
                         <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
@@ -547,7 +547,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveExam}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -618,7 +618,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredExams.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
                     No exams found for this selection.
                   </div>
                 ) : (
@@ -627,7 +627,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     return (
                       <div
                         key={eItem.id}
-                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -664,7 +664,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveSeries}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -767,7 +767,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredSeries.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
                     No test series found for this selection.
                   </div>
                 ) : (
@@ -777,7 +777,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     return (
                       <div
                         key={sItem.id}
-                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">

@@ -457,7 +457,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
 
         {/* Search Results */}
         {searchResults.length > 0 && (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="overflow-hidden rounded-[20px] border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
             {searchResults.map((user) => (
               <div key={user.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
                 <div>
@@ -512,7 +512,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
 
         {/* Manual Grant Modal Drawer */}
         {selectedUser && (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+          <div className="p-4 rounded-[20px] bg-amber-500/10 border border-amber-500/30 space-y-3">
             <h5 className="font-bold text-xs text-amber-700 dark:text-amber-300">
               Grant VIP to: {selectedUser.displayName} ({selectedUser.email})
             </h5>

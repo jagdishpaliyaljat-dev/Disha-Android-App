@@ -85,7 +85,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               अधिकतम दैनिक नोटिफिकेशन / छात्र
             </label>
@@ -100,7 +100,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             />
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               अधिकतम साप्ताहिक नोटिफिकेशन / छात्र
             </label>
@@ -115,7 +115,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             />
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               दो नोटिफिकेशन के बीच न्यूनतम अंतराल (Minutes)
             </label>
@@ -132,7 +132,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
         </div>
 
         {/* Quiet Hours */}
-        <div className="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <div className="p-4 rounded-[20px] bg-indigo-500/5 border border-indigo-500/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
           <div className="md:col-span-2 flex items-center gap-3">
             <Moon className="w-5 h-5 text-indigo-500 shrink-0" />
             <div>
@@ -196,7 +196,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
                   triggerHaptic('light');
                   onRoleChange(r);
                 }}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
                   adminRole === r
                     ? 'bg-[#7045D8]/10 border-[#7045D8]'
                     : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800'

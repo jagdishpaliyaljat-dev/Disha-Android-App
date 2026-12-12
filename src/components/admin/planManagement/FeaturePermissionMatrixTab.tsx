@@ -166,7 +166,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       {/* Top Banner */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border border-violet-500/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+          <div className="p-3 rounded-[20px] bg-violet-500/10 text-violet-600 dark:text-violet-400">
             <Sliders className="w-6 h-6" />
           </div>
           <div>
@@ -207,14 +207,14 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       </div>
 
       {saveSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
+        <div className="p-4 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>फ़ीचर परमिशन मैट्रिक्स Supabase Cloud पर लाइव अपडेट हो गई है!</span>
         </div>
       )}
 
       {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {CATEGORY_TABS.map((tab) => (
             <button

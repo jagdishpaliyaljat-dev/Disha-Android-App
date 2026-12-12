@@ -167,7 +167,7 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Crown className="w-5 h-5 text-amber-500" />
@@ -197,7 +197,7 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
           return (
             <div
               key={p.id}
-              className={`flex flex-col justify-between p-5 rounded-2xl border transition-all ${
+              className={`flex flex-col justify-between p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
                 p.enabled
                   ? p.isPopular
                     ? "bg-purple-50/40 dark:bg-[#7045D8]/10 border-[#7045D8]/40 shadow-sm"
@@ -411,7 +411,7 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
               </div>
 
               {/* Toggles */}
-              <div className="flex flex-wrap items-center gap-6 p-4 bg-slate-50 dark:bg-[#130E26] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="flex flex-wrap items-center gap-6 p-4 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
                   <input
                     type="checkbox"

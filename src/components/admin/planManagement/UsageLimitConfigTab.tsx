@@ -99,7 +99,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
       {/* Banner */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="p-3 rounded-[20px] bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
@@ -123,7 +123,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
       </div>
 
       {saveSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
+        <div className="p-4 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>यूसेज लिमिट सेटिंग्स Supabase Cloud पर सफलतापूर्वक सुरक्षित हो गईं!</span>
         </div>

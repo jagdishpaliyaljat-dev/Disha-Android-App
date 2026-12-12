@@ -30,7 +30,7 @@ export const AdminCard: React.FC<AdminCardProps> = ({
   };
 
   return (
-    <div className={`${variantClasses[variant]} border rounded-2xl sm:rounded-3xl ${overflowHidden ? "overflow-hidden" : ""} ${className}`}>
+    <div className={`${variantClasses[variant]} border rounded-[20px] sm:rounded-3xl ${overflowHidden ? "overflow-hidden" : ""} ${className}`}>
       {(title || Icon || headerAction) && (
         <div className="px-5 py-4 sm:px-6 sm:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8D9C0]/70 dark:border-[#31374A]/70">
           <div className="flex items-center gap-3.5 min-w-0 flex-1">

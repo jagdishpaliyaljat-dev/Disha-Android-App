@@ -567,7 +567,7 @@ function downloadJsonFile(filename: string, content: string): void {
         </div>
 
         {/* Sub-Tab Navigation Bar */}
-        <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/60 overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
+        <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700/60 overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
           <button
             onClick={() => setActiveTab("dashboard")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -624,7 +624,7 @@ function downloadJsonFile(filename: string, content: string): void {
       {/* Global Notice Alert if present */}
       {noticeMessage && (
         <div
-          className={`p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold ${
+          className={`p-3.5 rounded-[20px] flex items-center justify-between text-xs font-semibold ${
             noticeMessage.type === "success"
               ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
               : noticeMessage.type === "error"
@@ -915,7 +915,7 @@ function downloadJsonFile(filename: string, content: string): void {
               Generates a verified ZIP archive containing all application tables, typed serialization markers, blueprint schema, and checksum integrity reports.
             </p>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-3">
+            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-700 dark:text-slate-300">Target Database Instance:</span>
                 <span className="font-mono text-slate-500">
@@ -992,7 +992,7 @@ function downloadJsonFile(filename: string, content: string): void {
             </div>
 
             {/* Checkbox Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto p-2 border border-slate-200 dark:border-slate-700 rounded-2xl">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto p-2 border border-slate-200 dark:border-slate-700 rounded-[20px]">
               {availableCollections.map((col) => {
                 const isChecked = selectedCollections.has(col);
                 return (
@@ -1092,14 +1092,14 @@ function downloadJsonFile(filename: string, content: string): void {
 
               {/* Source vs Destination comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
+                <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                   <div className="text-[10px] font-bold text-slate-400 uppercase">Backup Source</div>
                   <div className="font-black text-slate-900 dark:text-white">{restorePreview.sourceProjectId}</div>
                   <div className="text-slate-500">Database: {restorePreview.sourceDatabaseId}</div>
                   <div className="text-slate-400 text-[10px]">{new Date(restorePreview.exportTimestamp).toLocaleString()}</div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800/50 space-y-1">
+                <div className="p-3 rounded-[20px] bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800/50 space-y-1">
                   <div className="text-[10px] font-bold text-blue-500 uppercase">Destination Target</div>
                   <div className="font-black text-slate-900 dark:text-white">{restorePreview.destinationProjectId}</div>
                   <div className="text-slate-500">Database: {restorePreview.destinationDatabaseId}</div>
@@ -1109,7 +1109,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
               {/* Warnings if any */}
               {restorePreview.compatibilityWarnings.length > 0 && (
-                <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs space-y-1 border border-amber-500/20">
+                <div className="p-3 rounded-[20px] bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs space-y-1 border border-amber-500/20">
                   <div className="font-black flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4" /> Compatibility Notices:
                   </div>
@@ -1128,7 +1128,7 @@ function downloadJsonFile(filename: string, content: string): void {
                   {restorePreview.supportedRestoreModes.map((m) => (
                     <label
                       key={m.mode}
-                      className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3 rounded-[20px] border cursor-pointer transition-[border-color,background-color,box-shadow,transform] ${
                         selectedRestoreMode === m.mode
                           ? "border-purple-600 bg-purple-50/50 dark:bg-purple-950/30"
                           : "border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800/50"
@@ -1266,7 +1266,7 @@ function downloadJsonFile(filename: string, content: string): void {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-2 border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-2 border border-slate-200 dark:border-slate-700">
               <div>
                 <strong>Destination Project:</strong> {restorePreview.destinationProjectId}
               </div>
@@ -1355,7 +1355,7 @@ function downloadJsonFile(filename: string, content: string): void {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="space-y-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 p-4 rounded-2xl max-h-80 overflow-y-auto">
+            <div className="space-y-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 p-4 rounded-[20px] max-h-80 overflow-y-auto">
               <pre>{JSON.stringify(selectedBackupForDetails, null, 2)}</pre>
             </div>
           </div>

@@ -234,7 +234,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   );
 
   const renderPreviewCard = () => (
-    <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 space-y-3">
+    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Smartphone className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
@@ -316,7 +316,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   return (
     <div className="space-y-4 pb-12">
       {/* Minimal Header */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
             <ImageIcon className="w-4 h-4" />
@@ -404,7 +404,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8">
           {isEditing ? (
-            <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 space-y-4">
+            <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
                 <div>
                   <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
@@ -609,7 +609,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
               </form>
             </div>
           ) : (
-            <div className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden">
+            <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between">
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Slides ({banners.length})

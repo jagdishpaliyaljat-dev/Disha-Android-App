@@ -55,7 +55,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" />
@@ -94,7 +94,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
 
       {/* 1. Master Toggle & Access Tier */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
+        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Download className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
@@ -158,7 +158,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
         </div>
 
         {/* 2. Limits & Quotas */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
+        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -211,7 +211,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
 
       {/* 3. Allowed Formats & Branding */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -271,7 +271,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
         </div>
 
         {/* 4. Branding & Watermark */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Type className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
