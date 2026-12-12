@@ -311,6 +311,7 @@
     "scripts/setup_app_logo_icons.py": "e4cfd3a0e99cac63454181ccc65a4adcfe631b9bc21efdcb56903f6e9b47ef19",
     "scripts/start_quota_sentinel.sh": "0ac045091cd408391076cdd63b42a71d6e6774b7bdb6d73be22bc9f305bc45a2",
     "scripts/sync_firestore_to_snapshot.ts": "2164fb0a53a74ec5c5d6b56a7e434dd6c67c8228144d82a550f491b5988b36dc",
+    "scripts/sync_r2_curriculum.mjs": "4065af695e627c8d9d35e2d8892c9fb09ccd864f841ae7f105aea1a8e9be5988",
     "scripts/test_admin_diagnostics_scan.ts": "3d185a2c6a162ef8ccad331f111a4134adc7e8afc00bb3baf3e9ab7f77fdb430",
     "scripts/test_checkpoint7_e2e.ts": "60a161dd370973667d97aa4c19825f21e59c3c2238fe61eb193b7f8102b85f9f",
     "scripts/test_coaching_hierarchy_suite.ts": "17616ada82b77f609a7ca30509f3a10c2b4e1805f5c9034b760cffb39a3cf5a8",
@@ -739,6 +740,7 @@
     "src/utils/questionSimilarity.ts": "7333c1b036eec3b939c4193c1a56eb3b3f91b802299dfb68e19c0ffafcb2abc4",
     "src/utils/questionsParser.ts": "7ded6f627aa2167eefef0e32e2cbab2e495aa1ec6cfe908cf471395a0262b056",
     "src/utils/questionsStorage.ts": "4be98a3eb11c5ac24354cb6d7fa8d7daa23fc85eaa4c7ccb7b3d8fde69f68e15",
+    "src/utils/r2CurriculumLoader.ts": "37615464b487d7f2c6015563ff0dc738cba7465dd9b09c72037f1bd61524f0a6",
     "src/utils/ratingReviewService.ts": "cc10b3e8091995cdb80931d3d2b9f854eced6359b825d6e813f58b409b607300",
     "src/utils/rbac.ts": "ba6347b6c39e67863716da981e2cecac078f88767222db505d27058837a62905",
     "src/utils/realtimeBattleService.ts": "3f9d4f63bdcb9c05c0f7e03f41f60ce9307e7703de9618c9af016765893c8eab",
@@ -1017,10 +1019,10 @@
     "tests/version-control-force-update.test.ts": "a83f3bd62946337715b224ae8129536c2f6b1d871ebb516c084aab632b4251fe",
     "tests/webapp-improvements.test.tsx": "29e40930816548be593fb05a05f8a3925e2b78dc47791c0b0be934a9a67cf266",
     "tsconfig.json": "ebe4a92888aff06f79df6c1789b061008786efff8640f4ea742aa3a7b9c3871f",
-    "vercel.json": "578716bcbd07f077bf132580441cfeb7b89604f0ed681b20291c05be89a433ba",
+    "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-11T20:14:31.775Z",
+  "lastSealedAt": "2026-12-12T05:53:53.559Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

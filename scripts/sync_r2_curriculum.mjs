@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency Cloudflare R2 Curriculum & Topic-wise MCQ Exporter/Uploader.
+ *
+ * Required env vars (in .env or shell):
+ *   R2_ACCOUNT_ID         - Cloudflare Account ID
+ *   R2_ACCESS_KEY_ID      - R2 S3 API Access Key ID
+ *   R2_SECRET_ACCESS_KEY  - R2 S3 API Secret Access Key
+ *   R2_BUCKET_NAME        - Target R2 Bucket Name
+ *
+ * Optional env vars:
+ *   VITE_SUPABASE_URL     - Defaults to Disha Supabase URL
+ *   VITE_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY
+ *   R2_PREFIX             - Optional key prefix (e.g. "v1")
+ *   DRY_RUN=1             - Build JSONs locally in $TMPDIR/r2-export without uploading
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function loadDotEnv() {
+  const envPath = path.resolve(process.cwd(), '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    let val = trimmed.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (!(key in process.env)) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadDotEnv();
+
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co';
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  'sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0';
+
+const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID || '';
+const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || '';
+const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY || '';
+const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME || '';
+const R2_PREFIX = (process.env.R2_PREFIX || '').replace(/^\/+|\/+$/g, '');
+const DRY_RUN = process.env.DRY_RUN === '1';
+
+const QUESTION_SELECT =
+  'id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,verified,created_at,updated_at';
+
+function sha256Hex(data) {
+  return crypto.createHash('sha256').update(data).digest('hex');
+}
+
+function hmacSha256(key, data) {
+  return crypto.createHmac('sha256', key).update(data).digest();
+}
+
+function getSignatureKey(secretKey, dateStamp, regionName, serviceName) {
+  const kDate = hmacSha256(`AWS4${secretKey}`, dateStamp);
+  const kRegion = hmacSha256(kDate, regionName);
+  const kService = hmacSha256(kRegion, serviceName);
+  return hmacSha256(kService, 'aws4_request');
+}
+
+async function uploadToR2(key, bodyString, cacheControl) {
+  const fullKey = R2_PREFIX ? `${R2_PREFIX}/${key}` : key;
+  if (DRY_RUN) {
+    const outDir = path.join(process.env.TMPDIR || '/tmp', 'r2-export', path.dirname(fullKey));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(process.env.TMPDIR || '/tmp', 'r2-export', fullKey), bodyString, 'utf8');
+    return;
+  }
+
+  const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+  const endpoint = `https://${host}/${R2_BUCKET_NAME}/${fullKey}`;
+  const method = 'PUT';
+  const region = 'auto';
+  const service = 's3';
+
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = sha256Hex(bodyString);
+
+  const canonicalUri = `/${R2_BUCKET_NAME}/${fullKey}`;
+  const canonicalHeaders =
+    `cache-control:${cacheControl}\n` +
+    `content-type:application/json; charset=utf-8\n` +
+    `host:${host}\n` +
+    `x-amz-content-sha256:${payloadHash}\n` +
+    `x-amz-date:${amzDate}\n`;
+  const signedHeaders = 'cache-control;content-type;host;x-amz-content-sha256;x-amz-date';
+
+  const canonicalRequest = [
+    method,
+    canonicalUri,
+    '',
+    canonicalHeaders,
+    signedHeaders,
+    payloadHash,
+  ].join('\n');
+
+  const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+  const stringToSign = [
+    'AWS4-HMAC-SHA256',
+    amzDate,
+    credentialScope,
+    sha256Hex(canonicalRequest),
+  ].join('\n');
+
+  const signingKey = getSignatureKey(R2_SECRET_ACCESS_KEY, dateStamp, region, service);
+  const signature = crypto.createHmac('sha256', signingKey).update(stringToSign).digest('hex');
+
+  const authorization =
+    `AWS4-HMAC-SHA256 Credential=${R2_ACCESS_KEY_ID}/${credentialScope}, ` +
+    `SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+  const res = await fetch(endpoint, {
+    method,
+    headers: {
+      'Cache-Control': cacheControl,
+      'Content-Type': 'application/json; charset=utf-8',
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+      Authorization: authorization,
+    },
+    body: bodyString,
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`R2 upload failed for ${fullKey}: ${res.status} ${errText}`);
+  }
+}
+
+async function fetchSupabaseRest(pathWithQuery) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      Accept: 'application/json',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) {
+    throw new Error(`Supabase REST ${pathWithQuery} failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+async function fetchAllQuestions() {
+  const all = [];
+  const pageSize = 800;
+  let offset = 0;
+  while (true) {
+    const rows = await fetchSupabaseRest(
+      `questions?select=${QUESTION_SELECT}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=id.asc&offset=${offset}&limit=${pageSize}`
+    );
+    if (!Array.isArray(rows) || rows.length === 0) break;
+    all.push(...rows);
+    if (rows.length < pageSize) break;
+    offset += pageSize;
+  }
+  return all;
+}
+
+async function main() {
+  if (!DRY_RUN && (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME)) {
+    console.error('Missing R2 credentials. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME in .env (or use DRY_RUN=1).');
+    process.exit(1);
+  }
+
+  console.log('[R2 Sync] Fetching curriculum metadata from Supabase...');
+  const [subjects, chapters, topics, subtopics] = await Promise.all([
+    fetchSupabaseRest('subjects?select=*&order=id.asc'),
+    fetchSupabaseRest('chapters?select=*&order=id.asc'),
+    fetchSupabaseRest('topics?select=*&order=id.asc'),
+    fetchSupabaseRest('subtopics?select=*&order=id.asc').catch(() => []),
+  ]);
+
+  console.log('[R2 Sync] Fetching verified questions...');
+  const questions = await fetchAllQuestions();
+  console.log(`[R2 Sync] Loaded ${subjects.length} subjects, ${chapters.length} chapters, ${topics.length} topics, ${questions.length} questions.`);
+
+  const byTopic = new Map();
+  for (const q of questions) {
+    const tid = q.topic_id || 'uncategorized';
+    if (!byTopic.has(tid)) byTopic.set(tid, []);
+    byTopic.get(tid).push(q);
+  }
+
+  const topicHashes = {};
+  let uploadedTopics = 0;
+
+  for (const [topicId, topicQuestions] of byTopic.entries()) {
+    const payload = JSON.stringify({
+      topicId,
+      count: topicQuestions.length,
+      questions: topicQuestions,
+    });
+    topicHashes[topicId] = sha256Hex(payload).slice(0, 12);
+    await uploadToR2(
+      `topics/${encodeURIComponent(topicId)}.json`,
+      payload,
+      'public, max-age=300, stale-while-revalidate=86400'
+    );
+    uploadedTopics++;
+  }
+
+  const curriculumPayload = JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    subjects,
+    chapters,
+    topics,
+    subtopics,
+  });
+  await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=300, stale-while-revalidate=86400');
+
+  const manifestPayload = JSON.stringify({
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    totalQuestions: questions.length,
+    curriculumHash: sha256Hex(curriculumPayload).slice(0, 12),
+    topicHashes,
+  });
+  await uploadToR2('manifest.json', manifestPayload, 'public, max-age=60, stale-while-revalidate=300');
+
+  console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + curriculum.json + manifest.json.`);
+}
+
+main().catch((err) => {
+  console.error('[R2 Sync] Failed:', err);
+  process.exit(1);
+});
