@@ -1,5 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { staggerContainer, staggerItem } from "../utils/motionPresets";
+import { AnimatedCount } from "./motion/AnimatedCount";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -380,7 +382,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
               {activeSubTopics.map((subTopic, idx) => {
                 const isSubLocked =
                   vipEnabled &&
@@ -401,6 +403,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
               {unassignedQuestionsCount > 0 && (
                 <motion.div
+                  variants={staggerItem}
                   whileTap={{ scale: 0.99 }}
                   role="button"
                   tabIndex={0}
@@ -442,7 +445,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         )}
                       </h4>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                        {unassignedQuestionsCount}{" "}
+                        <AnimatedCount value={unassignedQuestionsCount} />{" "}
                         {unassignedQuestionsCount === 1 ? "Question" : "Questions"}
                       </p>
                     </div>
@@ -452,7 +455,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </div>
                 </motion.div>
               )}
-            </div>
+            </motion.div>
           </main>
         </div>
       );
@@ -508,7 +511,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
             {[...(activeChapter.topics || [])]
               .sort((a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || ""))
               .map((topic, idx) => (
@@ -521,7 +524,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   onClickTopic={() => handleSelectTopic(topic.id)}
                 />
               ))}
-          </div>
+          </motion.div>
         </main>
 
         {shareData && (
@@ -566,7 +569,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
               const chQuestionCount =
@@ -585,6 +588,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <React.Fragment key={`${chapter.id || 'ch'}-${idx}`}>
                   <motion.button
                     type="button"
+                    variants={staggerItem}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => {
                       if (vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin) {
@@ -618,7 +622,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           ? (chapter.topics || []).length > 0
                             ? `${(chapter.topics || []).length} Topics · Coming Soon`
                             : "Coming Soon"
-                          : `${(chapter.topics || []).length} Topics · ${chQuestionCount} ${chQuestionCount === 1 ? "Question" : "Questions"}`}
+                          : (<>{(chapter.topics || []).length} Topics · <AnimatedCount value={chQuestionCount} /> {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -631,7 +635,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 </React.Fragment>
               );
             })}
-          </div>
+          </motion.div>
         </main>
       </div>
     );
@@ -682,10 +686,11 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       </header>
 
       <main className="flex-1 overflow-y-auto px-4 pt-5 pb-28 md:pb-8 max-w-4xl mx-auto w-full">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
               type="button"
+              variants={staggerItem}
               whileTap={{ scale: 0.98 }}
               onClick={() => {
                 triggerHaptic("light");
@@ -744,6 +749,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <React.Fragment key={`${subject.id || 'sub'}-${idx}`}>
                   <motion.button
                     type="button"
+                    variants={staggerItem}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       if (vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin) {
@@ -781,7 +787,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           )}
                         </div>
                         <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${stats.questionsCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
-                          {stats.questionsCount === 0 ? "Coming Soon" : `${stats.questionsCount} ${stats.questionsCount === 1 ? "Question" : "Questions"}`}
+                          {stats.questionsCount === 0 ? "Coming Soon" : (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}</>)}
                         </p>
                       </div>
                     </div>
@@ -791,7 +797,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               );
             });
           })()}
-        </div>
+        </motion.div>
       </main>
     </div>
   );
@@ -830,6 +836,7 @@ function TopicListItem({
   return (
     <motion.div
       key={`${topic.id || 'topic'}-${idx}`}
+      variants={staggerItem}
       whileTap={{ scale: 0.99 }}
       role="button"
       tabIndex={0}
@@ -870,8 +877,8 @@ function TopicListItem({
                 ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
                 : "Coming Soon"
               : subTopicsCount > 0
-              ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
-              : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
+              ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · <AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)
+              : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>
@@ -907,6 +914,7 @@ function SubTopicListItem({
 
   return (
     <motion.div
+      variants={staggerItem}
       whileTap={{ scale: 0.99 }}
       role="button"
       tabIndex={0}
@@ -947,7 +955,7 @@ function SubTopicListItem({
             </p>
           )}
           <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
-            {qCount === 0 ? "Coming Soon" : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
+            {qCount === 0 ? "Coming Soon" : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>

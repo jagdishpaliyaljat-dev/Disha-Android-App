@@ -937,6 +937,23 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       if (is100Accuracy) {
         hasTriggered100CelebrationRef.current = true;
         setShowPerfectCelebration(true);
+        // Canvas confetti burst for a perfect score (skipped for reduced-motion users)
+        try {
+          const prefersReducedMotion =
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!prefersReducedMotion) {
+            void import("canvas-confetti")
+              .then((mod) => {
+                const fire = mod.default;
+                const colors = ["#7045D8", "#A78BFA", "#F59E0B", "#10B981"];
+                fire({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors, zIndex: 9999 });
+                fire({ particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.8 }, colors, zIndex: 9999 });
+                fire({ particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.8 }, colors, zIndex: 9999 });
+              })
+              .catch(() => {});
+          }
+        } catch {}
       }
     }
   }, [isCompleted, sessionResults, questions.length]);
@@ -3275,8 +3292,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <div className="h-[2px] flex-1 min-w-[20px] bg-slate-200 dark:bg-[#31275E]" />
           </div>
 
-          <div
+          <motion.div
             key={currentQuestion?.id || currentIndex}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-4"
           >
             <div className="bg-white dark:bg-[#1B1536] p-[0.85rem] sm:p-[1.19rem] rounded-[21px] border border-slate-200 dark:border-[#31275E] shadow-2xs">
@@ -3305,10 +3325,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 const shouldShakeWrong = !isTestMode && isSubmitted && isSelected && !isCorrectOption;
 
                 return (
-                  <button
+                  <motion.button
                     key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
                     type="button"
                     disabled={!isTestMode && isSubmitted}
+                    whileTap={{ scale: 0.98 }}
+                    animate={
+                      shouldShakeWrong
+                        ? { x: [0, -9, 9, -5, 5, 0], scale: 1 }
+                        : shouldPopCorrect
+                        ? { x: 0, scale: [1, 1.04, 1] }
+                        : { x: 0, scale: 1 }
+                    }
+                    transition={{ duration: 0.4, ease: "easeOut" }}
                     onClick={() => {
                       if (isTestMode) {
                         handleOptionSelectTestMode(opt.originalIndex);
@@ -3329,20 +3358,30 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
                     {/* Feedback Badge Icon only in Practice Mode */}
                     {shouldPopCorrect && (
-                      <div className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm z-10">
+                      <motion.div
+                        initial={{ scale: 0, rotate: -30 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                        className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm z-10"
+                      >
                         <CheckCircle2 size={18} className="relative z-10" />
-                      </div>
+                      </motion.div>
                     )}
                     {shouldShakeWrong && (
-                      <div className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm z-10">
+                      <motion.div
+                        initial={{ scale: 0, rotate: 30 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                        className="shrink-0 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm z-10"
+                      >
                         <XCircle size={18} />
-                      </div>
+                      </motion.div>
                     )}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
 
           {/* Explanation Section only in Practice Mode */}
           {!isTestMode && isSubmitted && (

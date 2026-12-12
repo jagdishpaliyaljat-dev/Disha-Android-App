@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { motion } from "motion/react";
+import { staggerContainer, staggerItem } from "../utils/motionPresets";
+import { AnimatedCount } from "./motion/AnimatedCount";
 import { Chapter, MCQSession, Topic, Question } from "../types";
 import { useQuestions } from "../context/QuestionsContext";
 import { useProgress } from "../context/ProgressContext";
@@ -363,7 +366,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         </div>
       </div>
 
-      <main className="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-3xl mx-auto w-full">
+      <motion.main className="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-3xl mx-auto w-full" variants={staggerContainer} initial="hidden" animate="show">
         {(chapter.topics || []).length === 0 && (
           <div className="col-span-full rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-6 shadow-xs flex flex-col items-center text-center gap-2">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
@@ -394,8 +397,10 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
               : 0;
 
           return (
-            <div
+            <motion.div
               key={`${topic.id || 'topic'}-${index}`}
+              variants={staggerItem}
+              whileTap={{ scale: 0.99 }}
               onClick={() => {
                 if (onSelectTopic && topic.id) {
                   onSelectTopic(topic.id);
@@ -420,17 +425,17 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                         ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
                         : "Coming Soon"
                       : subTopicsCount > 0
-                      ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
-                      : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`}
+                      ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · <AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)
+                      : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
                   </p>
                 </div>
               </div>
 
               <ChevronRight size={18} className="text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all shrink-0" />
-            </div>
+            </motion.div>
           );
         })}
-      </main>
+      </motion.main>
 
       {/* Modals */}
       {selectedTopicForModal && (
