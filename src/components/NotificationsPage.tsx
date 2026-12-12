@@ -311,7 +311,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     >
       {/* Toast Notification Popup */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900/95 dark:bg-[#1B1536]/95 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border border-slate-700/50 dark:border-[#31275E] animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900/95 dark:bg-[#1B1536]/95 text-white text-xs font-semibold px-4 py-3 rounded-[20px] shadow-xl backdrop-blur-md border border-slate-700/50 dark:border-[#31275E] animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 truncate">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">{toastMessage}</span>
@@ -535,7 +535,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 transition={pressSpring}
                 id={`notification-card-${item.id}`}
                 onClick={() => handleMarkAsRead(item.id)}
-                className={`relative rounded-2xl p-3.5 sm:p-4 transition-colors border select-none ${
+                className={`relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
                     ? "bg-white dark:bg-[#1B1536] border-[#7045D8]/35 dark:border-[#A78BFA]/40 shadow-[0_4px_16px_-4px_rgba(112,69,216,0.12)] ring-1 ring-[#7045D8]/15"
                     : "bg-white/85 dark:bg-[#1B1536]/75 border-slate-200 dark:border-[#31275E] hover:bg-white dark:hover:bg-[#1B1536]"
@@ -665,7 +665,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
             <div className="space-y-3">
               {/* Daily Study Reminders with 44px min row */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4" />
@@ -689,7 +689,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
               {/* Time Picker Sub-row */}
               {settings.studyReminders && (
-                <div className="flex items-center justify-between px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-[20px] bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-50">
                     Reminder Time:
                   </span>
@@ -703,7 +703,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               )}
 
               {/* Exam Updates */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <BookOpen className="w-4 h-4" />
@@ -726,7 +726,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               </label>
 
               {/* Revision Reminders */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Revision Reminders (रिवीज़न अलर्ट)
@@ -744,7 +744,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               </label>
 
               {/* Test Notifications */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Mock Test &amp; Live Challenge Alerts
@@ -762,7 +762,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               </label>
 
               {/* Promotional Offers Opt-Out */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Promotional Offers &amp; Discounts
@@ -780,7 +780,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               </label>
 
               {/* Sound Enabled */}
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-9 h-9 rounded-xl bg-emerald-100/70 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Volume2 className="w-4 h-4" />
@@ -803,7 +803,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               </label>
 
               {/* Web Push Notifications (Service Worker / Device Alert) */}
-              <div className="p-3.5 rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/25">
+              <div className="p-3.5 rounded-[20px] bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/25">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 pr-2">
                     <div className="w-9 h-9 rounded-xl bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">

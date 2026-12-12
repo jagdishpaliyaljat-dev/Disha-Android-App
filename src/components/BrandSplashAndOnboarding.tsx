@@ -139,7 +139,7 @@ export const BrandSplashAndOnboarding: React.FC<BrandSplashAndOnboardingProps> =
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 space-y-3 shadow-xs">
+                <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3 shadow-xs">
                   <p className="text-xs font-bold text-[#7045D8] dark:text-[#A78BFA]">
                     {currentSlide.subtitle}
                   </p>

@@ -395,7 +395,7 @@
     "src/components/AppUpdateModal.tsx": "2921f7e68e953088165a5e7c3646b2e60cb42ba726d4e00f67e026c61da6ce4a",
     "src/components/BannerSlides.tsx": "767e0580dc505c8dd6bb882c409ebaa2fe28211970b057496b22db54b590fcc2",
     "src/components/BottomNav.tsx": "2dc2923635bca850f3063dca4947342021756212d08c6d0ac5b4449f77d7bb0d",
-    "src/components/BrandSplashAndOnboarding.tsx": "62c44dfe8b56fc61a1e9e7017025e22575b360ebcfab38cbb1c31e25cab82e28",
+    "src/components/BrandSplashAndOnboarding.tsx": "6c8d7851f444f4d95243b386269b3e3e897c812493c341eea82e019dc4fcdc5c",
     "src/components/ChapterDetailView.tsx": "ba562f7daab78b334281dc662bde33a0dbf0397e4bf43ad29e35ab39a6c5b317",
     "src/components/CoachingHierarchySection.tsx": "74aa44419e7d7e0b635291dd271cd111c41e21ed8931acc7bd033d0d324232e8",
     "src/components/ContactUsPage.tsx": "64660a2a5f609c89733492087415090a3ded16baf08c20589aa4dcf87564790d",
@@ -424,7 +424,7 @@
     "src/components/MathText.tsx": "ebd0c0e33eb2e52f5e9b2e742e560a091cdab4905a6f42c5a5e8ca163d54547f",
     "src/components/MotionConfettiCelebration.tsx": "13675d44138164fd11720e5caf2a519476d4aafa42d5903b570263d7b78d07aa",
     "src/components/NotFoundView.tsx": "b950d64cf59179bad875c1732e27279e5d975fc1242d626a3c5b5a68ae0587bb",
-    "src/components/NotificationsPage.tsx": "93bb90504ab4eb7f72fed28b7c3e9910ea0b06275b088f640d3b14f8658a59b6",
+    "src/components/NotificationsPage.tsx": "c9eb6ed4c60d84a798d3bfdfb8f6c9ee6520d30a97ec1815fecbb6d4fd50201e",
     "src/components/OfflineIndicator.tsx": "440af5bc2eb983095eb22e155153ca2927c2fb010f17d04e96af0a448f452f69",
     "src/components/OverlayErrorBoundary.tsx": "4a91669f864afdf4b060d9072581815ec1b0e05a87c462d2ecc549be26cb9464",
     "src/components/PDFExportModal.tsx": "23fcf93c6849d87abb43f1bb4019e3023557b6f62b629172c2c47a513f2c36f6",
@@ -592,7 +592,7 @@
     "src/components/news/ArticleCallouts.tsx": "360cd59a4d2731e75c39e458a41de604f48ed92039a28e1fc9d8415331ddc041",
     "src/components/news/ArticleTable.tsx": "aedd467ff83d20709c5255bd89efbce8be9a7bd6d1692ed022ca60e90aa239b5",
     "src/components/news/GfmMarkdown.tsx": "9c2f89b68f72e63827179228c92dc1c25b84122adbb743e5a9b14e7f5d915be7",
-    "src/components/news/NewsPage.tsx": "fcfb51fa5af5ba33f29c8278e8fb916799ce72fec29decd5e72e19a0a2a0634e",
+    "src/components/news/NewsPage.tsx": "fcc689cfecc5da0a961b782c3e785fe33a84699360b2536e8b55a59ddf5174ed",
     "src/components/news/RawHtmlArticleViewer.tsx": "4b16c4d5ec44bed174726193b7fe1bb21f0289ab9e2e3d6c11e8e9f15c284776",
     "src/components/notifications/DirectNotificationAlertModal.tsx": "cfa7419abc937b49b1217ed93224bed20c4f7116f6e7628316b81c6d6c2c9c71",
     "src/components/notifications/HomeBroadcastBanner.tsx": "b85e21619afe234214ee9a5075bdea97f952de8d192f27fdb4145f96c856458c",
@@ -1054,7 +1054,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-12T20:48:20.116Z",
+  "lastSealedAt": "2026-12-12T20:50:18.957Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

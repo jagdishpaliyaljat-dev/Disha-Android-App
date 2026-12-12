@@ -1177,7 +1177,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               {(blk.faqs || []).map((faq, fIdx) => (
                 <details
                   key={fIdx}
-                  className="group bg-[#F8FAFC] dark:bg-[#130E26] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 transition-all"
+                  className="group bg-[#F8FAFC] dark:bg-[#130E26] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 transition-[border-color,background-color,box-shadow]"
                 >
                   <summary className="flex items-center justify-between font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-50 cursor-pointer select-none font-hindi list-none gap-3">
                     <span className="flex items-center gap-2">
@@ -1482,7 +1482,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             <div className="pt-2">
               <button
                 onClick={handleBackToList}
-                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-black rounded-2xl text-sm transition-all shadow-md active:scale-95 cursor-pointer"
+                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-black rounded-[14px] text-sm transition-[background-color,transform,box-shadow] shadow-md active:scale-95 cursor-pointer"
               >
                 Back to Exam News &amp; Guides
               </button>
@@ -1684,7 +1684,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           {activeArticle.coverImageUrl &&
             !activeArticle.coverImageUrl.includes("unsplash.com/photo-1599839575945") && (
               <figure className="max-w-5xl mx-auto">
-                <div className="w-full aspect-[16/9] max-h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#2C2252] shadow-sm">
+                <div className="w-full aspect-[16/9] max-h-[420px] rounded-[20px] sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#2C2252] shadow-sm">
                   <img
                     src={activeArticle.coverImageUrl}
                     alt={activeArticle.title}
@@ -1755,7 +1755,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               } w-full min-w-0 space-y-6`}
             >
               <div
-                className={`bg-white dark:bg-[#171130] rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-[#2C2252] p-4 sm:p-8 lg:p-10 shadow-xs ${
+                className={`bg-white dark:bg-[#171130] rounded-[20px] sm:rounded-3xl border border-slate-200/80 dark:border-[#2C2252] p-4 sm:p-8 lg:p-10 shadow-xs ${
                   fontScale === "sm"
                     ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
                     : fontScale === "lg"
@@ -1818,7 +1818,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       {faqsToRender.map((faq, idx) => (
                         <details
                           key={idx}
-                          className="group bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] p-4 transition-all"
+                          className="group bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 transition-[border-color,background-color,box-shadow]"
                         >
                           <summary className="flex items-center justify-between font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-50 cursor-pointer select-none list-none gap-3">
                             <span className="flex items-center gap-2.5">
@@ -1901,7 +1901,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       <div
                         key={relArt.id}
                         onClick={() => handleSelectArticle(relArt.slug)}
-                        className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 group"
+                        className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-[border-color,box-shadow] duration-200 cursor-pointer flex flex-col justify-between space-y-3 group"
                       >
                         <div className="space-y-2">
                           {relArt.coverImageUrl ? (
@@ -2107,7 +2107,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 height={675}
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="max-w-full max-h-[85vh] object-contain rounded-2xl"
+                className="max-w-full max-h-[85vh] object-contain rounded-[20px]"
               />
               <button
                 onClick={() => setZoomedImage(null)}
@@ -2222,7 +2222,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search Disha 2020, CET, REET, RAS, book reviews..."
-                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-[#110C22] border border-slate-200 dark:border-[#31275E] rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30"
+                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-[#110C22] border border-slate-200 dark:border-[#31275E] rounded-[14px] text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/30"
               />
               {searchQuery && (
                 <button
@@ -2260,7 +2260,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         {!loading && heroArticle && selectedCategory === "All" && !searchQuery.trim() && (
           <div
             onClick={() => handleSelectArticle(heroArticle.slug)}
-            className={`group relative bg-slate-50/70 dark:bg-[#1B1536] rounded-2xl border border-slate-200/80 dark:border-[#2C2252] overflow-hidden hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all cursor-pointer grid grid-cols-1 ${
+            className={`group relative bg-slate-50/70 dark:bg-[#1B1536] rounded-[20px] border border-slate-200/80 dark:border-[#2C2252] overflow-hidden hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-[border-color,box-shadow] cursor-pointer grid grid-cols-1 ${
               heroArticle.coverImageUrl ? "md:grid-cols-12" : ""
             } gap-0 items-stretch`}
           >
@@ -2324,7 +2324,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 key={n}
                 className="bg-white dark:bg-[#130E26] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 space-y-3.5 shadow-xs overflow-hidden relative"
               >
-                <div className="w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#1A2234] rounded-2xl relative overflow-hidden">
+                <div className="w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#1A2234] rounded-[20px] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#F8FAFC]/40 dark:via-[#5B32BF]/10 to-transparent animate-pulse" />
                 </div>
                 <div className="h-3 bg-[#F2ECE1] dark:bg-[#1A2234] rounded-full w-1/4" />
