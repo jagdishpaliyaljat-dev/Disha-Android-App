@@ -1,0 +1,76 @@
+name: Cleanup Science Orphan Questions
+
+# One-shot maintenance job for the 2026-12-12 incident: permanently deletes
+# the 97 mis-mapped "Science 10th" questions (subject=Science, topic owned
+# by Current Affairs / Rajasthan History), then re-publishes the student
+# snapshot to R2 and verifies it.
+#
+# Requires repo secret: SUPABASE_SERVICE_ROLE_KEY (Settings -> Secrets and
+# variables -> Actions). Without it the delete step exits safely with a
+# clear error and nothing is changed.
+# Safety in scripts/delete_science_orphan_questions.mjs: refuses to delete
+# unless the matching row count is exactly 97, dry-run unless confirmed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_delete:
+        description: "Permanently delete the 97 orphan questions (uncheck = dry-run count only)"
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-science-orphans
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete orphans and re-publish to R2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Delete orphan questions (guarded)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CONFIRM_DELETE: ${{ inputs.confirm_delete }}
+        run: |
+          if [ "$CONFIRM_DELETE" = "true" ]; then
+            node scripts/delete_science_orphan_questions.mjs --confirm-delete
+          else
+            echo "Dry-run mode (confirm_delete=false):"
+            SUPABASE_SERVICE_ROLE_KEY="${SUPABASE_SERVICE_ROLE_KEY:-}" node scripts/delete_science_orphan_questions.mjs || true
+          fi
+
+      - name: Re-publish student snapshot to R2
+        if: ${{ inputs.confirm_delete }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          STRICT_ORPHAN_CHECK: "1"
+        run: node scripts/sync_r2_curriculum.mjs
+
+      - name: Verify public manifest
+        if: ${{ inputs.confirm_delete }}
+        env:
+          CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL }}
+        run: |
+          BASE="${CDN_URL:-https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev}"
+          curl -fsS --max-time 30 "$BASE/manifest.json" | head -c 400
+          echo ""
+          echo "R2 manifest is live at $BASE/manifest.json"

@@ -1689,6 +1689,12 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       setDraftQuestions(null);
       setParseError(null);
       setBulkSaveErrorCode(null);
+      // Never let a local-only save look fully published (2026-12-12 guard):
+      if (!commitResult.cloudSynced && commitResult.cloudError) {
+        setParseError(
+          `Saved on this device only — cloud sync pending (${commitResult.cloudError}). Students will NOT see these questions until cloud sync succeeds. Pending questions retry automatically when an admin opens the panel.`
+        );
+      }
     } catch (err: any) {
       console.error("[MCQ Import] [Step: Finished] Uncaught Error:", err);
       const formatted = formatDatabaseError(err);

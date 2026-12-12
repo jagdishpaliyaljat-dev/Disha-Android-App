@@ -8,6 +8,15 @@ on:
         type: boolean
         default: false
         required: false
+  # Auto-publish: admin imports (or any publisher) can trigger this via
+  # repository_dispatch with event_type "publish-r2".
+  repository_dispatch:
+    types: [publish-r2]
+  # Safety net: re-publish every 30 minutes so Supabase <-> R2 drift is
+  # bounded even if a dispatch is missed. The strict orphan check in the
+  # sync script makes inconsistent data fail loudly instead of publishing.
+  schedule:
+    - cron: "17,47 * * * *"
 
 permissions:
   contents: read
@@ -41,6 +50,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          STRICT_ORPHAN_CHECK: "1"
         run: node scripts/sync_r2_curriculum.mjs
 
       - name: Verify public manifest
@@ -49,6 +59,15 @@ jobs:
           CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL }}
         run: |
           BASE="${CDN_URL:-https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev}"
-          curl -fsS --max-time 30 "$BASE/manifest.json" | head -c 400
-          echo ""
-          echo "R2 manifest is live at $BASE/manifest.json"
+          curl -fsS --max-time 30 "$BASE/manifest.json" -o /tmp/manifest.json
+          python3 - <<'PY'
+          import json, datetime
+          m = json.load(open('/tmp/manifest.json'))
+          gen = datetime.datetime.fromisoformat(m['generatedAt'].replace('Z', '+00:00'))
+          age_min = (datetime.datetime.now(datetime.timezone.utc) - gen).total_seconds() / 60
+          total = m.get('totalQuestions', 0)
+          print(f"manifest generatedAt={m['generatedAt']} age={age_min:.1f}min totalQuestions={total}")
+          assert total > 0, 'manifest reports 0 questions'
+          assert age_min < 15, f'manifest is stale ({age_min:.1f} min old)'
+          print('R2 manifest verified fresh and non-empty')
+          PY

@@ -62,7 +62,7 @@ const R2_PREFIX = (process.env.R2_PREFIX || '').replace(/^\/+|\/+$/g, '');
 const DRY_RUN = process.env.DRY_RUN === '1';
 
 const QUESTION_SELECT =
-  'id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,verified,created_at,updated_at';
+  'id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,verified,approval_status,created_at,updated_at';
 
 function sha256Hex(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
@@ -160,7 +160,8 @@ async function fetchSupabaseRest(pathWithQuery) {
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {
-    throw new Error(`Supabase REST ${pathWithQuery} failed: ${res.status}`);
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Supabase REST ${pathWithQuery} failed: ${res.status} ${errText.slice(0, 300)}`);
   }
   return res.json();
 }
@@ -212,8 +213,48 @@ async function main() {
   ]);
 
   console.log('[R2 Sync] Fetching verified questions...');
-  const questions = await fetchAllQuestions();
+  let questions = await fetchAllQuestions();
+
+  // Only published content may reach students. Rows without an approval
+  // status (legacy) are treated as published; explicit non-published
+  // statuses (pending_review/rejected/draft) are excluded and reported.
+  const beforeApprovalFilter = questions.length;
+  questions = questions.filter((q) => !q.approval_status || q.approval_status === 'published');
+  if (questions.length !== beforeApprovalFilter) {
+    console.log(`[R2 Sync] Excluded ${beforeApprovalFilter - questions.length} unpublished question(s) from student publish.`);
+  }
+
   console.log(`[R2 Sync] Loaded ${subjects.length} subjects, ${chapters.length} chapters, ${topics.length} topics, ${questions.length} questions.`);
+
+  // Orphan / inconsistency guard: a question whose topic belongs to a
+  // different subject (or chapter) than the question itself is unreachable
+  // from its own subject in the student app. Report loudly; with
+  // STRICT_ORPHAN_CHECK=1 (used by the publish workflow) abort instead of
+  // silently publishing inconsistent data.
+  const topicById = new Map(topics.map((t) => [t.id, t]));
+  const orphans = [];
+  for (const q of questions) {
+    const t = q.topic_id ? topicById.get(q.topic_id) : undefined;
+    if (!t) {
+      if (q.topic_id) orphans.push({ id: q.id, reason: 'topic_missing', topic_id: q.topic_id, subject_id: q.subject_id });
+      continue;
+    }
+    if (t.subject_id && q.subject_id && t.subject_id !== q.subject_id) {
+      orphans.push({ id: q.id, reason: 'subject_mismatch', topic_id: q.topic_id, question_subject_id: q.subject_id, topic_subject_id: t.subject_id });
+    } else if (t.chapter_id && q.chapter_id && t.chapter_id !== q.chapter_id) {
+      orphans.push({ id: q.id, reason: 'chapter_mismatch', topic_id: q.topic_id, question_chapter_id: q.chapter_id, topic_chapter_id: t.chapter_id });
+    }
+  }
+  if (orphans.length > 0) {
+    console.warn(`[R2 Sync] ORPHAN REPORT: ${orphans.length} question(s) with inconsistent subject/chapter/topic:`);
+    for (const o of orphans.slice(0, 20)) console.warn('  ', JSON.stringify(o));
+    if (process.env.STRICT_ORPHAN_CHECK === '1') {
+      console.error('[R2 Sync] STRICT_ORPHAN_CHECK=1 — aborting publish until orphans are fixed.');
+      process.exit(1);
+    }
+  } else {
+    console.log('[R2 Sync] Orphan check: 0 inconsistencies.');
+  }
 
   console.log('[R2 Sync] Fetching news articles...');
   const allNewsRows = await fetchAllRestRows('news_articles').catch(() => []);

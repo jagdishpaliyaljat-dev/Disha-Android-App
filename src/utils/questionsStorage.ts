@@ -1647,7 +1647,6 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
     unassignedQuestions.forEach(q => {
       const qSubNorm = (q.subjectId || (q as any).subject || "").toLowerCase().replace(/[-_]/g, "").trim();
       const qChapId = q.chapterId;
-      const qTopNorm = (q.topicId || "").toLowerCase().replace(/[-_]/g, "").trim();
 
       // Find matching chapter by ID, subject ID, subject name, or topic ID matching subject slug
       let targetChapter = allCombined.find(ch => ch.id === qChapId);
@@ -1659,19 +1658,25 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
         );
       }
 
-      if (!targetChapter && qTopNorm && qTopNorm !== "gen") {
-        targetChapter = allCombined.find(
-          ch => (ch.subjectId || "").toLowerCase().replace(/[-_]/g, "").trim().includes(qTopNorm) ||
-                (ch.title || "").toLowerCase().includes(qTopNorm)
-        );
-      }
-
-      // Final fallback: attach to the first available chapter so no Admin-uploaded question is ever lost
-      if (!targetChapter && allCombined.length > 0) {
-        targetChapter = allCombined[0];
-      }
+      // NOTE: fuzzy topic-substring matching and the old "attach to first chapter"
+      // fallback were removed (2026-12-12). They silently nested questions under
+      // chapters/topics of OTHER subjects, producing orphan rows that students
+      // could never reach from the correct subject. An unresolved question now
+      // stays un-nested (still present in the flat question list, visible in
+      // admin diagnostics) instead of being attached to a wrong parent.
 
       if (targetChapter) {
+        // Never nest a question under a chapter belonging to a different subject.
+        if (q.subjectId && targetChapter.subjectId && q.subjectId !== targetChapter.subjectId) {
+          return;
+        }
+        // Never nest under a topic that is registered to a different subject.
+        const globallyKnownTopic = q.topicId && q.topicId !== "gen"
+          ? allCombined.flatMap(c => (c.topics || [])).find(t => t && t.id === q.topicId)
+          : undefined;
+        if (globallyKnownTopic && globallyKnownTopic.subjectId && q.subjectId && globallyKnownTopic.subjectId !== q.subjectId) {
+          return;
+        }
         if (!Array.isArray(targetChapter.topics)) {
           targetChapter.topics = [];
         }
@@ -3191,6 +3196,46 @@ export function loadEssentialSyllabusMetadata(): EssentialSyllabusMetadata {
   };
 }
 
+const topicRefreshInFlight = new Set<string>();
+
+/**
+ * Background revalidation for topics already present in local cache.
+ * Previously any cached question caused an early return forever, so newly
+ * published MCQs (or deletions) never reached existing students until they
+ * cleared app data. This fetches the current R2 chunk (hash-busted by the
+ * manifest), prunes stale cloud rows for the topic, and merges fresh ones.
+ * Local pending/user-added rows are always preserved.
+ */
+function refreshTopicQuestionsInBackground(topicId: string): void {
+  if (!topicId || topicRefreshInFlight.has(topicId)) return;
+  topicRefreshInFlight.add(topicId);
+  (async () => {
+    try {
+      const { fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
+      const r2Qs = await fetchR2TopicQuestions(topicId);
+      if (!r2Qs || r2Qs.length === 0) return;
+      const normalized = r2Qs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+      if (normalized.length === 0) return;
+      const serverIds = new Set(normalized.map((q) => q.id));
+      const storeNow = loadUserQuestionsStore();
+      const cloudQs = storeNow.cloudCacheQuestions || [];
+      const hasStaleCloudRow = cloudQs.some((q) => q.topicId === topicId && !serverIds.has(q.id));
+      if (hasStaleCloudRow) {
+        saveUserQuestionsStore({
+          ...storeNow,
+          cloudCacheQuestions: cloudQs.filter((q) => !(q.topicId === topicId && !serverIds.has(q.id))),
+        });
+      }
+      mergeQuestionsIntoStore(normalized);
+      saveCachedQuestionBundle(topicId, normalized).catch(() => {});
+    } catch (e) {
+      console.warn("R2 topic background revalidation notice:", e);
+    } finally {
+      topicRefreshInFlight.delete(topicId);
+    }
+  })();
+}
+
 /**
  * Asynchronously fetches and hydrates full question details for a specific topic on-demand.
  * Checks IndexedDB bundle cache first, falling back to Supabase if needed.
@@ -3206,6 +3251,9 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
   );
 
   if (inMemory.length > 0) {
+    // Serve cache instantly, but revalidate against the latest R2 publish in
+    // the background so new/deleted questions appear without clearing data.
+    refreshTopicQuestionsInBackground(topicId);
     return deduplicateQuestions(inMemory);
   }
 
@@ -3215,6 +3263,7 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
     const idbCached = await getCachedQuestionsByTopic(topicId);
     if (idbCached && idbCached.length > 0) {
       mergeQuestionsIntoStore(idbCached);
+      refreshTopicQuestionsInBackground(topicId);
       return idbCached;
     }
   } catch (e) {
@@ -3226,6 +3275,7 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
     const cached = await getCachedQuestionBundle(topicId);
     if (cached && cached.length > 0) {
       mergeQuestionsIntoStore(cached);
+      refreshTopicQuestionsInBackground(topicId);
       return cached;
     }
   } catch (e) {

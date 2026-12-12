@@ -124,10 +124,31 @@ export function resolveR2CurriculumCounts(
   return { subjects, chapters, topics, subtopics };
 }
 
+// Short-lived manifest cache used for topic-hash cache-busting. The hash in
+// manifest.topicHashes changes whenever a topic chunk is re-published, so
+// appending ?v=<hash> guarantees students never serve a stale SWR chunk.
+let manifestCache: { fetchedAt: number; data: R2Manifest | null } | null = null;
+const MANIFEST_CACHE_TTL_MS = 60 * 1000;
+
+export async function fetchR2ManifestCached(): Promise<R2Manifest | null> {
+  if (manifestCache && Date.now() - manifestCache.fetchedAt < MANIFEST_CACHE_TTL_MS) {
+    return manifestCache.data;
+  }
+  const data = await fetchR2Manifest();
+  manifestCache = { fetchedAt: Date.now(), data };
+  return data;
+}
+
 export async function fetchR2TopicQuestions(topicId: string): Promise<any[] | null> {
   if (!topicId) return null;
+  let path = `topics/${encodeURIComponent(topicId)}.json`;
+  try {
+    const manifest = await fetchR2ManifestCached();
+    const hash = manifest?.topicHashes?.[topicId];
+    if (hash) path += `?v=${encodeURIComponent(hash)}`;
+  } catch {}
   const data = await fetchCdnJson<{ questions?: any[] }>(
-    `topics/${encodeURIComponent(topicId)}.json`,
+    path,
     8000
   );
   return Array.isArray(data?.questions) ? data.questions : null;
@@ -193,4 +214,5 @@ export async function fetchR2News(): Promise<{ generatedAt?: string; count?: num
 
 export function clearR2CurriculumCache(): void {
   r2CurriculumCache = null;
+  manifestCache = null;
 }

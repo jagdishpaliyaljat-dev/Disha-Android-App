@@ -107,7 +107,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
                       }`}
                     >
-                      <DishaAIIcon size={22} glow />
+                      <DishaAIIcon size={30} glow />
                     </motion.div>
                   </div>
                   <span

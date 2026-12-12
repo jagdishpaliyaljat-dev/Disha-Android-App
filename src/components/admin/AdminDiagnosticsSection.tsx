@@ -23,6 +23,7 @@ import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { openLocalDatabase, idbGetAll, STORES } from "../../utils/localDatabaseEngine";
 import { UserProfile, Subject, Chapter, Topic, Question } from "../../types";
 import { isUserAdmin } from "../../utils/userProfileStorage";
+import { fetchR2ManifestCached } from "../../utils/r2CurriculumLoader";
 
 interface AdminDiagnosticsSectionProps {
   userProfile?: UserProfile | null;
@@ -101,6 +102,57 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
   const [activeTab, setActiveTab] = React.useState<"summary" | "orphans" | "mismatches" | "anomalies">("summary");
   const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+
+  // Student publish status: Supabase (truth) vs Cloudflare R2 manifest
+  // (what students actually receive). Drift != 0 means admin uploads are
+  // not visible to students yet — the 2026-12-12 Science incident.
+  const [publishStatus, setPublishStatus] = React.useState<{
+    dbCount: number | null;
+    r2Total: number | null;
+    generatedAt: string | null;
+    pendingLocal: number | null;
+    loading: boolean;
+  }>({ dbCount: null, r2Total: null, generatedAt: null, pendingLocal: null, loading: true });
+
+  const loadPublishStatus = React.useCallback(async () => {
+    setPublishStatus((prev) => ({ ...prev, loading: true }));
+    try {
+      // Retry any locally-pending imports first (offline-safe, idempotent).
+      try {
+        const { flushPendingQuestionSync } = await import("../../lib/mcqImport/commit");
+        await flushPendingQuestionSync();
+      } catch {}
+      let dbCount: number | null = null;
+      let pendingLocal: number | null = null;
+      if (isSupabaseConfigured()) {
+        const { count } = await supabase
+          .from("questions")
+          .select("id", { count: "exact", head: true })
+          .is("deleted_at", null);
+        if (typeof count === "number") dbCount = count;
+      }
+      try {
+        await openLocalDatabase();
+        const localQs = await idbGetAll(STORES.MCQS);
+        pendingLocal = (localQs || []).filter((q: any) => q?.syncStatus === "pending").length;
+        if (dbCount === null) dbCount = (localQs || []).length;
+      } catch {}
+      const manifest = await fetchR2ManifestCached().catch(() => null);
+      setPublishStatus({
+        dbCount,
+        r2Total: typeof manifest?.totalQuestions === "number" ? manifest.totalQuestions : null,
+        generatedAt: manifest?.generatedAt || null,
+        pendingLocal,
+        loading: false,
+      });
+    } catch {
+      setPublishStatus((prev) => ({ ...prev, loading: false }));
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void loadPublishStatus();
+  }, [loadPublishStatus]);
 
   const runReadOnlyScan = React.useCallback(async () => {
     setScanning(true);
@@ -387,6 +439,64 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
             </div>
           </div>
         )}
+      </div>
+
+      {/* Student Publish Status: Supabase vs R2 drift */}
+      <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Server className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-black text-slate-900 dark:text-white">Student Publish Status (Supabase → Cloudflare R2)</h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Students read the R2 snapshot, not Supabase directly. Drift ≠ 0 means recent uploads are not visible to students yet.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => void loadPublishStatus()}
+            disabled={publishStatus.loading}
+            className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+          >
+            <RefreshCw className={`w-3 h-3 ${publishStatus.loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
+        {(() => {
+          const { dbCount, r2Total, generatedAt, pendingLocal } = publishStatus;
+          const drift = dbCount !== null && r2Total !== null ? dbCount - r2Total : null;
+          return (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Supabase Questions</span>
+                <p className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">{dbCount === null ? "…" : dbCount.toLocaleString()}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">R2 Published</span>
+                <p className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">{r2Total === null ? "…" : r2Total.toLocaleString()}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{generatedAt ? `Snapshot: ${new Date(generatedAt).toLocaleString()}` : "No snapshot data"}</p>
+              </div>
+              <div className={`p-3.5 rounded-2xl border ${drift === 0 ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900" : drift !== null && drift !== 0 ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900" : "bg-slate-50 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800/80"}`}>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Drift</span>
+                <p className={`text-lg font-black mt-1 tabular-nums ${drift === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+                  {drift === null ? "…" : drift === 0 ? "0 ✓ in sync" : `${drift > 0 ? "+" : ""}${drift} unpublished`}
+                </p>
+                {drift !== null && drift !== 0 && (
+                  <p className="text-[10px] text-amber-600 mt-0.5">Run auto-publish (sync-r2) — students cannot see the difference yet.</p>
+                )}
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pending Local Sync</span>
+                <p className={`text-lg font-black mt-1 tabular-nums ${pendingLocal ? "text-amber-600" : "text-slate-900 dark:text-white"}`}>
+                  {pendingLocal === null ? "…" : pendingLocal}
+                </p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Imports saved only on this device (auto-retried on open)</p>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Tabs */}

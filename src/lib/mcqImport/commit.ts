@@ -1,14 +1,16 @@
 import { Question } from "../../types";
 import { isUserAdmin, loadUserProfile, ADMIN_EMAILS } from "../../utils/userProfileStorage";
 import { upsertQuestionsToSupabase, deleteQuestionsBulkFromSupabase } from "../../utils/supabaseSyncService";
-import { isSupabaseConfigured } from "../../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../../lib/supabase";
 import {
   loadUserQuestionsStore,
   saveUserQuestionsStore,
   mergeQuestionsIntoStore,
   bulkDeleteQuestions,
+  getCombinedSubjects,
+  getCombinedChapters,
 } from "../../utils/questionsStorage";
-import { openLocalDatabase, idbPut, idbPutBatch, idbDelete, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
+import { openLocalDatabase, idbPut, idbPutBatch, idbGetAll, idbDelete, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
 
 const IMPORTED_HASH_REGISTRY_KEY = "disha2020_imported_q_hashes_v1";
 const LEGACY_IMPORTED_HASH_REGISTRY_KEY = "quizpro_imported_q_hashes_v1";
@@ -83,6 +85,99 @@ export function sanitizeDatabasePayload<T = any>(obj: T): T {
 export const sanitizeFirestorePayload = sanitizeDatabasePayload;
 
 /**
+ * Hierarchy snapshot used to guarantee that an imported question's
+ * subject/chapter/topic IDs are mutually consistent with the registered
+ * curriculum. This is the guard that prevents the 2026-12-12 incident where
+ * Science-tagged questions pointed at topics belonging to other subjects.
+ */
+export interface HierarchySnapshot {
+  chapterSubjectId: Map<string, string | undefined>;
+  topicParent: Map<string, { chapterId?: string; subjectId?: string }>;
+}
+
+export function buildHierarchyFromStore(): HierarchySnapshot {
+  const chapterSubjectId = new Map<string, string | undefined>();
+  const topicParent = new Map<string, { chapterId?: string; subjectId?: string }>();
+  try {
+    const store = loadUserQuestionsStore();
+    const chapters = getCombinedChapters(store);
+    for (const ch of chapters) {
+      if (ch?.id) chapterSubjectId.set(ch.id, ch.subjectId || undefined);
+      for (const t of ch?.topics || []) {
+        if (t?.id) topicParent.set(t.id, { chapterId: t.chapterId || ch.id, subjectId: t.subjectId || ch.subjectId || undefined });
+      }
+    }
+    for (const t of store.customTopics || []) {
+      if (t?.id && !topicParent.has(t.id)) {
+        topicParent.set(t.id, { chapterId: t.chapterId, subjectId: (t as any).subjectId });
+      }
+    }
+    // Transport sanity: getCombinedSubjects must be callable with the same store.
+    void getCombinedSubjects(store);
+  } catch {}
+  return { chapterSubjectId, topicParent };
+}
+
+export interface HierarchyViolation {
+  questionId: string;
+  reason: string;
+}
+
+const usableFk = (v?: string | null): string | undefined => {
+  const t = typeof v === "string" ? v.trim() : "";
+  return !t || t === "gen" ? undefined : t;
+};
+
+/**
+ * Pure consistency check. A question is rejected only when its referenced
+ * topic/chapter IS registered and disagrees with the question's own FKs —
+ * unknown (brand-new/local) parents are allowed through so first-time
+ * curriculum creation keeps working, while cross-subject attachments are
+ * blocked deterministically.
+ */
+export function validateHierarchyConsistency(questions: Question[], hierarchy: HierarchySnapshot): HierarchyViolation[] {
+  const violations: HierarchyViolation[] = [];
+  for (const q of questions) {
+    if (!q?.id) continue;
+    const subjectId = usableFk(q.subjectId);
+    const chapterId = usableFk(q.chapterId);
+    const topicId = usableFk(q.topicId);
+
+    if (chapterId && subjectId) {
+      const expectedSubject = hierarchy.chapterSubjectId.get(chapterId);
+      if (expectedSubject && expectedSubject !== subjectId) {
+        violations.push({
+          questionId: q.id,
+          reason: `Chapter '${chapterId}' belongs to subject '${expectedSubject}', not '${subjectId}'.`,
+        });
+        continue;
+      }
+    }
+
+    if (topicId) {
+      const parent = hierarchy.topicParent.get(topicId);
+      if (parent) {
+        if (parent.subjectId && subjectId && parent.subjectId !== subjectId) {
+          violations.push({
+            questionId: q.id,
+            reason: `Topic '${topicId}' belongs to subject '${parent.subjectId}', not '${subjectId}'.`,
+          });
+          continue;
+        }
+        if (parent.chapterId && chapterId && parent.chapterId !== chapterId) {
+          violations.push({
+            questionId: q.id,
+            reason: `Topic '${topicId}' belongs to chapter '${parent.chapterId}', not '${chapterId}'.`,
+          });
+          continue;
+        }
+      }
+    }
+  }
+  return violations;
+}
+
+/**
  * Commits a list of questions using authoritative Supabase PostgreSQL persistence
  * and synchronizes with local IndexedDB and localStorage caches.
  */
@@ -147,6 +242,24 @@ export const commitQuestions = async (
     dedupedMap.set(q.id, q);
   }
   const uniqueQuestions = Array.from(dedupedMap.values());
+
+  // 1b. Hierarchy consistency gate — block cross-subject/chapter attachments
+  // before anything is written locally or remotely (2026-12-12 incident fix).
+  const hierarchyViolations = validateHierarchyConsistency(uniqueQuestions, buildHierarchyFromStore());
+  if (hierarchyViolations.length > 0) {
+    const first = hierarchyViolations[0];
+    return {
+      success: false,
+      committedCount: 0,
+      skippedCount: duplicateSkippedIds.length,
+      failedCount: hierarchyViolations.length,
+      error: `Import blocked: ${hierarchyViolations.length} question(s) have subject/chapter/topic mismatches. First: ${first.questionId} — ${first.reason} Fix the subject/chapter/topic selection and try again.`,
+      errorCode: "hierarchy-mismatch",
+      failedQuestionIds: hierarchyViolations.map((v) => v.questionId),
+      skippedQuestionIds: duplicateSkippedIds,
+      batchErrors: hierarchyViolations.map((v) => ({ chunkIndex: 0, error: v.reason, affectedIds: [v.questionId] })),
+    };
+  }
 
   // 2. Local writes FIRST — instant, so the loader can close right away.
   const localMarkedQuestions: Question[] = uniqueQuestions.map((q) => ({
@@ -222,6 +335,23 @@ export const commitQuestions = async (
         syncErr.code = (sbRes as any).cloudErrorCode || "cloud-sync-failed";
         throw syncErr;
       }
+      // Read-back verification: confirm every question is actually present in
+      // Supabase before reporting cloud success (guards silent partial writes).
+      {
+        const ids = uniqueQuestions.map((q) => q.id);
+        let found = 0;
+        for (let i = 0; i < ids.length; i += 200) {
+          const chunk = ids.slice(i, i + 200);
+          const { data, error } = await supabase.from("questions").select("id").in("id", chunk);
+          if (error) throw error;
+          found += data?.length || 0;
+        }
+        if (found !== ids.length) {
+          const verifyErr: any = new Error(`Cloud read-back mismatch: expected ${ids.length} questions, found ${found}.`);
+          verifyErr.code = "verify-mismatch";
+          throw verifyErr;
+        }
+      }
       // Update local syncStatus now that cloud confirmed
       try {
         await idbPutBatch(
@@ -238,7 +368,11 @@ export const commitQuestions = async (
 
     const syncTask = syncToCloud();
 
-    if (options?.requireCloudSync) {
+    // Cloud confirmation is ALWAYS awaited now (2026-12-12 fix): the import UI
+    // must not report success before Supabase confirms the write. The
+    // requireCloudSync option is kept for API compatibility only.
+    void options?.requireCloudSync;
+    {
       // Strict callers/tests: wait for the cloud and surface hard database failures.
       try {
         await syncTask;
@@ -252,13 +386,16 @@ export const commitQuestions = async (
           /sign in with admin|permission|violates row-level security|policy|jwt/i.test(formatted.message);
         const hardConstraintCodes = new Set(["23503", "23514", "23502", "22P02", "21000", "400", "409", "413"]);
         const isHardConstraintError =
+          code === "verify-mismatch" ||
           hardConstraintCodes.has(code) ||
           /foreign key constraint|check constraint|cannot affect row a second time|invalid input syntax/i.test(formatted.message);
 
         if (isPermissionRejection || isHardConstraintError) {
           result.success = false;
           result.failedCount = uniqueQuestions.length;
-          result.error = formatted.message;
+          result.error = isPermissionRejection
+            ? `${formatted.message} — Please sign in with admin account and retry.`
+            : formatted.message;
           result.errorCode = isPermissionRejection ? "permission-denied" : code;
           result.cloudError = formatted.message;
           result.failedQuestionIds = uniqueQuestions.map((q) => q.id);
@@ -270,25 +407,19 @@ export const commitQuestions = async (
         } else {
           // Transient/offline failure: local copy is safe, keep success and warn.
           result.cloudError = formatted.message;
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
+              detail: {
+                batchId,
+                error: formatted.message,
+                errorCode: formatted.code,
+                questionIds: uniqueQuestions.map((q) => q.id),
+              },
+            }));
+          }
           result.message = `${uniqueQuestions.length} question(s) saved locally (cloud sync pending: ${formatted.message}).`;
         }
       }
-    } else {
-      // Default: local-first — the import resolves instantly, failures are observable via events.
-      syncTask.catch((err: any) => {
-        const formatted = formatDatabaseError(err);
-        console.warn("[MCQ Import] Background cloud sync failed:", formatted.message);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
-            detail: {
-              batchId,
-              error: formatted.message,
-              errorCode: formatted.code,
-              questionIds: uniqueQuestions.map((q) => q.id),
-            },
-          }));
-        }
-      });
     }
   }
 
@@ -371,3 +502,54 @@ export const undoImportBatch = async (batchId: string): Promise<UndoBatchResult>
     };
   }
 };
+
+/**
+ * Flushes locally-pending imported questions (syncStatus === "pending") to
+ * Supabase. Previously pending rows were preserved in caches forever but
+ * never retried, so an offline/failed import could stay invisible to
+ * students indefinitely. Safe to call repeatedly: upserts are idempotent by
+ * id, and concurrent calls are coalesced.
+ */
+let pendingFlushInFlight: Promise<{ attempted: number; synced: number; failed: number }> | null = null;
+
+export function flushPendingQuestionSync(): Promise<{ attempted: number; synced: number; failed: number }> {
+  if (pendingFlushInFlight) return pendingFlushInFlight;
+  pendingFlushInFlight = (async () => {
+    const empty = { attempted: 0, synced: 0, failed: 0 };
+    try {
+      const userProfile = loadUserProfile();
+      const isAdmin =
+        isUserAdmin(userProfile) ||
+        Boolean(userProfile?.email && ADMIN_EMAILS.includes(userProfile.email.trim().toLowerCase()));
+      if (!isAdmin || !isSupabaseConfigured()) return empty;
+
+      await openLocalDatabase();
+      const all = (await idbGetAll(STORES.MCQS)) as Question[];
+      const pending = (all || []).filter((q) => q && q.id && q.syncStatus === "pending");
+      if (pending.length === 0) return empty;
+
+      const res = await upsertQuestionsToSupabase(pending);
+      if (!res.cloudSynced) {
+        console.warn("[MCQ Import] Pending flush failed:", (res as any).cloudErrorMessage || res.message);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
+            detail: { batchId: "pending-flush", error: (res as any).cloudErrorMessage || res.message, questionIds: pending.map((q) => q.id) },
+          }));
+        }
+        return { attempted: pending.length, synced: 0, failed: pending.length };
+      }
+
+      await idbPutBatch(
+        STORES.MCQS,
+        pending.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" as const }))
+      );
+      return { attempted: pending.length, synced: pending.length, failed: 0 };
+    } catch (err) {
+      console.warn("[MCQ Import] Pending flush error:", err);
+      return { attempted: 0, synced: 0, failed: 0 };
+    } finally {
+      pendingFlushInFlight = null;
+    }
+  })();
+  return pendingFlushInFlight;
+}
