@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![Rajasthan Computer Instructor PYQ Syllabus Hindi — Computer Lab Practice | DishaPYQ](/seo/articles/images/06-computer-instructor-pyq-syllabus.jpg)
+*Image Caption: **Computer Instructor PYQ** | Syllabus और Practice Guide | DishaPYQ.online*
+
+---
 ## Rajasthan Computer Instructor परीक्षा क्या है?
 
 राजस्थान में **Basic Computer Instructor** (कक्षा 3 से 8 के लिए) और **Senior Computer Instructor** (कक्षा 9 से 12 के लिए) की भर्ती शिक्षा विभाग द्वारा आयोजित की जाती है। दोनों स्तरों के प्रश्नपत्रों का केंद्र **कंप्यूटर विज्ञान** होता है, हालांकि Basic और Senior स्तर के syllabus की गहराई अलग-अलग होती है। अभ्यर्थी अक्सर सिर्फ़ theory पढ़ते हैं और परीक्षा हॉल में पहली बार MCQ देखते हैं — यही सबसे बड़ी गलती है, क्योंकि यह परीक्षा ज़्यादातर **तथ्यात्मक MCQ** पर आधारित होती है जहाँ बार-बार practice ही speed और accuracy बनाती है।

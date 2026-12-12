@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![RSCIT 2026 Important Questions Model Paper Hindi — Computer Practice | DishaPYQ](/seo/articles/images/07-rscit-model-paper.jpg)
+*Image Caption: **RSCIT 2026** | Important Questions और Model Paper | DishaPYQ.online*
+
+---
 ## RSCIT परीक्षा क्या है और कितने प्रकार के प्रश्न आते हैं?
 
 RSCIT (Rajasthan State Certificate in Information Technology) राजस्थान में computer literacy का प्रमाणपत्र है, जो RKCL द्वारा आयोजित किया जाता है। यह परीक्षा मुख्यतः **objective MCQ** पर आधारित होती है, जिनमें कंप्यूटर की बुनियादी जानकारी, operating system, MS Office, internet, email और digital services से जुड़े प्रश्न पूछे जाते हैं।

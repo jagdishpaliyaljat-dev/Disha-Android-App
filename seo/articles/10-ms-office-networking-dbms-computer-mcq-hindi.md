@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![MS Office Networking DBMS Computer MCQ Hindi Practice | DishaPYQ](/seo/articles/images/10-ms-office-networking-dbms.jpg)
+*Image Caption: **MS Office • Networking • DBMS** | Computer MCQ Hindi | DishaPYQ.online*
+
+---
 ## MS Office: Shortcuts और Formulas जो हर बार पूछे जाते हैं
 
 MS Office से प्रश्न ज्ञान से ज़्यादा **गति और परिचय** की परीक्षा लेते हैं। सबसे अधिक पूछे जाने वाले क्षेत्र:

@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![RPSC RAS Prelims Subject-wise Weightage Analysis — Rajasthan Heritage | DishaPYQ](/seo/articles/images/09-ras-prelims-weightage.jpg)
+*Image Caption: **RAS Prelims Weightage** | Subject-wise PYQ Analysis | DishaPYQ.online*
+
+---
 ## RAS Prelims का स्वरूप, संक्षेप में
 
 RAS Prelims एक screening परीक्षा है जिसमें General Studies का एक ही paper होता है और प्रश्न वस्तुनिष्ठ (MCQ) प्रकार के होते हैं। Prelims का मकसद Mains के लिए योग्य अभ्यर्थियों को छाँटना है, इसलिए प्रश्नों का स्तर **breadth-first** होता है — गहराई से ज़्यादा कवरेज मायने रखती है। इसका सीधा अर्थ है: जो अभ्यर्थी सभी बड़े विषयों को संतुलित रूप से तैयार करता है, वही cutoff के ऊपर सुरक्षित रहता है।

@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![1st Grade Teacher Previous Year Papers — School Lecturer PYQ Hindi | DishaPYQ](/seo/articles/images/16-1st-grade-teacher-pyq.jpg)
+*Image Caption: **1st Grade Teacher** | School Lecturer PYQ | DishaPYQ.online*
+
+---
 ## 1st Grade Teacher परीक्षा का स्वरूप
 
 1st Grade Teacher भर्ती में चयन मुख्यतः **विषय-विशेष paper** पर आधारित होता है, जिसके साथ सामान्य ज्ञान और शैक्षणिक अभिक्षमता (pedagogy) के घटक notification के अनुसार शामिल होते हैं। अभ्यर्थी जिस विषय (Hindi, English, Mathematics, Physics, Chemistry, Biology, History, Geography, Political Science, Commerce, आदि) के लिए आवेदन करता है, उसी विषय की गहराई उसके selection को तय करती है।

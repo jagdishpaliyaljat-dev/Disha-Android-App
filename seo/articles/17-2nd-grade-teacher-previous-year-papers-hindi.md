@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![2nd Grade Teacher Previous Year Papers — Senior Teacher PYQ Hindi | DishaPYQ](/seo/articles/images/17-2nd-grade-teacher-pyq.jpg)
+*Image Caption: **2nd Grade Teacher** | Senior Teacher PYQ | DishaPYQ.online*
+
+---
 ## 2nd Grade Teacher परीक्षा का स्वरूप
 
 Senior Teacher भर्ती में अभ्यर्थी अपने चुने हुए विषय (Hindi, English, Mathematics, Science, Social Studies, Sanskrit आदि) के आधार पर परीक्षा देता है, जिसके साथ सामान्य ज्ञान और शैक्षणिक अभिक्षमता (pedagogy) के घटक notification के अनुसार शामिल होते हैं। REET से इसका मूलभूत अंतर **गहराई** है: REET पात्रता तय करती है, जबकि 2nd Grade भर्ती सीधे merit पर चयन करती है — इसलिए यहाँ हर section के अंक मायने रखते हैं।

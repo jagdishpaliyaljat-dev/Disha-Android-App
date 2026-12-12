@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![Rajasthan Police Constable PYQ Papers और Exam Pattern 2026 | DishaPYQ](/seo/articles/images/15-rajasthan-police-pyq-2026.jpg)
+*Image Caption: **Rajasthan Police** | Constable PYQ 2026 | DishaPYQ.online*
+
+---
 ## Police भर्ती की written परीक्षा कैसी होती है?
 
 Constable भर्ती प्रक्रिया में आमतौर पर written परीक्षा के बाद शारीरिक दक्षता परीक्षा (PET/PST) होती है — हालांकि भर्ती नियम और चरण notification के अनुसार तय होते हैं, इसलिए अंतिम जानकारी हमेशा official विज्ञप्ति से लें। Written paper वस्तुनिष्ठ MCQ प्रकार का होता है, जिसमें सामान्य ज्ञान, तर्कशक्ति, गणित और हिंदी जैसे sections (notification अनुसार) शामिल होते हैं।

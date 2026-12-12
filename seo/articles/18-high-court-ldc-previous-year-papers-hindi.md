@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![High Court LDC Previous Year Papers — Clerk PYQ Hindi | DishaPYQ](/seo/articles/images/18-high-court-ldc-pyq.jpg)
+*Image Caption: **High Court LDC** | Clerk PYQ Papers | DishaPYQ.online*
+
+---
 ## High Court LDC परीक्षा का स्वरूप
 
 LDC पद की प्रकृति clerical है — दस्तावेज़, file कार्य, पत्राचार और computer पर कार्य — इसलिए परीक्षा में **भाषा-दक्षता** (हिंदी व अंग्रेज़ी), **सामान्य ज्ञान** और **मूलभूत गणित/तर्क** पर ज़ोर रहता है, notification के अनुसार sections तय होते हैं। कुछ चरणों में typing गति की परीक्षा भी शामिल हो सकती है, जिसकी जानकारी विज्ञप्ति में स्पष्ट दी जाती है।

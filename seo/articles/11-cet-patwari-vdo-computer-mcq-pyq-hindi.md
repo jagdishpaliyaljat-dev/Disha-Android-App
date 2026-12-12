@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![CET Patwar VDO Basic Computer MCQ PYQ Hindi Practice | DishaPYQ](/seo/articles/images/11-cet-patwari-vdo-computer.jpg)
+*Image Caption: **CET • Patwar • VDO** | Basic Computer MCQ | DishaPYQ.online*
+
+---
 ## Basic Computer Section क्यों आसान और scoring है?
 
 इन परीक्षाओं में computer से प्रश्न आमतौर पर **परिभाषाओं, shortcuts और रोज़मर्रा के उपयोग** पर केंद्रित होते हैं — operating system की पहचान, MS Office के मूल कार्य, browser-email जैसी internet basics, और digital services (e-mail, online payment के सामान्य तथ्य)। गहरी programming या advanced networking इन परीक्षाओं के basic computer section में मुख्य केंद्र नहीं होता; केंद्र होता है **factual recall और speed**।

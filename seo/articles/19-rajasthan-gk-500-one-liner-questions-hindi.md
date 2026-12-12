@@ -12,6 +12,11 @@ language: "hi"
 
 ---
 
+
+![Rajasthan GK 500 One Liner Questions Hindi — CET RAS REET Revision | DishaPYQ](/seo/articles/images/19-rajasthan-gk-one-liner.jpg)
+*Image Caption: **Rajasthan GK 500** | One Liner Questions | DishaPYQ.online*
+
+---
 ## इतिहास (History) — One Liners
 
 1. कालीबंगा किस जिले में व किस नदी किनारे स्थित है? — **हनुमानगढ़, घग्घर नदी**
