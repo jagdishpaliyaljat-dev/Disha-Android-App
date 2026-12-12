@@ -1,0 +1,45 @@
+import { describe, it, expect } from "vitest";
+import fs from "fs";
+import path from "path";
+
+const ROOT = path.resolve(__dirname, "..");
+const gatewaySrc = fs.readFileSync(path.join(ROOT, "supabase/functions/ai-gateway/index.ts"), "utf8");
+const providerSrc = fs.readFileSync(path.join(ROOT, "src/utils/aiProviderService.ts"), "utf8");
+
+describe("Disha AI timeout budget (30s error cascade fix)", () => {
+  it("tries gemini-flash-lite-latest before the configured model in both provider paths", () => {
+    const liteFirstOccurrences = gatewaySrc.match(/"gemini-flash-lite-latest",\s*\n\s*model && !model\.includes\("1\.5"\)/g) || [];
+    expect(liteFirstOccurrences.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps failed candidates in cooldown long enough to stop retry cascades and syncs the pool cache", () => {
+    expect(gatewaySrc).toContain("let cooldownMs = hasAlternateKey ? 120_000 : 0;");
+    expect(gatewaySrc).toContain("const cachedCandidate = cachedKeyPool?.keys?.find((k: any) => k.id === candidate.id);");
+    expect(gatewaySrc).toContain("cachedCandidate.cooldown_until");
+  });
+
+  it("bounds streaming connect attempts and shares one first-answer budget with the fallback", () => {
+    expect(gatewaySrc).toContain("const candidateConnectMs = hasMoreCandidates ? 8_000 : 12_000;");
+    expect(gatewaySrc).toContain("const fallbackRemainingMs = 22_000 - (Date.now() - t0);");
+    expect(gatewaySrc).toContain("timeoutMs: Math.min(12_000, fallbackRemainingMs),");
+  });
+
+  it("bounds the total non-stream pass well under the client 30s idle timeout", () => {
+    expect(gatewaySrc).toContain("const nonStreamBudgetMs = jsonMode ? 24_000 : 22_000;");
+    expect(gatewaySrc).toContain("const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 10_000 : 8_000) : (jsonMode ? 16_000 : 14_000);");
+    // The old 12s + 18s-default allocation that landed exactly on 30s is gone.
+    expect(gatewaySrc).not.toContain("const timeoutOverride = hasMoreCandidates ? (jsonMode ? 14_000 : 12_000) : undefined;");
+  });
+
+  it("preserves the real upstream error in telemetry instead of masking it", () => {
+    expect(gatewaySrc).toContain("errorMessage: lastErrorMsg || \"All configured AI keys are currently unavailable or rate-limited.\",");
+    expect(gatewaySrc).toContain("lastErrorMsg = String(err?.message || lastErrorMsg);");
+    expect(gatewaySrc).toContain("serverTelemetryLogged,");
+  });
+
+  it("propagates server-telemetry ownership to the client so failures are not double-logged", () => {
+    expect(providerSrc).toContain("if (proxyData?.serverTelemetryLogged)");
+    expect(providerSrc).toContain("if (evt.serverTelemetryLogged)");
+    expect(providerSrc).toContain("if (streamErrorMeta)");
+  });
+});

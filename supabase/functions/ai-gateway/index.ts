@@ -297,10 +297,13 @@ export async function callProviderChat(params: {
   const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 18_000);
 
   if (provider === "gemini") {
+    // Flash-Lite first: it is the fastest Gemini alias and historically the
+    // only one that answers within the per-attempt timeout when the heavier
+    // flash-latest alias is overloaded (which used to burn the whole budget).
     const modelsToTry = Array.from(
       new Set([
-        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
         "gemini-flash-lite-latest",
+        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
         "gemini-flash-latest",
       ])
     );
@@ -633,10 +636,12 @@ export async function callProviderChatStream(params: {
   }
 
   if (provider === "gemini") {
+    // Flash-Lite first (see callProviderChat): avoids spending the connect
+    // budget on the overloaded flash-latest alias before any token arrives.
     const modelsToTry = Array.from(
       new Set([
-        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
         "gemini-flash-lite-latest",
+        model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
         "gemini-flash-latest",
       ])
     );
@@ -1142,6 +1147,12 @@ Deno.serve(async (req: Request) => {
 
     const markCandidateSuccess = (candidate: any) => {
       if (!candidate._ephemeral) {
+        const cachedCandidate = cachedKeyPool?.keys?.find((k: any) => k.id === candidate.id);
+        if (cachedCandidate) {
+          cachedCandidate.status = "available";
+          cachedCandidate.cooldown_until = null;
+          cachedCandidate.last_error = null;
+        }
         void adminClient
           .from("admin_ai_keys")
           .update({
@@ -1161,13 +1172,25 @@ Deno.serve(async (req: Request) => {
       const statusCode = Number(err?.status || 500);
       if (!candidate._ephemeral) {
         let nextStatus = hasAlternateKey ? "temporarily_unavailable" : "available";
-        let cooldownMs = hasAlternateKey ? 30_000 : 0;
+        // 120s (not 30s): during an upstream outage the old 30s cooldown made
+        // every subsequent request re-pay the dead candidate's full timeout
+        // before the healthy key could answer, cascading into 30s errors.
+        let cooldownMs = hasAlternateKey ? 120_000 : 0;
         if (statusCode === 429) {
           nextStatus = "rate_limited";
           cooldownMs = hasAlternateKey ? 120_000 : 10_000;
         } else if (statusCode === 401 || statusCode === 403) {
           nextStatus = "auth_failed";
           cooldownMs = 3_600_000;
+        }
+        // Reflect the failure in the in-isolate key-pool cache immediately;
+        // otherwise requests in the next 30s reuse the stale pool and retry
+        // the candidate that just failed.
+        const cachedCandidate = cachedKeyPool?.keys?.find((k: any) => k.id === candidate.id);
+        if (cachedCandidate) {
+          cachedCandidate.status = nextStatus;
+          cachedCandidate.cooldown_until = cooldownMs > 0 ? new Date(Date.now() + cooldownMs).toISOString() : null;
+          cachedCandidate.last_error = String(err?.message || "Request failed").slice(0, 240);
         }
         void adminClient
           .from("admin_ai_keys")
@@ -1210,7 +1233,7 @@ Deno.serve(async (req: Request) => {
             for (let idx = 0; idx < activePool.length; idx++) {
               const candidate = activePool[idx];
               const hasMoreCandidates = idx < activePool.length - 1;
-              const candidateConnectMs = hasMoreCandidates ? 10_000 : 16_000;
+              const candidateConnectMs = hasMoreCandidates ? 8_000 : 12_000;
               let emittedAny = false;
               try {
                 const result = await callProviderChatStream({
@@ -1270,9 +1293,13 @@ Deno.serve(async (req: Request) => {
               }
             }
 
-            // Fast non-streaming fallback inside the same request if streaming stalled before first token
+            // Fast non-streaming fallback inside the same request if streaming stalled before first token.
+            // The fallback shares the 22s first-answer budget with the streaming
+            // attempts instead of getting a fresh 12s per candidate on top of them.
             if (!succeeded && !anyDeltaEmitted && Date.now() - t0 < 22_000) {
               for (const candidate of activePool) {
+                const fallbackRemainingMs = 22_000 - (Date.now() - t0);
+                if (fallbackRemainingMs < 3_000) break;
                 try {
                   const result = await callProviderChat({
                     provider: candidate.provider,
@@ -1282,7 +1309,7 @@ Deno.serve(async (req: Request) => {
                     systemPrompt,
                     temperature,
                     jsonMode: false,
-                    timeoutMs: 12_000,
+                    timeoutMs: Math.min(12_000, fallbackRemainingMs),
                   });
                   if (String(result?.text || "").trim()) {
                     stopKeepalive();
@@ -1322,7 +1349,7 @@ Deno.serve(async (req: Request) => {
             if (!succeeded) {
               const latencyMs = Date.now() - t0;
               const usage = normalizeUsage(undefined, prompt, systemPrompt, "");
-              await recordServerTelemetry(adminClient, {
+              const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
                 userId: telemetryUserId,
                 userName: telemetryUserName,
                 provider: activePool[0]?.provider || "gemini",
@@ -1335,7 +1362,7 @@ Deno.serve(async (req: Request) => {
                 status: "error",
                 errorMessage: lastErrorMsg,
               });
-              sendEvent({ type: "error", error: lastErrorMsg });
+              sendEvent({ type: "error", error: lastErrorMsg, serverTelemetryLogged });
             }
           } finally {
             stopKeepalive();
@@ -1398,32 +1425,43 @@ Deno.serve(async (req: Request) => {
       }, 200);
     };
 
+    // The whole non-stream pass must finish well inside the client's 30s
+    // idle timeout. The previous allocation (12s + 18s default) landed
+    // exactly on 30s, so the client aborted at the same instant the server
+    // gave up — every such request was logged as a 3000x ms error.
+    const nonStreamBudgetMs = jsonMode ? 24_000 : 22_000;
+    let lastErrorMsg = "";
     const retryCandidates: any[] = [];
     for (let idx = 0; idx < activePool.length; idx++) {
       const candidate = activePool[idx];
+      const remainingMs = nonStreamBudgetMs - (Date.now() - t0);
+      if (remainingMs < 3_000) break;
       const hasMoreCandidates = idx < activePool.length - 1;
-      const timeoutOverride = hasMoreCandidates ? (jsonMode ? 14_000 : 12_000) : undefined;
+      const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 10_000 : 8_000) : (jsonMode ? 16_000 : 14_000);
+      const timeoutOverride = Math.min(plannedTimeoutMs, remainingMs);
       try {
         return await attemptNonStream(candidate, timeoutOverride);
       } catch (err: any) {
+        lastErrorMsg = String(err?.message || lastErrorMsg);
         markCandidateFailure(candidate, err);
         const status = Number(err?.status || 500);
-        if (status >= 500 && Date.now() - t0 < 18_000) {
+        if (status >= 500 && nonStreamBudgetMs - (Date.now() - t0) >= 6_000) {
           retryCandidates.push(candidate);
         }
       }
     }
 
     for (const candidate of retryCandidates) {
-      if (Date.now() - t0 >= 22_000) break;
+      const remainingMs = nonStreamBudgetMs - (Date.now() - t0);
+      if (remainingMs < 3_000) break;
       try {
-        return await attemptNonStream(candidate, 12_000);
-      } catch {
-        // Already recorded failure on primary pass
+        return await attemptNonStream(candidate, Math.min(jsonMode ? 12_000 : 8_000, remainingMs));
+      } catch (err: any) {
+        lastErrorMsg = String(err?.message || lastErrorMsg);
       }
     }
 
-    await recordServerTelemetry(adminClient, {
+    const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
       userId: telemetryUserId,
       userName: telemetryUserName,
       provider: activePool[0]?.provider || "gemini",
@@ -1434,10 +1472,17 @@ Deno.serve(async (req: Request) => {
       usage: normalizeUsage(undefined, prompt, systemPrompt, ""),
       latencyMs: Date.now() - t0,
       status: "error",
-      errorMessage: "All configured AI keys are currently unavailable or rate-limited.",
+      // Keep the real upstream failure (usually a timeout) in telemetry
+      // instead of masking every outage behind the generic message.
+      errorMessage: lastErrorMsg || "All configured AI keys are currently unavailable or rate-limited.",
     });
 
-    return json({ error: "All configured AI keys are currently unavailable or rate-limited." }, 502);
+    return json({
+      error: lastErrorMsg
+        ? `All configured AI keys are currently unavailable or rate-limited. (${lastErrorMsg})`
+        : "All configured AI keys are currently unavailable or rate-limited.",
+      serverTelemetryLogged,
+    }, 502);
   }
 
   // ---- All remaining actions are strictly ADMIN-ONLY ----

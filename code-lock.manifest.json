@@ -683,7 +683,7 @@
     "src/utils/admobService.ts": "84a082f889dd51146fbe169833385e5aba09c3fb9b497edf55f2c73b8d9d42b5",
     "src/utils/aiFormatter.ts": "bf8d0c8e493cf828d4c1bc956d06f18ad4b46e4cd1c3c0d544ea93004882c28d",
     "src/utils/aiMultiProviderService.ts": "7edda1ccf6565a679f9407d67b8e6bf03ba056c50fede9892e3192b11e34fd60",
-    "src/utils/aiProviderService.ts": "10ffc77dbf8d829ba3099501f4db3c8ab98109922ee9b6815f6d350b4060c0c2",
+    "src/utils/aiProviderService.ts": "7b44fed4c8bdd338eff38e13835ef7f695c5c0e827b3af208762ab641489d913",
     "src/utils/aiTutorService.ts": "ff542702a3e9758f87a70cda528af8bb83c2c05e4d252b43bcebd9565258078a",
     "src/utils/aiUsageTracker.ts": "d8c8e34a3ce4f7fb0fc65afd3089274371f3c5a8d324ff7edc908ff7b630a45f",
     "src/utils/analytics.ts": "5301ec78c29cfe37bd1c253e3c198938e947992b5b7efb1876e3fa7d89bc05f0",
@@ -790,7 +790,7 @@
     "supabase/functions/admin-crm-config/index.ts": "d8888dde3be92d30070a3c966c5c45dec48d22d30063a5bdb3fee08a60bb93a5",
     "supabase/functions/admin-manage-orders/index.ts": "97d0289edb0d17d40514505eeba0a4598a8c7af6508ce0448c754aa5a93d9750",
     "supabase/functions/admob-reporting-sync/index.ts": "21e142c113c165274f173fff4416148ea4457daad34ddd064ac49dddcc7317ee",
-    "supabase/functions/ai-gateway/index.ts": "ad1ed6ef7f59fdcb3cd531de93055a0eefa0a0ce63f46e5d02e16dcd98cadf0c",
+    "supabase/functions/ai-gateway/index.ts": "666d56726f0169a5851c3a6e0098419ca6daad61caa32fa7b29a3e5f9b5fd894",
     "supabase/functions/cashfree-activate-premium/index.ts": "67a19b112dd46ee42a2edd3269a2c12b04b516b8746fb58467eac8b7f1c44373",
     "supabase/functions/cashfree-reconcile/index.ts": "b053ee6cda60c65f249b60202e5c978e6870d8555b32074b9d88a61f011ae661",
     "supabase/functions/cashfree-subscription/index.ts": "50df03ad30823099e0b5b4556bf09517d3b059c45469eeb1fe0a05b143f82cdd",
@@ -932,6 +932,7 @@
     "tests/direct-notification.test.ts": "80d520cd17e1be75a18b92f37104ccb2d7dc085ba38f38572c209c4e1b5fb03f",
     "tests/disha-ai-android10-and-ui.test.tsx": "2ff07e6ce26a6a6181f79cb91b91aa7d8f5e93c938628e34fd01508d54318ec1",
     "tests/disha-ai-hindi-default.test.ts": "019284cc0e49c7c4ad57db69cc34cb6f3b1b8f4e157141eddf0b394547c19772",
+    "tests/disha-ai-timeout-budget.test.ts": "a5c78a7d716cf7eb01b3cdd492a6fff8f62844746bd34126af9d04f89edb8777",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
     "tests/e2e-comprehensive-audit-fixes.test.ts": "91ea61ce0c3f60b5ff310e995bb8e210a3ad49d94cb5a84d687c6c223af37209",
@@ -1036,7 +1037,7 @@
     "vercel.json": "68f9ad90561afb6c0f624a968f1dfb6a90c585fe2883147687ced473dbd2b772",
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e"
   },
-  "lastSealedAt": "2026-12-12T16:48:24.796Z",
+  "lastSealedAt": "2026-12-12T17:31:03.542Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

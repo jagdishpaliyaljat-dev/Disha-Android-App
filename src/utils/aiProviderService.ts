@@ -968,6 +968,16 @@ export async function executeAICompletion({
                   if (proxyData?.code === "SERVER_AI_NOT_CONFIGURED") {
                     throw new Error("NO_API_KEY");
                   }
+                  // If the gateway already logged this failure server-side,
+                  // tell the caller so it does not insert a duplicate client
+                  // telemetry row for the same request.
+                  if (proxyData?.serverTelemetryLogged) {
+                    onMetadata?.({
+                      provider: proxyData.provider,
+                      model: proxyData.model,
+                      serverTelemetryLogged: true,
+                    });
+                  }
                   const err: any = new Error(proxyData?.error || `AI Gateway error (${proxyRes.status})`);
                   err.status = proxyRes.status;
                   err.code = proxyData?.code;
@@ -982,6 +992,7 @@ export async function executeAICompletion({
                   let accumulated = "";
                   let doneMeta: AICompletionMetadata | null = null;
                   let streamErr: string | null = null;
+                  let streamErrorMeta: AICompletionMetadata | null = null;
 
                   try {
                     while (true) {
@@ -1018,6 +1029,13 @@ export async function executeAICompletion({
                             };
                           } else if (evt?.type === "error") {
                             streamErr = String(evt.error || "AI stream failed");
+                            if (evt.serverTelemetryLogged) {
+                              streamErrorMeta = {
+                                provider: evt.provider,
+                                model: evt.model,
+                                serverTelemetryLogged: true,
+                              };
+                            }
                           }
                         } catch {}
                       }
@@ -1029,6 +1047,9 @@ export async function executeAICompletion({
                   }
 
                   if (streamErr && !accumulated.trim()) {
+                    if (streamErrorMeta) {
+                      onMetadata?.(streamErrorMeta);
+                    }
                     throw new Error(streamErr);
                   }
                   if (doneMeta) {
