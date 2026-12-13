@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T12:30:14.677Z",
+  "generatedAt": "2026-12-13T13:06:45.281Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -235,9 +235,9 @@
       "titleChars": 65,
       "seoTitleChars": 44,
       "descChars": 147,
-      "words": 1198,
+      "words": 1212,
       "faqs": 5,
-      "htmlBytes": 14413,
+      "htmlBytes": 14580,
       "leftovers": [],
       "imageFile": "20-ras-previous-year-papers.jpg"
     },
@@ -271,9 +271,9 @@
       "titleChars": 72,
       "seoTitleChars": 43,
       "descChars": 150,
-      "words": 1055,
+      "words": 1085,
       "faqs": 5,
-      "htmlBytes": 12314,
+      "htmlBytes": 12572,
       "leftovers": [],
       "imageFile": "23-cet-previous-year-paper.jpg"
     },
@@ -295,11 +295,47 @@
       "titleChars": 65,
       "seoTitleChars": 45,
       "descChars": 136,
-      "words": 1057,
+      "words": 1169,
       "faqs": 5,
-      "htmlBytes": 13048,
+      "htmlBytes": 14122,
       "leftovers": [],
       "imageFile": "25-rpsc-5th-option-e-omr.jpg"
+    },
+    {
+      "file": "26-how-to-study-efficiently-for-10-hours-daily.md",
+      "slug": "how-to-study-efficiently-for-10-hours-daily",
+      "titleChars": 77,
+      "seoTitleChars": 43,
+      "descChars": 141,
+      "words": 991,
+      "faqs": 5,
+      "htmlBytes": 12365,
+      "leftovers": [],
+      "imageFile": "26-ten-hours-study-plan.jpg"
+    },
+    {
+      "file": "27-rajasthan-cet-2026-exam-date-syllabus-admit-card.md",
+      "slug": "rajasthan-cet-2026-exam-date-syllabus-admit-card",
+      "titleChars": 66,
+      "seoTitleChars": 51,
+      "descChars": 153,
+      "words": 1120,
+      "faqs": 5,
+      "htmlBytes": 13693,
+      "leftovers": [],
+      "imageFile": "27-cet-2026-exam-date.jpg"
+    },
+    {
+      "file": "28-about-disha-20-20.md",
+      "slug": "about-disha-20-20",
+      "titleChars": 70,
+      "seoTitleChars": 43,
+      "descChars": 138,
+      "words": 713,
+      "faqs": 5,
+      "htmlBytes": 9126,
+      "leftovers": [],
+      "imageFile": "28-about-disha-20-20.jpg"
     }
   ]
 }

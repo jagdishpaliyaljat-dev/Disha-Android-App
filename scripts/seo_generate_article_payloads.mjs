@@ -228,6 +228,30 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "5th Option (E) OMR का पूरा guide — RAS, REET, CET और VDO में E कब भरें, blank पर कटौती, 10% disqualification rule और mock test practice।",
   },
+  "26-how-to-study-efficiently-for-10-hours-daily": {
+    dbSlug: "how-to-study-efficiently-for-10-hours-daily",
+    category: "Study Tips",
+    focus: "how to study 10 hours daily",
+    seoTitle: "How to Study 10 Hours Daily: Routine & Plan",
+    seoDesc:
+      "रोज़ 10 घंटे पढ़ाई कैसे करें — 50/10 फोकस तकनीक, sample timetable, 30-day ramp-up plan और बिना थके ज़्यादा retention पाने का सही तरीका जानें।",
+  },
+  "27-rajasthan-cet-2026-exam-date-syllabus-admit-card": {
+    dbSlug: "rajasthan-cet-2026-exam-date-syllabus-admit-card",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan CET 2026 exam date syllabus admit card",
+    seoTitle: "Rajasthan CET 2026 Exam Date, Syllabus & Admit Card",
+    seoDesc:
+      "Rajasthan CET 2026 की exam date, syllabus, admit card, pattern और qualifying marks — Graduate Level परीक्षा 16–18 जनवरी 2027 (tentative) की पूरी जानकारी।",
+  },
+  "28-about-disha-20-20": {
+    dbSlug: "about-disha-20-20",
+    category: "Book Reviews & App",
+    focus: "About Disha 20-20",
+    seoTitle: "About Disha 20-20 & DishaPYQ App Guide 2026",
+    seoDesc:
+      "Disha 20-20 Rajasthan GK किताब और DishaPYQ ऐप का परिचय — विषय, परीक्षाएँ, किताब + ऐप को साथ इस्तेमाल करने का 5-step तरीका हिंदी में जानें।",
+  },
 };
 
 const esc = (s = "") =>

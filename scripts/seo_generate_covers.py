@@ -27,6 +27,12 @@ COVERS = [
      ["RSSB VDO", "PYQ Papers"], "हिंदी में पेपर, उत्तर कुंजी सहित"),
     ("25-rpsc-5th-option-e-omr.jpg",
      ["5th Option (E)", "OMR Mock Test"], "हिंदी में मॉक टेस्ट, आरएएस"),
+    ("26-ten-hours-study-plan.jpg",
+     ["10 Hours", "Study Plan"], "रोज़ की दिनचर्या, फोकस तकनीक"),
+    ("27-cet-2026-exam-date.jpg",
+     ["CET 2026", "Exam Date"], "सिलेबस और एडमिट कार्ड जानकारी"),
+    ("28-about-disha-20-20.jpg",
+     ["About", "Disha 20-20"], "किताब और ऐप का परिचय"),
 ]
 
 
