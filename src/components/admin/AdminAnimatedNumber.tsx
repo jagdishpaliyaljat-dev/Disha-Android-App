@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { motionGate } from "../../lib/motion-tokens";
 
 interface AdminAnimatedNumberProps {

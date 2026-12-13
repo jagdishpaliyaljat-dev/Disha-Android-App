@@ -507,7 +507,7 @@
     "src/components/admin/AIApiManagementSection.tsx": "6a4d461603cf1f27c498296956d51554d7fea064c88f648e4754f5876f763af3",
     "src/components/admin/AdminAdMobControlSection.tsx": "9cb0ea80dea1daf999be7e30fc8e98fe6ca309e969e5f5e02c6fedfe089d3565",
     "src/components/admin/AdminAnalyticsDashboard.tsx": "a06b1733478a4c7a707719387b79bf0e518be7602bb7478e0cd4d60eee2c46fe",
-    "src/components/admin/AdminAnimatedNumber.tsx": "beab9de093e6c8776ba75121f894ce6e51b366264c6f5e39f60003e863c5f42d",
+    "src/components/admin/AdminAnimatedNumber.tsx": "ade678e71677154791b193b5782b233c05205d199f8db4fb759e2f249cebc6ef",
     "src/components/admin/AdminBannerManagementSection.tsx": "4159f9298389ddea0bec7ef4ea1a648a5d4f7f22febaa9e8bbc7ebf19fc5a086",
     "src/components/admin/AdminCard.tsx": "798d521b8728bd8226378ea94c32459de4f9b5dbfbb6a15ca7b8ef7754ba5d8a",
     "src/components/admin/AdminCurrentAffairsSection.tsx": "3d5377de5fa6194117456a310c63fb065612c3c87b472a67381ab9375d8c866a",
@@ -1134,7 +1134,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T16:54:17.200Z",
+  "lastSealedAt": "2026-12-13T16:55:36.918Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
