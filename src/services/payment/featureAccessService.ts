@@ -13,6 +13,7 @@ import {
   updateLocalMatrixRuleSync,
 } from "./planManagementService";
 import type { FeatureMatrixRule, FreePlanConfig } from "../../types/planManagement";
+import { getLocalMonetizationConfig } from "./premiumConfigService";
 
 export interface FeatureAccessRule {
   feature_key: string;
@@ -549,6 +550,12 @@ export function canAccess(
       message: "यह सुविधा वर्तमान में व्यवस्थापक द्वारा अस्थायी रूप से बंद है।",
       rule,
     };
+  }
+
+  // Master monetization switch: while premium plans are OFF in the admin
+  // panel, every feature (incl. Disha AI) stays completely free for all.
+  if (!getLocalMonetizationConfig().vip_enabled) {
+    return { allowed: true, reason: "premium_program_off", isUnlimited: true, rule };
   }
 
   // Global anti-abuse cap (applies across all tiers when enabled by Admin in UsageLimitConfigTab)
