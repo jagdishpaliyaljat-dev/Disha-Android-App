@@ -202,7 +202,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200",
           icon: <FileText className="w-4 h-4 text-slate-500" />,
           border: "border-l-4 border-l-slate-400",
-          cardBg: "bg-white dark:bg-[#111A2E]",
+          cardBg: "bg-white dark:bg-[#1B1536]",
         };
       default:
         return {
@@ -211,7 +211,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200",
           icon: <Sliders className="w-4 h-4 text-slate-500" />,
           border: "border-l-4 border-l-slate-400",
-          cardBg: "bg-white dark:bg-[#111A2E]",
+          cardBg: "bg-white dark:bg-[#1B1536]",
         };
     }
   };
@@ -219,7 +219,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
   return (
     <div className="space-y-4">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-slate-100/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-slate-100/70 dark:bg-[#1B1536]/40 border border-slate-200/80 dark:border-[#31275E]">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shadow-sm">
             <GripVertical className="w-5 h-5" />
@@ -268,7 +268,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                   ? "opacity-30 border-dashed border-indigo-500 scale-98"
                   : isOver
                   ? "border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/40 dark:bg-indigo-950/30"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
+                  : "border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
               }`}
             >
               {/* Section Header Row */}
@@ -348,7 +348,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 overflow-hidden"
+                    className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-[#31275E] overflow-hidden"
                   >
                     {block.type === "heading" && (
                       <div className="space-y-2 pt-2">
@@ -369,7 +369,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           type="text"
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white"
                         />
                       </div>
                     )}
@@ -381,7 +381,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -393,7 +393,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -405,7 +405,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -436,7 +436,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           )}
                           <tbody>
                             {block.tableRows?.slice(0, 4).map((r, ri) => (
-                              <tr key={ri} className="border-b border-slate-100 dark:border-slate-800">
+                              <tr key={ri} className="border-b border-slate-100 dark:border-[#31275E]">
                                 {r.cells.map((c, ci) => (
                                   <td key={ci} className="p-2 text-slate-700 dark:text-slate-300">{c}</td>
                                 ))}
@@ -452,7 +452,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                         <label className="text-[10px] font-black uppercase text-emerald-600">FAQ Question Items:</label>
                         <div className="space-y-1.5">
                           {block.faqs?.map((f, fi) => (
-                            <div key={fi} className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <div key={fi} className="p-2 rounded-lg bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs">
                               <p className="font-bold text-slate-900 dark:text-white">Q: {f.question}</p>
                               <p className="text-slate-600 dark:text-slate-400 mt-0.5">A: {f.answer}</p>
                             </div>
@@ -470,13 +470,13 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                             value={block.ctaText || ""}
                             onChange={e => onUpdateBlockText(index, e.target.value)}
                             placeholder="CTA Button Text"
-                            className="flex-1 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                            className="flex-1 p-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-bold"
                           />
                           <input
                             type="text"
                             value={block.ctaUrl || ""}
                             placeholder="/live-tests"
-                            className="w-full sm:w-48 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono"
+                            className="w-full sm:w-48 p-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-mono"
                           />
                         </div>
                       </div>

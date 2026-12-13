@@ -386,7 +386,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
         {/* LEFT COLUMN: REAL-TIME INPUTS & COUNTERS */}
         <div className="lg:col-span-7 space-y-4">
           {/* SEO Page Title */}
-          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-2 shadow-xs">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                 SEO Title (&lt;title&gt;) *
@@ -414,7 +414,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               value={article.seoTitle || ""}
               onChange={e => onChange({ ...article, seoTitle: e.target.value })}
               placeholder={`Auto fallback: ${article.title || "Main Title"}`}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20"
             />
 
             {/* Title Length Indicator Bar */}
@@ -432,7 +432,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
           </div>
 
           {/* Meta Description */}
-          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-2 shadow-xs">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                 Meta Description *
@@ -460,7 +460,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               value={article.seoDescription || ""}
               onChange={e => onChange({ ...article, seoDescription: e.target.value })}
               placeholder={`Auto fallback: ${article.excerpt || "Article excerpt paragraph..."}`}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 resize-none"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 resize-none"
             />
 
             {/* Description Indicator Bar */}
@@ -479,7 +479,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
 
           {/* Focus Keyword & URL Slug */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+            <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                   Focus Keyword
@@ -493,11 +493,11 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 value={article.focusKeyword || ""}
                 onChange={e => onChange({ ...article, focusKeyword: e.target.value })}
                 placeholder="e.g. Rajasthan Economic Survey 2024"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
               />
             </div>
 
-            <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-xs">
+            <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
                   Canonical URL Slug
@@ -516,13 +516,13 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 value={article.slug || ""}
                 onChange={e => onChange({ ...article, slug: e.target.value.toLowerCase().replace(/[^a-z0-9\-]/g, "") })}
                 placeholder="kebab-case-slug"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-mono text-slate-900 dark:text-white"
               />
             </div>
           </div>
 
           {/* Author EEAT & Social Media OpenGraph & Cover Image */}
-          <div className="p-4 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-xs">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-3 shadow-xs">
             <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
               Author EEAT & Cover Image (OpenGraph Asset)
             </label>
@@ -532,19 +532,19 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 value={article.authorName || ""}
                 onChange={e => onChange({ ...article, authorName: e.target.value })}
                 placeholder="Author Name (e.g. Disha PYQ Editorial Team)"
-                className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold"
+                className="px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold"
               />
               <input
                 type="text"
                 value={article.authorBio || ""}
                 onChange={e => onChange({ ...article, authorBio: e.target.value })}
                 placeholder="Author Bio (e.g. Senior RPSC Analyst)"
-                className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium"
+                className="px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium"
               />
             </div>
 
             {/* Cover Image Upload / URL & Removal */}
-            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
                   Featured / Cover Image URL
@@ -566,7 +566,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                   value={article.coverImageUrl || ""}
                   onChange={e => onChange({ ...article, coverImageUrl: e.target.value })}
                   placeholder="https://images.unsplash.com/... or upload below"
-                  className="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono"
+                  className="flex-1 px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-mono"
                 />
 
                 <label className="px-3 py-2 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1 shrink-0">
@@ -600,7 +600,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               </div>
 
               {coverImageUrl && (
-                <div className="relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+                <div className="relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-[#31275E] bg-slate-100 dark:bg-[#1B1536]">
                   <img
                     src={coverImageUrl}
                     alt={article.title ? `${article.title} cover preview` : "Article cover preview"}
@@ -628,7 +628,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
         {/* RIGHT COLUMN: SERP SIMULATOR & SEO CHECKLIST */}
         <div className="lg:col-span-5 space-y-4">
           {/* SERP SIMULATOR CARD */}
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-sm">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-200">
                 <Search className="w-3.5 h-3.5 text-blue-500" />
@@ -638,7 +638,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 </span>
               </div>
 
-              <div className="flex p-0.5 bg-slate-100 dark:bg-slate-900 rounded-lg border">
+              <div className="flex p-0.5 bg-slate-100 dark:bg-[#1B1536] rounded-lg border">
                 <button
                   type="button"
                   onClick={() => setSerpView("desktop")}
@@ -661,7 +661,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             </div>
 
             {/* Google Result Card Simulation */}
-            <div className={`p-4 rounded-[20px] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1 font-sans ${
+            <div className={`p-4 rounded-[20px] bg-white dark:bg-slate-950 border border-slate-200 dark:border-[#31275E] space-y-1 font-sans ${
               serpView === "mobile" ? "max-w-xs mx-auto shadow-sm" : "w-full"
             }`}>
               {/* Site Identity & Breadcrumb */}
@@ -718,8 +718,8 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
           </div>
 
           {/* SEO BEST PRACTICES CHECKLIST */}
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-3 shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2">
               <span className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">
                 SEO Best Practices Audit ({passedCount}/{totalCount})
               </span>
@@ -735,7 +735,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                   className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 transition-colors ${
                     item.pass
                       ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-900/40 text-emerald-950 dark:text-emerald-200"
-                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                      : "bg-slate-50 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-400"
                   }`}
                 >
                   {item.pass ? (

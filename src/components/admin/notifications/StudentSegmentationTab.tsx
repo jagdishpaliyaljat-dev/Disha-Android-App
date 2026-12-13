@@ -130,7 +130,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
           <select
             value={targetExam}
             onChange={(e) => setTargetExam(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
           >
             <option value="all">सभी परीक्षाएं (All Rajasthan Exams)</option>
             <option value="RAS">RPSC RAS</option>

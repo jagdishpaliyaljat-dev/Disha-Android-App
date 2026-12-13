@@ -131,12 +131,12 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
               value={tplName}
               onChange={(e) => setTplName(e.target.value)}
               placeholder="Template Name"
-              className="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+              className="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
             />
             <select
               value={tplCategory}
               onChange={(e) => setTplCategory(e.target.value as any)}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
             >
               <option value="welcome">Welcome</option>
               <option value="study">Study</option>
@@ -152,14 +152,14 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
             value={titleHi}
             onChange={(e) => setTitleHi(e.target.value)}
             placeholder="Title (e.g. स्वागत है {{student_name}}!)"
-            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
           />
           <textarea
             rows={2}
             value={messageHi}
             onChange={(e) => setMessageHi(e.target.value)}
             placeholder="Body Message with {{variables}}..."
-            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
           />
           <button
             type="submit"
@@ -188,7 +188,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                       {tpl.category}
                     </span>
                   </div>
-                  <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 space-y-1">
+                  <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 space-y-1">
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {renderTemplateText(tpl.titleHi, sampleVars)}
                     </p>
@@ -207,7 +207,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#31275E]">
                   <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     {check.valid ? 'Variables Validated' : 'Missing Sample Var'}

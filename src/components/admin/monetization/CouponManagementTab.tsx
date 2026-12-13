@@ -189,7 +189,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
             className={`p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
               c.is_active
                 ? "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"
-                : "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60"
+                : "bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E] opacity-60"
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-3">

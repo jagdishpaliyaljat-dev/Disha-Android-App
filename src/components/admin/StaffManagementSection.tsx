@@ -240,7 +240,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       )}
 
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -318,7 +318,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
       {/* KPI Statistic Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Total Staff</span>
             <Users className="w-4 h-4 text-indigo-500" />
@@ -326,7 +326,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-slate-900 dark:text-white mt-1.5">{stats.total}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-purple-200/60 dark:border-purple-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-purple-200/60 dark:border-purple-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Super Admins</span>
             <Shield className="w-4 h-4 text-purple-500" />
@@ -334,7 +334,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-purple-700 dark:text-purple-300 mt-1.5">{stats.superAdmins}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-blue-200/60 dark:border-blue-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-blue-200/60 dark:border-blue-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">SME / Teachers</span>
             <GraduationCap className="w-4 h-4 text-blue-500" />
@@ -342,7 +342,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-blue-700 dark:text-blue-300 mt-1.5">{stats.smes}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-amber-200/60 dark:border-amber-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-amber-200/60 dark:border-amber-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">Reviewers</span>
             <FileCheck className="w-4 h-4 text-amber-500" />
@@ -350,7 +350,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-amber-700 dark:text-amber-300 mt-1.5">{stats.reviewers}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-emerald-200/60 dark:border-emerald-900/30 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-emerald-200/60 dark:border-emerald-900/30 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Support Desk</span>
             <Headphones className="w-4 h-4 text-emerald-500" />
@@ -358,7 +358,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-1.5">{stats.support}</div>
         </div>
 
-        <div className="bg-white dark:bg-[#111A2E] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Pending / Susp.</span>
             <Clock className="w-4 h-4 text-amber-500" />
@@ -373,7 +373,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {activeViewTab === "staff" && (
         <div className="space-y-4">
           {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111A2E] p-3 rounded-[20px] border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -381,7 +381,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
                 placeholder="Search by name, email, or subject..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"
+                className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -389,7 +389,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300 focus:outline-hidden"
               >
                 <option value="all">All Roles</option>
                 <option value="super_admin">Super Admin</option>
@@ -401,7 +401,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300 focus:outline-hidden"
               >
                 <option value="all">All Statuses</option>
                 <option value="active">Active</option>
@@ -429,10 +429,10 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
               return (
                 <div
                   key={member.id}
-                  className={`bg-white dark:bg-[#111A2E] rounded-3xl border transition-ui duration-200 p-5 shadow-xs flex flex-col justify-between ${
+                  className={`bg-white dark:bg-[#1B1536] rounded-3xl border transition-ui duration-200 p-5 shadow-xs flex flex-col justify-between ${
                     member.status === "suspended"
                       ? "border-rose-300/80 dark:border-rose-900/40 bg-rose-50/20"
-                      : "border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800"
+                      : "border-slate-200/80 dark:border-[#31275E] hover:border-indigo-300 dark:hover:border-indigo-800"
                   }`}
                 >
                   <div>
@@ -488,7 +488,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
                     </div>
 
                     {/* Assigned Subjects */}
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#31275E]/80">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
                         Assigned Domains &amp; Subjects
                       </div>
@@ -506,7 +506,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
                   </div>
 
                   {/* Card Bottom Actions */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#31275E]/80 flex items-center justify-between gap-2">
                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {member.lastActiveAt ? `Active ${new Date(member.lastActiveAt).toLocaleDateString()}` : "Active recently"}
@@ -558,7 +558,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           {isLoading && filteredStaff.length === 0 ? (
             <ListRowSkeleton count={4} />
           ) : filteredStaff.length === 0 && (
-            <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800">
+            <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-8 text-center border border-slate-200/80 dark:border-[#31275E]">
               <Users className="w-10 h-10 text-slate-400 mx-auto mb-2 opacity-40" />
               <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">No staff members found</h4>
               <p className="text-xs text-slate-500 mt-1">Try adjusting your search query or role filter.</p>
@@ -569,8 +569,8 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
       {/* TAB 2: Permissions Matrix View */}
       {activeViewTab === "matrix" && (
-        <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#31275E] pb-4">
             <div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Role-Based Capability Matrix (RBAC)
@@ -593,7 +593,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-black uppercase text-slate-400 tracking-wider">
+                <tr className="border-b border-slate-200 dark:border-[#31275E] text-[11px] font-black uppercase text-slate-400 tracking-wider">
                   <th className="py-3 px-3">Resource / Module</th>
                   <th className="py-3 px-3 text-center text-purple-600 dark:text-purple-400">Super Admin</th>
                   <th className="py-3 px-3 text-center text-blue-600 dark:text-blue-400">SME / Teacher</th>
@@ -665,8 +665,8 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
 
       {/* TAB 3: Audit Logs View */}
       {activeViewTab === "audit" && (
-        <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
             <div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Staff Audit Trail</h3>
               <p className="text-xs text-slate-500 mt-0.5">Immutable record of role changes, staff invitations, and review decisions.</p>
@@ -749,7 +749,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* ───────────────────────────────────────────────────────── */}
       {suspendingStaffMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400">
               <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center shrink-0">
                 <Ban className="w-5 h-5" />
@@ -777,7 +777,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
                 placeholder="e.g., Extended sabbatical, security audit, change in role..."
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:outline-hidden"
               />
             </div>
 
@@ -809,7 +809,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* ───────────────────────────────────────────────────────── */}
       {deletingStaffMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-rose-200 dark:border-rose-900/40 p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-rose-200 dark:border-rose-900/40 p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -848,8 +848,8 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* ───────────────────────────────────────────────────────── */}
       {selectedAuditLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 max-w-lg w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-indigo-500" />
                 <h3 className="font-extrabold text-base text-slate-900 dark:text-white">Audit Event Details</h3>
@@ -863,19 +863,19 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-[#31275E]/80">
                 <span className="text-slate-400 font-bold">Action</span>
                 <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{selectedAuditLog.action}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-[#31275E]/80">
                 <span className="text-slate-400 font-bold">Actor Email</span>
                 <span className="font-semibold">{selectedAuditLog.actorEmail}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-[#31275E]/80">
                 <span className="text-slate-400 font-bold">Actor Role</span>
                 <span className="font-semibold">{selectedAuditLog.actorRole}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-[#31275E]/80">
                 <span className="text-slate-400 font-bold">Timestamp</span>
                 <span className="font-mono">{new Date(selectedAuditLog.timestamp).toLocaleString()}</span>
               </div>
@@ -957,8 +957,8 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg w-full shadow-2xl space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 max-w-lg w-full shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <UserPlus className="w-5 h-5" />
@@ -989,7 +989,7 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
               placeholder="e.g. Dr. Rajesh Kumar"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
             />
           </div>
 
@@ -1001,7 +1001,7 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
               placeholder="staff@dishapyq.online"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
             />
           </div>
 
@@ -1019,7 +1019,7 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
                     className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] ${
                       isSelected
                         ? "border-[#7045D8] bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-950 dark:text-white shadow-xs"
-                        : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"
+                        : "border-slate-200 dark:border-[#31275E] hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     <div className="font-extrabold flex items-center justify-between">
@@ -1042,11 +1042,11 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
               placeholder="e.g. Economics, Rajasthan Economy, Polity"
               value={subjectsText}
               onChange={(e) => setSubjectsText(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#31275E]">
             <button
               type="button"
               onClick={onClose}
@@ -1111,8 +1111,8 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg w-full shadow-2xl space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 max-w-lg w-full shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
           <div>
             <h3 className="font-extrabold text-base text-slate-900 dark:text-white">Edit Staff Member</h3>
             <p className="text-xs text-slate-500">{member.name} ({member.email})</p>
@@ -1144,7 +1144,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
                     className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] ${
                       isSelected
                         ? "border-[#7045D8] bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-950 dark:text-white shadow-xs"
-                        : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"
+                        : "border-slate-200 dark:border-[#31275E] hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     <div className="font-extrabold flex items-center justify-between">
@@ -1167,11 +1167,11 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
               placeholder="e.g. Economics, Rajasthan Economy, Polity"
               value={subjectsText}
               onChange={(e) => setSubjectsText(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#31275E]">
             <button
               type="button"
               onClick={onClose}

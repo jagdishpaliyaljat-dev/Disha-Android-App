@@ -365,7 +365,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
         </div>
 
         {/* Toolbar & Controls */}
-        <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3 shrink-0">
+        <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] space-y-3 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             {/* Threshold Selector */}
             <div className="flex items-center gap-2">
@@ -522,13 +522,13 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
           {/* Stats Cards */}
           {scanReport && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-[#31275E] text-center">
                 <span className="text-[10px] font-black uppercase text-slate-400 block">Total Checked MCQs</span>
                 <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono">
                   {scanReport.totalScanned}
                 </span>
               </div>
-              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center">
+              <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-[#31275E] text-center">
                 <span className="text-[10px] font-black uppercase text-slate-400 block">Unique Questions</span>
                 <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                   {scanReport.uniqueCount}
@@ -571,7 +571,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                 return (
                   <div
                     key={group.groupId}
-                    className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850/80 overflow-hidden shadow-xs"
+                    className="rounded-3xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-slate-850/80 overflow-hidden shadow-xs"
                   >
                     {/* Group Header */}
                     <div
@@ -624,7 +624,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
 
                     {/* Group Details (Comparison) */}
                     {isExpanded && (
-                      <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 space-y-4 bg-slate-50/30 dark:bg-slate-900/20">
+                      <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-[#31275E] space-y-4 bg-slate-50/30 dark:bg-[#1B1536]/20">
                         {/* Comparison Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {/* Master / Canonical Question Card */}
@@ -737,7 +737,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                                   </div>
                                 )}
 
-                                <div className="text-[10px] text-slate-400 flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                                <div className="text-[10px] text-slate-400 flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-[#31275E]">
                                   <span>Similarity Analysis: {dup.similarity.reason}</span>
                                 </div>
                               </div>

@@ -968,8 +968,8 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 4. MANAGE CATEGORIES MODAL */}
       {isManageCategoriesOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-[#111A2E] w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 space-y-6 my-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <FolderPlus className="w-5 h-5" />
@@ -997,7 +997,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   value={newCategoryInput}
                   onChange={(e) => setNewCategoryInput(e.target.value)}
                   placeholder="e.g. Result & Answer Key"
-                  className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-900 dark:text-white"
+                  className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
                 />
                 <button
                   type="submit"
@@ -1018,7 +1018,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   return (
                     <div
                       key={cat}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200/60 dark:border-[#31275E] text-xs font-bold text-slate-800 dark:text-slate-200"
                     >
                       <div className="flex items-center gap-2">
                         <Tag className="w-3.5 h-3.5 text-blue-500" />
@@ -1049,8 +1049,8 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 5. AI WRITE ASSIST MODAL */}
       {isAiModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-[#111A2E] w-full max-w-lg rounded-[32px] shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-[32px] shadow-2xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 space-y-6 my-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <Sparkles className="w-5 h-5" />
@@ -1077,7 +1077,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   value={aiTopic}
                   onChange={e => setAiTopic(e.target.value)}
                   placeholder="e.g. Rajasthan Economic Survey 2023-24 Sectoral Highlights"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -1089,7 +1089,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                     value={aiExamTarget}
                     onChange={e => setAiExamTarget(e.target.value)}
                     placeholder="RPSC RAS Pre & Mains"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1098,7 +1098,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   <select
                     value={aiLanguage}
                     onChange={e => setAiLanguage(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                   >
                     <option value="Both">Both (Bilingual English + Hindi)</option>
                     <option value="Hindi">Hindi Only</option>
@@ -1112,7 +1112,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                 <select
                   value={aiCategory}
                   onChange={e => setAiCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                 >
                   {categories.map(cat => (
                     <option key={cat} value={cat}>{cat}</option>

@@ -308,7 +308,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="उदा. CET 2026 Mega Test Alert"
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -318,7 +318,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                   >
                     <option value="study">Study Reminder</option>
                     <option value="revision">Revision</option>
@@ -330,7 +330,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as NotificationPriority)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                   >
                     <option value="low">Low</option>
                     <option value="normal">Normal</option>
@@ -349,7 +349,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={hindiTitle}
                   onChange={(e) => setHindiTitle(e.target.value)}
                   placeholder="उदा. 📚 {{student_name}}, आज का लाइव टेस्ट शुरू हो गया है!"
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -360,7 +360,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={hindiMessage}
                   onChange={(e) => setHindiMessage(e.target.value)}
                   placeholder="विस्तृत संदेश दर्ज करें..."
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                 <select
                   value={segmentType}
                   onChange={(e) => setSegmentType(e.target.value as StudentSegmentType)}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                 >
                   <option value="all">सभी छात्र (All Students)</option>
                   <option value="new_users">नए पंजीकृत (New &lt;7d)</option>
@@ -390,7 +390,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={deepLinkScreen}
                     onChange={(e) => setDeepLinkScreen(e.target.value as DeepLinkScreen)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                   >
                     <option value="home">Home Dashboard</option>
                     <option value="revision">Today's Revision</option>
@@ -405,7 +405,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     value={actionButtonLabel}
                     onChange={(e) => setActionButtonLabel(e.target.value)}
                     placeholder="बटन टेक्स्ट"
-                    className="px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -416,7 +416,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   type="datetime-local"
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -442,7 +442,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
             </div>
 
             {/* A/B TEST VARIANT B TOGGLE */}
-            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-[#31275E] space-y-2">
               <label className="flex items-center justify-between cursor-pointer">
                 <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <FlaskConical className="w-4 h-4 text-purple-500" />

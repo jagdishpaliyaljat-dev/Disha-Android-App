@@ -1090,7 +1090,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={subj.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs transition-colors"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs transition-colors"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("subject", subj.id, idx + 1, subjects.length)}
@@ -1156,7 +1156,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("subject", subj.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
                     : "hidden"
                 }
               >
@@ -1228,7 +1228,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={ch.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("chapter", ch.id, idx + 1, drillChapters.length, {
@@ -1296,7 +1296,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("chapter", ch.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
                     : "hidden"
                 }
               >
@@ -1380,7 +1380,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return (
       <div
         key={st.id || idx}
-        className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#182035] overflow-hidden"
+        className="rounded-xl border border-slate-200/80 dark:border-[#31275E] bg-white dark:bg-[#182035] overflow-hidden"
       >
         <div className="p-2.5 flex items-center gap-2.5">
           {renderSerial("subtopic", st.id, idx + 1, max, {
@@ -1440,7 +1440,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <div
           className={
             isMenuOpen("subtopic", st.id)
-              ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+              ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
               : "hidden"
           }
         >
@@ -1516,7 +1516,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={top.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("topic", top.id, idx + 1, drillTopics.length, { subjectId, chapterId })}
@@ -1600,7 +1600,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("topic", top.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
                     : "hidden"
                 }
               >
@@ -1645,7 +1645,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               </div>
 
               {expanded && subTopics.length > 0 && (
-                <div className="border-t border-slate-100 dark:border-slate-800 p-2 space-y-1.5 bg-slate-50/40 dark:bg-slate-900/20">
+                <div className="border-t border-slate-100 dark:border-[#31275E] p-2 space-y-1.5 bg-slate-50/40 dark:bg-[#1B1536]/20">
                   {subTopics.map((st, stIdx) => renderSubTopicRow(drillChapter, top, st, stIdx))}
                 </div>
               )}
@@ -1716,7 +1716,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={subj.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-3.5 shadow-2xs space-y-2.5"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] p-3.5 shadow-2xs space-y-2.5"
             >
               <div className="flex items-start gap-2.5">
                 {renderSerial("subject", subj.id, idx + 1, subjects.length)}
@@ -1746,7 +1746,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#31275E]">
                 <button
                   type="button"
                   onClick={() => onShowAddChapter(subj.id)}
@@ -1829,7 +1829,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={ch.id || globalIdx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("chapter", ch.id, serial, Math.max(parentList.length, 1), {
@@ -1874,7 +1874,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("chapter", ch.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
                     : "hidden"
                 }
               >
@@ -1950,7 +1950,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={top.id || globalIdx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
+              className="rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white dark:bg-[#131B2E] overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("topic", top.id, serial, Math.max(parentTopics.length, 1), {
@@ -2008,7 +2008,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("topic", top.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-slate-800 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-[#31275E] p-2"
                     : "hidden"
                 }
               >
@@ -2233,7 +2233,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         ].map((stat) => (
           <div
             key={stat.label}
-            className="p-3 rounded-[20px] bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center justify-between gap-2"
+            className="p-3 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] shadow-2xs flex items-center justify-between gap-2"
           >
             <div className="min-w-0">
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">{stat.label}</p>
@@ -2247,8 +2247,8 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       </div>
 
       {/* Control center */}
-      <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-[20px] sm:rounded-3xl shadow-sm overflow-hidden">
-        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/30">
+      <div className="bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-[20px] sm:rounded-3xl shadow-sm overflow-hidden">
+        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-[#31275E] space-y-2.5 bg-slate-50/50 dark:bg-[#1B1536]/30">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
             <div className="flex items-center gap-1 p-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto no-scrollbar w-full md:w-auto">
               {([
@@ -2374,7 +2374,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         </div>
 
         {/* Mobile quick actions */}
-        <div className="sm:hidden flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 p-2.5 bg-slate-50/50 dark:bg-slate-900/30">
+        <div className="sm:hidden flex items-center justify-between gap-2 border-t border-slate-100 dark:border-[#31275E] p-2.5 bg-slate-50/50 dark:bg-[#1B1536]/30">
           <button
             type="button"
             onClick={onShowAddSubject}
@@ -2406,7 +2406,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       {editingItem && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
               <div className="flex items-center gap-2">
                 <Edit3 className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white capitalize">

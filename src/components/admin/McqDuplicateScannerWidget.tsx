@@ -151,7 +151,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center">
+          <div className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-center">
             <span className="text-[9px] font-black uppercase text-slate-400 block">Scanned Database MCQs</span>
             <span className="text-xl font-black text-slate-900 dark:text-white font-mono">
               {result ? result.totalScanned : activeStats.mappedQuestionsCount}
@@ -159,7 +159,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
             <span className="text-[9px] text-slate-400 block mt-0.5">Records in questions table</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center">
+          <div className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-center">
             <span className="text-[9px] font-black uppercase text-slate-400 block">Unique Question Texts</span>
             <span className="text-xl font-black text-blue-600 dark:text-blue-400 font-mono">
               {result ? result.totalUniqueTexts : activeStats.mappedQuestionsCount}
@@ -167,7 +167,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
             <span className="text-[9px] text-slate-400 block mt-0.5">Deduped by text signature</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center">
+          <div className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-center">
             <span className="text-[9px] font-black uppercase text-slate-400 block">Question Bank Active Mapped</span>
             <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
               {activeStats.mappedQuestionsCount}
@@ -178,7 +178,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
 
         {/* Detailed Explanation Breakdown */}
         {showExplanation && (
-          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-blue-100 dark:border-blue-900/40 text-xs space-y-2 text-slate-700 dark:text-slate-300 font-hindi">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-[#1B1536]/80 border border-blue-100 dark:border-blue-900/40 text-xs space-y-2 text-slate-700 dark:text-slate-300 font-hindi">
             <p className="font-extrabold text-blue-900 dark:text-blue-200">
               📊 Data Count Discrepancy Breakdown & Explanation:
             </p>
@@ -268,7 +268,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
                   return (
                     <div
                       key={idx}
-                      className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"
+                      className="p-3 rounded-[20px] bg-slate-50 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-2"
                     >
                       <div
                         onClick={() => setExpandedGroupIdx(isExpanded ? null : idx)}
@@ -303,7 +303,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
 
                       {/* Expanded breakdown */}
                       {isExpanded && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <div className="pt-2 border-t border-slate-200 dark:border-[#31275E] space-y-2">
                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Document ID Breakdown:
                           </p>

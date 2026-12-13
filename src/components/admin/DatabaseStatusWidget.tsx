@@ -143,8 +143,8 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
   ];
 
   return (
-    <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+    <div className="bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-emerald-500" />
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Database Inventory Counts</h3>
@@ -194,7 +194,7 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
           return (
             <div
               key={stat.label}
-              className={`p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
+              className={`p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
                 stat.colSpan || ""
               }`}
             >

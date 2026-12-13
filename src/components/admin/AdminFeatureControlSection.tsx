@@ -264,10 +264,10 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
           return (
             <div
               key={catKey}
-              className="bg-white dark:bg-[#111A2E] rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
+              className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-4"
             >
               {/* Category Header */}
-              <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-[#31275E]">
                 <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#7045D8] dark:text-amber-400 flex items-center justify-center shrink-0">
                   <CategoryIcon className="w-4.5 h-4.5" />
                 </div>
@@ -293,7 +293,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                       key={item.key}
                       className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
                         item.enabled
-                          ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                          ? "bg-slate-50/60 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-slate-700"
                           : "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50"
                       }`}
                     >
@@ -358,7 +358,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                       </div>
 
                       {/* Optional Custom Maintenance Note */}
-                      <div className="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-slate-800/80">
+                      <div className="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-[#31275E]/80">
                         {isEditingMsg ? (
                           <div className="space-y-2">
                             <input

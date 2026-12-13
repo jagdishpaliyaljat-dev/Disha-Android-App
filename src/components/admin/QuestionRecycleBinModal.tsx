@@ -285,7 +285,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         className="admin-elevated rounded-[20px] w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#1B1536]/90 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
               <ArchiveRestore className="w-5 h-5" />
@@ -327,7 +327,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         </div>
 
         {/* Action Controls & Filters */}
-        <div className="p-4 bg-slate-100 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="p-4 bg-slate-100 dark:bg-[#1B1536]/60 border-b border-slate-200 dark:border-[#31275E] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[240px]">
@@ -442,7 +442,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   className={`p-3.5 rounded-xl border transition-ui cursor-pointer ${
                     isSelected
                       ? "bg-amber-950/20 border-amber-500/50 shadow-xs"
-                      : "bg-slate-100/40 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 hover:border-slate-700"
+                      : "bg-slate-100/40 dark:bg-slate-800/40 border-slate-200 dark:border-[#31275E] hover:border-slate-700"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -461,7 +461,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                       </div>
                       <div className="space-y-1.5 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-mono px-2 py-0.5 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700/80 text-amber-300">
+                          <span className="text-[11px] font-mono px-2 py-0.5 bg-white dark:bg-[#1B1536] rounded border border-slate-200 dark:border-slate-700/80 text-amber-300">
                             #{q.id}
                           </span>
                           {deletedDate && (
@@ -489,7 +489,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                                 className={`px-2 py-1 rounded text-slate-500 dark:text-slate-400 ${
                                   idx === (q.correctIndex ?? (q as any).correct_answer)
                                     ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 font-semibold"
-                                    : "bg-slate-100 dark:bg-slate-900/40"
+                                    : "bg-slate-100 dark:bg-[#1B1536]/40"
                                 }`}
                               >
                                 <span className="font-mono mr-1.5 text-slate-500">
@@ -548,7 +548,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         </div>
 
         {/* Footer with pagination */}
-        <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#1B1536]/90 flex items-center justify-between">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             पेज {currentPage} का {totalPages}
           </div>

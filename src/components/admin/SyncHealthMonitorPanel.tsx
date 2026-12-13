@@ -235,7 +235,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-6 bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black uppercase tracking-wider">Local Questions</span>
             <Database className="w-4 h-4 text-blue-500" />
@@ -246,7 +246,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
           <p className="text-[10px] font-medium text-slate-500">Active in curriculum database</p>
         </div>
 
-        <div className="p-6 bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black uppercase tracking-wider">PYQ Orphans</span>
             <Layers className="w-4 h-4 text-purple-500" />
@@ -257,7 +257,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
           <p className="text-[10px] font-medium text-slate-500">PYQ questions missing base record</p>
         </div>
 
-        <div className="p-6 bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black uppercase tracking-wider">Live Test Orphans</span>
             <Zap className="w-4 h-4 text-rose-500" />
@@ -268,7 +268,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
           <p className="text-[10px] font-medium text-slate-500">Live mock test missing base record</p>
         </div>
 
-        <div className="p-6 bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black uppercase tracking-wider">Potential Duplicates</span>
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -281,7 +281,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
       </div>
 
       {/* Action Toolbox */}
-      <div className="p-6 sm:p-8 bg-white dark:bg-[#111A2E] rounded-[32px] border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-6">
+      <div className="p-6 sm:p-8 bg-white dark:bg-[#1B1536] rounded-[32px] border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-6">
         <div>
           <h2 className="text-base font-black text-slate-900 dark:text-white">Sync Repair & Cache Maintenance</h2>
           <p className="text-xs text-slate-500 mt-1">
@@ -290,7 +290,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-black text-slate-900 dark:text-white">Purge Orphaned References</p>
               <p className="text-xs text-slate-500 mt-0.5">Remove references to deleted question IDs from PYQ papers and Live Tests.</p>
@@ -304,7 +304,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
             </button>
           </div>
 
-          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-black text-slate-900 dark:text-white">Clear Local Client Cache</p>
               <p className="text-xs text-slate-500 mt-0.5">Force reload questions store from Supabase by wiping stale localStorage cache.</p>

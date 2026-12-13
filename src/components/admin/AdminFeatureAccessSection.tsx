@@ -264,7 +264,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
   return (
     <div className="space-y-6">
       {/* Header & Global Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
         <div>
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-amber-500" />
@@ -295,7 +295,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
       </div>
 
       {/* Renewal Window Setting Card */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -321,8 +321,8 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
       </div>
 
       {/* Feature Access Matrix Table */}
-      <div className="overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="overflow-hidden rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm">
+        <div className="p-4 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Registered App Features ({Object.keys(rules).length})
           </span>
@@ -418,7 +418,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
       </div>
 
       {/* User Search & Manual VIP Grant / Revoke Desk */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-sm space-y-4">
         <div>
           <div className="flex items-center gap-2">
             <UserCheck className="w-5 h-5 text-purple-500" />
@@ -457,7 +457,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
 
         {/* Search Results */}
         {searchResults.length > 0 && (
-          <div className="overflow-hidden rounded-[20px] border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="overflow-hidden rounded-[20px] border border-slate-200 dark:border-[#31275E] divide-y divide-slate-100 dark:divide-slate-800">
             {searchResults.map((user) => (
               <div key={user.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
                 <div>

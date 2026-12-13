@@ -133,7 +133,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
               className={`p-4 rounded-3xl border transition-ui space-y-3 ${
                 rule.isEnabled
                   ? 'bg-white dark:bg-[#1B1536] border-emerald-500/30 shadow-xs'
-                  : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-75'
+                  : 'bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E] opacity-75'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -163,7 +163,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 dark:border-[#31275E]">
                 <span className="text-slate-500 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   {rule.scheduleTime ? `Time: ${rule.scheduleTime} IST` : 'Event-Triggered'}
@@ -174,7 +174,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
                     disabled={readOnly}
                     value={rule.cooldownHours}
                     onChange={(e) => handleCooldownChange(rule, Number(e.target.value))}
-                    className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"
+                    className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 font-bold"
                   >
                     <option value={0}>0h (Immediate)</option>
                     <option value={12}>12h</option>

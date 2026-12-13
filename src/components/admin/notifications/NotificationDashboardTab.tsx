@@ -165,7 +165,7 @@ export const NotificationDashboardTab: React.FC = () => {
                   className={`p-3.5 rounded-[20px] border space-y-1.5 ${
                     cap.configured
                       ? 'bg-emerald-500/5 border-emerald-500/20'
-                      : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
+                      : 'bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E]'
                   }`}
                 >
                   <div className="flex items-center justify-between">

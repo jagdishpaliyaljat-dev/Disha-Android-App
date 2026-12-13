@@ -243,7 +243,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                         disabled={readOnly || !placement.enabled}
                         value={placement.priority || (s.id === 'home' || s.id === 'test_result' ? 'HIGH' : 'MEDIUM')}
                         onChange={(e) => handleFieldChange(s.id, 'priority', e.target.value as PlacementPriority)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                       >
                         <option value="HIGH">HIGH</option>
                         <option value="MEDIUM">MEDIUM</option>
@@ -314,7 +314,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                         disabled={readOnly || !placement.enabled}
                         value={placement.fallbackBehavior || 'house_vip'}
                         onChange={(e) => handleFieldChange(s.id, 'fallbackBehavior', e.target.value)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                       >
                         <option value="house_vip">VIP House Ad</option>
                         <option value="collapse">Collapse Space</option>

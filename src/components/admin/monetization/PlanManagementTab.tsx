@@ -202,7 +202,7 @@ export const PlanManagementTab: React.FC<PlanManagementTabProps> = ({
                   ? p.isPopular
                     ? "bg-purple-50/40 dark:bg-[#7045D8]/10 border-[#7045D8]/40 shadow-sm"
                     : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
-                  : "bg-slate-100/60 dark:bg-slate-900/40 border-slate-300 dark:border-slate-800 opacity-60"
+                  : "bg-slate-100/60 dark:bg-[#1B1536]/40 border-slate-300 dark:border-[#31275E] opacity-60"
               }`}
             >
               <div>

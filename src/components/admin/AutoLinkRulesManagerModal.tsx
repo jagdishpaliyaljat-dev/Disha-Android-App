@@ -205,7 +205,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
         {/* Content Body */}
         <div className="flex-1 p-5 sm:p-8 overflow-y-auto space-y-6">
           {/* Add New Link Rule Form */}
-          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-indigo-600" />
@@ -285,7 +285,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           </div>
 
           {/* Tab Selector for Rules List */}
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#31275E] pb-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -327,7 +327,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           {activeTab === "custom" && (
             <div className="space-y-3">
               {customRules.length === 0 ? (
-                <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[20px] space-y-2">
+                <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-[#31275E] rounded-[20px] space-y-2">
                   <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mx-auto">
                     <LinkIcon className="w-5 h-5" />
                   </div>
@@ -343,7 +343,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                   {filteredCustomRules.map(rule => (
                     <div
                       key={rule.id}
-                      className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                      className="p-3.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -392,7 +392,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {AUTO_INTERNAL_LINK_RULES.map((rule, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-slate-900 dark:text-white truncate">
                           {rule.keywords.slice(0, 3).join(", ")}
@@ -407,13 +407,13 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-[#31275E]">
                 <h4 className="text-xs font-black uppercase text-purple-600 dark:text-purple-400 tracking-wider">
                   Built-in External Link Rules ({AUTO_EXTERNAL_LINK_RULES.length}):
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {AUTO_EXTERNAL_LINK_RULES.map((rule, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-slate-900 dark:text-white truncate">
                           {rule.keywords.slice(0, 3).join(", ")}
@@ -432,7 +432,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 sm:px-8 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex justify-end shrink-0">
+        <div className="px-5 sm:px-8 py-3.5 border-t border-slate-200 dark:border-[#31275E] bg-slate-50/80 dark:bg-[#1B1536]/60 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}

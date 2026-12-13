@@ -98,8 +98,8 @@ export const RecentActivityWidget: React.FC<RecentActivityWidgetProps> = ({ refr
   };
 
   return (
-    <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+    <div className="bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-emerald-500" />
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Recent Activity Feed</h3>
