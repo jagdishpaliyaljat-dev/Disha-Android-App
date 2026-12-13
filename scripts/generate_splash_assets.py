@@ -11,6 +11,8 @@ Outputs:
   - public/brand-logo-transparent.png / .webp  (border-connected white made
     transparent via flood fill so enclosed white letters, e.g. "PYQ", survive)
   - android/app/src/main/res/drawable*/splash.png at the existing densities
+  - public/apple-touch-startup-*.png (iOS PWA launch images, P1)
+  - public/splash-screenshot-narrow.png (PWA manifest screenshot, narrow)
 
 Run: python3 scripts/generate_splash_assets.py
 """
@@ -112,32 +114,62 @@ def main() -> None:
 
     for splash_path in splash_files:
         w, h = Image.open(splash_path).size
-        canvas = Image.new("RGBA", (w, h), SPLASH_BG + (255,))
-        logo_w = int(min(w, h) * 0.52)
-        logo_h = max(1, round(logo_w * logo.size[1] / logo.size[0]))
-        pad_x = round(logo_w * 0.10)
-        pad_y = round(logo_h * 0.16)
-        card_w, card_h = logo_w + pad_x * 2, logo_h + pad_y * 2
+        render_splash_canvas(w, h, logo).convert("RGB").save(splash_path, optimize=True)
+        print(f"splash: {splash_path.parent.name}/splash.png {w}x{h}")
 
-        # Card layer at 2x for smooth rounded corners, then downscale.
-        ss = 2
-        card = Image.new("RGBA", (card_w * ss, card_h * ss), (0, 0, 0, 0))
-        from PIL import ImageDraw
+    # P1: iOS PWA launch images (apple-touch-startup-image) + narrow manifest
+    # screenshot. Same unified design, sized per device class.
+    # (pixel_w, pixel_h, css_device_width, css_device_height, dpr)
+    apple_sizes = [
+        (1290, 2796, 430, 932, 3),
+        (1179, 2556, 393, 852, 3),
+        (1170, 2532, 390, 844, 3),
+        (1125, 2436, 375, 812, 3),
+        (1242, 2688, 414, 896, 3),
+        (750, 1334, 375, 667, 2),
+        (2048, 2732, 1024, 1366, 2),
+        (1668, 2420, 834, 1210, 2),
+        (1536, 2048, 768, 1024, 2),
+    ]
+    for pw, ph, dw, dh, dpr in apple_sizes:
+        out_path = ROOT / "public" / f"apple-touch-startup-{pw}x{ph}.png"
+        render_splash_canvas(pw, ph, logo).convert("RGB").save(out_path, optimize=True)
+        print(f"apple startup: {out_path.name} "
+              f"media=(device-width: {dw}px) and (device-height: {dh}px) "
+              f"and (-webkit-device-pixel-ratio: {dpr}) "
+              f"({out_path.stat().st_size // 1024} KB)")
 
-        draw = ImageDraw.Draw(card)
-        radius = int(min(card_w, card_h) * 0.16) * ss
-        draw.rounded_rectangle(
-            [0, 0, card_w * ss - 1, card_h * ss - 1],
-            radius=radius, fill=CARD_BG + (255,),
-        )
-        logo_big = logo.resize((logo_w * ss, logo_h * ss), Image.LANCZOS)
-        card.paste(logo_big, (pad_x * ss, pad_y * ss), logo_big)
-        card = card.resize((card_w, card_h), Image.LANCZOS)
+    shot_path = ROOT / "public" / "splash-screenshot-narrow.png"
+    render_splash_canvas(750, 1334, logo).convert("RGB").save(shot_path, optimize=True)
+    print(f"narrow screenshot: {shot_path.name} ({shot_path.stat().st_size // 1024} KB)")
 
-        canvas.alpha_composite(card, ((w - card_w) // 2, (h - card_h) // 2))
-        canvas.convert("RGB").save(splash_path, optimize=True)
-        print(f"splash: {splash_path.parent.name}/splash.png {w}x{h} "
-              f"card {card_w}x{card_h} logo {logo_w}x{logo_h}")
+
+def render_splash_canvas(w, h, logo):
+    """Unified splash canvas: #130E26 bg + centered white card + wordmark."""
+    from PIL import ImageDraw
+
+    canvas = Image.new("RGBA", (w, h), SPLASH_BG + (255,))
+    logo_w = int(min(w, h) * 0.52)
+    logo_h = max(1, round(logo_w * logo.size[1] / logo.size[0]))
+    pad_x = round(logo_w * 0.10)
+    pad_y = round(logo_h * 0.16)
+    card_w, card_h = logo_w + pad_x * 2, logo_h + pad_y * 2
+
+    # Card layer at 2x for smooth rounded corners, then downscale.
+    ss = 2
+    card = Image.new("RGBA", (card_w * ss, card_h * ss), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(card)
+    radius = int(min(card_w, card_h) * 0.16) * ss
+    draw.rounded_rectangle(
+        [0, 0, card_w * ss - 1, card_h * ss - 1],
+        radius=radius, fill=CARD_BG + (255,),
+    )
+    logo_big = logo.resize((logo_w * ss, logo_h * ss), Image.LANCZOS)
+    card.paste(logo_big, (pad_x * ss, pad_y * ss), logo_big)
+    card = card.resize((card_w, card_h), Image.LANCZOS)
+
+    canvas.alpha_composite(card, ((w - card_w) // 2, (h - card_h) // 2))
+    return canvas
 
 
 if __name__ == "__main__":

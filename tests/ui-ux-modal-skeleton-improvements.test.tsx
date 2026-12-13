@@ -99,9 +99,8 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
       await act(async () => {
         root.render(
           <BootSplashScreen
-            message="Preparing your study workspace..."
+            message="आपका स्टडी स्पेस तैयार हो रहा है..."
             onContinue={handleContinue}
-            showContinueAfterMs={2500}
           />
         );
       });
@@ -113,12 +112,13 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
       const logoImg = container.querySelector('img[src="/brand-logo-transparent.png"]');
       expect(logoImg).not.toBeNull();
       expect(logoImg?.getAttribute("alt")).toContain("DishaPYQ");
-      expect(status?.textContent).toContain("Preparing your study workspace...");
+      expect(status?.textContent).toContain("आपका स्टडी स्पेस तैयार हो रहा है...");
       // Should NOT show Skip/Continue button immediately at 0ms
       expect(container.querySelector("button")).toBeNull();
 
+      // P1 timing: default Continue threshold is 1500ms (before the 2s safety).
       await act(async () => {
-        vi.advanceTimersByTime(2550);
+        vi.advanceTimersByTime(1550);
       });
 
       const continueBtn = container.querySelector("button");
@@ -130,5 +130,22 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("BootSplashScreen exiting state fades out and hides the Continue button", async () => {
+    await act(async () => {
+      root.render(
+        <BootSplashScreen
+          exiting
+          message="आपका स्टडी स्पेस तैयार हो रहा है..."
+          onContinue={vi.fn()}
+        />
+      );
+    });
+    const status = container.querySelector('[role="status"]');
+    expect(status).not.toBeNull();
+    expect(status?.className).toContain("opacity-0");
+    expect(status?.className).toContain("pointer-events-none");
+    expect(container.querySelector("button")).toBeNull();
   });
 });

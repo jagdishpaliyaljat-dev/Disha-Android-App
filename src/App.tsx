@@ -508,6 +508,25 @@ function AppContent({
   }, [userProfile?.id, userProfile?.role, userProfile?.staffRole]);
   const [settings, setSettings] = React.useState<AppSettings>(() => loadSettingsFromStorage());
   const [isAuthReady, setIsAuthReady] = React.useState(false);
+  // P1 splash exit transition: 'boot' (splash gate) -> 'exiting' (splash fades
+  // as an overlay for 320ms over the next screen) -> 'done'. Phase lives here
+  // because App.tsx uses early returns for the auth/update/login gates.
+  const [bootSplashPhase, setBootSplashPhase] = React.useState<'boot' | 'exiting' | 'done'>('boot');
+  const bootSplashShownRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!isAuthReady) {
+      bootSplashShownRef.current = true;
+      return;
+    }
+    if (bootSplashPhase !== 'boot') return;
+    if (!bootSplashShownRef.current) {
+      setBootSplashPhase('done');
+      return;
+    }
+    setBootSplashPhase('exiting');
+    const exitTimer = setTimeout(() => setBootSplashPhase('done'), 320);
+    return () => clearTimeout(exitTimer);
+  }, [isAuthReady, bootSplashPhase]);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
   React.useEffect(() => {
@@ -2178,7 +2197,9 @@ function AppContent({
 
   // 🛡️ GUARANTEED SPLASH SCREEN SAFETY TIMEOUT:
   // Never allow boot splash to hang indefinitely.
-  // If local user or Guest session is already saved (without pending OAuth/payment return), unlock fast (250ms); otherwise 1.5s max.
+  // If local user or Guest session is already saved (without pending OAuth/payment return), unlock after a
+  // 500ms minimum display (no splash blink on fast devices); otherwise 2s max.
+  // The splash "Continue" button appears at 1.5s, i.e. before this safety fires.
   React.useEffect(() => {
     const isLocalUserReady =
       Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
@@ -2190,7 +2211,7 @@ function AppContent({
         window.location.search.includes('subscription_id=') ||
         window.location.search.includes('code=') ||
         window.location.hash.includes('access_token='));
-    const delay = isLocalUserReady && !hasPendingCallback ? 250 : 1500;
+    const delay = isLocalUserReady && !hasPendingCallback ? 500 : 2000;
     const safetyTimer = setTimeout(() => {
       setIsAuthReady(true);
     }, delay);
@@ -3749,12 +3770,18 @@ function AppContent({
   if (!isAuthReady) {
     return (
       <BootSplashScreen
-        message="Preparing your study workspace..."
+        message="आपका स्टडी स्पेस तैयार हो रहा है..."
         onContinue={() => setIsAuthReady(true)}
-        showContinueAfterMs={2500}
+        showContinueAfterMs={1500}
       />
     );
   }
+
+  // P1 splash exit overlay: rendered over whichever gate/shell appears next
+  // while the splash fades out (320ms), replacing the previous hard cut.
+  const bootSplashOverlay = bootSplashPhase === 'exiting' ? (
+    <BootSplashScreen key="boot-splash-exit" exiting message="आपका स्टडी स्पेस तैयार हो रहा है..." />
+  ) : null;
 
   // 2. Access & Authentication Gate:
   // - Authenticated cloud users have full access across the entire app.
@@ -3773,6 +3800,8 @@ function AppContent({
   // If unauthenticated user tries to open the Admin Panel:
   if (activeTab === 'admin' && !isProfileAuth) {
     return (
+      <>
+        {bootSplashOverlay}
       <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
@@ -3795,6 +3824,7 @@ function AppContent({
           }}
         />
       </React.Suspense>
+      </>
     );
   }
 
@@ -3803,7 +3833,9 @@ function AppContent({
     return (
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
-          <React.Suspense fallback={<BootSplashScreen message="Checking app update..." />}>
+          {bootSplashOverlay}
+          {/* P1: lightweight loader here — the full boot splash is only for app start. */}
+          <React.Suspense fallback={<div className="dark"><ContentLoader message="ऐप अपडेट जांचा जा रहा है..." /></div>}>
             <AppUpdateModal
               isOpen={true}
               updateInfo={updateInfo}
@@ -3817,7 +3849,10 @@ function AppContent({
   // First-time Onboarding Gate: If user has never signed in AND has never chosen guest mode:
   if (!hasAppAccess && !allowLegalRoute) {
     return (
-      <React.Suspense fallback={<BootSplashScreen message="Opening Sign In..." />}>
+      <>
+        {bootSplashOverlay}
+      {/* P1: skeleton fallback — the full boot splash is only for app start. */}
+      <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           isMandatory={false}
@@ -3848,12 +3883,14 @@ function AppContent({
           }}
         />
       </React.Suspense>
+      </>
     );
   }
 
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#130E26] text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-[#7045D8] selection:text-white w-full max-w-full overflow-x-hidden">
+      {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         <BrandSplashAndOnboarding />
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />

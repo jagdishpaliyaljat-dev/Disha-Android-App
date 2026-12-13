@@ -115,6 +115,24 @@ export default defineConfig(({ command }) => {
               purpose: 'any',
             },
           ],
+          // P1: richer install dialog (Android). Narrow = real first screen
+          // (unified splash), wide = existing OG preview artwork.
+          screenshots: [
+            {
+              src: '/splash-screenshot-narrow.png',
+              sizes: '750x1334',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'DishaPYQ — आपका स्टडी स्पेस',
+            },
+            {
+              src: '/og-preview.jpg',
+              sizes: '1200x630',
+              type: 'image/jpeg',
+              form_factor: 'wide',
+              label: 'DishaPYQ — राजस्थान प्रतियोगी परीक्षा PYQ प्रश्न बैंक',
+            },
+          ],
         },
         workbox: {
           importScripts: ['/sw-push-handler.js'],
@@ -123,6 +141,9 @@ export default defineConfig(({ command }) => {
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          // iOS launch images are fetched on demand by the matching device only;
+          // keep them out of the SW precache so install size stays lean.
+          globIgnores: ['**/apple-touch-startup-*.png'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [

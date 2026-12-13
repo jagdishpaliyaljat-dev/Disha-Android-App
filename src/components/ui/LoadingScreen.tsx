@@ -5,6 +5,8 @@ export interface BootSplashScreenProps {
   message?: string;
   onContinue?: () => void;
   showContinueAfterMs?: number;
+  /** P1: fade/scale the splash out over the next screen instead of a hard cut. */
+  exiting?: boolean;
 }
 
 /**
@@ -13,9 +15,10 @@ export interface BootSplashScreenProps {
  * visually matching index.html #initial-app-splash for zero-flash hydration.
  */
 export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
-  message = "Preparing your study workspace...",
+  message = "आपका स्टडी स्पेस तैयार हो रहा है...",
   onContinue,
-  showContinueAfterMs = 2500,
+  showContinueAfterMs = 1500,
+  exiting = false,
 }) => {
   const [showContinue, setShowContinue] = useState(false);
 
@@ -31,9 +34,9 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none"
+      className={`fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none motion-safe:transition-all motion-safe:duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
-      <div className="relative flex flex-col items-center max-w-xs w-full disha-splash-stage">
+      <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
         {/* Unified splash (P0): fixed deep-navy screen + one white card with the
             wordmark logo — identical to index.html #initial-app-splash and the
             native Android splash, so boot has zero visual jumps on any layer. */}
@@ -59,7 +62,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           {message}
         </p>
 
-        {onContinue && showContinue && (
+        {onContinue && showContinue && !exiting && (
           <button
             type="button"
             onClick={onContinue}
