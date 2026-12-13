@@ -73,6 +73,15 @@ const SPA_PREFIXES = [
   "/admin/",
 ];
 
+// Extensionsless pretty routes -> concrete standalone HTML assets.
+const HTML_SHIMS = {
+  "/auth-callback": "/auth-callback.html",
+  "/checkout": "/checkout.html",
+  "/payment-return": "/payment-return.html",
+  "/payment-callback": "/payment-return.html",
+  "/delete-account": "/delete-account.html",
+};
+
 // Permanent redirects that collide with SPA prefixes (middleware runs
 // before _redirects, so /news/* SPA fallback would otherwise swallow
 // these). Mirrors the vercel.json dup-slug rules.
@@ -126,10 +135,21 @@ function dispatch(fn, context, targetPath) {
 
 async function serveAsset(context, assetPath) {
   const { request, env, next } = context;
-  const assetUrl = new URL(assetPath, request.url);
-  const assetRequest = new Request(assetUrl.toString(), { method: "GET", headers: request.headers });
   if (env && env.ASSETS) {
-    return env.ASSETS.fetch(assetRequest);
+    try {
+      // String form (docs-standard for ASSETS.fetch). The previous
+      // Request-object form with copied headers worked for
+      // /index.html (SPA fallback) but threw error 1101 for the
+      // standalone .html shim files on preview E2E.
+      const assetUrl = new URL(assetPath, request.url);
+      return await env.ASSETS.fetch(assetUrl.toString());
+    } catch (err) {
+      console.error(`serveAsset failed for ${assetPath}:`, err);
+      return new Response(`serveAsset failed for ${assetPath}: ${err && err.message}`, {
+        status: 500,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
   }
   // Fallback if the ASSETS binding is unavailable: let the edge serve it.
   return next();
@@ -148,14 +168,23 @@ export async function onRequest(context) {
     return next();
   }
 
-  // NOTE: /auth-callback, /checkout, /payment-return, /payment-callback
-  // and /delete-account are intentionally NOT intercepted here.
-  // Serving those .html assets via env.ASSETS.fetch crashed with
-  // Cloudflare error 1101 on preview E2E, while the exact-path
-  // rewrites in public/_redirects work reliably
-  // (/auth-callback -> /auth-callback.html 200, etc.). Direct .html
-  // URLs get Pages' pretty-URL 308 to the extensionless route, which
-  // then rewrites back to the file — one internal hop, correct content.
+  // Standalone HTML routes (auth callback, checkout, payment return,
+  // delete-account): serve the concrete .html asset directly. Leaving
+  // these to _redirects loops: Pages pretty-URL 308s /checkout.html ->
+  // /checkout, and the _redirects rewrite /checkout -> /checkout.html
+  // 200 bounces straight back into the 308 (self-loop, verified on
+  // preview). serveAsset uses the string form of ASSETS.fetch, which
+  // is the docs-standard invocation.
+  const shimAsset = HTML_SHIMS[pathname];
+  if (shimAsset) return serveAsset(context, shimAsset);
+  if (
+    pathname === "/auth-callback.html" ||
+    pathname === "/checkout.html" ||
+    pathname === "/payment-return.html" ||
+    pathname === "/delete-account.html"
+  ) {
+    return serveAsset(context, pathname);
+  }
 
   const dupTarget = DUP_SLUG_REDIRECTS[pathname];
   if (dupTarget) {
