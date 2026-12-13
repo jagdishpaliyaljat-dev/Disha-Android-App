@@ -669,7 +669,7 @@
     "src/components/ui/AppEmptyState.tsx": "4faed1ae1deeba666cd8c787d00bfbdcbb09f873c18547d84b5877356540cc2d",
     "src/components/ui/AppHeader.tsx": "f6abaa117cde0250b6051ecb1b6a1d904f6b594601357fb4491eb3bb3d663c78",
     "src/components/ui/AppModal.tsx": "dcc64be315eaa7ec2d92e70101f4cc54ee11d1beef1472320efa7f20d7d822ed",
-    "src/components/ui/LoadingScreen.tsx": "04b8fc5e208dc63da5e940f0b33fd4116f4ac2a11c647e3fc435156c6b38b31b",
+    "src/components/ui/LoadingScreen.tsx": "adb6ed8e1bf6ea8e5df1d8fbb8b64aea26ad8d8fca9cc2aae866b419620a8e8e",
     "src/components/ui/UserAvatar.tsx": "5c2942240b01db9b8c60e1805a71115d00c97f8819d808a52ab9369a9ece2ffe",
     "src/components/ui/index.ts": "2372d402c312fa8f1a6f599ec7ad2b34fce2d67bcbdf8573573805b6b5664baa",
     "src/config/enterpriseAdminCategories.ts": "d1cca67e142b07c3c162edb9c9535273aafa2ab8d049a017bddf777b07f16654",
@@ -1149,7 +1149,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T18:46:35.218Z",
+  "lastSealedAt": "2026-12-13T18:49:18.865Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

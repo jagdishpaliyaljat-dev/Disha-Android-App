@@ -34,7 +34,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none motion-safe:transition-all motion-safe:duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
+      className={`fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
       <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
         {/* Unified splash (P0): fixed deep-navy screen + one white card with the
