@@ -61,6 +61,7 @@ import {
   getCachedStaffAuditLogs
 } from "../../utils/staffManagementService";
 import { isSuperAdmin, loadUserProfile } from "../../utils/userProfileStorage";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 
 interface StaffManagementSectionProps {
   currentUserProfile?: UserProfile | null;
@@ -554,7 +555,9 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
             })}
           </div>
 
-          {filteredStaff.length === 0 && (
+          {isLoading && filteredStaff.length === 0 ? (
+            <ListRowSkeleton count={4} />
+          ) : filteredStaff.length === 0 && (
             <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800">
               <Users className="w-10 h-10 text-slate-400 mx-auto mb-2 opacity-40" />
               <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">No staff members found</h4>

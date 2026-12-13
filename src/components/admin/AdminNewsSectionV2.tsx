@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { apiFetch } from "../../utils/api";
+import { CardGridSkeleton } from "./AdminSkeletonLoaders";
 import { getActiveAICredentials } from "../../utils/aiTutorService";
 import { executeAICompletion } from "../../utils/aiProviderService";
 import {
@@ -732,10 +733,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 3. Article Directory Content */}
       <div className="space-y-4">
         {loading ? (
-          <div className="py-16 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3">
-            <RefreshCw className="w-8 h-8 text-[#7045D8] animate-spin mx-auto opacity-60" />
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading articles...</p>
-          </div>
+          <CardGridSkeleton count={4} cols={2} />
         ) : filteredArticles.length === 0 ? (
           <div className="py-16 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-[20px] space-y-3">
             <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />

@@ -9,13 +9,13 @@ import {
   Clock,
   CheckCircle2,
   Activity,
-  Loader2,
   Award,
   Bell,
   Send,
   RefreshCw,
 } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { addNotification } from "../../utils/notificationsStorage";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 
@@ -369,10 +369,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
           </div>
 
           {loading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
-              <Loader2 className="w-6 h-6 animate-spin text-[#7045D8]" />
-              <span className="text-xs">Loading user history...</span>
-            </div>
+            <ListRowSkeleton count={5} />
           ) : (
             <>
               {/* Subject Breakdown */}

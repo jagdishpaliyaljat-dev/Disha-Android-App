@@ -20,6 +20,7 @@ import {
 } from "../../utils/contactStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 
 export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = () => {
   const [messages, setMessages] = React.useState<ContactMessage[]>([]);
@@ -237,10 +238,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
 
           <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] overflow-hidden">
             {loading ? (
-              <div className="py-16 flex flex-col items-center justify-center gap-2.5">
-                <Loader2 className="w-5 h-5 animate-spin text-[#7045D8]" />
-                <span className="text-xs font-semibold text-slate-400">Loading inbox...</span>
-              </div>
+              <ListRowSkeleton count={6} />
             ) : filteredMessages.length === 0 ? (
               <div className="py-14 px-4 text-center space-y-2">
                 <Mail className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
