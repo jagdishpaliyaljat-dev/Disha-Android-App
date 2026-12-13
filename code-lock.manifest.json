@@ -19,7 +19,7 @@
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
     ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
     ".github/workflows/sync-r2.yml": "c10ba6859a769c3ccd74a2a54aaea7569428b3796bd7b5968b44a3dd42dddc11",
-    ".gitignore": "88ffd8e8716add0b4568cf83f5416107a2e6161d8fae9fad443a75a80f3569d7",
+    ".gitignore": "b0831b567e5e46b43ddebe469a79843e9f25d1def9a79c6c552f3c6e638ffa38",
     ".npmrc": "8f4aa6035022827cf1031320fbb5ba8f1d300952e3f873b269aeeb712dea201d",
     ".nvmrc": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
     ".vercelignore": "8d9800504061ffb57981792f8f614e25944b8ab15d6be63defbd04327345b306",
@@ -27,7 +27,7 @@
     "BUG_REGISTER.md": "18d6ad934dad375a22c5e0acf899891d4b638afeba89731183c1f1de85fee1d6",
     "Disha-PYQ-Icon-512x512.png": "c6491e28af39648a6eef3f8299797bbaba8896efa11feaeeb5ed1edf7a22c364",
     "E2E_AUDIT_REPORT_2026-12-13.md": "c66cc378358c90e13aa6c92d799c3521e0e2bc2d7d69e45b327f005bf45b5af2",
-    "FIX_REPORT_2026-12-13.md": "017007eaae1f9289aa7636e926ed824c64aba0f0541273abd0bfbd565319d7b3",
+    "FIX_REPORT_2026-12-13.md": "4ebefdfdace2a54c998fc5a4bed8a8d0d61afc1da1f8143e6c09524877b2795d",
     "R2_MIGRATION_REPORT.md": "b095c3a7a0d995c4d9cec73732d536a10a1378b99a053345bff0103390ba709e",
     "README.md": "f95c5533ff40ea5fac2a1edef0e3c93e11f368624515fdf6cd741650488276bf",
     "RELEASE_READINESS.md": "4c3d4250e9e51586d42c7508c0acc5ad22162b7131fd2f72d8e49fd8e0e20972",
@@ -1107,7 +1107,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T12:02:05.017Z",
+  "lastSealedAt": "2026-12-13T12:03:46.829Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

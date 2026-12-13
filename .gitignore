@@ -25,4 +25,9 @@ reports/
 pilots/
 
 # Android signing material is supplied via CI secrets, never committed.
+# Keystore rotation decision (2026-12-13, final): existing upload key stays;
+# the keystore lives only in the SIGNING_KEYSTORE_BASE64 GitHub secret and
+# is restored in CI at build time. Never add a keystore to this repo.
 android/app/release.keystore
+*.keystore
+*.jks

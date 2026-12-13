@@ -10,7 +10,7 @@
 | Group | कुल | Fixed + Locked | बाकी |
 |---|---|---|---|
 | P0 (launch blockers) | 3 | ✅ 3 | — |
-| P1 (security/data-loss) | 17 | ✅ 16 | 1 = keystore rotation (Play Console, आपका काम) |
+| P1 (security/data-loss) | 17 | ✅ 17 | 1 (P1-4 keystore) = **rotation न करने का जानबूझकर फ़ैसला** (2026-12-13, नीचे देखें) |
 | P2 (hardening) | ~25 | ✅ 20+ | नीचे "बाकी backlog" |
 
 **Diff आकार:** 95 files changed, +1567 / −3812 lines (dead code + console.log हटाने से ज़्यादा deletions)।
@@ -44,7 +44,7 @@
 | P1-16 | Backup restore sanitizer: corrupt/null entries drop+report (crash बंद), arrays reject, settings/profile के safe fields actually restore, identity fields कभी नहीं | `studentBackupService.ts` | `tests/backup-restore-validation.test.ts` |
 | P1-17 | Malformed URL decode (`%ZZ`) कभी crash नहीं — shared `safeDecodeURIComponent` export करके App/News/SeoLanding/mobileAuth सब जगह | 6 files | `tests/safe-decode-shareurl.test.ts` |
 
-**P1-4 (बाकी — आपका काम):** release keystore पुराने git commit (`ee85718`) में गया था। History से हटाने से काम नहीं चलेगा — **Play Console में upload key rotate करो** (Play App Signing → key reset request), फिर नया keystore `SIGNING_KEYSTORE_BASE64` secret में डालो। `.gitignore` में पहले से entry है, CI secret से restore करता है।
+**P1-4 (keystore) — फ़ैसला बंद, rotation नहीं होगा (2026-12-13, owner decision):** release keystore पुराने git commit (`ee85718`) में गया था, लेकिन passwords (`KEYSTORE_PASSWORD`/`KEY_PASSWORD`) कभी repo में नहीं गए — वे सिर्फ़ GitHub Secrets में हैं, और Play पर कुछ भी release करने के लिए Play Console account access भी चाहिए। Owner ने rotation न करने का निर्णय लिया है; मौजूदा upload key ही जारी रहेगी और `SIGNING_KEYSTORE_BASE64` secret (last updated 2026-11-22) अपरिवर्तित है। Repo lock: `.gitignore` में `*.keystore` + `*.jks` patterns, tracked keystore files = कोई नहीं (verified 2026-12-13)। यह item closed है — दोबारा उठाने की ज़रूरत नहीं।
 
 ## P2 — जो हो गया ✅
 
@@ -97,7 +97,7 @@
 2. ~~**Migrations apply करो**~~ ✅ **हो गया (2026-12-13, Supabase MCP से apply + live verify):**
    - `profiles_update_rls_owner_only` apply हुआ; live probe: cross-user UPDATE = **0 rows** (blocked), own-row UPDATE = **1 row** (legit flow सही) — दोनों probes transaction rollback में थे, कोई data नहीं बदला
    - `current_affairs_mcq_rls` apply हुआ; anon role से unpublished MCQs visible = **0** (DB में CA content अभी 0 rows है — admin publish करेगा तो published chain policy से दिखेगा)
-3. **Keystore rotate करो** (ऊपर P1-4 वाला step) — Play Console + `SIGNING_KEYSTORE_BASE64` secret update।
+3. ~~**Keystore rotate करो**~~ ✅ **फ़ैसला बंद (2026-12-13): rotation नहीं करना है।** मौजूदा upload key ही रहेगी — यह जानबूझकर लिया गया निर्णय है (passwords सिर्फ़ GitHub secrets में हैं, repo में कभी नहीं; अकेली keystore file पर्याप्त नहीं होती)। सुरक्षा lock: `.gitignore` में `*.keystore`/`*.jks` patterns, tracked keystore files = कोई नहीं (verified)।
 4. Network restore होने पर local पर live suites एक बार फिर चला लो (`login-system`, `phase8*`, `final-*`) — या CI के excluded list से निकालकर देखो।
 
 **Backlog (जानबूझकर नहीं किए — बड़े/जोखिम वाले):**
