@@ -27,6 +27,7 @@ import {
   CrashSeverity
 } from "../../services/crashReportingService";
 import { triggerAdminToast } from "../../utils/adminToast";
+import { CardGridSkeleton } from "./AdminSkeletonLoaders";
 
 export const CrashReportsSection: React.FC = () => {
   const [logs, setLogs] = React.useState<StoredCrashLog[]>([]);
@@ -346,12 +347,9 @@ export const CrashReportsSection: React.FC = () => {
 
       {/* Crash Logs List */}
       {loading ? (
-        <div className="p-12 text-center bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#7045D8] dark:text-[#A78BFA]" />
-          <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Loading crash reports from Supabase...</p>
-        </div>
+        <CardGridSkeleton count={4} cols={1} />
       ) : logs.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-[#111A2E] rounded-3xl border border-dashed border-emerald-300 dark:border-emerald-900/60 space-y-3">
+        <div className="p-12 text-center admin-surface rounded-3xl border-dashed border-emerald-300 dark:border-emerald-900/60 space-y-3">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
             <CheckCircle2 className="w-7 h-7" />
           </div>

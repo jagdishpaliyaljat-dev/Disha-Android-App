@@ -540,7 +540,7 @@
     "src/components/admin/BackupRestoreSection.tsx": "0e2c3d1d9f33b46acfedaf0d971c390cb31a9067dbb314759c5c33ee76729a90",
     "src/components/admin/BulkQuestionDeleteModal.tsx": "a3f72beb85ea66936412ce802c1a4d78a4bdbccb422502b1e9d75de690c63243",
     "src/components/admin/ConfirmDialog.tsx": "420f7f9ff8ef7664330bdb745f9338a3f69bfb3ccdee71a08d9b34c2fc737495",
-    "src/components/admin/CrashReportsSection.tsx": "03e89eac1a90f12e1f0ea0c63fb6d43ef13ebe4357cac013c0e2f961e96ab0ea",
+    "src/components/admin/CrashReportsSection.tsx": "2241bd882da0d8ee4f00058f68ea621565d239957b8fcb523dc1cd4b56da8a80",
     "src/components/admin/DatabaseStatusWidget.tsx": "b066c5733838ebfe97e9223180e3c5d6e60c36027f200f23eadc52174c2698fb",
     "src/components/admin/DishaAIDashboard.tsx": "605890120db7549de966e7c6a88dde7af0562f196469cc0bb235f79751bf3791",
     "src/components/admin/DuplicateQuestionsHubModal.tsx": "f19c968650d99988c30a7984f0d9ef5c47699f66f3600754cc0fa25fa2ba8ee4",
@@ -1135,7 +1135,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T17:33:32.167Z",
+  "lastSealedAt": "2026-12-13T17:35:17.371Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
