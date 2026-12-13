@@ -67,6 +67,8 @@ language: "hi"
 - गलत हुए प्रश्नों का ऑटोमैटिक रिवीजन बैंक (**Mistakes Vault**)।
 - AI Doubt Tutor से किसी भी कठिन प्रश्न का तुरंत स्पष्टीकरण।
 
+किताब और ऐप को साथ कैसे इस्तेमाल करें, इसका पूरा परिचय [About Disha 20-20](https://dishapyq.online/news/about-disha-20-20) guide में दिया गया है।
+
 ---
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQ)
@@ -78,4 +80,4 @@ language: "hi"
 नए **25th edition** में हालिया आयोजित परीक्षाओं के नए **Rajasthan GK solved paper** और अपडेटेड तथ्य जोड़े गए हैं, जबकि पुरानी किताब में केवल पिछले वर्षों तक के प्रश्न थे।
 
 ### 3. क्या Disha 2020 के प्रश्नों का ऑनलाइन मॉक टेस्ट दिया जा सकता है?
-जी हाँ, आप [dishapyq.online](https://dishapyq.online/) वेबसाइट और **DishaPYQ** Android ऐप पर विषयवार **Rajasthan GK MCQ** और लाइव **Rajasthan GK online quiz** बिल्कुल मुफ्त शुरू कर सकते हैं।
+जी हाँ, आप [dishapyq.online](https://dishapyq.online/) वेबसाइट और **DishaPYQ** Android ऐप पर विषयवार **Rajasthan GK MCQ** और लाइव **Rajasthan GK online quiz** बिल्कुल मुफ्त शुरू कर सकते हैं। किताब और ऐप के तालमेल का पूरा परिचय [About Disha 20-20](https://dishapyq.online/news/about-disha-20-20) में दिया गया है।

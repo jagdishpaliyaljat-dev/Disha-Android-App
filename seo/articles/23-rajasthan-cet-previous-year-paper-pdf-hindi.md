@@ -33,6 +33,8 @@ CET (Common Eligibility Test) RSSB आयोजित करता है और
 
 > नोट: CET Graduate और 12th Level का pattern अलग हो सकता है। Marks, समय और OMR नियम की अंतिम पुष्टि RSSB की latest notification और instruction sheet से करें।
 
+CET 2026 की exam date (Graduate Level 16–18 जनवरी 2027, tentative) और admit card की जानकारी [CET 2026 exam date guide](https://dishapyq.online/news/rajasthan-cet-2026-exam-date-syllabus-admit-card) में मिलेगी।
+
 CET 2026 में गलत उत्तर पर उस प्रश्न के marks का 1/3 कटता है, इसलिए अंधाधुंध guess न करें — पहले वे प्रश्न हल करें जिनमें भरोसा है, फिर 50-50 वाले प्रश्नों पर सोचें, और बाकी में option E भरें। ध्यान रखें कि 2024 cycle में RSSB ने negative marking हटा दी थी, इसलिए पुराने papers का score आज के pattern से अलग हो सकता है। हर paper हल करते समय उसी साल की instruction sheet देखें।
 
 ## Section-wise Weightage (CET Graduate Level)

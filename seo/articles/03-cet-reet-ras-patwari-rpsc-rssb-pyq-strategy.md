@@ -22,6 +22,8 @@ RSSB/RSMSSB द्वारा आयोजित समान पात्र�
 - **CET Graduation level PYQ:** स्नातक स्तर की परीक्षा में भारतीय राजव्यवस्था, राजस्थान अर्थव्यवस्था और करेंट अफेयर्स का स्तर थोड़ा गहरा होता है, जिसके लिए **CET 2026 Rajasthan GK PYQ** का अभ्यास अनिवार्य है।
 - **ऑनलाइन प्रैक्टिस:** [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet) पर दोनों स्तरों के टेस्ट उपलब्ध हैं।
 
+रोज़ की पढ़ाई का समय बनाने के लिए [रोज़ 10 घंटे पढ़ाई का plan](https://dishapyq.online/news/how-to-study-efficiently-for-10-hours-daily) भी देखें — timetable और 50/10 technique के साथ।
+
 ---
 
 ## RPSC 1st Grade, 2nd Grade, REET Mains और 3rd Grade Teacher परीक्षा रणनीति

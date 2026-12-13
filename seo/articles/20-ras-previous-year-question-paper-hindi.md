@@ -137,4 +137,4 @@ Core PYQ practice ₹0 plan में उपलब्ध है। Disha VIP म
 
 ## निष्कर्ष
 
-RAS previous year paper Hindi में हल करना आपकी तैयारी को अंदाज़ों से निकालकर data पर खड़ा करता है। पहले pattern समझें, फिर 2013–2026 के papers को 4-pass plan से हल करें, और हर test के बाद error log बनाएं। 5वें विकल्प (E) और negative marking की आदत mock tests में ही पक्की करें। जब आप हर हफ़्ते 2 papers और 1 full mock test करेंगे, तो Prelims का डर धीरे-धीरे confidence में बदल जाएगा।
+RAS previous year paper Hindi में हल करना आपकी तैयारी को अंदाज़ों से निकालकर data पर खड़ा करता है। पहले pattern समझें, फिर 2013–2026 के papers को 4-pass plan से हल करें, और हर test के बाद error log बनाएं। 5वें विकल्प (E) और negative marking की आदत mock tests में ही पक्की करें। जब आप हर हफ़्ते 2 papers और 1 full mock test करेंगे, तो Prelims का डर धीरे-धीरे confidence में बदल जाएगा। रोज़ 10 घंटे की effective पढ़ाई का timetable और technique जानने के लिए [10 घंटे पढ़ाई कैसे करें](https://dishapyq.online/news/how-to-study-efficiently-for-10-hours-daily) guide भी पढ़ें।

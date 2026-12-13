@@ -36,6 +36,8 @@ CET की सबसे बड़ी विशेषता इसका **GK-hea
 
 > नोट: प्रश्नों की कुल संख्या, marks योजना और negative marking की पुष्टि हमेशा latest official notification से करें — यहाँ दिया गया ढाँचा पिछले papers के रुझान पर आधारित planning guide है।
 
+CET 2026 cycle की exam date, syllabus और admit card की latest जानकारी के लिए [Rajasthan CET 2026 exam date guide](https://dishapyq.online/news/rajasthan-cet-2026-exam-date-syllabus-admit-card) पढ़ें।
+
 ### GK में सबसे ज़्यादा कहाँ से प्रश्न आते हैं?
 
 पिछले papers के विश्लेषण से राजस्थान GK के निम्न क्षेत्रों में पुनरावृत्ति सबसे ज़्यादा दिखती है:

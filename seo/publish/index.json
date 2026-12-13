@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:06:45.281Z",
+  "generatedAt": "2026-12-13T13:22:08.081Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -7,9 +7,9 @@
       "titleChars": 80,
       "seoTitleChars": 50,
       "descChars": 135,
-      "words": 827,
+      "words": 846,
       "faqs": 3,
-      "htmlBytes": 10964,
+      "htmlBytes": 11240,
       "leftovers": [],
       "imageFile": "01-disha-2020-25th-edition-review.jpg"
     },
@@ -31,9 +31,9 @@
       "titleChars": 75,
       "seoTitleChars": 47,
       "descChars": 143,
-      "words": 586,
+      "words": 609,
       "faqs": 2,
-      "htmlBytes": 9067,
+      "htmlBytes": 9384,
       "leftovers": [],
       "imageFile": "03-cet-reet-ras-pyq-strategy.jpg"
     },
@@ -91,9 +91,9 @@
       "titleChars": 68,
       "seoTitleChars": 48,
       "descChars": 153,
-      "words": 917,
+      "words": 930,
       "faqs": 5,
-      "htmlBytes": 11437,
+      "htmlBytes": 11618,
       "leftovers": [],
       "imageFile": "08-best-pyq-app.jpg"
     },
@@ -151,9 +151,9 @@
       "titleChars": 83,
       "seoTitleChars": 49,
       "descChars": 139,
-      "words": 834,
+      "words": 856,
       "faqs": 5,
-      "htmlBytes": 11134,
+      "htmlBytes": 11400,
       "leftovers": [],
       "imageFile": "13-rajasthan-cet-graduate.jpg"
     },
@@ -235,9 +235,9 @@
       "titleChars": 65,
       "seoTitleChars": 44,
       "descChars": 147,
-      "words": 1212,
+      "words": 1233,
       "faqs": 5,
-      "htmlBytes": 14580,
+      "htmlBytes": 14886,
       "leftovers": [],
       "imageFile": "20-ras-previous-year-papers.jpg"
     },
@@ -271,9 +271,9 @@
       "titleChars": 72,
       "seoTitleChars": 43,
       "descChars": 150,
-      "words": 1085,
+      "words": 1108,
       "faqs": 5,
-      "htmlBytes": 12572,
+      "htmlBytes": 12858,
       "leftovers": [],
       "imageFile": "23-cet-previous-year-paper.jpg"
     },
