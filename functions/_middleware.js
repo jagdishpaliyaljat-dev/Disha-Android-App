@@ -145,7 +145,7 @@ async function serveAsset(context, assetPath) {
       return await env.ASSETS.fetch(assetUrl.toString());
     } catch (err) {
       console.error(`serveAsset failed for ${assetPath}:`, err);
-      return new Response(`serveAsset failed for ${assetPath}: ${err && err.message}`, {
+      return new Response("Failed to load page", {
         status: 500,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });

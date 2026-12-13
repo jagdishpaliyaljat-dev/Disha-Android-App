@@ -147,12 +147,41 @@ registrar nameservers वापस Vercel DNS पर + Pages custom domain ह�
 | R2 (पहले से) | ₹0 (10 GB / 10M reads free tier) |
 | ज़रूरत पड़ी तो Workers Paid | $5/month (~₹450) — Vercel Pro $20/month के बदले |
 
+## 9.5 E2E results (2026-12-13, preview deployment `3bcae434`, workflow run #7)
+
+Browser MCP + endpoint suite se poora test kiya gaya — **32/32 PASS**:
+
+- **App flow (browser):** homepage → Subjects → राजस्थान इतिहास (1,473 questions) →
+  chapter → topic → sub-topic → Practice Mode → MCQ session (timer, 5 options incl. E) →
+  answer select → instant feedback + explanation। Live-tests direct URL, news article
+  direct URL, checkout standalone page — sab render hue।
+- **Bot SEO:** `/` (Googlebot), `/news/<slug>` (WhatsApp) FAQPage JSON-LD के साथ,
+  `/topics`, `/exam/reet`, `/question/<id>` — सब SSR HTML मिले (middleware direct dispatch)।
+- **Endpoints:** sitemap.xml (70 URLs), sb proxy (400 + असली read 200), ai-proxy OPTIONS,
+  indexnow 401, curriculum-sync meta 200, payment-fn OPTIONS — सब pass।
+- **Headers/cache:** CSP + nosniff + frame-options, assets immutable, sw.js must-revalidate।
+- **Redirects:** सारे 301s (dup-slug `-1/-2` समेत)।
+
+रास्ते में मिले और fix हुए issues (सब commits में दर्ज):
+1. wrangler-action pnpm-workspace auto-install fail → runner-only `pnpm add -w wrangler@3.90.0`
+2. Pages project missing (8000007) → ensure-project step
+3. `next({request})` rewrite से query loss + error 1101 → middleware direct handler dispatch
+4. _redirects splat rewrites fire नहीं हुए → middleware SPA fallback (ASSETS)
+5. `.html` shims: ASSETS.fetch + pretty-URL 308 redirect loop ("Too many redirects") →
+   _redirects की .html rewrite lines हटाई गईं, middleware ASSETS string-form से serve करता है
+
+**अभी बाकी (Phase 3 से पहले):**
+- असली login (credential) test — Sign In modal खुलता है, credentials के बिना verify नहीं हुआ
+- AI proxy असली POST test — preview पर `GEMINI_API_KEY`/`OPENROUTER_API_KEY` env vars
+  set नहीं हैं (Phase 3 env step में डालेंगे); OPTIONS preflight pass है
+- Production domain switch (Phase 3) — user decision pending; तब तक production Vercel पर है
+
 ## 10. Checklist
 
-- [ ] Phase 1: GitHub secrets डाले (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
-- [ ] Phase 1: workflow manual run → preview URL live + smoke tests green
-- [ ] Phase 2: bot routing / sitemap / sb proxy / ai-proxy / indexnow tests pass
-- [ ] Phase 2: env vars preview environment में डाले
+- [x] Phase 1: GitHub secrets डाले (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) — 2026-12-13
+- [x] Phase 1: workflow manual run → preview URL live + smoke tests green — run #7 (2026-12-13)
+- [x] Phase 2: bot routing / sitemap / sb proxy / ai-proxy / indexnow tests pass — 32/32 E2E suite
+- [ ] Phase 2: env vars preview environment में डाले (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `INDEXNOW_ADMIN_SECRET` — Phase 3 के साथ)
 - [ ] Phase 3: DNS zone + nameservers + custom domains + www redirect rule
 - [ ] Phase 3: production verify (browser + bot + login + live test + payment-return + PWA)
 - [ ] Phase 4: 2 हफ़्ते analytics निगरानी; Vercel project 30 दिन backup रखें
