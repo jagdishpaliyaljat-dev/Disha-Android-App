@@ -1,5 +1,6 @@
 import * as React from "react";
-import { X, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from "lucide-react";
+import { AdminModalShell } from "./AdminModalShell";
 
 export const SyncConfirmationModal: React.FC<{
   itemCount: number;
@@ -7,30 +8,29 @@ export const SyncConfirmationModal: React.FC<{
   onClose: () => void;
 }> = ({ itemCount, onConfirm, onClose }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-black text-slate-900 dark:text-white">Confirm Sync</h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5"/></button>
-        </div>
-        
-        <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-[20px] border border-blue-200 dark:border-blue-800 space-y-2">
-            <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold">
-                <AlertTriangle className="w-5 h-5"/>
-                <span>Cloud Sync Confirmation</span>
-            </div>
-            <p className="text-xs text-blue-700 dark:text-blue-400">
-                You are about to synchronize <strong className="font-black">{itemCount}</strong> records to Supabase PostgreSQL cloud database.
-            </p>
+    <AdminModalShell open onClose={onClose} title="Confirm Sync" size="sm" noPadding>
+      <div className="px-5 sm:px-6 py-5 space-y-4">
+        <div className="p-4 bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 rounded-[20px] border border-[#7045D8]/20 dark:border-[#A78BFA]/20 space-y-2">
+          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-bold text-sm">
+            <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span>Cloud Sync Confirmation</span>
+          </div>
+          <p className="text-xs admin-text-2 leading-relaxed">
+            You are about to synchronize <strong className="font-black admin-text-1">{itemCount}</strong>{" "}
+            records to Supabase PostgreSQL cloud database.
+          </p>
         </div>
 
-        <button 
-            onClick={onConfirm}
-            className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl font-black text-sm transition-ui active:scale-95"
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="w-full min-h-[44px] py-3 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.98] text-white rounded-2xl font-black text-sm transition-ui cursor-pointer admin-focus shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)]"
         >
-            Proceed with Sync
+          Proceed with Sync
         </button>
       </div>
-    </div>
+    </AdminModalShell>
   );
 };
+
+export default SyncConfirmationModal;

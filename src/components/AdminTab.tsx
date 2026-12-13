@@ -1732,32 +1732,21 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {activePillar === "tests" && isActivePillarAllowed && (
               <div className="space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs self-start">
-                    <button
-                      onClick={() => setSubTabTests("mock")}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                        subTabTests === "mock"
-                          ? "bg-[#7045D8] text-white shadow-xs"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                      }`}
-                    >
-                      <Timer className="w-3.5 h-3.5" />
-                      <span>Mocks, PYQ &amp; Coaching</span>
-                    </button>
-
-                    <button
-                      onClick={() => setSubTabTests("battle")}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                        subTabTests === "battle"
-                          ? "bg-[#7045D8] text-white shadow-xs"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                      }`}
-                    >
-                      <Swords className="w-3.5 h-3.5" />
-                      <span>Live Battle Arena</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    </button>
-                  </div>
+                  <AdminSegmentedControl
+                    ariaLabel="Tests tabs"
+                    className="self-start"
+                    options={[
+                      { id: "mock", label: "Mocks, PYQ & Coaching", icon: Timer },
+                      {
+                        id: "battle",
+                        label: "Live Battle Arena",
+                        icon: Swords,
+                        badge: <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />,
+                      },
+                    ]}
+                    value={subTabTests}
+                    onChange={(id) => setSubTabTests(id as typeof subTabTests)}
+                  />
                 </div>
 
                 {subTabTests === "battle" ? (
@@ -1862,37 +1851,21 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "editorial" && isActivePillarAllowed && (
               <div className="space-y-4">
-                <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "news", label: "Articles", icon: Newspaper, allowed: rbacPermissions.canViewContent },
-                    { id: "current_affairs", label: "Current Affairs", icon: CalendarClock, allowed: rbacPermissions.canViewContent },
-                    { id: "banners", label: "Banners", icon: ImageIcon, allowed: rbacPermissions.canViewContent },
-                    { id: "directory", label: "Students", icon: Users, allowed: rbacPermissions.canViewUsers },
-                    { id: "doubts", label: "Doubts", icon: HelpCircle, allowed: rbacPermissions.canViewSupport },
-                    { id: "notifications", label: "Alerts", icon: Bell, allowed: rbacPermissions.canSendBroadcasts },
-                    { id: "messages", label: "Inbox", icon: Mail, allowed: rbacPermissions.canViewSupport }
-                  ]
-                    .filter((tab) => tab.allowed)
-                    .map((tab) => {
-                      const Icon = tab.icon;
-                      const isActive = subTabEditorial === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setSubTabEditorial(tab.id as any)}
-                          className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
-                            isActive
-                              ? "bg-[#7045D8] text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">{tab.label}</span>
-                        </button>
-                      );
-                    })}
-                </div>
+                <AdminSegmentedControl
+                  ariaLabel="Editorial tabs"
+                  compact
+                  options={[
+                    ...(rbacPermissions.canViewContent ? [{ id: "news", label: "Articles", icon: Newspaper }] : []),
+                    ...(rbacPermissions.canViewContent ? [{ id: "current_affairs", label: "Current Affairs", icon: CalendarClock }] : []),
+                    ...(rbacPermissions.canViewContent ? [{ id: "banners", label: "Banners", icon: ImageIcon }] : []),
+                    ...(rbacPermissions.canViewUsers ? [{ id: "directory", label: "Students", icon: Users }] : []),
+                    ...(rbacPermissions.canViewSupport ? [{ id: "doubts", label: "Doubts", icon: HelpCircle }] : []),
+                    ...(rbacPermissions.canSendBroadcasts ? [{ id: "notifications", label: "Alerts", icon: Bell }] : []),
+                    ...(rbacPermissions.canViewSupport ? [{ id: "messages", label: "Inbox", icon: Mail }] : []),
+                  ]}
+                  value={subTabEditorial}
+                  onChange={(id) => setSubTabEditorial(id as typeof subTabEditorial)}
+                />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..." />}>
                   {subTabEditorial === "news" && rbacPermissions.canViewContent && (

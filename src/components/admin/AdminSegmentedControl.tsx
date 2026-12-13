@@ -6,6 +6,8 @@ export interface AdminSegmentedOption<T extends string = string> {
   id: T;
   label: string;
   icon?: React.ElementType;
+  /** Optional trailing badge (e.g. live pulse dot). */
+  badge?: React.ReactNode;
 }
 
 interface AdminSegmentedControlProps<T extends string = string> {
@@ -70,6 +72,7 @@ export const AdminSegmentedControl = <T extends string = string>({
             )}
             {Icon && <Icon className="w-4 h-4 shrink-0 relative z-10" aria-hidden="true" />}
             <span className="relative z-10 truncate">{compact ? "" : opt.label}</span>
+            {opt.badge && <span className="relative z-10 shrink-0 flex items-center">{opt.badge}</span>}
             {compact && <span className="sr-only">{opt.label}</span>}
           </button>
         );

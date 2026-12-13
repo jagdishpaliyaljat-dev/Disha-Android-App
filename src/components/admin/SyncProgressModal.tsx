@@ -1,5 +1,6 @@
 import * as React from "react";
-import { X, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
+import { AdminModalShell } from "./AdminModalShell";
 
 export interface SyncProgressState {
   status: "idle" | "validating" | "syncing" | "success" | "partial_success" | "error";
@@ -25,66 +26,90 @@ export const SyncProgressModal: React.FC<{
 }> = ({ progress, onClose }) => {
   if (!progress) return null;
 
-  const isFinished = progress.status === 'success' || progress.status === 'partial_success' || progress.status === 'error';
+  const isFinished =
+    progress.status === "success" ||
+    progress.status === "partial_success" ||
+    progress.status === "error";
+  const pct = Math.max(0, Math.min(100, progress.progressPercentage));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-6 w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <RefreshCw className={`w-4 h-4 text-blue-600 ${!isFinished ? 'animate-spin' : ''}`} />
-            Cloud Data Sync
-          </h3>
-          <button onClick={onClose} className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400">
-            <X className="w-5 h-5"/>
-          </button>
-        </div>
-
+    <AdminModalShell open onClose={onClose} title="Cloud Data Sync" size="md" noPadding>
+      <div className="px-5 sm:px-6 py-5 space-y-4">
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span className="truncate pr-2">{progress.currentStatusMessage}</span>
-            <span>{progress.progressPercentage}%</span>
+          <div className="flex justify-between items-center text-xs font-bold admin-text-2">
+            <span className="truncate pr-2 flex items-center gap-2 min-w-0">
+              <RefreshCw
+                className={`w-3.5 h-3.5 shrink-0 text-[#7045D8] dark:text-[#A78BFA] ${
+                  !isFinished ? "animate-spin" : ""
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{progress.currentStatusMessage}</span>
+            </span>
+            <span className="tabular-nums shrink-0" aria-live="polite">
+              {pct}%
+            </span>
           </div>
-          <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div 
-              className={`h-full transition-ui duration-300 ${
-                progress.status === 'error' ? 'bg-rose-500' : progress.status === 'success' ? 'bg-emerald-500' : 'bg-[#7045D8]'
-              }`} 
-              style={{ width: `${progress.progressPercentage}%` }}
+          {/* Determinate bar via scaleX transform (compositor-only, no layout anim) */}
+          <div
+            className="w-full h-2.5 admin-subtle rounded-full overflow-hidden"
+            role="progressbar"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Sync progress"
+          >
+            <div
+              className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out ${
+                progress.status === "error"
+                  ? "bg-rose-500"
+                  : progress.status === "success"
+                    ? "bg-emerald-500"
+                    : "bg-gradient-to-r from-[#7045D8] to-[#A78BFA]"
+              }`}
+              style={{ transform: `scaleX(${pct / 100})` }}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
-          <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-            <p className="text-slate-400">Uploaded</p>
-            <p className="text-sm font-black text-emerald-600">{progress.uploadedRecords}</p>
+          <div className="p-2.5 rounded-xl admin-subtle">
+            <p className="admin-text-3">Uploaded</p>
+            <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+              {progress.uploadedRecords.toLocaleString("en-IN")}
+            </p>
           </div>
-          <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-            <p className="text-slate-400">Failed</p>
-            <p className="text-sm font-black text-rose-600">{progress.failedRecords}</p>
+          <div className="p-2.5 rounded-xl admin-subtle">
+            <p className="admin-text-3">Failed</p>
+            <p className="text-sm font-black text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">
+              {progress.failedRecords.toLocaleString("en-IN")}
+            </p>
           </div>
-          <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-            <p className="text-slate-400">Total</p>
-            <p className="text-sm font-black text-slate-800 dark:text-slate-200">{progress.totalRecords}</p>
+          <div className="p-2.5 rounded-xl admin-subtle">
+            <p className="admin-text-3">Total</p>
+            <p className="text-sm font-black admin-text-1 tabular-nums mt-0.5">
+              {progress.totalRecords.toLocaleString("en-IN")}
+            </p>
           </div>
         </div>
 
-        {progress.status === 'success' && (
-          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 rounded-[20px] flex items-center gap-3 font-bold text-xs">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600"/>
+        {progress.status === "success" && (
+          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 rounded-[20px] flex items-center gap-3 font-bold text-xs border border-emerald-200/70 dark:border-emerald-900/40">
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <span>All records synchronized successfully with Supabase Cloud Database!</span>
           </div>
         )}
-        
-        {(progress.status === 'error' || progress.status === 'partial_success') && (
-          <div className="p-4 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-300 rounded-[20px] space-y-2 text-xs">
-            <div className="flex items-center gap-2 font-black text-rose-600">
-              <AlertTriangle className="w-5 h-5 shrink-0"/>
-              <span>{progress.status === 'error' ? 'Sync Encountered Issues' : 'Partial Sync Complete'}</span>
+
+        {(progress.status === "error" || progress.status === "partial_success") && (
+          <div className="p-4 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-300 rounded-[20px] space-y-2 text-xs border border-rose-200/70 dark:border-rose-900/40">
+            <div className="flex items-center gap-2 font-black text-rose-600 dark:text-rose-400">
+              <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>
+                {progress.status === "error" ? "Sync Encountered Issues" : "Partial Sync Complete"}
+              </span>
             </div>
             {progress.errorDetails && progress.errorDetails.length > 0 && (
-              <ul className="list-disc pl-5 space-y-1 font-mono text-[11px] text-rose-700 dark:text-rose-400 max-h-28 overflow-y-auto">
+              <ul className="list-disc pl-5 space-y-1 font-mono text-[11px] text-rose-700 dark:text-rose-400 max-h-28 overflow-y-auto admin-scroll">
                 {progress.errorDetails.slice(0, 5).map((err, i) => (
                   <li key={i}>{err}</li>
                 ))}
@@ -95,13 +120,16 @@ export const SyncProgressModal: React.FC<{
 
         {isFinished && (
           <button
+            type="button"
             onClick={onClose}
-            className="w-full py-3 bg-slate-900 dark:bg-slate-800 text-white rounded-2xl font-bold text-xs uppercase tracking-wider active:scale-95 transition-ui"
+            className="w-full min-h-[44px] py-3 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.98] text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-ui cursor-pointer admin-focus shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)]"
           >
             Done
           </button>
         )}
       </div>
-    </div>
+    </AdminModalShell>
   );
 };
+
+export default SyncProgressModal;

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AlertCircle, Inbox } from "lucide-react";
+import { AdminAnimatedNumber } from "../AdminAnimatedNumber";
 
 export type AnalyticsTone = "purple" | "emerald" | "amber" | "rose" | "blue" | "slate";
 
@@ -77,11 +78,13 @@ export const AnalyticsCard: React.FC<{
 export const AnalyticsKpiCard: React.FC<{
   label: string;
   value: React.ReactNode;
+  /** When provided (non-null), renders a spring-animated counter instead of `value`. */
+  numericValue?: number | null;
   hint?: React.ReactNode;
   icon: React.ElementType;
   tone?: AnalyticsTone;
   onClick?: () => void;
-}> = ({ label, value, hint, icon: Icon, tone = "purple", onClick }) => {
+}> = ({ label, value, numericValue, hint, icon: Icon, tone = "purple", onClick }) => {
   const content = (
     <>
       <div className="flex items-start justify-between gap-2">
@@ -90,7 +93,7 @@ export const AnalyticsKpiCard: React.FC<{
             {label}
           </p>
           <p className={`mt-1 text-2xl font-black tabular-nums tracking-tight ${TONE_VALUE[tone]}`}>
-            {value}
+            {numericValue != null ? <AdminAnimatedNumber value={numericValue} /> : value}
           </p>
         </div>
         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${TONE_CHIP[tone]}`}>
@@ -134,8 +137,8 @@ export const AnalyticsProgressBar: React.FC<{
     className={`h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#241D48] ${className}`}
   >
     <div
-      className={`h-full rounded-full transition-ui duration-500 ${colorClass || TONE_BAR[tone]}`}
-      style={{ width: `${clampPercent(value)}%` }}
+      className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${colorClass || TONE_BAR[tone]}`}
+      style={{ transform: `scaleX(${clampPercent(value) / 100})` }}
     />
   </div>
 );

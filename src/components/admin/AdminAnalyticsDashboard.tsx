@@ -745,21 +745,24 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <AnalyticsKpiCard
               label="Registered Students"
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_students)}
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_students) || 0}
+value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_students)}
               hint="Student profiles"
               icon={Users}
               tone="purple"
             />
             <AnalyticsKpiCard
               label="Active (24h)"
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.active_24h)}
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.active_24h) || 0}
+value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.active_24h)}
               hint="Opened the app in the last 24 hours"
               icon={Activity}
               tone="emerald"
             />
             <AnalyticsKpiCard
               label="Attempts Today"
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.today_attempts)}
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.today_attempts) || 0}
+value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.today_attempts)}
               hint={`${safePercent(
                 Number(telemetry?.today_attempts) || 0,
                 Number(telemetry?.total_attempts) || 0
@@ -769,14 +772,16 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             />
             <AnalyticsKpiCard
               label="Total Attempts"
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_attempts)}
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_attempts) || 0}
+value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_attempts)}
               hint="Practice and test submissions"
               icon={TrendingUp}
               tone="blue"
             />
             <AnalyticsKpiCard
               label="Question Bank"
-              value={
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_questions) || 0}
+value={
                 telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_questions)
               }
               hint={`${formatCount(telemetry?.total_subjects)} subjects · ${formatCount(
@@ -787,7 +792,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             />
             <AnalyticsKpiCard
               label="Pending Reports"
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_reports)}
+              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_reports) || 0}
+value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_reports)}
               hint="Student objections awaiting review"
               icon={AlertCircle}
               tone={needsAttention ? "rose" : "emerald"}
