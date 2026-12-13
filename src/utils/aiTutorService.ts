@@ -528,6 +528,8 @@ export function formatFriendlyAIError(err: any): {
 
   if (
     lower.includes("ai gateway") ||
+    lower.includes("aborterror") ||
+    lower.includes("request aborted") ||
     lower.includes("signal timed out") ||
     lower.includes("upstream ai") ||
     lower.includes("gemini timed out") ||

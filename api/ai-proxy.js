@@ -49,7 +49,8 @@ function isUserRateLimited(userKey) {
 
 export default async function handler(req, res) {
   const origin = String(req.headers?.origin || '').trim();
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://dishapyq.online';
+  const isAllowedOrigin = ALLOWED_ORIGINS.has(origin) || /^https:\/\/disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/.test(origin);
+  const allowOrigin = isAllowedOrigin ? origin : 'https://dishapyq.online';
   res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
