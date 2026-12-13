@@ -39,14 +39,15 @@ jobs:
         #   baseline checks), ai-mcq-json-import-spec (one live-commit test;
         #   its offline import coverage overlaps other import suites here).
         # Run those locally against a reachable network instead.
-        # Sequential (--fileParallelism=false, mirroring `pnpm test`) +
-        # DISHA_DISABLE_SB_PROXY=1: parallel workers + the /sb proxy
-        # failover caused sticky-proxy 522 timeouts on the first full run.
+        # DISHA_DISABLE_SB_PROXY=1 keeps every request direct (no sticky
+        # /sb-proxy failover → no 522 cascades). maxWorkers=2 bounds CPU
+        # contention without the 50-min sequential-isolate crawl observed
+        # on 2026-12-13 (run 49091851059, cancelled).
         env:
           DISHA_DISABLE_SB_PROXY: "1"
         run: >
           npx vitest run
-          --fileParallelism=false
+          --maxWorkers=2
           --exclude "**/login-system.test.ts"
           --exclude "**/phase8*"
           --exclude "**/final-*.test.ts"
