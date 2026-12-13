@@ -1059,24 +1059,30 @@ Deno.serve(async (req: Request) => {
       rotPolicy = cachedKeyPool.policy;
       rotRrIndex = cachedKeyPool.rrIndex;
     } else {
-      const dbPoolResult = await withSoftTimeout(
-        Promise.all([
-          adminClient
-            .from("admin_ai_keys")
-            .select("*")
-            .eq("enabled", true)
-            .order("priority", { ascending: true }),
-          adminClient
-            .from("admin_ai_rotation_settings")
-            .select("policy, rr_index")
-            .eq("id", "default")
-            .maybeSingle(),
-        ]).then(([kRes, rRes]) => ({ keys: kRes?.data || null, rot: rRes?.data || null })),
-        4_000,
-        null
-      );
+      const fetchKeyPoolOnce = async () => {
+        return await withSoftTimeout(
+          Promise.all([
+            adminClient
+              .from("admin_ai_keys")
+              .select("*")
+              .eq("enabled", true)
+              .order("priority", { ascending: true }),
+            adminClient
+              .from("admin_ai_rotation_settings")
+              .select("policy, rr_index")
+              .eq("id", "default")
+              .maybeSingle(),
+          ]).then(([kRes, rRes]) => ({ keys: kRes?.data || null, rot: rRes?.data || null })),
+          10_000,
+          null
+        );
+      };
+      let dbPoolResult = await fetchKeyPoolOnce();
+      if (!dbPoolResult || !Array.isArray(dbPoolResult.keys) || dbPoolResult.keys.length === 0) {
+        dbPoolResult = await fetchKeyPoolOnce();
+      }
 
-      if (dbPoolResult && Array.isArray(dbPoolResult.keys)) {
+      if (dbPoolResult && Array.isArray(dbPoolResult.keys) && dbPoolResult.keys.length > 0) {
         keys = dbPoolResult.keys;
         rotPolicy = String(dbPoolResult.rot?.policy || "priority_failover");
         rotRrIndex = Number(dbPoolResult.rot?.rr_index || 0) || 0;
