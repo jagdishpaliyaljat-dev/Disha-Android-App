@@ -94,7 +94,9 @@
 
 **Deploy (क्रम से):**
 1. **Commit + push** सारे changes (95 files, +1567/−3812) → GitHub CI पर full offline suite + builds green confirm करो (~5–10 min)।
-2. **Migrations apply करो:** `supabase/migrations/20261213_profiles_update_rls_owner_only.sql` और `20261213_current_affairs_mcq_rls.sql` — `supabase db push` या SQL Editor में चलाओ। बिना इसके P1-1/CA-RLS prod पर लागू नहीं होंगे (code-lock ने सिर्फ़ repo में seal किया है)।
+2. ~~**Migrations apply करो**~~ ✅ **हो गया (2026-12-13, Supabase MCP से apply + live verify):**
+   - `profiles_update_rls_owner_only` apply हुआ; live probe: cross-user UPDATE = **0 rows** (blocked), own-row UPDATE = **1 row** (legit flow सही) — दोनों probes transaction rollback में थे, कोई data नहीं बदला
+   - `current_affairs_mcq_rls` apply हुआ; anon role से unpublished MCQs visible = **0** (DB में CA content अभी 0 rows है — admin publish करेगा तो published chain policy से दिखेगा)
 3. **Keystore rotate करो** (ऊपर P1-4 वाला step) — Play Console + `SIGNING_KEYSTORE_BASE64` secret update।
 4. Network restore होने पर local पर live suites एक बार फिर चला लो (`login-system`, `phase8*`, `final-*`) — या CI के excluded list से निकालकर देखो।
 
