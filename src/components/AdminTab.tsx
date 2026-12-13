@@ -27,7 +27,7 @@ import {
 import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
 import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
-import { motionTokens, safeEnterExit } from "../lib/motion-tokens";
+import { motionTokens, safeEnterExit, springs } from "../lib/motion-tokens";
 import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
@@ -2023,30 +2023,23 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   {/* 1. App & Features */}
                   {subTabSystem === "features" && rbacPermissions.canViewAppSettings && (
                     <div className="space-y-4">
-                      <div className="flex flex-wrap gap-1.5 p-1.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
-                        {[
-                          { id: "config_center", label: "Config Center", allowed: true },
-                          { id: "features", label: "Features", allowed: rbacPermissions.canEditAppSettings },
-                          { id: "ads", label: "AdMob", allowed: rbacPermissions.canEditAppSettings },
-                          { id: "pdf", label: "PDF", allowed: rbacPermissions.canEditAppSettings },
-                          { id: "config", label: "Version", allowed: rbacPermissions.canEditAppSettings },
-                        ]
-                          .filter((item) => item.allowed)
-                          .map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setFeatureOrConfig(item.id as any)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                              featureOrConfig === item.id
-                                ? "bg-[#7045D8] text-white shadow-xs"
-                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
+                      <AdminSegmentedControl
+                        ariaLabel="App settings tabs"
+                        wrap
+                        options={[
+                          { id: "config_center", label: "Config Center" },
+                          ...(rbacPermissions.canEditAppSettings
+                            ? [
+                                { id: "features", label: "Features" },
+                                { id: "ads", label: "AdMob" },
+                                { id: "pdf", label: "PDF" },
+                                { id: "config", label: "Version" },
+                              ]
+                            : []),
+                        ]}
+                        value={featureOrConfig}
+                        onChange={(id) => setFeatureOrConfig(id as typeof featureOrConfig)}
+                      />
 
                       {featureOrConfig === "config_center" && (
                         <AppConfigurationHub
@@ -2072,30 +2065,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   {/* 3. Staff & Ranks */}
                   {subTabSystem === "staff" && rbacPermissions.canViewStaffSection && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] max-w-xs">
-                        <button
-                          type="button"
-                          onClick={() => setStaffOrLeaderboard("staff")}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                            staffOrLeaderboard === "staff"
-                              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
-                              : "text-slate-600 dark:text-slate-400"
-                          }`}
-                        >
-                          Staff &amp; RBAC
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setStaffOrLeaderboard("leaderboard")}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                            staffOrLeaderboard === "leaderboard"
-                              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
-                              : "text-slate-600 dark:text-slate-400"
-                          }`}
-                        >
-                          Leaderboard
-                        </button>
-                      </div>
+                      <AdminSegmentedControl
+                        ariaLabel="Staff or leaderboard"
+                        className="max-w-xs"
+                        options={[
+                          { id: "staff", label: "Staff & RBAC" },
+                          { id: "leaderboard", label: "Leaderboard" },
+                        ]}
+                        value={staffOrLeaderboard}
+                        onChange={(id) => setStaffOrLeaderboard(id as typeof staffOrLeaderboard)}
+                      />
 
                       {staffOrLeaderboard === "staff" ? (
                         <StaffManagementSection currentUserProfile={props.userProfile} />
@@ -2338,20 +2317,28 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   onClick={() => handleSelectPillar(pillar.id)}
                   aria-label={pillar.title}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-ui duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`group relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     isActive
-                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16 text-[#7045D8] dark:text-[#C4B5FD]"
+                      ? "text-[#7045D8] dark:text-[#C4B5FD]"
                       : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="admin-mobile-nav-pill"
+                      transition={springs.snappy}
+                      className="absolute inset-0 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/16"
+                      aria-hidden="true"
+                    />
+                  )}
                   <span
-                    className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity ${
+                    className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
                       isActive ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]" : "opacity-0"
                     }`}
                     aria-hidden="true"
                   />
-                  <Icon className="w-[20px] h-[20px]" strokeWidth={isActive ? 2 : 1.7} />
-                  <span className={`text-[10px] leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
+                  <Icon className="w-[20px] h-[20px] relative z-10" strokeWidth={isActive ? 2 : 1.7} />
+                  <span className={`relative z-10 text-[10px] leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
                     {pillar.shortTitle}
                   </span>
                 </button>
@@ -2363,26 +2350,34 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open full admin menu"
               aria-expanded={isSidebarOpen}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-ui duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
-                  ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16 text-[#7045D8] dark:text-[#C4B5FD]"
+                  ? "text-[#7045D8] dark:text-[#C4B5FD]"
                   : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
               }`}
             >
+              {(isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)) && (
+                <motion.span
+                  layoutId="admin-mobile-nav-pill"
+                  transition={springs.snappy}
+                  className="absolute inset-0 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/16"
+                  aria-hidden="true"
+                />
+              )}
               <span
-                className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity ${
+                className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
                   isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
                     ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]"
                     : "opacity-0"
                 }`}
                 aria-hidden="true"
               />
-              <span className="relative flex h-5 w-5 flex-col items-start justify-center gap-[3px]" aria-hidden="true">
+              <span className="relative z-10 flex h-5 w-5 flex-col items-start justify-center gap-[3px]" aria-hidden="true">
                 <span className="h-[1.75px] w-[16px] rounded-full bg-current" />
                 <span className="h-[1.75px] w-[11px] rounded-full bg-current/75" />
                 <span className="h-[1.75px] w-[14px] rounded-full bg-current/55" />
               </span>
-              <span className={`text-[10px] leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
+              <span className={`relative z-10 text-[10px] leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
             </button>
           </div>
         </div>

@@ -18,6 +18,8 @@ interface AdminSegmentedControlProps<T extends string = string> {
   className?: string;
   /** Compact = icon-sized buttons (theme toggle, dense toolbars). */
   compact?: boolean;
+  /** Wrap mode = variable-width pills that wrap (filter-chip style bars). */
+  wrap?: boolean;
 }
 
 /**
@@ -32,6 +34,7 @@ export const AdminSegmentedControl = <T extends string = string>({
   ariaLabel,
   className = "",
   compact = false,
+  wrap = false,
 }: AdminSegmentedControlProps<T>) => {
   const rawId = React.useId();
   const pillId = `admin-seg-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -40,7 +43,9 @@ export const AdminSegmentedControl = <T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`grid auto-cols-fr grid-flow-col gap-1 p-1 rounded-2xl admin-surface admin-shadow-card ${className}`}
+      className={`${
+        wrap ? "flex flex-wrap gap-1.5 p-1.5 rounded-[20px]" : "grid auto-cols-fr grid-flow-col gap-1 p-1 rounded-2xl"
+      } admin-surface admin-shadow-card ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -55,7 +60,7 @@ export const AdminSegmentedControl = <T extends string = string>({
             title={opt.label}
             aria-label={opt.label}
             className={`relative flex items-center justify-center gap-1.5 rounded-xl font-bold cursor-pointer admin-focus transition-colors duration-150 ${
-              compact ? "min-h-[36px] px-2 text-[11px]" : "min-h-[40px] px-3 text-xs"
+              wrap ? "shrink-0 min-h-[36px] px-3.5 text-xs" : compact ? "min-h-[36px] px-2 text-[11px]" : "min-h-[40px] px-3 text-xs"
             } ${
               active
                 ? "text-white"
