@@ -1202,13 +1202,26 @@ export default async function handler(req, res) {
     ? article.faqs.filter((f) => f && (f.question || f.q) && (f.answer || f.a))
     : [];
   if (isFound && articleFaqs.length > 0) {
+    // GSC maps these Question/Answer entities into its Q&A report and flags
+    // missing author/datePublished/upvoteCount (non-critical but fixable):
+    // mirror the article's own author and publish date on both entities.
+    const faqAuthor = { "@type": "Person", name: article?.author_name || "DishaPYQ Editorial Team" };
+    const faqDate = article?.published_at || null;
     articleSchemas.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: articleFaqs.map((f) => ({
         "@type": "Question",
         name: f.question || f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.answer || f.a },
+        ...(faqDate ? { datePublished: faqDate } : {}),
+        author: faqAuthor,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer || f.a,
+          author: faqAuthor,
+          ...(faqDate ? { datePublished: faqDate } : {}),
+          upvoteCount: 0,
+        },
       })),
     });
   }

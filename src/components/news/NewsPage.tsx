@@ -314,15 +314,24 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           }
 
           if (effectiveFaqs.length > 0) {
+            // Mirror the prerendered schema: GSC's Q&A report expects
+            // author/datePublished/upvoteCount on Question/Answer entities.
+            const faqAuthor = { "@type": "Person", name: art.authorName || "DishaPYQ Editorial Team" };
+            const faqDate = art.publishedAt || art.createdAt || null;
             jsonLdSchemas.push({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               mainEntity: effectiveFaqs.map((f) => ({
                 "@type": "Question",
                 name: f.question,
+                ...(faqDate ? { datePublished: faqDate } : {}),
+                author: faqAuthor,
                 acceptedAnswer: {
                   "@type": "Answer",
                   text: f.answer,
+                  author: faqAuthor,
+                  ...(faqDate ? { datePublished: faqDate } : {}),
+                  upvoteCount: 0,
                 },
               })),
             });
