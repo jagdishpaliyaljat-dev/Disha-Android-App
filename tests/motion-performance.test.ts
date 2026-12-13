@@ -66,6 +66,24 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     expect(src).toContain("bg-white/95");
   });
 
+  it("always-visible floating AI button does not run an infinite blur pulse", () => {
+    const src = read("src/components/FloatingAIAssistant.tsx");
+    expect(src).not.toContain("repeat: Infinity");
+    expect(src).not.toContain("backdrop-blur");
+    expect(src).not.toContain("blur-xs");
+  });
+
+  it("empty-state float pauses while offscreen", () => {
+    const src = read("src/components/ui/AppEmptyState.tsx");
+    expect(src).toContain("useInView");
+    expect(src).toContain("repeat: isInView ? Infinity : 0");
+  });
+
+  it("confetti sunburst does not rotate a heavily blurred layer", () => {
+    const src = read("src/components/MotionConfettiCelebration.tsx");
+    expect(src).not.toContain("blur-2xl");
+  });
+
   it("motion audit script and report are present", () => {
     expect(fs.existsSync(path.join(ROOT, "scripts/motion_audit.mjs"))).toBe(true);
     const report = read("MOTION_AUDIT_2026-12-13.md");

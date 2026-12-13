@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { AppButton } from "./AppButton";
 
 export interface AppEmptyStateProps {
@@ -19,8 +19,11 @@ export const AppEmptyState: React.FC<AppEmptyStateProps> = ({
   onAction,
   className = "",
 }) => {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const isInView = useInView(rootRef, { amount: 0.2 });
   return (
     <motion.div
+      ref={rootRef}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
@@ -28,7 +31,7 @@ export const AppEmptyState: React.FC<AppEmptyStateProps> = ({
     >
       <motion.div
         animate={{ y: [0, -5, 0] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 2.8, repeat: isInView ? Infinity : 0, ease: "easeInOut" }}
         className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-3.5 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 shadow-xs"
       >
         <Icon className="w-7 h-7 sm:w-8 sm:h-8" />

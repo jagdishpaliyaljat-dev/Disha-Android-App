@@ -362,7 +362,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
             className="absolute top-8 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 pointer-events-none opacity-20 dark:opacity-30"
           >
-            <div className="w-full h-full rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-600 blur-2xl" />
+            <div className="w-full h-full rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-600" />
           </motion.div>
 
           {/* Top Close Button */}
