@@ -506,12 +506,12 @@
     "src/components/WrongTab.tsx": "443b040ed4f9a9006cde1630794c06aca78e124e1b2e5f27ebaa6b6e1ed04edf",
     "src/components/admin/AIApiManagementSection.tsx": "6a4d461603cf1f27c498296956d51554d7fea064c88f648e4754f5876f763af3",
     "src/components/admin/AdminAdMobControlSection.tsx": "9cb0ea80dea1daf999be7e30fc8e98fe6ca309e969e5f5e02c6fedfe089d3565",
-    "src/components/admin/AdminAnalyticsDashboard.tsx": "a06b1733478a4c7a707719387b79bf0e518be7602bb7478e0cd4d60eee2c46fe",
+    "src/components/admin/AdminAnalyticsDashboard.tsx": "1af1083587ce8503cb7837f66e9ecb7154769a734b7f983ccc58c47172200a6f",
     "src/components/admin/AdminAnimatedNumber.tsx": "ade678e71677154791b193b5782b233c05205d199f8db4fb759e2f249cebc6ef",
     "src/components/admin/AdminBannerManagementSection.tsx": "4159f9298389ddea0bec7ef4ea1a648a5d4f7f22febaa9e8bbc7ebf19fc5a086",
     "src/components/admin/AdminCard.tsx": "798d521b8728bd8226378ea94c32459de4f9b5dbfbb6a15ca7b8ef7754ba5d8a",
     "src/components/admin/AdminCurrentAffairsSection.tsx": "3d5377de5fa6194117456a310c63fb065612c3c87b472a67381ab9375d8c866a",
-    "src/components/admin/AdminDashboardSection.tsx": "ecf9f0ab029103b2a1fb2b8d7aef85a8946783c677418533f12d7d707c55506d",
+    "src/components/admin/AdminDashboardSection.tsx": "9540e282aab9f7f19e0989b6a60eca3033b24e974c764bf01479e13f421cbc58",
     "src/components/admin/AdminDiagnosticsSection.tsx": "4639769ca735e37d5334ffc2244eb8ada886efa4140826e91499e0e4de953e5f",
     "src/components/admin/AdminErrorBoundary.tsx": "f19b6d3addc84287efb2fcd0026ce4502eb3f1e1ff4abb67a2396062aaf4457c",
     "src/components/admin/AdminFeatureAccessSection.tsx": "291d03cc0797475b4e3697bc304f569278d24cd0925dcc75fa898d576150e995",
@@ -1135,7 +1135,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T16:58:53.911Z",
+  "lastSealedAt": "2026-12-13T17:01:24.939Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

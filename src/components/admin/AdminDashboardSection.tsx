@@ -23,7 +23,7 @@ import { springs, motionGate } from "../../lib/motion-tokens";
 import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
 import { RecentActivityWidget } from "./RecentActivityWidget";
 import { DatabaseStatusWidget, DatabaseInventoryCounts } from "./DatabaseStatusWidget";
-import { ContentLoader } from "../ui/LoadingScreen";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { getTotalDisplayCount } from "../../utils/questionsStorage";
 import {
   getAIUsageSummary,
@@ -359,11 +359,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
             <div className="p-2 sm:p-3">
               {loading ? (
-                <ContentLoader
-                  message="Loading students"
-                  minHeight="min-h-[140px]"
-                  size="sm"
-                />
+                <ListRowSkeleton count={5} />
               ) : recentUsers.length === 0 ? (
                 <div className="py-12 text-center">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-400 flex items-center justify-center mx-auto">

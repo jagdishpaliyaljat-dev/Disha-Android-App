@@ -15,7 +15,6 @@ import {
   Globe,
   GraduationCap,
   Lightbulb,
-  Loader2,
   MapPin,
   RefreshCw,
   Search,
@@ -31,6 +30,7 @@ import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { Subject } from "../../types";
 import { getCombinedSubjects, loadUserQuestionsStore } from "../../utils/questionsStorage";
 import { SubjectTopicAccuracyHeatmap } from "./SubjectTopicAccuracyHeatmap";
+import { ChartSkeleton, ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { AdminUserActivitySection } from "./AdminUserActivitySection";
 import {
   AnalyticsCard,
@@ -933,9 +933,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             }
           >
             {trafficLoading && !siteTraffic ? (
-              <div className="flex h-40 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-[#7045D8]" />
-              </div>
+              <ChartSkeleton bars={12} className="!border-0 !shadow-none !p-0 !rounded-none !bg-transparent" />
             ) : dailyTrend.length === 0 ? (
               <AnalyticsEmptyState
                 icon={BarChart3}
@@ -1371,9 +1369,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               />
             )}
             {subjectsLoading || (!subjectAnalytics && !subjectsError) ? (
-              <div className="flex h-24 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-[#7045D8]" />
-              </div>
+              <ListRowSkeleton count={4} />
             ) : subjectPerformance.length === 0 ? (
               <AnalyticsEmptyState
                 icon={GraduationCap}
