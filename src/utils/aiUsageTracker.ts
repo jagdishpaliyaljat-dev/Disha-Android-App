@@ -16,7 +16,9 @@ export interface AIUsageRecord {
   inputTokens: number;
   outputTokens: number;
   totalTokens: number;
-  latencyMs: number;
+  latencyMs: number | null;
+  firstTokenMs?: number | null;
+  attempts?: number | null;
   status: "success" | "error";
   errorMessage?: string;
   promptSnippet: string;
@@ -113,6 +115,8 @@ export function recordAIUsage(record: {
   prompt?: string;
   response?: string;
   latencyMs?: number;
+  firstTokenMs?: number | null;
+  attempts?: number | null;
   status?: "success" | "error";
   errorMessage?: string;
   inputTokens?: number;
@@ -130,7 +134,9 @@ export function recordAIUsage(record: {
   const provider = record.provider || "gemini";
   const model = record.model || "gemini-flash-lite-latest";
   const queryType = record.queryType || "doubt";
-  const latencyMs = record.latencyMs || 850;
+  // Never fabricate a latency: unmeasured calls stay null ("—" in the UI)
+  // instead of the old hardcoded 850ms default.
+  const latencyMs = typeof record.latencyMs === "number" ? record.latencyMs : null;
   const status = record.status || "success";
 
   const rawPrompt = record.prompt || record.promptSnippet || "";
@@ -158,6 +164,8 @@ export function recordAIUsage(record: {
     outputTokens: outTok,
     totalTokens,
     latencyMs,
+    firstTokenMs: record.firstTokenMs ?? null,
+    attempts: record.attempts ?? null,
     status,
     errorMessage: record.errorMessage,
     promptSnippet: record.promptSnippet || rawPrompt.slice(0, 80),
@@ -194,6 +202,8 @@ export function recordAIUsage(record: {
           output_tokens: newLog.outputTokens,
           total_tokens: newLog.totalTokens,
           latency_ms: newLog.latencyMs,
+          first_token_ms: newLog.firstTokenMs ?? null,
+          attempts: newLog.attempts ?? null,
           status: newLog.status,
           error_message: newLog.errorMessage || null,
           prompt_snippet: newLog.promptSnippet,
@@ -264,6 +274,7 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   let totalLatency = 0;
+  let measuredLatencyCount = 0;
   let totalCostUsd = 0;
   let successCount = 0;
   let errorCount = 0;
@@ -278,7 +289,10 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
     totalOutputMessages += log.outputMessages || (log.status === "success" ? 1 : 0);
     totalInputTokens += log.inputTokens || 0;
     totalOutputTokens += log.outputTokens || 0;
-    totalLatency += log.latencyMs || 0;
+    if (typeof log.latencyMs === "number") {
+      totalLatency += log.latencyMs;
+      measuredLatencyCount++;
+    }
     totalCostUsd += log.estimatedCostUsd || 0;
 
     if (log.status === "success") {
@@ -337,7 +351,7 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
 
   const totalTokens = totalInputTokens + totalOutputTokens;
   const totalCalls = logs.length;
-  const avgLatencyMs = totalCalls > 0 ? Math.round(totalLatency / totalCalls) : 0;
+  const avgLatencyMs = measuredLatencyCount > 0 ? Math.round(totalLatency / measuredLatencyCount) : 0;
   const successRate = totalCalls > 0 ? Number(((successCount / totalCalls) * 100).toFixed(1)) : 100;
   const totalCostInr = Number((totalCostUsd * USD_TO_INR).toFixed(2));
 
@@ -465,7 +479,9 @@ export async function fetchLiveAIUsageSummary(
           inputTokens: r.input_tokens || 0,
           outputTokens: r.output_tokens || 0,
           totalTokens: r.total_tokens || 0,
-          latencyMs: r.latency_ms || 0,
+          latencyMs: typeof r.latency_ms === "number" ? r.latency_ms : null,
+          firstTokenMs: typeof r.first_token_ms === "number" ? r.first_token_ms : null,
+          attempts: typeof r.attempts === "number" ? r.attempts : null,
           status: r.status || "success",
           errorMessage: r.error_message || undefined,
           promptSnippet: r.prompt_snippet || "",
@@ -513,6 +529,7 @@ function computeSummaryFromLogs(
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   let totalLatency = 0;
+  let measuredLatencyCount = 0;
   let totalCostUsd = 0;
   let successCount = 0;
   let errorCount = 0;
@@ -537,7 +554,10 @@ function computeSummaryFromLogs(
     totalOutputMessages += log.outputMessages || (log.status === "success" ? 1 : 0);
     totalInputTokens += log.inputTokens || 0;
     totalOutputTokens += log.outputTokens || 0;
-    totalLatency += log.latencyMs || 0;
+    if (typeof log.latencyMs === "number") {
+      totalLatency += log.latencyMs;
+      measuredLatencyCount++;
+    }
     totalCostUsd += log.estimatedCostUsd || 0;
 
     if (log.status === "success") {
@@ -592,7 +612,7 @@ function computeSummaryFromLogs(
 
   const totalTokens = totalInputTokens + totalOutputTokens;
   const totalCalls = filteredLogs.length;
-  const avgLatencyMs = totalCalls > 0 ? Math.round(totalLatency / totalCalls) : 0;
+  const avgLatencyMs = measuredLatencyCount > 0 ? Math.round(totalLatency / measuredLatencyCount) : 0;
   const successRate = totalCalls > 0 ? Number(((successCount / totalCalls) * 100).toFixed(1)) : 100;
   const totalCostInr = Number((totalCostUsd * USD_TO_INR).toFixed(2));
 
@@ -656,6 +676,8 @@ export function exportAITelemetryCsv(logs: AIUsageRecord[]): void {
     "Output Tokens",
     "Total Tokens",
     "Latency (ms)",
+    "First Token (ms)",
+    "Attempts",
     "Status",
     "Cost (USD)",
     "Prompt Snippet",
@@ -671,7 +693,9 @@ export function exportAITelemetryCsv(logs: AIUsageRecord[]): void {
     l.inputTokens,
     l.outputTokens,
     l.totalTokens,
-    l.latencyMs,
+    l.latencyMs ?? "",
+    l.firstTokenMs ?? "",
+    l.attempts ?? "",
     l.status,
     l.estimatedCostUsd,
     `"${(l.promptSnippet || "").replace(/"/g, '""')}"`,

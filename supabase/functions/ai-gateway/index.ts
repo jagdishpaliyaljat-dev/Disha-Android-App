@@ -239,6 +239,8 @@ async function recordServerTelemetry(
     latencyMs: number;
     status: "success" | "error";
     errorMessage?: string;
+    firstTokenMs?: number | null;
+    attempts?: number;
   }
 ): Promise<boolean> {
   try {
@@ -259,6 +261,8 @@ async function recordServerTelemetry(
       output_tokens: params.usage.outputTokens,
       total_tokens: params.usage.totalTokens,
       latency_ms: params.latencyMs,
+      first_token_ms: params.firstTokenMs ?? null,
+      attempts: params.attempts ?? 1,
       status: params.status,
       error_message: params.errorMessage ? params.errorMessage.slice(0, 240) : null,
       prompt_snippet: params.prompt.slice(0, 80),
@@ -304,7 +308,6 @@ export async function callProviderChat(params: {
       new Set([
         "gemini-flash-lite-latest",
         model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
-        "gemini-flash-latest",
       ])
     );
 
@@ -557,9 +560,9 @@ async function fetchStreamWithIdleTimeout(
   init: RequestInit,
   options: { connectMs?: number; idleMs?: number; maxTotalMs?: number } = {}
 ): Promise<{ response: Response; touch: () => void; cleanup: () => void }> {
-  const connectMs = options.connectMs ?? 16_000;
-  const idleMs = options.idleMs ?? 15_000;
-  const maxTotalMs = options.maxTotalMs ?? 48_000;
+  const connectMs = options.connectMs ?? 8_000;
+  const idleMs = options.idleMs ?? 6_000;
+  const maxTotalMs = options.maxTotalMs ?? 24_000;
 
   const controller = new AbortController();
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -642,7 +645,6 @@ export async function callProviderChatStream(params: {
       new Set([
         "gemini-flash-lite-latest",
         model && !model.includes("1.5") ? model : "gemini-flash-lite-latest",
-        "gemini-flash-latest",
       ])
     );
 
@@ -1229,12 +1231,32 @@ Deno.serve(async (req: Request) => {
           let anyDeltaEmitted = false;
           let lastErrorMsg = "All configured AI keys are currently unavailable or rate-limited.";
 
-          try {
-            for (let idx = 0; idx < activePool.length; idx++) {
-              const candidate = activePool[idx];
-              const hasMoreCandidates = idx < activePool.length - 1;
-              const candidateConnectMs = hasMoreCandidates ? 8_000 : 12_000;
-              let emittedAny = false;
+          // Hedged streaming: launch the first candidate immediately; if it
+          // produces no first token within HEDGE_DELAY_MS (or fails fast),
+          // launch the next candidate in parallel. Whichever candidate emits
+          // the first delta wins and is the only one forwarded to the client;
+          // the loser's deltas are suppressed. Healthy fast paths never pay
+          // for a second upstream call.
+          const HEDGE_DELAY_MS = 2_500;
+          let committedIdx = -1;
+          let firstTokenMs: number | null = null;
+          let launchedCount = 0;
+          const runState = activePool.map(() => ({
+            settled: false,
+            emitted: false,
+            result: null as any,
+            error: null as any,
+          }));
+          const runPromises = new Map<number, Promise<void>>();
+          const launchTimes: number[] = [];
+
+          const launchCandidate = (idx: number) => {
+            const candidate = activePool[idx];
+            const hasMoreCandidates = idx < activePool.length - 1;
+            const candidateConnectMs = hasMoreCandidates ? 4_000 : 7_000;
+            launchTimes[idx] = Date.now();
+            launchedCount = Math.max(launchedCount, idx + 1);
+            const run = (async () => {
               try {
                 const result = await callProviderChatStream({
                   provider: candidate.provider,
@@ -1245,26 +1267,59 @@ Deno.serve(async (req: Request) => {
                   temperature,
                   connectMs: candidateConnectMs,
                   onDelta: (delta) => {
-                    if (!emittedAny) stopKeepalive();
-                    emittedAny = true;
+                    if (committedIdx === -1) {
+                      committedIdx = idx;
+                      firstTokenMs = Date.now() - t0;
+                      stopKeepalive();
+                    }
+                    if (committedIdx !== idx) return;
+                    runState[idx].emitted = true;
                     anyDeltaEmitted = true;
                     sendEvent({ type: "delta", text: delta });
                   },
                 });
-
                 if (!String(result?.text || "").trim()) {
                   const emptyErr: any = new Error(`${candidate.provider} returned an empty response`);
                   emptyErr.status = 502;
                   throw emptyErr;
                 }
+                runState[idx].result = result;
+              } catch (err: any) {
+                runState[idx].error = err;
+                // Only penalise candidates that were never beaten by a hedge:
+                // a suppressed loser erroring later must not cooldown a
+                // healthy-but-slow key.
+                if (committedIdx === -1 || committedIdx === idx) {
+                  markCandidateFailure(candidate, err);
+                }
+              } finally {
+                runState[idx].settled = true;
+              }
+            })();
+            runPromises.set(idx, run);
+          };
 
-                markCandidateSuccess(candidate);
+          try {
+            launchCandidate(0);
+            let nextToLaunch = 1;
+            while (true) {
+              if (committedIdx !== -1) {
+                const winnerIdx = committedIdx;
+                const winner = activePool[winnerIdx];
+                await runPromises.get(winnerIdx);
+                if (runState[winnerIdx].error) {
+                  lastErrorMsg = String(runState[winnerIdx].error?.message || lastErrorMsg);
+                  break;
+                }
+                const result = runState[winnerIdx].result;
+                if (!result) break;
+                markCandidateSuccess(winner);
                 const latencyMs = Date.now() - t0;
                 const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
                 const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
                   userId: telemetryUserId,
                   userName: telemetryUserName,
-                  provider: candidate.provider,
+                  provider: winner.provider,
                   model: result.model,
                   queryType,
                   prompt,
@@ -1272,33 +1327,50 @@ Deno.serve(async (req: Request) => {
                   usage,
                   latencyMs,
                   status: "success",
+                  firstTokenMs,
+                  attempts: launchedCount,
                 });
-
                 sendEvent({
                   type: "done",
                   text: result.text,
                   model: result.model,
-                  provider: candidate.provider,
+                  provider: winner.provider,
                   usage,
                   serverTelemetryLogged,
+                  firstTokenMs,
+                  attempts: launchedCount,
                 });
                 succeeded = true;
                 break;
-              } catch (err: any) {
-                markCandidateFailure(candidate, err);
-                lastErrorMsg = String(err?.message || lastErrorMsg);
-                if (emittedAny) {
-                  break;
+              }
+              const launchedIdxs = Array.from(runPromises.keys());
+              const allLaunchedSettled = launchedIdxs.every((i) => runState[i].settled);
+              if (allLaunchedSettled && nextToLaunch >= activePool.length) {
+                for (const i of launchedIdxs) {
+                  if (runState[i].error) {
+                    lastErrorMsg = String(runState[i].error?.message || lastErrorMsg);
+                  }
+                }
+                break;
+              }
+              if (nextToLaunch < activePool.length) {
+                const hedgeDue =
+                  Date.now() - (launchTimes[nextToLaunch - 1] || t0) >= HEDGE_DELAY_MS;
+                if (allLaunchedSettled || hedgeDue) {
+                  launchCandidate(nextToLaunch);
+                  nextToLaunch++;
+                  continue;
                 }
               }
+              await new Promise((resolve) => setTimeout(resolve, 50));
             }
 
             // Fast non-streaming fallback inside the same request if streaming stalled before first token.
-            // The fallback shares the 22s first-answer budget with the streaming
-            // attempts instead of getting a fresh 12s per candidate on top of them.
-            if (!succeeded && !anyDeltaEmitted && Date.now() - t0 < 22_000) {
+            // The fallback shares the 18s first-answer budget with the streaming
+            // attempts instead of getting a fresh budget per candidate on top of them.
+            if (!succeeded && !anyDeltaEmitted && Date.now() - t0 < 18_000) {
               for (const candidate of activePool) {
-                const fallbackRemainingMs = 22_000 - (Date.now() - t0);
+                const fallbackRemainingMs = 18_000 - (Date.now() - t0);
                 if (fallbackRemainingMs < 3_000) break;
                 try {
                   const result = await callProviderChat({
@@ -1309,7 +1381,7 @@ Deno.serve(async (req: Request) => {
                     systemPrompt,
                     temperature,
                     jsonMode: false,
-                    timeoutMs: Math.min(12_000, fallbackRemainingMs),
+                    timeoutMs: Math.min(8_000, fallbackRemainingMs),
                   });
                   if (String(result?.text || "").trim()) {
                     stopKeepalive();
@@ -1327,6 +1399,8 @@ Deno.serve(async (req: Request) => {
                       usage,
                       latencyMs,
                       status: "success",
+                      firstTokenMs: latencyMs,
+                      attempts: launchedCount,
                     });
                     sendEvent({ type: "delta", text: result.text });
                     sendEvent({
@@ -1336,6 +1410,8 @@ Deno.serve(async (req: Request) => {
                       provider: candidate.provider,
                       usage,
                       serverTelemetryLogged,
+                      firstTokenMs: latencyMs,
+                      attempts: launchedCount,
                     });
                     succeeded = true;
                     break;
@@ -1361,6 +1437,8 @@ Deno.serve(async (req: Request) => {
                 latencyMs,
                 status: "error",
                 errorMessage: lastErrorMsg,
+                firstTokenMs,
+                attempts: launchedCount,
               });
               sendEvent({ type: "error", error: lastErrorMsg, serverTelemetryLogged });
             }
@@ -1382,7 +1460,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const t0 = Date.now();
+    let nonStreamAttempts = 0;
     const attemptNonStream = async (candidate: any, timeoutOverride?: number) => {
+      nonStreamAttempts++;
       const result = await callProviderChat({
         provider: candidate.provider,
         apiKey: candidate.api_key,
@@ -1414,6 +1494,8 @@ Deno.serve(async (req: Request) => {
         usage,
         latencyMs,
         status: "success",
+        firstTokenMs: latencyMs,
+        attempts: nonStreamAttempts,
       });
 
       return json({
@@ -1422,6 +1504,8 @@ Deno.serve(async (req: Request) => {
         provider: candidate.provider,
         usage,
         serverTelemetryLogged,
+        firstTokenMs: latencyMs,
+        attempts: nonStreamAttempts,
       }, 200);
     };
 
@@ -1429,7 +1513,7 @@ Deno.serve(async (req: Request) => {
     // idle timeout. The previous allocation (12s + 18s default) landed
     // exactly on 30s, so the client aborted at the same instant the server
     // gave up — every such request was logged as a 3000x ms error.
-    const nonStreamBudgetMs = jsonMode ? 24_000 : 22_000;
+    const nonStreamBudgetMs = jsonMode ? 20_000 : 18_000;
     let lastErrorMsg = "";
     const retryCandidates: any[] = [];
     for (let idx = 0; idx < activePool.length; idx++) {
@@ -1437,7 +1521,7 @@ Deno.serve(async (req: Request) => {
       const remainingMs = nonStreamBudgetMs - (Date.now() - t0);
       if (remainingMs < 3_000) break;
       const hasMoreCandidates = idx < activePool.length - 1;
-      const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 10_000 : 8_000) : (jsonMode ? 16_000 : 14_000);
+      const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 8_000 : 6_000) : (jsonMode ? 12_000 : 10_000);
       const timeoutOverride = Math.min(plannedTimeoutMs, remainingMs);
       try {
         return await attemptNonStream(candidate, timeoutOverride);
@@ -1455,7 +1539,7 @@ Deno.serve(async (req: Request) => {
       const remainingMs = nonStreamBudgetMs - (Date.now() - t0);
       if (remainingMs < 3_000) break;
       try {
-        return await attemptNonStream(candidate, Math.min(jsonMode ? 12_000 : 8_000, remainingMs));
+        return await attemptNonStream(candidate, Math.min(jsonMode ? 10_000 : 6_000, remainingMs));
       } catch (err: any) {
         lastErrorMsg = String(err?.message || lastErrorMsg);
       }
@@ -1472,6 +1556,8 @@ Deno.serve(async (req: Request) => {
       usage: normalizeUsage(undefined, prompt, systemPrompt, ""),
       latencyMs: Date.now() - t0,
       status: "error",
+      firstTokenMs: null,
+      attempts: nonStreamAttempts,
       // Keep the real upstream failure (usually a timeout) in telemetry
       // instead of masking every outage behind the generic message.
       errorMessage: lastErrorMsg || "All configured AI keys are currently unavailable or rate-limited.",

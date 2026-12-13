@@ -19,16 +19,31 @@ describe("Disha AI timeout budget (30s error cascade fix)", () => {
   });
 
   it("bounds streaming connect attempts and shares one first-answer budget with the fallback", () => {
-    expect(gatewaySrc).toContain("const candidateConnectMs = hasMoreCandidates ? 8_000 : 12_000;");
-    expect(gatewaySrc).toContain("const fallbackRemainingMs = 22_000 - (Date.now() - t0);");
-    expect(gatewaySrc).toContain("timeoutMs: Math.min(12_000, fallbackRemainingMs),");
+    expect(gatewaySrc).toContain("const candidateConnectMs = hasMoreCandidates ? 4_000 : 7_000;");
+    expect(gatewaySrc).toContain("const fallbackRemainingMs = 18_000 - (Date.now() - t0);");
+    expect(gatewaySrc).toContain("timeoutMs: Math.min(8_000, fallbackRemainingMs),");
   });
 
   it("bounds the total non-stream pass well under the client 30s idle timeout", () => {
-    expect(gatewaySrc).toContain("const nonStreamBudgetMs = jsonMode ? 24_000 : 22_000;");
-    expect(gatewaySrc).toContain("const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 10_000 : 8_000) : (jsonMode ? 16_000 : 14_000);");
+    expect(gatewaySrc).toContain("const nonStreamBudgetMs = jsonMode ? 20_000 : 18_000;");
+    expect(gatewaySrc).toContain("const plannedTimeoutMs = hasMoreCandidates ? (jsonMode ? 8_000 : 6_000) : (jsonMode ? 12_000 : 10_000);");
     // The old 12s + 18s-default allocation that landed exactly on 30s is gone.
     expect(gatewaySrc).not.toContain("const timeoutOverride = hasMoreCandidates ? (jsonMode ? 14_000 : 12_000) : undefined;");
+  });
+
+  it("caps upstream streams so a stalled stream cannot run to the old 48s ceiling", () => {
+    expect(gatewaySrc).toContain("const idleMs = options.idleMs ?? 6_000;");
+    expect(gatewaySrc).toContain("const maxTotalMs = options.maxTotalMs ?? 24_000;");
+    // The heavier flash-latest alias must not burn a third sequential attempt
+    // per candidate in either the streaming or the non-streaming Gemini path.
+    expect(gatewaySrc.match(/"gemini-flash-latest",/g) || []).toHaveLength(0);
+  });
+
+  it("hedges streaming on a slow first token instead of waiting out the full connect budget", () => {
+    expect(gatewaySrc).toContain("const HEDGE_DELAY_MS = 2_500;");
+    expect(gatewaySrc).toContain("if (committedIdx !== idx) return;");
+    expect(gatewaySrc).toContain("firstTokenMs = Date.now() - t0;");
+    expect(gatewaySrc).toContain("attempts: launchedCount");
   });
 
   it("preserves the real upstream error in telemetry instead of masking it", () => {

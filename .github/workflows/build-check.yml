@@ -52,6 +52,8 @@ jobs:
           tests/e2e-comprehensive-audit-fixes.test.ts
           tests/user-panel-e2e-journeys.test.ts
           tests/admob-pause-sync.test.ts
+          tests/disha-ai-timeout-budget.test.ts
+          tests/disha-ai-latency-metrics.test.ts
           --testTimeout=20000
 
       - name: Build project

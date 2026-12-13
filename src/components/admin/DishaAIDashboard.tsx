@@ -133,6 +133,8 @@ export const DishaAIDashboard: React.FC = () => {
         inputTokens: result.usage?.inputTokens,
         outputTokens: result.usage?.outputTokens,
         latencyMs,
+        firstTokenMs: result.firstTokenMs ?? null,
+        attempts: result.attempts ?? null,
         status: "success",
         skipCloudInsert: Boolean(result.serverTelemetryLogged),
       });
@@ -643,7 +645,7 @@ export const DishaAIDashboard: React.FC = () => {
                 <th className="py-3 px-3.5">Topic / Prompt</th>
                 <th className="py-3 px-3.5">Model</th>
                 <th className="py-3 px-3.5 text-right">Tokens (In / Out)</th>
-                <th className="py-3 px-3.5 text-right">Speed</th>
+                <th className="py-3 px-3.5 text-right">Speed (first / total)</th>
                 <th className="py-3 px-3.5 text-center">Status</th>
                 <th className="py-3 px-3.5 text-right">Action</th>
               </tr>
@@ -700,17 +702,29 @@ export const DishaAIDashboard: React.FC = () => {
                       </td>
 
                       <td className="py-3 px-3.5 whitespace-nowrap text-right font-mono text-[11px]">
-                        <span
-                          className={`font-bold ${
-                            log.latencyMs < 1000
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : log.latencyMs < 2000
-                              ? "text-amber-500"
-                              : "text-rose-500"
-                          }`}
-                        >
-                          {log.latencyMs}ms
-                        </span>
+                        {log.latencyMs == null ? (
+                          <span className="font-bold text-slate-400" title="Latency was not measured for this call">
+                            —
+                          </span>
+                        ) : (
+                          <>
+                            <span
+                              className={`font-bold block ${
+                                (log.firstTokenMs ?? log.latencyMs) < 1000
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : (log.firstTokenMs ?? log.latencyMs) < 2000
+                                  ? "text-amber-500"
+                                  : "text-rose-500"
+                              }`}
+                            >
+                              {log.firstTokenMs != null ? `${log.firstTokenMs}ms first` : `${log.latencyMs}ms`}
+                            </span>
+                            <span className="text-[10px] text-slate-400 block">
+                              {log.firstTokenMs != null ? `total ${log.latencyMs}ms` : ""}
+                              {log.attempts != null && log.attempts > 1 ? ` · ${log.attempts} tries` : ""}
+                            </span>
+                          </>
+                        )}
                       </td>
 
                       <td className="py-3 px-3.5 whitespace-nowrap text-center">
@@ -791,8 +805,15 @@ export const DishaAIDashboard: React.FC = () => {
               <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
                 <span className="text-[9px] text-slate-400 uppercase block">Latency</span>
                 <span className="font-bold text-emerald-500 block">
-                  {selectedLog.latencyMs}ms
+                  {selectedLog.latencyMs == null
+                    ? "—"
+                    : selectedLog.firstTokenMs != null
+                    ? `${selectedLog.firstTokenMs}ms first · ${selectedLog.latencyMs}ms total`
+                    : `${selectedLog.latencyMs}ms`}
                 </span>
+                {selectedLog.attempts != null && selectedLog.attempts > 1 ? (
+                  <span className="text-[9px] text-slate-400 block">{selectedLog.attempts} upstream tries</span>
+                ) : null}
               </div>
               <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
                 <span className="text-[9px] text-slate-400 uppercase block">Cost</span>

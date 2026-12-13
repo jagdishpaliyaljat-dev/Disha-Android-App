@@ -370,7 +370,7 @@ Return strictly valid JSON only:
 }`;
 
     const startTime = Date.now();
-    let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
+    let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean; firstTokenMs?: number | null; attempts?: number | null } = {};
     try {
       const completionText = await executeAICompletion({
         provider: credentials.provider,
@@ -396,6 +396,8 @@ Return strictly valid JSON only:
         inputTokens: resolvedMeta.usage?.inputTokens,
         outputTokens: resolvedMeta.usage?.outputTokens,
         latencyMs,
+        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+        attempts: resolvedMeta.attempts ?? null,
         status: "success",
         skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
       });

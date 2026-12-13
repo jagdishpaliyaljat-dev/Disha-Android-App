@@ -112,6 +112,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     metadata: ExamMetadata
   ) => {
     setActiveMetadata(metadata);
+    const extractionStartTime = Date.now();
     setIsExtracting(true);
     setExtractionError(null);
     setExtractionWarning(null);
@@ -242,6 +243,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         recordAIUsage({
           queryType: "exam_ocr_extraction",
           model: "gemini-2.0-flash",
+          latencyMs: Date.now() - extractionStartTime,
           inputChars: rawText ? rawText.length : 1500,
           outputChars: JSON.stringify(normalized).length,
           status: "success",

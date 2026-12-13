@@ -253,15 +253,16 @@ export async function askDishaAITutor(
 
   const studentContext = buildStudentLiveContext(liveData);
 
-  // Format context with recent history (up to last 6 turns)
+  // Format context with recent history (last 2 turns, each capped) — sending
+  // 6 full turns inflated input to ~2400 tokens and delayed the first token.
   let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   if (chatHistory.length > 0) {
-    const recent = chatHistory.slice(-6).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${m.content}`).join("\n");
+    const recent = chatHistory.slice(-2).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${String(m.content || "").slice(0, 500)}`).join("\n");
     fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   }
 
   const startTime = Date.now();
-  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
+  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean; firstTokenMs?: number | null; attempts?: number | null } = {};
   try {
     const response = await executeAICompletion({
       provider: credentials.provider,
@@ -289,6 +290,8 @@ export async function askDishaAITutor(
       inputTokens: resolvedMeta.usage?.inputTokens,
       outputTokens: resolvedMeta.usage?.outputTokens,
       latencyMs,
+      firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+      attempts: resolvedMeta.attempts ?? null,
       status: "success",
       skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
     });
@@ -308,6 +311,8 @@ export async function askDishaAITutor(
         queryType: "doubt",
         prompt: userPrompt,
         latencyMs,
+        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+        attempts: resolvedMeta.attempts ?? null,
         status: "error",
         errorMessage: err?.message || String(err),
         skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
@@ -358,7 +363,7 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
 4. 🧠 **याद रखने की स्मार्ट ट्रिक व निमोनिक**: इसे आसानी से याद रखने का एक सरल सूत्र या मेमोरी ट्रिक बताएं।`;
 
   const startTime = Date.now();
-  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean } = {};
+  let resolvedMeta: { provider?: string; model?: string; usage?: { inputTokens?: number; outputTokens?: number }; serverTelemetryLogged?: boolean; firstTokenMs?: number | null; attempts?: number | null } = {};
   try {
     const response = await executeAICompletion({
       provider: credentials.provider,
@@ -386,6 +391,8 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
       inputTokens: resolvedMeta.usage?.inputTokens,
       outputTokens: resolvedMeta.usage?.outputTokens,
       latencyMs,
+      firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+      attempts: resolvedMeta.attempts ?? null,
       status: "success",
       skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
     });
@@ -405,6 +412,8 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
         queryType: "question_explain",
         prompt: qText,
         latencyMs,
+        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+        attempts: resolvedMeta.attempts ?? null,
         status: "error",
         errorMessage: err?.message || String(err),
         skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),

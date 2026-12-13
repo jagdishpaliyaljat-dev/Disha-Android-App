@@ -252,6 +252,8 @@ export interface AICompletionMetadata {
   model?: string;
   usage?: AICompletionUsage;
   serverTelemetryLogged?: boolean;
+  firstTokenMs?: number | null;
+  attempts?: number | null;
 }
 
 export interface AICompletionResult extends AICompletionMetadata {
@@ -1026,6 +1028,8 @@ export async function executeAICompletion({
                               model: evt.model,
                               usage: evt.usage,
                               serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
+                              firstTokenMs: typeof evt.firstTokenMs === "number" ? evt.firstTokenMs : null,
+                              attempts: typeof evt.attempts === "number" ? evt.attempts : null,
                             };
                           } else if (evt?.type === "error") {
                             streamErr = String(evt.error || "AI stream failed");
@@ -1068,6 +1072,8 @@ export async function executeAICompletion({
                   model: proxyData?.model,
                   usage: proxyData?.usage,
                   serverTelemetryLogged: Boolean(proxyData?.serverTelemetryLogged),
+                  firstTokenMs: typeof proxyData?.firstTokenMs === "number" ? proxyData.firstTokenMs : null,
+                  attempts: typeof proxyData?.attempts === "number" ? proxyData.attempts : null,
                 });
                 if (onChunk && text) {
                   emittedAny = true;

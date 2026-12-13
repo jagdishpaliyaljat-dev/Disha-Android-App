@@ -1163,6 +1163,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
 
     if (!rawInput.trim()) return setErrorMessage("Please enter or upload content first.");
     
+    const aiImportStartTime = Date.now();
     setIsAiProcessing(true);
     setErrorMessage(null);
     setPreviewFilter("all");
@@ -1384,6 +1385,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
             recordAIUsage({
               queryType: "ai_import",
               model: "gemini-flash-lite-latest",
+              latencyMs: Date.now() - aiImportStartTime,
               inputChars: rawInput.length,
               outputChars: JSON.stringify(schemaObj).length,
               status: "success",
