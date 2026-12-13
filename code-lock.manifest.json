@@ -214,6 +214,7 @@
     "public/llms-full.txt": "b82256351164679c63874ea029ec6f5fa0b6834ced5b6d768d9638ae76c18861",
     "public/llms.txt": "d8cb5a04de0773180804820c63b5ff6fa02d78e7900e9375278e30faaefce5f3",
     "public/logo.svg": "12b2202e6cb8388f943c5f1b3ddac9cf5ae4ddc858160f49ca8c88a2c7998616",
+    "public/og-preview.jpg": "fd13b288ae626fd5ca2e3bd33922b5df0b471e02095927d839744990f1d526b0",
     "public/og-preview.png": "67da2290e33d73e232c1d88bc80ff082b16a25b3b11fceeb58edaaf897b1cac5",
     "public/payment-return.html": "d79e16682fb085622f204e9cfd141007748f52210f5a839d2990584d62fe9396",
     "public/pwa-192x192.png": "a41a43267ea207b0aa65311055578f6df6fce381a654c1c84d57552c345e27b5",
@@ -1089,7 +1090,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T10:42:30.147Z",
+  "lastSealedAt": "2026-12-13T10:46:31.554Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
