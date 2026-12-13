@@ -14,7 +14,7 @@ function escapeHtml(str) {
 
 const STATIC_ROUTE_SEO = {
   "/": {
-    title: "RPSC, REET, CET & SSC PYQ Practice App | DishaPYQ",
+    title: "RPSC, RAS, REET, CET & Patwar PYQ Practice | DishaPYQ",
     description:
       "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR mock tests & AI explanations on DishaPYQ.",
   },
@@ -69,22 +69,22 @@ const STATIC_ROUTE_SEO = {
       "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
   },
   "/exam/reet": {
-    title: "REET PYQ Papers & Mock Tests — Level 1 & 2 | DishaPYQ",
+    title: "REET पिछले वर्ष प्रश्न पत्र Level 1 & 2 | DishaPYQ",
     description:
       "Practice REET Level 1 & 2 Previous Year Question Papers (व्याख्या सहित हल), Rajasthan GK & Child Psychology MCQs with official answer keys.",
   },
   "/exam/ras": {
-    title: "RPSC RAS PYQ Papers & 5th Option Mock Tests | DishaPYQ",
+    title: "RAS पिछले वर्ष प्रश्न पत्र व 5th Option Mock Test | DishaPYQ",
     description:
       "Prepare for RPSC RAS Prelims with official previous year papers, 5th Option (E) OMR tests, History, Polity & Economy solutions on DishaPYQ.",
   },
   "/exam/cet": {
-    title: "Rajasthan CET PYQ Papers & Online Mock Test | DishaPYQ",
+    title: "Rajasthan CET पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
     description:
       "Attempt RSSB Rajasthan CET (Graduate & 12th Level) previous year question papers with official answer keys and timed mock tests on DishaPYQ.",
   },
   "/exam/patwar": {
-    title: "Rajasthan Patwar PYQ Papers & Practice Test | DishaPYQ",
+    title: "Patwar पिछले वर्ष प्रश्न पत्र (पटवारी PYQ) | DishaPYQ",
     description:
       "Solve official Rajasthan Patwar previous year question papers (पटवारी पुराने पेपर व्याख्या सहित) and Hindi & GK topic-wise quizzes online.",
   },
@@ -415,12 +415,17 @@ function renderRelatedLinksHtml(cleanRoute) {
     { href: "/exam/cet", label: "Rajasthan CET (Graduate & 12th) Papers" },
     { href: "/exam/patwar", label: "Rajasthan Patwar Old Question Papers" },
     { href: "/exam/high-court-ldc", label: "Rajasthan High Court LDC PYQ Practice" },
+    { href: "/exam/1st-grade-teacher", label: "RPSC 1st Grade (स्कूल व्याख्याता) PYQs" },
+    { href: "/exam/2nd-grade-teacher", label: "RPSC 2nd Grade (वरिष्ठ अध्यापक) PYQs" },
     { href: "/topics/rajasthan-history", label: "Rajasthan History PYQs (इतिहास)" },
+    { href: "/topics/rajasthan-geography", label: "Rajasthan Geography PYQs (भूगोल)" },
+    { href: "/topics/hindi-grammar", label: "Hindi Grammar PYQs (व्याकरण)" },
+    { href: "/topics/general-science", label: "General Science PYQs (विज्ञान)" },
     { href: "/news", label: "Latest RPSC & RSSB Exam Alerts" },
   ].filter((item) => item.href !== cleanRoute);
 
   const links = candidates
-    .slice(0, 7)
+    .slice(0, 12)
     .map(
       (item) =>
         `<li><a href="${SITE_URL}${item.href}" style="color: #7045d8; text-decoration: underline;">${item.label}</a></li>`
@@ -470,7 +475,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
             image: [image],
             url: canonicalUrl,
             inLanguage: "hi-IN",
-            publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+            publisher: { "@id": `${SITE_URL}/#organization` },
           },
         ];
   const jsonLdHtml = schemasToEmit
@@ -507,7 +512,6 @@ ${verificationHtml ? `${verificationHtml}\n` : ""}
 ${isDefaultImg ? `  <meta property="og:image:type" content="image/png" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="630" />\n` : ""}  <meta property="og:image:alt" content="${safeTitle}" />
   <meta property="og:site_name" content="DishaPYQ" />
   <meta property="og:locale" content="hi_IN" />
-  <meta property="og:locale:alternate" content="en_IN" />
 
   <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -695,6 +699,9 @@ function renderHomeExtraHtml() {
       <li><a href="${SITE_URL}/exam/cet">Rajasthan CET PYQs &amp; Mock Tests</a></li>
       <li><a href="${SITE_URL}/exam/patwar">Rajasthan Patwar PYQs</a></li>
       <li><a href="${SITE_URL}/exam/rajasthan-police">Rajasthan Police Constable &amp; SI PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/1st-grade-teacher">RPSC 1st Grade (स्कूल व्याख्याता) PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/2nd-grade-teacher">RPSC 2nd Grade (वरिष्ठ अध्यापक) PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/high-court-ldc">Rajasthan High Court LDC PYQs</a></li>
     </ul>
   </section>
   <section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
@@ -844,7 +851,7 @@ export default async function handler(req, res) {
                   name: "DishaPYQ",
                   alternateName: "Disha 20-20",
                   inLanguage: "hi-IN",
-                  publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+                  publisher: { "@id": `${SITE_URL}/#organization` },
                   potentialAction: {
                     "@type": "SearchAction",
                     target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/?q={search_term_string}` },
@@ -860,7 +867,7 @@ export default async function handler(req, res) {
                   description: seo.description,
                   url: canonicalUrl,
                   inLanguage: "hi-IN",
-                  publisher: { "@type": "EducationalOrganization", name: "DishaPYQ", url: SITE_URL },
+                  publisher: { "@id": `${SITE_URL}/#organization` },
                 },
               ]),
           {
@@ -1023,6 +1030,7 @@ export default async function handler(req, res) {
           inLanguage: "hi-IN",
           author: [{ "@type": "Person", name: article?.author_name || "DishaPYQ Editorial Team" }],
           publisher: {
+            "@id": `${SITE_URL}/#organization`,
             "@type": "Organization",
             name: "DishaPYQ",
             url: SITE_URL,

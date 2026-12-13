@@ -31,6 +31,19 @@
 - [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
 - [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
 - [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
+- [RPSC 1st Grade (School Lecturer) PYQs](https://dishapyq.online/exam/1st-grade-teacher)
+- [RPSC 2nd Grade (Senior Teacher) PYQs](https://dishapyq.online/exam/2nd-grade-teacher)
+- [Rajasthan High Court LDC PYQs](https://dishapyq.online/exam/high-court-ldc)
+
+## Topic Landing Pages
+- [Rajasthan History MCQs](https://dishapyq.online/topics/rajasthan-history)
+- [Rajasthan Geography MCQs](https://dishapyq.online/topics/rajasthan-geography)
+- [Rajasthan Art & Culture MCQs](https://dishapyq.online/topics/rajasthan-art-culture)
+- [Rajasthan Polity MCQs](https://dishapyq.online/topics/rajasthan-polity)
+- [Rajasthan Economy MCQs](https://dishapyq.online/topics/rajasthan-economy)
+- [General Science MCQs](https://dishapyq.online/topics/general-science)
+- [Hindi Grammar MCQs](https://dishapyq.online/topics/hindi-grammar)
+- [Current Affairs MCQs](https://dishapyq.online/topics/current-affairs)
 
 ## Disha VIP Plans & Pricing
 - **Free Tier:** ₹0 (includes free bilingual PYQs, daily practice, and current affairs)

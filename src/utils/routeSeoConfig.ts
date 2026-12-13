@@ -54,25 +54,25 @@ export interface RouteSEOContext {
 const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string; keywords: string[] }> = {
   reet: {
     name: "REET (Level 1 & 2)",
-    title: "REET PYQ Papers & Mock Tests — Level 1 & 2 | DishaPYQ",
+    title: "REET पिछले वर्ष प्रश्न पत्र Level 1 & 2 | DishaPYQ",
     desc: "Practice REET Level 1 & 2 Previous Year Question Papers (व्याख्या सहित हल), Rajasthan GK & Child Psychology MCQs with official answer keys.",
     keywords: ["REET previous year paper Hindi", "REET level 1 2 PYQ", "REET mock test online"],
   },
   ras: {
     name: "RPSC RAS Prelims & Mains",
-    title: "RPSC RAS PYQ Papers & 5th Option Mock Tests | DishaPYQ",
+    title: "RAS पिछले वर्ष प्रश्न पत्र व 5th Option Mock Test | DishaPYQ",
     desc: "Prepare for RPSC RAS Prelims with official previous year papers, 5th Option (E) OMR tests, History, Polity & Economy solutions on DishaPYQ.",
     keywords: ["RPSC RAS PYQ", "RAS prelims old papers Hindi", "5th option OMR mock test"],
   },
   cet: {
     name: "Rajasthan CET (Graduate & 12th)",
-    title: "Rajasthan CET PYQ Papers & Online Mock Test | DishaPYQ",
+    title: "Rajasthan CET पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
     desc: "Attempt RSSB Rajasthan CET (Graduate & 12th Level) previous year question papers with official answer keys and timed mock tests on DishaPYQ.",
     keywords: ["Rajasthan CET previous year paper", "CET 12th level mock test", "RSSB CET PYQ"],
   },
   patwar: {
     name: "Rajasthan Patwar",
-    title: "Rajasthan Patwar PYQ Papers & Practice Test | DishaPYQ",
+    title: "Patwar पिछले वर्ष प्रश्न पत्र (पटवारी PYQ) | DishaPYQ",
     desc: "Solve official Rajasthan Patwar previous year question papers (पटवारी पुराने पेपर व्याख्या सहित) and Hindi & GK topic-wise quizzes online.",
     keywords: ["Rajasthan Patwar PYQ", "Patwari old paper Hindi", "Patwar online mock test"],
   },

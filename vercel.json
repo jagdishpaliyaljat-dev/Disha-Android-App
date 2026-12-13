@@ -222,7 +222,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Google-Extended|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/"
@@ -233,7 +233,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|Googlebot|Google-Extended|Bingbot|Google-InspectionTool|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/og-crawler?slug=:slug"
@@ -244,7 +244,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Google-Extended|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/:route"
@@ -255,7 +255,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Google-Extended|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/question-seo?id=:id"
@@ -266,7 +266,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Google-Extended|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/topics/:subjectSlug"
@@ -277,7 +277,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|Google-Extended|Bingbot|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
         }
       ],
       "destination": "/api/og-crawler?route=/exam/:examSlug"
@@ -290,6 +290,38 @@
     { "source": "/checkout", "destination": "/checkout.html" },
     { "source": "/payment-return.html", "destination": "/payment-return.html" },
     { "source": "/payment-return", "destination": "/payment-return.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/news/:slug", "destination": "/index.html" },
+    { "source": "/:route(topics|pyq-vault|live-tests|test-series|news|about|contact|privacy-policy|terms-of-service|disclaimer)", "destination": "/index.html" },
+    { "source": "/question/:id", "destination": "/index.html" },
+    { "source": "/topics/:subjectSlug", "destination": "/index.html" },
+    { "source": "/exam/:examSlug", "destination": "/index.html" },
+    { "source": "/test-series/:path*", "destination": "/index.html" },
+    { "source": "/test_series/:path*", "destination": "/index.html" },
+    { "source": "/series/:path*", "destination": "/index.html" },
+    { "source": "/pyq-vault/:path*", "destination": "/index.html" },
+    { "source": "/live-tests/:path*", "destination": "/index.html" },
+    { "source": "/mock-tests", "destination": "/index.html" },
+    { "source": "/mock-tests/:path*", "destination": "/index.html" },
+    { "source": "/live-test/:path*", "destination": "/index.html" },
+    { "source": "/wrong", "destination": "/index.html" },
+    { "source": "/revision", "destination": "/index.html" },
+    { "source": "/wrong-questions", "destination": "/index.html" },
+    { "source": "/wrong_questions", "destination": "/index.html" },
+    { "source": "/bookmarks", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/account", "destination": "/index.html" },
+    { "source": "/me", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/notifications", "destination": "/index.html" },
+    { "source": "/alerts", "destination": "/index.html" },
+    { "source": "/analytics", "destination": "/index.html" },
+    { "source": "/performance", "destination": "/index.html" },
+    { "source": "/stats", "destination": "/index.html" },
+    { "source": "/analyzer", "destination": "/index.html" },
+    { "source": "/paper-scan", "destination": "/index.html" },
+    { "source": "/scan", "destination": "/index.html" },
+    { "source": "/question", "destination": "/index.html" },
+    { "source": "/payment-callback", "destination": "/payment-return.html" }
   ]
 }

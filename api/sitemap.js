@@ -30,7 +30,13 @@ const CORE_ROUTES = [
   { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
 ];
 
-const FALLBACK_ARTICLE_SLUGS = [];
+// Bundled fallbacks mirror BUNDLED_NEWS_FALLBACKS in api/og-crawler.js so
+// these articles stay in the sitemap even when the DB lookup is unreachable.
+const FALLBACK_ARTICLE_SLUGS = [
+  "how-to-study-efficiently-for-10-hours-daily",
+  "rajasthan-cet-2026-exam-date-syllabus-admit-card",
+  "about-disha-20-20",
+];
 
 function escapeXml(str) {
   return String(str || "")
@@ -117,46 +123,13 @@ export default async function handler(req, res) {
     }
   }
 
-  // Include uploaded MCQs so search engines can index individual /question/:id pages.
-  // Paginated (stable order) so questions beyond the first 5,000 are not silently dropped;
-  // capped at 45,000 question URLs to stay under the 50,000 URLs-per-sitemap-file limit.
-  try {
-    const PAGE_SIZE = 5000;
-    const MAX_PAGES = 9;
-    for (let page = 0; page < MAX_PAGES; page++) {
-      if (entries.length >= 49000) break;
-      const qResp = await fetch(
-        `${supabaseUrl}/rest/v1/questions?select=id,created_at&deleted_at=is.null&order=created_at.asc,id.asc&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`,
-        {
-          signal: AbortSignal.timeout(8000),
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            Accept: "application/json",
-          },
-        }
-      );
-      if (!qResp.ok) break;
-      const qRows = await qResp.json();
-      if (!Array.isArray(qRows) || qRows.length === 0) break;
-      for (const q of qRows) {
-        const id = typeof q.id === "string" ? q.id.trim() : "";
-        if (!id) continue;
-        const loc = `${SITE_URL}/question/${encodeURIComponent(id)}`;
-        if (seenUrls.has(loc)) continue;
-        seenUrls.add(loc);
-        entries.push({
-          loc,
-          lastmod: formatDate(q.created_at),
-          changefreq: "monthly",
-          priority: "0.7",
-        });
-      }
-      if (qRows.length < PAGE_SIZE) break;
-    }
-  } catch {
-    // Graceful fallback: keep whatever pages succeeded before the failure
-  }
+  // Policy (SEO audit 2026-12-13): individual /question/{id} pages are
+  // crawlable (bot prerender + QAPage in api/question-seo.js) but are NOT
+  // mass-listed in the sitemap. Listing up to ~45k question URLs before
+  // proven search demand risks index bloat / thin-page collapse. Revisit
+  // once question-level impressions are visible in Search Console, then
+  // add a capped, split sitemap (sitemap-questions.xml) instead of
+  // growing this single file.
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

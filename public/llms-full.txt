@@ -10,7 +10,7 @@
 - **AI Doubt Tutor:** Disha AI provides step-by-step Hindi and English explanations for MCQs, historical/polity/geography context, and elimination strategies.
 
 ## Sitemaps & Discovery Files
-- XML Sitemap (Dynamic — pages, exams, topics, news articles, and uploaded `/question/{id}` MCQs): https://dishapyq.online/sitemap.xml
+- XML Sitemap (static pages, exams and topics, plus published news articles when the article index is reachable): https://dishapyq.online/sitemap.xml — individual `/question/{id}` pages are crawlable with QAPage markup but are intentionally NOT mass-listed in the sitemap until search demand for question-level pages is proven (index-bloat guard).
 - Crawler Directives: https://dishapyq.online/robots.txt
 - Concise LLM Index: https://dishapyq.online/llms.txt
 
@@ -39,6 +39,9 @@
 - [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
 - [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
 - [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
+- [RPSC 1st Grade (School Lecturer) PYQs](https://dishapyq.online/exam/1st-grade-teacher)
+- [RPSC 2nd Grade (Senior Teacher) PYQs](https://dishapyq.online/exam/2nd-grade-teacher)
+- [Rajasthan High Court LDC PYQs](https://dishapyq.online/exam/high-court-ldc)
 
 ## Legal & Organization Pages
 - [About DishaPYQ](https://dishapyq.online/about)

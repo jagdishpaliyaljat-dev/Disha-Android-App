@@ -104,12 +104,22 @@ const SEO_LINK_GROUPS = [
       { href: "/exam/reet", label: "REET Level 1 & 2" },
       { href: "/exam/cet", label: "Rajasthan CET" },
       { href: "/exam/patwar", label: "Patwar PYQ" },
+      { href: "/exam/rajasthan-police", label: "Rajasthan Police" },
+      { href: "/exam/1st-grade-teacher", label: "1st Grade" },
+      { href: "/exam/2nd-grade-teacher", label: "2nd Grade" },
       { href: "/exam/high-court-ldc", label: "High Court LDC" },
     ],
   },
   {
-    label: "Popular Topic",
-    links: [{ href: "/topics/rajasthan-history", label: "Rajasthan History" }],
+    label: "Popular Topics",
+    links: [
+      { href: "/topics/rajasthan-history", label: "Rajasthan History" },
+      { href: "/topics/rajasthan-geography", label: "Rajasthan Geography" },
+      { href: "/topics/rajasthan-polity", label: "Rajasthan Polity" },
+      { href: "/topics/general-science", label: "General Science" },
+      { href: "/topics/hindi-grammar", label: "Hindi Grammar" },
+      { href: "/topics/current-affairs", label: "Current Affairs" },
+    ],
   },
 ] as const;
 

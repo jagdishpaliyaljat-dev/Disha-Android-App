@@ -28,8 +28,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: Bingbot
 Allow: /
@@ -59,8 +62,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: ChatGPT-User
 Allow: /
@@ -72,8 +78,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: GPTBot
 Allow: /
@@ -85,8 +94,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: PerplexityBot
 Allow: /
@@ -98,8 +110,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: Perplexity-User
 Allow: /
@@ -111,8 +126,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: ClaudeBot
 Allow: /
@@ -124,8 +142,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -137,8 +158,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: Claude-User
 Allow: /
@@ -150,8 +174,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: Applebot
 Allow: /
@@ -163,8 +190,11 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: DuckDuckBot
 Allow: /
@@ -176,8 +206,43 @@ Disallow: /analytics
 Disallow: /notifications
 Disallow: /analyzer
 Disallow: /checkout
+Disallow: /checkout.html
 Disallow: /auth-callback
+Disallow: /auth-callback.html
 Disallow: /payment-return
+Disallow: /payment-return.html
+
+User-agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /profile
+Disallow: /wrong
+Disallow: /analytics
+Disallow: /notifications
+Disallow: /analyzer
+Disallow: /checkout
+Disallow: /checkout.html
+Disallow: /auth-callback
+Disallow: /auth-callback.html
+Disallow: /payment-return
+Disallow: /payment-return.html
+
+User-agent: Bytespider
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /profile
+Disallow: /wrong
+Disallow: /analytics
+Disallow: /notifications
+Disallow: /analyzer
+Disallow: /checkout
+Disallow: /checkout.html
+Disallow: /auth-callback
+Disallow: /auth-callback.html
+Disallow: /payment-return
+Disallow: /payment-return.html
 
 User-agent: *
 Allow: /
