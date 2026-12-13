@@ -292,6 +292,11 @@ export function buildCanonicalPath(
 
   // 7. Other standard tabs (convert underscore to clean kebab-case for canonical URLs)
   if (tab === "pyq_vault" && examId && typeof window !== "undefined" && window.location.pathname.startsWith("/exam/")) {
+    // Preserve level subpaths (/exam/reet/level-1, /exam/cet/graduate, ...)
+    // when the current URL already targets this exam, instead of
+    // rewriting the canonical URL back to the parent exam page.
+    const pathExamSlug = window.location.pathname.split("/")[2];
+    if (pathExamSlug === examId) return window.location.pathname;
     return `/exam/${encodeURIComponent(examId)}`;
   }
   const TAB_TO_CLEAN_SLUG: Partial<Record<ActiveTab, string>> = {

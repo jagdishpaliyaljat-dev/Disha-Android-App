@@ -27,9 +27,14 @@
 
 ## Exam Landing Pages
 - [REET PYQs & Mock Tests](https://dishapyq.online/exam/reet)
+- [REET Level 1 PYQs (Class 1-5)](https://dishapyq.online/exam/reet/level-1)
+- [REET Level 2 PYQs (Class 6-8)](https://dishapyq.online/exam/reet/level-2)
+- [Rajasthan CET Graduate Level PYQs](https://dishapyq.online/exam/cet/graduate)
+- [Rajasthan CET 12th Level PYQs](https://dishapyq.online/exam/cet/12th)
 - [RPSC RAS PYQs & Mock Tests](https://dishapyq.online/exam/ras)
 - [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
 - [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
+- [RSSB VDO PYQs & Mock Test](https://dishapyq.online/exam/vdo)
 - [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
 - [RPSC 1st Grade (School Lecturer) PYQs](https://dishapyq.online/exam/1st-grade-teacher)
 - [RPSC 2nd Grade (Senior Teacher) PYQs](https://dishapyq.online/exam/2nd-grade-teacher)

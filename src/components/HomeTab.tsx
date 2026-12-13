@@ -102,8 +102,13 @@ const SEO_LINK_GROUPS = [
     links: [
       { href: "/exam/ras", label: "RPSC RAS" },
       { href: "/exam/reet", label: "REET Level 1 & 2" },
+      { href: "/exam/reet/level-1", label: "REET Level 1" },
+      { href: "/exam/reet/level-2", label: "REET Level 2" },
       { href: "/exam/cet", label: "Rajasthan CET" },
+      { href: "/exam/cet/graduate", label: "CET Graduate" },
+      { href: "/exam/cet/12th", label: "CET 12th" },
       { href: "/exam/patwar", label: "Patwar PYQ" },
+      { href: "/exam/vdo", label: "RSSB VDO" },
       { href: "/exam/rajasthan-police", label: "Rajasthan Police" },
       { href: "/exam/1st-grade-teacher", label: "1st Grade" },
       { href: "/exam/2nd-grade-teacher", label: "2nd Grade" },

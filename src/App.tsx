@@ -3254,7 +3254,7 @@ function AppContent({
     if (!(activeTab === 'news' && selectedArticleSlug)) {
       const cleanPath = path.length > 1 ? path.replace(/\/+$/, "") : "/";
       const topicMatch = cleanPath.match(/^\/topics\/([^/]+)$/i);
-      const examMatch = cleanPath.match(/^\/exam\/([^/]+)$/i);
+      const examMatch = cleanPath.match(/^\/exam\/(.+)$/i);
 
       const seoOptions = getSEOForRoute(activeTab, {
         subjectName: selectedSub,

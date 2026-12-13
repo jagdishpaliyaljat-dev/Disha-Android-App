@@ -326,6 +326,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </p>
         </section>
 
+        {/* 6B. Source & Verification (E-E-A-T) */}
+        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+            <ShieldAlert className="w-5 h-5" />
+            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+              Source &amp; Verification Policy
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Previous year papers (PYQs) hosted in the <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Official PYQ Vault</a> are taken from papers and answer keys as published by <strong>RPSC / RSSB (RSMSSB)</strong> and cross-checked against the official keys before publishing (page-wise verification status updated Dec 2026). Explanations are written in Hindi and English by the DishaPYQ editorial team; where a key is revised by the board, the vault copy is corrected and re-verified.
+          </p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Found an error in a question or answer key? Report it from the <a href="/contact" onClick={(e) => navigateInApp("/contact", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Contact page</a> with the question link — verified corrections are applied to the live question bank. Exam pattern, syllabus and dates always follow the latest official RPSC / RSSB notification; this platform is an independent practice resource and is not affiliated with any examination board.
+          </p>
+        </section>
+
         {/* 7. Important Disclaimer */}
         <section className="bg-slate-100 dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-[#7045D8]/25 dark:border-[#A78BFA]/25 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">

@@ -100,6 +100,36 @@ const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string;
     desc: "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual online quizzes on DishaPYQ.",
     keywords: ["High Court LDC PYQ", "RSSB LDC old paper Hindi", "Rajasthan LDC mock test"],
   },
+  vdo: {
+    name: "RSSB VDO (Gram Vikas Adhikari)",
+    title: "RSSB VDO पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
+    desc: "Practice RSSB VDO (Gram Vikas Adhikari) previous year papers, Rajasthan GK, Hindi, Maths & Reasoning MCQs (व्याख्या सहित हल) with official answer keys on DishaPYQ.",
+    keywords: ["RSSB VDO previous year paper", "ग्राम विकास अधिकारी VDO पेपर", "VDO mock test Hindi"],
+  },
+  "reet/level-1": {
+    name: "REET Level 1 (Class 1-5)",
+    title: "REET Level 1 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    desc: "Practice REET Level 1 (Classes 1-5) previous year papers with Child Development & Pedagogy, Hindi, English, Mathematics and EVS MCQs (व्याख्या सहित हल) and official answer keys.",
+    keywords: ["REET level 1 previous year paper Hindi", "रीट लेवल 1 पिछले वर्ष का पेपर", "REET L1 mock test"],
+  },
+  "reet/level-2": {
+    name: "REET Level 2 (Class 6-8)",
+    title: "REET Level 2 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    desc: "Practice REET Level 2 (Classes 6-8) subject-wise previous year papers — Hindi, English, Sanskrit, Mathematics-Science and Social Studies — with official answer keys and Hindi explanations.",
+    keywords: ["REET level 2 previous year paper Hindi", "रीट लेवल 2 पिछले वर्ष का पेपर", "REET L2 mock test"],
+  },
+  "cet/graduate": {
+    name: "Rajasthan CET Graduate Level",
+    title: "Rajasthan CET Graduate पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    desc: "Attempt RSSB Rajasthan CET Graduate Level previous year question papers with official answer keys, Rajasthan GK and timed mock tests (हिंदी व्याख्या सहित) on DishaPYQ.",
+    keywords: ["Rajasthan CET graduate previous year paper", "CET स्नातक स्तर पिछले वर्ष प्रश्न पत्र", "RSSB CET graduate mock test"],
+  },
+  "cet/12th": {
+    name: "Rajasthan CET 12th Level",
+    title: "Rajasthan CET 12th Level पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    desc: "Attempt RSSB Rajasthan CET 12th (Senior Secondary) Level previous year question papers with official answer keys, GK, Hindi and Maths sections (हिंदी व्याख्या सहित) on DishaPYQ.",
+    keywords: ["Rajasthan CET 12th level previous year paper", "राजस्थान CET 12वीं स्तर पिछले वर्ष का पेपर", "RSSB CET 12th mock test"],
+  },
 };
 
 function formatSlugDisplay(slug: string): string {

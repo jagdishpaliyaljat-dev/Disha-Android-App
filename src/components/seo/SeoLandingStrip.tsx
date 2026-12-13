@@ -12,7 +12,7 @@ interface LandingInfo {
 function resolveLandingFromUrl(): LandingInfo | null {
   if (typeof window === "undefined") return null;
   const cleanPath = window.location.pathname.replace(/\/+$/, "");
-  const examMatch = cleanPath.match(/^\/exam\/([^/]+)$/i);
+  const examMatch = cleanPath.match(/^\/exam\/(.+)$/i);
   if (examMatch) {
     const slug = safeDecodeURIComponent(examMatch[1]);
     const meta = getExamLandingMeta(slug);
