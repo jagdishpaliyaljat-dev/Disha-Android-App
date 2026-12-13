@@ -431,7 +431,8 @@ export interface AccessCheckResult {
     | "unknown_feature_denied"
     | "config_unavailable_fail_closed"
     | "disabled"
-    | "active_session_protected";
+    | "active_session_protected"
+    | "premium_program_off";
   freeDailyLimit?: number | null;
   dailyLimit?: number | null;
   monthlyLimit?: number | null;
