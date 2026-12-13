@@ -72,6 +72,13 @@ jobs:
           VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
         run: pnpm run build
 
+      # wrangler-action expects a local wrangler; in this pnpm-workspace repo
+      # its auto-install (`pnpm add wrangler@3.90.0`) fails the workspace-root
+      # check (run 49119431673). Install at the workspace root on the runner
+      # only — package.json/pnpm-lock.yaml in the repo stay untouched.
+      - name: Install Wrangler (runner-only)
+        run: pnpm add -w -D wrangler@3.90.0
+
       - name: Deploy preview to Cloudflare Pages
         id: deploy
         uses: cloudflare/wrangler-action@v3
