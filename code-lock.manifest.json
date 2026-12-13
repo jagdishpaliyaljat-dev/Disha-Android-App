@@ -1028,7 +1028,7 @@
     "tests/disha-ai-timeout-budget.test.ts": "dff19b86df8c24201d31e4a010295ef05ab089098afa73b53dec4ef402020677",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
-    "tests/e2e-comprehensive-audit-fixes.test.ts": "54b156ea068a74307c4808e6684c9decbe81f730f1a5d4ca98221357e5719ee3",
+    "tests/e2e-comprehensive-audit-fixes.test.ts": "46e46685535b4401994b37104677f4bef33f52d14fe40461cf7e003c25972937",
     "tests/english-vocabulary-pronunciation.test.ts": "80ddfbf96f0e3e833ae3aa638e8f629c2349a4823e48351ef7c63ed02743515b",
     "tests/enterprise-rbac-staff-workflow.test.ts": "587229754f3f0f58e9556efa52e2d6e98e26d6e47a8c3556c5b42e33ab09fd0c",
     "tests/exam-paper-analyzer-redesign.test.ts": "026c0318f1273dc8620c969cd6edea278881cdfbf27ac0f53ac243cb68c96c39",
@@ -1150,7 +1150,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T21:42:13.848Z",
+  "lastSealedAt": "2026-12-13T21:44:33.453Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
