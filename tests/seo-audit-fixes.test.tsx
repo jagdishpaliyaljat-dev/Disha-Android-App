@@ -70,6 +70,22 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).not.toContain("splash-glow");
     });
 
+    it("boot splash exemption set: public SEO + legal tabs only, protected tabs stay gated", () => {
+      // App.tsx skips the React boot splash on web when isPublicWebSEOTab(tab)
+      // (and no OAuth/payment callback is pending). This guards the tab sets
+      // that exemption relies on: content pages exempt, private pages gated.
+      for (const tab of ["home", "topics", "pyq_vault", "live_tests", "test_series", "news"] as const) {
+        expect(isPublicWebSEOTab(tab), tab).toBe(true);
+      }
+      for (const tab of ["about", "privacy-policy", "terms-of-service", "contact", "disclaimer"] as const) {
+        expect(isLegalInfoTab(tab), tab).toBe(true);
+        expect(isPublicWebSEOTab(tab), tab).toBe(true);
+      }
+      for (const tab of ["admin", "admin_news", "profile", "wrong", "analytics", "notifications", "analyzer", "not_found"] as const) {
+        expect(isPublicWebSEOTab(tab), tab).toBe(false);
+      }
+    });
+
     it("includes official WebSite Schema with SearchAction and preconnects to Supabase", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).toContain('"@type": "WebSite"');
