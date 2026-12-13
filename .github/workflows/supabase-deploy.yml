@@ -25,6 +25,6 @@ jobs:
           version: latest
 
       - name: Deploy Edge Function
-        run: supabase functions deploy "${{ inputs.function_name }}" --project-ref eaidivceejkdqsshlraj
+        run: supabase functions deploy "${{ inputs.function_name }}" --project-ref eaidivceejkdqsshlraj --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
