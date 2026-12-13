@@ -168,7 +168,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
   return (
     <div
       id="manage-syllabus-modal-backdrop"
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-all"
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"
     >
       <motion.div
         initial={{ opacity: 0 }}
@@ -201,7 +201,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -212,7 +212,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab("subjects")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
                 activeTab === "subjects"
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -224,7 +224,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
 
             <button
               onClick={() => setActiveTab("chapters")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
                 activeTab === "chapters"
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -236,7 +236,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
 
             <button
               onClick={() => setActiveTab("topics")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
                 activeTab === "topics"
                   ? "bg-purple-600 text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -251,7 +251,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
             {activeTab === "chapters" && onShowAddChapter && (
               <button
                 onClick={() => onShowAddChapter()}
-                className="px-3 py-1.5 rounded-xl bg-[#7045D8] text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
+                className="px-3 py-1.5 rounded-xl bg-[#7045D8] text-white text-xs font-bold flex items-center gap-1 transition-ui shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Chapter</span>
@@ -260,7 +260,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
             {activeTab === "topics" && onShowAddTopic && (
               <button
                 onClick={() => onShowAddTopic()}
-                className="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
+                className="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold flex items-center gap-1 transition-ui shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Topic</span>
@@ -529,7 +529,7 @@ export const ManageSyllabusModal: React.FC<ManageSyllabusModalProps> = ({
                         <button
                           type="button"
                           onClick={() => onShowAddTopic(ch.subjectId, ch.id)}
-                          className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-[11px] font-black flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+                          className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-[11px] font-black flex items-center gap-1 transition-ui cursor-pointer active:scale-95"
                           title={`Add new topic under Chapter ${ch.number}`}
                         >
                           <Plus className="w-3 h-3 stroke-[3]" />

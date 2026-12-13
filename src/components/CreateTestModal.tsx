@@ -401,7 +401,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
               <button
                 onClick={() => handleSelectScope("all-chapters")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-all group flex items-center justify-between cursor-pointer"
+                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-bold">
@@ -421,7 +421,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
               <button
                 onClick={() => handleSelectScope("chapter-wise")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-all group flex items-center justify-between cursor-pointer"
+                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center font-bold">
@@ -441,7 +441,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
               <button
                 onClick={() => handleSelectScope("topic")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-all group flex items-center justify-between cursor-pointer"
+                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
@@ -490,7 +490,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                       <button
                         key={ch.id}
                         onClick={() => setSelectedChapter(ch)}
-                        className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-sm transition-all flex items-center justify-between cursor-pointer"
+                        className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:shadow-sm transition-ui flex items-center justify-between cursor-pointer"
                       >
                         <div>
                           <span className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase">
@@ -548,7 +548,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                               setSelectedChapter(ch);
                               setSelectedTopic(top);
                             }}
-                            className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex items-center justify-between cursor-pointer"
+                            className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex items-center justify-between cursor-pointer"
                           >
                             <div>
                               <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
@@ -582,7 +582,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               <div className="flex rounded-xl p-1 bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
                 <button
                   onClick={() => setSubMode("smart")}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     subMode === "smart"
                       ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-sm"
                       : "text-slate-600 dark:text-slate-400"
@@ -601,7 +601,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                       setManuallySelectedIds(initialSet);
                     }
                   }}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     subMode === "custom-select"
                       ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-sm"
                       : "text-slate-600 dark:text-slate-400"
@@ -633,7 +633,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                             setSelectedQuestionCount(cnt);
                             setIsCustomCount(false);
                           }}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer tabular-nums ${
                             !isCustomCount && selectedQuestionCount === cnt
                               ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
                               : "bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
@@ -648,7 +648,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                         setSelectedQuestionCount("all");
                         setIsCustomCount(false);
                       }}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer tabular-nums ${
                         !isCustomCount && selectedQuestionCount === "all"
                           ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
                           : "bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
@@ -659,7 +659,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
                     <button
                       onClick={() => setIsCustomCount(true)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
                         isCustomCount
                           ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
                           : "bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
@@ -687,7 +687,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 
                   <button
                     onClick={handleStartSmartTest}
-                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-[#7045D8]/20 dark:shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer"
+                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-[#7045D8]/20 dark:shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui active:scale-98 cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-white" />
                     Start Smart Test ({getActiveQuestionCount(activeQuestionPool.length)} Questions)
@@ -753,7 +753,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                         <div
                           key={`${q.id}-${idx}`}
                           onClick={() => handleToggleQuestion(q.id)}
-                          className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-xs space-y-2 ${
+                          className={`p-3.5 rounded-xl border transition-ui cursor-pointer shadow-xs space-y-2 ${
                             isSelected
                               ? "bg-[#7045D8]/5 dark:bg-[#7045D8]/10 border-[#7045D8] dark:border-[#A78BFA]"
                               : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#A78BFA]"
@@ -798,7 +798,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                   <button
                     onClick={handleStartManualTest}
                     disabled={manuallySelectedIds.size === 0}
-                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-ui active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-white" />
                     Start Test with Selected ({manuallySelectedIds.size} Questions)

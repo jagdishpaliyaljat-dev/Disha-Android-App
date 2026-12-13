@@ -162,7 +162,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
               />
               <button
                 onClick={handleSendFeedback}
-                className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+                className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-98"
               >
                 <Send size={14} />
                 <span>Submit Feedback</span>

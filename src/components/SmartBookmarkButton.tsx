@@ -134,7 +134,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
         aria-expanded={isOpen}
         className={
           className ||
-          `${btnSizeClass} border flex items-center justify-center transition-all active:scale-90 cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+          `${btnSizeClass} border flex items-center justify-center transition-ui active:scale-90 cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
             isBookmarked
               ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md shadow-[#7045D8]/25"
               : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -187,7 +187,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
                   key={tag.id}
                   type="button"
                   onClick={(e) => handleSelectTag(tag.id, e)}
-                  className={`w-full min-h-[42px] text-left px-2.5 py-2 rounded-xl border text-xs transition-all flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`w-full min-h-[42px] text-left px-2.5 py-2 rounded-xl border text-xs transition-ui flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     isSelected
                       ? tag.activeButtonClass
                       : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100 hover:border-[#7045D8]/50"

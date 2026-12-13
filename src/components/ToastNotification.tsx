@@ -250,7 +250,7 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
       {/* Small Close Button */}
       <button
         onClick={() => onDismiss(toast.id)}
-        className="p-1 -mr-0.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:scale-95 transition-all shrink-0 cursor-pointer"
+        className="p-1 -mr-0.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:scale-95 transition-ui shrink-0 cursor-pointer"
         aria-label="Close notification"
       >
         <X className="w-3.5 h-3.5" />

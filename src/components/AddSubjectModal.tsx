@@ -107,7 +107,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
   return (
     <div
       id="add-subject-modal-backdrop"
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-all"
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"
     >
       <motion.div
         initial={{ opacity: 0 }}
@@ -141,7 +141,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
           <button
             id="btn-close-add-subject"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -219,7 +219,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
                       key={item.name}
                       type="button"
                       onClick={() => setSelectedIcon(item.name)}
-                      className={`h-12 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                      className={`h-12 rounded-xl border flex flex-col items-center justify-center transition-ui cursor-pointer ${
                         isSelected
                           ? "bg-blue-50 dark:bg-blue-950/60 border-[#7045D8] text-blue-600 dark:text-blue-400 scale-105 shadow-sm"
                           : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
@@ -246,7 +246,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
                       key={c.id}
                       type="button"
                       onClick={() => setSelectedColor(c.id)}
-                      className={`w-9 h-9 rounded-full ${c.bg} transition-all cursor-pointer flex items-center justify-center ${
+                      className={`w-9 h-9 rounded-full ${c.bg} transition-ui cursor-pointer flex items-center justify-center ${
                         isSelected ? "ring-4 ring-blue-500/40 scale-110 shadow-md" : "opacity-80 hover:opacity-100"
                       }`}
                       title={c.label}
@@ -264,7 +264,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             type="button"
             id="btn-cancel-add-subject"
             onClick={onClose}
-            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
           >
             Cancel
           </button>
@@ -273,7 +273,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             type="submit"
             id="btn-submit-add-subject"
             disabled={isLoading}
-            className={`flex-1 py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`flex-1 py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLoading ? (
               "Saving..."

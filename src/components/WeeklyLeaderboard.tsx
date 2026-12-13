@@ -144,7 +144,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("light");
             fetchLeaderboard();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#241D48] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#241D48] active:scale-95 transition-ui cursor-pointer"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>

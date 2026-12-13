@@ -132,7 +132,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   aria-label="Close modal"
                 >
                   <X className="w-4.5 h-4.5" />

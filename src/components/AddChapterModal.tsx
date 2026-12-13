@@ -81,7 +81,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
   return (
     <div
       id="add-chapter-modal-backdrop"
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-all"
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"
     >
       <motion.div
         initial={{ opacity: 0 }}
@@ -115,7 +115,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
           <button
             id="btn-close-add-chapter"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -213,7 +213,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             type="button"
             id="btn-cancel-add-chapter"
             onClick={onClose}
-            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
           >
             Cancel
           </button>
@@ -221,7 +221,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             form="add-chapter-form"
             type="submit"
             id="btn-submit-add-chapter"
-            className="flex-1 py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
           >
             <Plus className="w-5 h-5 stroke-[3]" />
             <span>Save</span>

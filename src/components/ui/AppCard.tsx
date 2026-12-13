@@ -30,7 +30,7 @@ export const AppCard: React.FC<AppCardProps> = ({
     subtle:
       "bg-slate-100/80 dark:bg-[#241D48]/70 border border-slate-200/80 dark:border-[#31275E]/80",
     interactive:
-      "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 shadow-xs hover:shadow-md transition-all active:scale-[0.99] cursor-pointer",
+      "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 shadow-xs hover:shadow-md transition-ui active:scale-[0.99] cursor-pointer",
     heritage:
       "bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#130E26] text-white border border-[#A78BFA]/40 shadow-lg shadow-[#7045D8]/20",
   }[variant];
@@ -134,7 +134,7 @@ export const AppStatCard: React.FC<AppStatCardProps> = ({
       }
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className={`p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between transition-all ${
+      className={`p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between transition-ui ${
         onClick ? `cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${accentStyles.borderHover}` : ""
       } ${className}`}
     >

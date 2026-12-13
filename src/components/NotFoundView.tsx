@@ -50,7 +50,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab("home")}
-          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-sm tracking-wide shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-sm tracking-wide shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
         >
           <Home className="w-4 h-4" />
           <span>Go to Home</span>
@@ -60,7 +60,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-sm active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Go Back</span>
@@ -78,7 +78,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("topics")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-all active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
           >
             <BookOpen className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Subjects</div>
@@ -88,7 +88,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("live_tests")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-all active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
           >
             <Trophy className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Live Tests</div>
@@ -98,7 +98,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("pyq_vault")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-all active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
           >
             <Archive className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">PYQ Vault</div>
@@ -108,7 +108,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("profile")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-all active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
           >
             <User className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Profile</div>

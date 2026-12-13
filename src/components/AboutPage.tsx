@@ -157,7 +157,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onStartPracticing}
-              className="min-h-[44px] px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs rounded-xl shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs rounded-xl shadow-sm transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -165,7 +165,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-xs rounded-xl transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <Home className="w-4 h-4" />
               <span>Explore Homepage</span>
@@ -370,7 +370,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onStartPracticing}
-              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-[#7045D8] hover:bg-slate-100 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-[#7045D8] hover:bg-slate-100 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -378,7 +378,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="w-full sm:w-auto min-h-[44px] px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-white/20"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm rounded-xl transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-white/20"
             >
               <Home className="w-4 h-4" />
               <span>Back to Home</span>

@@ -337,7 +337,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   if (onBack) onBack();
                   else onNavigateTab?.("home");
                 }}
-                className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] shadow-xs active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Back to home"
               >
                 <ArrowLeft size={18} />
@@ -367,7 +367,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 triggerHaptic("light");
                 onOpenAdminManage();
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-xs shadow-sm active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-xs shadow-sm active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <Zap size={13} className="fill-current" />
               <span>+ Create</span>
@@ -390,7 +390,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               playClickSound();
               setActiveSubTab("live");
             }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
+            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
               activeSubTab === "live"
                 ? "bg-[#7045D8] text-white shadow-sm border border-[#A78BFA]/40"
                 : "text-stone-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white"
@@ -422,7 +422,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 setActiveSubTab("series");
               }
             }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
+            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
               activeSubTab === "series"
                 ? "bg-[#7045D8] text-white shadow-sm border border-[#A78BFA]/40"
                 : "text-stone-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white"
@@ -439,7 +439,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               playClickSound();
               setActiveSubTab("results");
             }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
+            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
               activeSubTab === "results"
                 ? "bg-[#7045D8] text-white shadow-sm border border-[#A78BFA]/40"
                 : "text-stone-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white"
@@ -467,7 +467,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               playClickSound();
               setActiveSubTab("leaderboard");
             }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
+            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[11.5px] font-black transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
               activeSubTab === "leaderboard"
                 ? "bg-[#7045D8] text-white shadow-sm border border-[#A78BFA]/40"
                 : "text-stone-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white"
@@ -507,7 +507,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     triggerHaptic("light");
                     setActiveSubTab("series");
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] text-white text-xs font-black border border-[#A78BFA]/40 active:scale-95 transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] text-white text-xs font-black border border-[#A78BFA]/40 active:scale-95 transition-ui shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   <Layers size={13} className="text-amber-500" />
                   <span>Explore Test Series</span>
@@ -531,7 +531,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 return (
                   <article
                     key={test.id}
-                    className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex flex-col justify-between space-y-3"
+                    className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2.5">
                       {/* Top Badges Row */}
@@ -576,7 +576,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           </div>
                           <button
                             onClick={() => handleShareLiveTest(test)}
-                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-200/60 transition-all cursor-pointer border border-slate-200 dark:border-[#31275E] active:scale-95"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-200/60 transition-ui cursor-pointer border border-slate-200 dark:border-[#31275E] active:scale-95"
                             title="Share Test"
                             aria-label="Share test"
                           >
@@ -672,7 +672,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           </div>
                           <button
                             onClick={() => handleStartLiveTest(test)}
-                            className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+                            className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-lg shadow-xs active:scale-95 transition-ui cursor-pointer shrink-0"
                           >
                             Re-attempt
                           </button>
@@ -693,7 +693,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               );
                             }
                           }}
-                          className="w-full bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:brightness-110 active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border border-amber-300 shadow-md shadow-amber-600/20 transition-all duration-150 cursor-pointer min-h-[44px]"
+                          className="w-full bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:brightness-110 active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border border-amber-300 shadow-md shadow-amber-600/20 transition-ui duration-150 cursor-pointer min-h-[44px]"
                         >
                           <Lock size={15} />
                           <span>Unlock with VIP Pass</span>
@@ -702,7 +702,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                       ) : (
                         <button
                           onClick={() => handleStartLiveTest(test)}
-                          className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-md shadow-[#7045D8]/25 transition-all duration-150 cursor-pointer min-h-[44px] group"
+                          className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-md shadow-[#7045D8]/25 transition-ui duration-150 cursor-pointer min-h-[44px] group"
                         >
                           {fetchingTestId === test.id ? (
                             <RefreshCw size={15} className="animate-spin text-amber-500" />
@@ -846,7 +846,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     triggerHaptic("light");
                     setActiveSubTab("live");
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] text-white text-xs font-black border border-[#A78BFA]/40 active:scale-95 transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] text-white text-xs font-black border border-[#A78BFA]/40 active:scale-95 transition-ui shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   <Play size={13} fill="currentColor" className="text-amber-500" />
                   <span>Attempt a Live Test Now</span>
@@ -1079,7 +1079,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               );
                             }
                           }}
-                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white font-black text-xs shadow-md shadow-amber-600/25 active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white font-black text-xs shadow-md shadow-amber-600/25 active:scale-95 transition-ui inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Lock size={13} />
                           <span>Unlock Complete Merit Standings</span>

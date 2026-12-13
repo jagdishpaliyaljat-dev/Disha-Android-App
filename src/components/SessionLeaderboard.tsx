@@ -200,7 +200,7 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("top")}
-            className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-ui cursor-pointer ${
               activeTab === "top"
                 ? "bg-[#7045D8] text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -211,7 +211,7 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("standing")}
-            className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-ui cursor-pointer ${
               activeTab === "standing"
                 ? "bg-[#7045D8] text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -266,7 +266,7 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
             return (
               <div
                 key={entry.id}
-                className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between gap-2.5 transition-all ${
+                className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between gap-2.5 transition-ui ${
                   isUser
                     ? "bg-[#7045D8]/6 dark:bg-[#7045D8]/20 border-2 border-[#7045D8] dark:border-[#A78BFA]/80 shadow-xs ring-1 ring-[#7045D8]/20"
                     : "bg-[#FAF5ED]/50 dark:bg-[#241D48]/40 border-slate-200/70 dark:border-[#31275E]/70 hover:bg-[#FAF5ED] dark:hover:bg-[#241D48]"

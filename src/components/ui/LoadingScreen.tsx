@@ -75,7 +75,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           <button
             type="button"
             onClick={onContinue}
-            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 hover:bg-[#7045D8]/15 transition-all cursor-pointer"
+            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 hover:bg-[#7045D8]/15 transition-ui cursor-pointer"
           >
             Continue without waiting →
           </button>

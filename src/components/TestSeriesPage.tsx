@@ -307,7 +307,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage3}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Test Series list"
               >
                 <ArrowLeft size={16} />
@@ -343,7 +343,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 return (
                   <div
                     key={test.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -377,7 +377,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleStartLiveTest(test)}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-all cursor-pointer"
+                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-ui cursor-pointer"
                       >
                         {fetchingTestId === test.id ? (
                           <RefreshCw size={13} className="animate-spin text-amber-500" />
@@ -400,7 +400,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage2}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Exam list"
               >
                 <ArrowLeft size={16} />
@@ -434,7 +434,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, examId, series.id);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 group-hover:scale-105 transition-transform">
@@ -452,7 +452,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>
@@ -467,7 +467,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage1}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Coaching list"
               >
                 <ArrowLeft size={16} />
@@ -501,7 +501,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, exam.id, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center shrink-0 border border-[#7045D8]/30 group-hover:scale-105 transition-transform">
@@ -519,7 +519,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>
@@ -539,7 +539,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     if (onBack) onBack();
                     else onNavigateTab?.("home");
                   }}
-                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
                   aria-label="Back to Home"
                 >
                   <ArrowLeft size={16} />
@@ -568,7 +568,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   playClickSound();
                   onNavigateTab("pyq_vault");
                 }}
-                className="sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
@@ -586,7 +586,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#241D48] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#241D48] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                   <ChevronRight size={16} />
                 </div>
               </button>
@@ -605,7 +605,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coaching.id, null, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-11 h-11 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 border border-[#A78BFA]/40 shadow-xs group-hover:scale-105 transition-transform">
@@ -625,7 +625,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>

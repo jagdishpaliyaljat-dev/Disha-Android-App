@@ -174,7 +174,7 @@ export const BrandSplashAndOnboarding: React.FC<BrandSplashAndOnboardingProps> =
                         className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-lg"
                       >
                         <span
-                          className={`h-2 rounded-full transition-all block ${
+                          className={`h-2 rounded-full transition-ui block ${
                             idx === slideIndex
                               ? "w-7 bg-gradient-to-r from-[#7045D8] to-[#A78BFA]"
                               : "w-2 bg-slate-300 dark:bg-[#31275E]"
@@ -191,7 +191,7 @@ export const BrandSplashAndOnboarding: React.FC<BrandSplashAndOnboardingProps> =
                         triggerHaptic("light");
                         setSlideIndex((prev) => prev + 1);
                       }}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-[#7045D8]/25 border border-[#A78BFA]/30 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-[#7045D8]/25 border border-[#A78BFA]/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                     >
                       <span>Next</span>
                       <ArrowRight className="w-4 h-4" />
@@ -200,7 +200,7 @@ export const BrandSplashAndOnboarding: React.FC<BrandSplashAndOnboardingProps> =
                     <button
                       type="button"
                       onClick={completeOnboarding}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-[#7045D8]/30 border border-[#A78BFA]/30 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-[#7045D8]/30 border border-[#A78BFA]/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>Start Practice</span>

@@ -408,7 +408,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                   setLocalTopicForModal(topic);
                 }
               }}
-              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl p-3.5 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60 active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer min-h-[56px]"
+              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl p-3.5 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60 active:scale-[0.99] transition-ui flex items-center justify-between group cursor-pointer min-h-[56px]"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
                 <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-black text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
@@ -431,7 +431,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 </div>
               </div>
 
-              <ChevronRight size={18} className="text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRight size={18} className="text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.div>
           );
         })}

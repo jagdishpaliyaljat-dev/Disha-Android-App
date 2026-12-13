@@ -189,7 +189,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                   triggerHaptic("light", settings.hapticFeedback !== false);
                   setActiveTab(tab.id);
                 }}
-                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   isActive
                     ? "bg-[#7045D8] text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -242,7 +242,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                           key={size.id}
                           type="button"
                           onClick={() => updateSetting({ textSize: size.id })}
-                          className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                          className={`py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer border ${
                             active
                               ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                               : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60"
@@ -331,13 +331,13 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                         ok: true,
                       });
                     }}
-                    className="py-2.5 px-3 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-98"
+                    className="py-2.5 px-3 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer shadow-xs active:scale-98"
                   >
                     <Download size={15} />
                     <span>Export Backup</span>
                   </button>
 
-                  <label className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98">
+                  <label className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-98">
                     <Upload size={15} />
                     <span>Restore Backup</span>
                     <input
@@ -391,7 +391,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-98 transition-all"
+            className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-98 transition-ui"
           >
             Done
           </button>

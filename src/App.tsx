@@ -4064,7 +4064,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-all cursor-pointer inline-flex items-center gap-2 shadow-md"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-ui cursor-pointer inline-flex items-center gap-2 shadow-md"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -5113,7 +5113,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => setIsLeaderboardOpen(false)}
-                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs font-bold tracking-wide active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs font-bold tracking-wide active:scale-[0.98] transition-ui cursor-pointer"
               >
                 Back to Dashboard
               </button>

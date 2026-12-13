@@ -353,7 +353,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>New Test</span>
@@ -644,7 +644,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   type="button"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition-all"
+                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition-ui"
                 >
                   {isSaving ? "Saving..." : "Save Live Test"}
                 </button>
@@ -690,7 +690,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       key={st.id}
                       type="button"
                       onClick={() => setStatusFilter(st.id)}
-                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                         statusFilter === st.id
                           ? "bg-[#7045D8] text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -840,7 +840,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     key={`${q.id}-${idx}`}
                     type="button"
                     onClick={() => toggleSelectQuestionInPicker(q)}
-                    className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-all ${
+                    className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-ui ${
                       isSelected
                         ? "bg-[#7045D8]/10 border-[#7045D8] text-slate-900 dark:text-white font-semibold"
                         : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"

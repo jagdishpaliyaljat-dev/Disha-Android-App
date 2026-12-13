@@ -217,7 +217,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               <button
                 type="button"
                 onClick={this.handleSelfHealingRecovery}
-                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 text-white font-black rounded-xl text-xs shadow-md shadow-[#7045D8]/25 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 text-white font-black rounded-xl text-xs shadow-md shadow-[#7045D8]/25 transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 <span>1-Tap Auto-Repair &amp; Launch</span>
               </button>
@@ -226,14 +226,14 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                 <button
                   type="button"
                   onClick={this.handleGoHome}
-                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 >
                   Home
                 </button>
                 <button
                   type="button"
                   onClick={this.handleReload}
-                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 >
                   Reload
                 </button>

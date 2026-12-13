@@ -635,7 +635,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         key={fc.id}
                         type="button"
                         onClick={() => setFormatCard(fc.id)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`p-3 rounded-xl border text-left transition-ui cursor-pointer ${
                           active
                             ? "bg-[#7045D8]/10 border-[#7045D8] text-[#7045D8] dark:text-white"
                             : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
@@ -784,7 +784,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               <div className="w-full h-1.5 bg-slate-100 dark:bg-[#130E26] rounded-full overflow-hidden">
                 <div
                   style={{ width: `${pdfProgress.percent}%` }}
-                  className="h-full bg-[#7045D8] transition-all"
+                  className="h-full bg-[#7045D8] transition-ui"
                 />
               </div>
             </div>

@@ -523,7 +523,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setShowReportModal(true);
               }}
               title="Report Question / Raise Objection"
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 bg-slate-100 dark:bg-[#241D48] text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-[#31275E] hover:bg-amber-50 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-ui cursor-pointer active:scale-90 bg-slate-100 dark:bg-[#241D48] text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-[#31275E] hover:bg-amber-50 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Report Question"
             >
               <Flag size={15} />
@@ -572,7 +572,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     if (!isRevealed) toggleRevealAnswer(q.id);
                   }}
                   aria-label={`Option ${optionLetter}: ${opt}`}
-                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl border text-xs flex items-start gap-2 transition-all cursor-pointer font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${optStyle}`}
+                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl border text-xs flex items-start gap-2 transition-ui cursor-pointer font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${optStyle}`}
                 >
                   <span
                     className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 mt-0.5 ${
@@ -629,7 +629,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 });
               }
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-extrabold hover:bg-[#7045D8] hover:text-white dark:hover:bg-[#7045D8] dark:hover:text-white transition-all cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-extrabold hover:bg-[#7045D8] hover:text-white dark:hover:bg-[#7045D8] dark:hover:text-white transition-ui cursor-pointer"
           >
             <Play size={11} className="fill-current" />
             <span>Practice</span>
@@ -669,7 +669,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               triggerHaptic("light");
               setShowScheduleModal(true);
             }}
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             title="Revision Algorithm"
             aria-label="Revision Logic"
           >
@@ -691,7 +691,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("bookmarked");
               }
             }}
-            className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-[#7045D8]/15 border border-[#A78BFA]/40 active:scale-[0.98] transition-all group text-left cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-[#7045D8]/15 border border-[#A78BFA]/40 active:scale-[0.98] transition-ui group text-left cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 bg-[#A78BFA] rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
@@ -726,7 +726,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("mistakes");
               }
             }}
-            className="w-full bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] active:scale-[0.98] transition-all group text-left cursor-pointer"
+            className="w-full bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] active:scale-[0.98] transition-ui group text-left cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 bg-rose-500/12 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center shrink-0">
@@ -774,7 +774,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   triggerHaptic("light");
                   setActiveFilter(tab.id as any);
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 active:scale-95 cursor-pointer tabular-nums flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui shrink-0 active:scale-95 cursor-pointer tabular-nums flex items-center gap-1.5 ${
                   isActive
                     ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-xs"
                     : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -803,7 +803,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <button
                   type="button"
                   onClick={() => handleStartAllBookmarksPractice()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer"
                 >
                   <Play size={12} className="fill-white" />
                   <span>
@@ -826,7 +826,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     triggerHaptic("light");
                     setBookmarkTagFilter("all");
                   }}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                     bookmarkTagFilter === "all"
                       ? "bg-[#7045D8] dark:bg-[#7045D8] text-white border-transparent shadow-2xs"
                       : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
@@ -845,7 +845,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         triggerHaptic("light");
                         setBookmarkTagFilter(tag.id);
                       }}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-all cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                         isActive
                           ? tag.activeButtonClass
                           : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
@@ -862,7 +862,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                       triggerHaptic("light");
                       setBookmarkTagFilter("untagged");
                     }}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                       bookmarkTagFilter === "untagged"
                         ? "bg-slate-700 text-white border-slate-700"
                         : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
@@ -917,7 +917,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <button
                   type="button"
                   onClick={handleStartAllMistakesPractice}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs active:scale-95 transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer ${
                     isMistakeLocked
                       ? "bg-gradient-to-r from-amber-600 to-amber-500 text-white"
                       : "bg-rose-600 text-white"
@@ -993,7 +993,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         <button
                           type="button"
                           onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "bookmarked")}
-                          className="flex-1 py-2 px-3 rounded-xl bg-[#A78BFA]/15 hover:bg-[#A78BFA]/25 text-[#946B1E] dark:text-[#E5BC6B] border border-[#A78BFA]/30 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="flex-1 py-2 px-3 rounded-xl bg-[#A78BFA]/15 hover:bg-[#A78BFA]/25 text-[#946B1E] dark:text-[#E5BC6B] border border-[#A78BFA]/30 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
                         >
                           <Bookmark size={13} className="fill-current" />
                           <span>{bookmarkedCount} Bookmarked</span>
@@ -1003,7 +1003,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         <button
                           type="button"
                           onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "wrong")}
-                          className="flex-1 py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/50 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="flex-1 py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/50 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
                         >
                           <XCircle size={13} />
                           <span>{wrongCount} Wrong</span>
@@ -1079,7 +1079,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   triggerHaptic("light");
                   setShowScheduleModal(false);
                 }}
-                className="w-full bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-all shadow-md cursor-pointer"
+                className="w-full bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-ui shadow-md cursor-pointer"
               >
                 Got It
               </button>

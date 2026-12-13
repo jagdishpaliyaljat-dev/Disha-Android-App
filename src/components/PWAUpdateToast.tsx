@@ -38,7 +38,7 @@ const PWAUpdateToastInner: React.FC = () => {
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => updateServiceWorker(true)}
-          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-[#7045D8]/25 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-[#7045D8]/25 flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reload</span>

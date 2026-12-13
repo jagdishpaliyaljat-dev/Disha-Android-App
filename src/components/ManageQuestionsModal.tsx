@@ -643,7 +643,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
             {selectedTopic && (
               <button
                 onClick={handleBackToTopics}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] flex items-center justify-center active:scale-95 transition-all shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] flex items-center justify-center active:scale-95 transition-ui shrink-0 cursor-pointer"
                 title="Back to Topics"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -664,7 +664,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={handleRunDuplicateAudit}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[11px] transition-all hover:bg-[#7045D8]/20 active:scale-95 shrink-0 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[11px] transition-ui hover:bg-[#7045D8]/20 active:scale-95 shrink-0 cursor-pointer"
               title="Audit Duplicates"
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -756,7 +756,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectCustomQuantity()}
-                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span>Select Questions</span>
@@ -899,7 +899,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                                 <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-1 rounded-lg">
                                   {topicQs.length} Q
                                 </span>
-                                <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
+                                <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-ui" />
                               </div>
                             </button>
                           </div>
@@ -943,7 +943,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 touch-pan-x no-scrollbar">
                   <button
                     onClick={() => setFilterType("all")}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "all"
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -953,7 +953,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   </button>
                   <button
                     onClick={() => setFilterType("custom")}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "custom"
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -967,7 +967,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   </button>
                   <button
                     onClick={() => setFilterType("base")}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "base"
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -987,7 +987,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubTopicFilter("all")}
-                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                         subTopicFilter === "all"
                           ? "bg-emerald-600 text-white shadow-xs"
                           : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -1000,7 +1000,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                         key={st.id}
                         type="button"
                         onClick={() => setSubTopicFilter(st.id)}
-                        className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                        className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                           subTopicFilter === st.id
                             ? "bg-emerald-600 text-white shadow-xs"
                             : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -1012,7 +1012,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubTopicFilter("__unassigned__")}
-                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                         subTopicFilter === "__unassigned__"
                           ? "bg-emerald-600 text-white shadow-xs"
                           : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -1073,7 +1073,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectCustomQuantity()}
-                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span>Select Questions</span>

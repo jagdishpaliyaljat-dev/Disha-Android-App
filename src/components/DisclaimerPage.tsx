@@ -93,7 +93,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
 
         <button
           onClick={onNavigateHome}
-          className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] transition-all active:scale-90 cursor-pointer"
+          className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] transition-ui active:scale-90 cursor-pointer"
           aria-label="Close"
         >
           <ChevronRight className="w-5 h-5 rotate-90" />
@@ -249,7 +249,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                 </div>
                 <button
                   onClick={onOpenContact}
-                  className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-95 text-white text-xs font-bold rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-95 text-white text-xs font-bold rounded-xl transition-ui shrink-0 cursor-pointer flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Report Error on Contact Us</span>
@@ -576,7 +576,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
               <div className="pt-2">
                 <button
                   onClick={onOpenPrivacyPolicy}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-ui cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>Read Privacy Policy</span>
@@ -700,7 +700,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
 
           <button
             onClick={onStartPracticing}
-            className="px-6 py-2.5 bg-[#ff7a00] hover:bg-[#e06c00] active:scale-95 text-white font-black text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+            className="px-6 py-2.5 bg-[#ff7a00] hover:bg-[#e06c00] active:scale-95 text-white font-black text-xs rounded-xl shadow-md transition-ui cursor-pointer inline-flex items-center gap-2"
           >
             <span>Start Practicing Now</span>
             <ArrowRight className="w-3.5 h-3.5" />

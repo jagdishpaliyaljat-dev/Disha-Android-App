@@ -465,7 +465,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   triggerHaptic("light");
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer truncate ${
+                className={`py-2 px-2 rounded-lg text-xs font-black transition-ui cursor-pointer truncate ${
                   activeTab === tab.id
                     ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
                     : "text-slate-500 dark:text-slate-400"
@@ -619,10 +619,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                         </span>
                         <div className="w-full max-w-[28px] bg-slate-100 dark:bg-[#130E26] rounded-lg h-16 flex items-end overflow-hidden">
                           <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: `${heightPct}%` }}
+                            initial={{ scaleY: 0 }}
+                            animate={{ scaleY: heightPct / 100 }}
                             transition={{ duration: 0.45, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                            className={`w-full rounded-lg ${
+                            className={`w-full h-full origin-bottom rounded-lg ${
                               day.total > 0 ? "bg-[#7045D8]" : "bg-slate-200 dark:bg-[#241D48]"
                             }`}
                           />
@@ -803,10 +803,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
                     <div className="w-full bg-slate-100 dark:bg-[#130E26] h-2 rounded-full overflow-hidden">
                       <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(sub.accuracy, 100)}%` }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: Math.min(sub.accuracy, 100) / 100 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                        className="bg-[#7045D8] h-full rounded-full"
+                        className="bg-[#7045D8] h-full w-full origin-left rounded-full"
                       />
                     </div>
 

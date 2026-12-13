@@ -103,7 +103,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <motion.div
                       animate={{ scale: isDishaAIOpen ? 1.04 : 1, y: isDishaAIOpen ? -2 : 0 }}
                       transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.405),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-200 ${
+                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.405),inset_0_1px_0_rgba(255,255,255,0.45)] transition-ui duration-200 ${
                         isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
                       }`}
                     >
@@ -121,7 +121,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-all duration-300 ${
+                    className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-ui duration-300 ${
                       isDishaAIOpen ? "w-4 opacity-100" : "w-0 opacity-0"
                     }`}
                   />
@@ -167,7 +167,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </motion.span>
                 </div>
                 <span
-                  className={`text-[10px] sm:text-[11px] tracking-tight transition-all duration-200 truncate w-full text-center leading-tight ${
+                  className={`text-[10px] sm:text-[11px] tracking-tight transition-ui duration-200 truncate w-full text-center leading-tight ${
                     isActive
                       ? "text-[#5B32BF] dark:text-[#C4B5FD] font-extrabold"
                       : "text-slate-500 dark:text-slate-400 font-semibold group-hover:text-slate-700 dark:group-hover:text-slate-200"
@@ -177,7 +177,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-all duration-300 ${
+                  className={`mt-1 h-1 rounded-full bg-[#7045D8] transition-ui duration-300 ${
                     isActive ? "w-4 opacity-100" : "w-0 opacity-0"
                   }`}
                 />

@@ -345,7 +345,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleModeChange("platform_default")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-2xl border text-left transition-ui relative cursor-pointer ${
                   aiMode === "platform_default"
                     ? "bg-white dark:bg-[#1B1536] border-[#7045D8] dark:border-[#A78BFA] shadow-xs ring-2 ring-[#7045D8]/15 dark:ring-[#A78BFA]/20"
                     : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
@@ -376,7 +376,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleModeChange("personal_keys")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-2xl border text-left transition-ui relative cursor-pointer ${
                   aiMode === "personal_keys"
                     ? "bg-white dark:bg-[#1B1536] border-[#7045D8] shadow-xs ring-2 ring-[#7045D8]/20"
                     : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
@@ -450,7 +450,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                       setNewProvider("gemini");
                       setNewModel(PROVIDER_META.gemini.defaultModel);
                     }}
-                    className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                    className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-ui active:scale-95 cursor-pointer"
                   >
                     <Plus size={14} />
                     <span>Add Key</span>
@@ -490,7 +490,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                               setNewProvider(prov);
                               setNewModel(Meta.defaultModel);
                             }}
-                            className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
+                            className={`p-2 rounded-xl border text-center transition-ui cursor-pointer ${
                               isSel 
                                 ? "bg-[#F8FAFC] dark:bg-[#130E26] border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] shadow-xs font-black"
                                 : "bg-slate-100 dark:bg-[#241D48] border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -569,7 +569,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
                   <button
                     type="submit"
-                    className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   >
                     Save &amp; Activate This Key
                   </button>
@@ -607,7 +607,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                     return (
                       <div
                         key={k.id}
-                        className={`p-3.5 rounded-2xl border transition-all ${
+                        className={`p-3.5 rounded-2xl border transition-ui ${
                           isActive
                             ? "bg-white dark:bg-[#1B1536] border-[#7045D8] dark:border-[#A78BFA] shadow-xs"
                             : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E]"
@@ -742,7 +742,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black active:scale-95 transition-all cursor-pointer"
+            className="px-5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black active:scale-95 transition-ui cursor-pointer"
           >
             Done
           </button>

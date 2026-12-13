@@ -327,7 +327,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   key={cat.title}
                   type="button"
                   onClick={() => handleSelectCategory(cat.subject)}
-                  className={`text-left p-4 rounded-2xl border transition-all active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`text-left p-4 rounded-2xl border transition-ui active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                     isSelected
                       ? "ring-2 ring-[#7045D8] dark:ring-[#A78BFA] border-[#7045D8] dark:border-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/15 shadow-sm"
                       : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs"
@@ -396,7 +396,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleResetFormToSubmitAnother}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-black transition-ui cursor-pointer flex items-center gap-1.5 shadow-sm"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Send Another Message</span>
@@ -404,7 +404,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                 <button
                   type="button"
                   onClick={onStartPracticing}
-                  className="px-4 py-2 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700 active:scale-95 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                  className="px-4 py-2 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700 active:scale-95 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-bold transition-ui cursor-pointer"
                 >
                   <span>Continue Practicing</span>
                 </button>
@@ -469,7 +469,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.fullName && errors.fullName)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-all ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
                       touched.fullName && errors.fullName
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
                         : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
@@ -512,7 +512,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.email && errors.email)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-all ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
                       touched.email && errors.email
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
                         : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
@@ -553,7 +553,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.subject && errors.subject)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 focus:outline-hidden transition-all appearance-none cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 focus:outline-hidden transition-ui appearance-none cursor-pointer ${
                       touched.subject && errors.subject
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
                         : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
@@ -608,7 +608,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   aria-required="true"
                   aria-invalid={Boolean(touched.message && errors.message)}
                   disabled={isSubmitting}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-all resize-y font-hindi ${
+                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui resize-y font-hindi ${
                     touched.message && errors.message
                       ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
                       : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
@@ -623,7 +623,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[46px] py-3.5 px-6 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-black text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[46px] py-3.5 px-6 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-black text-sm shadow-sm transition-ui flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 {isSubmitting ? (
                   <>
@@ -744,7 +744,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
           <button
             type="button"
             onClick={onStartPracticing}
-            className="min-h-[44px] px-6 py-2.5 bg-white hover:bg-slate-100 active:scale-95 text-[#7045D8] font-black text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+            className="min-h-[44px] px-6 py-2.5 bg-white hover:bg-slate-100 active:scale-95 text-[#7045D8] font-black text-xs rounded-xl shadow-md transition-ui cursor-pointer inline-flex items-center gap-2"
           >
             <span>Start Practicing Now</span>
             <span>→</span>

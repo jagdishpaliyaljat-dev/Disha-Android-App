@@ -414,7 +414,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("all")}
               id="notif-filter-all"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 activeFilter === "all"
                   ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
                   : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
@@ -430,7 +430,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("unread")}
               id="notif-filter-unread"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 activeFilter === "unread"
                   ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
                   : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
@@ -446,7 +446,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("study")}
               id="notif-filter-study"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 activeFilter === "study"
                   ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
                   : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
@@ -460,7 +460,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("exam")}
               id="notif-filter-exam"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 activeFilter === "exam"
                   ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
                   : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
@@ -871,7 +871,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   setShowSettingsModal(false);
                   showToast("Settings saved successfully");
                 }}
-                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-semibold rounded-xl transition-all duration-180 shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-semibold rounded-xl transition-ui duration-180 shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 Save &amp; Done
               </button>

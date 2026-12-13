@@ -44,17 +44,17 @@ export const AppButton: React.FC<AppButtonProps> = ({
   // Unified Royal Purple + Clean Slate Design System
   const variantClasses = {
     primary:
-      "bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold shadow-sm shadow-[#7045D8]/25 border border-[#A78BFA]/35 active:scale-95 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
+      "bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold shadow-sm shadow-[#7045D8]/25 border border-[#A78BFA]/35 active:scale-95 transition-ui select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
     secondary:
-      "bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] font-bold active:scale-95 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
+      "bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] font-bold active:scale-95 transition-ui select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
     gold:
-      "bg-amber-500 hover:bg-amber-600 text-slate-950 font-black shadow-sm border border-amber-400/50 active:scale-95 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 disabled:pointer-events-none",
+      "bg-amber-500 hover:bg-amber-600 text-slate-950 font-black shadow-sm border border-amber-400/50 active:scale-95 transition-ui select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 disabled:pointer-events-none",
     ghost:
-      "bg-transparent hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold active:scale-95 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
+      "bg-transparent hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold active:scale-95 transition-ui select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
     danger:
-      "bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm active:scale-95 transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50 disabled:pointer-events-none",
+      "bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm active:scale-95 transition-ui select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50 disabled:pointer-events-none",
     icon:
-      "p-2 w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-all select-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
+      "p-2 w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-ui select-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50 disabled:pointer-events-none",
   }[variant];
 
   return (

@@ -1879,7 +1879,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 type="button"
                 onClick={() => handleBulkSaveQuestions(false)}
                 disabled={isBulkSaving}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-sm transition-all cursor-pointer"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-sm transition-ui cursor-pointer"
                 title={`Bulk Save All ${validCount} Questions`}
               >
                 {isBulkSaving ? (
@@ -1893,7 +1893,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
             <button
               id="btn-close-add-questions"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-ui cursor-pointer active:scale-95"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -2101,7 +2101,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 <button
                   type="button"
                   onClick={() => setDraftQuestions(null)}
-                  className="self-start sm:self-auto text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800/80 px-3 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-all shadow-xs shrink-0"
+                  className="self-start sm:self-auto text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800/80 px-3 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-ui shadow-xs shrink-0"
                 >
                   Change Destination
                 </button>
@@ -2121,7 +2121,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {/* Official PYQ Vault Dual-Add Option */}
-                <div className={`p-3 rounded-xl border transition-all ${
+                <div className={`p-3 rounded-xl border transition-ui ${
                   saveToPYQVault 
                     ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50 shadow-xs" 
                     : "bg-slate-50/80 dark:bg-slate-900/40 border-slate-100 dark:border-slate-800/80"
@@ -2145,7 +2145,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                         onChange={(e) => setSaveToPYQVault(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 dark:bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                      <div className="w-9 h-5 bg-slate-200 dark:bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-ui peer-checked:bg-amber-500"></div>
                     </div>
                   </label>
 
@@ -2180,7 +2180,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 </div>
 
                 {/* LIVE TEST INTEGRATION */}
-                <div className={`p-3 rounded-xl border transition-all ${
+                <div className={`p-3 rounded-xl border transition-ui ${
                   saveToLiveTest 
                     ? "bg-red-50/70 dark:bg-red-950/20 border-red-200 dark:border-red-900/50 shadow-xs" 
                     : "bg-slate-50/80 dark:bg-slate-900/40 border-slate-100 dark:border-slate-800/80"
@@ -2204,7 +2204,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                         onChange={(e) => setSaveToLiveTest(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 dark:bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
+                      <div className="w-9 h-5 bg-slate-200 dark:bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-ui peer-checked:bg-red-600"></div>
                     </div>
                   </label>
 
@@ -2237,7 +2237,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 <button
                   type="button"
                   onClick={() => setActiveMethod("paste")}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
+                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-ui cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
                     activeMethod === "paste"
                       ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-800"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2249,7 +2249,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 <button
                   type="button"
                   onClick={() => setActiveMethod("json")}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
+                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-ui cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
                     activeMethod === "json"
                       ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-800"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2261,7 +2261,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 <button
                   type="button"
                   onClick={() => setActiveMethod("file")}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
+                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-ui cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
                     activeMethod === "file"
                       ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-800"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2273,7 +2273,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                 <button
                   type="button"
                   onClick={() => setActiveMethod("manual")}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
+                  className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition-ui cursor-pointer flex items-center justify-center gap-1.5 min-h-[34px] ${
                     activeMethod === "manual"
                       ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-800"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2295,7 +2295,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                     <button
                       type="button"
                       onClick={() => setShowImportTemplates(true)}
-                      className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs font-extrabold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 flex items-center gap-1.5 cursor-pointer min-h-[32px] transition-all shadow-xs"
+                      className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs font-extrabold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 flex items-center gap-1.5 cursor-pointer min-h-[32px] transition-ui shadow-xs"
                       title="View downloadable templates"
                     >
                       <FileText className="w-3 h-3" />
@@ -2310,7 +2310,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                         type="button"
                         onClick={handleFormatPasteWithAI}
                         disabled={isAiFormattingPaste}
-                        className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 text-white text-[11px] font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+                        className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 text-white text-[11px] font-bold shadow-xs flex items-center gap-1 transition-ui cursor-pointer active:scale-95 disabled:opacity-60"
                       >
                         {isAiFormattingPaste ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-amber-200" />}
                         <span>{isAiFormattingPaste ? "Formatting..." : "Format with AI"}</span>
@@ -2318,7 +2318,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                       <button
                         type="button"
                         onClick={() => setPasteText(cleanAndStandardizeBulkText(pasteText))}
-                        className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 flex items-center gap-1 cursor-pointer transition-all"
+                        className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 flex items-center gap-1 cursor-pointer transition-ui"
                       >
                         <Sparkles className="w-3 h-3 text-emerald-600" />
                         <span>Clean Text</span>
@@ -2326,7 +2326,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
                       <button
                         type="button"
                         onClick={() => setPasteText("")}
-                        className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-1 cursor-pointer transition-all ml-auto"
+                        className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-1 cursor-pointer transition-ui ml-auto"
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>Clear</span>
@@ -2349,7 +2349,7 @@ C. Banas
 D. Luni
 Answer: A
 Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
-                    className={`w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs leading-relaxed min-h-[180px] sm:min-h-[220px] transition-all ${
+                    className={`w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs leading-relaxed min-h-[180px] sm:min-h-[220px] transition-ui ${
                       validateMathSyntax(pasteText)
                         ? "border-amber-400 dark:border-amber-600/50"
                         : "border-slate-200 dark:border-slate-800"
@@ -2378,7 +2378,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                     id="btn-preview-pasted-text"
                     onClick={handleProcessPastedText}
                     disabled={isParsingPastedText || isAiFormattingPaste}
-                    className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-98 min-h-[44px] disabled:opacity-60"
+                    className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-sm transition-ui cursor-pointer active:scale-98 min-h-[44px] disabled:opacity-60"
                   >
                     {isParsingPastedText ? (
                       <>
@@ -2403,7 +2403,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                     <button
                       type="button"
                       onClick={() => setJsonTabMode("paste")}
-                      className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold transition-ui flex items-center justify-center gap-1.5 ${
                         jsonTabMode === "paste"
                           ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/30 dark:border-slate-850/20"
                           : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2415,7 +2415,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                     <button
                       type="button"
                       onClick={() => setJsonTabMode("upload")}
-                      className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold transition-ui flex items-center justify-center gap-1.5 ${
                         jsonTabMode === "upload"
                           ? "bg-white dark:bg-[#111A2E] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/30 dark:border-slate-850/20"
                           : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -2449,7 +2449,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                                 setJsonPasteText(getSampleImportJSON());
                               }
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/50 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                            className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/50 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-ui"
                             title="Copy strict JSON import template to clipboard"
                           >
                             {copiedSample ? (
@@ -2470,7 +2470,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                             onClick={() => {
                               setJsonPasteText(getSampleImportJSON());
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-ui"
                             title="Load official schema sample into editor"
                           >
                             <Sparkles className="w-3 h-3 text-amber-500" />
@@ -2498,7 +2498,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                           autoComplete="off"
                           placeholder={`Paste valid JSON here...\n\n{\n  "schemaVersion": 1,\n  "questions": [\n    {\n      "type": "single_correct",\n      "question": "Which national highway connects Jaipur and Delhi in India?",\n      "options": ["NH-48", "NH-52", "NH-11", "NH-21"],\n      "answer": "A",\n      "explanation": "NH-48 connects Delhi and Jaipur.",\n      "subject": "Rajasthan Geography",\n      "chapter": "Transport",\n      "topic": "Highways"\n    }\n  ]\n}`}
                           rows={10}
-                          className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                          className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none transition-ui placeholder:text-slate-400 dark:placeholder:text-slate-600"
                         />
                       </div>
 
@@ -2507,7 +2507,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                           id="btn-validate-preview-json"
                           type="button"
                           onClick={() => handleProcessJSON(jsonPasteText)}
-                          className="flex-1 py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95 min-h-[48px]"
+                          className="flex-1 py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-ui cursor-pointer active:scale-95 min-h-[48px]"
                         >
                           <Sparkles className="w-4 h-4 text-amber-200" />
                           <span>Validate & Preview Questions</span>
@@ -2517,7 +2517,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                           id="btn-json-self-test"
                           type="button"
                           onClick={handleRunSelfTest}
-                          className="py-3.5 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95 min-h-[48px]"
+                          className="py-3.5 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-ui cursor-pointer active:scale-95 min-h-[48px]"
                           title="Run 5 standard question types (single_correct, statement_based, assertion_reason, match_list, math) through the parser"
                         >
                           <CheckCircle2 className="w-4 h-4 text-emerald-200" />
@@ -2542,7 +2542,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                               <button
                                 type="button"
                                 onClick={handleCancelAIRecovery}
-                                className="text-[11px] font-black text-rose-600 dark:text-rose-400 hover:text-rose-700 bg-white dark:bg-slate-900 px-3 py-1 rounded-lg border border-rose-300 dark:border-rose-900/60 shadow-xs cursor-pointer active:scale-95 transition-all"
+                                className="text-[11px] font-black text-rose-600 dark:text-rose-400 hover:text-rose-700 bg-white dark:bg-slate-900 px-3 py-1 rounded-lg border border-rose-300 dark:border-rose-900/60 shadow-xs cursor-pointer active:scale-95 transition-ui"
                               >
                                 Cancel AI Recovery
                               </button>
@@ -2552,7 +2552,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
                             <div className="mt-3 space-y-1.5">
                               <div className="w-full bg-blue-100 dark:bg-blue-900/60 rounded-full h-2 overflow-hidden">
                                 <div
-                                  className="bg-gradient-to-r from-blue-600 to-indigo-600 h-2 transition-all duration-300 rounded-full"
+                                  className="bg-gradient-to-r from-blue-600 to-indigo-600 h-2 transition-ui duration-300 rounded-full"
                                   style={{
                                     width: `${Math.min(100, Math.round((recoveryProgress.completed / recoveryProgress.total) * 100))}%`,
                                   }}
@@ -2682,7 +2682,7 @@ Explanation: The Chambal River originates near Janapav Hills in Mhow.`}
 
                       <div
                         onClick={() => jsonFileInputRef.current?.click()}
-                        className="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-blue-500 rounded-xl p-8 text-center cursor-pointer bg-white dark:bg-[#111A2E] transition-all active:scale-[0.99]"
+                        className="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-blue-500 rounded-xl p-8 text-center cursor-pointer bg-white dark:bg-[#111A2E] transition-ui active:scale-[0.99]"
                       >
                         <FileCode className="w-10 h-10 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
                         <h4 className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200">
@@ -2725,7 +2725,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
 
                   <div
                     onClick={() => generalFileInputRef.current?.click()}
-                    className="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-blue-500 rounded-xl p-8 text-center cursor-pointer bg-white dark:bg-[#111A2E] transition-all active:scale-[0.99]"
+                    className="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-blue-500 rounded-xl p-8 text-center cursor-pointer bg-white dark:bg-[#111A2E] transition-ui active:scale-[0.99]"
                   >
                     <Upload className="w-10 h-10 text-indigo-600 dark:text-indigo-400 mx-auto mb-2" />
                     <h4 className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200">
@@ -2767,7 +2767,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                       type="button"
                       onClick={handleParseAndFillFromRaw}
                       disabled={isAiFormattingManual}
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-black shadow-md flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 disabled:opacity-60"
                     >
                       {isAiFormattingManual ? (
                         <>
@@ -2818,7 +2818,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                         setManualQuestion({ ...manualQuestion, text: e.target.value })
                       }
                       placeholder="Enter question..."
-                      className={`w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none leading-relaxed transition-all ${
+                      className={`w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none leading-relaxed transition-ui ${
                         validateMathSyntax(manualQuestion.text)
                           ? "border-amber-400 dark:border-amber-600/50"
                           : "border-slate-200 dark:border-slate-800"
@@ -2844,7 +2844,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           setManualQuestion({ ...manualQuestion, optionA: e.target.value })
                         }
                         placeholder="Option A"
-                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-all ${
+                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-ui ${
                           validateMathSyntax(manualQuestion.optionA)
                             ? "border-amber-400 dark:border-amber-600/50"
                             : "border-slate-200 dark:border-slate-800"
@@ -2867,7 +2867,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           setManualQuestion({ ...manualQuestion, optionB: e.target.value })
                         }
                         placeholder="Option B"
-                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-all ${
+                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-ui ${
                           validateMathSyntax(manualQuestion.optionB)
                             ? "border-amber-400 dark:border-amber-600/50"
                             : "border-slate-200 dark:border-slate-800"
@@ -2890,7 +2890,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           setManualQuestion({ ...manualQuestion, optionC: e.target.value })
                         }
                         placeholder="Option C"
-                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-all ${
+                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-ui ${
                           validateMathSyntax(manualQuestion.optionC)
                             ? "border-amber-400 dark:border-amber-600/50"
                             : "border-slate-200 dark:border-slate-800"
@@ -2913,7 +2913,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           setManualQuestion({ ...manualQuestion, optionD: e.target.value })
                         }
                         placeholder="Option D"
-                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-all ${
+                        className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition-ui ${
                           validateMathSyntax(manualQuestion.optionD)
                             ? "border-amber-400 dark:border-amber-600/50"
                             : "border-slate-200 dark:border-slate-800"
@@ -2981,7 +2981,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                         })
                       }
                       placeholder="Why is this answer correct?"
-                      className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none leading-relaxed transition-all ${
+                      className={`w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border-2 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/50 focus:outline-none leading-relaxed transition-ui ${
                         validateMathSyntax(manualQuestion.explanation)
                           ? "border-amber-400 dark:border-amber-600/50"
                           : "border-slate-200 dark:border-slate-800"
@@ -2996,7 +2996,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
 
                   <button
                     onClick={handleProcessManual}
-                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-95 shadow-sm"
+                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black transition-ui cursor-pointer active:scale-95 shadow-sm"
                   >
                     Preview Question
                   </button>
@@ -3055,7 +3055,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                   type="button"
                   disabled={isUndoing}
                   onClick={handleUndo}
-                  className="w-full py-3 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 min-h-[44px]"
+                  className="w-full py-3 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-ui cursor-pointer disabled:opacity-50 min-h-[44px]"
                 >
                   {isUndoing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -3072,7 +3072,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                     setDraftQuestions(null);
                     onClose();
                   }}
-                  className="w-full py-3 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer min-h-[44px]"
+                  className="w-full py-3 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-ui shadow-sm cursor-pointer min-h-[44px]"
                 >
                   <Check className="w-4 h-4" />
                   <span>Done & Close</span>
@@ -3100,14 +3100,14 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                     <button
                       type="button"
                       onClick={() => setFilterMode("duplicates")}
-                      className="px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
+                      className="px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-wider transition-ui cursor-pointer shadow-xs active:scale-95"
                     >
                       View Duplicates ({duplicateIds.size})
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmRemoveDuplicates(true)}
-                      className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider transition-ui cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
                       title="Remove all duplicate questions from this import batch"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -3123,7 +3123,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 <button
                   type="button"
                   onClick={() => setFilterMode("all")}
-                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                     filterMode === "all"
                       ? "bg-blue-50/90 dark:bg-blue-950/50 border-blue-500 ring-2 ring-blue-500/20 shadow-xs"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3147,7 +3147,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 <button
                   type="button"
                   onClick={() => setFilterMode("clean")}
-                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                     filterMode === "clean"
                       ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3172,7 +3172,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                   <button
                     type="button"
                     onClick={() => setFilterMode("recovered")}
-                    className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                    className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                       filterMode === "recovered"
                         ? "bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-500 ring-2 ring-indigo-500/20 shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3197,7 +3197,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 <button
                   type="button"
                   onClick={() => setFilterMode("review")}
-                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                     filterMode === "review"
                       ? "bg-amber-50/90 dark:bg-amber-950/50 border-amber-500 ring-2 ring-amber-500/20 shadow-xs"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3221,7 +3221,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 <button
                   type="button"
                   onClick={() => setFilterMode("errors")}
-                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                     filterMode === "errors"
                       ? "bg-rose-50/90 dark:bg-rose-950/50 border-rose-500 ring-2 ring-rose-500/20 shadow-xs"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3245,7 +3245,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 <button
                   type="button"
                   onClick={() => setFilterMode("duplicates")}
-                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[90px] sm:min-w-0 p-2 sm:p-3 rounded-xl text-left border transition-ui cursor-pointer ${
                     filterMode === "duplicates"
                       ? "bg-purple-50/90 dark:bg-purple-950/50 border-purple-500 ring-2 ring-purple-500/20 shadow-xs"
                       : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
@@ -3333,7 +3333,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           handleExpandAllCards();
                         }
                       }}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer min-h-[32px]"
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center gap-1 transition-ui cursor-pointer min-h-[32px]"
                     >
                       {expandedCardIds.size === filteredDrafts.length && filteredDrafts.length > 0 ? (
                         <>
@@ -3420,7 +3420,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                       <div
                         id={`draft-card-${draft.tempId}`}
                         key={draft.tempId}
-                        className={`rounded-2xl border transition-all overflow-hidden ${
+                        className={`rounded-2xl border transition-ui overflow-hidden ${
                           !draft.isValid
                             ? "bg-rose-50/20 dark:bg-rose-950/20 border-rose-300 dark:border-rose-900/60 ring-1 ring-rose-500/20"
                             : isSelected
@@ -3545,7 +3545,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                               <button
                                 type="button"
                                 onClick={() => setInspectingOriginalDraft(draft)}
-                                className="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-black flex items-center gap-1 transition-all cursor-pointer border border-indigo-200/60 min-h-[30px]"
+                                className="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-black flex items-center gap-1 transition-ui cursor-pointer border border-indigo-200/60 min-h-[30px]"
                                 title="Compare recovered question with original raw input"
                               >
                                 <FileCode className="w-3 h-3 text-indigo-500" />
@@ -3556,7 +3556,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                             <button
                               type="button"
                               onClick={() => setEditingDraftId(draft.tempId)}
-                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-extrabold flex items-center gap-1 transition-all cursor-pointer min-h-[30px]"
+                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-extrabold flex items-center gap-1 transition-ui cursor-pointer min-h-[30px]"
                               title="Edit question in inline editor"
                             >
                               <Edit3 className="w-3 h-3" />
@@ -3566,7 +3566,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                             <button
                               type="button"
                               onClick={() => handleDeleteDraft(draft.tempId)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-ui cursor-pointer"
                               title="Delete question from preview"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3575,7 +3575,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                             <button
                               type="button"
                               onClick={() => handleToggleExpandCard(draft.tempId)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-ui cursor-pointer"
                               title={isExpanded ? "Collapse card" : "Expand card"}
                             >
                               {isExpanded ? (
@@ -3610,7 +3610,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                                 return (
                                   <div
                                     key={letter}
-                                    className={`px-3 py-2.5 rounded-xl flex items-start gap-2.5 transition-all text-xs sm:text-sm ${
+                                    className={`px-3 py-2.5 rounded-xl flex items-start gap-2.5 transition-ui text-xs sm:text-sm ${
                                       isCorrect
                                         ? "bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-500 text-emerald-950 dark:text-emerald-100 font-bold shadow-xs"
                                         : "bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-medium"
@@ -3752,7 +3752,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 setDraftQuestions(null);
                 onClose();
               }}
-              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2 min-h-[48px]"
+              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui shadow-sm flex items-center justify-center gap-2 min-h-[48px]"
             >
               <Check className="w-4 h-4" />
               <span>Done & Return to Question Bank</span>
@@ -3762,7 +3762,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
               <button
                 type="button"
                 onClick={() => setDraftQuestions(null)}
-                className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-all"
+                className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui"
               >
                 Back to Edit
               </button>
@@ -3772,7 +3772,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 type="button"
                 disabled={validCount === 0 || isBulkSaving}
                 onClick={() => handleBulkSaveQuestions(selectedCount > 0 && selectedCount !== validCount)}
-                className="flex-1 py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 min-h-[48px]"
+                className="flex-1 py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 min-h-[48px]"
               >
                 {isBulkSaving ? (
                   <>
@@ -3795,7 +3795,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-all"
+              className="w-full py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui"
             >
               Cancel
             </button>
@@ -4070,14 +4070,14 @@ export const SyllabusSelectionModal: React.FC<SyllabusSelectionModalProps> = ({
                           onSelect(item.id);
                           onClose();
                         }}
-                        className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg transition-all text-left group ${
+                        className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg transition-ui text-left group ${
                           isSelected 
                             ? "bg-blue-50/80 dark:bg-blue-900/20 ring-1 ring-blue-500/20" 
                             : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
                         }`}
                       >
                         {/* Radio Button */}
-                        <div className={`w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                        <div className={`w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 transition-ui ${
                           isSelected 
                             ? "border-[#7045D8] dark:border-blue-500 bg-[#7045D8] dark:bg-blue-500 shadow-sm" 
                             : "border-slate-300 dark:border-slate-700 group-hover:border-slate-400"
@@ -4180,7 +4180,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
             type="button"
             onClick={handleFormatDraftWithAI}
             disabled={isFormattingDraft}
-            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95 disabled:opacity-60"
             title="Auto-reorganize messy text into structured Question, Options, Answer & Explanation"
           >
             {isFormattingDraft ? (
@@ -4214,7 +4214,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className={`w-full p-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed font-semibold text-slate-800 dark:text-slate-100 font-hindi transition-all ${
+          className={`w-full p-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed font-semibold text-slate-800 dark:text-slate-100 font-hindi transition-ui ${
             validateMathSyntax(text)
               ? "border-amber-400 dark:border-amber-600/50"
               : "border-slate-200 dark:border-slate-800"
@@ -4253,7 +4253,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setCorrectIndex(idx)}
-                className={`w-10 h-10 rounded-xl text-xs font-mono font-black shrink-0 transition-all cursor-pointer flex items-center justify-center ${
+                className={`w-10 h-10 rounded-xl text-xs font-mono font-black shrink-0 transition-ui cursor-pointer flex items-center justify-center ${
                   isCorrect
                     ? "bg-emerald-600 text-white shadow-xs ring-2 ring-emerald-400/40"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -4271,7 +4271,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
                   setOptions(copy);
                 }}
                 placeholder={`Option ${letter} text...`}
-                className={`flex-1 p-2.5 rounded-xl text-xs sm:text-sm font-hindi border-2 font-semibold transition-all ${
+                className={`flex-1 p-2.5 rounded-xl text-xs sm:text-sm font-hindi border-2 font-semibold transition-ui ${
                   isCorrect
                     ? "bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-500 dark:border-emerald-600 font-bold text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-400/20"
                     : validateMathSyntax(optVal)
@@ -4319,7 +4319,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
           value={explanation}
           onChange={(e) => setExplanation(e.target.value)}
           placeholder="Detailed explanation for this answer..."
-          className={`w-full p-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed font-semibold text-slate-800 dark:text-slate-100 font-hindi transition-all ${
+          className={`w-full p-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed font-semibold text-slate-800 dark:text-slate-100 font-hindi transition-ui ${
             validateMathSyntax(explanation)
               ? "border-amber-400 dark:border-amber-600/50"
               : "border-slate-200 dark:border-slate-800"
@@ -4337,14 +4337,14 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
         <button
           type="button"
           onClick={handleSave}
-          className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black shadow-xs cursor-pointer active:scale-95 transition-all"
+          className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black shadow-xs cursor-pointer active:scale-95 transition-ui"
         >
           Save & Apply Changes
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-all"
+          className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui"
         >
           Cancel
         </button>

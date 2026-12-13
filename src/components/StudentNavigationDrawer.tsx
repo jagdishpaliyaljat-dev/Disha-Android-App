@@ -173,7 +173,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       await install();
                       onClose();
                     }}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#9065E0] text-white shadow-xs hover:brightness-105 active:scale-98 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#9065E0] text-white shadow-xs hover:brightness-105 active:scale-98 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                     aria-label="Install Disha PYQ Web App"
                   >
                     <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -209,7 +209,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       type="button"
                       onClick={() => navigateAndClose(() => onNavigateTab(item.tab))}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                      className={`group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl border transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                         isCurrent
                           ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/30"
                           : "border-transparent hover:bg-white dark:hover:bg-[#1B1536] hover:border-slate-200 dark:hover:border-[#31275E]"
@@ -229,7 +229,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       </span>
                       <ChevronRight
                         size={14}
-                        className="ml-auto text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all"
+                        className="ml-auto text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui"
                       />
                     </button>
                   );
@@ -249,7 +249,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     key={item.label}
                     type="button"
                     onClick={() => navigateAndClose(item.action)}
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   >
                     <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
@@ -259,7 +259,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     </span>
                     <ChevronRight
                       size={14}
-                      className="ml-auto text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all"
+                      className="ml-auto text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-ui"
                     />
                   </button>
                 ))}
@@ -278,7 +278,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     key={item.label}
                     type="button"
                     onClick={() => navigateAndClose(() => onNavigateTab(item.tab))}
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   >
                     <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
@@ -288,7 +288,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     </span>
                     <ChevronRight
                       size={14}
-                      className="ml-auto text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all"
+                      className="ml-auto text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui"
                     />
                   </button>
                 ))}
@@ -317,7 +317,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         }
                       })
                     }
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   >
                     <div className="w-9 h-9 rounded-xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/20 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
@@ -327,7 +327,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     </span>
                     <ChevronRight
                       size={14}
-                      className="ml-auto text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all"
+                      className="ml-auto text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-ui"
                     />
                   </button>
                 ))}
@@ -338,7 +338,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 <button
                   type="button"
                   onClick={() => navigateAndClose(() => onNavigateTab("admin"))}
-                  className="group w-full min-h-[48px] flex items-center gap-3 p-2.5 rounded-xl bg-emerald-600/10 border border-emerald-600/25 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/15 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  className="group w-full min-h-[48px] flex items-center gap-3 p-2.5 rounded-xl bg-emerald-600/10 border border-emerald-600/25 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >
                   <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                     <ShieldCheck size={16} strokeWidth={1.9} />
@@ -349,7 +349,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       Content Management
                     </span>
                   </div>
-                  <ChevronRight size={14} className="ml-auto opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight size={14} className="ml-auto opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-ui" />
                 </button>
               )}
             </div>

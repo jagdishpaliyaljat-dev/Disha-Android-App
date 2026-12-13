@@ -355,7 +355,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 type="button"
                 onClick={() => handleSelectTopic(null)}
                 aria-label="Back to topics"
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 <ArrowLeft className="w-4.5 h-4.5" />
               </button>
@@ -452,7 +452,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui" />
                   </div>
                 </motion.div>
               )}
@@ -496,7 +496,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 onSelectChapter(null);
               }}
               aria-label="Back to chapters"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
@@ -554,7 +554,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 onSelectSubject(null);
               }}
               aria-label="Back to subjects"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
@@ -626,7 +626,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           : (<>{(chapter.topics || []).length} Topics · <AnimatedCount value={chQuestionCount} /> {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
                   {(idx + 1) % 6 === 0 && vipEnabled && (
                     <div className="col-span-full">
@@ -660,7 +660,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   window.history.back();
                 }
               }}
-              className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               aria-label="Back"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
@@ -676,7 +676,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             <button
               type="button"
               onClick={() => onOpenPDFExport?.()}
-              className="w-11 h-11 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               title="Download PDF"
               aria-label="Export PDF"
             >
@@ -700,7 +700,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 playClickSound();
                 onOpenPYQVault();
               }}
-              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-[20px] py-3 px-4 flex items-center justify-between gap-3 group transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-[20px] py-3 px-4 flex items-center justify-between gap-3 group transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -715,7 +715,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.button>
           )}
           {(() => {
@@ -794,7 +794,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
                 </React.Fragment>
               );
@@ -887,7 +887,7 @@ function TopicListItem({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-all" />
+        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui" />
       </div>
     </motion.div>
   );
@@ -964,7 +964,7 @@ function SubTopicListItem({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-all" />
+        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui" />
       </div>
     </motion.div>
   );
@@ -1416,7 +1416,7 @@ function TopicDetailView({
             <button
               type="button"
               onClick={onBack}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1B1536] dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1B1536] dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               title="Go Back"
               aria-label="Go Back"
             >
@@ -1447,7 +1447,7 @@ function TopicDetailView({
             data-testid="offline-download-btn"
             onClick={handleOfflineDownload}
             disabled={isDownloading || isDownloaded}
-            className={`offlineDownload shrink-0 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 border ${
+            className={`offlineDownload shrink-0 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui active:scale-95 border ${
               isDownloaded
                 ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
                 : "bg-[#7045D8]/10 hover:bg-[#7045D8]/15 dark:bg-[#7045D8]/20 dark:hover:bg-[#7045D8]/30 text-[#5B32BF] dark:text-[#A78BFA] border-[#7045D8]/25 cursor-pointer"
@@ -1569,7 +1569,7 @@ function TopicDetailView({
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-[#130E26] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#7045D8] to-[#10B981] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#7045D8] to-[#10B981] transition-ui duration-500"
                 style={{ width: `${Math.min(100, topicStats.masteryPct)}%` }}
               />
             </div>
@@ -1611,7 +1611,7 @@ function TopicDetailView({
               data-testid="topic-practice-mode-btn"
               onClick={() => handleStartTopicMCQ(false)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -1646,7 +1646,7 @@ function TopicDetailView({
               data-testid="topic-test-mode-btn"
               onClick={() => handleStartTopicMCQ(true)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] dark:border-l-[#A78BFA] shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] dark:border-l-[#A78BFA] shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/25 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">

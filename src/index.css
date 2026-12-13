@@ -209,6 +209,17 @@
 }
 
 @layer utilities {
+  /* Specific-property transition (drop-in replacement for transition-all):
+     same defaults (150ms, ease-out cubic) but only compositor-friendly
+     properties animate, so low-end Android stays at 60fps. */
+  .transition-ui {
+    transition-property: transform, translate, scale, rotate, opacity,
+      background-color, border-color, color, box-shadow, fill, stroke,
+      filter, outline-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
   /* Safe Area & Mobile Notch Inset Helpers */
   .safe-area-pt {
     padding-top: env(safe-area-inset-top, 0px);

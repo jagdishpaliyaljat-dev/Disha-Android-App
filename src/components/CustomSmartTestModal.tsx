@@ -269,7 +269,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   type="button"
                   id={`btn-count-${count}`}
                   onClick={() => setQuestionCountType(count)}
-                  className={`py-2 sm:py-2.5 rounded-xl font-bold font-mono text-xs sm:text-sm transition-all cursor-pointer tabular-nums ${
+                  className={`py-2 sm:py-2.5 rounded-xl font-bold font-mono text-xs sm:text-sm transition-ui cursor-pointer tabular-nums ${
                     questionCountType === count
                       ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
                       : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#7045D8]/40"
@@ -283,7 +283,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 type="button"
                 id="btn-count-custom"
                 onClick={() => setQuestionCountType("custom")}
-                className={`py-2 sm:py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                className={`py-2 sm:py-2.5 rounded-xl font-bold text-xs transition-ui cursor-pointer ${
                   questionCountType === "custom"
                     ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
                     : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#7045D8]/40"
@@ -331,7 +331,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   type="button"
                   id={`btn-diff-${diff.id}`}
                   onClick={() => setDifficulty(diff.id as any)}
-                  className={`py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer capitalize ${
+                  className={`py-2 px-1 rounded-xl text-xs font-bold transition-ui cursor-pointer capitalize ${
                     difficulty === diff.id
                       ? "bg-[#130E26] dark:bg-[#F8FAFC] text-white dark:text-slate-900 shadow-xs"
                       : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"

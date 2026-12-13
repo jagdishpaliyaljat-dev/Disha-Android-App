@@ -32,7 +32,7 @@ const ManageQuestionRowComponent: React.FC<RowProps> = ({ data, style }) => {
   return (
     <div style={style} className="px-3">
         <div
-            className={`bg-white dark:bg-[#111A2E] border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 transition-all ${
+            className={`bg-white dark:bg-[#111A2E] border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 transition-ui ${
                 isSelected
                 ? "border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/20 dark:bg-blue-950/20"
                 : "border-slate-200/80 dark:border-slate-800"
@@ -179,13 +179,13 @@ const ManageQuestionRowComponent: React.FC<RowProps> = ({ data, style }) => {
                     setSingleDeletingQuestionId(null);
                     showNotification("Question deleted.");
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-ui"
                 >
                 Yes, Delete
                 </button>
                 <button
                 onClick={() => setSingleDeletingQuestionId(null)}
-                className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer active:scale-95 transition-ui"
                 >
                 Cancel
                 </button>

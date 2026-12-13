@@ -137,7 +137,7 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
 
         {/* Toast Alert Banner */}
         {toastMessage && (
-          <div className={`mx-5 mt-3 p-3 rounded-2xl flex items-center justify-between text-xs font-bold border transition-all ${
+          <div className={`mx-5 mt-3 p-3 rounded-2xl flex items-center justify-between text-xs font-bold border transition-ui ${
             toastMessage.type === "success"
               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
               : "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
@@ -190,7 +190,7 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !name.trim()}
-                  className="flex-1 p-2.5 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  className="flex-1 p-2.5 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{editingId ? "Update" : "Add"}</span>
@@ -236,7 +236,7 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
                   categories.map((cat) => (
                     <div
                       key={cat.id}
-                      className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl group hover:border-indigo-400 dark:hover:border-[#7045D8] transition-all shadow-xs"
+                      className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl group hover:border-indigo-400 dark:hover:border-[#7045D8] transition-ui shadow-xs"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center font-mono text-xs font-black">

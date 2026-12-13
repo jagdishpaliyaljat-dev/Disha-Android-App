@@ -1080,7 +1080,7 @@ ${stepsMarkdown}
                                 onClose();
                               }
                             }}
-                            className="px-3 py-1.5 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-bold rounded-xl text-[13px] flex items-center gap-1.5 transition-all cursor-pointer shadow-xs border border-[#A78BFA]/30"
+                            className="px-3 py-1.5 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-bold rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-[#A78BFA]/30"
                           >
                             <span>{msg.suggestedAction.label}</span>
                             <ArrowRight className="w-3 h-3 text-amber-500" />
@@ -1206,7 +1206,7 @@ ${stepsMarkdown}
               onClick={toggleSpeechRecognition}
               aria-label={isListening ? "Stop Microphone" : "Voice Input"}
               title={isListening ? "Stop Microphone" : "Voice Input"}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 isListening
                   ? "bg-rose-600 text-white border-rose-700 animate-pulse"
                   : "bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#31275E] hover:bg-slate-200 dark:hover:bg-[#31275E]"
@@ -1221,7 +1221,7 @@ ${stepsMarkdown}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
-              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-all"
+              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-ui"
             />
 
             {isLoading ? (
@@ -1230,7 +1230,7 @@ ${stepsMarkdown}
                 onClick={handleStopGenerating}
                 aria-label="Stop generating"
                 title="Stop generating"
-                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
                 <Square className="w-4 h-4 fill-current" />
               </button>
@@ -1239,7 +1239,7 @@ ${stepsMarkdown}
                 type="submit"
                 disabled={!inputText.trim() || isLoading}
                 aria-label="Send message"
-                className="w-11 h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
               >
                 <Send className="w-4.5 h-4.5" />
               </button>

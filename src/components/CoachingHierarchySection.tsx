@@ -157,7 +157,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToSeries}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
               aria-label="Back to Test Series list"
             >
               <ArrowLeft size={16} />
@@ -195,7 +195,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
               return (
                 <div
                   key={test.id}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -229,7 +229,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onStartLiveTest(test)}
-                      className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-all cursor-pointer"
+                      className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-ui cursor-pointer"
                     >
                       <Play size={13} fill="currentColor" className="text-amber-500" />
                       <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
@@ -254,7 +254,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToExams}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
               aria-label="Back to Exam list"
             >
               <ArrowLeft size={16} />
@@ -288,7 +288,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   playClickSound();
                   setSelectedSeries(series);
                 }}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 group-hover:scale-105 transition-transform">
@@ -306,7 +306,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                   <ChevronRight size={16} />
                 </div>
               </button>
@@ -327,7 +327,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToCoachings}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer shrink-0 active:scale-95"
+              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
               aria-label="Back to Coaching list"
             >
               <ArrowLeft size={16} />
@@ -361,7 +361,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   playClickSound();
                   setSelectedExam(exam);
                 }}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center shrink-0 border border-[#7045D8]/30 group-hover:scale-105 transition-transform">
@@ -379,7 +379,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                   <ChevronRight size={16} />
                 </div>
               </button>
@@ -429,7 +429,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                 playClickSound();
                 setSelectedCoaching(coaching);
               }}
-              className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+              className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 border border-[#A78BFA]/40 shadow-xs group-hover:scale-105 transition-transform">
@@ -449,7 +449,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   </p>
                 </div>
               </div>
-              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-all shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                 <ChevronRight size={16} />
               </div>
             </button>

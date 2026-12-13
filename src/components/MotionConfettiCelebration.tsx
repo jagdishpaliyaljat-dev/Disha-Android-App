@@ -369,7 +369,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
           <button
             onClick={onClose}
             aria-label="Close celebration"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-30"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-ui cursor-pointer z-30"
           >
             <X className="w-5 h-5" />
           </button>
@@ -509,7 +509,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
           >
             <button
               onClick={handleReplay}
-              className="w-full sm:w-auto px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+              className="w-full sm:w-auto px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-ui active:scale-95 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Burst Again</span>
@@ -517,7 +517,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
 
             <button
               onClick={onClose}
-              className="w-full flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-ui active:scale-[0.98] cursor-pointer"
             >
               <span>View Detailed Solutions</span>
               <ArrowRight className="w-4 h-4" />

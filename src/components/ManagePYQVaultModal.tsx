@@ -355,7 +355,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-ui cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>New Paper</span>
@@ -441,7 +441,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       key={st.id}
                       type="button"
                       onClick={() => setStatusFilter(st.id)}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                         statusFilter === st.id
                           ? "bg-[#7045D8] text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"

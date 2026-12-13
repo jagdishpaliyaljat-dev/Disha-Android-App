@@ -1906,7 +1906,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         return (
           <React.Fragment key={step.id}>
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all ${isActive ? "bg-[#800020] dark:bg-[#F47B20] text-white shadow-md shadow-[#800020]/20" : isPast ? "bg-emerald-600 text-white" : "bg-[#F7EFE2] dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-[#E8D9C0] dark:border-[#31374A]"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-ui ${isActive ? "bg-[#800020] dark:bg-[#F47B20] text-white shadow-md shadow-[#800020]/20" : isPast ? "bg-emerald-600 text-white" : "bg-[#F7EFE2] dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-[#E8D9C0] dark:border-[#31374A]"}`}>
                 {isPast ? <Check className="w-4 h-4" /> : step.num}
               </div>
               <span className={`text-xs font-black uppercase tracking-wider ${isActive ? "text-[#800020] dark:text-[#F47B20]" : isPast ? "text-emerald-600" : "text-[#52576A] dark:text-[#CBD2E1]"}`}>{step.label}</span>
@@ -1923,7 +1923,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       <button 
         onClick={onClick} 
         disabled={disabled || loading}
-        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-all active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(244,123,32,0.35)] bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 text-white cursor-pointer"
+        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-ui active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(244,123,32,0.35)] bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 text-white cursor-pointer"
       >
         {loading ? <InlineSpinner size="sm" /> : <Icon className="w-5 h-5" />}
         <span>{loading ? "Processing..." : label}</span>
@@ -1990,7 +1990,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                         key={dest.id}
                         type="button"
                         onClick={() => setImportDestination(dest.id)}
-                        className={`py-2.5 px-2.5 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        className={`py-2.5 px-2.5 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                           active
                             ? "bg-[#7045D8] text-white border-[#7045D8] shadow-sm"
                             : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#7045D8]/40"
@@ -2149,7 +2149,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                     <button
                       type="button"
                       onClick={() => openSelectionModal("subject")}
-                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-all hover:border-blue-400/50"
+                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-ui hover:border-blue-400/50"
                     >
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {selectedSubjectId === "all" 
@@ -2166,7 +2166,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                     <button
                       type="button"
                       onClick={() => openSelectionModal("chapter")}
-                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-all hover:border-blue-400/50"
+                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-ui hover:border-blue-400/50"
                     >
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {selectedChapter?.title || selectedChapter?.hindiTitle || "Select Chapter"}
@@ -2225,7 +2225,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                             type="button"
                             disabled={isSavingNewTopic || !newTopicTitle.trim()}
                             onClick={() => handleCreateTopic()}
-                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-black flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer shadow-sm shrink-0"
+                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-black flex items-center gap-1.5 transition-ui disabled:opacity-50 cursor-pointer shadow-sm shrink-0"
                           >
                             {isSavingNewTopic ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                             <span>Create & Select</span>
@@ -2240,7 +2240,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                     <button
                       type="button"
                       onClick={() => openSelectionModal("topic")}
-                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-all hover:border-blue-400/50"
+                      className="w-full h-12 flex items-center justify-between pl-4 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left cursor-pointer transition-ui hover:border-blue-400/50"
                     >
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {selectedTopic?.title || selectedTopic?.hindiTitle || "General Topic"}
@@ -2303,7 +2303,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                             type="button"
                             disabled={isSavingNewSubTopic || !newSubTopicTitle.trim()}
                             onClick={() => handleCreateSubTopic()}
-                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-black flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer shadow-sm shrink-0"
+                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-black flex items-center gap-1.5 transition-ui disabled:opacity-50 cursor-pointer shadow-sm shrink-0"
                           >
                             {isSavingNewSubTopic ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                             <span>Create & Select</span>
@@ -2362,7 +2362,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" checked={saveToPYQVault} onChange={(e) => setSaveToPYQVault(e.target.checked)} className="sr-only peer" />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui peer-checked:bg-amber-500"></div>
                   </label>
                 </div>
                 {saveToPYQVault && (
@@ -2402,7 +2402,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" checked={saveToLiveTest} onChange={(e) => setSaveToLiveTest(e.target.checked)} className="sr-only peer" />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui peer-checked:bg-red-600"></div>
                   </label>
                 </div>
                 {saveToLiveTest && (
@@ -2426,7 +2426,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInputTab("text")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeInputTab === "text" ? "bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-ui cursor-pointer ${activeInputTab === "text" ? "bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
                 >
                   <FileText className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">1. Simple Text</span>
@@ -2434,7 +2434,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInputTab("json")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeInputTab === "json" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-ui cursor-pointer ${activeInputTab === "json" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
                 >
                   <Code className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">2. Paste JSON</span>
@@ -2442,7 +2442,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInputTab("file")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeInputTab === "file" ? "bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-ui cursor-pointer ${activeInputTab === "file" ? "bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
                 >
                   <Upload className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">3. Upload File</span>
@@ -2450,7 +2450,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInputTab("manual")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeInputTab === "manual" ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-ui cursor-pointer ${activeInputTab === "manual" ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:text-slate-400"}`}
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">4. Manual Add</span>
@@ -2477,7 +2477,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                           const sample = `Question: Which Constitutional Amendment Act gave constitutional status to Panchayati Raj institutions in India?\n\nA. 42nd Amendment\nB. 44th Amendment\nC. 73rd Amendment\nD. 74th Amendment\n\nAnswer: C\n\nExplanation: The 73rd Constitutional Amendment Act, 1992 granted constitutional status to Panchayati Raj institutions.\n\nSubject: Indian Polity\nChapter: Panchayati Raj\nTopic: 73rd Constitutional Amendment\n\nExam: CET 12th Level\nYear: 2023\n\nExam: Patwari\nYear: 2021\n\nQuestion: When is World Environment Day celebrated globally?\n\nA. June 5\nB. April 22\nC. September 16\nD. December 1\n\nAnswer: A\n\nExplanation: World Environment Day is celebrated annually on June 5.`;
                           setPasteText(sample);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-black flex items-center gap-1.5 hover:bg-blue-100 transition-all cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-black flex items-center gap-1.5 hover:bg-blue-100 transition-ui cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Load Multi-Exam Sample</span>
@@ -2485,7 +2485,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowTemplatesModal(true)}
-                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-black flex items-center gap-1.5 hover:bg-slate-200 transition-all cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-black flex items-center gap-1.5 hover:bg-slate-200 transition-ui cursor-pointer"
                       >
                         <Layers className="w-3.5 h-3.5" />
                         <span>Templates</span>
@@ -2557,7 +2557,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                           }, null, 2);
                           setPasteJsonText(sample);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-black flex items-center gap-1.5 hover:bg-indigo-100 transition-all cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-black flex items-center gap-1.5 hover:bg-indigo-100 transition-ui cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Load Sample JSON</span>
@@ -2642,7 +2642,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                       if (e.dataTransfer.files?.[0]) handleJsonFileUpload(e.dataTransfer.files[0]);
                     }}
                     onClick={() => jsonUploadInputRef.current?.click()}
-                    className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3 ${
+                    className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-ui flex flex-col items-center justify-center gap-3 ${
                       jsonUploadStats?.isValidJson
                         ? "border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20"
                         : "border-purple-300 dark:border-purple-800/60 bg-purple-50/20 dark:bg-purple-950/10 hover:border-purple-500 hover:bg-purple-50/50"
@@ -2769,7 +2769,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                             />
                             <button
                               onClick={() => setManualCorrectIndex(idx)}
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${manualCorrectIndex === idx ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : "bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-emerald-50"}`}
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-ui ${manualCorrectIndex === idx ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : "bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-emerald-50"}`}
                             >
                               <Check className="w-4 h-4" />
                             </button>
@@ -2791,7 +2791,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                     <div className="pt-2">
                       <button 
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-slate-500 hover:border-emerald-500 hover:text-emerald-600 transition-all w-full justify-center group"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-slate-500 hover:border-emerald-500 hover:text-emerald-600 transition-ui w-full justify-center group"
                       >
                         <FileImage className="w-4 h-4 group-hover:scale-110 transition-transform" />
                         <span className="text-xs font-black">Attach Diagram / SVG Illustration</span>
@@ -2809,7 +2809,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                               <p className="text-[9px] font-bold text-slate-400 uppercase">{manualUploadedImage.type}</p>
                             </div>
                           </div>
-                          <button onClick={() => setManualUploadedImage(null)} className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
+                          <button onClick={() => setManualUploadedImage(null)} className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-ui">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -2820,7 +2820,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     onClick={handleManualAdd}
                     disabled={!manualQuestionText.trim() || manualOptions.some(o => !o.trim())}
-                    className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 disabled:opacity-50 transition-all cursor-pointer"
+                    className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 disabled:opacity-50 transition-ui cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Preview & Add Question</span>
@@ -2840,7 +2840,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               <button
                 onClick={handleAnalyzeWithAI}
                 disabled={isAiProcessing || (activeInputTab === "text" ? !pasteText.trim() : !jsonText.trim())}
-                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 transition-all shadow-[0_4px_16px_rgba(244,123,32,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 transition-ui shadow-[0_4px_16px_rgba(244,123,32,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isAiProcessing ? <InlineSpinner size="sm" /> : <Sparkles className="w-5 h-5 text-[#FFF9EF]" />}
                 <span>{isAiProcessing ? (processingStatus || "Analyzing questions with AI...") : "Preview & Analyze Questions →"}</span>
@@ -2998,7 +2998,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                           key={tab.id}
                           type="button"
                           onClick={() => setPreviewFilter(tab.id)}
-                          className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shrink-0 transition-ui cursor-pointer flex items-center gap-1.5 ${
                             previewFilter === tab.id
                               ? "ring-2 ring-blue-500 shadow-xs " + tab.color
                               : "opacity-75 hover:opacity-100 " + tab.color
@@ -3040,7 +3040,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                       })();
 
                       return (
-                        <div key={r.tempId} className={`p-4 rounded-2xl border transition-all ${selectedDraftIds.has(r.tempId) ? "bg-white dark:bg-slate-900 border-blue-400 dark:border-blue-500 shadow-md" : "bg-white/60 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800"}`}>
+                        <div key={r.tempId} className={`p-4 rounded-2xl border transition-ui ${selectedDraftIds.has(r.tempId) ? "bg-white dark:bg-slate-900 border-blue-400 dark:border-blue-500 shadow-md" : "bg-white/60 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800"}`}>
                           {editingQuestionId === r.tempId ? (
                             <div className="space-y-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-blue-300">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -3508,7 +3508,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     onClick={handleCommitImport}
                     disabled={isCommitting || selectedCount === 0}
-                    className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-600/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                    className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-emerald-600 hover:bg-emerald-700 transition-ui shadow-xl shadow-emerald-600/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                   >
                     {isCommitting ? <InlineSpinner size="sm" /> : <Check className="w-5 h-5" />}
                     <span>
@@ -3627,7 +3627,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBulkExamTarget("selected")}
-                    className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                    className={`p-2.5 rounded-xl text-xs font-black border transition-ui cursor-pointer ${
                       bulkExamTarget === "selected"
                         ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300"
                         : "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
@@ -3638,7 +3638,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBulkExamTarget("all")}
-                    className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                    className={`p-2.5 rounded-xl text-xs font-black border transition-ui cursor-pointer ${
                       bulkExamTarget === "all"
                         ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300"
                         : "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
@@ -3655,7 +3655,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBulkExamAction("append")}
-                    className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                    className={`p-2.5 rounded-xl text-xs font-black border transition-ui cursor-pointer ${
                       bulkExamAction === "append"
                         ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-700 dark:text-emerald-300"
                         : "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
@@ -3666,7 +3666,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBulkExamAction("replace")}
-                    className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                    className={`p-2.5 rounded-xl text-xs font-black border transition-ui cursor-pointer ${
                       bulkExamAction === "replace"
                         ? "bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-700 dark:text-amber-300"
                         : "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"

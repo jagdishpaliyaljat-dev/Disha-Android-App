@@ -330,7 +330,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   if (onBack) onBack();
                   else onNavigateTab?.("home");
                 }}
-                className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-all cursor-pointer shrink-0 border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#241D48] dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                 aria-label="Back to home"
               >
                 <ArrowLeft size={18} />
@@ -353,7 +353,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 triggerHaptic("light");
                 onOpenAdminManage();
               }}
-              className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
             >
               <span>+ Upload PYQ</span>
             </button>
@@ -423,7 +423,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 triggerHaptic("light");
                 setSelectedExamBoard("all");
               }}
-              className="px-4 py-2 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-bold active:scale-95 transition-all shadow-sm cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-bold active:scale-95 transition-ui shadow-sm cursor-pointer"
             >
               Show All Exams
             </button>
@@ -502,7 +502,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartPYQExam(paper, "practice")}
-                      className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all duration-180 cursor-pointer"
+                      className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui duration-180 cursor-pointer"
                     >
                       <BookOpen size={14} />
                       <span className="uppercase tracking-wider">Practice</span>
@@ -511,7 +511,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     <button
                       id={`btn-start-pyq-${paper.id}`}
                       onClick={() => handleStartPYQExam(paper, "exam")}
-                      className="bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 border border-[#A78BFA]/40 shadow-[0_3px_10px_rgba(244,123,32,0.3)] transition-all duration-180 cursor-pointer"
+                      className="bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 active:scale-95 text-white py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 border border-[#A78BFA]/40 shadow-[0_3px_10px_rgba(244,123,32,0.3)] transition-ui duration-180 cursor-pointer"
                     >
                       {fetchingPaperId === paper.id ? (
                          <InlineSpinner size="xs" />
@@ -649,7 +649,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       triggerHaptic("light");
                       setActiveQuestionIndex(idx);
                     }}
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all cursor-pointer tabular-nums ${
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-ui cursor-pointer tabular-nums ${
                       activeQuestionIndex === idx
                         ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm scale-105"
                         : "bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -748,7 +748,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     triggerHaptic("light");
                     setActiveQuestionIndex((prev) => Math.max(0, prev - 1));
                   }}
-                  className="flex-1 bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs disabled:opacity-40 active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs disabled:opacity-40 active:scale-95 transition-ui cursor-pointer"
                 >
                   Previous
                 </button>
@@ -757,7 +757,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     setViewingSolutionPaper(null);
                     handleStartPYQExam(viewingSolutionPaper);
                   }}
-                  className="flex-1 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white py-2.5 rounded-xl font-semibold text-xs border border-[#A78BFA]/35 shadow-sm active:scale-95 transition-all duration-180 cursor-pointer"
+                  className="flex-1 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white py-2.5 rounded-xl font-semibold text-xs border border-[#A78BFA]/35 shadow-sm active:scale-95 transition-ui duration-180 cursor-pointer"
                 >
                   Start Exam Mode
                 </button>
@@ -767,7 +767,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     triggerHaptic("light");
                     setActiveQuestionIndex((prev) => Math.min(viewingSolutionPaper.questions.length - 1, prev + 1));
                   }}
-                  className="flex-1 bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs disabled:opacity-40 active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs disabled:opacity-40 active:scale-95 transition-ui cursor-pointer"
                 >
                   Next
                 </button>

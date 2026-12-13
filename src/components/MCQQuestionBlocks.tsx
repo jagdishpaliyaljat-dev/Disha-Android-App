@@ -280,7 +280,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
 
   return (
     <div className="my-4 space-y-2 w-full">
-      <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 group transition-all min-h-[120px] flex items-center justify-center">
+      <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 group transition-ui min-h-[120px] flex items-center justify-center">
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900 animate-pulse z-20">
             <Loader2 className="w-8 h-8 text-[#7045D8]/40 animate-spin" />

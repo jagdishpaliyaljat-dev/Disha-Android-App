@@ -106,7 +106,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
 
         <button
           onClick={onNavigateHome}
-          className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] transition-all active:scale-90 cursor-pointer"
+          className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] transition-ui active:scale-90 cursor-pointer"
           aria-label="Close"
         >
           <ChevronRight className="w-5 h-5 rotate-90" />
@@ -164,7 +164,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
                   <button
                     key={sec.id}
                     onClick={() => scrollToSection(sec.id)}
-                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs font-medium transition-all cursor-pointer ${
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs font-medium transition-ui cursor-pointer ${
                       isSelected
                         ? "bg-violet-50 dark:bg-violet-950/40 border-violet-300 dark:border-violet-700 text-[#7045D8] dark:text-[#A78BFA] shadow-xs"
                         : "bg-white dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50"
@@ -699,14 +699,14 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={onStartPracticing}
-              className="w-full sm:w-auto px-6 py-3 bg-[#FF7A00] hover:bg-[#E06C00] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-orange-500/30 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 bg-[#FF7A00] hover:bg-[#E06C00] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-orange-500/30 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={onNavigateHome}
-              className="w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-white/20"
+              className="w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm rounded-xl transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-white/20"
             >
               <Home className="w-4 h-4" />
               <span>Back to Home</span>

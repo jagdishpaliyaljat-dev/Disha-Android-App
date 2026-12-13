@@ -174,16 +174,16 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
             className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
           >
             <span
-              className={`h-1.5 rounded-full transition-all duration-300 overflow-hidden relative block ${
+              className={`h-1.5 rounded-full transition-ui duration-300 overflow-hidden relative block ${
                 i === safeCurrentIndex ? "w-9 bg-white/35" : "w-2.5 bg-white/55"
               }`}
             >
               {i === safeCurrentIndex && (
                 <motion.div
                   key={`${safeCurrentIndex}-${isHovered ? "paused" : "playing"}`}
-                  className="absolute inset-y-0 left-0 bg-white"
-                  initial={{ width: "0%" }}
-                  animate={{ width: isHovered ? "0%" : "100%" }}
+                  className="absolute inset-y-0 left-0 w-full origin-left bg-white"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: isHovered ? 0 : 1 }}
                   transition={{ duration: isHovered ? 0.2 : 5, ease: "linear" }}
                 />
               )}

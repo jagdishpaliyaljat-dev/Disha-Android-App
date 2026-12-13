@@ -1972,13 +1972,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   window.location.reload();
                 }
               }}
-              className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer transition-all"
+              className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer transition-ui"
             >
               Retry
             </button>
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer transition-all"
+              className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer transition-ui"
             >
               Go Back
             </button>
@@ -2340,7 +2340,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer"
               >
                 <Home className="w-4 h-4" />
                 <span>Return to Dashboard</span>
@@ -2359,7 +2359,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       category: "Quiz Scorecard",
                     });
                   }}
-                  className="h-10 px-3 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer border border-slate-200 dark:border-[#31275E]"
+                  className="h-10 px-3 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-ui cursor-pointer border border-slate-200 dark:border-[#31275E]"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Share Result</span>
@@ -2377,7 +2377,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         shuffleQuestions: true,
                       });
                     }}
-                    className="h-10 px-3 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer border border-rose-200 dark:border-rose-800/60"
+                    className="h-10 px-3 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-ui cursor-pointer border border-rose-200 dark:border-rose-800/60"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Review Errors ({wrongQuestionIds.length})</span>
@@ -2412,19 +2412,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 {totalCorrect > 0 && (
                   <div
                     style={{ width: `${(totalCorrect / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-emerald-600 transition-all duration-500"
+                    className="h-full bg-emerald-600 transition-ui duration-500"
                   />
                 )}
                 {totalWrong > 0 && (
                   <div
                     style={{ width: `${(totalWrong / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-rose-600 transition-all duration-500"
+                    className="h-full bg-rose-600 transition-ui duration-500"
                   />
                 )}
                 {totalSkipped > 0 && (
                   <div
                     style={{ width: `${(totalSkipped / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-slate-300 dark:bg-[#31275E] transition-all duration-500"
+                    className="h-full bg-slate-300 dark:bg-[#31275E] transition-ui duration-500"
                   />
                 )}
               </div>
@@ -2460,7 +2460,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-[#7045D8] z-10" />
                 <div
                   style={{ width: `${Math.min(100, sessionAccuracy)}%` }}
-                  className={`h-full transition-all duration-500 ${
+                  className={`h-full transition-ui duration-500 ${
                     sessionAccuracy >= 75
                       ? "bg-emerald-600"
                       : sessionAccuracy >= 50
@@ -2571,7 +2571,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setAnalyticsFilter(tab.id as any)}
-                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-black transition-ui cursor-pointer ${
                     analyticsFilter === tab.id
                       ? "bg-[#7045D8] text-white shadow-xs"
                       : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -2800,7 +2800,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Exit setup"
-            className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 flex items-center justify-center transition-all active:scale-90 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 flex items-center justify-center transition-ui active:scale-90 cursor-pointer border border-slate-200 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -2889,14 +2889,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               {/* Shuffle Toggle */}
               <button 
                 onClick={handleToggleShuffleQuestions}
-                className={`w-full p-5 rounded-[24px] border-2 transition-all flex items-center justify-between text-left ${
+                className={`w-full p-5 rounded-[24px] border-2 transition-ui flex items-center justify-between text-left ${
                   shuffleQuestions 
                     ? "bg-white dark:bg-slate-900 border-[#7045D8] shadow-lg shadow-[#7045D8]/10" 
                     : "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800"
                 }`}
               >
                 <div className="flex items-center gap-4">
-                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-ui ${
                     shuffleQuestions ? "bg-[#7045D8] text-white rotate-12" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
                   }`}>
                     <Shuffle className="w-5 h-5" />
@@ -2933,7 +2933,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <button
               id="btn-start-mcq-session"
               onClick={handleStartSession}
-              className="w-full h-14 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] text-white rounded-2xl font-black text-base shadow-xl shadow-[#7045D8]/25 flex items-center justify-between px-6 group transition-all active:scale-95 cursor-pointer"
+              className="w-full h-14 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] text-white rounded-2xl font-black text-base shadow-xl shadow-[#7045D8]/25 flex items-center justify-between px-6 group transition-ui active:scale-95 cursor-pointer"
             >
               <div className="flex items-center gap-3">
                 <Play className="w-5 h-5 fill-[#7045D8] text-[#7045D8]" />
@@ -3075,7 +3075,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <button
               type="button"
               onClick={() => setShowSubmitConfirm(true)}
-              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Submit Practice"
               aria-label="Submit Practice"
             >
@@ -3086,7 +3086,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <button
               type="button"
               onClick={() => setShowPalette(!showPalette)}
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-ui active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 showPalette
                   ? "bg-[#7045D8] border-[#7045D8] text-white shadow-lg shadow-[#7045D8]/25"
                   : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -3102,7 +3102,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMoreMenu((prev) => !prev)}
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-ui active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                   showMoreMenu
                     ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md"
                     : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
@@ -3231,11 +3231,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
         {/* Progress Tracker */}
         <div className="w-full h-1.5 bg-slate-200 dark:bg-[#241D48] relative shrink-0">
-          <motion.div 
-            initial={{ width: 0 }}
-            animate={{ width: `${progressPercent}%` }}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: progressPercent / 100 }}
             transition={{ type: "spring", stiffness: 220, damping: 28 }}
-            className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] rounded-r-full"
+            className="absolute top-0 left-0 h-full w-full origin-left bg-gradient-to-r from-[#7045D8] to-[#A78BFA] rounded-r-full"
           />
         </div>
 
@@ -3440,7 +3440,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     const nextReview = !reviewStates[currentQuestion.id];
                     setReviewStates((prev) => ({ ...prev, [currentQuestion.id]: nextReview }));
                   }}
-                  className={`px-3 sm:px-4 h-12 sm:h-14 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-3 sm:px-4 h-12 sm:h-14 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     reviewStates[currentQuestion.id]
                       ? "bg-[#A78BFA] text-white shadow-md shadow-[#A78BFA]/20"
                       : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
@@ -3460,7 +3460,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       const prevAnswer = sessionResults[nextQ?.id]?.selectedIndex;
                       setSelectedOptionIndex(prevAnswer !== undefined ? prevAnswer : null);
                     }}
-                    className="flex-1 h-12 sm:h-14 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-2xl font-black text-xs sm:text-sm shadow-lg shadow-[#7045D8]/20 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 h-12 sm:h-14 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-2xl font-black text-xs sm:text-sm shadow-lg shadow-[#7045D8]/20 flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
                   >
                     <span>Next Question</span>
                     <ArrowRight size={18} />
@@ -3469,7 +3469,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowSubmitConfirm(true)}
-                    className="flex-1 h-12 sm:h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 h-12 sm:h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
                   >
                     <CheckCircle2 size={18} />
                     <span>SUBMIT EXAMINATION</span>
@@ -3501,7 +3501,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   <button
                     type="button"
                     onClick={handleNextQuestionPractice}
-                    className="flex-1 h-12 sm:h-14 bg-gradient-to-r from-[#7045D8] to-[#8B5CF6] hover:from-[#5B32BF] hover:to-[#7C3AED] text-white rounded-2xl font-black text-xs sm:text-sm shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer min-w-0 px-3"
+                    className="flex-1 h-12 sm:h-14 bg-gradient-to-r from-[#7045D8] to-[#8B5CF6] hover:from-[#5B32BF] hover:to-[#7C3AED] text-white rounded-2xl font-black text-xs sm:text-sm shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer min-w-0 px-3"
                   >
                     <span className="truncate">{currentIndex < questions.length - 1 ? "Next Question" : "View Final Result"}</span>
                     <ArrowRight size={18} className="shrink-0" />
@@ -3569,7 +3569,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                           }
                           setShowPalette(false);
                         }}
-                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center text-xs font-black font-mono transition-all relative cursor-pointer active:scale-90 ${bgClass}`}
+                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center text-xs font-black font-mono transition-ui relative cursor-pointer active:scale-90 ${bgClass}`}
                       >
                         {idx + 1}
                         {isBookmarked && (
@@ -3626,14 +3626,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <button
                 type="button"
                 onClick={() => (isTestMode ? handleConfirmSubmitTest() : handleConfirmSubmitPractice())}
-                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-[#7045D8]/20 cursor-pointer"
+                className="w-full py-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-sm font-bold rounded-2xl active:scale-95 transition-ui shadow-md shadow-[#7045D8]/20 cursor-pointer"
               >
                 {isTestMode ? "Submit & Exit" : "Submit & View Result"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowExitConfirm(false)}
-                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-ui cursor-pointer"
               >
                 {isTestMode ? "Continue Answering" : "Continue Practice"}
               </button>
@@ -3670,14 +3670,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <button
                 type="button"
                 onClick={() => (isTestMode ? handleConfirmSubmitTest() : handleConfirmSubmitPractice())}
-                className="w-full py-3.5 bg-[#15803D] hover:bg-emerald-700 text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
+                className="w-full py-3.5 bg-[#15803D] hover:bg-emerald-700 text-white text-sm font-bold rounded-2xl active:scale-95 transition-ui shadow-md shadow-emerald-500/20 cursor-pointer"
               >
                 Yes, Submit Now
               </button>
               <button
                 type="button"
                 onClick={() => setShowSubmitConfirm(false)}
-                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3.5 bg-[#F6F8FC] dark:bg-[#241D48] text-[#202838] dark:text-slate-100 text-sm font-bold rounded-2xl active:scale-95 transition-ui cursor-pointer"
               >
                 {isTestMode ? "Go Back" : "Continue Practice"}
               </button>
@@ -4149,7 +4149,7 @@ function RedesignedLiveAndPYQTestView({
           <button
             type="button"
             onClick={() => setShowSubmitConfirm(true)}
-            className="min-h-[44px] px-3 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="min-h-[44px] px-3 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             title="Submit Examination"
           >
             <CheckCircle2 size={16} />
@@ -4161,10 +4161,11 @@ function RedesignedLiveAndPYQTestView({
 
       {/* 2. PROGRESS BAR */}
       <div className="w-full bg-slate-200 dark:bg-[#241D48] h-1.5 shrink-0 overflow-hidden">
-        <motion.div 
-          initial={{ width: 0 }}
-          animate={{ width: `${((currentIndex + 1) / totalQuestions) * 100}%` }}
-          className="h-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] transition-all duration-300 rounded-r-full"
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: (currentIndex + 1) / totalQuestions }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#7045D8] to-[#A78BFA] rounded-r-full"
         />
       </div>
 
@@ -4202,13 +4203,13 @@ function RedesignedLiveAndPYQTestView({
                     key={`${currentQuestion?.id}-opt-${opt.originalIndex}`}
                     onClick={() => handleSelectOption(opt.originalIndex)}
                     whileTap={{ scale: 0.97 }}
-                    className={`w-full p-[0.85rem] sm:p-[1.06rem] rounded-[18px] border-2 text-left flex items-start gap-3.5 transition-all duration-200 cursor-pointer ${
+                    className={`w-full p-[0.85rem] sm:p-[1.06rem] rounded-[18px] border-2 text-left flex items-start gap-3.5 transition-ui duration-200 cursor-pointer ${
                       isSelected
                         ? "bg-[#7045D8] dark:bg-[#7045D8] border-[#7045D8] dark:border-[#A78BFA] shadow-lg shadow-[#7045D8]/20"
                         : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-2xs"
                     }`}
                   >
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-all ${
+                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-[13px] font-mono transition-ui ${
                       isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300'
                     }`}>
                       {optionLabels[idx]}
@@ -4272,7 +4273,7 @@ function RedesignedLiveAndPYQTestView({
                   <button
                     key={`chunk-tab-${cIdx}`}
                     onClick={() => setPaletteChunkIndex(cIdx)}
-                    className={`px-2 py-1 text-[11px] font-black rounded-lg transition-all shrink-0 cursor-pointer ${
+                    className={`px-2 py-1 text-[11px] font-black rounded-lg transition-ui shrink-0 cursor-pointer ${
                       paletteChunkIndex === cIdx
                         ? "bg-[#7045D8] text-white shadow-xs"
                         : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300"
@@ -4304,7 +4305,7 @@ function RedesignedLiveAndPYQTestView({
                     <button
                       key={`cbt-${q.id}`}
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-9 rounded-xl flex items-center justify-center font-black text-xs font-mono border-2 transition-all cursor-pointer active:scale-95 ${bg} ${
+                      className={`h-9 rounded-xl flex items-center justify-center font-black text-xs font-mono border-2 transition-ui cursor-pointer active:scale-95 ${bg} ${
                         isCurr ? 'ring-2 ring-[#7045D8] dark:ring-[#A78BFA] scale-105 z-10 !border-[#7045D8] dark:!border-[#7045D8]' : ''
                       }`}
                       title={`Jump to Question ${idx + 1}`}
@@ -4320,7 +4321,7 @@ function RedesignedLiveAndPYQTestView({
             <div className="pt-2 border-t border-slate-200 dark:border-[#31275E]">
               <button
                 onClick={() => setShowSubmitConfirm(true)}
-                className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+                className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-ui cursor-pointer"
               >
                 <CheckCircle2 size={16} />
                 <span>Submit Exam</span>
@@ -4351,7 +4352,7 @@ function RedesignedLiveAndPYQTestView({
           
           <button
             onClick={handleToggleReview}
-            className={`flex-1 h-12 rounded-xl font-black text-[11px] uppercase tracking-widest flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 border-2 ${
+            className={`flex-1 h-12 rounded-xl font-black text-[11px] uppercase tracking-widest flex flex-col items-center justify-center gap-0.5 transition-ui active:scale-95 border-2 ${
               isCurrentMarkedForReview
                 ? "bg-[#A78BFA] border-[#A78BFA] text-white shadow-sm shadow-[#A78BFA]/20"
                 : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-amber-500"
@@ -4364,7 +4365,7 @@ function RedesignedLiveAndPYQTestView({
           <button
             onClick={handleClearResponse}
             disabled={selectedOptionIndex === null}
-            className="flex-1 h-12 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] font-black text-[11px] uppercase tracking-widest disabled:opacity-30 active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5"
+            className="flex-1 h-12 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] font-black text-[11px] uppercase tracking-widest disabled:opacity-30 active:scale-95 transition-ui flex flex-col items-center justify-center gap-0.5"
           >
             <RotateCcw size={14} />
             <span>Clear</span>
@@ -4383,7 +4384,7 @@ function RedesignedLiveAndPYQTestView({
                 setShowSubmitConfirm(true);
               }
             }}
-            className="flex-[2] h-12 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-black text-[12px] uppercase tracking-widest shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-[2] h-12 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-black text-[12px] uppercase tracking-widest shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{currentIndex === totalQuestions - 1 ? "Submit Test" : "Save & Next"}</span>
             <ArrowRight size={16} />
@@ -4454,7 +4455,7 @@ function RedesignedLiveAndPYQTestView({
                     <button
                       key={`drawer-chunk-${cIdx}`}
                       onClick={() => setPaletteChunkIndex(cIdx)}
-                      className={`px-3 py-1.5 text-xs font-black rounded-xl transition-all shrink-0 cursor-pointer ${
+                      className={`px-3 py-1.5 text-xs font-black rounded-xl transition-ui shrink-0 cursor-pointer ${
                         paletteChunkIndex === cIdx
                           ? "bg-[#7045D8] text-white shadow-xs"
                           : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
@@ -4489,7 +4490,7 @@ function RedesignedLiveAndPYQTestView({
                           setCurrentIndex(idx);
                           setShowPaletteDrawer(false);
                         }}
-                        className={`h-11 rounded-[14px] flex items-center justify-center font-black text-sm font-mono border-2 transition-all active:scale-90 ${bg} ${isCurr ? 'ring-4 ring-[#7045D8]/30 scale-110 z-10 !border-[#7045D8]' : ''}`}
+                        className={`h-11 rounded-[14px] flex items-center justify-center font-black text-sm font-mono border-2 transition-ui active:scale-90 ${bg} ${isCurr ? 'ring-4 ring-[#7045D8]/30 scale-110 z-10 !border-[#7045D8]' : ''}`}
                       >
                         {idx + 1}
                       </button>
@@ -4509,7 +4510,7 @@ function RedesignedLiveAndPYQTestView({
                     setShowPaletteDrawer(false);
                     setShowSubmitConfirm(true);
                   }}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-14 rounded-2xl font-black text-base flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-14 rounded-2xl font-black text-base flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/25 active:scale-95 transition-ui cursor-pointer"
                 >
                   <CheckCircle2 size={22} />
                   SUBMIT EXAMINATION
@@ -4547,14 +4548,14 @@ function RedesignedLiveAndPYQTestView({
                   setShowSubmitConfirm(false);
                   onConfirmSubmit();
                 }}
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-all shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-ui shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <CheckCircle2 size={16} />
                 Yes, Submit Examination
               </button>
               <button
                 onClick={() => setShowSubmitConfirm(false)}
-                className="w-full py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-2xl transition-all cursor-pointer"
+                className="w-full py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-2xl transition-ui cursor-pointer"
               >
                 Continue Answering
               </button>
@@ -4582,13 +4583,13 @@ function RedesignedLiveAndPYQTestView({
                   setShowExitConfirm(false);
                   onConfirmSubmit();
                 }}
-                className="w-full py-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-all shadow-lg shadow-[#7045D8]/25 cursor-pointer"
+                className="w-full py-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-ui shadow-lg shadow-[#7045D8]/25 cursor-pointer"
               >
                 Submit & View Results
               </button>
               <button
                 onClick={() => setShowExitConfirm(false)}
-                className="w-full py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-2xl transition-all cursor-pointer"
+                className="w-full py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-2xl transition-ui cursor-pointer"
               >
                 Continue Test
               </button>
@@ -4648,7 +4649,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
           type="button"
           onClick={onClose}
           aria-label="Back"
-          className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center transition-all active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+          className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] flex items-center justify-center transition-ui active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -4742,7 +4743,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
           {/* Confirmation */}
           <button 
             onClick={() => setConfirmed(!confirmed)}
-            className={`w-full p-4 rounded-[24px] border-2 transition-all flex items-start gap-3 text-left ${
+            className={`w-full p-4 rounded-[24px] border-2 transition-ui flex items-start gap-3 text-left ${
               confirmed 
                 ? "bg-[#7045D8]/5 dark:bg-[#7045D8]/10 border-[#7045D8] dark:border-[#A78BFA]" 
                 : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
@@ -4768,7 +4769,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
             id="btn-start-test-action"
             disabled={!confirmed}
             onClick={onStartSession}
-            className={`w-full h-14 rounded-2xl font-black text-base flex items-center justify-center gap-3 transition-all ${
+            className={`w-full h-14 rounded-2xl font-black text-base flex items-center justify-center gap-3 transition-ui ${
               confirmed
                 ? "bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] text-white shadow-xl shadow-[#7045D8]/25 active:scale-95 cursor-pointer"
                 : "bg-slate-100 dark:bg-[#241D48] text-slate-500 cursor-not-allowed opacity-70"
@@ -4925,7 +4926,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Exit results"
-          className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center transition-all active:scale-90 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+          className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center transition-ui active:scale-90 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -5024,7 +5025,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenLogin?.()}
-              className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shrink-0 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shrink-0 shadow-sm flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>लॉगिन करें</span>
@@ -5154,7 +5155,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPerfectCelebration(true)}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-[11px] active:scale-95 transition-all shadow cursor-pointer shrink-0 border border-[#A78BFA]/40 inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-[11px] active:scale-95 transition-ui shadow cursor-pointer shrink-0 border border-[#A78BFA]/40 inline-flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>REPLAY</span>
@@ -5172,7 +5173,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
                   const el = document.getElementById("solutions-audit-section");
                   if (el) el.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                className="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 font-black text-xs flex items-center justify-center gap-2 transition-ui active:scale-95 cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
                 <span>REVIEW {totalWrong} MISTAKES</span>
@@ -5185,7 +5186,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
             <button
               type="button"
               onClick={handleShareResult}
-              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] border border-[#A78BFA]/40 font-black text-xs sm:text-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-[#7045D8] dark:text-[#A78BFA] border border-[#A78BFA]/40 font-black text-xs sm:text-sm active:scale-95 transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <Share2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
               <span>SHARE SCORECARD</span>
@@ -5234,28 +5235,28 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               {totalCorrect > 0 && (
                 <div 
                   style={{ width: `${(totalCorrect / totalQuestions) * 100}%` }} 
-                  className="h-full bg-emerald-600 transition-all duration-500" 
+                  className="h-full bg-emerald-600 transition-ui duration-500" 
                   title={`Correct: ${totalCorrect}`}
                 />
               )}
               {totalWrong > 0 && (
                 <div 
                   style={{ width: `${(totalWrong / totalQuestions) * 100}%` }} 
-                  className="h-full bg-rose-600 transition-all duration-500" 
+                  className="h-full bg-rose-600 transition-ui duration-500" 
                   title={`Incorrect: ${totalWrong}`}
                 />
               )}
               {totalUnattemptedE > 0 && (
                 <div 
                   style={{ width: `${(totalUnattemptedE / totalQuestions) * 100}%` }} 
-                  className="h-full bg-[#A78BFA] transition-all duration-500" 
+                  className="h-full bg-[#A78BFA] transition-ui duration-500" 
                   title={`Option E: ${totalUnattemptedE}`}
                 />
               )}
               {totalCompletelyBlank > 0 && (
                 <div 
                   style={{ width: `${(totalCompletelyBlank / totalQuestions) * 100}%` }} 
-                  className="h-full bg-stone-400 transition-all duration-500" 
+                  className="h-full bg-stone-400 transition-ui duration-500" 
                   title={`Completely Blank: ${totalCompletelyBlank}`}
                 />
               )}
@@ -5299,7 +5300,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               <div className="absolute top-0 bottom-0 left-[40%] w-0.5 bg-[#7045D8] dark:bg-[#7045D8] z-10" />
               <div
                 style={{ width: `${Math.min(100, scorePercent)}%` }}
-                className={`h-full transition-all duration-500 ${
+                className={`h-full transition-ui duration-500 ${
                   scorePercent >= 60
                     ? "bg-emerald-600"
                     : scorePercent >= 40
@@ -5418,7 +5419,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-ui cursor-pointer ${
                   filter === tab.id
                     ? "bg-[#7045D8] text-white shadow-sm"
                     : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
@@ -5495,7 +5496,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
                           setReportingQuestion(q);
                           setShowReportModal(true);
                         }}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-all cursor-pointer bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-ui cursor-pointer bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
                         title="Report Question / Raise Objection"
                         aria-label="Report Question"
                       >
@@ -5508,7 +5509,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
                         currentTag={progressStore[q.id]?.bookmarkTag}
                         onToggleBookmark={onToggleBookmark}
                         size="md"
-                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-all cursor-pointer relative ${
+                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-ui cursor-pointer relative ${
                           isQBookmarked
                             ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md shadow-[#7045D8]/20"
                             : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-500"
@@ -5623,7 +5624,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
           <button
             id="btn-retake-test"
             onClick={onRestart}
-            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#241D48] border border-[#A78BFA]/40 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs sm:text-sm hover:bg-slate-200 dark:hover:bg-[#31275E] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-sm"
+            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#241D48] border border-[#A78BFA]/40 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs sm:text-sm hover:bg-slate-200 dark:hover:bg-[#31275E] transition-ui flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-sm"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Re-take Test</span>
@@ -5632,7 +5633,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
           <button
             id="btn-back-to-hub"
             onClick={onClose}
-            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-xs sm:text-sm shadow-md shadow-[#7045D8]/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-[#A78BFA]/40"
+            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-black text-xs sm:text-sm shadow-md shadow-[#7045D8]/20 transition-ui flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-[#A78BFA]/40"
           >
             <Home className="w-4 h-4 text-[#E5B869]" />
             <span>Return to Dashboard</span>

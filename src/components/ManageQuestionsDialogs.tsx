@@ -137,7 +137,7 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
           <button
             onClick={onCancel}
             disabled={isMoving}
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer active:scale-95 transition-all disabled:opacity-40"
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer active:scale-95 transition-ui disabled:opacity-40"
             aria-label="Close move dialog"
           >
             <X className="w-4 h-4" />
@@ -257,14 +257,14 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
           <button
             onClick={onCancel}
             disabled={isMoving}
-            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-40"
+            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer active:scale-95 disabled:opacity-40"
           >
             Cancel
           </button>
           <button
             onClick={() => onConfirmMove(targetChapterId, targetTopicId, targetSubTopicId || undefined)}
             disabled={isMoving || isSameLocation || !targetTopicId}
-            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 flex items-center justify-center gap-1.5 transition-ui cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isMoving ? (
               <>
@@ -363,14 +363,14 @@ export const BulkDeleteConfirmDialog: React.FC<BulkDeleteConfirmDialogProps> = (
         <div className="flex items-center gap-3 pt-1">
           <button
             onClick={onCancel}
-            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer active:scale-95 transition-all"
+            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer active:scale-95 transition-ui"
           >
             Cancel
           </button>
           <button
             disabled={!confirmed}
             onClick={onConfirmDelete}
-            className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-rose-600/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+            className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-rose-600/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
           >
             <Trash2 className="w-4 h-4" />
             <span>Yes, Delete</span>
@@ -492,7 +492,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
               type="button"
               onClick={handleFormatWithAI}
               disabled={isFormatting}
-              className="px-3 py-1.5 rounded-xl bg-linear-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+              className="px-3 py-1.5 rounded-xl bg-linear-to-r from-amber-500 via-purple-600 to-blue-600 hover:from-amber-600 hover:to-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95 disabled:opacity-60"
               title="Auto-reorganize messy text into structured Question, Options A-D, Answer & Explanation"
             >
               {isFormatting ? (
@@ -504,7 +504,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
             </button>
             <button
               onClick={onCancel}
-              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer active:scale-95 transition-ui"
               aria-label="Close edit dialog"
             >
               <X className="w-4 h-4" />
@@ -557,7 +557,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
                 <button
                   type="button"
                   onClick={() => setCorrectIndex(idx)}
-                  className={`w-10 h-10 rounded-xl text-xs font-mono font-bold shrink-0 transition-all cursor-pointer flex items-center justify-center active:scale-95 ${
+                  className={`w-10 h-10 rounded-xl text-xs font-mono font-bold shrink-0 transition-ui cursor-pointer flex items-center justify-center active:scale-95 ${
                     isCorrect
                       ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
                       : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
@@ -641,13 +641,13 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
         <div className="flex items-center gap-3 pt-2">
           <button
             onClick={onCancel}
-            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer active:scale-95 transition-all"
+            className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer active:scale-95 transition-ui"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 cursor-pointer active:scale-95 transition-all"
+            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 cursor-pointer active:scale-95 transition-ui"
           >
             Save Changes
           </button>

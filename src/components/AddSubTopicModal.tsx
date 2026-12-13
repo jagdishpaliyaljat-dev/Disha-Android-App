@@ -345,7 +345,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
   return (
     <div
       id="add-subtopic-modal-backdrop"
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-all"
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"
     >
       <motion.div
         initial={{ opacity: 0 }}
@@ -387,7 +387,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
             type="button"
             id="btn-close-add-subtopic"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -488,7 +488,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                   id="select-subtopic-subject"
                   value={selectedSubjectId}
                   onChange={(e) => handleSubjectChange(e.target.value)}
-                  className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer transition-all"
+                  className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer transition-ui"
                 >
                   {filteredSubjectsList.map((s) => {
                     const chCount = chapters.filter((c) => (c.subjectId || "") === s.id).length;
@@ -551,7 +551,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                       id="select-subtopic-chapter"
                       value={selectedChapterId}
                       onChange={(e) => handleChapterChange(e.target.value)}
-                      className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer transition-all"
+                      className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer transition-ui"
                     >
                       {filteredChaptersList.map((ch) => (
                         <option key={ch.id} value={ch.id}>
@@ -616,7 +616,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                         setSelectedTopicId(e.target.value);
                         if (error) setError(null);
                       }}
-                      className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 cursor-pointer transition-all"
+                      className="w-full appearance-none h-12 px-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 cursor-pointer transition-ui"
                     >
                       {filteredTopicsList.map((top, idx) => (
                         <option key={top.id} value={top.id}>
@@ -742,7 +742,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="button"
                 id="btn-done-add-subtopic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <Check className="w-4 h-4 text-emerald-500 stroke-[3]" />
                 <span>Done ({sessionCreatedSubTopics.length} Added)</span>
@@ -752,7 +752,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>
@@ -773,7 +773,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="button"
                 id="btn-cancel-add-subtopic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
               >
                 Cancel
               </button>
@@ -782,7 +782,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>
