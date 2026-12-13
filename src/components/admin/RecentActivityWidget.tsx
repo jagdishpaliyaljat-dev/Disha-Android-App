@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Clock, CheckCircle2, AlertCircle, Loader2, ShieldCheck, Activity, RefreshCw } from "lucide-react";
-import { ContentLoader } from "../ui/LoadingScreen";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { LoginAttempt } from "../../types";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 
@@ -121,11 +121,7 @@ export const RecentActivityWidget: React.FC<RecentActivityWidgetProps> = ({ refr
       </div>
       
       {loading ? (
-        <ContentLoader
-          message="Loading live activity..."
-          minHeight="min-h-[120px]"
-          size="sm"
-        />
+        <ListRowSkeleton count={4} />
       ) : activities.length === 0 ? (
         <div className="py-8 text-center">
           <p className="text-xs text-slate-400 font-bold">No recent activities recorded.</p>

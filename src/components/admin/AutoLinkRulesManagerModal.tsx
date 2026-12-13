@@ -162,12 +162,12 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-4xl bg-white dark:bg-[#111A2E] rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden my-auto"
+        className="w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-4xl admin-elevated rounded-none sm:rounded-3xl flex flex-col overflow-hidden my-auto"
       >
         {/* Modal Header */}
-        <div className="px-5 sm:px-8 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-900/60 shrink-0">
+        <div className="px-5 sm:px-8 py-4 border-b admin-border flex items-center justify-between admin-subtle shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-[#7045D8]/20 shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/25 shrink-0">
               <LinkIcon className="w-5 h-5" />
             </div>
             <div>

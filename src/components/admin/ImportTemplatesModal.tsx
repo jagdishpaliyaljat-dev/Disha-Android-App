@@ -1,5 +1,7 @@
 import * as React from "react";
-import { X, Copy, Check, Download, FileText, Code, FileSpreadsheet } from "lucide-react";
+import { Copy, Check } from "lucide-react";
+import { AdminModalShell } from "./AdminModalShell";
+import { AdminSegmentedControl } from "./AdminSegmentedControl";
 
 interface ImportTemplatesModalProps {
   isOpen: boolean;
@@ -47,9 +49,10 @@ const TEMPLATES = {
   }
 };
 
+type TemplateTab = "Text" | "JSON" | "CSV";
+
 export const ImportTemplatesModal: React.FC<ImportTemplatesModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-  const [activeTab, setActiveTab] = React.useState<"Text" | "JSON" | "CSV">("Text");
+  const [activeTab, setActiveTab] = React.useState<TemplateTab>("Text");
   const [copied, setCopied] = React.useState<string | null>(null);
 
   const copyToClipboard = (text: string, id: string) => {
@@ -59,32 +62,56 @@ export const ImportTemplatesModal: React.FC<ImportTemplatesModalProps> = ({ isOp
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">Import Templates</h2>
-          <button onClick={onClose}><X /></button>
-        </div>
-        <div className="flex gap-2 mb-4">
-          {(["Text", "JSON", "CSV"] as const).map(tab => (
-            <button key={tab} className={`px-4 py-2 rounded ${activeTab === tab ? 'bg-[#7045D8] text-white' : 'bg-gray-200'}`} onClick={() => setActiveTab(tab)}>{tab}</button>
-          ))}
-        </div>
-        <div className="space-y-6">
+    <AdminModalShell
+      open={isOpen}
+      onClose={onClose}
+      title="Import Templates"
+      description="Copy a ready-made format, paste your questions into it, then import via Excel/CSV or the text parser."
+      size="xl"
+      zIndex={50}
+      noPadding
+    >
+      <div className="px-5 sm:px-6 py-5 space-y-5">
+        <AdminSegmentedControl<TemplateTab>
+          ariaLabel="Template format"
+          wrap
+          options={[
+            { id: "Text", label: "Text" },
+            { id: "JSON", label: "JSON" },
+            { id: "CSV", label: "CSV" },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
+
+        <div className="space-y-4">
           {Object.entries(TEMPLATES).map(([type, data]) => (
-            <div key={type} className="border p-4 rounded">
-              <h3 className="font-bold">{type}</h3>
-              <p className="text-sm text-gray-600 mb-2">{data.desc}</p>
-              <pre className="bg-gray-100 p-2 text-sm overflow-x-auto relative">
+            <div key={type} className="admin-surface rounded-2xl p-4 sm:p-5">
+              <h3 className="font-black admin-text-1 font-hindi text-sm">{type}</h3>
+              <p className="text-xs admin-text-2 mt-1 mb-3 leading-relaxed">{data.desc}</p>
+              <pre className="admin-subtle admin-text-1 border admin-border p-3.5 pr-12 text-xs sm:text-sm overflow-x-auto relative rounded-xl font-mono leading-relaxed">
                 {data[activeTab.toLowerCase() as keyof typeof data]}
-                <button className="absolute top-2 right-2" onClick={() => copyToClipboard(data[activeTab.toLowerCase() as keyof typeof data], type)}>
-                    {copied === type ? <Check /> : <Copy />}
+                <button
+                  type="button"
+                  aria-label={copied === type ? "Copied" : `Copy ${type} ${activeTab} template`}
+                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg admin-elevated admin-border border flex items-center justify-center admin-text-2 hover:text-[#7045D8] dark:hover:text-[#A78BFA] cursor-pointer admin-focus transition-colors"
+                  onClick={() =>
+                    copyToClipboard(data[activeTab.toLowerCase() as keyof typeof data], type)
+                  }
+                >
+                  {copied === type ? (
+                    <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                  )}
                 </button>
               </pre>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </AdminModalShell>
   );
 };
+
+export default ImportTemplatesModal;
