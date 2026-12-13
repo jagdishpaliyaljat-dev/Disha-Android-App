@@ -272,7 +272,7 @@ export async function askDishaAITutor(
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
       queryType: "doubt",
-      timeoutMs: 30000,
+      timeoutMs: 60000,
       signal,
       onChunk,
       onMetadata: (m) => {
@@ -373,7 +373,7 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.2,
       queryType: "question_explain",
-      timeoutMs: 30000,
+      timeoutMs: 60000,
       signal,
       onChunk,
       onMetadata: (m) => {

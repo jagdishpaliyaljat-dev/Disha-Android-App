@@ -297,40 +297,40 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none pb-28"
+      className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-stone-950 text-slate-900 dark:text-slate-50 select-none pb-28"
       id="test-series-portal-view"
     >
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
       {coachingId && examId && seriesId ? (
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage3}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-stone-800 transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Test Series list"
               >
                 <ArrowLeft size={16} />
               </button>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 block truncate">
+                <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 block truncate">
                   {activeCoaching?.name} • {activeExam?.examName}
                 </span>
-                <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {activeSeries?.seriesName || "Tests"}
                 </h1>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
               {seriesTests.length} Tests
             </span>
           </header>
 
           <motion.main className="space-y-3" initial="hidden" animate="show">
             {seriesTests.length === 0 ? (
-              <div className="p-10 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] text-stone-500 dark:text-stone-400">
+              <div className="p-10 text-center bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800 text-stone-500 dark:text-stone-400">
                 <BookOpen size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />
-                <p className="font-bold">No tests are available in this test series yet.</p>
+                <p className="font-medium">No tests are available in this test series yet.</p>
               </div>
             ) : (
               seriesTests.map((test, index) => {
@@ -343,27 +343,27 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 return (
                   <div
                     key={test.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="w-5 h-5 rounded-md bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-md bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] font-semibold text-xs flex items-center justify-center shrink-0">
                           {index + 1}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black flex items-center gap-1 border border-[#A78BFA]/30">
+                        <span className="px-2 py-0.5 rounded-md bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold flex items-center gap-1 border border-[#A78BFA]/30">
                           <ShieldCheck size={11} className="text-amber-500" />
                           Option E Rule
                         </span>
                         {sub && (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[11px] font-black border border-emerald-300 dark:border-emerald-800">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold border border-emerald-300 dark:border-emerald-800">
                             Completed: {sub.score}/{sub.totalMarks} ({sub.accuracy.toFixed(0)}%)
                           </span>
                         )}
                       </div>
-                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
                         {test.title}
                       </h3>
-                      <div className="flex items-center gap-3 text-[11px] font-bold text-stone-500 dark:text-stone-400 font-mono tabular-nums">
+                      <div className="flex items-center gap-3 text-[11px] font-medium text-stone-500 dark:text-stone-400 font-mono tabular-nums">
                         <span>{qCount} Questions</span>
                         <span>•</span>
                         <span>{duration} Mins</span>
@@ -377,7 +377,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleStartLiveTest(test)}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-ui cursor-pointer"
+                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-2 border border-[#A78BFA]/40 shadow-sm transition-ui cursor-pointer"
                       >
                         {fetchingTestId === test.id ? (
                           <RefreshCw size={13} className="animate-spin text-amber-500" />
@@ -396,34 +396,34 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage2}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-stone-800 transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Exam list"
               >
                 <ArrowLeft size={16} />
               </button>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 block truncate">
+                <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 block truncate">
                   {activeCoaching?.name}
                 </span>
-                <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {activeExam?.examName || "Test Series"}
                 </h1>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
               {orderedSeriesList.length} Series
             </span>
           </header>
 
           <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {orderedSeriesList.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800">
                 <Layers size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />
-                <p className="font-bold">No test series is currently available for this exam.</p>
+                <p className="font-medium">No test series is currently available for this exam.</p>
               </div>
             ) : (
               orderedSeriesList.map((series, index) => (
@@ -434,17 +434,17 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, examId, series.id);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 group-hover:scale-105 transition-transform">
                       <Layers size={18} />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider block">
+                      <span className="text-[11px] font-medium text-stone-400 dark:text-stone-500 tracking-wider block">
                         Series Package #{index + 1}
                       </span>
-                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
                         {series.seriesName}
                       </h3>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">
@@ -452,7 +452,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>
@@ -463,34 +463,34 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage1}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-stone-800 transition-ui cursor-pointer shrink-0 active:scale-95"
                 aria-label="Back to Coaching list"
               >
                 <ArrowLeft size={16} />
               </button>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 block truncate">
+                <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 block truncate">
                   Coaching Institutes
                 </span>
-                <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 truncate">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                   {activeCoaching?.name || "Exams"}
                 </h1>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
               {orderedExams.length} Exams
             </span>
           </header>
 
           <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {orderedExams.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800">
                 <Award size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />
-                <p className="font-bold">No exams are currently available for this institute.</p>
+                <p className="font-medium">No exams are currently available for this institute.</p>
               </div>
             ) : (
               orderedExams.map((exam, index) => (
@@ -501,17 +501,17 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, exam.id, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center shrink-0 border border-[#7045D8]/30 group-hover:scale-105 transition-transform">
                       <Award size={18} />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider block">
+                      <span className="text-[11px] font-medium text-stone-400 dark:text-stone-500 tracking-wider block">
                         Exam #{index + 1}
                       </span>
-                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
                         {exam.examName}
                       </h3>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
@@ -519,7 +519,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>
@@ -530,7 +530,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               {(onBack || onNavigateTab) && (
                 <button
@@ -539,22 +539,22 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     if (onBack) onBack();
                     else onNavigateTab?.("home");
                   }}
-                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer shrink-0 active:scale-95"
+                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-stone-800 transition-ui cursor-pointer shrink-0 active:scale-95"
                   aria-label="Back to Home"
                 >
                   <ArrowLeft size={16} />
                 </button>
               )}
               <div>
-                <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 leading-tight">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                   Premier Coaching Test Series
                 </h1>
-                <p className="text-[11px] font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400 mt-0.5">
                   Verified mock tests crafted by leading educational institutions
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+            <span className="px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-semibold shrink-0 border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
               {orderedCoachings.length} Institutes
             </span>
           </header>
@@ -568,17 +568,17 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   playClickSound();
                   onNavigateTab("pyq_vault");
                 }}
-                className="sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-[#7045D8]/8 via-white to-amber-500/8 dark:from-[#7045D8]/25 dark:via-[#1B1536] dark:to-amber-500/15 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="sm:col-span-2 p-4 rounded-2xl bg-white dark:bg-stone-900 border border-[#7045D8]/35 dark:border-[#A78BFA]/35 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                     <FileText size={20} />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
+                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 tracking-wider block">
                       Official PYQ Subject
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
                       PYQ (Exam Wise)
                     </h3>
                     <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">
@@ -586,15 +586,20 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#241D48] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-stone-800 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                   <ChevronRight size={16} />
                 </div>
               </button>
             )}
             {orderedCoachings.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="col-span-full p-8 text-center text-sm text-stone-500 dark:text-stone-400 bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800">
                 <Building2 size={28} className="mx-auto mb-2 text-stone-400 opacity-70" />
-                <p className="font-bold">No coaching institutes available currently.</p>
+                <p className="font-medium">No coaching institutes available currently.</p>
+                <p className="mt-1 text-xs leading-relaxed">Coaching test series yahan jald aayengi. Abhi ke liye subject-wise practice ya PYQ Vault se taiyari shuru karein.</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button type="button" onClick={() => onNavigateTab?.("topics")} className="px-3.5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-medium transition-ui cursor-pointer">Subject Practice</button>
+                  <button type="button" onClick={() => onNavigateTab?.("pyq_vault")} className="px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-slate-200 dark:border-stone-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-ui cursor-pointer">PYQ Vault</button>
+                </div>
               </div>
             ) : (
               orderedCoachings.map((coaching, index) => (
@@ -605,19 +610,19 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coaching.id, null, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-11 h-11 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 border border-[#A78BFA]/40 shadow-xs group-hover:scale-105 transition-transform">
-                      <span className="text-base font-black text-amber-500">
+                      <span className="text-base font-semibold text-amber-500">
                         {coaching.name.charAt(0)}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-black text-amber-500 uppercase tracking-wider block">
+                      <span className="text-[11px] font-semibold text-amber-500 tracking-wider block">
                         Institute #{index + 1}
                       </span>
-                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-amber-500 transition-colors">
                         {coaching.name}
                       </h3>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">
@@ -625,7 +630,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:bg-[#7045D8] group-hover:text-white transition-ui shrink-0">
                     <ChevronRight size={16} />
                   </div>
                 </button>

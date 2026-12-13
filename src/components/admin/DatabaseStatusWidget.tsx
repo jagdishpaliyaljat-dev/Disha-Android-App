@@ -138,16 +138,16 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
     { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
     { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
     { label: "Topics", value: counts.topics, icon: Target, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/50" },
-    { label: "MCQs", value: counts.mcqs, icon: HelpCircle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/50" },
+    { label: "All MCQs", value: counts.mcqs, icon: HelpCircle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/50" },
     { label: "PYQs", value: counts.pyqs, icon: FileText, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/50", colSpan: "col-span-2 sm:col-span-1" },
   ];
 
   return (
-    <div className="bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
+    <div className="bg-white dark:bg-stone-900 border border-slate-200/80 dark:border-stone-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-stone-800 pb-3">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-emerald-500" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Database Inventory Counts</h3>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-400">Database Inventory Counts</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -160,7 +160,7 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-500" : ""}`} />
           </button>
           <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
+            className={`text-[10px] font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
               source === "live"
                 ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50"
                 : source === "cached"
@@ -194,7 +194,7 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
           return (
             <div
               key={stat.label}
-              className={`min-w-0 p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
+              className={`min-w-0 p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-stone-800 bg-slate-50/50 dark:bg-stone-900/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
                 stat.colSpan || ""
               }`}
             >
@@ -202,10 +202,10 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
                 <Icon className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${stat.color}`} />
               </div>
               <div>
-                <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tabular-nums">
                   {loading ? <InlineSpinner size="xs" /> : stat.value?.toLocaleString() ?? "0"}
                 </p>
-                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-normal break-normal leading-tight mt-0.5">{stat.label}</p>
+                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-normal break-normal leading-tight mt-0.5">{stat.label}</p>
               </div>
             </div>
           );

@@ -74,7 +74,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           {/* top highlight for glassy premium feel */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent dark:via-[#A78BFA]/50"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-white/40 dark:bg-[#A78BFA]/40"
           />
 
           {items.map((item) => {
@@ -94,14 +94,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <div className="relative -mt-7 mb-1">
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-0 rounded-[20px] bg-gradient-to-br from-[#8B5CF6] to-[#5B32BF] transition-opacity duration-300 ${
+                      className={`absolute inset-0 rounded-[20px] bg-[#8B5CF6] transition-opacity duration-300 ${
                         isDishaAIOpen ? "opacity-[0.63]" : "opacity-[0.36] group-hover:opacity-[0.54]"
                       }`}
                     />
                     <motion.div
                       animate={{ scale: isDishaAIOpen ? 1.04 : 1, y: isDishaAIOpen ? -2 : 0 }}
                       transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-gradient-to-br from-[#7C4DFF] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-center border border-white/35 shadow-[0_10px_24px_rgba(112,69,216,0.405),inset_0_1px_0_rgba(255,255,255,0.45)] transition-ui duration-200 ${
+                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-[#7045D8] text-white flex items-center justify-center border border-white/20 shadow-[0_6px_16px_-6px_rgba(28,25,23,0.35)] transition-ui duration-200 ${
                         isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
                       }`}
                     >
@@ -109,10 +109,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     </motion.div>
                   </div>
                   <span
-                    className={`text-[10px] sm:text-[11px] tracking-tight leading-tight truncate w-full text-center transition-colors duration-200 ${
+                    className={`text-[11px] leading-tight truncate w-full text-center transition-colors duration-200 ${
                       isDishaAIOpen
-                        ? "text-[#5B32BF] dark:text-[#C4B5FD] font-extrabold"
-                        : "text-[#7045D8] dark:text-[#A78BFA] font-bold"
+                        ? "text-[#5B32BF] dark:text-[#C4B5FD] font-semibold"
+                        : "text-[#7045D8] dark:text-[#A78BFA] font-medium"
                     }`}
                   >
                     {item.label}
@@ -146,7 +146,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <motion.span
                       layoutId="bottom-nav-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                      className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#7C4DFF] to-[#5B32BF] shadow-[0_8px_18px_rgba(112,69,216,0.38),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                      className="absolute inset-0 rounded-2xl bg-[#7045D8] shadow-[0_6px_14px_-6px_rgba(28,25,23,0.3)]"
                     />
                   )}
                   <motion.span
@@ -165,9 +165,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </motion.span>
                 </div>
                 <span
-                  className={`text-[10px] sm:text-[11px] tracking-tight transition-ui duration-200 truncate w-full text-center leading-tight ${
+                  className={`text-[11px] transition-ui duration-200 truncate w-full text-center leading-tight ${
                     isActive
-                      ? "text-[#5B32BF] dark:text-[#C4B5FD] font-extrabold"
+                      ? "text-[#5B32BF] dark:text-[#C4B5FD] font-semibold"
                       : "text-slate-500 dark:text-slate-400 font-semibold group-hover:text-slate-700 dark:group-hover:text-slate-200"
                   }`}
                 >

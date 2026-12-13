@@ -26,7 +26,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Official PYQ Vault (2013–2025)",
     subtitle: "RAS, 1st Grade, Patwar, REET & CET solved papers",
     badge: "PYQ Archive",
-    color: "from-[#171329] via-[#2D2159] to-[#7045D8]",
+    color: "from-[#7045D8] to-[#7045D8]",
     iconName: "Image",
     actionLabel: "Explore PYQ Papers",
     actionTab: "pyq_vault",
@@ -71,7 +71,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
     <section
       className={`relative w-full overflow-hidden rounded-2xl min-h-[172px] sm:min-h-[192px] ${
         activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
-      } touch-pan-y border border-slate-200 dark:border-[#31275E] shadow-xs select-none`}
+      } touch-pan-y border border-slate-200 dark:border-stone-800 shadow-xs select-none`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -102,7 +102,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                 }}
                 className={`relative w-full ${
                   banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
-                } bg-gradient-to-br ${banner.color || "from-[#7045D8] to-[#3B0613]"} cursor-pointer overflow-hidden`}
+                } ${banner.color ? `bg-gradient-to-br ${banner.color}` : "bg-[#7045D8]"} cursor-pointer overflow-hidden`}
               >
                 {banner.imageUrl ? (
                   <img
@@ -136,11 +136,11 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     </svg>
 
                     {banner.badge && (
-                      <span className="inline-flex items-center self-start text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-white/20 text-white border border-white/25 mb-1.5 shadow-xs shrink-0">
+                      <span className="inline-flex items-center self-start text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-white/20 text-white border border-white/25 mb-1.5 shadow-xs shrink-0">
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-base sm:text-xl font-extrabold tracking-tight leading-snug max-w-[95%]">
+                    <h2 className="text-base sm:text-xl font-semibold leading-snug max-w-[95%]">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
@@ -149,7 +149,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                       </p>
                     )}
                     {banner.actionLabel && (
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-black bg-white text-[#5B32BF] px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform">
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-[#5B32BF] px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform">
                         {banner.actionLabel}
                       </div>
                     )}
