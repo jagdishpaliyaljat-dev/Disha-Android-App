@@ -1,0 +1,30 @@
+name: Deploy Supabase Edge Functions
+
+# Manual deploy for Edge Functions (ai-gateway etc.).
+# One-time setup: create a Supabase access token at
+# https://supabase.com/dashboard/account/tokens and add it as the
+# repo secret SUPABASE_ACCESS_TOKEN, then run this workflow manually.
+on:
+  workflow_dispatch:
+    inputs:
+      function_name:
+        description: "Edge function to deploy"
+        required: true
+        default: "ai-gateway"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy Edge Function
+        run: supabase functions deploy "${{ inputs.function_name }}" --project-ref eaidivceejkdqsshlraj
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

@@ -13,7 +13,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Disha PYQ Live Test Series",
     subtitle: "Right Direction, Accurate Preparation · Real-time All-India ranking",
     badge: "Live Arena",
-    color: "from-[#7045D8] via-[#5B32BF] to-[#2E1470]",
+    color: "from-[#7045D8] to-[#7045D8]",
     iconName: "Image",
     actionLabel: "Attempt Live Test",
     actionTab: "live_tests",

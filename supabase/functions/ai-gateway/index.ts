@@ -31,7 +31,8 @@ function corsHeaders(origin: string | null): Record<string, string> {
     "http://localhost:3000",
     "capacitor://localhost",
   ];
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
+  const isPreviewOrigin = Boolean(origin && /^https:\/\/disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/.test(origin));
+  const allowOrigin = origin && (allowed.includes(origin) || isPreviewOrigin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
