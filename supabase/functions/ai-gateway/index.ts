@@ -1060,19 +1060,38 @@ Deno.serve(async (req: Request) => {
       rotRrIndex = cachedKeyPool.rrIndex;
     } else {
       const fetchKeyPoolOnce = async () => {
+        const startedAt = Date.now();
         return await withSoftTimeout(
-          Promise.all([
-            adminClient
-              .from("admin_ai_keys")
-              .select("*")
-              .eq("enabled", true)
-              .order("priority", { ascending: true }),
-            adminClient
-              .from("admin_ai_rotation_settings")
-              .select("policy, rr_index")
-              .eq("id", "default")
-              .maybeSingle(),
-          ]).then(([kRes, rRes]) => ({ keys: kRes?.data || null, rot: rRes?.data || null })),
+          (async () => {
+            try {
+              const base = supabaseUrl.replace(/\/$/, "");
+              const headers = {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+              };
+              const [keysRes, rotRes] = await Promise.all([
+                fetch(`${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`, {
+                  headers,
+                  signal: AbortSignal.timeout(8_000),
+                }),
+                fetch(`${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`, {
+                  headers,
+                  signal: AbortSignal.timeout(8_000),
+                }),
+              ]);
+              if (!keysRes.ok) {
+                console.log("[ai-gateway] key pool http", keysRes.status, "ms", Date.now() - startedAt);
+                return null;
+              }
+              const keysData = await keysRes.json().catch(() => null);
+              const rotData = rotRes.ok ? await rotRes.json().catch(() => null) : null;
+              console.log("[ai-gateway] key pool fetched", Array.isArray(keysData) ? keysData.length : -1, "ms", Date.now() - startedAt);
+              return { keys: Array.isArray(keysData) ? keysData : null, rot: Array.isArray(rotData) ? rotData[0] || null : null };
+            } catch (e: any) {
+              console.log("[ai-gateway] key pool fetch error", String(e?.message || e), "ms", Date.now() - startedAt);
+              return null;
+            }
+          })(),
           10_000,
           null
         );
