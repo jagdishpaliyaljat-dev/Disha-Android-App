@@ -13,9 +13,9 @@
 // for /news/*, /topics/*, /exam/*, /sitemap.xml on the preview):
 // - SPA fallback for browser UAs on known app routes -> index.html asset
 // - /sitemap.xml -> sitemap function
-// - /auth-callback, /checkout, /payment-return, /payment-callback,
-//   /delete-account (and their .html forms) -> static HTML assets,
-//   bypassing Pages' pretty-URL 308 stripping of ".html".
+// - dup-slug 301s that collide with the /news/* SPA prefix
+// (/auth-callback, /checkout etc. are left to exact _redirects
+// rewrites, which work; ASSETS.fetch of those .html files threw 1101.)
 
 import { onRequest as ogCrawler } from "./api/og-crawler.js";
 import { onRequest as questionSeo } from "./api/question-seo.js";
@@ -73,13 +73,14 @@ const SPA_PREFIXES = [
   "/admin/",
 ];
 
-// Pretty-URL shims: extensionsless route -> concrete HTML asset.
-const HTML_SHIMS = {
-  "/auth-callback": "/auth-callback.html",
-  "/checkout": "/checkout.html",
-  "/payment-return": "/payment-return.html",
-  "/payment-callback": "/payment-return.html",
-  "/delete-account": "/delete-account.html",
+// Permanent redirects that collide with SPA prefixes (middleware runs
+// before _redirects, so /news/* SPA fallback would otherwise swallow
+// these). Mirrors the vercel.json dup-slug rules.
+const DUP_SLUG_REDIRECTS = {
+  "/news/rajasthan-cet-graduate-previous-year-papers-hindi-1":
+    "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+  "/news/rajasthan-cet-graduate-previous-year-papers-hindi-2":
+    "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
 };
 
 function botTarget(pathname) {
@@ -147,15 +148,21 @@ export async function onRequest(context) {
     return next();
   }
 
-  const shimAsset = HTML_SHIMS[pathname];
-  if (shimAsset) return serveAsset(context, shimAsset);
-  if (
-    pathname === "/auth-callback.html" ||
-    pathname === "/checkout.html" ||
-    pathname === "/payment-return.html" ||
-    pathname === "/delete-account.html"
-  ) {
-    return serveAsset(context, pathname);
+  // NOTE: /auth-callback, /checkout, /payment-return, /payment-callback
+  // and /delete-account are intentionally NOT intercepted here.
+  // Serving those .html assets via env.ASSETS.fetch crashed with
+  // Cloudflare error 1101 on preview E2E, while the exact-path
+  // rewrites in public/_redirects work reliably
+  // (/auth-callback -> /auth-callback.html 200, etc.). Direct .html
+  // URLs get Pages' pretty-URL 308 to the extensionless route, which
+  // then rewrites back to the file — one internal hop, correct content.
+
+  const dupTarget = DUP_SLUG_REDIRECTS[pathname];
+  if (dupTarget) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: new URL(dupTarget, request.url).toString() },
+    });
   }
 
   if (pathname === "/sitemap.xml") {
