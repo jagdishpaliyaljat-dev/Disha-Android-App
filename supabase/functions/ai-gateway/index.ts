@@ -1055,6 +1055,7 @@ Deno.serve(async (req: Request) => {
     let rotRrIndex = 0;
 
     let poolDiag = "not-run";
+    let pgDiag = "not-run";
     if (cachedKeyPool && nowMs - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS) {
       keys = cachedKeyPool.keys;
       rotPolicy = cachedKeyPool.policy;
@@ -1065,29 +1066,32 @@ Deno.serve(async (req: Request) => {
         return await withSoftTimeout(
           (async () => {
             const dbUrl = Deno.env.get("SUPABASE_DB_URL") || "";
+            pgDiag = dbUrl ? "not-run" : "no SUPABASE_DB_URL env";
             if (dbUrl) {
               try {
-                const pgMod: any = await import("npm:pg@8.13.1");
-                const client: any = new pgMod.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+                const pgMod: any = await import("jsr:@db/postgres");
+                const client: any = new pgMod.Client(dbUrl);
                 try {
                   await client.connect();
-                  const keysRes = await client.query("select * from public.admin_ai_keys where enabled = true order by priority asc");
+                  const keysRes = await client.queryObject("select * from public.admin_ai_keys where enabled = true order by priority asc");
                   let rot: any = null;
                   try {
-                    const rotRes = await client.query("select policy, rr_index from public.admin_ai_rotation_settings where id = 'default' limit 1");
+                    const rotRes = await client.queryObject("select policy, rr_index from public.admin_ai_rotation_settings where id = 'default' limit 1");
                     rot = rotRes.rows?.[0] || null;
                   } catch (e: any) {
                     console.log("[ai-gateway] rotation settings pg error", String(e?.message || e));
                   }
                   const keysData = keysRes.rows || [];
-                  poolDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
+                  pgDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
+                  poolDiag = pgDiag;
                   console.log("[ai-gateway] key pool", poolDiag);
                   return { keys: keysData, rot };
                 } finally {
                   try { await client.end(); } catch {}
                 }
               } catch (e: any) {
-                poolDiag = "pg failed " + String(e?.name || "") + " " + String(e?.message || e) + " - falling back to PostgREST";
+                pgDiag = "pg failed " + String(e?.name || "") + " " + String(e?.message || e);
+                poolDiag = pgDiag + " - falling back to PostgREST";
                 console.log("[ai-gateway] key pool", poolDiag);
               }
             }
@@ -1217,6 +1221,7 @@ Deno.serve(async (req: Request) => {
           code: "SERVER_AI_NOT_CONFIGURED",
           debug: {
             poolDiag,
+            pgDiag,
             cachePresent: Boolean(cachedKeyPool),
             cachedCount: cachedKeyPool ? (cachedKeyPool.keys?.length ?? null) : null,
             nonAuthFailedCount: nonAuthFailedKeys.length,
