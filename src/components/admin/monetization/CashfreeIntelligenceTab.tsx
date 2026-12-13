@@ -93,7 +93,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("reconcile")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Batch Reconciliation</span>
@@ -190,7 +190,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onNavigateTab("refunds")}
-                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs"
+                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-ui cursor-pointer shadow-xs"
                   >
                     Open Refunds Desk
                   </button>
@@ -272,7 +272,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
             <button
               onClick={handleVerifyOrder}
               disabled={isVerifying || !verifyOrderId.trim()}
-              className="px-4 py-2 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
             >
               {isVerifying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
               <span>Verify Now</span>

@@ -280,7 +280,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               type="button"
               onClick={() => handleSaveAction(true)}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
             >
               <Rocket className="w-4 h-4" />
               <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
@@ -642,7 +642,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   <button
                     type="button"
                     onClick={() => handleToggleUnlimitedFeature(f.key)}
-                    className={`ml-2 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                    className={`ml-2 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-ui cursor-pointer ${
                       isUnlimited
                         ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                         : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"

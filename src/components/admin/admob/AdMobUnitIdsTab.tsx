@@ -114,7 +114,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
 
         <button
           onClick={handleResetToTestUnits}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5 transition-all cursor-pointer self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5 transition-ui cursor-pointer self-start sm:self-auto"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Google Sample Test IDs रीसेट करें
@@ -128,7 +128,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
             triggerHaptic('light');
             setActivePlatform('android');
           }}
-          className={`flex-1 py-2 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
+          className={`flex-1 py-2 text-xs font-black rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-2 ${
             activePlatform === 'android'
               ? 'bg-white dark:bg-[#251D4A] text-emerald-600 dark:text-emerald-400 shadow-xs'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
@@ -143,7 +143,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
             triggerHaptic('light');
             setActivePlatform('ios');
           }}
-          className={`flex-1 py-2 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
+          className={`flex-1 py-2 text-xs font-black rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-2 ${
             activePlatform === 'ios'
               ? 'bg-white dark:bg-[#251D4A] text-blue-600 dark:text-blue-400 shadow-xs'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
@@ -195,7 +195,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 'appId'
               )
             }
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-all cursor-pointer"
+            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-ui cursor-pointer"
             title="Copy ID"
           >
             {copiedKey === 'appId' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}

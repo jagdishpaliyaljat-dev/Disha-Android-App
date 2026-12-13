@@ -47,7 +47,7 @@ export const SyncProgressModal: React.FC<{
           </div>
           <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div 
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-ui duration-300 ${
                 progress.status === 'error' ? 'bg-rose-500' : progress.status === 'success' ? 'bg-emerald-500' : 'bg-[#7045D8]'
               }`} 
               style={{ width: `${progress.progressPercentage}%` }}
@@ -96,7 +96,7 @@ export const SyncProgressModal: React.FC<{
         {isFinished && (
           <button
             onClick={onClose}
-            className="w-full py-3 bg-slate-900 dark:bg-slate-800 text-white rounded-2xl font-bold text-xs uppercase tracking-wider active:scale-95 transition-all"
+            className="w-full py-3 bg-slate-900 dark:bg-slate-800 text-white rounded-2xl font-bold text-xs uppercase tracking-wider active:scale-95 transition-ui"
           >
             Done
           </button>

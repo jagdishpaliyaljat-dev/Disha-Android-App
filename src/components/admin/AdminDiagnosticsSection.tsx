@@ -389,7 +389,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
           <button
             onClick={runReadOnlyScan}
             disabled={scanning}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#7045D8] hover:bg-slate-800 dark:hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50 self-start sm:self-auto"
+            className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#7045D8] hover:bg-slate-800 dark:hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-ui cursor-pointer active:scale-95 disabled:opacity-50 self-start sm:self-auto"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? "animate-spin" : ""}`} />
             <span>{scanning ? "Auditing Database..." : "Run Integrity Audit"}</span>
@@ -506,7 +506,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
             <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setActiveTab("summary")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   activeTab === "summary"
                     ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -516,7 +516,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               </button>
               <button
                 onClick={() => setActiveTab("orphans")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "orphans"
                     ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -529,7 +529,7 @@ export const AdminDiagnosticsSection: React.FC<AdminDiagnosticsSectionProps> = (
               </button>
               <button
                 onClick={() => setActiveTab("anomalies")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "anomalies"
                     ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"

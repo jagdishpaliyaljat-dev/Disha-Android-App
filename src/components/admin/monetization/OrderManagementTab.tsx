@@ -117,7 +117,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl transition-all cursor-pointer shadow-xs disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl transition-ui cursor-pointer shadow-xs disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
             Refresh Orders
@@ -131,7 +131,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-ui cursor-pointer whitespace-nowrap ${
                   filter === tab
                     ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"

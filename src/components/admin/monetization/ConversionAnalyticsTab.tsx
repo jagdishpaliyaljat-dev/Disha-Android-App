@@ -70,7 +70,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("campaigns")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
           >
             <Megaphone className="w-3.5 h-3.5" />
             <span>Launch Offer Campaign</span>
@@ -186,7 +186,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
               <div className="w-full bg-slate-100 dark:bg-[#130E26] h-3 rounded-full overflow-hidden">
                 <div
                   style={{ width: `${Math.max(5, stage.conversionRate)}%` }}
-                  className="h-full bg-gradient-to-r from-[#7045D8] via-purple-500 to-indigo-500 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-[#7045D8] via-purple-500 to-indigo-500 rounded-full transition-ui duration-500"
                 />
               </div>
             </div>

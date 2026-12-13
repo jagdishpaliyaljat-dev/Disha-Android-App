@@ -507,7 +507,7 @@ export const AdminNotificationBroadcastSection: React.FC = () => {
           <button
             type="submit"
             disabled={isSending}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
+            className="w-full py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-[0.99]"
           >
             {isSending ? (
               <Loader2 className="w-4 h-4 animate-spin" />

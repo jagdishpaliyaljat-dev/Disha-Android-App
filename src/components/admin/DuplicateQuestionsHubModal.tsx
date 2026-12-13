@@ -379,7 +379,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                       handleRunScan(th.value);
                     }}
                     disabled={isScanning}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                       Math.abs(threshold - th.value) < 0.01
                         ? "bg-amber-500 text-white shadow-xs font-black"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -401,7 +401,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
               ) : (
                 <button
                   onClick={() => handleRunScan(threshold)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-xs transition-all cursor-pointer active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-xs transition-ui cursor-pointer active:scale-95"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{scanReport ? "Rescan Duplicates" : "Start Scan"}</span>
@@ -412,7 +412,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                 <button
                   onClick={handleBulkPurgeAll}
                   disabled={isBulkDeleting || isScanning}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl shadow-xs transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
                   title="Remove all duplicate copies across all groups, retaining only the unique master question"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -502,7 +502,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
               </div>
               <div className="w-full bg-amber-200/60 dark:bg-amber-900/40 rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-[#800020] h-2 rounded-full transition-all duration-200"
+                  className="bg-gradient-to-r from-amber-500 to-[#800020] h-2 rounded-full transition-ui duration-200"
                   style={{ width: `${Math.max(5, scanPercent)}%` }}
                 />
               </div>
@@ -698,7 +698,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                                   <button
                                     onClick={() => handleDeleteDuplicate(group.groupId, dup.question.id)}
                                     disabled={isDeleting === dup.question.id}
-                                    className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black rounded-lg transition-all flex items-center gap-1 cursor-pointer active:scale-95 disabled:opacity-50"
+                                    className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black rounded-lg transition-ui flex items-center gap-1 cursor-pointer active:scale-95 disabled:opacity-50"
                                     title="Delete this duplicate question permanently"
                                   >
                                     <Trash2 className="w-3 h-3" />

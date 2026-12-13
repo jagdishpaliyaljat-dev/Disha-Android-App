@@ -61,7 +61,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
     <div className="space-y-6">
       {/* 1. MASTER STATUS & EMERGENCY KILL SWITCH BANNER */}
       <div
-        className={`p-5 rounded-3xl border transition-all ${
+        className={`p-5 rounded-3xl border transition-ui ${
           config.emergencyKillSwitch
             ? 'bg-rose-500/10 border-rose-500/40 text-rose-900 dark:text-rose-200'
             : config.enabled
@@ -126,7 +126,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             {config.emergencyKillSwitch ? (
               <button
                 onClick={() => onKillSwitch(false)}
-                className="px-4 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-ui cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 किल-स्विच हटाएं (Restore Ads)
@@ -134,7 +134,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             ) : (
               <button
                 onClick={() => setShowKillConfirm(true)}
-                className="px-4 py-2 text-xs font-black rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-black rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 transition-ui cursor-pointer flex items-center gap-1.5"
               >
                 <Flame className="w-4 h-4" />
                 Emergency Kill Switch
@@ -202,7 +202,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           </p>
           <button
             onClick={() => handleToggle('enabled')}
-            className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 ${
               config.enabled
                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
@@ -229,7 +229,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           </p>
           <button
             onClick={() => handleToggle('testMode')}
-            className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 ${
               config.testMode
                 ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                 : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
@@ -256,7 +256,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
                 triggerHaptic('light');
                 onChange({ ...config, targetAudience: 'free_only', premiumUsersExempt: true });
               }}
-              className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'free_only'
                   ? 'bg-white dark:bg-[#251D4A] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
                   : 'text-slate-500'
@@ -269,7 +269,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
                 triggerHaptic('light');
                 onChange({ ...config, targetAudience: 'all', premiumUsersExempt: false });
               }}
-              className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'all'
                   ? 'bg-white dark:bg-[#251D4A] text-rose-600 shadow-xs'
                   : 'text-slate-500'
@@ -473,7 +473,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
           </p>
           <button
             onClick={() => handleToggle('adFallbackEnabled')}
-            className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 ${
               config.adFallbackEnabled
                 ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'

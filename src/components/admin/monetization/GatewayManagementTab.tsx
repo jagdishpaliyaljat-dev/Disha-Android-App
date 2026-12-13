@@ -108,7 +108,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="flex items-center gap-2 px-5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-ui shadow-md cursor-pointer disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           {isSaving ? "Saving..." : "Save Gateway Settings"}
@@ -140,7 +140,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 }
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-[#7045D8]"></div>
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui dark:border-slate-600 peer-checked:bg-[#7045D8]"></div>
             </label>
           </div>
 
@@ -159,7 +159,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                       cashfree: { ...draftConfig.cashfree, environment: "PRODUCTION" },
                     })
                   }
-                  className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl font-bold border transition-ui cursor-pointer ${
                     draftConfig.cashfree.environment === "PRODUCTION"
                       ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 shadow-xs"
                       : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#31275E]"
@@ -175,7 +175,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                       cashfree: { ...draftConfig.cashfree, environment: "SANDBOX" },
                     })
                   }
-                  className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl font-bold border transition-ui cursor-pointer ${
                     draftConfig.cashfree.environment === "SANDBOX"
                       ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 shadow-xs"
                       : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#31275E]"
@@ -214,7 +214,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 type="button"
                 onClick={runTestConnection}
                 disabled={isTesting}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#251C48] hover:bg-slate-200 dark:hover:bg-[#2e2358] text-slate-800 dark:text-white font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#251C48] hover:bg-slate-200 dark:hover:bg-[#2e2358] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? "animate-spin text-[#7045D8]" : ""}`} />
                 {isTesting ? "Testing Gateway Connection..." : "Test Cashfree Credentials"}
@@ -286,7 +286,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 }
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-600"></div>
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui dark:border-slate-600 peer-checked:bg-emerald-600"></div>
             </label>
           </div>
 

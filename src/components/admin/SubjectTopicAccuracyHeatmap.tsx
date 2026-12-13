@@ -578,7 +578,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                     <div className="space-y-1 mb-3">
                       <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-[#130E26] overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${meterColor}`}
+                          className={`h-full rounded-full transition-ui duration-500 ${meterColor}`}
                           style={{
                             width: isUnattempted
                               ? "0%"

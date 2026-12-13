@@ -234,7 +234,7 @@ export const CrashReportsSection: React.FC = () => {
             type="button"
             onClick={handleSendTestCrash}
             disabled={testingCrash}
-            className="px-3 py-2 bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-3 py-2 bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
           >
             {testingCrash ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Test Probe</span>
@@ -244,7 +244,7 @@ export const CrashReportsSection: React.FC = () => {
             type="button"
             onClick={() => loadLogs(true)}
             disabled={refreshing}
-            className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -254,7 +254,7 @@ export const CrashReportsSection: React.FC = () => {
             <button
               type="button"
               onClick={handleClearResolved}
-              className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Resolved ({stats.resolved})</span>

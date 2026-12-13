@@ -68,7 +68,7 @@ export const MonetizationAuditTab: React.FC<MonetizationAuditTabProps> = ({
               <button
                 key={src}
                 onClick={() => setSourceFilter(src)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   sourceFilter === src
                     ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"

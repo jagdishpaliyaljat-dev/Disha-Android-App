@@ -282,7 +282,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
             type="button"
             onClick={handleSaveAllRules}
             disabled={isSaving || isLoading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-black text-xs shadow-md shadow-amber-500/20 transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-black text-xs shadow-md shadow-amber-500/20 transition-ui cursor-pointer disabled:opacity-50"
           >
             {isSaving ? (
               <RotateCw className="w-4 h-4 animate-spin" />
@@ -375,7 +375,7 @@ export const AdminFeatureAccessSection: React.FC<AdminFeatureAccessSectionProps>
                     <button
                       type="button"
                       onClick={() => handleToggleAccessLevel(rule.feature_key)}
-                      className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-ui cursor-pointer ${
                         isPrem
                           ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
                           : "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"

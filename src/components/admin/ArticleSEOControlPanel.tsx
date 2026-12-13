@@ -420,7 +420,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             {/* Title Length Indicator Bar */}
             <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
+                className={`h-full transition-ui duration-300 ${
                   titleLength < 30 ? "bg-amber-500" : titleLength <= 60 ? "bg-emerald-500" : "bg-rose-500"
                 }`}
                 style={{ width: `${Math.min(100, (titleLength / 60) * 100)}%` }}
@@ -466,7 +466,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             {/* Description Indicator Bar */}
             <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
+                className={`h-full transition-ui duration-300 ${
                   descLength < 120 ? "bg-amber-500" : descLength <= 155 ? "bg-emerald-500" : "bg-rose-500"
                 }`}
                 style={{ width: `${Math.min(100, (descLength / 155) * 100)}%` }}

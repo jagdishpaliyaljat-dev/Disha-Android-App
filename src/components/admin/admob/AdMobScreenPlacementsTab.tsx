@@ -227,7 +227,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                       <button
                         disabled={readOnly}
                         onClick={() => handleScreenToggle(s.id, 'enabled')}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer disabled:cursor-not-allowed ${
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-ui cursor-pointer disabled:cursor-not-allowed ${
                           placement.enabled
                             ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-300 dark:border-slate-700'
@@ -256,7 +256,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                       <button
                         disabled={readOnly || !placement.enabled}
                         onClick={() => handleScreenToggle(s.id, 'banner')}
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${
+                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-ui cursor-pointer disabled:cursor-not-allowed ${
                           placement.banner
                             ? 'bg-purple-600 text-white shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
@@ -272,7 +272,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                       <button
                         disabled={readOnly || !placement.enabled}
                         onClick={() => handleScreenToggle(s.id, 'native')}
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${
+                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-ui cursor-pointer disabled:cursor-not-allowed ${
                           placement.native
                             ? 'bg-emerald-600 text-white shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
@@ -296,7 +296,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                         <button
                           disabled={readOnly || !placement.enabled}
                           onClick={() => handleScreenToggle(s.id, 'interstitial')}
-                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-ui cursor-pointer disabled:cursor-not-allowed ${
                             placement.interstitial
                               ? 'bg-blue-600 text-white shadow-xs'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-400'

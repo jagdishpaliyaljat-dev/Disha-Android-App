@@ -138,7 +138,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
                   triggerHaptic("light");
                   setSelectedFeature(feat.key);
                 }}
-                className={`w-full p-2.5 rounded-[20px] flex items-center justify-between text-xs font-semibold transition-all cursor-pointer ${
+                className={`w-full p-2.5 rounded-[20px] flex items-center justify-between text-xs font-semibold transition-ui cursor-pointer ${
                   isSelected
                     ? "bg-violet-500/15 border border-violet-500/40 text-violet-700 dark:text-violet-300 font-bold"
                     : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300"

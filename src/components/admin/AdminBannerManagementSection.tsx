@@ -279,7 +279,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   {activeBanners.map((_, i) => (
                     <div
                       key={i}
-                      className={`h-1 rounded-full transition-all ${
+                      className={`h-1 rounded-full transition-ui ${
                         i === safePreviewIndex ? "w-4 bg-white" : "w-1.5 bg-white/40"
                       }`}
                     />
@@ -360,7 +360,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
             <button
               type="button"
               onClick={handleAddNew}
-              className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+              className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Slide</span>
@@ -601,7 +601,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   <button
                     type="submit"
                     disabled={saving || compressing}
-                    className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-bold text-xs disabled:opacity-50 transition-all cursor-pointer"
+                    className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer"
                   >
                     {saving ? "Publishing..." : "Publish Slide"}
                   </button>

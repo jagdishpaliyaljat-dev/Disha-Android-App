@@ -570,7 +570,7 @@ function downloadJsonFile(filename: string, content: string): void {
         <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700/60 overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
           <button
             onClick={() => setActiveTab("dashboard")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
               activeTab === "dashboard"
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
@@ -580,7 +580,7 @@ function downloadJsonFile(filename: string, content: string): void {
           </button>
           <button
             onClick={() => setActiveTab("export")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
               activeTab === "export"
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
@@ -590,7 +590,7 @@ function downloadJsonFile(filename: string, content: string): void {
           </button>
           <button
             onClick={() => setActiveTab("selective")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
               activeTab === "selective"
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
@@ -600,7 +600,7 @@ function downloadJsonFile(filename: string, content: string): void {
           </button>
           <button
             onClick={() => setActiveTab("import")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
               activeTab === "import"
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
@@ -610,7 +610,7 @@ function downloadJsonFile(filename: string, content: string): void {
           </button>
           <button
             onClick={() => setActiveTab("history")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
               activeTab === "history"
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
@@ -672,7 +672,7 @@ function downloadJsonFile(filename: string, content: string): void {
             {/* Progress Bar */}
             <div className="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
               <div
-                className="bg-[#7045D8] h-full rounded-full transition-all duration-300"
+                className="bg-[#7045D8] h-full rounded-full transition-ui duration-300"
                 style={{ width: `${Math.max(5, activeJob.progressPercent)}%` }}
               />
             </div>
@@ -804,7 +804,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
               <button
                 onClick={handleStartFullExport}
-                className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Full Backup ZIP</span>
@@ -824,7 +824,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
               <button
                 onClick={() => setActiveTab("import")}
-                className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-ui cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>Open Restore Console</span>
@@ -953,7 +953,7 @@ function downloadJsonFile(filename: string, content: string): void {
             <button
               onClick={handleStartFullExport}
               disabled={activeJob?.status === "running"}
-              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-all cursor-pointer"
+              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{activeJob?.status === "running" ? "Export Running..." : "Start Complete Backup Export"}</span>
@@ -1028,7 +1028,7 @@ function downloadJsonFile(filename: string, content: string): void {
             <button
               onClick={handleStartSelectiveExport}
               disabled={selectedCollections.size === 0 || activeJob?.status === "running"}
-              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-all cursor-pointer"
+              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Export Selected Collections ({selectedCollections.size})</span>
@@ -1161,7 +1161,7 @@ function downloadJsonFile(filename: string, content: string): void {
               {/* Action Button */}
               <button
                 onClick={() => setShowConfirmModal(true)}
-                className="w-full py-3.5 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3.5 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-ui cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Proceed to Restore Confirmation</span>

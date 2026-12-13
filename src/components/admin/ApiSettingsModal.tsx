@@ -440,7 +440,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
                     type="button"
                     disabled={isSystem}
                     onClick={() => handleProviderChange(prov)}
-                    className={`px-4 py-3 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                    className={`px-4 py-3 rounded-xl border text-left transition-ui flex items-center gap-3 ${
                       isSelected 
                         ? "border-slate-900 bg-slate-900 text-white shadow-sm" 
                         : "border-slate-100 bg-white text-slate-600 hover:border-slate-300"
@@ -627,7 +627,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
               type="submit" 
               onClick={handleSave}
               disabled={loading}
-              className="px-6 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-slate-800 transition-all disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-slate-800 transition-ui disabled:opacity-50 flex items-center gap-2"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{isEditing ? "Update Registry" : "Commit Configuration"}</span>

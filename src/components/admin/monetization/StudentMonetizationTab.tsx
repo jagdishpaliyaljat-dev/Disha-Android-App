@@ -155,7 +155,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
             <button
               key={tab.id}
               onClick={() => setFilterTier(tab.id as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
                 filterTier === tab.id
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-200"

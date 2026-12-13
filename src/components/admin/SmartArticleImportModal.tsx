@@ -383,7 +383,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             <button
               type="button"
               onClick={() => setCurrentStage("input")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 cursor-pointer ${
                 currentStage === "input"
                   ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -397,7 +397,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               type="button"
               disabled={!importResult}
               onClick={() => setCurrentStage("structuring")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 currentStage === "structuring"
                   ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -411,7 +411,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               type="button"
               disabled={!importResult}
               onClick={() => setCurrentStage("review")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 currentStage === "review"
                   ? "bg-white dark:bg-slate-900 text-emerald-600 dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -431,7 +431,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveInputTab("paste")}
-                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   activeInputTab === "paste"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -444,7 +444,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveInputTab("upload")}
-                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   activeInputTab === "upload"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -457,7 +457,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveInputTab("html")}
-                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   activeInputTab === "html"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -495,7 +495,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 />
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 rounded-3xl p-6 sm:p-12 text-center cursor-pointer transition-all bg-slate-50/50 dark:bg-slate-900/20 group"
+                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 rounded-3xl p-6 sm:p-12 text-center cursor-pointer transition-ui bg-slate-50/50 dark:bg-slate-900/20 group"
                 >
                   <div className="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                     <Upload className="w-7 h-7" />
@@ -552,7 +552,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   type="button"
                   onClick={handleProcessInput}
                   disabled={isProcessing}
-                  className="min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-lg shadow-blue-500/25 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-lg shadow-blue-500/25 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
@@ -598,7 +598,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 <button
                   type="button"
                   onClick={handleApplyStandardSeoFlow}
-                  className="min-h-[38px] flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  className="min-h-[38px] flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
                   title="Auto-order blocks: Intro → Key Points → Main Sections → Tables → Conclusion → FAQs → CTA"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -608,7 +608,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 <button
                   type="button"
                   onClick={() => setCurrentStage("review")}
-                  className="min-h-[38px] flex-1 sm:flex-initial px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  className="min-h-[38px] flex-1 sm:flex-initial px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm transition-ui active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <span>Review SEO</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -626,7 +626,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("all")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "all" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -636,7 +636,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("intro")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "intro" ? "bg-[#7045D8] text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -646,7 +646,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("sections")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "sections" ? "bg-[#7045D8] text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -656,7 +656,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("tables")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "tables" ? "bg-cyan-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -666,7 +666,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("faq")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "faq" ? "bg-amber-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -676,7 +676,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               <button
                 type="button"
                 onClick={() => setStructuringFilter("cta")}
-                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
                   structuringFilter === "cta" ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
@@ -716,7 +716,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 <button
                   type="button"
                   onClick={() => setCurrentStage("review")}
-                  className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-600/20 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-600/20 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Accept Structure & Continue to SEO Review</span>
                   <ArrowRight className="w-4 h-4" />
@@ -796,7 +796,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setReviewTab("blocks")}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "blocks"
                         ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -807,7 +807,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setReviewTab("seo")}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "seo"
                         ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -818,7 +818,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setReviewTab("audit")}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "audit"
                         ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -829,7 +829,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setReviewTab("schema")}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "schema"
                         ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -840,7 +840,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setReviewTab("links")}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "links"
                         ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -890,7 +890,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         value={editingArticleData?.title || ""}
                         onChange={e => handleUpdateArticleField("title", e.target.value)}
                         placeholder="Article Title..."
-                        className="w-full text-lg sm:text-2xl font-black text-slate-900 dark:text-white bg-transparent border-b border-slate-200 dark:border-slate-800 focus:border-blue-500 focus:outline-none transition-all py-1.5"
+                        className="w-full text-lg sm:text-2xl font-black text-slate-900 dark:text-white bg-transparent border-b border-slate-200 dark:border-slate-800 focus:border-blue-500 focus:outline-none transition-ui py-1.5"
                       />
                       {editingArticleData?.hindiTitle && (
                         <input
@@ -1451,7 +1451,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         <button
                           type="button"
                           onClick={() => setIsRulesManagerOpen(true)}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer flex-1 sm:flex-initial"
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer flex-1 sm:flex-initial"
                         >
                           <Sliders className="w-3.5 h-3.5" />
                           <span>Manage Custom Rules</span>
@@ -1476,7 +1476,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                             }
                             triggerAdminToast(`Auto-linked ${res.internalLinksCount} internal and ${res.externalLinksCount} external links across article blocks!`, "success");
                           }}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-black flex items-center justify-center gap-1.5 transition-all shrink-0 cursor-pointer flex-1 sm:flex-initial"
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-black flex items-center justify-center gap-1.5 transition-ui shrink-0 cursor-pointer flex-1 sm:flex-initial"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Re-apply Auto Links</span>
@@ -1600,7 +1600,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   type="button"
                   onClick={() => handleFinalSave("published")}
                   disabled={saveLoading}
-                  className="min-h-[44px] px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-600/20 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-600/20 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {saveLoading ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />

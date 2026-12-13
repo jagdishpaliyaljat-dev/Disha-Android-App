@@ -169,7 +169,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               <button
                 key={t.id}
                 onClick={() => setTimeframe(t.id as any)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   timeframe === t.id
                     ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -284,14 +284,14 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleDownload("csv")}
-            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>
           </button>
           <button
             onClick={() => handleDownload("excel")}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Download Excel</span>

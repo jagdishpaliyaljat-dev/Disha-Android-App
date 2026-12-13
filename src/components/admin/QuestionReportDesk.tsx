@@ -443,7 +443,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               key={st.id}
               type="button"
               onClick={() => setFilterStatus(st.id)}
-              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                 filterStatus === st.id
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -555,7 +555,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenEditor(report)}
-                    className="h-8 px-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                    className="h-8 px-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit &amp; Fix</span>
@@ -706,7 +706,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                         return (
                           <div
                             key={idx}
-                            className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
+                            className={`flex items-center gap-2 p-2 rounded-xl border transition-ui ${
                               isCorrect
                                 ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20"
                                 : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40"
@@ -856,7 +856,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                             key={st}
                             type="button"
                             onClick={() => setTargetStatus(st)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
                               targetStatus === st
                                 ? st === "resolved"
                                   ? "bg-emerald-600 text-white shadow-xs"
@@ -988,7 +988,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                 type="button"
                 onClick={handleExecuteQuickAction}
                 disabled={isQuickActionProcessing}
-                className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer ${
                   quickActionReport.action === "under_review"
                     ? "bg-[#7045D8] hover:bg-[#5B32BF]"
                     : "bg-rose-600 hover:bg-rose-700"

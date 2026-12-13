@@ -180,14 +180,14 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
           <button
             onClick={runHealthScan}
             disabled={isScanning}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-lg transition-all disabled:opacity-50 active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-lg transition-ui disabled:opacity-50 active:scale-95 cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${isScanning ? "animate-spin" : ""}`} />
             <span>{isScanning ? "Scanning..." : "Re-Scan Health"}</span>
           </button>
           <button
             onClick={handleExportReport}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl text-xs font-black transition-ui active:scale-95 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Export Report</span>
@@ -298,7 +298,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
             <button
               onClick={handlePurgeOrphans}
               disabled={!scanResult || (scanResult.pyqOrphans === 0 && scanResult.liveTestOrphans === 0)}
-              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white rounded-xl text-xs font-black shrink-0 transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white rounded-xl text-xs font-black shrink-0 transition-ui active:scale-95 cursor-pointer shadow-sm"
             >
               Purge Orphans
             </button>
@@ -316,7 +316,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
                   window.location.reload();
                 }
               }}
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shrink-0 transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shrink-0 transition-ui active:scale-95 cursor-pointer shadow-sm"
             >
               Clear Cache
             </button>

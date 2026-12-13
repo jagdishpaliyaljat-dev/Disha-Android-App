@@ -134,7 +134,7 @@ export const AnalyticsProgressBar: React.FC<{
     className={`h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#241D48] ${className}`}
   >
     <div
-      className={`h-full rounded-full transition-all duration-500 ${colorClass || TONE_BAR[tone]}`}
+      className={`h-full rounded-full transition-ui duration-500 ${colorClass || TONE_BAR[tone]}`}
       style={{ width: `${clampPercent(value)}%` }}
     />
   </div>
@@ -151,7 +151,7 @@ export const AnalyticsRangePills: React.FC<{
         key={option}
         type="button"
         onClick={() => onChange(option)}
-        className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wide transition-all ${
+        className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wide transition-ui ${
           value === option
             ? "bg-[#7045D8] text-white shadow-xs"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"

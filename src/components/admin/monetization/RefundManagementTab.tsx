@@ -105,7 +105,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 handleOrderSelect(paidOrders[0].order_id);
               }
             }}
-            className="flex items-center gap-2 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Initiate New Refund
@@ -113,7 +113,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-all cursor-pointer"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
             title="Refresh refunds"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />

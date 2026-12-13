@@ -268,7 +268,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                   key={t.id}
                   type="button"
                   onClick={() => setSelected(t)}
-                  className={`w-full text-left p-3 rounded-xl border transition-all space-y-1 cursor-pointer ${
+                  className={`w-full text-left p-3 rounded-xl border transition-ui space-y-1 cursor-pointer ${
                     selected?.id === t.id
                       ? 'bg-[#7045D8]/10 border-[#7045D8]'
                       : 'bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E]'

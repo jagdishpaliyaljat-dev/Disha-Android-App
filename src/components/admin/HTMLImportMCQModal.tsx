@@ -1104,13 +1104,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   setHtmlContent("");
                   setUploadedFileName(null);
                 }}
-                className="px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-ui cursor-pointer"
               >
                 Import Another HTML File
               </button>
               <button
                 onClick={onClose}
-                className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] rounded-xl shadow-xs transition-all cursor-pointer"
+                className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] rounded-xl shadow-xs transition-ui cursor-pointer"
               >
                 Done & Close
               </button>
@@ -1147,7 +1147,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTargetDestination("question_bank")}
-                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     targetDestination === "question_bank"
                       ? "bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -1160,7 +1160,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTargetDestination("live_test")}
-                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     targetDestination === "live_test"
                       ? "bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -1173,7 +1173,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTargetDestination("pyq_paper")}
-                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                     targetDestination === "pyq_paper"
                       ? "bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -1532,7 +1532,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("file");
                   }}
-                  className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
                     activeTab === "file"
                       ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                       : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -1548,7 +1548,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("paste");
                   }}
-                  className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
                     activeTab === "paste"
                       ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                       : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -1638,7 +1638,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       type="button"
                       disabled={isParsing || !htmlContent.trim()}
                       onClick={() => handleRunParse(htmlContent)}
-                      className="px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-1.5 transition-ui cursor-pointer"
                     >
                       {isParsing ? <InlineSpinner size="xs" /> : <FileCode className="w-3.5 h-3.5" />}
                       <span>{isParsing ? "Analyzing HTML..." : "Parse HTML Questions"}</span>
@@ -1710,7 +1710,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         key={tab.id}
                         type="button"
                         onClick={() => setFilterMode(tab.id)}
-                        className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer text-xs ${
+                        className={`px-2.5 py-1 rounded-lg font-bold transition-ui cursor-pointer text-xs ${
                           filterMode === tab.id
                             ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -1770,7 +1770,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     return (
                       <div
                         key={q.tempId}
-                        className={`p-3.5 rounded-xl border transition-all ${
+                        className={`p-3.5 rounded-xl border transition-ui ${
                           isSelected
                             ? "bg-white dark:bg-slate-800/80 border-orange-500/50 shadow-xs ring-1 ring-orange-500/20"
                             : "bg-slate-50/60 dark:bg-slate-900/30 border-slate-200 dark:border-slate-800"
@@ -1986,7 +1986,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isCommitting}
-                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-ui cursor-pointer"
               >
                 Cancel
               </button>
@@ -1995,7 +1995,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 disabled={selectedTempIds.size === 0 || isCommitting}
                 onClick={() => setShowConfirmModal(true)}
-                className="px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-2 transition-all cursor-pointer"
+                className="px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-2 transition-ui cursor-pointer"
               >
                 {isCommitting ? (
                   <>

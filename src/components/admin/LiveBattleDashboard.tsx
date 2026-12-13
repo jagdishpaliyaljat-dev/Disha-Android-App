@@ -277,7 +277,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             <button
               onClick={refreshData}
               disabled={isRefreshing}
-              className="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5 border border-white/20 shadow-xs cursor-pointer"
+              className="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 transition-ui text-xs font-bold flex items-center gap-1.5 border border-white/20 shadow-xs cursor-pointer"
               title="Refresh telemetry"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-amber-300" : ""}`} />
@@ -287,7 +287,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             {/* Export CSV */}
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs transition-all shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs transition-ui shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>CSV Export</span>
@@ -411,7 +411,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveSubTab("live")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "live"
                 ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
@@ -423,7 +423,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
           <button
             onClick={() => setActiveSubTab("schedule")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "schedule"
                 ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
@@ -435,7 +435,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
           <button
             onClick={() => setActiveSubTab("history")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "history"
                 ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
@@ -447,7 +447,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
           <button
             onClick={() => setActiveSubTab("analytics")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "analytics"
                 ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
@@ -940,7 +940,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       <span className="text-stone-500">{count} matches ({pct}%)</span>
                     </div>
                     <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                      <div className="bg-amber-500 h-full rounded-full transition-all" style={{ width: `${pct}%` }} />
+                      <div className="bg-amber-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -964,7 +964,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       <span className="text-stone-500">{count} matches ({pct}%)</span>
                     </div>
                     <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                      <div className="bg-rose-500 h-full rounded-full transition-all" style={{ width: `${pct}%` }} />
+                      <div className="bg-rose-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -988,7 +988,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       <span className="text-stone-500">{count} ({pct}%)</span>
                     </div>
                     <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                      <div className="bg-emerald-500 h-full rounded-full transition-all" style={{ width: `${pct}%` }} />
+                      <div className="bg-emerald-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );

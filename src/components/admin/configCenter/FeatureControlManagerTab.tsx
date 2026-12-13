@@ -115,7 +115,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
               key={f.featureKey}
               type="button"
               onClick={() => setSelectedKey(f.featureKey)}
-              className={`w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+              className={`w-full text-left p-3 rounded-xl border transition-ui flex items-center justify-between gap-2 cursor-pointer ${
                 isSelected
                   ? 'bg-[#7045D8]/10 border-[#7045D8] text-slate-900 dark:text-white'
                   : 'bg-slate-50/70 dark:bg-[#130E26] border-slate-200/70 dark:border-[#31275E] hover:border-[#7045D8]/40'
@@ -224,7 +224,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                     type="button"
                     disabled={!canEdit}
                     onClick={() => toggleExam(exam)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-ui cursor-pointer ${
                       active
                         ? 'bg-[#7045D8] text-white border-[#7045D8]'
                         : 'bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]'

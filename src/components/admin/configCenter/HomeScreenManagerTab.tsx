@@ -161,7 +161,7 @@ export const HomeScreenManagerTab: React.FC<Props> = ({ draft, onChange, canEdit
                   type="button"
                   disabled={!canEdit}
                   onClick={() => toggleExam(exam)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-ui cursor-pointer ${
                     active
                       ? 'bg-[#7045D8] text-white border-[#7045D8]'
                       : 'bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]'

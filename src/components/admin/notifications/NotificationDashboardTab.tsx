@@ -67,7 +67,7 @@ export const NotificationDashboardTab: React.FC = () => {
                 triggerHaptic('light');
                 setCategory(cat);
               }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize transition-ui cursor-pointer ${
                 category === cat
                   ? 'bg-[#7045D8] text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'

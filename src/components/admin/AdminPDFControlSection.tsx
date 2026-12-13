@@ -84,7 +84,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-ui disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{saving ? "Saving..." : "Save Controls"}</span>
@@ -144,7 +144,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                   key={tier.id}
                   type="button"
                   onClick={() => setDraft((d) => ({ ...d, accessTier: tier.id as PDFAccessTier }))}
-                  className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-ui cursor-pointer ${
                     draft.accessTier === tier.id
                       ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                       : "bg-[#F8FAFC] dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E]"
@@ -330,7 +330,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                     key={m.id}
                     type="button"
                     onClick={() => setDraft((d) => ({ ...d, defaultColorMode: m.id as "color" | "bw" }))}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-ui cursor-pointer ${
                       (draft.defaultColorMode || "color") === m.id
                         ? "bg-[#7045D8] text-white border-[#7045D8]"
                         : "bg-[#F8FAFC] dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E]"

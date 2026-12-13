@@ -524,7 +524,7 @@ export const AIApiManagementSection: React.FC = () => {
               setEditingConfig(null);
               setShowModal(true);
             }}
-            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Key</span>
@@ -554,7 +554,7 @@ export const AIApiManagementSection: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => handleSetPolicy(tab.id as any)}
-              className={`px-4 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-ui ${
                 rotationPolicy === tab.id
                   ? "bg-white text-indigo-600 shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
@@ -664,7 +664,7 @@ export const AIApiManagementSection: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setFilterProvider(tab.id)}
-            className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-ui flex items-center gap-2 ${
               filterProvider === tab.id
                 ? "bg-slate-900 text-white shadow-sm"
                 : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-50"

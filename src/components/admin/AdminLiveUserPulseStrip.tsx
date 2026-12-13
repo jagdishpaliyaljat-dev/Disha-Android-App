@@ -168,7 +168,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               triggerHaptic("light");
               setShowLiveBreakdown((prev) => !prev);
             }}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
           >
             <span>{showLiveBreakdown ? "Hide Live Pages" : "View Live Pages"}</span>
             <ChevronDown
@@ -181,7 +181,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             type="button"
             onClick={handleManualRefresh}
             disabled={refreshing}
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
             title="Refresh Pulse Metrics"
           >
             <RefreshCw size={13} className={refreshing ? "animate-spin text-[#7045D8]" : ""} />
@@ -194,7 +194,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 1: 🟢 Live Users (Right Now) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-all cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black shrink-0">
@@ -235,7 +235,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 2: 🆕 Today vs Yesterday Registered */}
         <div
           onClick={() => onNavigateSection?.("users")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-white to-white dark:from-indigo-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-indigo-500/30 dark:border-indigo-500/20 shadow-xs hover:border-indigo-500/60 transition-all cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-white to-white dark:from-indigo-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-indigo-500/30 dark:border-indigo-500/20 shadow-xs hover:border-indigo-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black shrink-0">
@@ -279,7 +279,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 3: ⚡ Active Students Today (DAU) */}
         <div
           onClick={() => onNavigateSection?.("activity")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-all cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black shrink-0">
@@ -323,7 +323,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 4: 🎯 Today Question (All Users: Practice + Test + PYQ) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-all cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center font-black shrink-0">

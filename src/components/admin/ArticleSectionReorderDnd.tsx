@@ -240,7 +240,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
         <button
           type="button"
           onClick={handleApplySeoPreset}
-          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-sm transition-ui active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Apply Standard SEO Order</span>

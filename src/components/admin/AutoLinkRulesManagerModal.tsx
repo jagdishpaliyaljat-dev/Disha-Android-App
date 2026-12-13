@@ -275,7 +275,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
 
                 <button
                   type="submit"
-                  className="min-h-[42px] px-5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-md shadow-[#7045D8]/20 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  className="min-h-[42px] px-5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-md shadow-[#7045D8]/20 transition-ui active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Link Rule</span>
@@ -290,7 +290,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
               <button
                 type="button"
                 onClick={() => setActiveTab("custom")}
-                className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-black transition-ui cursor-pointer ${
                   activeTab === "custom"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
                     : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
@@ -302,7 +302,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
               <button
                 type="button"
                 onClick={() => setActiveTab("builtin")}
-                className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-black transition-ui cursor-pointer ${
                   activeTab === "builtin"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
                     : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
@@ -436,7 +436,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[42px] px-6 py-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="min-h-[42px] px-6 py-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 rounded-xl text-xs font-black shadow-sm transition-ui active:scale-95 cursor-pointer"
           >
             Done
           </button>

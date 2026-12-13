@@ -173,7 +173,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               type="button"
               disabled={!canKillSwitch || busy}
               onClick={() => onKillSwitch(sw.key, !sw.active, `Emergency toggle: ${sw.label}`)}
-              className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 ${
+              className={`p-3 rounded-xl border text-left flex items-center justify-between transition-ui cursor-pointer disabled:opacity-50 ${
                 sw.active
                   ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
                   : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'

@@ -217,7 +217,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-ui ${
                 statusFilter === tab.id
                   ? "bg-violet-600 text-white"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"

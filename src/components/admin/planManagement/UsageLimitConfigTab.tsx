@@ -115,7 +115,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md shadow-amber-500/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 shrink-0"
+          className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md shadow-amber-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50 shrink-0"
         >
           <Save className="w-4 h-4" />
           <span>{isSaving ? "सहेज रहे हैं..." : "सीमाएं सहेजें (Save)"}</span>

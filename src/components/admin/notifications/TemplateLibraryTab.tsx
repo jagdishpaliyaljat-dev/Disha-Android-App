@@ -226,7 +226,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                         actionButtonLabel: tpl.defaultActionLabel,
                       });
                     }}
-                    className="px-3 py-1.5 rounded-xl text-[11px] font-black bg-[#7045D8]/10 hover:bg-[#7045D8] text-[#7045D8] hover:text-white transition-all cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl text-[11px] font-black bg-[#7045D8]/10 hover:bg-[#7045D8] text-[#7045D8] hover:text-white transition-ui cursor-pointer flex items-center gap-1"
                   >
                     <Send className="w-3 h-3" /> Use Template
                   </button>

@@ -114,7 +114,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
 
           <button
             onClick={() => setShowHubModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-ui cursor-pointer shadow-xs active:scale-95"
             title="Launch comprehensive >=90% similarity duplicate manager"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
           <button
             onClick={handleRunScan}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-ui disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
           >
             {loading ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Search className="w-3 h-3" />}
             <span>{loading ? "Scanning..." : "Scan Database"}</span>
@@ -205,7 +205,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
             <button
               onClick={handlePurgeStaleMoved}
               disabled={repairing}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-ui disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
               title="Prunes stale records left behind from previous move operations after verifying destination documents exist"
             >
               {repairing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
@@ -214,7 +214,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
             <button
               onClick={handleRepairVisibility}
               disabled={repairing}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-ui disabled:opacity-50 cursor-pointer shadow-xs active:scale-95"
             >
               {repairing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Wrench className="w-3.5 h-3.5" />}
               <span>{repairing ? "Repairing..." : "Restore Visibility & Fix Mappings"}</span>

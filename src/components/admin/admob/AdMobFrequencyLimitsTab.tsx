@@ -124,7 +124,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
               <button
                 key={num}
                 onClick={() => handleUpdate('quizzesPerInterstitial', num)}
-                className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
                   freq.quizzesPerInterstitial === num
                     ? 'bg-[#7045D8] text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'

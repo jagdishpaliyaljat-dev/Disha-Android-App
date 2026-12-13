@@ -328,7 +328,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               type="button"
               disabled={!!actionLoading}
               onClick={() => handleSubmit(true)}
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#800020] to-[#A00028] text-white text-xs font-black shadow-md shadow-[#800020]/25 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#800020] to-[#A00028] text-white text-xs font-black shadow-md shadow-[#800020]/25 hover:brightness-110 active:scale-95 transition-ui flex items-center gap-1.5 disabled:opacity-50"
             >
               {actionLoading ? (
                 <>

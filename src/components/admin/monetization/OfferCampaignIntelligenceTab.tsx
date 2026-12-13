@@ -174,7 +174,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create New Campaign</span>
@@ -236,7 +236,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
                 ? "bg-[#7045D8] text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48]"
@@ -399,7 +399,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
               </button>
               <button
                 onClick={handleCreateCampaign}
-                className="px-4 py-2 bg-[#7045D8] hover:bg-[#6035C8] text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-[#7045D8] hover:bg-[#6035C8] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer shadow-xs"
               >
                 Launch Campaign
               </button>

@@ -711,7 +711,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-bold transition-all sm:flex-row sm:text-xs ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-bold transition-ui sm:flex-row sm:text-xs ${
                   isActive
                     ? "bg-[#7045D8] text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -843,7 +843,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     key={action.label}
                     type="button"
                     onClick={() => onNavigateSection?.(action.section)}
-                    className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-left transition-all hover:border-[#7045D8]/50 hover:bg-white active:scale-[0.99] dark:border-[#31275E] dark:bg-[#130E26] dark:hover:bg-[#241D48]"
+                    className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-left transition-ui hover:border-[#7045D8]/50 hover:bg-white active:scale-[0.99] dark:border-[#31275E] dark:bg-[#130E26] dark:hover:bg-[#241D48]"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
                       <Icon className="h-4 w-4" />
@@ -960,7 +960,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                       </span>
                       <div
                         style={{ height: `${height}%` }}
-                        className="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t from-[#7045D8] to-[#A78BFA] transition-all duration-500 group-hover:brightness-110"
+                        className="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t from-[#7045D8] to-[#A78BFA] transition-ui duration-500 group-hover:brightness-110"
                       />
                       <span
                         className={`h-3 truncate text-[8px] font-bold text-slate-400 ${
@@ -1020,7 +1020,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   >
                     <div
                       style={{ height: `${height}%` }}
-                      className={`w-full max-w-[20px] rounded-t-md transition-all ${
+                      className={`w-full max-w-[20px] rounded-t-md transition-ui ${
                         isPeak
                           ? "bg-gradient-to-t from-amber-600 to-amber-400"
                           : isCurrent

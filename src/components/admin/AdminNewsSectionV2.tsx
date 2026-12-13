@@ -598,7 +598,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsManageCategoriesOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all cursor-pointer"
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui cursor-pointer"
           >
             Categories
           </button>
@@ -606,7 +606,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             type="button"
             onClick={handleInitiateRefreshAll}
             disabled={actionLoading === "refresh-all-dates"}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>{actionLoading === "refresh-all-dates" ? "Syncing..." : "Sync Dates"}</span>
@@ -614,7 +614,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsSmartImportOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Import</span>
@@ -622,7 +622,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsAiModalOpen(true)}
-            className="h-9 px-3 bg-slate-900 dark:bg-[#241D48] text-white hover:opacity-90 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 bg-slate-900 dark:bg-[#241D48] text-white hover:opacity-90 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>AI Write</span>
@@ -630,7 +630,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Article</span>
@@ -928,28 +928,28 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                               <button
                                 onClick={() => handleRefreshSingleArticleDate(article.id)}
                                 disabled={actionLoading === `refresh-date-${article.id}`}
-                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-all cursor-pointer"
+                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-ui cursor-pointer"
                                 title="Sync Date"
                               >
                                 <Clock className={`w-3.5 h-3.5 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
                               </button>
                               <button
                                 onClick={() => handleTogglePin(article)}
-                                className={`p-2 rounded-lg transition-all cursor-pointer ${article.isPinned ? 'text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10' : 'text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26]'}`}
+                                className={`p-2 rounded-lg transition-ui cursor-pointer ${article.isPinned ? 'text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10' : 'text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26]'}`}
                                 title="Pin"
                               >
                                 <Pin className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleOpenEdit(article)}
-                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-all cursor-pointer"
+                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-ui cursor-pointer"
                                 title="Edit"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleDelete(article.id, article.title)}
-                                className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-all cursor-pointer"
+                                className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-ui cursor-pointer"
                                 title="Delete"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

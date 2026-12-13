@@ -572,7 +572,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             <button
               onClick={handleBulkArchiveCritical}
               disabled={!summary || summary.criticalSupersededCount === 0}
-              className="px-3 py-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Safely moves all critical superseded questions to Archive Vault"
             >
               <Archive className="w-3.5 h-3.5 text-rose-500" />
@@ -582,7 +582,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             <button
               onClick={handleExportReport}
               disabled={!summary}
-              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download className="w-3.5 h-3.5 text-blue-500" />
               <span>Export Audit</span>
@@ -596,7 +596,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             ) : (
               <button
                 onClick={() => runStalenessScan()}
-                className="px-4 py-2 bg-gradient-to-r from-amber-600 via-orange-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-amber-600 via-orange-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
                 title="Scan questions for outdated fiscal data and superseded facts"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -615,7 +615,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-600 to-[#800020] h-2 rounded-full transition-all duration-300"
+                className="bg-gradient-to-r from-amber-600 to-[#800020] h-2 rounded-full transition-ui duration-300"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -748,7 +748,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                 setActiveTab("flagged");
                 setSelectedStalenessFilter("all");
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-ui whitespace-nowrap cursor-pointer ${
                 activeTab === "flagged"
                   ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -762,7 +762,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                 setActiveTab("critical");
                 setSelectedStalenessFilter("critical_superseded");
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-ui whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "critical"
                   ? "bg-rose-500 text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -777,7 +777,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                 setActiveTab("historical");
                 setSelectedStalenessFilter("historical_pyq");
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-ui whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "historical"
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -792,7 +792,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                 setActiveTab("vault");
                 setSelectedStalenessFilter("all");
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-ui whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "vault"
                   ? "bg-purple-600 text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -1041,7 +1041,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       {/* AI 2024-25 Refresh Button */}
                       <button
                         onClick={() => handleOpenRefresher(item)}
-                        className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                        className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         <span>AI 2024-25 Refresh</span>
@@ -1051,7 +1051,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       {!item.hasProvenanceBadge && !item.isArchived && (
                         <button
                           onClick={() => handleTagHistoricalPYQ(item)}
-                          className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 hover:border-blue-500 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 hover:border-blue-500 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                         >
                           <Tag className="w-3.5 h-3.5" />
                           <span>Tag Historical PYQ</span>
@@ -1062,7 +1062,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       {item.isArchived ? (
                         <button
                           onClick={() => handleRestoreQuestion(item)}
-                          className="px-3 py-1.5 bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-800 hover:border-purple-600 text-purple-800 dark:text-purple-300 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-800 hover:border-purple-600 text-purple-800 dark:text-purple-300 text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                         >
                           <ArchiveRestore className="w-3.5 h-3.5" />
                           <span>Restore from Vault</span>
@@ -1070,7 +1070,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       ) : (
                         <button
                           onClick={() => handleArchiveQuestion(item)}
-                          className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 hover:border-rose-300 text-slate-700 hover:text-rose-700 dark:text-slate-300 dark:hover:text-rose-300 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 hover:border-rose-300 text-slate-700 hover:text-rose-700 dark:text-slate-300 dark:hover:text-rose-300 text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                           title="Moves question out of active practice tests into the safe archive vault"
                         >
                           <Archive className="w-3.5 h-3.5" />
@@ -1088,7 +1088,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               <div className="pt-2 text-center">
                 <button
                   onClick={() => setVisibleCount((prev) => prev + 25)}
-                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-ui active:scale-95 cursor-pointer"
                 >
                   Load More Questions (Showing {visibleCount} of {filteredQuestions.length})
                 </button>
@@ -1234,7 +1234,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                           key={optIdx}
                           type="button"
                           onClick={() => setEditForm((prev) => prev ? { ...prev, correctIndex: optIdx } : null)}
-                          className={`py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer border ${
+                          className={`py-1.5 rounded-xl text-xs font-black transition-ui cursor-pointer border ${
                             editForm.correctIndex === optIdx
                               ? "bg-emerald-600 text-white border-emerald-600 shadow-md scale-102"
                               : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400"
@@ -1306,7 +1306,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               <button
                 onClick={handleApplyRefreshedQuestion}
                 disabled={isApplyingFix}
-                className="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50"
+                className="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{isApplyingFix ? "Saving 2024-25 Data..." : "Accept & Apply 2024-25 Refresh (Live)"}</span>

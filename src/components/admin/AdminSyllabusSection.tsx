@@ -1056,7 +1056,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={onAction}
-          className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs transition-ui inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
         >
           <PlusCircle className="w-4 h-4" />
           <span>{actionLabel}</span>
@@ -2164,7 +2164,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           <button
             type="button"
             onClick={onShowManageSyllabus}
-            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <span>Full Tree</span>
@@ -2172,7 +2172,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           <button
             type="button"
             onClick={onShowManageExamCategories}
-            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <ListFilter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <span>Categories</span>
@@ -2185,7 +2185,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={onShowAddSubject}
-          className="px-3 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <PlusCircle className="w-4 h-4 shrink-0" />
           <span>Add Subject</span>
@@ -2193,7 +2193,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={() => onShowAddChapter(drillSubject?.id)}
-          className="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <FolderPlus className="w-4 h-4 shrink-0" />
           <span>Add Chapter</span>
@@ -2201,7 +2201,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={() => onShowAddTopic(drillSubject?.id || drillChapter?.subjectId, drillChapter?.id)}
-          className="px-3 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <Layers className="w-4 h-4 shrink-0" />
           <span>Add Topic</span>
@@ -2216,7 +2216,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               drillTopic?.id
             )
           }
-          className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <ListTree className="w-4 h-4 shrink-0" />
           <span>Add Sub-Topic</span>
@@ -2266,7 +2266,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                       setSyllabusViewTab("subjects");
                     } else openAllItems();
                   }}
-                  className={`flex-1 md:flex-none px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 md:flex-none px-3.5 py-1.5 text-xs font-bold rounded-lg transition-ui cursor-pointer whitespace-nowrap ${
                     view === tab.key
                       ? "bg-[#7045D8] text-white shadow-xs"
                       : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -2302,7 +2302,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <button
                 type="button"
                 onClick={() => setOrderMode((prev) => !prev)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl border transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-2 text-xs font-bold rounded-xl border transition-ui shrink-0 cursor-pointer flex items-center gap-1.5 ${
                   orderMode
                     ? "bg-[#7045D8] border-[#7045D8] text-white"
                     : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
@@ -2465,7 +2465,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <button
                 type="button"
                 onClick={handleSaveQuickEdit}
-                className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+                className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs transition-ui cursor-pointer active:scale-95"
               >
                 Save Changes
               </button>

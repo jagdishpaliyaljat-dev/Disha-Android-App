@@ -191,7 +191,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                     page: 1,
                   }))
                 }
-                className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all ${
+                className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
                   active
                     ? 'bg-[#7045D8] text-white'
                     : 'bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#241D48]'

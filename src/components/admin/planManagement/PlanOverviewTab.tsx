@@ -155,7 +155,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                 triggerHaptic("light");
                 setFilter(tab.id as any);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-ui whitespace-nowrap cursor-pointer ${
                 filter === tab.id
                   ? "bg-violet-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
@@ -172,7 +172,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
             playClickSound();
             onOpenCreate();
           }}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 transition-all cursor-pointer shrink-0"
+          className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 transition-ui cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>नया प्लान बनाएं (New Plan)</span>
@@ -192,7 +192,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between p-5 rounded-3xl border transition-all ${
+              className={`relative flex flex-col justify-between p-5 rounded-3xl border transition-ui ${
                 plan.isArchived
                   ? "bg-slate-50/70 dark:bg-white/[0.01] border-dashed border-slate-300 dark:border-white/10 opacity-70"
                   : plan.isPopular
@@ -345,7 +345,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                     triggerHaptic("medium");
                     onToggleActive(plan.id, plan.isActive);
                   }}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
                     plan.isActive
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
                       : "bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"

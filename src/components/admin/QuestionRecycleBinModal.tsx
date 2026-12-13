@@ -302,7 +302,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 onClick={handleFetchCloudRecycleBin}
                 disabled={isFetchingCloud || isProcessing}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 title="Fetch soft-deleted questions from Supabase"
               >
                 <Cloud className="w-3.5 h-3.5 text-sky-400" />
@@ -362,7 +362,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 disabled={selectedIds.size === 0 || isProcessing}
                 onClick={() => setConfirmAction("restore")}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>चयनित रीस्टोर करें ({selectedIds.size})</span>
@@ -371,7 +371,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 disabled={selectedIds.size === 0 || isProcessing}
                 onClick={() => setConfirmAction("permanent_delete")}
-                className="px-3.5 py-2 bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>स्थायी हटाएं ({selectedIds.size})</span>
@@ -381,7 +381,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                 <button
                   disabled={isProcessing}
                   onClick={() => setConfirmAction("empty_all")}
-                  className="px-3 py-2 bg-slate-800 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 bg-slate-800 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                   title="रीसायकल बिन खाली करें"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-400" />
@@ -432,7 +432,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                 <div
                   key={q.id}
                   onClick={() => toggleSelect(q.id)}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  className={`p-3.5 rounded-xl border transition-ui cursor-pointer ${
                     isSelected
                       ? "bg-amber-950/20 border-amber-500/50 shadow-xs"
                       : "bg-slate-800/40 border-slate-800 hover:border-slate-700"
@@ -615,7 +615,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   else if (confirmAction === "empty_all") handleEmptyRecycleBin();
                   else handlePermanentDeleteSelected();
                 }}
-                className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-2 cursor-pointer ${
                   confirmAction === "restore"
                     ? "bg-emerald-600 hover:bg-emerald-500"
                     : "bg-rose-600 hover:bg-rose-500"

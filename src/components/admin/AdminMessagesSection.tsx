@@ -223,7 +223,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   key={st.id}
                   type="button"
                   onClick={() => setFilterStatus(st.id)}
-                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                     filterStatus === st.id
                       ? "bg-[#7045D8] text-white shadow-xs"
                       : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"

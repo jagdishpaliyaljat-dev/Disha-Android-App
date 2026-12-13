@@ -50,7 +50,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("plans")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
           >
             <Crown className="w-3.5 h-3.5" />
             <span>Manage Plans & Pricing</span>

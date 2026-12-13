@@ -183,14 +183,14 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
           {/* Presets */}
           <button
             onClick={() => applyPreset("promo")}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-ui cursor-pointer"
             title="Temporarily make features free for promotions"
           >
             🎁 प्रोमो मोड (Promo Mode)
           </button>
           <button
             onClick={() => applyPreset("strict_vip")}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-all cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-ui cursor-pointer"
             title="Lock premium modules exclusively to VIP"
           >
             👑 स्ट्रिक्ट VIP (Strict VIP)
@@ -198,7 +198,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? "सहेज रहे हैं..." : "मैट्रिक्स सहेजें (Save)"}</span>
@@ -223,7 +223,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                 triggerHaptic("light");
                 setSelectedCategory(tab.id);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-ui whitespace-nowrap cursor-pointer ${
                 selectedCategory === tab.id
                   ? "bg-violet-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
@@ -305,7 +305,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                         onChange={(e) =>
                           handleLevelChange(rule.featureKey, e.target.value as FeatureAccessLevel)
                         }
-                        className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all ${
+                        className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-ui ${
                           isPremiumOnly
                             ? "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300"
                             : isBoth

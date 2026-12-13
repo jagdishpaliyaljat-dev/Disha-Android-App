@@ -264,7 +264,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           <div className="p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700 flex items-center">
             <button
               onClick={() => setActiveViewTab("staff")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
                 activeViewTab === "staff"
                   ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -274,7 +274,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
             </button>
             <button
               onClick={() => setActiveViewTab("matrix")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
                 activeViewTab === "matrix"
                   ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -284,7 +284,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
             </button>
             <button
               onClick={() => setActiveViewTab("audit")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
                 activeViewTab === "audit"
                   ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -306,7 +306,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           {isViewerSuper && (
             <button
               onClick={() => setShowInviteModal(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-[20px] bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-all hover:shadow-md cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-[20px] bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-ui hover:shadow-md cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Invite Staff Member</span>
@@ -428,7 +428,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
               return (
                 <div
                   key={member.id}
-                  className={`bg-white dark:bg-[#111A2E] rounded-3xl border transition-all duration-200 p-5 shadow-xs flex flex-col justify-between ${
+                  className={`bg-white dark:bg-[#111A2E] rounded-3xl border transition-ui duration-200 p-5 shadow-xs flex flex-col justify-between ${
                     member.status === "suspended"
                       ? "border-rose-300/80 dark:border-rose-900/40 bg-rose-50/20"
                       : "border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800"

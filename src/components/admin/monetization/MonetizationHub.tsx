@@ -419,7 +419,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <button
           type="button"
           onClick={() => setNavCategory("analytics")}
-          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "analytics"
               ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
@@ -432,7 +432,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <button
           type="button"
           onClick={() => setNavCategory("operations")}
-          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "operations"
               ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
@@ -445,7 +445,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <button
           type="button"
           onClick={() => setNavCategory("compliance")}
-          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "compliance"
               ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
@@ -466,7 +466,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id as MonetizationTabId)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
                 isActive
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48]"

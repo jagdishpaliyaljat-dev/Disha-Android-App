@@ -202,7 +202,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
               onClick={() => refresh()}
               disabled={isLoading}
               title="Refresh"
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
             >
               <RotateCw className={`w-4 h-4 ${isLoading ? "animate-spin text-amber-300" : ""}`} />
             </button>
@@ -215,7 +215,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
             <button
               onClick={handleEnableAll}
               disabled={isBulkOperating}
-              className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-ui shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <Power className="w-3.5 h-3.5" />
               <span>Enable All Features</span>
@@ -223,7 +223,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
             <button
               onClick={handleResetDefaults}
               disabled={isBulkOperating}
-              className="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-all border border-white/20 flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-ui border border-white/20 flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Reset Defaults</span>
@@ -239,7 +239,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
       {/* Toast Notification */}
       {feedbackMsg && (
         <div
-          className={`p-3.5 rounded-[20px] text-xs font-bold flex items-center gap-2.5 transition-all animate-in fade-in shadow-md ${
+          className={`p-3.5 rounded-[20px] text-xs font-bold flex items-center gap-2.5 transition-ui animate-in fade-in shadow-md ${
             feedbackMsg.type === "success"
               ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800"
               : "bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-800"

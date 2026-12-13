@@ -244,7 +244,7 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
             type="button"
             disabled={togglingVip}
             onClick={handleToggleGlobalVip}
-            className={`h-9 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-all cursor-pointer disabled:opacity-50 ${
+            className={`h-9 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-ui cursor-pointer disabled:opacity-50 ${
               vipProgramOn
                 ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                 : "bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300"
@@ -271,7 +271,7 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+            className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Plan</span>
@@ -292,7 +292,7 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
                 triggerHaptic("light");
                 setActiveTab(item.id);
               }}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] font-bold transition-ui cursor-pointer ${
                 isActive
                   ? "bg-[#7045D8] text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"

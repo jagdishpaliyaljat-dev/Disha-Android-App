@@ -218,7 +218,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
             <button
               type="button"
               onClick={() => updateVersionControl({ forceUpdate: false })}
-              className={`py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+              className={`py-1.5 rounded-lg text-[11px] font-bold transition-ui cursor-pointer ${
                 !vc.forceUpdate
                   ? 'bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 dark:text-slate-400'
@@ -229,7 +229,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
             <button
               type="button"
               onClick={() => updateVersionControl({ forceUpdate: true })}
-              className={`py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+              className={`py-1.5 rounded-lg text-[11px] font-bold transition-ui cursor-pointer ${
                 vc.forceUpdate
                   ? 'bg-rose-600 text-white shadow-xs'
                   : 'text-slate-500 dark:text-slate-400'

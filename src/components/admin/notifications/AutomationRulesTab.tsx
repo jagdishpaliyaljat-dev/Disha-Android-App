@@ -130,7 +130,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
           {filtered.map((rule) => (
             <div
               key={rule.ruleKey}
-              className={`p-4 rounded-3xl border transition-all space-y-3 ${
+              className={`p-4 rounded-3xl border transition-ui space-y-3 ${
                 rule.isEnabled
                   ? 'bg-white dark:bg-[#1B1536] border-emerald-500/30 shadow-xs'
                   : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-75'

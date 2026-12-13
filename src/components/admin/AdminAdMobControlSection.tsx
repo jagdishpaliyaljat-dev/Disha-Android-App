@@ -341,7 +341,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   triggerHaptic('light');
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'

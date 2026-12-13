@@ -425,7 +425,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     triggerHaptic("light");
                     setActiveTab(tab.id as any);
                   }}
-                  className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer ${
                     isActive
                       ? "bg-[#7045D8] text-white shadow-xs"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
