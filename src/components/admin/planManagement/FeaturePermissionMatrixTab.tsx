@@ -282,7 +282,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           className={`p-2 rounded-xl shrink-0 ${
                             isPremiumOnly
                               ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                              : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                              : "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]"
                           }`}
                         >
                           {isPremiumOnly ? <Crown className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
@@ -311,7 +311,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                             : isBoth
                             ? "bg-violet-500/10 border-violet-500/20 text-violet-700 dark:text-violet-300"
                             : isFreeOnly
-                            ? "bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-300"
+                            ? "bg-[#7045D8]/10 border-[#7045D8]/20 text-[#5B32BF] dark:text-[#C4B5FD]"
                             : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
                         }`}
                       >

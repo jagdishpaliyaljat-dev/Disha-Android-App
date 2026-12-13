@@ -145,7 +145,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
           }}
           className={`flex-1 py-2 text-xs font-black rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-2 ${
             activePlatform === 'ios'
-              ? 'bg-white dark:bg-[#251D4A] text-blue-600 dark:text-blue-400 shadow-xs'
+              ? 'bg-white dark:bg-[#251D4A] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
           }`}
         >

@@ -52,7 +52,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-purple-900/10 via-indigo-900/10 to-transparent rounded-[20px] border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-purple-900/10 via-[#4C1D95]/10 to-transparent rounded-[20px] border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 bg-[#7045D8] text-white rounded-lg">
@@ -131,14 +131,14 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Customer Lifetime Value</span>
-            <span className="p-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
+            <span className="p-1.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] rounded-lg">
               <Sparkles className="w-4 h-4" />
             </span>
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             ₹{ltv.toLocaleString("en-IN")}
           </div>
-          <div className="text-[11px] text-blue-600 font-semibold mt-1">
+          <div className="text-[11px] text-[#7045D8] font-semibold mt-1">
             Avg duration: {avgDurationDays} days
           </div>
         </div>
@@ -208,11 +208,11 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
           </div>
 
           {/* Expiring in 15 Days */}
-          <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/20 rounded-xl border border-blue-200/50 dark:border-blue-900/30 text-center">
-            <span className="inline-block px-2 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[10px] font-bold rounded-md mb-1.5">
+          <div className="p-3.5 bg-[#F5F0FF]/60 dark:bg-[#2E1065]/20 rounded-xl border border-[#DDD6FE]/50 dark:border-[#4C1D95]/30 text-center">
+            <span className="inline-block px-2 py-0.5 bg-[#EDE9FE] dark:bg-[#4C1D95]/50 text-[#5B32BF] dark:text-[#C4B5FD] text-[10px] font-bold rounded-md mb-1.5">
               UPCOMING
             </span>
-            <div className="text-xl font-black text-blue-600 dark:text-blue-400">
+            <div className="text-xl font-black text-[#7045D8] dark:text-[#A78BFA]">
               {expiring15d}
             </div>
             <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">
@@ -282,7 +282,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
                     </span>
                   </td>
                   <td className="py-3 text-right">
-                    <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-md font-bold">
+                    <span className="px-2 py-0.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] rounded-md font-bold">
                       {c.retainedAfter90dPct}%
                     </span>
                   </td>

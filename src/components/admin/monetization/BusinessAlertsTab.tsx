@@ -152,7 +152,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
                         ? "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300"
                         : isWarning
                         ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                        : "bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300"
+                        : "bg-[#EDE9FE] text-[#5B32BF] dark:bg-[#4C1D95]/60 dark:text-[#C4B5FD]"
                     }`}
                   >
                     {isCritical ? (
@@ -175,7 +175,7 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
                             ? "bg-rose-600 text-white"
                             : isWarning
                             ? "bg-amber-500 text-white"
-                            : "bg-blue-600 text-white"
+                            : "bg-[#7045D8] text-white"
                         }`}
                       >
                         {alert.severity}

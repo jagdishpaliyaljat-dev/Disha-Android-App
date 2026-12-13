@@ -227,7 +227,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                     )}
 
                     {plan.isAutoPay && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
                         ⚡ AUTOPAY
                       </span>
                     )}

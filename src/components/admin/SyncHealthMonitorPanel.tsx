@@ -163,11 +163,11 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-[32px] text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-[#2E1065] to-slate-900 rounded-[32px] text-white shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#7045D8]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="space-y-2 relative z-10">
           <div className="flex items-center gap-2">
-            <span className="p-2 bg-blue-500/20 text-blue-400 rounded-xl">
+            <span className="p-2 bg-[#7045D8]/20 text-[#A78BFA] rounded-xl">
               <Activity className="w-6 h-6" />
             </span>
             <h1 className="text-2xl font-black tracking-tight">Sync & Data Health Monitor</h1>
@@ -238,7 +238,7 @@ export const SyncHealthMonitorPanel: React.FC<SyncHealthMonitorPanelProps> = ({
         <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black uppercase tracking-wider">Local Questions</span>
-            <Database className="w-4 h-4 text-blue-500" />
+            <Database className="w-4 h-4 text-[#7045D8]" />
           </div>
           <p className="text-2xl font-black text-slate-900 dark:text-white">
             {scanResult ? scanResult.totalLocalQuestions : "..."}

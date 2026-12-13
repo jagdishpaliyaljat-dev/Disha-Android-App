@@ -204,7 +204,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         {/* Daily Quota Reset Cycle */}
         <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="p-2 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
               <Clock className="w-4 h-4" />
             </div>
             <div>

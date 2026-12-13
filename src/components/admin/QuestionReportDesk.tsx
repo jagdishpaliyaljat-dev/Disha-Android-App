@@ -382,7 +382,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             {pendingCount} Pending
           </span>
           {underReviewCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-600 dark:text-blue-400">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]">
               {underReviewCount} Review
             </span>
           )}
@@ -501,7 +501,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                         isPending
                           ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                           : isUnderReview
-                          ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                          ? "bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]"
                           : isResolved
                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                           : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
@@ -571,7 +571,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                             action: "under_review",
                           })
                         }
-                        className="h-8 px-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl text-[11px] font-bold cursor-pointer"
+                        className="h-8 px-2.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] rounded-xl text-[11px] font-bold cursor-pointer"
                       >
                         Review
                       </button>
@@ -943,7 +943,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               <div
                 className={`p-2.5 rounded-xl ${
                   quickActionReport.action === "under_review"
-                    ? "bg-blue-500/10 text-blue-500"
+                    ? "bg-[#7045D8]/10 text-[#7045D8]"
                     : "bg-rose-500/10 text-rose-500"
                 }`}
               >

@@ -89,8 +89,8 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
           <div className="text-2xl font-black text-amber-500 mt-1">{unrecovered}</div>
         </div>
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
-          <div className="text-xs text-blue-500 font-semibold">Reminded</div>
-          <div className="text-2xl font-black text-blue-500 mt-1">
+          <div className="text-xs text-[#7045D8] font-semibold">Reminded</div>
+          <div className="text-2xl font-black text-[#7045D8] mt-1">
             {checkouts.filter((c) => c.recovery_status === "NOTIFICATION_SENT").length}
           </div>
         </div>
@@ -154,7 +154,7 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
                             c.recovery_status === "CONVERTED"
                               ? "bg-emerald-100 text-emerald-700"
                               : c.recovery_status === "NOTIFICATION_SENT"
-                              ? "bg-blue-100 text-blue-700"
+                              ? "bg-[#EDE9FE] text-[#5B32BF]"
                               : "bg-amber-100 text-amber-700"
                           }`}
                         >

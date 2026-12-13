@@ -148,7 +148,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {renderPlatformCard('android', 'Android APK / Play Store Version Rules', <Smartphone className="w-4 h-4 text-emerald-500" />)}
-        {renderPlatformCard('web', 'Web & PWA Version Rules', <Globe className="w-4 h-4 text-indigo-500" />)}
+        {renderPlatformCard('web', 'Web & PWA Version Rules', <Globe className="w-4 h-4 text-[#7045D8]" />)}
       </div>
 
       {/* 2. Emergency Kill Switches (Instant Live Guardrails) */}

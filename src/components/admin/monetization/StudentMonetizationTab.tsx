@@ -126,10 +126,10 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-blue-900/10 via-purple-900/10 to-transparent rounded-[20px] border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-[#4C1D95]/10 via-purple-900/10 to-transparent rounded-[20px] border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1 bg-blue-600 text-white rounded-lg">
+            <span className="p-1 bg-[#7045D8] text-white rounded-lg">
               <Users className="w-4 h-4" />
             </span>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">

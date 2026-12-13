@@ -582,9 +582,9 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             <button
               onClick={handleExportReport}
               disabled={!summary}
-              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#7045D8] text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <Download className="w-3.5 h-3.5 text-blue-500" />
+              <Download className="w-3.5 h-3.5 text-[#7045D8]" />
               <span>Export Audit</span>
             </button>
 
@@ -682,18 +682,18 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               setActiveTab("historical");
               setSelectedStalenessFilter("historical_pyq");
             }}
-            className="p-3.5 rounded-[20px] bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 cursor-pointer hover:border-blue-400 transition-colors"
+            className="p-3.5 rounded-[20px] bg-[#F5F0FF]/50 dark:bg-[#2E1065]/20 border border-[#DDD6FE] dark:border-[#4C1D95]/50 cursor-pointer hover:border-[#A78BFA] transition-colors"
           >
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
                 Historical PYQs
               </p>
-              <History className="w-4 h-4 text-blue-500" />
+              <History className="w-4 h-4 text-[#7045D8]" />
             </div>
-            <p className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1">
+            <p className="text-xl font-black text-[#7045D8] dark:text-[#A78BFA] mt-1">
               {summary ? summary.historicalPyqCount : 0}
             </p>
-            <p className="text-[10px] text-blue-500 font-medium">Past exam provenance</p>
+            <p className="text-[10px] text-[#7045D8] font-medium">Past exam provenance</p>
           </div>
 
           {/* Archived in Vault */}
@@ -972,7 +972,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                           )}
 
                           {item.hasProvenanceBadge && (
-                            <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 rounded-md font-bold">
+                            <span className="px-2 py-0.5 bg-[#EDE9FE] dark:bg-[#2E1065]/60 text-[#5B32BF] dark:text-[#C4B5FD] rounded-md font-bold">
                               Historical Provenance Tagged
                             </span>
                           )}
@@ -1051,7 +1051,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       {!item.hasProvenanceBadge && !item.isArchived && (
                         <button
                           onClick={() => handleTagHistoricalPYQ(item)}
-                          className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 hover:border-blue-500 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 border border-[#DDD6FE] dark:border-[#4C1D95] hover:border-[#7045D8] text-[#5B32BF] dark:text-[#C4B5FD] text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                         >
                           <Tag className="w-3.5 h-3.5" />
                           <span>Tag Historical PYQ</span>
@@ -1128,9 +1128,9 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             {/* Modal Body */}
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {isAILoading && (
-                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-[20px] border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-indigo-600 animate-spin" />
-                  <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <div className="p-3.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 rounded-[20px] border border-[#DDD6FE] dark:border-[#5B32BF] flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-[#7045D8] animate-spin" />
+                  <span className="text-xs font-bold text-[#5B32BF] dark:text-[#C4B5FD]">
                     Querying Economic Survey 2024-25, Union Budget & Rajasthan official gazettes...
                   </span>
                 </div>

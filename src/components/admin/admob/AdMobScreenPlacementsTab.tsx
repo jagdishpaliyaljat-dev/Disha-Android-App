@@ -156,15 +156,15 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
   return (
     <div className="space-y-6">
       {/* 1. EDUCATIONAL INTEGRITY SHIELD BANNER */}
-      <div className="p-4 rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-900 dark:text-blue-200">
+      <div className="p-4 rounded-3xl bg-[#7045D8]/10 border border-[#7045D8]/20 text-[#4C1D95] dark:text-[#DDD6FE]">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-[20px] bg-blue-600 text-white shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-[20px] bg-[#7045D8] text-white shrink-0 mt-0.5">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="space-y-1">
             <h4 className="text-sm font-black flex items-center gap-2">
               परीक्षा अनुभव सुरक्षा गारंटी (Student Exam Integrity Rule)
-              <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-blue-200 text-blue-900 dark:bg-blue-900/60 dark:text-blue-200">
+              <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-[#DDD6FE] text-[#4C1D95] dark:bg-[#4C1D95]/60 dark:text-[#DDD6FE]">
                 Non-Disruptive
               </span>
             </h4>
@@ -298,7 +298,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                           onClick={() => handleScreenToggle(s.id, 'interstitial')}
                           className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-ui cursor-pointer disabled:cursor-not-allowed ${
                             placement.interstitial
-                              ? 'bg-blue-600 text-white shadow-xs'
+                              ? 'bg-[#7045D8] text-white shadow-xs'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                           }`}
                           title="Toggle Interstitial Ad"

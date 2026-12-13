@@ -135,8 +135,8 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
   }, [fetchCounts, refreshTrigger]);
 
   const stats = [
-    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/50" },
-    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-indigo-600 dark:text-indigo-400", bg: "bg-indigo-50 dark:bg-indigo-950/50" },
+    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
+    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
     { label: "Topics", value: counts.topics, icon: Target, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/50" },
     { label: "MCQs", value: counts.mcqs, icon: HelpCircle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/50" },
     { label: "PYQs", value: counts.pyqs, icon: FileText, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/50", colSpan: "col-span-2 sm:col-span-1" },

@@ -621,7 +621,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
                   typeFilter === "base"
                     ? "bg-[#7045D8] text-white shadow-xs"
-                    : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
+                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#5B32BF] dark:text-[#C4B5FD] hover:bg-[#EDE9FE]"
                 }`}
               >
                 Default ({allMCQs.filter((q) => !q.isUserAdded).length})

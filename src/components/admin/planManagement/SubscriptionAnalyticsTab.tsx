@@ -117,10 +117,10 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
 
         <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
-            <Users className="w-4 h-4 text-blue-500" />
+            <Users className="w-4 h-4 text-[#7045D8]" />
             <span>मुफ़्त छात्र (Free Students)</span>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-blue-500">
+          <div className="text-2xl sm:text-3xl font-black text-[#7045D8]">
             {metrics?.freeUsers ?? 0}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">मुफ़्त प्लान का उपयोग कर रहे छात्र</p>

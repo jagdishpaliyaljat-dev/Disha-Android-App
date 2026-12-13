@@ -79,10 +79,10 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-blue-500" />
+              <Clock className="w-4 h-4 text-[#7045D8]" />
               इंटरस्टीशियल न्यूनतम अंतराल (Cooldown)
             </span>
-            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
+            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]">
               {freq.minInterstitialIntervalSeconds} सेकंड ({Math.round(freq.minInterstitialIntervalSeconds / 60)} मिनट)
             </span>
           </div>
@@ -200,10 +200,10 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-indigo-500" />
+              <Clock className="w-4 h-4 text-[#7045D8]" />
               ऐप ओपन Ad कूलडाउन (App Open Cooldown)
             </span>
-            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]">
               {freq.appOpenCooldownHours} घंटे
             </span>
           </div>

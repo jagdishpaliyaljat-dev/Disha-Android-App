@@ -157,7 +157,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
         {/* Single Order Direct Lookup */}
         <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-xl">
+            <span className="p-2 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] rounded-xl">
               <Search className="w-5 h-5" />
             </span>
             <div>

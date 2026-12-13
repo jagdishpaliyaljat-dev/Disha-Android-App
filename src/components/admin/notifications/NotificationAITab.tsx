@@ -78,7 +78,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
                     {rec.severity === 'warning' ? (
                       <AlertTriangle className="w-4 h-4 text-amber-500" />
                     ) : rec.type === 'timing' ? (
-                      <Clock className="w-4 h-4 text-blue-500" />
+                      <Clock className="w-4 h-4 text-[#7045D8]" />
                     ) : (
                       <Sparkles className="w-4 h-4 text-[#7045D8]" />
                     )}

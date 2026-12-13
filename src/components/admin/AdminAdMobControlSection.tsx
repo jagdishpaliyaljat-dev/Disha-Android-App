@@ -267,7 +267,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
                     config.testMode
                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                      : 'bg-[#7045D8]/15 text-[#5B32BF] dark:text-[#C4B5FD]'
                   }`}
                 >
                   {config.testMode ? 'Test' : 'Live'}

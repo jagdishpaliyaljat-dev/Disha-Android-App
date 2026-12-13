@@ -505,7 +505,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave('schedule')}
-                    className="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer"
+                    className="px-3 py-2 rounded-xl text-xs font-bold bg-[#7045D8] text-white cursor-pointer"
                   >
                     Schedule
                   </button>

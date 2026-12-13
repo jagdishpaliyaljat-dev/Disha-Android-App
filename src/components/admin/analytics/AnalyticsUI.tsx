@@ -9,7 +9,7 @@ const TONE_CHIP: Record<AnalyticsTone, string> = {
   emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-  blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  blue: "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]",
   slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
 };
 
@@ -18,7 +18,7 @@ const TONE_VALUE: Record<AnalyticsTone, string> = {
   emerald: "text-emerald-600 dark:text-emerald-400",
   amber: "text-amber-600 dark:text-amber-400",
   rose: "text-rose-600 dark:text-rose-400",
-  blue: "text-blue-600 dark:text-blue-400",
+  blue: "text-[#7045D8] dark:text-[#A78BFA]",
   slate: "text-slate-900 dark:text-white",
 };
 
@@ -27,7 +27,7 @@ const TONE_BAR: Record<AnalyticsTone, string> = {
   emerald: "bg-emerald-500",
   amber: "bg-amber-500",
   rose: "bg-rose-500",
-  blue: "bg-blue-500",
+  blue: "bg-[#7045D8]",
   slate: "bg-slate-400",
 };
 

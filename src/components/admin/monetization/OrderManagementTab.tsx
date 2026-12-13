@@ -381,7 +381,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
               )}
 
               {selectedOrder.cf_payment_id && (
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300">
+                <div className="p-2.5 bg-[#F5F0FF] dark:bg-[#2E1065]/30 rounded-xl border border-[#DDD6FE] dark:border-[#5B32BF] text-[#5B32BF] dark:text-[#C4B5FD]">
                   <strong>Cashfree Payment ID:</strong> {selectedOrder.cf_payment_id}
                 </div>
               )}

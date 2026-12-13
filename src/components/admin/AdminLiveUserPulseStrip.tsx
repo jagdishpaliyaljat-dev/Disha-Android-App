@@ -235,10 +235,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 2: 🆕 Today vs Yesterday Registered */}
         <div
           onClick={() => onNavigateSection?.("users")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-white to-white dark:from-indigo-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-indigo-500/30 dark:border-indigo-500/20 shadow-xs hover:border-indigo-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#7045D8]/10 via-white to-white dark:from-[#2E1065]/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-[#7045D8]/30 dark:border-[#7045D8]/20 shadow-xs hover:border-[#7045D8]/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black shrink-0">
               <UserPlus className="w-5 h-5" />
             </div>
             <div
@@ -261,7 +261,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
               {velocity.todayRegistered}
             </span>
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-bold text-[#7045D8] dark:text-[#A78BFA]">
               Today
             </span>
           </div>
@@ -388,11 +388,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 Practice
               </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-indigo-500/5 border border-indigo-500/15 text-center">
+            <div className="p-2.5 rounded-xl bg-[#7045D8]/5 border border-[#7045D8]/15 text-center">
               <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white tabular-nums">
                 {(velocity.todayQuestionBreakdown?.test ?? 0).toLocaleString()}
               </p>
-              <p className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
+              <p className="text-[10px] font-bold text-[#5B32BF] dark:text-[#C4B5FD] uppercase tracking-wider">
                 Test / Live
               </p>
             </div>
@@ -591,7 +591,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                         className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
                           isApp
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                            : "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300"
+                            : "bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]"
                         }`}
                       >
                         {isApp ? "App" : "Web"}

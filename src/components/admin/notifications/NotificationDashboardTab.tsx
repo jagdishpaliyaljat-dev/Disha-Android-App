@@ -119,7 +119,7 @@ export const NotificationDashboardTab: React.FC = () => {
         <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>पढ़े गए (Read vs Unread)</span>
-            <Eye className="w-4 h-4 text-blue-500" />
+            <Eye className="w-4 h-4 text-[#7045D8]" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             {summary?.totalRead.toLocaleString('en-IN') || 0}
@@ -234,7 +234,7 @@ export const NotificationDashboardTab: React.FC = () => {
                       </td>
                       <td className="py-3 px-3 text-right font-mono">{c.sentCount}</td>
                       <td className="py-3 px-3 text-right font-mono text-emerald-600">{c.deliveredCount}</td>
-                      <td className="py-3 px-3 text-right font-mono text-blue-600">{c.readCount}</td>
+                      <td className="py-3 px-3 text-right font-mono text-[#7045D8]">{c.readCount}</td>
                       <td className="py-3 px-3 text-right font-mono text-amber-600">{c.clickCount}</td>
                       <td className="py-3 px-3 text-right font-mono font-bold">{ctr}%</td>
                     </tr>

@@ -73,7 +73,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       subtitle: "Join our exclusive learning program today",
       badge: "FEATURED",
       imageUrl: "",
-      color: "from-blue-600 to-indigo-700",
+      color: "from-[#7045D8] to-[#5B32BF]",
       actionLabel: "GET STARTED",
       actionTab: "home",
       isActive: true,

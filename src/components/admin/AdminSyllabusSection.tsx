@@ -1018,7 +1018,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             onClick={() => setDrillPath({ subjectId: drillPath.subjectId, chapterId: drillChapter.id })}
             className={`px-2 py-1 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
               drillPath.chapterId && !drillPath.topicId
-                ? "bg-indigo-600 text-white"
+                ? "bg-[#7045D8] text-white"
                 : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
@@ -1114,7 +1114,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-[#2E1065]/60 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-bold">
                       {subjectChapters.length} Chapters
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
@@ -1736,7 +1736,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-[#2E1065]/60 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-bold">
                       {subjectChapters.length} Chapters
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
@@ -2193,7 +2193,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={() => onShowAddChapter(drillSubject?.id)}
-          className="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <FolderPlus className="w-4 h-4 shrink-0" />
           <span>Add Chapter</span>
@@ -2226,7 +2226,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         {[
-          { label: "Subjects", value: subjects.length, icon: <BookOpen className="w-4 h-4" />, tone: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400" },
+          { label: "Subjects", value: subjects.length, icon: <BookOpen className="w-4 h-4" />, tone: "bg-[#F5F0FF] dark:bg-[#2E1065]/50 text-[#7045D8] dark:text-[#A78BFA]" },
           { label: "Chapters", value: chapters.length, icon: <FolderPlus className="w-4 h-4" />, tone: "bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400" },
           { label: "Topics", value: allTopics.length, icon: <Layers className="w-4 h-4" />, tone: "bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-600 dark:text-fuchsia-400" },
           { label: "Total MCQs", value: totalQuestions, icon: <Database className="w-4 h-4" />, tone: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400" },

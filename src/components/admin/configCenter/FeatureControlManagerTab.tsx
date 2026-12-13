@@ -132,7 +132,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                     : f.accessLevel === 'free'
                       ? 'bg-emerald-500/15 text-emerald-600'
                       : f.accessLevel === 'both'
-                        ? 'bg-indigo-500/15 text-indigo-600'
+                        ? 'bg-[#7045D8]/15 text-[#7045D8]'
                         : 'bg-rose-500/15 text-rose-600'
                 }`}>
                   {f.accessLevel}

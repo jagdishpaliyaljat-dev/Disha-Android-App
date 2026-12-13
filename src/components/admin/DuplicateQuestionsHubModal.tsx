@@ -585,7 +585,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
                               ? "bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300"
                               : group.highestSimilarity >= 95
                               ? "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
-                              : "bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-300"
+                              : "bg-[#EDE9FE] dark:bg-[#4C1D95]/40 text-[#5B32BF] dark:text-[#C4B5FD]"
                           }`}
                         >
                           {group.highestSimilarity === 100

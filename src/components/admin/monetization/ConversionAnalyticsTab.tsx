@@ -132,14 +132,14 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Monthly Run-rate</span>
-            <span className="p-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
+            <span className="p-1.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] rounded-lg">
               <TrendingUp className="w-4 h-4" />
             </span>
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             {monthlyConversionRate}%
           </div>
-          <div className="text-[11px] text-blue-600 font-semibold mt-1">
+          <div className="text-[11px] text-[#7045D8] font-semibold mt-1">
             Daily pace: {dailyConversionRate}%
           </div>
         </div>
@@ -186,7 +186,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
               <div className="w-full bg-slate-100 dark:bg-[#130E26] h-3 rounded-full overflow-hidden">
                 <div
                   style={{ width: `${Math.max(5, stage.conversionRate)}%` }}
-                  className="h-full bg-gradient-to-r from-[#7045D8] via-purple-500 to-indigo-500 rounded-full transition-ui duration-500"
+                  className="h-full bg-gradient-to-r from-[#7045D8] via-purple-500 to-[#7045D8] rounded-full transition-ui duration-500"
                 />
               </div>
             </div>

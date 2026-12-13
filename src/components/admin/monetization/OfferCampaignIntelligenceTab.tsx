@@ -206,10 +206,10 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
 
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Average Promo CTR</div>
-          <div className="text-2xl font-black text-blue-600 mt-1">
+          <div className="text-2xl font-black text-[#7045D8] mt-1">
             {avgCtr}%
           </div>
-          <div className="text-[11px] text-blue-600 font-semibold mt-1">
+          <div className="text-[11px] text-[#7045D8] font-semibold mt-1">
             Aspirant engagement rate
           </div>
         </div>

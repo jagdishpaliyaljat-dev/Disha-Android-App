@@ -130,7 +130,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
     switch (status) {
       case "new":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-600 dark:text-blue-400">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]">
             New
           </span>
         );
@@ -175,7 +175,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                 Inbox
               </h2>
               {newCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-black shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black shrink-0">
                   {newCount} New
                 </span>
               )}

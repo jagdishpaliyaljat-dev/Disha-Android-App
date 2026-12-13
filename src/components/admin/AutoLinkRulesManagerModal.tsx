@@ -175,7 +175,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                   Automated Internal & External Links Manager
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase tracking-wider">
                   Auto-Link Engine
                 </span>
               </div>
@@ -208,7 +208,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           <div className="p-5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Plus className="w-4 h-4 text-indigo-600" />
+                <Plus className="w-4 h-4 text-[#7045D8]" />
                 <span>Add Custom Auto-Link Rule</span>
               </h4>
               <span className="text-[10px] text-slate-400 font-medium">
@@ -229,7 +229,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                     value={newKeywords}
                     onChange={e => setNewKeywords(e.target.value)}
                     placeholder="e.g. Rajasthan History, Rajasthan Geography, GK Notes"
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#7045D8]/20"
                   />
                 </div>
 
@@ -244,7 +244,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                     value={newUrl}
                     onChange={e => setNewUrl(e.target.value)}
                     placeholder="e.g. /topics or https://rpsc.rajasthan.gov.in"
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:ring-2 focus:ring-[#7045D8]/20"
                   />
                 </div>
 
@@ -328,7 +328,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
             <div className="space-y-3">
               {customRules.length === 0 ? (
                 <div className="p-8 text-center border-2 border-dashed border-slate-200 dark:border-[#31275E] rounded-[20px] space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mx-auto">
+                  <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] flex items-center justify-center mx-auto">
                     <LinkIcon className="w-5 h-5" />
                   </div>
                   <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
@@ -349,7 +349,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
                             rule.type === "internal"
-                              ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                              ? "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20"
                               : "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
                           }`}>
                             {rule.type}
@@ -358,7 +358,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                             {rule.keywords.join(", ")}
                           </span>
                         </div>
-                        <p className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 truncate">
+                        <p className="text-[11px] font-mono text-[#7045D8] dark:text-[#A78BFA] truncate">
                           {rule.url}
                         </p>
                         {rule.description && (
@@ -387,7 +387,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
           {activeTab === "builtin" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <h4 className="text-xs font-black uppercase text-blue-600 dark:text-blue-400 tracking-wider">
+                <h4 className="text-xs font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider">
                   Built-in Internal Link Rules ({AUTO_INTERNAL_LINK_RULES.length}):
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -397,7 +397,7 @@ export const AutoLinkRulesManagerModal: React.FC<AutoLinkRulesManagerModalProps>
                         <span className="text-xs font-black text-slate-900 dark:text-white truncate">
                           {rule.keywords.slice(0, 3).join(", ")}
                         </span>
-                        <span className="text-[10px] font-mono text-blue-600 dark:text-blue-400 shrink-0 font-bold">
+                        <span className="text-[10px] font-mono text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-bold">
                           {rule.url}
                         </span>
                       </div>

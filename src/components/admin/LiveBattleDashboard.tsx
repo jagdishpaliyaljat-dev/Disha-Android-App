@@ -759,7 +759,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                                 {p.name}
                               </span>
                               {p.isBot && (
-                                <span className="text-[9px] font-extrabold text-blue-600 bg-blue-100 px-1 rounded">
+                                <span className="text-[9px] font-extrabold text-[#7045D8] bg-[#EDE9FE] px-1 rounded">
                                   AI
                                 </span>
                               )}

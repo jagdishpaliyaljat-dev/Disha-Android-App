@@ -248,12 +248,12 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             <span>ARPU</span>
-            <Sparkles className="w-4 h-4 text-blue-500" />
+            <Sparkles className="w-4 h-4 text-[#7045D8]" />
           </div>
           <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
             ₹{arpu.toLocaleString("en-IN")}
           </div>
-          <div className="mt-1.5 text-[11px] text-blue-600 dark:text-blue-400 font-semibold truncate">
+          <div className="mt-1.5 text-[11px] text-[#7045D8] dark:text-[#A78BFA] font-semibold truncate">
             {successful} paying users
           </div>
         </div>

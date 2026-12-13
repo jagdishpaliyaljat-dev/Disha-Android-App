@@ -325,7 +325,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             onClick={() => handleFormatToggle('interstitial')}
             className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.interstitial?.enabled
-                ? 'bg-blue-500/5 border-blue-500/30 dark:border-blue-500/40'
+                ? 'bg-[#7045D8]/5 border-[#7045D8]/30 dark:border-[#7045D8]/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
             }`}
           >
@@ -339,7 +339,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             </div>
             <p className="text-xs font-black text-slate-900 dark:text-white">इंटरस्टीशियल</p>
             <p className="text-[10px] text-slate-500">क्विज़ रिजल्ट पर फुल-स्क्रीन</p>
-            <div className="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">
+            <div className="mt-2 text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
               {config.formats?.interstitial?.enabled ? 'सक्रिय (ON)' : 'निष्क्रिय (OFF)'}
             </div>
           </div>
@@ -424,10 +424,10 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-500" />
+              <Clock className="w-3.5 h-3.5 text-[#7045D8]" />
               Ad Loading Timeout
             </span>
-            <span className="text-xs font-black text-blue-600 dark:text-blue-400">
+            <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA]">
               {config.adLoadingTimeoutSeconds || 8} सेकंड
             </span>
           </div>

@@ -298,7 +298,7 @@ export const CrashReportsSection: React.FC = () => {
               {stats.android} Android
             </span>
             <span className="flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5 text-blue-500" />
+              <Globe className="w-3.5 h-3.5 text-[#7045D8]" />
               {stats.web} Web
             </span>
           </div>
@@ -403,7 +403,7 @@ export const CrashReportsSection: React.FC = () => {
                         {log.platform?.includes("android") ? (
                           <Smartphone className="w-3 h-3 text-[#A78BFA]" />
                         ) : (
-                          <Globe className="w-3 h-3 text-blue-500" />
+                          <Globe className="w-3 h-3 text-[#7045D8]" />
                         )}
                         <span>{log.platform}</span>
                       </span>
@@ -438,7 +438,7 @@ export const CrashReportsSection: React.FC = () => {
                         log.status === "resolved"
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900"
                           : log.status === "investigating"
-                          ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-900"
+                          ? "bg-[#F5F0FF] text-[#5B32BF] border-[#DDD6FE] dark:bg-[#2E1065]/60 dark:text-[#A78BFA] dark:border-[#4C1D95]"
                           : log.status === "ignored"
                           ? "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
                           : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900"

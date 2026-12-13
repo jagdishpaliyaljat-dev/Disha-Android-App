@@ -132,9 +132,9 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
         </div>
 
         {/* Quiet Hours */}
-        <div className="p-4 rounded-[20px] bg-indigo-500/5 border border-indigo-500/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <div className="p-4 rounded-[20px] bg-[#7045D8]/5 border border-[#7045D8]/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
           <div className="md:col-span-2 flex items-center gap-3">
-            <Moon className="w-5 h-5 text-indigo-500 shrink-0" />
+            <Moon className="w-5 h-5 text-[#7045D8] shrink-0" />
             <div>
               <h5 className="text-xs font-black text-slate-900 dark:text-white">
                 रात्रि शांत समय (Quiet Hours — {cfg.timezone})
@@ -167,7 +167,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             disabled={!perms.canModifyGlobalSettings}
             onClick={() => setCfg({ ...cfg, quietHoursEnabled: !cfg.quietHoursEnabled })}
             className={`px-3 py-2 rounded-xl text-xs font-black cursor-pointer ${
-              cfg.quietHoursEnabled ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+              cfg.quietHoursEnabled ? 'bg-[#7045D8] text-white' : 'bg-slate-200 text-slate-600'
             }`}
           >
             {cfg.quietHoursEnabled ? 'Quiet Hours: ON' : 'Quiet Hours: OFF'}

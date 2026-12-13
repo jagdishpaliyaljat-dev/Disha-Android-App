@@ -45,13 +45,13 @@ export const PlanChangeHistoryTab: React.FC = () => {
       case "PLAN_CREATE":
         return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
       case "PLAN_UPDATE":
-        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+        return "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20";
       case "PLAN_ARCHIVE":
         return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
       case "FEATURE_MATRIX_UPDATE":
         return "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20";
       case "FREE_PLAN_UPDATE":
-        return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
+        return "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20";
       case "PRICING_CHANGE":
         return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
       default:

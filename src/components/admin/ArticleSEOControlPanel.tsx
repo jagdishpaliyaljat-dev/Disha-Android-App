@@ -349,7 +349,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             className="px-4 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-md active:scale-95 cursor-pointer"
             title="Auto-detect keywords and inject internal & external links"
           >
-            <LinkIcon className="w-4 h-4 text-indigo-200" />
+            <LinkIcon className="w-4 h-4 text-[#DDD6FE]" />
             <span>Auto-Inject Links</span>
           </button>
 
@@ -402,7 +402,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onChange({ ...article, seoTitle: article.title })}
-                  className="text-[10px] font-bold text-blue-600 hover:underline"
+                  className="text-[10px] font-bold text-[#7045D8] hover:underline"
                 >
                   Use Main Title
                 </button>
@@ -414,7 +414,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               value={article.seoTitle || ""}
               onChange={e => onChange({ ...article, seoTitle: e.target.value })}
               placeholder={`Auto fallback: ${article.title || "Main Title"}`}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#7045D8]/20"
             />
 
             {/* Title Length Indicator Bar */}
@@ -448,7 +448,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onChange({ ...article, seoDescription: article.excerpt })}
-                  className="text-[10px] font-bold text-blue-600 hover:underline"
+                  className="text-[10px] font-bold text-[#7045D8] hover:underline"
                 >
                   Use Excerpt
                 </button>
@@ -460,7 +460,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               value={article.seoDescription || ""}
               onChange={e => onChange({ ...article, seoDescription: e.target.value })}
               placeholder={`Auto fallback: ${article.excerpt || "Article excerpt paragraph..."}`}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 resize-none"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-[#7045D8]/20 resize-none"
             />
 
             {/* Description Indicator Bar */}
@@ -505,7 +505,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleCopySlug}
-                  className="text-[10px] font-bold text-blue-600 hover:underline flex items-center gap-1"
+                  className="text-[10px] font-bold text-[#7045D8] hover:underline flex items-center gap-1"
                 >
                   {copiedSlug ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedSlug ? "Copied" : "Copy Link"}</span>
@@ -569,7 +569,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                   className="flex-1 px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-mono"
                 />
 
-                <label className="px-3 py-2 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1 shrink-0">
+                <label className="px-3 py-2 bg-[#F5F0FF] dark:bg-[#2E1065]/40 border border-[#DDD6FE] dark:border-[#5B32BF] hover:bg-[#EDE9FE] dark:hover:bg-[#4C1D95]/50 text-[#5B32BF] dark:text-[#C4B5FD] rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1 shrink-0">
                   <span>Upload IMG</span>
                   <input
                     type="file"
@@ -631,7 +631,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
           <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                <Search className="w-3.5 h-3.5 text-blue-500" />
+                <Search className="w-3.5 h-3.5 text-[#7045D8]" />
                 <span>Google Search Snippet Preview</span>
                 <span className="text-[10px] font-mono text-slate-400 font-bold ml-1">
                   (Live Typing)
@@ -643,7 +643,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                   type="button"
                   onClick={() => setSerpView("desktop")}
                   className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer ${
-                    serpView === "desktop" ? "bg-white dark:bg-slate-800 text-blue-600 shadow-xs" : "text-slate-400"
+                    serpView === "desktop" ? "bg-white dark:bg-slate-800 text-[#7045D8] shadow-xs" : "text-slate-400"
                   }`}
                 >
                   <Monitor className="w-3 h-3 inline mr-1" /> Desktop
@@ -652,7 +652,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
                   type="button"
                   onClick={() => setSerpView("mobile")}
                   className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer ${
-                    serpView === "mobile" ? "bg-white dark:bg-slate-800 text-blue-600 shadow-xs" : "text-slate-400"
+                    serpView === "mobile" ? "bg-white dark:bg-slate-800 text-[#7045D8] shadow-xs" : "text-slate-400"
                   }`}
                 >
                   <Smartphone className="w-3 h-3 inline mr-1" /> Mobile

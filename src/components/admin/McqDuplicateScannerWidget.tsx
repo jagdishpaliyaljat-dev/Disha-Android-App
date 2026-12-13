@@ -133,17 +133,17 @@ export const McqDuplicateScannerWidget: React.FC = () => {
       }
     >
       {/* Count Reconciliation & Explanation Overview Banner */}
-      <div className="p-4 rounded-[20px] bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-900/50 space-y-3">
+      <div className="p-4 rounded-[20px] bg-gradient-to-r from-[#F5F0FF] to-[#F5F0FF] dark:from-[#2E1065]/30 dark:to-[#2E1065]/30 border border-[#DDD6FE]/80 dark:border-[#4C1D95]/50 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <ShieldCheck className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
             <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
               Dataset Count Reconciliation & Integrity Status
             </h4>
           </div>
           <button
             onClick={() => setShowExplanation(!showExplanation)}
-            className="text-[10px] font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:underline cursor-pointer"
+            className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA] flex items-center gap-1 hover:underline cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>{showExplanation ? "Hide Count Explanation" : "How are question counts & duplicates analyzed?"}</span>
@@ -161,7 +161,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
 
           <div className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-center">
             <span className="text-[9px] font-black uppercase text-slate-400 block">Unique Question Texts</span>
-            <span className="text-xl font-black text-blue-600 dark:text-blue-400 font-mono">
+            <span className="text-xl font-black text-[#7045D8] dark:text-[#A78BFA] font-mono">
               {result ? result.totalUniqueTexts : activeStats.mappedQuestionsCount}
             </span>
             <span className="text-[9px] text-slate-400 block mt-0.5">Deduped by text signature</span>
@@ -178,8 +178,8 @@ export const McqDuplicateScannerWidget: React.FC = () => {
 
         {/* Detailed Explanation Breakdown */}
         {showExplanation && (
-          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-[#1B1536]/80 border border-blue-100 dark:border-blue-900/40 text-xs space-y-2 text-slate-700 dark:text-slate-300 font-hindi">
-            <p className="font-extrabold text-blue-900 dark:text-blue-200">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-[#1B1536]/80 border border-[#EDE9FE] dark:border-[#4C1D95]/40 text-xs space-y-2 text-slate-700 dark:text-slate-300 font-hindi">
+            <p className="font-extrabold text-[#4C1D95] dark:text-[#DDD6FE]">
               📊 Data Count Discrepancy Breakdown & Explanation:
             </p>
             <ul className="list-disc list-inside space-y-1 text-[11px] leading-relaxed">
@@ -197,7 +197,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
         )}
 
         {/* Repair & Cleanup Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-blue-200/60 dark:border-blue-900/40">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[#DDD6FE]/60 dark:border-[#4C1D95]/40">
           <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
             Safe Data Protection: Zero-deletion visibility repair & audited move duplication cleanup.
           </p>
@@ -320,7 +320,7 @@ export const McqDuplicateScannerWidget: React.FC = () => {
                                       Stale Source Copy
                                     </span>
                                   )}
-                                  <span className="text-[9px] font-sans text-indigo-600 dark:text-indigo-400 font-bold">
+                                  <span className="text-[9px] font-sans text-[#7045D8] dark:text-[#A78BFA] font-bold">
                                     {item.source}
                                   </span>
                                   <button

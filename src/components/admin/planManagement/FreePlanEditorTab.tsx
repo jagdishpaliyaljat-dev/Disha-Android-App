@@ -237,10 +237,10 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Status & Publish Control Header */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 space-y-4">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#7045D8]/10 via-[#7045D8]/5 to-transparent border border-[#7045D8]/20 space-y-4">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-[20px] bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="p-3 rounded-[20px] bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
               <Shield className="w-6 h-6" />
             </div>
             <div>
@@ -251,7 +251,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-600">
                   {formData.status || syncMeta.status} • v{formData.configVersion || syncMeta.version}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/15 text-[#7045D8]">
                   Sync: {formData.syncSource === "cloud" ? "Supabase Live" : "Synced Local + Cloud"}
                 </span>
               </div>
@@ -280,7 +280,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               type="button"
               onClick={() => handleSaveAction(true)}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-md shadow-[#7045D8]/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
             >
               <Rocket className="w-4 h-4" />
               <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
@@ -631,7 +631,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                     type="checkbox"
                     checked={isAccessible}
                     onChange={() => handleToggleAccessibleFeature(f.key)}
-                    className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
+                    className="w-5 h-5 rounded border-slate-300 text-[#7045D8] focus:ring-[#7045D8] shrink-0 cursor-pointer"
                   />
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
                     {f.label}

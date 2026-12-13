@@ -499,10 +499,10 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             <button
               onClick={handleExportReport}
               disabled={!summary}
-              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#7045D8] dark:hover:border-[#7045D8] text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Export Full Health Audit Report as JSON"
             >
-              <Download className="w-3.5 h-3.5 text-blue-500" />
+              <Download className="w-3.5 h-3.5 text-[#7045D8]" />
               <span>Export Report</span>
             </button>
 
@@ -873,7 +873,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                           )}
                           {/* Performance Telemetry Badge */}
                           {item.performanceMetrics && (
-                            <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 rounded-md font-bold flex items-center gap-1">
+                            <span className="px-2 py-0.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#5B32BF] dark:text-[#C4B5FD] rounded-md font-bold flex items-center gap-1">
                               <BarChart3 className="w-3 h-3" />
                               <span>
                                 {item.performanceMetrics.attemptCount} tries • {item.performanceMetrics.accuracy}% acc • {item.performanceMetrics.averageTimeSeconds}s
@@ -946,7 +946,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                                     ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-300"
                                     : issue.severity === "warning"
                                     ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
-                                    : "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-900/60 text-blue-700 dark:text-blue-300"
+                                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 border-[#C4B5FD] dark:border-[#4C1D95]/60 text-[#5B32BF] dark:text-[#C4B5FD]"
                                 }`}
                               >
                                 {issue.severity === "critical" ? (
@@ -954,7 +954,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                                 ) : issue.severity === "warning" ? (
                                   <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
                                 ) : (
-                                  <HelpCircle className="w-3 h-3 text-blue-500 shrink-0" />
+                                  <HelpCircle className="w-3 h-3 text-[#7045D8] shrink-0" />
                                 )}
                                 <span>{issue.message}</span>
                               </div>
@@ -968,7 +968,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                     <div className="flex sm:flex-col items-center gap-2 shrink-0 self-end sm:self-start pt-2 sm:pt-0">
                       <button
                         onClick={() => handleOpenReview(item)}
-                        className="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
+                        className="px-3.5 py-2 bg-gradient-to-r from-[#7045D8] to-purple-600 hover:from-[#5B32BF] hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         <span>AI Review & Fix</span>
@@ -1030,9 +1030,9 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             {/* Modal Body */}
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {isAILoading && (
-                <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-[20px] border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-indigo-600 animate-spin" />
-                  <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <div className="p-3.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 rounded-[20px] border border-[#DDD6FE] dark:border-[#5B32BF] flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-[#7045D8] animate-spin" />
+                  <span className="text-xs font-bold text-[#5B32BF] dark:text-[#C4B5FD]">
                     AI Auditor analyzing question against academic reference sources & KaTeX grammar...
                   </span>
                 </div>
@@ -1115,16 +1115,16 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                 </div>
 
                 {/* Right Column: AI Suggestion & Editable Fix Form */}
-                <div className="p-4 rounded-[20px] bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-indigo-200 dark:border-indigo-900/60">
+                <div className="p-4 rounded-[20px] bg-[#F5F0FF]/40 dark:bg-[#2E1065]/20 border border-[#DDD6FE] dark:border-[#4C1D95]/60 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#DDD6FE] dark:border-[#4C1D95]/60">
                     <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                      <span className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8]" />
+                      <span className="text-xs font-black uppercase tracking-wider text-[#5B32BF] dark:text-[#C4B5FD]">
                         AI Recommended Correction
                       </span>
                     </div>
                     {aiCorrection && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-[#4C1D95]/60 text-[#5B32BF] dark:text-[#C4B5FD]">
                         {Math.round(aiCorrection.confidence * 100)}% Confidence ({aiCorrection.source === "ai" ? "Gemini / AI" : "Heuristic Rule"})
                       </span>
                     )}
@@ -1132,8 +1132,8 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
 
                   {/* AI Reasoning Notice */}
                   {aiCorrection && (
-                    <div className="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-indigo-100 dark:border-indigo-900 text-xs space-y-1">
-                      <span className="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400 block">
+                    <div className="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-[#EDE9FE] dark:border-[#4C1D95] text-xs space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase text-[#7045D8] dark:text-[#A78BFA] block">
                         Auditor Rationale:
                       </span>
                       <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
@@ -1192,7 +1192,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                               return { ...prev, options: nextOpts };
                             });
                           }}
-                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-indigo-500"
+                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8]"
                         />
                       </div>
                     ))}
@@ -1208,7 +1208,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                       value={editForm.explanation}
                       onChange={(e) => setEditForm((prev) => prev ? { ...prev, explanation: e.target.value } : null)}
                       placeholder="Comprehensive explanation with LaTeX formulas..."
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-indigo-500 font-sans leading-relaxed"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8] font-sans leading-relaxed"
                     />
                   </div>
                 </div>

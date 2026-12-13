@@ -888,7 +888,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                               </span>
                             ))}
                             {r.rowTopic && (
-                              <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] dark:text-[#A78BFA] font-bold">
                                 📌 {r.rowTopic}
                               </span>
                             )}

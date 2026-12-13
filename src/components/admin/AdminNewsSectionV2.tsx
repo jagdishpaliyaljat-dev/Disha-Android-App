@@ -1021,7 +1021,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                       className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200/60 dark:border-[#31275E] text-xs font-bold text-slate-800 dark:text-slate-200"
                     >
                       <div className="flex items-center gap-2">
-                        <Tag className="w-3.5 h-3.5 text-blue-500" />
+                        <Tag className="w-3.5 h-3.5 text-[#7045D8]" />
                         <span>{cat}</span>
                         {isDefault && (
                           <span className="text-[9px] px-2 py-0.2 bg-slate-200 dark:bg-slate-800 text-slate-500 rounded-full font-medium">Default</span>
@@ -1123,7 +1123,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               <button
                 onClick={handleGenerateAiArticle}
                 disabled={aiGenerating || !aiTopic.trim()}
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 bg-gradient-to-r from-purple-600 to-[#7045D8] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
               >
                 {aiGenerating ? (
                   <>
