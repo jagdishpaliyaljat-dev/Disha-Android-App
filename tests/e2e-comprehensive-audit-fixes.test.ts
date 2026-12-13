@@ -13,6 +13,7 @@ import {
 import {
   isUserActivePremium,
   isAdFreeEntitled,
+  canAccess,
 } from "../src/services/payment/featureAccessService";
 import { triggerHaptic } from "../src/utils/audioFeedback";
 
@@ -24,6 +25,10 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
   beforeEach(() => {
     localStorage.clear();
     clearUserProfile();
+    // Premium-programme tests below exercise locked behaviour, which only
+    // applies while the master monetization switch is ON. With the switch
+    // OFF every feature is free for everyone (see new test below).
+    localStorage.setItem("disha_monetization_config_v1", JSON.stringify({ vip_enabled: true }));
   });
 
   afterEach(() => {
@@ -66,6 +71,19 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
       };
       expect(isUserActivePremium(activeUser)).toBe(true);
       expect(isAdFreeEntitled(activeUser)).toBe(true);
+    });
+
+    it("premium plans OFF: every feature incl. Disha AI is completely free for all", () => {
+      localStorage.setItem("disha_monetization_config_v1", JSON.stringify({ vip_enabled: false }));
+      const guest = { ...DEFAULT_USER_PROFILE, isPremium: false };
+      expect(canAccess("ai_tutor", guest).allowed).toBe(true);
+      expect(
+        isAdFreeEntitled({
+          ...guest,
+          isPremium: true,
+          premiumUntil: new Date(Date.now() - 60_000).toISOString(),
+        })
+      ).toBe(true);
     });
 
     it("SubscriptionProvider and usePremium do not loop on expired local premium downgrade", async () => {
