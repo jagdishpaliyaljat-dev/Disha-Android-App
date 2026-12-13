@@ -1021,12 +1021,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#0B1220] rounded-[20px] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.985 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+        className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col admin-elevated rounded-[24px] overflow-hidden"
+      >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/40">
+        <div className="px-5 py-4 border-b admin-border flex items-center justify-between admin-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-center shadow-xs">
               <FileCode className="w-5 h-5" />
             </div>
             <div>
@@ -2105,7 +2110,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           </div>
         )}
 
-      </div>
+      </motion.div>
       <SyllabusSelectionModal
         isOpen={isSyllabusSheetOpen}
         onClose={() => setIsSyllabusSheetOpen(false)}

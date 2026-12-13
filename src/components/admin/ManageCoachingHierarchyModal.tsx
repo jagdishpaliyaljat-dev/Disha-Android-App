@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 import { Coaching, CoachingExam, CoachingTestSeries, LiveTest } from "../../types";
 import {
   fetchCoachings,
@@ -342,9 +343,15 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 16 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+        className="admin-shadow-pop bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border admin-border rounded-t-3xl sm:rounded-3xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
+      >
         {/* Minimal Header */}
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 admin-subtle border-b admin-border flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
               <Building2 className="w-4.5 h-4.5" />
@@ -809,7 +816,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
 
       <ConfirmDialog
         isOpen={Boolean(pendingDelete)}

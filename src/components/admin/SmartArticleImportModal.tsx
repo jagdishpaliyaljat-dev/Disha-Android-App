@@ -344,13 +344,13 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
         initial={{ opacity: 0, y: 10, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.98 }}
-        className="w-full h-full sm:h-[92vh] sm:max-w-6xl bg-white dark:bg-[#111A2E] rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden my-auto"
+        className="w-full h-full sm:h-[92dvh] sm:max-w-6xl admin-elevated rounded-none sm:rounded-3xl flex flex-col overflow-hidden my-auto"
       >
         {/* Top Modal Header with Stage Progress Stepper */}
-        <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col gap-3 bg-slate-50/90 dark:bg-slate-900/60 shrink-0">
+        <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b admin-border flex flex-col gap-3 admin-subtle shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-[#7045D8]/20 shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/25 shrink-0">
                 <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">

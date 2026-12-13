@@ -218,15 +218,19 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2 sm:p-4 overflow-hidden animate-in fade-in duration-200">
-      <div
-        className={`bg-white dark:bg-[#1A1D27] rounded-[20px] sm:rounded-3xl shadow-2xl flex flex-col border border-[#E2E8F0] dark:border-[#2D3345] transition-[border-color,background-color,box-shadow,transform] duration-200 ${
-          isFullscreen ? "w-full h-full rounded-none" : "w-full max-w-[96vw] xl:max-w-7xl h-[94vh]"
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.99 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+        className={`admin-elevated rounded-[20px] sm:rounded-3xl flex flex-col transition-[border-color,background-color,box-shadow] duration-200 ${
+          isFullscreen ? "w-full h-full rounded-none" : "w-full max-w-[96vw] xl:max-w-7xl h-[94dvh]"
         }`}
       >
         {/* ========================================================= */}
         {/* TOP BAR: Title, View Switcher, Snippet Tools & Actions   */}
         {/* ========================================================= */}
-        <header className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[#E2E8F0] dark:border-[#2D3345] bg-[#F8FAFC]/80 dark:bg-[#141721]/80 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+        <header className="px-4 py-3 sm:px-6 sm:py-3.5 border-b admin-border admin-subtle backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
           {/* Post Title Input */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-[#F8FAFC] flex items-center justify-center font-black shrink-0 shadow-sm">
@@ -844,7 +848,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
