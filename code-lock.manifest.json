@@ -538,7 +538,7 @@
     "src/components/admin/ArticleSectionReorderDnd.tsx": "5572824923f31c147748af5b3b6fc518a846d2e1fb604367e804f3e7c101d474",
     "src/components/admin/AutoLinkRulesManagerModal.tsx": "b16f89b9f7fd8e8277a932b486c906bea3bc81e70a51278d46cb67cb29dd7ec5",
     "src/components/admin/BackupRestoreSection.tsx": "0e2c3d1d9f33b46acfedaf0d971c390cb31a9067dbb314759c5c33ee76729a90",
-    "src/components/admin/BulkQuestionDeleteModal.tsx": "dc8188e56d7068396168209a10146c72b7436fe06d6a44275246cce6213269fd",
+    "src/components/admin/BulkQuestionDeleteModal.tsx": "a3f72beb85ea66936412ce802c1a4d78a4bdbccb422502b1e9d75de690c63243",
     "src/components/admin/ConfirmDialog.tsx": "420f7f9ff8ef7664330bdb745f9338a3f69bfb3ccdee71a08d9b34c2fc737495",
     "src/components/admin/CrashReportsSection.tsx": "03e89eac1a90f12e1f0ea0c63fb6d43ef13ebe4357cac013c0e2f961e96ab0ea",
     "src/components/admin/DatabaseStatusWidget.tsx": "b066c5733838ebfe97e9223180e3c5d6e60c36027f200f23eadc52174c2698fb",
@@ -554,7 +554,7 @@
     "src/components/admin/McqDuplicateScannerWidget.tsx": "fe73c3d1a2c5352a1bc7e4bf8b2c3c279382546c33f1afbefd725ec846510df2",
     "src/components/admin/OutdatedQuestionArchiver.tsx": "581dbe4cda47b63073cbed785e155f6e7d1a279c9511a9215f29dae726219409",
     "src/components/admin/QuestionHealthAuditor.tsx": "df83ee2b89c5826a7ef6f5cb36869202b156a2c32eabf24cc9da8d70b3ebb257",
-    "src/components/admin/QuestionRecycleBinModal.tsx": "95d75a80ab8ee2c26514ab89818a3db616e4d4634c7183a504ca792c82043c02",
+    "src/components/admin/QuestionRecycleBinModal.tsx": "cbaf891b4caefe11bfe4103357a3c20c6bd8b3254fdbe23582d785d2d57c0b06",
     "src/components/admin/QuestionReportDesk.tsx": "f85c1b95b669e9021349a45462020bb125b7748c3afa15d10e7790c8142d2939",
     "src/components/admin/RecentActivityWidget.tsx": "ca787ed912ee061950d998fe55b0277b14915970f1cc6dc04e6c51e2ca9a61d0",
     "src/components/admin/SmartArticleImportModal.tsx": "a8f0c71c8b022b7761c6360ac550f9addc87fb37ba24928599b7ebf0e6d31677",
@@ -1135,7 +1135,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T17:26:24.123Z",
+  "lastSealedAt": "2026-12-13T17:28:11.838Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

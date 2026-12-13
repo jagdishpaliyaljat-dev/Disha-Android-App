@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion } from "motion/react";
 import {
   Trash2,
   X,
@@ -439,9 +440,15 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-hidden animate-in fade-in duration-150">
-      <div className="w-full sm:max-w-5xl bg-[#F8FAFC] dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col h-[94vh] sm:h-[90vh] border border-slate-200 dark:border-slate-800 overflow-hidden relative">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 16 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+        className="w-full sm:max-w-5xl admin-elevated rounded-t-3xl sm:rounded-3xl flex flex-col h-[94dvh] sm:h-[90dvh] overflow-hidden relative"
+      >
         {/* Top Header */}
-        <div className="px-4 sm:px-6 py-3.5 bg-white dark:bg-[#111A2E] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 admin-subtle border-b admin-border flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-xs border border-rose-100 dark:border-rose-900/40">
               <Trash2 className="w-5 h-5" />
@@ -923,7 +930,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* MODAL: SINGLE QUESTION DELETE CONFIRMATION */}
       {singleDeleteId && (
