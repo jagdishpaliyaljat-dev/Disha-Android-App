@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { Client as PgClient } from "npm:pg@8.13.1";
 
 const DEFAULT_ORIGIN = "https://dishapyq.online";
 
@@ -1062,66 +1063,35 @@ Deno.serve(async (req: Request) => {
     } else {
       const fetchKeyPoolOnce = async () => {
         const startedAt = Date.now();
-        let host = "unknown";
-        try { host = new URL(supabaseUrl).host; } catch {}
         return await withSoftTimeout(
           (async () => {
-            try {
-              const base = supabaseUrl.replace(/\/$/, "");
-              const headers: Record<string, string> = {
-                apikey: serviceKey,
-                Accept: "application/json",
-                "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
-              };
-              // Legacy JWT service keys need the Bearer header; new
-              // sb_secret_ keys are rejected by PostgREST when also sent
-              // as a Bearer JWT, so only send Authorization for JWT keys.
-              if (serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
-              const keyFmt = serviceKey.startsWith("eyJ") ? "jwt" : serviceKey.startsWith("sb_publishable_") ? "sb_publishable" : serviceKey.startsWith("sb_") ? "sb_secret" : "other";
-              const keysUrl = `${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`;
-              let keysData: any = null;
-              let firstStatus = 0;
-              try {
-                const r1 = await fetch(keysUrl, { headers, signal: AbortSignal.timeout(8_000) });
-                firstStatus = r1.status;
-                if (r1.ok) keysData = await r1.json().catch(() => null);
-              } catch { firstStatus = -1; }
-              if (!Array.isArray(keysData)) {
-                try {
-                  const r2 = await fetch(keysUrl, {
-                    headers: { ...headers, Authorization: `Bearer ${serviceKey}` },
-                    signal: AbortSignal.timeout(8_000),
-                  });
-                  if (r2.ok) keysData = await r2.json().catch(() => null);
-                  poolDiag = "try1=" + firstStatus + " try2=" + r2.status + " host " + host + " keyFmt " + keyFmt + " len " + serviceKey.length + " ms " + (Date.now() - startedAt);
-                } catch (e: any) {
-                  poolDiag = "try1=" + firstStatus + " try2err=" + String(e?.name || e?.message || e) + " host " + host + " keyFmt " + keyFmt + " len " + serviceKey.length;
-                }
-                console.log("[ai-gateway] key pool", poolDiag);
-                if (!Array.isArray(keysData)) return null;
-              }
-              let rot: any = null;
-              try {
-                const rotRes = await fetch(`${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`, {
-                  headers,
-                  signal: AbortSignal.timeout(3_000),
-                });
-                if (rotRes.ok) {
-                  const rotData = await rotRes.json().catch(() => null);
-                  rot = Array.isArray(rotData) ? rotData[0] || null : null;
-                } else {
-                  console.log("[ai-gateway] rotation settings http", rotRes.status, "host", host);
-                }
-              } catch (e: any) {
-                console.log("[ai-gateway] rotation settings fetch error", String(e?.message || e), "host", host);
-              }
-              poolDiag = "fetched " + (Array.isArray(keysData) ? keysData.length : -1) + " host " + host + " ms " + (Date.now() - startedAt);
-              console.log("[ai-gateway] key pool", poolDiag);
-              return { keys: Array.isArray(keysData) ? keysData : null, rot };
-            } catch (e: any) {
-              poolDiag = "error " + String(e?.name || "") + " " + String(e?.message || e) + " host " + host + " ms " + (Date.now() - startedAt);
+            const dbUrl = Deno.env.get("SUPABASE_DB_URL") || "";
+            if (!dbUrl) {
+              poolDiag = "no SUPABASE_DB_URL env";
               console.log("[ai-gateway] key pool", poolDiag);
               return null;
+            }
+            const client: any = new PgClient({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+            try {
+              await client.connect();
+              const keysRes = await client.query("select * from public.admin_ai_keys where enabled = true order by priority asc");
+              let rot: any = null;
+              try {
+                const rotRes = await client.query("select policy, rr_index from public.admin_ai_rotation_settings where id = 'default' limit 1");
+                rot = rotRes.rows?.[0] || null;
+              } catch (e: any) {
+                console.log("[ai-gateway] rotation settings pg error", String(e?.message || e));
+              }
+              const keysData = keysRes.rows || [];
+              poolDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
+              console.log("[ai-gateway] key pool", poolDiag);
+              return { keys: keysData, rot };
+            } catch (e: any) {
+              poolDiag = "pg error " + String(e?.name || "") + " " + String(e?.message || e) + " ms " + (Date.now() - startedAt);
+              console.log("[ai-gateway] key pool", poolDiag);
+              return null;
+            } finally {
+              try { await client.end(); } catch {}
             }
           })(),
           10_000,

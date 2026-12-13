@@ -872,7 +872,7 @@
     "supabase/functions/admin-crm-config/index.ts": "d8888dde3be92d30070a3c966c5c45dec48d22d30063a5bdb3fee08a60bb93a5",
     "supabase/functions/admin-manage-orders/index.ts": "a265a60000ea9e8bc496b66b89b62db3e6b1e96eaae8230233cddc3b949daf95",
     "supabase/functions/admob-reporting-sync/index.ts": "53b3673da6d3ed847ac4dd009d44bddedd6dee819c6982460897971f5d624021",
-    "supabase/functions/ai-gateway/index.ts": "1ebfc353df779731b846c87c8af77968fe59ddf39f9b1c72008f861d325b41b0",
+    "supabase/functions/ai-gateway/index.ts": "bc6c33a385f47e6f88ef8bec228c7f1c70a80a6d4357c165925e10716ab08be0",
     "supabase/functions/cashfree-activate-premium/index.ts": "c69970529f2852870815faa0b3b729caffc148496d32225560a6636f59950082",
     "supabase/functions/cashfree-reconcile/index.ts": "b053ee6cda60c65f249b60202e5c978e6870d8555b32074b9d88a61f011ae661",
     "supabase/functions/cashfree-subscription/index.ts": "466c840dcc638d61debb789696d4ba86eb47e2535927f70957919d18b6a2c88d",
@@ -1152,7 +1152,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T22:17:04.318Z",
+  "lastSealedAt": "2026-12-13T22:20:47.592Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
