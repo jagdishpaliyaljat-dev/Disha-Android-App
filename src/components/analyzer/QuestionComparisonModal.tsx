@@ -348,7 +348,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     <button
                       key={cat.id}
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`py-1.5 px-2 rounded-xl text-[10.5px] font-bold border transition-all cursor-pointer ${
+                      className={`py-1.5 px-2 rounded-xl text-[10.5px] font-bold border transition-ui cursor-pointer ${
                         selectedCategory === cat.id
                           ? "bg-[#7045D8] dark:bg-[#7045D8] text-white border-[#7045D8] dark:border-[#A78BFA] shadow-xs"
                           : "bg-[#F8FAFC] dark:bg-[#1B1536] text-slate-900 dark:text-slate-50 border-slate-200 dark:border-[#31275E]"

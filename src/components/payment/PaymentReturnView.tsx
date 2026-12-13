@@ -117,7 +117,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={openAppDirectly}
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950/40"
+                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950/40"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Disha PYQ ऐप पर वापस जाएं</span>
@@ -125,7 +125,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-white/10"
               >
                 <Home className="w-4 h-4" />
                 <span>वेब होम पेज पर जाएं</span>
@@ -145,7 +145,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={openAppDirectly}
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7045D8] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
+                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7045D8] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Disha PYQ ऐप खोलें</span>
@@ -153,7 +153,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-white/10"
               >
                 <Home className="w-4 h-4" />
                 <span>होम पेज पर जाएं</span>

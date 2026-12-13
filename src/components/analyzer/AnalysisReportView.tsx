@@ -289,7 +289,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
               <button
                 key={f.id}
                 onClick={() => setFilterCategory(f.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer min-h-[36px] ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui shrink-0 cursor-pointer min-h-[36px] ${
                   filterCategory === f.id
                     ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-white"
@@ -324,7 +324,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                 <div
                   key={q.examQuestionId || idx}
                   onClick={() => onOpenQuestionComparison(q)}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-2xs hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-xs transition-all cursor-pointer group space-y-2.5"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-2xs hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-xs transition-ui cursor-pointer group space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs">

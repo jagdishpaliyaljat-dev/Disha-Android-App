@@ -27,6 +27,37 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     expect(src).not.toContain('initial={{ width: "0%" }}');
   });
 
+  it("no actionable transition-all remains outside the frozen loginSystem files", () => {
+    const manifest = JSON.parse(read("code-lock.manifest.json"));
+    const frozen = new Set<string>(manifest.lockedGroups?.loginSystem?.files || []);
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(tsx?|css)$/.test(entry.name)) {
+          const rel = path.relative(ROOT, full);
+          if (frozen.has(rel)) continue;
+          fs.readFileSync(full, "utf8").split("\n").forEach((line, i) => {
+            const t = line.trimStart();
+            if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) return;
+            if (line.includes("transition-all")) hits.push(`${rel}:${i + 1}`);
+          });
+        }
+      }
+    };
+    walk(path.join(ROOT, "src"));
+    expect(hits).toEqual([]);
+    // Frozen login files were intentionally left untouched.
+    expect(read("src/components/LoginPage.tsx")).toContain("transition-all");
+  });
+
+  it("transition-ui utility animates specific properties, not all", () => {
+    const css = read("src/index.css");
+    expect(css).toContain(".transition-ui");
+    expect(css).toContain("transition-property: transform, translate, scale, rotate, opacity");
+  });
+
   it("motion audit script and report are present", () => {
     expect(fs.existsSync(path.join(ROOT, "scripts/motion_audit.mjs"))).toBe(true);
     const report = read("MOTION_AUDIT_2026-12-13.md");

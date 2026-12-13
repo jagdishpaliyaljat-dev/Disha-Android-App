@@ -1474,7 +1474,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           triggerHaptic("light");
                           setSelectedAvatar(char.avatarUrl);
                         }}
-                        className={`flex-shrink-0 flex flex-col items-center p-1.5 rounded-2xl border transition-all ${
+                        className={`flex-shrink-0 flex flex-col items-center p-1.5 rounded-2xl border transition-ui ${
                           isSelected
                             ? "bg-amber-50 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 ring-2 ring-[#7045D8]/20 dark:ring-amber-400/30 scale-105 shadow-sm"
                             : "bg-slate-50 dark:bg-[#241D48] hover:bg-slate-100 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E]"
@@ -1550,7 +1550,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleJoinScheduledBattle(sb)}
-                            className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-all ${
+                            className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-ui ${
                               isLiveNow
                                 ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
                                 : isArmed
@@ -1573,7 +1573,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("create");
                   }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui ${
                     activeTab === "create"
                       ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-[#31275E]"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -1587,7 +1587,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("join");
                   }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui ${
                     activeTab === "join"
                       ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-[#31275E]"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"

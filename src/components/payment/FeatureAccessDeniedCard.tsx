@@ -76,7 +76,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
         <button
           type="button"
           onClick={handleUpgrade}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 text-white text-xs font-black shadow-md inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 text-white text-xs font-black shadow-md inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
         >
           <Crown className="w-4 h-4 text-amber-200" />
           <span>VIP पास से अनलॉक करें</span>

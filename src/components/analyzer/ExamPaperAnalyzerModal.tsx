@@ -517,7 +517,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
             return (
               <div
                 key={step.id}
-                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-ui ${
                   isCurrent
                     ? "bg-[#7045D8] text-white font-bold shadow-2xs"
                     : isDone

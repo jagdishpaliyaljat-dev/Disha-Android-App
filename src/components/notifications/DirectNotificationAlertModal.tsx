@@ -131,7 +131,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
                 await openExternalNotificationLink(notification.actionData?.url);
                 await handleAcknowledge();
               }}
-              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Link</span>
@@ -145,7 +145,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
                 await handleAcknowledge();
                 onNavigateTab(targetTab);
               }}
-              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Open Section</span>
@@ -164,7 +164,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             <button
               type="button"
               onClick={handleAcknowledge}
-              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:from-[#5B32BF] hover:to-[#4C28A6] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:from-[#5B32BF] hover:to-[#4C28A6] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 flex items-center justify-center gap-1.5 transition-ui active:scale-[0.98] cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>Acknowledge</span>

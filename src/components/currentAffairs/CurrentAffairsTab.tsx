@@ -228,7 +228,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   key={chap.id}
                   type="button"
                   onClick={() => handleSelectChapter(chap)}
-                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-all cursor-pointer group"
+                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
@@ -268,7 +268,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => handleSelectTopic(topic)}
-                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-all cursor-pointer group"
+                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -320,7 +320,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       type="button"
                       disabled={startingSubId === sub.id || (count === 0 && !countFailed)}
                       onClick={() => handleStartSubTopicMCQs(sub)}
-                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
                     >
                       <Play size={15} className="fill-current" />
                       <span>
@@ -344,7 +344,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                             title: sub.pdf_title || sub.title,
                           })
                         }
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
                       >
                         <FileText size={15} className="text-[#7045D8] dark:text-[#A78BFA]" />
                         <span>View PDF</span>

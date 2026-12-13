@@ -112,7 +112,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
             <motion.div
               key={q.tempId}
               layout
-              className={`p-4 rounded-2xl border transition-all ${
+              className={`p-4 rounded-2xl border transition-ui ${
                 q.isFlaggedForReview
                   ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-300 dark:border-amber-900/60"
                   : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"
@@ -258,7 +258,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
         <button
           onClick={() => onProceedToMatch(questions)}
           disabled={isMatching || questions.length === 0}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:from-[#5B32BF] hover:to-[#241D48] dark:from-[#7045D8] dark:to-[#7045D8] text-white font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:from-[#5B32BF] hover:to-[#241D48] dark:from-[#7045D8] dark:to-[#7045D8] text-white font-black text-xs flex items-center gap-2 shadow-md transition-ui active:scale-[0.98] cursor-pointer disabled:opacity-50"
         >
           {isMatching ? (
             <>

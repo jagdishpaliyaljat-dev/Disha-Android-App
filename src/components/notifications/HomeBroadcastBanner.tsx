@@ -106,7 +106,7 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
   return (
     <div
       onClick={handleAction}
-      className={`relative w-full rounded-xl px-3 py-2.5 transition-all cursor-pointer shadow-sm overflow-hidden ${
+      className={`relative w-full rounded-xl px-3 py-2.5 transition-ui cursor-pointer shadow-sm overflow-hidden ${
         isUrgent
           ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/10 to-amber-500/10 border border-rose-500/30 dark:border-rose-500/20'
           : 'bg-gradient-to-r from-[#7045D8]/15 via-purple-500/10 to-indigo-500/10 border border-[#7045D8]/30 dark:border-[#7045D8]/20'

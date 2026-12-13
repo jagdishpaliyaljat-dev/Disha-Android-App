@@ -1045,7 +1045,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             </div>
             <button
               onClick={onNavigateHome}
-              className="w-full sm:w-auto px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-semibold border border-[#A78BFA]/30 transition-all duration-180 shadow-sm active:scale-95 cursor-pointer shrink-0 text-center whitespace-nowrap flex items-center justify-center gap-1.5 group"
+              className="w-full sm:w-auto px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-semibold border border-[#A78BFA]/30 transition-ui duration-180 shadow-sm active:scale-95 cursor-pointer shrink-0 text-center whitespace-nowrap flex items-center justify-center gap-1.5 group"
             >
               <span>Practice Free MCQs</span>
               <span className="text-amber-500 group-hover:translate-x-0.5 transition-transform">→</span>
@@ -1121,7 +1121,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     ].map((bar, i) => (
                       <div key={i} className="flex flex-col items-center gap-2 flex-1 group">
                         <div
-                          className={`w-4 sm:w-8 ${bar.h} ${bar.color} rounded-t-lg transition-all group-hover:brightness-110`}
+                          className={`w-4 sm:w-8 ${bar.h} ${bar.color} rounded-t-lg transition-ui group-hover:brightness-110`}
                         />
                         <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">{bar.label}</span>
                       </div>
@@ -1217,7 +1217,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-slate-100/70 to-white dark:from-[#1B1536] dark:via-[#241D48]/70 dark:to-[#130E26] border border-slate-200 dark:border-[#31275E] shadow-sm transition-all hover:shadow-md"
+            className="my-8 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-slate-100/70 to-white dark:from-[#1B1536] dark:via-[#241D48]/70 dark:to-[#130E26] border border-slate-200 dark:border-[#31275E] shadow-sm transition-ui hover:shadow-md"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-4">
@@ -1249,7 +1249,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 download={url.startsWith("data:") ? `${title.replace(/[^a-z0-9]/gi, "_")}.pdf` : undefined}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-semibold text-xs sm:text-sm border border-[#A78BFA]/40 transition-all duration-180 shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer text-center whitespace-nowrap active:scale-95 group"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-semibold text-xs sm:text-sm border border-[#A78BFA]/40 transition-ui duration-180 shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer text-center whitespace-nowrap active:scale-95 group"
               >
                 <Download className="w-4 h-4 text-amber-500" />
                 <span>{btnText}</span>
@@ -1354,7 +1354,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-semibold text-xs sm:text-sm border border-[#A78BFA]/40 transition-all duration-180 shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-95 group"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-semibold text-xs sm:text-sm border border-[#A78BFA]/40 transition-ui duration-180 shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-95 group"
                   >
                     <ShoppingBag className="w-4 h-4 text-amber-500" />
                     <span>{btnText}</span>
@@ -1434,7 +1434,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               e.preventDefault();
               handleInternalLinkClick("/pyq-vault");
             }}
-            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white hover:bg-amber-50 text-[#1B133D] font-extrabold rounded-xl text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap group"
+            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white hover:bg-amber-50 text-[#1B133D] font-extrabold rounded-xl text-xs sm:text-sm transition-ui shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap group"
           >
             <span>Practice PYQs</span>
             <span className="text-[#7045D8] group-hover:translate-x-0.5 transition-transform">→</span>
@@ -1445,7 +1445,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               e.preventDefault();
               handleInternalLinkClick("/live-tests");
             }}
-            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm transition-all border border-white/25 active:scale-95 flex items-center justify-center whitespace-nowrap"
+            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm transition-ui border border-white/25 active:scale-95 flex items-center justify-center whitespace-nowrap"
           >
             Live Tests
           </a>
@@ -1522,7 +1522,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#16102B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#2A204C]">
           <div className="h-[3px] bg-slate-100 dark:bg-[#261E47] w-full">
             <div
-              className="h-full bg-gradient-to-r from-[#7045D8] to-amber-500 dark:from-[#A78BFA] dark:to-amber-400 transition-all duration-150"
+              className="h-full bg-gradient-to-r from-[#7045D8] to-amber-500 dark:from-[#A78BFA] dark:to-amber-400 transition-ui duration-150"
               style={{ width: `${readingProgress}%` }}
             />
           </div>
@@ -2249,7 +2249,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 ${
                     selectedCategory === cat
                       ? "bg-[#7045D8] text-white shadow-xs"
                       : "bg-[#F8FAFC] dark:bg-[#110C22] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
@@ -2359,7 +2359,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <div
                 key={article.id}
                 onClick={() => handleSelectArticle(article.slug)}
-                className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 group"
+                className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-4 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 hover:-translate-y-0.5 hover:shadow-md transition-ui duration-200 cursor-pointer flex flex-col justify-between space-y-3 group"
               >
                 <div className="space-y-3">
                   {article.coverImageUrl ? (

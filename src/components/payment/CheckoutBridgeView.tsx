@@ -100,7 +100,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={handleRetry}
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7045D8] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
+                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7045D8] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>पुनः प्रयास करें</span>
@@ -108,7 +108,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-white/10"
               >
                 <Home className="w-4 h-4" />
                 <span>होम पेज पर जाएं</span>

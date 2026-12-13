@@ -217,7 +217,7 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.96 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className={`pointer-events-auto w-[92%] sm:w-auto sm:min-w-[320px] sm:max-w-md min-h-[48px] max-h-[58px] rounded-[12px] p-[10px] shadow-lg backdrop-blur-md border flex items-center justify-between gap-2.5 transition-all select-none ${
+      className={`pointer-events-auto w-[92%] sm:w-auto sm:min-w-[320px] sm:max-w-md min-h-[48px] max-h-[58px] rounded-[12px] p-[10px] shadow-lg backdrop-blur-md border flex items-center justify-between gap-2.5 transition-ui select-none ${
         isDelete
           ? "bg-[#1f0b11]/95 text-white border-rose-500/40 shadow-rose-950/30"
           : isError

@@ -822,7 +822,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             <button
               onClick={handleDismiss}
               disabled={isBusy}
-              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-[#241D48] dark:hover:bg-[#31275E] dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer disabled:opacity-40"
+              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-[#241D48] dark:hover:bg-[#31275E] dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer disabled:opacity-40"
               aria-label="Close"
             >
               <X size={18} />
@@ -1173,7 +1173,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       <button
                         type="button"
                         onClick={handleVerifyPayment}
-                        className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                        className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Verify Payment Status</span>
@@ -1186,7 +1186,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                             await openCashfreeCheckoutUrl(lastCheckoutUrl);
                             window.setTimeout(() => setIsOpeningGateway(false), 80);
                           }}
-                          className="w-full py-2.5 px-3 rounded-xl bg-purple-100/70 hover:bg-purple-200/80 border border-purple-200 text-purple-900 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                          className="w-full py-2.5 px-3 rounded-xl bg-purple-100/70 hover:bg-purple-200/80 border border-purple-200 text-purple-900 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Reopen Payment Gateway</span>
@@ -1278,7 +1278,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                 type="button"
                                 onClick={handleApplyCoupon}
                                 disabled={isCheckingCoupon || !couponInput.trim()}
-                                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs disabled:opacity-50 transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
+                                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer flex items-center gap-1.5 shrink-0"
                               >
                                 {isCheckingCoupon ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1302,7 +1302,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       data-testid="premium-unlock-cta"
                       onClick={handlePrimaryAction}
                       disabled={isBusy || isAlreadyActiveAndLocked}
-                      className="w-full min-h-[52px] py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-[#A78BFA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full min-h-[52px] py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-ui shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-[#A78BFA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isBusy ? (
                         <>
@@ -1437,7 +1437,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   data-testid="premium-submit-utr-btn"
                   onClick={handleSubmitUtr}
                   disabled={isBusy || utr.trim().length < 6}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 hover:brightness-110 text-white font-extrabold text-xs tracking-wide transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 hover:brightness-110 text-white font-extrabold text-xs tracking-wide transition-ui cursor-pointer disabled:opacity-50"
                 >
                   Submit UTR
                 </button>

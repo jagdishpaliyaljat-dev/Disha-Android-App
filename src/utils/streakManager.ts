@@ -192,7 +192,7 @@ export function getOptionMicroDelightStyles({
   }
 
   return {
-    cardClass: "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/40 dark:hover:border-[#7045D8]/40 transition-all",
+    cardClass: "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/40 dark:hover:border-[#7045D8]/40 transition-ui",
     labelClass: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400",
     textClass: "text-slate-900 dark:text-white font-bold",
     hasRippleGlow: false,

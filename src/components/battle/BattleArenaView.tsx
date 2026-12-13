@@ -156,7 +156,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             return (
               <div
                 key={player.id}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs whitespace-nowrap transition-all duration-200 border shrink-0 ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs whitespace-nowrap transition-ui duration-200 border shrink-0 ${
                   isMe
                     ? "bg-amber-400 text-slate-950 border-amber-300 font-black shadow-md shadow-amber-500/20 ring-2 ring-amber-400/30"
                     : "bg-white/10 backdrop-blur-md border-white/15 text-white/95 font-semibold"
@@ -208,7 +208,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
         {/* Sleek Gradient Progress Bar */}
         <div className="w-full bg-black/25 dark:bg-black/40 h-1.5 rounded-full mt-2 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-amber-400 via-[#A78BFA] to-white rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+            className="h-full bg-gradient-to-r from-amber-400 via-[#A78BFA] to-white rounded-full transition-ui duration-300 shadow-[0_0_10px_rgba(245,158,11,0.5)]"
             style={{
               width: `${((questionIndex + 1) / totalQuestions) * 100}%`,
             }}
@@ -241,7 +241,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
                   strokeLinecap="round"
-                  className="transition-all duration-300"
+                  className="transition-ui duration-300"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center select-none">
@@ -350,10 +350,10 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   triggerHaptic("light");
                   onSelectOption(idx);
                 }}
-                className={`w-full min-h-[58px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all duration-200 text-left cursor-pointer active:scale-[0.98] relative overflow-hidden ${cardStyles}`}
+                className={`w-full min-h-[58px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-ui duration-200 text-left cursor-pointer active:scale-[0.98] relative overflow-hidden ${cardStyles}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0 mr-2">
-                  <span className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center font-mono font-black text-xs sm:text-sm transition-all ${badgeStyles}`}>
+                  <span className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center font-mono font-black text-xs sm:text-sm transition-ui ${badgeStyles}`}>
                     {OPTION_LETTERS[idx]}
                   </span>
                   <span className="font-hindi text-sm sm:text-base font-bold leading-snug break-words [overflow-wrap:anywhere] flex-1">
@@ -468,7 +468,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 return (
                   <div
                     key={p.id}
-                    className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
+                    className={`flex items-center justify-between p-3 rounded-2xl border transition-ui ${
                       isMe
                         ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-400/60 font-bold ring-2 ring-amber-400/30 shadow-xs"
                         : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"

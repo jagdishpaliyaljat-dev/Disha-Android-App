@@ -297,7 +297,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
           <div className="w-full h-full flex items-center justify-center relative">
             {sanitizedSvg ? (
               <div 
-                className="w-full h-auto max-h-[380px] flex items-center justify-center p-4 sm:p-6 cursor-zoom-in hover:brightness-95 transition-all svg-container overflow-visible [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[350px] [&>svg]:w-auto [&>svg]:mx-auto [&>svg]:overflow-visible"
+                className="w-full h-auto max-h-[380px] flex items-center justify-center p-4 sm:p-6 cursor-zoom-in hover:brightness-95 transition-ui svg-container overflow-visible [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[350px] [&>svg]:w-auto [&>svg]:mx-auto [&>svg]:overflow-visible"
                 onClick={() => setIsZoomed(true)}
                 dangerouslySetInnerHTML={{ __html: sanitizedSvg }}
               />
@@ -309,7 +309,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
                 height={360}
                 loading="lazy"
                 decoding="async"
-                className={`w-full h-auto max-h-[420px] object-contain mx-auto cursor-zoom-in hover:brightness-95 transition-all duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                className={`w-full h-auto max-h-[420px] object-contain mx-auto cursor-zoom-in hover:brightness-95 transition-ui duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
                 onLoad={() => setIsLoading(false)}
                 onError={() => {
                   setHasError(true);
