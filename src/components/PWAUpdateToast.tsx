@@ -17,7 +17,6 @@ const PWAUpdateToastInner: React.FC = () => {
   } = useRegisterSW({
     onRegistered(r) {
       if (import.meta.env.DEV) {
-        console.log('SW Registered (dev cache-first active):', r);
       }
     },
     onRegisterError(error) {

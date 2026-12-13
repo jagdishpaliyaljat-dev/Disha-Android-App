@@ -162,13 +162,11 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
         geminiApiKey: (modeToSave === "personal_keys" && geminiKeyInList?.apiKey) ? geminiKeyInList.apiKey : ""
       };
 
-      console.log("[ApiSettingsModal] Persisting AI settings to LocalStorage:", updatedSettings);
       const stored = loadSettingsFromStorage();
       const merged = { ...stored, ...updatedSettings };
       saveSettingsToStorage(merged);
 
       if (propOnUpdateSettings) {
-        console.log("[ApiSettingsModal] Triggering propOnUpdateSettings callback...");
         await propOnUpdateSettings(updatedSettings);
       }
 

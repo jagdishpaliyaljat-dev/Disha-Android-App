@@ -1356,7 +1356,10 @@ function TopicDetailView({
     };
   }, [progressStore, scopedLocalQuestions]);
 
-  const userProfile = loadUserProfile();
+  // Audit P2: memoize — loadUserProfile() re-parses localStorage on every
+  // render of this view. TopicDetailView mounts fresh per topic open, so a
+  // mount-time snapshot stays correct.
+  const userProfile = React.useMemo(() => loadUserProfile(), []);
   const adminBypass = isAdminProp || isUserAdmin(userProfile);
   const effectivePremiumUser = isPremiumUserProp || Boolean(userProfile?.isPremium);
   const effectiveVipEnabled = vipEnabledProp ?? isVipProgramEnabled();

@@ -1,7 +1,6 @@
 import { parseRawMcqText } from '../questionParser';
 import { MCQ_TEST_SAMPLES } from './mcqParserTestSamples';
 
-console.log('Running MCQ Parser Regression Test Suite...\n');
 let passed = 0;
 let failed = 0;
 const results: { id: string; name: string; status: 'PASS' | 'FAIL'; reason?: string }[] = [];
@@ -50,9 +49,5 @@ for (const sample of MCQ_TEST_SAMPLES) {
   }
 }
 
-console.log('| Test ID | Test Name | Status | Fail Reason |');
-console.log('|---|---|---|---|');
 for (const r of results) {
-  console.log(`| ${r.id} | ${r.name} | ${r.status} | ${r.reason || '-'} |`);
 }
-console.log(`\nSummary: ${passed} PASSED / ${failed} FAILED out of ${MCQ_TEST_SAMPLES.length} total samples.`);

@@ -81,6 +81,17 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
     return localTopicForModal;
   }, [selectedTopicId, chapter, localTopicForModal]);
 
+  const [shareModalConfig, setShareModalConfig] = useState<{ isOpen: boolean; data: ShareData }>({
+    isOpen: false,
+    data: { title: "", url: "" },
+  });
+
+  useBackHandler(showAddTopicModal, () => setShowAddTopicModal(false));
+  useBackHandler(Boolean(localTopicForModal), () => setLocalTopicForModal(null));
+  useBackHandler(shareModalConfig.isOpen, () =>
+    setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
+  );
+
   if (!chapter) {
     return (
       <div className="p-6 text-center">
@@ -109,17 +120,6 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   const wrongInChapter = allChapterQuestions.filter(
     (q) => progressStore && q && q.id && progressStore[q.id]?.status === "wrong"
   ).length;
-
-  const [shareModalConfig, setShareModalConfig] = useState<{ isOpen: boolean; data: ShareData }>({
-    isOpen: false,
-    data: { title: "", url: "" },
-  });
-
-  useBackHandler(showAddTopicModal, () => setShowAddTopicModal(false));
-  useBackHandler(Boolean(localTopicForModal), () => setLocalTopicForModal(null));
-  useBackHandler(shareModalConfig.isOpen, () =>
-    setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
-  );
 
   const handleShareChapter = () => {
     if (!chapter) return;

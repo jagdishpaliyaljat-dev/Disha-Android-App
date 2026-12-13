@@ -2083,7 +2083,7 @@ export async function generateAndDownloadPDF(
 export function openQuestionBankInNewTab(htmlContent: string): void {
   const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const win = window.open(url, "_blank");
+  const win = window.open(url, "_blank", "noopener,noreferrer");
   if (!win) {
     const a = document.createElement("a");
     a.href = url;

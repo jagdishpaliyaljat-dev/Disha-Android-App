@@ -158,6 +158,85 @@ function formatSlugLabel(slug) {
     .join(" ");
 }
 
+// Audit P2: arbitrary /exam/<anything> used to receive a fabricated,
+// indexable 200 page (soft-404 doorway). Only canonical exam landing
+// slugs (the STATIC_ROUTE_SEO presets — same set as sitemap CORE_ROUTES)
+// get the exam fallback; everything else falls through to the handler's
+// real 404 + noindex response.
+const KNOWN_EXAM_SLUGS = new Set([
+  "reet", "ras", "cet", "patwar", "rajasthan-police",
+  "1st-grade-teacher", "2nd-grade-teacher", "high-court-ldc", "vdo-mains",
+]);
+
+const EXAM_SLUG_TERMS = {
+  reet: "REET", ras: "RAS", cet: "CET", patwar: "Patwar", "rajasthan-police": "Police",
+  "1st-grade-teacher": "1st Grade", "2nd-grade-teacher": "2nd Grade", "high-court-ldc": "LDC",
+};
+
+// Non-preset exam slugs (e.g. a newly added exam category) are validated
+// against published PYQ papers: a slug whose search term matches real
+// papers is a genuine exam landing page; no matching papers -> the 404
+// path in the handler. Fail-open on DB errors (never mass-404 on outage).
+async function resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
+  if (!cleanRoute.startsWith("/exam/")) return null;
+  const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "");
+  if (!slug) return null;
+  if (KNOWN_EXAM_SLUGS.has(slug)) return getExamFallbackSeo(cleanRoute);
+  const term = EXAM_SLUG_TERMS[slug] || formatSlugLabel(slug).split(" ")[0];
+  if (!term) return null;
+  try {
+    const enc = encodeURIComponent(term);
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/pyq_papers?select=id&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&limit=1`,
+      {
+        headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
+      }
+    );
+    if (!resp.ok) return getExamFallbackSeo(cleanRoute);
+    const rows = await resp.json().catch(() => null);
+    if (!Array.isArray(rows)) return getExamFallbackSeo(cleanRoute);
+    return rows.length > 0 ? getExamFallbackSeo(cleanRoute) : null;
+  } catch {
+    return getExamFallbackSeo(cleanRoute);
+  }
+}
+
+function slugifySubjectName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// /topics/<subject-slug> is DB-driven (admins add subjects), so validation
+// queries the subjects table — mirroring the news-slug DB check below.
+// Fail-open on DB errors (transient outage must not 404 every topic page
+// for crawlers); fail-closed when the DB answers and the slug is unknown.
+async function resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
+  if (!cleanRoute.startsWith("/topics/")) return null;
+  const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "");
+  if (!slug) return null;
+  if (STATIC_ROUTE_SEO[cleanRoute]) return getTopicFallbackSeo(cleanRoute);
+  try {
+    const resp = await fetch(`${supabaseUrl}/rest/v1/subjects?select=name&limit=200`, {
+      headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+      signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(5000)
+        : undefined,
+    });
+    if (!resp.ok) return getTopicFallbackSeo(cleanRoute);
+    const rows = await resp.json().catch(() => null);
+    if (!Array.isArray(rows)) return getTopicFallbackSeo(cleanRoute);
+    const known = rows.some((r) => slugifySubjectName(r?.name) === slug);
+    return known ? getTopicFallbackSeo(cleanRoute) : null;
+  } catch {
+    return getTopicFallbackSeo(cleanRoute);
+  }
+}
+
 function getTopicFallbackSeo(cleanRoute) {
   if (!cleanRoute.startsWith("/topics/")) return null;
   const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "");
@@ -170,6 +249,9 @@ function getTopicFallbackSeo(cleanRoute) {
 }
 
 function getExamFallbackSeo(cleanRoute) {
+  // Pure formatter — slug VALIDATION lives in resolveExamFallbackSeo
+  // (known preset, or DB papers check) so invented slugs never reach here
+  // from the handler (audit P2 soft-404 fix).
   if (!cleanRoute.startsWith("/exam/")) return null;
   const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "");
   if (!slug) return null;
@@ -730,15 +812,21 @@ export default async function handler(req, res) {
     const rawRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
     const cleanRoute = rawRoute.length > 1 ? rawRoute.replace(/\/+$/, "") : "/";
     const matchedStatic = STATIC_ROUTE_SEO[cleanRoute];
-    const matchedTopic = getTopicFallbackSeo(cleanRoute) || getExamFallbackSeo(cleanRoute);
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
+    // Audit P2: topic/exam fallbacks are validated (known exam slugs only;
+    // topic slugs checked against preset topics + live subjects table) so
+    // invented slugs get the real 404 + noindex below instead of a
+    // fabricated indexable 200.
+    const matchedTopic =
+      (await resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
+      (await resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey));
     const isKnownRoute = Boolean(matchedStatic || matchedTopic);
     const seo = matchedStatic || matchedTopic || {
       title: "Page Not Found — DishaPYQ",
       description: DEFAULT_DESC,
     };
     const canonicalUrl = `${SITE_URL}${cleanRoute === "/" ? "/" : cleanRoute}`;
-    const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
-    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
     const extraBodyHtml = cleanRoute === "/"
       ? renderHomeExtraHtml()
       : isKnownRoute

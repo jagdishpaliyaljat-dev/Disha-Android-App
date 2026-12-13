@@ -2,7 +2,7 @@ import * as React from "react";
 import { Capacitor } from "@capacitor/core";
 import { ChevronRight, X, ArrowRight } from "lucide-react";
 import { getExamLandingMeta, getTopicLandingMeta, SeoLandingMeta } from "../../utils/routeSeoConfig";
-import { navigateInApp } from "../../utils/routeNavigation";
+import { navigateInApp, safeDecodeURIComponent } from "../../utils/routeNavigation";
 
 interface LandingInfo {
   slug: string;
@@ -14,13 +14,13 @@ function resolveLandingFromUrl(): LandingInfo | null {
   const cleanPath = window.location.pathname.replace(/\/+$/, "");
   const examMatch = cleanPath.match(/^\/exam\/([^/]+)$/i);
   if (examMatch) {
-    const slug = decodeURIComponent(examMatch[1]);
+    const slug = safeDecodeURIComponent(examMatch[1]);
     const meta = getExamLandingMeta(slug);
     return meta ? { slug, meta } : null;
   }
   const topicMatch = cleanPath.match(/^\/topics\/([^/]+)$/i);
   if (topicMatch) {
-    const slug = decodeURIComponent(topicMatch[1]);
+    const slug = safeDecodeURIComponent(topicMatch[1]);
     const meta = getTopicLandingMeta(slug);
     return meta ? { slug, meta } : null;
   }

@@ -14,8 +14,8 @@ jobs:
           RECONCILE_SECRET: ${{ secrets.RECONCILE_SECRET }}
         run: |
           if [ -z "$RECONCILE_SECRET" ]; then
-            echo "::warning::RECONCILE_SECRET is not set in GitHub Repository Secrets. Add it under Settings -> Secrets and variables -> Actions."
-            exit 0
+            echo "::error::RECONCILE_SECRET is not set in GitHub Repository Secrets. Add it under Settings -> Secrets and variables -> Actions. Failing loudly instead of silently passing (audit P2)."
+            exit 1
           fi
 
           response=$(curl -sS -w "\n%{http_code}" -X POST \

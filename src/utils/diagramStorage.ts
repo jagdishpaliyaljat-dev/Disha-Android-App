@@ -8,7 +8,6 @@
  * @returns A data URL or string representation safe for inline storage.
  */
 export async function uploadDiagramToStorage(file: File | Blob, fileName: string): Promise<string> {
-  console.log(`[MCQ Import] [Step: Image] Storing diagram "${fileName}" inline as data URL...`);
   return new Promise<string>((resolve) => {
     let timer: any;
     try {

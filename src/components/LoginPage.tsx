@@ -47,28 +47,9 @@ interface LoginPageProps {
 type AuthMode = "signin" | "signup" | "reset" | "update-password";
 type ActiveAuthAction = "email" | null;
 
-const LAST_LOGIN_EMAIL_KEY = "disha_last_login_email";
-
-function readLastLoginEmail(): string {
-  try {
-    if (typeof window === "undefined") return "";
-    return formatIdentifierForDisplay(window.localStorage?.getItem(LAST_LOGIN_EMAIL_KEY) || "");
-  } catch {
-    return "";
-  }
-}
-
-function persistLastLoginEmail(email: string): void {
-  try {
-    if (typeof window === "undefined") return;
-    const clean = email.trim();
-    if (clean) {
-      window.localStorage?.setItem(LAST_LOGIN_EMAIL_KEY, clean);
-    }
-  } catch {
-    // Ignore storage errors in private contexts
-  }
-}
+// Audit P2: the login identifier is no longer persisted in plaintext
+// localStorage (shared-device privacy). The vault-based saved-password
+// autofill below remains the mechanism for remembering credentials.
 
 function isInvalidCredentialsError(message?: string): boolean {
   if (!message) return false;
@@ -89,7 +70,11 @@ export function LoginPage({
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState(() => (initialMode === "update-password" ? "" : readLastLoginEmail()));
+  const [email, setEmail] = useState("");
+  // One-time cleanup of the legacy plaintext identifier key.
+  React.useEffect(() => {
+    try { window.localStorage?.removeItem("disha_last_login_email"); } catch { /* ignore */ }
+  }, []);
   const [secondaryContact, setSecondaryContact] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -97,7 +82,6 @@ export function LoginPage({
   const [activeAction, setActiveAction] = useState<ActiveAuthAction>(null);
   const activeActionRef = React.useRef<ActiveAuthAction>(null);
   const fullNameInputRef = React.useRef<HTMLInputElement | null>(null);
-  const autoSwitchedFromSignInRef = React.useRef(false);
   const didAttemptSavedPasswordRef = React.useRef(false);
   const userEditedRef = React.useRef(false);
   const setActionState = (next: ActiveAuthAction) => {
@@ -141,7 +125,6 @@ export function LoginPage({
         : formatIdentifierForDisplay(saved.email);
       setEmail(displayIdentifier);
       setPassword(saved.password);
-      persistLastLoginEmail(displayIdentifier);
       setConfigNotice(null);
       setSuccessNotice("Signing in with saved credentials...");
       setActionState("email");
@@ -187,7 +170,6 @@ export function LoginPage({
   const switchMode = (nextMode: AuthMode) => {
     if (activeActionRef.current !== null) return;
     userEditedRef.current = true;
-    autoSwitchedFromSignInRef.current = false;
     setAuthMode(nextMode);
     setSecondaryContact("");
     setConfigNotice(null);
@@ -436,22 +418,21 @@ export function LoginPage({
         }
 
         if (error) {
+          // Audit P2: do NOT auto-switch to signup on invalid credentials.
+          // Supabase deliberately returns the same error for wrong-password
+          // and unknown-account, so auto-switching confused returning users
+          // into duplicate signups. Stay on sign-in with a clear message;
+          // the Sign-up toggle right there handles genuine new users.
           if (isInvalidCredentialsError(error.message)) {
-            autoSwitchedFromSignInRef.current = true;
-            setAuthMode("signup");
-            setConfigNotice(null);
-            setSuccessNotice("New account? Enter your full name below to continue.");
-            setActionState(null);
-            setTimeout(() => fullNameInputRef.current?.focus(), 0);
-            return;
+            setConfigNotice("Incorrect email/mobile or password. If you don't have an account yet, switch to Sign up below.");
+          } else {
+            setConfigNotice(error.message || "Invalid credentials.");
           }
-          setConfigNotice(error.message || "Invalid credentials.");
           setActionState(null);
           return;
         }
 
         if (data?.session?.user) {
-          persistLastLoginEmail(displayIdentifier);
           setSuccessNotice("Login successful! Welcome back.");
           const vaultEmail =
             handledByUnifiedEdge && data.session.user.email ? data.session.user.email : authEmail;
@@ -466,8 +447,6 @@ export function LoginPage({
       }
 
       if (authMode === "signup") {
-        const wasAutoSwitched = autoSwitchedFromSignInRef.current;
-        autoSwitchedFromSignInRef.current = false;
         const redirectTo = getOAuthRedirectUrl();
         const userMetadata: Record<string, string> = {};
         if (trimmedName) userMetadata.full_name = trimmedName;
@@ -488,7 +467,10 @@ export function LoginPage({
             : "This email is already registered. Check your password or tap Forgot password?";
 
         if (error) {
-          if (wasAutoSwitched && isExistingAccountError(error.message)) {
+          if (isExistingAccountError(error.message)) {
+            // Already-registered identifier: send them back to sign-in with
+            // a clear next step (applies whether they got here manually or
+            // via the obfuscated-existing-user path below).
             setAuthMode("signin");
             setConfigNotice(existingMsg);
           } else {
@@ -512,7 +494,6 @@ export function LoginPage({
         }
 
         if (data?.session?.user) {
-          persistLastLoginEmail(displayIdentifier);
           setSuccessNotice("Account created! Welcome to DISHA PYQ.");
           void saveNativeOrWebPassword(authEmail, password, trimmedName || undefined).catch(() => {});
           await syncProfileFromSession(data.session, "email", true, trimmedName);
@@ -520,7 +501,6 @@ export function LoginPage({
         }
 
         if (data?.user) {
-          persistLastLoginEmail(displayIdentifier);
           void saveNativeOrWebPassword(authEmail, password, trimmedName || undefined);
           setSuccessNotice("Account created! Please check your email to verify your address.");
           setActionState(null);

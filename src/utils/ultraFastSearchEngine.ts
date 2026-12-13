@@ -78,6 +78,12 @@ class UltraFastSearchEngine {
     if (this.isIndexingInProgress) return;
     this.isIndexingInProgress = true;
 
+    // Audit P1-13: failed sources must NOT mark the index ready. Previously
+    // every cursor error resolved silently and isIndexReady was set true
+    // unconditionally — one failed first build left search permanently
+    // empty for the session (the modal only rebuilds when !isReady()).
+    let failedStores = 0;
+
     try {
       this.invertedIndex.clear();
       this.records.clear();
@@ -104,8 +110,9 @@ class UltraFastSearchEngine {
                 resolve();
               }
             };
-            request.onerror = () => resolve();
+            request.onerror = () => { failedStores++; resolve(); };
           } catch {
+            failedStores++;
             resolve();
           }
         });
@@ -129,8 +136,9 @@ class UltraFastSearchEngine {
                 resolve();
               }
             };
-            request.onerror = () => resolve();
+            request.onerror = () => { failedStores++; resolve(); };
           } catch {
+            failedStores++;
             resolve();
           }
         });
@@ -154,11 +162,17 @@ class UltraFastSearchEngine {
                 resolve();
               }
             };
-            request.onerror = () => resolve();
+            request.onerror = () => { failedStores++; resolve(); };
           } catch {
+            failedStores++;
             resolve();
           }
         });
+      } else {
+        // IndexedDB unavailable — step 2 below still indexes the local
+        // questions store, but the index is partial: do not mark ready so
+        // the next search-open retries the full build.
+        failedStores++;
       }
 
       // 2. Also index custom user questions and cloud cached store
@@ -174,10 +188,18 @@ class UltraFastSearchEngine {
           }
         }
       } catch (err) {
+        failedStores++;
         console.warn("Could not index custom questions:", err);
       }
 
-      this.isIndexReady = true;
+      // Only a complete build counts as ready (audit P1-13). An empty but
+      // error-free build (no data stored yet) IS ready — nothing to retry.
+      this.isIndexReady = failedStores === 0;
+      if (!this.isIndexReady) {
+        console.warn(
+          `Search index build incomplete (${failedStores} source(s) failed); will retry on next open. Indexed ${this.records.size} record(s) so far.`
+        );
+      }
     } finally {
       this.isIndexingInProgress = false;
     }

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "motion/react";
 import { staggerItemCapped, pressSpring } from "../utils/motionPresets";
 import { AppNotification, ActiveTab, MCQSession } from "../types";
@@ -63,6 +63,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settings, setSettings] = useState<NotificationSettings>(() => loadNotificationSettings());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
   const [pushPermission, setPushPermission] = useState<string>(() => getNotificationPermission());
   const [isTestingPush, setIsTestingPush] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -117,7 +121,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 2800);
+    // Audit P2: clear any pending timer so rapid toasts don't cut each
+    // other off early, and never set state after unmount.
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 2800);
   };
 
   // Filtered notifications

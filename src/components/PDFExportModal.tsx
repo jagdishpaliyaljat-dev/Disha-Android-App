@@ -107,6 +107,25 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   const [selectedPYQId, setSelectedPYQId] = useState<string>(pyqPapers[0]?.id || "");
   const [selectedTestId, setSelectedTestId] = useState<string>(liveTests[0]?.id || "");
 
+  // Audit P1-14: papers/tests load asynchronously, but the selections above
+  // initialise from the (empty) initial arrays — so PYQ/mock exports started
+  // with an empty selection until the user manually re-picked. Keep the
+  // selection synced: auto-select the first item when data arrives, and
+  // fall back to the first item if the current selection no longer exists.
+  useEffect(() => {
+    if (pyqPapers.length === 0) return;
+    if (!selectedPYQId || !pyqPapers.some((p) => p.id === selectedPYQId)) {
+      setSelectedPYQId(pyqPapers[0].id);
+    }
+  }, [pyqPapers, selectedPYQId]);
+
+  useEffect(() => {
+    if (liveTests.length === 0) return;
+    if (!selectedTestId || !liveTests.some((t) => t.id === selectedTestId)) {
+      setSelectedTestId(liveTests[0].id);
+    }
+  }, [liveTests, selectedTestId]);
+
   const filterType: "all" | "wrong" | "bookmarked" =
     contentType === "wrong_practice" || contentType === "wrong_review"
       ? "wrong"

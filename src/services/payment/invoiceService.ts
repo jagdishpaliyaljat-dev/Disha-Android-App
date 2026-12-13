@@ -215,6 +215,9 @@ export function printInvoice(inv: InvoiceRecord): void {
     alert("Please allow pop-ups to print this invoice.");
     return;
   }
+  // Sever the opener while keeping the handle we need for document.write
+  // (the "noopener" window feature would null the handle in Chrome).
+  try { printWindow.opener = null; } catch { /* noopener-equivalent best effort */ }
   printWindow.document.open();
   printWindow.document.write(html);
   printWindow.document.close();

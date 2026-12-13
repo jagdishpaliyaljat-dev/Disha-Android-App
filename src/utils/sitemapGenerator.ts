@@ -1,6 +1,6 @@
 import { NewsArticle } from "../types";
 import { getLocalArticles, getDeletedArticleIds } from "./articleStorage";
-import { apiFetch } from "./api";
+// NOTE: no server POST for sitemaps — see updateSitemapFileOnServer below.
 
 export interface SitemapUrlEntry {
   loc: string;
@@ -73,7 +73,11 @@ export function buildSitemapXml(entries: SitemapUrlEntry[]): string {
     const loc = `    <loc>${escapeXml(e.loc)}</loc>`;
     const lastmod = e.lastmod ? `\n    <lastmod>${escapeXml(e.lastmod)}</lastmod>` : "";
     const changefreq = e.changefreq ? `\n    <changefreq>${e.changefreq}</changefreq>` : "";
-    const priority = e.priority !== undefined ? `\n    <priority>${e.priority.toFixed(1)}</priority>` : "";
+    // Preserve two-decimal priorities (0.85) instead of rounding via toFixed(1).
+    const priority =
+      e.priority !== undefined
+        ? `\n    <priority>${e.priority.toFixed(2).replace(/0$/, "")}</priority>`
+        : "";
     return `  <url>\n${loc}${lastmod}${changefreq}${priority}\n  </url>`;
   });
 
@@ -105,7 +109,7 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       loc: `${CANONICAL_SITE_URL}/topics`,
       lastmod: today,
       changefreq: "weekly",
-      priority: 0.8,
+      priority: 0.9,
     },
     {
       loc: `${CANONICAL_SITE_URL}/pyq-vault`,
@@ -191,25 +195,25 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       loc: `${CANONICAL_SITE_URL}/topics/rajasthan-history`,
       lastmod: today,
       changefreq: "weekly",
-      priority: 0.9,
+      priority: 0.85,
     },
     {
       loc: `${CANONICAL_SITE_URL}/topics/rajasthan-geography`,
       lastmod: today,
       changefreq: "weekly",
-      priority: 0.9,
+      priority: 0.85,
     },
     {
       loc: `${CANONICAL_SITE_URL}/topics/rajasthan-art-culture`,
       lastmod: today,
       changefreq: "weekly",
-      priority: 0.9,
+      priority: 0.85,
     },
     {
       loc: `${CANONICAL_SITE_URL}/topics/rajasthan-polity`,
       lastmod: today,
       changefreq: "weekly",
-      priority: 0.8,
+      priority: 0.85,
     },
     {
       loc: `${CANONICAL_SITE_URL}/topics/rajasthan-economy`,
@@ -338,7 +342,16 @@ export async function generateSitemapFromDatabase(): Promise<SitemapGenerationRe
 }
 
 /**
- * Calls the backend API endpoint to update the physical sitemap.xml file on the server.
+ * Refreshes the sitemap after article changes.
+ *
+ * Audit P2 fix: this previously POSTed to `/api/sitemap/generate`, an
+ * endpoint that does not exist (only `/api/sitemap` GET does, via the
+ * Vercel rewrite) — every call silently failed through the SPA catch-all.
+ * The live sitemap is DYNAMIC (api/sitemap.js regenerates it from Supabase
+ * with edge caching), so there is no physical file to update on the
+ * server. The honest behaviour is to (re)generate the XML locally from
+ * the same sources and return it; search engines pick up changes from
+ * the dynamic endpoint automatically.
  */
 export async function updateSitemapFileOnServer(): Promise<{
   success: boolean;
@@ -348,30 +361,18 @@ export async function updateSitemapFileOnServer(): Promise<{
   draftsExcluded?: number;
 }> {
   try {
-    const res = await apiFetch("/api/sitemap/generate", {
-      method: "POST",
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        success: data.success ?? true,
-        message: data.message || "XML Sitemap file updated successfully on server.",
-        xml: data.xml,
-        count: data.count,
-        draftsExcluded: data.draftsExcluded,
-      };
-    } else {
-      const errText = await res.text();
-      return {
-        success: false,
-        message: `Server returned HTTP ${res.status}: ${errText.slice(0, 100)}`,
-      };
-    }
+    const result = await generateSitemapFromDatabase();
+    return {
+      success: true,
+      message: "Sitemap regenerated (served dynamically by /api/sitemap; no server file update needed).",
+      xml: result.xml,
+      count: result.validPublishedArticles,
+      draftsExcluded: result.draftsExcluded,
+    };
   } catch (err: any) {
     return {
       success: false,
-      message: err?.message || "Failed to contact sitemap generation API",
+      message: err?.message || "Failed to generate sitemap",
     };
   }
 }

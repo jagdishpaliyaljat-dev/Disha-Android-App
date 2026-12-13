@@ -31,8 +31,21 @@ jobs:
       - name: Typecheck
         run: pnpm run lint
 
-      - name: Core Regression Tests
-        run: npx vitest run tests/monetization-system.test.ts tests/current-affairs.test.ts tests/webapp-improvements.test.tsx tests/e2e-comprehensive-audit-fixes.test.ts tests/user-panel-e2e-journeys.test.ts tests/admob-pause-sync.test.ts
+      - name: Full Regression Suite (offline)
+        # Audit P2 (2026-12-13): previously only 6 of 152 test files ran in
+        # CI. Now the whole offline suite runs. Excluded files hit the LIVE
+        # Supabase project and are flaky/offline-impossible in CI:
+        #   login-system, phase8* (RLS live verification), final-* (live
+        #   baseline checks), ai-mcq-json-import-spec (one live-commit test;
+        #   its offline import coverage overlaps other import suites here).
+        # Run those locally against a reachable network instead.
+        run: >
+          npx vitest run
+          --exclude "**/login-system.test.ts"
+          --exclude "**/phase8*"
+          --exclude "**/final-*.test.ts"
+          --exclude "**/ai-mcq-json-import-spec.test.ts"
+          --testTimeout=20000
 
       - name: Build project
         run: pnpm run build

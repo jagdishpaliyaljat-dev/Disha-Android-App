@@ -74,6 +74,7 @@ const AdminSyllabusSection = adminSafeLazy<any>(() => import("./admin/AdminSylla
 const AdminNewsSection = adminSafeLazy<any>(() => import("./admin/AdminNewsSectionV2"), "AdminNewsSection");
 const AdminBannerManagementSection = adminSafeLazy<any>(() => import("./admin/AdminBannerManagementSection"), "AdminBannerManagementSection");
 const AdminMessagesSection = adminSafeLazy<any>(() => import("./admin/AdminMessagesSection"), "AdminMessagesSection");
+const AdminCurrentAffairsSection = adminSafeLazy<any>(() => import("./admin/AdminCurrentAffairsSection"), "AdminCurrentAffairsSection");
 const AdminNotificationBroadcastSection = adminSafeLazy<any>(() => import("./admin/AdminNotificationBroadcastSection"), "AdminNotificationBroadcastSection");
 const SmartNotificationHub = adminSafeLazy<any>(() => import("./admin/notifications/SmartNotificationHub"), "SmartNotificationHub");
 const CrashReportsSection = adminSafeLazy<any>(() => import("./admin/CrashReportsSection"), "CrashReportsSection");
@@ -272,7 +273,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabTests, setSubTabTests] = React.useState<"mock" | "battle">(
     initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "mock"
   );
-  const [subTabEditorial, setSubTabEditorial] = React.useState<"news" | "banners" | "directory" | "doubts" | "notifications" | "messages">(
+  const [subTabEditorial, setSubTabEditorial] = React.useState<"news" | "banners" | "directory" | "doubts" | "notifications" | "messages" | "current_affairs">(
     initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as any) : "news"
   );
   const [notifWorkspaceMode, setNotifWorkspaceMode] = React.useState<"smart" | "broadcast">("smart");
@@ -1052,6 +1053,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       doubts: rbacPermissions.canViewSupport,
       notifications: rbacPermissions.canSendBroadcasts,
       messages: rbacPermissions.canViewSupport,
+      current_affairs: rbacPermissions.canViewContent,
     };
     if (!editorialAllowed[subTabEditorial]) {
       const firstAllowed = (Object.keys(editorialAllowed) as Array<typeof subTabEditorial>).find(
@@ -1837,9 +1839,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "editorial" && isActivePillarAllowed && (
               <div className="space-y-4">
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+                <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
                   {[
                     { id: "news", label: "Articles", icon: Newspaper, allowed: rbacPermissions.canViewContent },
+                    { id: "current_affairs", label: "Current Affairs", icon: CalendarClock, allowed: rbacPermissions.canViewContent },
                     { id: "banners", label: "Banners", icon: ImageIcon, allowed: rbacPermissions.canViewContent },
                     { id: "directory", label: "Students", icon: Users, allowed: rbacPermissions.canViewUsers },
                     { id: "doubts", label: "Doubts", icon: HelpCircle, allowed: rbacPermissions.canViewSupport },
@@ -1871,6 +1874,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..." />}>
                   {subTabEditorial === "news" && rbacPermissions.canViewContent && (
                     <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
+                  )}
+                  {subTabEditorial === "current_affairs" && rbacPermissions.canViewContent && (
+                    <AdminCurrentAffairsSection />
                   )}
                   {subTabEditorial === "banners" && rbacPermissions.canViewContent && (
                     <AdminBannerManagementSection />

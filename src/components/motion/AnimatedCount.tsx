@@ -31,7 +31,10 @@ export const AnimatedCount: React.FC<AnimatedCountProps> = ({
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
+      // Clamp below at 0 too: rAF timestamps can precede the performance.now()
+      // start in some WebView/jsdom clocks, otherwise the eased value goes
+      // NEGATIVE and a negative question count flashes on screen (audit P2).
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       const next = Math.round(from + (value - from) * eased);
       displayRef.current = next;

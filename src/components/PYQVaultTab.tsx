@@ -254,6 +254,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       });
     } catch (e) {
       console.error("Failed to start PYQ exam session:", e);
+      showAppToast("Could not start this paper right now. Please check your connection and try again.", "error");
     } finally {
       setFetchingPaperId(null);
     }

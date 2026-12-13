@@ -7,8 +7,6 @@ import {
   Question,
   Chapter,
   Topic,
-  UserQuestionsStore,
-  DailyStudyHistory,
   ActiveTab,
   UserProfile,
   AppBanner,
@@ -121,10 +119,6 @@ interface HomeTabProps {
   subjects?: Subject[];
   questions?: Question[];
   chapters?: Chapter[];
-  questionsStore?: UserQuestionsStore;
-  topicsMap?: Record<string, Topic>;
-  chaptersMap?: Record<string, Chapter>;
-  studyHistory?: DailyStudyHistory;
   userProfile?: UserProfile | null;
   unreadNotificationsCount?: number;
   notifications?: AppNotification[];
@@ -132,14 +126,11 @@ interface HomeTabProps {
   isAuthenticated?: boolean;
   onOpenLogin?: () => void;
   onOpenNotifications?: () => void;
-  onOpenSearch?: () => void;
   onStartSession: (session: MCQSession) => void;
   onNavigateToChapter: (chapterId: string) => void;
   onSelectSubject?: (subjectId: string) => void;
   onShowAddSubject?: () => void;
   onNavigateTab?: (tab: ActiveTab) => void;
-  onOpenPDFExport?: () => void;
-  onOpenFullExam?: () => void;
   onOpenExamAnalyzer?: () => void;
   onOpenApiSettings?: () => void;
   onOpenLiveBattle?: () => void;
@@ -155,7 +146,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   subjects: propSubjects,
   questions = ALL_QUESTIONS,
   chapters = CHAPTERS_DATA,
-  questionsStore,
   userProfile,
   unreadNotificationsCount = 0,
   notifications = [],

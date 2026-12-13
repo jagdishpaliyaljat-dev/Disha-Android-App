@@ -12,13 +12,11 @@ import { ContentLoader } from "./ui/LoadingScreen";
 import { UserAvatar } from "./ui/UserAvatar";
 import { canAccess } from "../services/payment/featureAccessService";
 import { triggerHaptic } from "../utils/audioFeedback";
+import { LeaderboardManagerService } from "../utils/leaderboardManagerService";
 
+// Single source of truth for the week key (local-time formatted — audit P1-7).
 function getStartOfWeekId(): string {
-  const d = new Date();
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  const monday = new Date(d.setDate(diff));
-  return monday.toISOString().split("T")[0];
+  return LeaderboardManagerService.getStartOfWeekId();
 }
 
 export interface WeeklyLeaderboardEntry {
@@ -49,17 +47,55 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
   const fetchLeaderboard = useCallback(() => {
     setLoading(true);
+    // 1) Instant paint from the local cache (offline / previous fetch).
+    let localEntries: WeeklyLeaderboardEntry[] = [];
     try {
       const localKey = `disha2020_weekly_lb_${currentWeekId}`;
       const legacyKey = `quizpro_weekly_lb_${currentWeekId}`;
       const raw = localStorage.getItem(localKey) || localStorage.getItem(legacyKey);
-      const localEntries: WeeklyLeaderboardEntry[] = raw ? JSON.parse(raw) : [];
+      localEntries = raw ? JSON.parse(raw) : [];
       setEntries(localEntries);
     } catch (err) {
-      console.error("Error fetching weekly leaderboard:", err);
-    } finally {
-      setLoading(false);
+      console.error("Error reading local weekly leaderboard:", err);
     }
+
+    // 2) Audit P1-7: fetch the real cross-user board from Supabase
+    // (leaderboard_entries). Previously this component ONLY read
+    // localStorage, so students only ever saw their own device's rows.
+    // Cloud rows win per user; purely-local rows are kept as fallback.
+    return LeaderboardManagerService.fetchWeeklyLeaderboardAsync(currentWeekId)
+      .then((cloudEntries) => {
+        if (!cloudEntries || cloudEntries.length === 0) {
+          setLoading(false);
+          return;
+        }
+        const byUser = new Map<string, WeeklyLeaderboardEntry>();
+        for (const e of localEntries) {
+          if (e?.userId) byUser.set(e.userId, e);
+        }
+        for (const ce of cloudEntries) {
+          if (!ce?.userId) continue;
+          byUser.set(ce.userId, {
+            userId: ce.userId,
+            userName: ce.userName,
+            userPhoto: ce.userPhoto,
+            weekId: ce.weekId,
+            totalAttempted: ce.totalAttempted,
+            totalCorrect: ce.totalCorrect,
+            averageAccuracy: ce.averageAccuracy,
+            totalPoints: ce.totalPoints,
+            updatedAt: ce.updatedAt,
+          });
+        }
+        const merged = Array.from(byUser.values()).sort((a, b) => b.totalPoints - a.totalPoints);
+        setEntries(merged);
+      })
+      .catch((err) => {
+        console.error("Error fetching cloud weekly leaderboard:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, [currentWeekId]);
 
   useEffect(() => {

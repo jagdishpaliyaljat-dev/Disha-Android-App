@@ -15,6 +15,7 @@
     "sync:r2": "node scripts/sync_r2_curriculum.mjs",
     "sync:r2:dry": "DRY_RUN=1 node scripts/sync_r2_curriculum.mjs",
     "lint": "tsc --noEmit",
+    "lint:js": "eslint api/*.js public/sw-push-handler.js",
     "test": "vitest run --fileParallelism=false --testTimeout=15000",
     "app:sync": "cap sync android",
     "app:build": "vite build && cap sync android",

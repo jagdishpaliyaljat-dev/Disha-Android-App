@@ -276,7 +276,7 @@ export async function openCashfreeCheckoutUrl(url: string): Promise<void> {
     } catch (err) {
       console.warn("[Cashfree] Browser.open failed, trying window.open _system:", err);
       if (typeof window !== "undefined") {
-        window.open(url, "_system");
+        window.open(url, "_system", "noopener,noreferrer");
       }
     }
   } else {
@@ -315,7 +315,6 @@ export async function recoverPendingOrder(): Promise<{ success: boolean; orderId
   const pendingId = getPendingOrder();
   if (!pendingId) return { success: false };
 
-  console.log("[Cashfree] Checking pending order on resume/boot:", pendingId);
   try {
     const res = await verifyCashfreeOrder(pendingId);
     if (res.success || res.isPremium) {
@@ -485,7 +484,7 @@ async function launchPlatformCheckout(params: {
     } catch (openErr: any) {
       console.warn("[Cashfree] Browser.open failed, trying _system fallback:", openErr);
       if (typeof window !== "undefined") {
-        window.open(bridgeUrl, "_system");
+        window.open(bridgeUrl, "_system", "noopener,noreferrer");
       }
       return { success: true, orderId, subscriptionId, isAutoPay, checkoutUrl: bridgeUrl };
     }
@@ -604,7 +603,6 @@ export async function initiateCashfreePayment(
           : "सुरक्षित पेमेंट विंडो खोली जा रही है..."
       );
 
-      console.log("[Cashfree] Instant launch via pre-warmed session:", bridgeUrl);
       return await launchPlatformCheckout({
         orderId,
         paymentSessionId,
@@ -673,7 +671,6 @@ export async function initiateCashfreePayment(
       ? getSubscriptionCheckoutBridgeUrl(subscriptionSessionId, subscriptionId, orderId, mode)
       : getCheckoutBridgeUrl(paymentSessionId, orderId, mode);
 
-    console.log("[Cashfree] Launching checkout:", bridgeUrl);
     return await launchPlatformCheckout({
       orderId,
       paymentSessionId,
@@ -901,7 +898,7 @@ export async function resumeCashfreeSubscriptionCheckout(
       return { success: true };
     } catch (err: any) {
       if (typeof window !== "undefined") {
-        window.open(bridgeUrl, "_system");
+        window.open(bridgeUrl, "_system", "noopener,noreferrer");
         return { success: true };
       }
       return { success: false, error: err?.message || "AutoPay खोला नहीं जा सका" };

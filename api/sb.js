@@ -24,6 +24,51 @@ const FORWARD_REQ_HEADERS = [
   'x-upsert',
 ];
 
+// Audit P1-3: this proxy previously forwarded ANY method to ANY sub-path
+// under the Supabase URL with no throttle. Restrict it to the API surfaces
+// the app's failover actually uses (PostgREST, Auth, Storage, Realtime-http
+// and the known Edge Functions), and rate-limit per IP (in-memory per
+// instance — defence in depth; RLS on the upstream still applies).
+const ALLOWED_PROXY_PREFIXES = ['rest/v1/', 'auth/v1/', 'storage/v1/', 'realtime/v1/'];
+const ALLOWED_FUNCTION_NAMES = new Set([
+  'admin-crm-config', 'admin-manage-orders', 'admob-reporting-sync', 'ai-gateway',
+  'cashfree-activate-premium', 'cashfree-reconcile', 'cashfree-subscription',
+  'cashfree-webhook', 'create-cashfree-order', 'delete-account', 'entitlement-guard',
+  'phone-email-login', 'send-fcm-push', 'smart-notification-dispatcher', 'verify-cashfree-order',
+]);
+
+function isAllowedProxyPath(subPath) {
+  if (ALLOWED_PROXY_PREFIXES.some((p) => subPath.startsWith(p))) return true;
+  const fnMatch = /^functions\/v1\/([a-z0-9-]+)/i.exec(subPath);
+  return Boolean(fnMatch && ALLOWED_FUNCTION_NAMES.has(fnMatch[1].toLowerCase()));
+}
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_GLOBAL_MAX = 900; // generous: this proxy carries normal app traffic on ISP-blocked networks
+const RATE_AUTH_MAX = 60; // credential endpoints get a tighter bucket
+const ipHits = new Map();
+
+function isRateLimited(ip, bucket, maxRequests) {
+  const key = `${bucket}:${ip}`;
+  const now = Date.now();
+  const entry = ipHits.get(key);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    ipHits.set(key, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > maxRequests;
+}
+
+function clientIp(req) {
+  const headers = req.headers || {};
+  return (
+    String(headers['cf-connecting-ip'] || '').trim() ||
+    String(headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+    'unknown'
+  );
+}
+
 export default async function handler(req, res) {
   const origin = String(req.headers?.origin || '').trim();
   const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://dishapyq.online';
@@ -40,11 +85,24 @@ export default async function handler(req, res) {
     return res.status(200).send('ok');
   }
 
+  const ip = clientIp(req);
+  if (isRateLimited(ip, 'global', RATE_GLOBAL_MAX)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
+  }
+
   try {
     const rawPath = req.query?.__sbpath;
     const subPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
     if (!subPath || subPath.includes('..')) {
       return res.status(400).json({ error: 'Invalid Supabase proxy path' });
+    }
+    if (!isAllowedProxyPath(subPath)) {
+      return res.status(403).json({ error: 'Proxy path not allowed' });
+    }
+    if (subPath.startsWith('auth/v1/') && isRateLimited(ip, 'auth', RATE_AUTH_MAX)) {
+      res.setHeader('Retry-After', '60');
+      return res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
     }
 
     // The Vercel rewrite (/sb/:path* -> /api/sb?__sbpath=:path*) delivers

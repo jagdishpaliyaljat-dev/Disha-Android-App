@@ -735,7 +735,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');
   });
 
-  test('auto-switches from Sign In to Create Account preserving Email & Password when account does not exist, then completes login with Full Name', async () => {
+  test('stays on Sign In with a clear notice on invalid credentials (no auto-switch), then manual Create Account switch preserves Email & Password and completes signup with Full Name', async () => {
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
       error: { message: 'Invalid login credentials' },
@@ -780,12 +780,22 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 30));
     });
 
-    // Switched cleanly to Create Account with Email & Password preserved and Full Name visible
+    // Audit P2: no auto-switch on invalid credentials (wrong-password and
+    // unknown-account are indistinguishable in Supabase's error). The user
+    // stays on Sign In with a clear notice and switches manually.
+    expect(container.querySelector('#login-fullname')).toBeNull();
+    expect(container.textContent).toContain('Incorrect email/mobile or password');
+    expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('freshuser@disha.test');
+    expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('MyPass123');
+
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
     const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
     expect(fullNameInput).toBeTruthy();
     expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('freshuser@disha.test');
     expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('MyPass123');
-    expect(container.textContent).toContain('New account? Enter your full name below to continue.');
 
     await act(async () => {
       setInputValue(fullNameInput, 'Kiran Rathore');
@@ -812,7 +822,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('switches back to Sign In with clear error when auto-switched signup detects an already registered email', async () => {
+  test('switches back to Sign In with clear error when manual signup detects an already registered email', async () => {
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
       error: { message: 'Invalid login credentials' },
@@ -839,6 +849,11 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 30));
     });
 
+    // No auto-switch: still on Sign In until the user taps Create Account.
+    expect(container.querySelector('#login-fullname')).toBeNull();
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(container.querySelector('#login-fullname')).toBeTruthy();
 
     await act(async () => {
@@ -854,7 +869,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('This email is already registered.');
   });
 
-  test('persists last login email, exposes autofill attributes, and invokes saveNativeOrWebPassword on login', async () => {
+  test('does NOT persist the login identifier in plaintext localStorage, exposes autofill attributes, and invokes saveNativeOrWebPassword on login', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
@@ -879,17 +894,18 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       await new Promise((r) => setTimeout(r, 40));
     });
 
-    expect(window.localStorage.getItem('disha_last_login_email')).toBe('saved@disha.test');
+    // Audit P2: identifier must NOT be stored in plaintext localStorage.
+    expect(window.localStorage.getItem('disha_last_login_email')).toBeNull();
     expect(mockSaveNativeOrWebPassword).toHaveBeenCalledWith('saved@disha.test', 'SavedPass123');
 
-    // Re-mount LoginPage: last email is pre-filled
+    // Re-mount LoginPage: identifier is NOT pre-filled from plaintext storage
     await act(async () => {
       root.unmount();
       root = ReactDOM.createRoot(container);
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
 
-    expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('saved@disha.test');
+    expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('');
   });
 
   test('auto-signs in when Android PasswordVault returns saved credentials on mount', async () => {
@@ -917,7 +933,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('supports 10-digit mobile number sign-in and auto-signup without SMS OTP', async () => {
+  test('supports 10-digit mobile number sign-in and manual signup without SMS OTP (no auto-switch, no plaintext identifier)', async () => {
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
       error: { message: 'Invalid login credentials' },
@@ -967,6 +983,11 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       password: 'MobilePass123',
     });
 
+    // No auto-switch on invalid credentials — manual Create Account tap.
+    expect(container.querySelector('#login-fullname')).toBeNull();
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
     expect(fullNameInput).toBeTruthy();
     await act(async () => {
@@ -987,7 +1008,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         }),
       })
     );
-    expect(window.localStorage.getItem('disha_last_login_email')).toBe('9876543210');
+    expect(window.localStorage.getItem('disha_last_login_email')).toBeNull();
     expect(onLoginSuccessMock).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'mobile-user-1',

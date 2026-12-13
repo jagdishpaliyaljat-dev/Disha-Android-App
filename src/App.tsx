@@ -91,7 +91,7 @@ import {
 import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
-import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab } from './utils/routeNavigation';
+import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab, safeDecodeURIComponent } from './utils/routeNavigation';
 import { getCanonicalOrigin, updateSEOHead, buildQuestionQAPageSchemas } from './utils/seoHelper';
 import { getSEOForRoute, isLegalInfoTab, isPublicWebSEOTab } from './utils/routeSeoConfig';
 import { 
@@ -467,6 +467,45 @@ function AppContent({
     });
   }, [premium.isLoading, premium.isPremium, premium.planId, premium.expiresAt]);
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(() => isProfileAuthenticated(userProfile));
+  // Audit P1-5: the Admin panel must not open on the basis of the locally
+  // stored profile alone (localStorage is forgeable). serverVerifiedAdmin
+  // becomes true only after a LIVE Supabase session whose uid matches the
+  // profile AND whose server-side profile/metadata confirms a staff role.
+  const [serverVerifiedAdmin, setServerVerifiedAdmin] = React.useState<boolean>(false);
+  React.useEffect(() => {
+    let cancelled = false;
+    const profileClaimsAdmin = Boolean(userProfile && isUserAdmin(userProfile));
+    if (!profileClaimsAdmin || !userProfile?.id) {
+      setServerVerifiedAdmin(false);
+      return;
+    }
+    (async () => {
+      try {
+        const { supabase, isSupabaseConfigured } = await import('./lib/supabase');
+        if (!isSupabaseConfigured()) {
+          if (!cancelled) setServerVerifiedAdmin(false);
+          return;
+        }
+        const { data: { user } } = await supabase.auth.getUser();
+        if (cancelled) return;
+        if (!user || user.id !== userProfile.id) {
+          setServerVerifiedAdmin(false);
+          return;
+        }
+        const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
+        const remote: any = await fetchUserProfileFromSupabase(user.id).catch(() => null);
+        if (cancelled) return;
+        const metaIsAdmin =
+          user.app_metadata?.role === 'admin' || user.app_metadata?.role === 'super_admin';
+        setServerVerifiedAdmin(Boolean((remote && isUserAdmin(remote)) || metaIsAdmin));
+      } catch {
+        if (!cancelled) setServerVerifiedAdmin(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userProfile?.id, userProfile?.role, userProfile?.staffRole]);
   const [settings, setSettings] = React.useState<AppSettings>(() => loadSettingsFromStorage());
   const [isAuthReady, setIsAuthReady] = React.useState(false);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
@@ -2273,6 +2312,22 @@ function AppContent({
             console.warn("Immediate profile sync note:", syncErr);
           }
 
+          // Migrate any legacy guest attempts/progress into this account.
+          // Fire-and-forget: migration failure must never block login.
+          // (Audit P0-3: this engine existed but was never called, and its
+          // progress block deleted data without writing it anywhere.)
+          try {
+            const { migrateGuestDataToCloudOnAuth } = await import('./utils/guestManager');
+            const guestMigration = await migrateGuestDataToCloudOnAuth(u.id).catch(() => null);
+            if (guestMigration && guestMigration.migratedProgress > 0) {
+              // Pull the merged guest progress into the in-memory store.
+              // In-memory (newer, current-session) entries win per question.
+              updateProgress((prev) => ({ ...loadProgressFromStorage(), ...prev }));
+            }
+          } catch (guestMigErr) {
+            console.warn("Guest data migration note:", guestMigErr);
+          }
+
           // Restore and merge bookmarks + test attempts from Supabase PostgreSQL
           try {
             const [
@@ -3205,8 +3260,8 @@ function AppContent({
         subjectName: selectedSub,
         chapterTitle: selectedChap,
         articleSlug: selectedArticleSlug,
-        topicSlug: activeTab === "topics" && topicMatch ? decodeURIComponent(topicMatch[1]) : null,
-        examSlug: activeTab === "pyq_vault" && examMatch ? decodeURIComponent(examMatch[1]) : null,
+        topicSlug: activeTab === "topics" && topicMatch ? safeDecodeURIComponent(topicMatch[1]) : null,
+        examSlug: activeTab === "pyq_vault" && examMatch ? safeDecodeURIComponent(examMatch[1]) : null,
       });
 
       // Preserve deep /exam/:slug and /topics/:slug canonicals against localhost/production origin
@@ -3236,7 +3291,7 @@ function AppContent({
     const path = window.location.pathname || '';
     const match = path.match(/^\/question\/([^/]+)\/?$/i);
     const paramQ = new URLSearchParams(window.location.search).get('question');
-    const rawId = match?.[1] ? decodeURIComponent(match[1]) : paramQ ? paramQ.trim() : '';
+    const rawId = match?.[1] ? safeDecodeURIComponent(match[1]) : paramQ ? paramQ.trim() : '';
     if (!rawId) return;
 
     let cancelled = false;
@@ -4032,13 +4087,11 @@ function AppContent({
             subjects={combinedSubjects}
             questions={combinedQuestions}
             chapters={combinedChapters}
-            questionsStore={questionsStore}
             userProfile={userProfile}
             isAuthenticated={isAuthenticated}
             unreadNotificationsCount={unreadNotificationsCount}
             notifications={notifications}
             onOpenNotifications={() => React.startTransition(() => setActiveTab('notifications'))}
-            onOpenSearch={() => setIsGlobalSearchOpen(true)}
             onOpenLogin={() => setIsLoginOpen(true)}
             onStartSession={handleStartSession}
             onNavigateToChapter={(chapId) => {
@@ -4058,22 +4111,6 @@ function AppContent({
             }}
             onShowAddSubject={() => setIsAddSubjectOpen(true)}
             onNavigateTab={(tab) => React.startTransition(() => setActiveTab(tab))}
-            onOpenPDFExport={() => {
-              const access = canAccess('pdf_export', userProfile);
-              if (!access.allowed) {
-                window.dispatchEvent(new CustomEvent('disha_open_premium_modal', { detail: { trigger: 'pdf_export', message: access.message } }));
-                return;
-              }
-              setIsPDFOpen(true);
-            }}
-            onOpenFullExam={() => {
-              const access = canAccess('full_length_tests', userProfile);
-              if (!access.allowed) {
-                window.dispatchEvent(new CustomEvent('disha_open_premium_modal', { detail: { trigger: 'full_length_tests', message: access.message } }));
-                return;
-              }
-              setIsFullExamOpen(true);
-            }}
             onOpenExamAnalyzer={() => {
               const access = canAccess('omr_scanner', userProfile);
               if (!access.allowed) {
@@ -4230,7 +4267,13 @@ function AppContent({
           />
         )}
 
-        {activeTab === 'admin' && isAdmin && (
+        {activeTab === 'admin' && isAdmin && !serverVerifiedAdmin && (
+          <div className="min-h-[50vh] flex items-center justify-center px-4">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Verifying staff access…</p>
+          </div>
+        )}
+
+        {activeTab === 'admin' && isAdmin && serverVerifiedAdmin && (
           <AdminErrorBoundary>
             <AdminTab
               userProfile={userProfile}

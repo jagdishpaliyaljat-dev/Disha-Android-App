@@ -179,13 +179,18 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
           </div>
           <div>
             <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 uppercase tracking-wider flex items-center gap-1.5">
-              <span>Live Leaderboard</span>
-              <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-mono font-bold lowercase">
-                • live
+              {/* Audit P1-7: this per-session board is stored on THIS device
+                  only (no per-test cloud table exists). Previously it was
+                  labelled "Live Leaderboard • live" while only ever showing
+                  same-device localStorage rows — relabelled honestly. The
+                  cross-user ranking is the Weekly Leaderboard (cloud). */}
+              <span>Session Leaderboard</span>
+              <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-500/10 text-slate-600 dark:text-slate-300 border border-slate-500/20 text-[11px] font-mono font-bold lowercase">
+                this device
               </span>
             </h3>
             <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
-              {totalParticipants} Aspirants Participated
+              {totalParticipants} Aspirants Participated • this device
             </p>
           </div>
         </div>

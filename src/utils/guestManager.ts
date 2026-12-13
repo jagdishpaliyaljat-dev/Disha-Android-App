@@ -1,6 +1,7 @@
 import { supabase } from "../lib/supabase";
 import { Attempt, UserProfile } from "../types";
 import { loadUserProfile } from "./userProfileStorage";
+import { loadProgressFromStorage, saveProgressToStorage } from "./storage";
 
 const GUEST_ATTEMPTS_KEY = "disha2020_guest_attempts_v1";
 const LEGACY_GUEST_ATTEMPTS_KEY = "quizpro_guest_attempts_v1";
@@ -121,7 +122,10 @@ export async function migrateGuestDataToCloudOnAuth(userId: string): Promise<{
 
   if (localAttempts.length > 0) {
     try {
-      const rows = localAttempts.slice(0, 50).map((att: any) => ({
+      // Migrate EVERY local attempt (previously sliced to 50, then the rest
+      // was deleted locally — silent data loss). Insert in batches and only
+      // clear the local keys when ALL batches succeeded.
+      const rows = localAttempts.map((att: any) => ({
         user_id: userId,
         topic_id: att.topicId ?? att.topic_id ?? null,
         subject_id: att.subjectId ?? att.subject_id ?? null,
@@ -137,21 +141,62 @@ export async function migrateGuestDataToCloudOnAuth(userId: string): Promise<{
         created_at: att.timestamp || att.attemptedAt || new Date().toISOString(),
       }));
 
-      const { error } = await supabase.from("attempts").insert(rows);
-      if (!error) {
-        migratedAttempts = rows.length;
+      const BATCH_SIZE = 100;
+      let allInserted = true;
+      for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+        const chunk = rows.slice(i, i + BATCH_SIZE);
+        const { error } = await supabase.from("attempts").insert(chunk);
+        if (error) {
+          allInserted = false;
+          console.warn("Guest attempt batch insert failed:", error.message);
+          break;
+        }
+        migratedAttempts += chunk.length;
+      }
+
+      if (allInserted) {
         localStorage.removeItem(GUEST_ATTEMPTS_KEY);
         localStorage.removeItem(LEGACY_GUEST_ATTEMPTS_KEY);
       }
+      // On partial failure the local keys are kept so a later login retries
+      // the remainder. (Already-inserted rows may duplicate on retry — the
+      // attempts table has no guest-idempotency key; losing data is worse
+      // than a rare duplicate on flaky networks.)
     } catch (e) {
       console.warn("Failed to migrate guest attempts to Supabase:", e);
     }
   }
 
-  if (Object.keys(localProgress).length > 0) {
-    migratedProgress = Object.keys(localProgress).length;
-    localStorage.removeItem(GUEST_PROGRESS_KEY);
-    localStorage.removeItem(LEGACY_GUEST_PROGRESS_KEY);
+  const progressKeys = Object.keys(localProgress);
+  if (progressKeys.length > 0) {
+    try {
+      // Merge guest progress into the main progress store (the store the app
+      // actually reads via ProgressContext). Previously this block only
+      // DELETED the guest keys and counted them as "migrated" without ever
+      // writing the data anywhere — silent data loss (audit P0-3).
+      // Newer updatedAt wins per question.
+      const mainStore = loadProgressFromStorage() as Record<string, any>;
+      let applied = 0;
+      for (const qid of progressKeys) {
+        const guestEntry = localProgress[qid] || {};
+        const existing = mainStore[qid];
+        const guestTs = typeof guestEntry.updatedAt === "string" ? guestEntry.updatedAt : "";
+        const existingTs = existing && typeof existing.updatedAt === "string" ? existing.updatedAt : "";
+        if (!existing || guestTs >= existingTs) {
+          mainStore[qid] = { ...(existing || {}), ...guestEntry };
+          applied += 1;
+        }
+      }
+      saveProgressToStorage(mainStore as any);
+      migratedProgress = applied;
+      // Only now that the data is persisted in the main store is it safe to
+      // clear the guest copies.
+      localStorage.removeItem(GUEST_PROGRESS_KEY);
+      localStorage.removeItem(LEGACY_GUEST_PROGRESS_KEY);
+    } catch (e) {
+      console.warn("Failed to migrate guest progress into main store:", e);
+      // Keys intentionally kept — a later login will retry the merge.
+    }
   }
 
   return { migratedAttempts, migratedProgress };

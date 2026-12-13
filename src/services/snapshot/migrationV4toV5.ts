@@ -35,7 +35,6 @@ export async function migrateV4toV5(): Promise<MigrationResult> {
     return { migrated: false, attemptsMigrated: 0, bookmarksMigrated: 0, wrongQuestionsMigrated: 0, testsMigrated: 0, mcqsSeeded: 0 };
   }
 
-  console.log("[MigrationV4toV5] Checking for quizpro-db-v4 legacy database...");
 
   // Try opening v4
   let v4Db: IDBDatabase | null = null;
@@ -55,7 +54,6 @@ export async function migrateV4toV5(): Promise<MigrationResult> {
       req.onerror = () => reject(req.error);
     });
   } catch (err: any) {
-    console.log("[MigrationV4toV5] quizpro-db-v4 not present, skipping legacy migration.");
     v4Db = null;
   }
 
@@ -126,7 +124,6 @@ export async function migrateV4toV5(): Promise<MigrationResult> {
       });
     });
 
-    console.log(`[MigrationV4toV5] Migration complete: ${attemptsMigrated} attempts, ${bookmarksMigrated} bookmarks, ${wrongQuestionsMigrated} wrong questions.`);
 
     return {
       migrated: true,

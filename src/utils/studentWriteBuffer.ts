@@ -902,6 +902,29 @@ export async function commitWeeklyStatsDeltaIdempotent(
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(storageKey, JSON.stringify(updated));
         }
+
+        // Audit P1-7: mirror the committed weekly totals to the cloud
+        // `leaderboard_entries` table so WeeklyLeaderboard is genuinely
+        // cross-user. Fire-and-forget: local stats stay authoritative
+        // offline; RLS rejects rows whose user_id is not the auth uid
+        // (guests), which is fine — they simply stay device-local.
+        void import("./leaderboardManagerService")
+          .then(({ LeaderboardManagerService }) =>
+            LeaderboardManagerService.upsertOwnWeeklyEntry({
+              userId: updated.userId,
+              userName: updated.userName,
+              userPhoto: updated.userPhoto || undefined,
+              weekId: updated.weekId,
+              totalAttempted: updated.totalAttempted,
+              totalCorrect: updated.totalCorrect,
+              averageAccuracy: updated.averageAccuracy,
+              totalPoints: updated.totalPoints,
+              streakDays: 0,
+              updatedAt: updated.updatedAt,
+            })
+          )
+          .catch(() => {});
+
         result = { committed: true, skippedDuplicate: false };
       } catch {
         result = { committed: true, skippedDuplicate: false };

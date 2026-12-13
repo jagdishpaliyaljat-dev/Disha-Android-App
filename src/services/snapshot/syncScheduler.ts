@@ -95,7 +95,6 @@ export class SyncScheduler {
 
       // Check Case 1: First install / No snapshot exists
       if (!meta || !meta.isInitialSnapshotLoaded) {
-        console.log("[SyncScheduler] No active snapshot found. Initiating full initial snapshot download...");
         const manifest = await this.manifestManager.fetchLatestManifest(true);
         const result = await this.snapshotManager.downloadAndApplyFullSnapshot(manifest);
 
@@ -126,12 +125,10 @@ export class SyncScheduler {
       }
 
       // Check Case 3: 24 hours elapsed — Fetch manifest and compare versions
-      console.log("[SyncScheduler] 24 hours elapsed. Checking version manifest for updates...");
       const comparison = await this.manifestManager.compareVersions();
 
       // If versions match: 0 downloads / 0 reads
       if (comparison.isUpToDate) {
-        console.log(`[SyncScheduler] Local snapshot (v${comparison.localVersion}) is up to date.`);
         // Update lastCheckedAt and lastSuccessfulSyncAt
         meta.lastCheckedAt = now;
         meta.lastSuccessfulSyncAt = now;
@@ -146,13 +143,9 @@ export class SyncScheduler {
         };
       }
 
-      // Changed version:
-      console.log(
-        `[SyncScheduler] New version detected: local=v${comparison.localVersion}, cloud=v${comparison.cloudVersion}`
-      );
+      // Changed version detected: local=v${comparison.localVersion} cloud=v${comparison.cloudVersion}
 
       if (comparison.canUseDelta) {
-        console.log(`[SyncScheduler] Applying incremental delta from v${comparison.localVersion} to v${comparison.cloudVersion}...`);
         const deltaResult = await this.snapshotManager.applyIncrementalDeltaOrFallback(
           comparison.cloudManifest,
           comparison.localVersion
@@ -170,7 +163,6 @@ export class SyncScheduler {
           timeTakenMs: Date.now() - startTime
         };
       } else {
-        console.log(`[SyncScheduler] Delta not possible. Downloading full snapshot replacement...`);
         const fullResult = await this.snapshotManager.downloadAndApplyFullSnapshot(comparison.cloudManifest);
 
         if (!fullResult.success) {

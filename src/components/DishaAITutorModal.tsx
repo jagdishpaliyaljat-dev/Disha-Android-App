@@ -714,6 +714,12 @@ ${stepsMarkdown}
         clearInterval(typeTimer);
         typeTimer = null;
       }
+      if (abortController.signal.aborted) {
+        // User pressed Stop: end silently. Any partial streamed text stays
+        // on screen; appending a "generation was stopped" error bubble
+        // (audit P2) only adds noise. The finally block resets loading.
+        return;
+      }
       const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
       const errorMsg: ChatMessage = {
         id: `ai_err_${Date.now()}`,

@@ -237,6 +237,5 @@ export async function scanMcqCollectionDuplicates(
     scannedSources,
   };
 
-  console.log("[McqScanResult]", result);
   return result;
 }

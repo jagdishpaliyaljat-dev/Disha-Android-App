@@ -21,6 +21,8 @@ import {
   fetchLiveTestSubmissions,
 } from "../utils/liveTestStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
+import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
+import { showAppToast } from "../utils/adminToast";
 import {
   ArrowLeft,
   Play,
@@ -55,6 +57,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   onStartSession,
   onNavigateTab,
   onBack,
+  userProfile,
 }) => {
   // Data State
   const [coachings, setCoachings] = useState<Coaching[]>([]);
@@ -152,10 +155,15 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       if (activeSeries.testIds && activeSeries.testIds.length > 0) {
         return activeSeries.testIds.includes(t.id);
       }
+      // Audit P0-1: this previously ended with `|| true`, so EVERY live test
+      // appeared in EVERY series. Match only on exam category / title, and
+      // match nothing when there is no active exam to match against
+      // (String.includes("") is always true — guard against it).
+      const examName = activeExam?.examName?.trim().toLowerCase();
+      if (!examName) return false;
       return (
-        t.examCategory?.toLowerCase() === activeExam?.examName.toLowerCase() ||
-        t.title?.toLowerCase().includes(activeExam?.examName || "") ||
-        true
+        t.examCategory?.toLowerCase() === examName ||
+        t.title?.toLowerCase().includes(examName)
       );
     });
   }, [liveTests, activeSeries, activeExam]);
@@ -163,6 +171,26 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   // Start Live Test session
   const handleStartLiveTest = async (test: LiveTest) => {
     if (fetchingTestId) return;
+
+    // Same VIP gate as LiveTestsTab (audit P0-1: series tests previously
+    // skipped the mock_tests access check entirely).
+    const access = canAccess("mock_tests", userProfile);
+    if (!access.allowed) {
+      triggerHaptic("warning");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("disha_open_premium_modal", {
+            detail: {
+              trigger: "mock_tests",
+              title: "VIP Mock Test Locked",
+              message: access.message || "This mock test is reserved for VIP Pass members.",
+            },
+          })
+        );
+      }
+      return;
+    }
+
     triggerHaptic("light");
     playClickSound();
     setFetchingTestId(test.id);
@@ -203,23 +231,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         }
       }
 
+      // Audit P0-1: previously, when a test had no resolvable questions we
+      // silently filled the session from the category pool / ALL local MCQs
+      // and scored the student on questions that were never in this test.
+      // Now an unresolvable test stops with a clear message instead.
       if (rawQuestions.length === 0) {
-        const { loadUserQuestionsStore } = await import("../utils/questionsStorage");
-        const store = loadUserQuestionsStore();
-        const allStoreQs = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(isCompleteQ);
-        if (allStoreQs.length > 0) {
-          const categoryMatching = allStoreQs.filter(
-            (q: any) => q.examCategory === test.examCategory || q.category === test.examCategory
-          );
-          const pool = categoryMatching.length >= 5 ? categoryMatching : allStoreQs;
-          const targetCount = Math.min(test.questionCount || 25, pool.length);
-          rawQuestions = pool.slice(0, targetCount);
-        }
+        showAppToast("Questions for this test are not available right now. Please try again later.", "error");
+        return;
       }
 
-      if (rawQuestions.length === 0) {
-        const { getAllLocalMCQs } = await import("../utils/localDatabaseEngine");
-        rawQuestions = await getAllLocalMCQs();
+      if (!isUserActivePremium(userProfile)) {
+        const todayStamp = new Date().toISOString().slice(0, 10);
+        await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
       }
 
       const extraQs = rawQuestions.map((q, idx) => ({
@@ -240,12 +263,13 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         isExamSimulation: true,
         timeLimitMinutes: test.durationMinutes || 120,
         marksPerQuestion: test.marksPerQuestion || 2,
-        negativeMarking: test.negativeMarking || 0.66,
+        negativeMarking: test.negativeMarking ?? 0.66,
         extraQuestions: extraQs,
         testId: test.id,
       });
     } catch (e) {
       console.error("Failed to start test series session:", e);
+      showAppToast("Could not start this test right now. Please check your connection and try again.", "error");
     } finally {
       setFetchingTestId(null);
     }

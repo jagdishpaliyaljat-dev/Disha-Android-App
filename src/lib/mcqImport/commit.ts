@@ -195,7 +195,6 @@ export const commitQuestions = async (
     requireCloudSync?: boolean;
   }
 ): Promise<CommitQuestionsResult> => {
-  console.log(`[MCQ Import] Committing ${questions?.length || 0} questions for batch "${batchId}"...`);
 
   if (!questions || questions.length === 0) {
     return {
@@ -440,7 +439,6 @@ export const undoImportBatch = async (batchId: string): Promise<UndoBatchResult>
     };
   }
 
-  console.log(`[MCQ Import] [Undo] Undoing batch ${batchId}...`);
   const userProfile = loadUserProfile();
   const isAdmin =
     isUserAdmin(userProfile) ||

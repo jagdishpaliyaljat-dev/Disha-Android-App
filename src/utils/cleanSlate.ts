@@ -575,7 +575,6 @@ export function ensureCleanSlateOnStartup(): void {
 
     // Mark clean slate version as applied
     localStorage.setItem(CLEAN_SLATE_VERSION_KEY, CURRENT_CLEAN_SLATE_VERSION);
-    console.log("[CleanSlate] 12.0.0 applied successfully: Zero-mock clean slate verified.");
   } catch (e) {
     console.error("[CleanSlate] Startup verification failed:", e);
   }

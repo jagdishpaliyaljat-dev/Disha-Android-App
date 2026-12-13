@@ -49,6 +49,26 @@ const KNOWN_FEATURE_KEYS = new Set([
   "combined_practice_test",
 ]);
 
+
+
+// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
+// start — a defence-in-depth throttle against order/push spam, not a
+// distributed quota. Sibling of the admin-crm-config pattern.
+const rateLimitHits = new Map<string, { start: number; count: number }>();
+function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
+  const ip =
+    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown";
+  const now = Date.now();
+  const entry = rateLimitHits.get(ip);
+  if (!entry || now - entry.start > 60_000) {
+    rateLimitHits.set(ip, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > limitPerMinute;
+}
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req.headers.get("Origin"));
   const json = (body: unknown, status = 200) =>
@@ -58,6 +78,12 @@ Deno.serve(async (req: Request) => {
     });
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (isRateLimitedIp(req, 180)) {
+    return new Response(JSON.stringify({ error: "Too many requests. Please try again shortly." }), {
+      status: 429,
+      headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
+    });
+  }
   if (req.method !== "POST") return json({ allowed: false, error: "Method not allowed" }, 405);
 
   try {

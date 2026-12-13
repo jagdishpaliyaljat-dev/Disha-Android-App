@@ -786,12 +786,10 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
   loadAdMobConfig();
 
   if (isUserExemptFromAds(isProUser, currentConfig)) {
-    console.log('[AdMob] User is exempt or AdMob is disabled globally.');
     return false;
   }
 
   if (!Capacitor.isNativePlatform()) {
-    console.log('[AdMob] Running on web/desktop. Native AdMob calls bypassed gracefully.');
     isInitialized = true;
     return true;
   }
@@ -807,7 +805,6 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
       maxAdContentRating,
     });
     isInitialized = true;
-    console.log('[AdMob] Native Google Mobile Ads SDK initialized successfully.');
     return true;
   } catch (err) {
     console.warn('[AdMob] Failed to initialize native AdMob:', err);
@@ -840,7 +837,6 @@ export async function showBannerAd(
   }
 
   if (!Capacitor.isNativePlatform()) {
-    console.log(`[AdMob Mock] Banner ad displayed on ${screenId} (web preview).`);
     isBannerActive = true;
     currentBannerScreen = screenId;
     incrementDailyAdCount('banner');
@@ -890,7 +886,6 @@ export async function hideBannerAd(force: boolean = false): Promise<void> {
 
   if (!Capacitor.isNativePlatform()) {
     if (isBannerActive) {
-      console.log('[AdMob Mock] Banner ad hidden (web preview).');
     }
     isBannerActive = false;
     currentBannerScreen = null;
@@ -956,7 +951,6 @@ export async function triggerInterstitialAd(
   }
 
   if (!Capacitor.isNativePlatform()) {
-    console.log(`[AdMob Mock] Interstitial ad shown on ${screenId} (${triggerPoint}) (web preview).`);
     lastInterstitialShownAt = Date.now();
     incrementDailyAdCount('interstitial');
     return true;
@@ -1094,7 +1088,6 @@ export async function triggerRewardedAd(
   const rewardAmount = rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
 
   if (!Capacitor.isNativePlatform()) {
-    console.log(`[AdMob Mock] Rewarded video completed (web preview). Awarding ${rewardAmount} of ${rewardType}.`);
     incrementDailyAdCount('rewarded');
     callback(rewardAmount);
     if (userId) {
@@ -1125,7 +1118,6 @@ export async function triggerRewardedAd(
     rewardListener = await AdMob.addListener(
       RewardAdPluginEvents.Rewarded,
       (reward: AdMobRewardItem) => {
-        console.log('[AdMob] Reward event received from native ad:', reward);
         const finalAmount = reward.amount || rewardAmount;
         incrementDailyAdCount('rewarded');
         callback(finalAmount);
@@ -1174,7 +1166,6 @@ export async function showAppOpenAd(isProUser: boolean = false): Promise<boolean
     if (!checkCanShowAppOpen(lastAppOpenShownAt, currentConfig)) return false;
 
     if (!Capacitor.isNativePlatform()) {
-      console.log('[AdMob Mock] App Open ad displayed (web preview).');
       lastAppOpenShownAt = Date.now();
       incrementDailyAdCount('appOpen');
       return true;
@@ -1238,7 +1229,6 @@ export async function triggerPdfDownloadRewardedAd(
  */
 export async function requestUmpConsent(): Promise<{ consentObtained: boolean; status: string }> {
   if (!Capacitor.isNativePlatform()) {
-    console.log('[AdMob Mock] UMP consent dialog completed (web preview).');
     return { consentObtained: true, status: 'OBTAINED' };
   }
 

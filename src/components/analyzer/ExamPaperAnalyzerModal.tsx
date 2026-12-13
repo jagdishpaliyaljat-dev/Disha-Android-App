@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Subject,
@@ -78,6 +78,18 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractionProgress, setExtractionProgress] = useState("");
   const [extractionError, setExtractionError] = useState<string | null>(null);
+  // Audit P1-15: partial extraction warning (some pages failed/empty while
+  // others succeeded). Previously failed pages were silently dropped, so a
+  // 5-page paper could quietly become a 3-page report.
+  const [extractionWarning, setExtractionWarning] = useState<string | null>(null);
+  const extractionCancelledRef = useRef(false);
+
+  // Stop scanning when the analyzer is unmounted mid-extraction.
+  useEffect(() => {
+    return () => {
+      extractionCancelledRef.current = true;
+    };
+  }, []);
   const [isMatching, setIsMatching] = useState(false);
   const [matchingStatusText, setMatchingStatusText] = useState("");
   const [activeMetadata, setActiveMetadata] = useState<ExamMetadata | null>(null);
@@ -102,15 +114,21 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     setActiveMetadata(metadata);
     setIsExtracting(true);
     setExtractionError(null);
+    setExtractionWarning(null);
+    extractionCancelledRef.current = false;
     setExtractionProgress("Initializing AI Exam OCR Engine...");
 
     const allQuestions: ExtractedQuestionDraft[] = [];
+    const failedPages: number[] = [];
+    const emptyPages: number[] = [];
 
     try {
       // Flow A: Multi-page or Single-page Image/PDF Upload
       if (files && files.length > 0) {
         for (let i = 0; i < files.length; i++) {
+          if (extractionCancelledRef.current) break;
           const file = files[i];
+          const pageLabel = file.pageNumber || i + 1;
           setExtractionProgress(
             files.length > 1
               ? `Scanning page ${i + 1} of ${files.length} with AI Vision...`
@@ -136,20 +154,29 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
             return null;
           });
 
-          if (response && response.ok) {
-            const data = await response.json();
-            if (data.requiresApiKey) {
-              setExtractionError(
-                data.error ||
-                  "AI image extraction is temporarily unavailable. Please try again later."
-              );
-              setIsExtracting(false);
-              return;
-            }
+          if (!response || !response.ok) {
+            // Audit P1-15: record the failure instead of silently skipping
+            // this page (the report must tell the user a page is missing).
+            failedPages.push(pageLabel);
+            continue;
+          }
 
-            if (Array.isArray(data.questions) && data.questions.length > 0) {
-              allQuestions.push(...data.questions);
-            }
+          const questionsBeforePage = allQuestions.length;
+          const data = await response.json();
+          if (data.requiresApiKey) {
+            setExtractionError(
+              data.error ||
+                "AI image extraction is temporarily unavailable. Please try again later."
+            );
+            setIsExtracting(false);
+            return;
+          }
+
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            allQuestions.push(...data.questions);
+          }
+          if (allQuestions.length === questionsBeforePage) {
+            emptyPages.push(pageLabel);
           }
         }
       }
@@ -185,6 +212,24 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         }
       }
 
+      // Audit P1-15: build the partial-extraction warning from tracked
+      // per-page outcomes so missing pages are visible in the review step.
+      const partialNotes: string[] = [];
+      if (failedPages.length > 0) {
+        partialNotes.push(`${failedPages.length} page(s) failed to scan (page ${failedPages.join(", ")})`);
+      }
+      if (emptyPages.length > 0) {
+        partialNotes.push(`no readable questions were detected on page(s) ${emptyPages.join(", ")}`);
+      }
+      if (extractionCancelledRef.current) {
+        partialNotes.push("scanning was stopped before every page was processed");
+      }
+      const partialWarning =
+        partialNotes.length > 0
+          ? `Partial extraction: ${partialNotes.join("; ")}. Those pages are NOT included in this report — please re-upload or retry them if needed.`
+          : null;
+      if (partialWarning) setExtractionWarning(partialWarning);
+
       if (allQuestions.length > 0) {
         // Re-number sequentially if duplicates exist
         const normalized = allQuestions.map((q, idx) => ({
@@ -204,10 +249,16 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           responseSnippet: `Extracted ${normalized.length} questions`,
         });
       } else {
+        const failureDetail =
+          failedPages.length > 0
+            ? ` ${failedPages.length} of ${files.length} page(s) failed to scan entirely (server/network error) — please retry those pages.`
+            : emptyPages.length > 0
+              ? ` No readable questions were detected on ${emptyPages.length} page(s).`
+              : "";
         setExtractionError(
-          files && files.length > 0
+          (files && files.length > 0
             ? "Could not detect readable multiple-choice questions from this document/image. Please make sure the paper is sharp, well-lit, upright, or try pasting the questions directly in 'Paste Exam Text'."
-            : "Could not parse multiple-choice questions from the provided text. Please ensure question statements and options (A, B, C, D) are present."
+            : "Could not parse multiple-choice questions from the provided text. Please ensure question statements and options (A, B, C, D) are present.") + failureDetail
         );
       }
     } catch (err: any) {
@@ -510,6 +561,25 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
               <button
                 onClick={() => setExtractionError(null)}
                 className="p-1 rounded-lg text-rose-400 hover:text-rose-600 transition-colors cursor-pointer"
+                title="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Partial Extraction Warning (audit P1-15) */}
+        {extractionWarning && (
+          <div className="mb-4 p-4 rounded-[20px] bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs font-bold text-amber-900 dark:text-amber-200">{extractionWarning}</p>
+            </div>
+            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button
+                onClick={() => setExtractionWarning(null)}
+                className="p-1 rounded-lg text-amber-400 hover:text-amber-600 transition-colors cursor-pointer"
                 title="Dismiss"
               >
                 <X className="w-4 h-4" />

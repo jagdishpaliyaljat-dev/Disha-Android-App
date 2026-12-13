@@ -16,18 +16,35 @@ const ALLOWED_GEMINI_MODELS = new Set([
 ]);
 
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 25;
+// Audit P1-6: previously ONLY a 25/min per-IP limit existed, so any single
+// student could burn the server Gemini/OpenRouter quota up to the IP limit
+// from rotating IPs, while many students behind one hostel NAT IP shared
+// (and exhausted) the same 25/min bucket. Now: a generous per-IP backstop
+// (120/min) plus an authoritative PER-USER quota (30/min) keyed by the
+// verified Supabase user id. Both maps are per-instance (cold-start reset)
+// — defence in depth, matching the ai-gateway pattern.
+const RATE_MAX_REQUESTS = 120;
+const USER_RATE_MAX_REQUESTS = 30;
 const ipHits = new Map();
+const userHits = new Map();
 
-function isRateLimited(ip) {
+function checkBucket(map, key, maxRequests) {
   const now = Date.now();
-  const entry = ipHits.get(ip);
+  const entry = map.get(key);
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
-    ipHits.set(ip, { start: now, count: 1 });
+    map.set(key, { start: now, count: 1 });
     return false;
   }
   entry.count += 1;
-  return entry.count > RATE_MAX_REQUESTS;
+  return entry.count > maxRequests;
+}
+
+function isRateLimited(ip) {
+  return checkBucket(ipHits, ip, RATE_MAX_REQUESTS);
+}
+
+function isUserRateLimited(userKey) {
+  return checkBucket(userHits, userKey, USER_RATE_MAX_REQUESTS);
 }
 
 export default async function handler(req, res) {
@@ -56,6 +73,7 @@ export default async function handler(req, res) {
   if (!supabaseUrl || !supabaseAnonKey) {
     return res.status(503).json({ error: 'Authentication verifier not configured' });
   }
+  let verifiedUserId = '';
   try {
     const authRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
       headers: {
@@ -67,6 +85,8 @@ export default async function handler(req, res) {
     if (!authRes.ok) {
       return res.status(401).json({ error: 'Invalid or expired session token' });
     }
+    const authUser = await authRes.json().catch(() => null);
+    verifiedUserId = typeof authUser?.id === 'string' ? authUser.id : '';
   } catch {
     return res.status(401).json({ error: 'Unable to verify session token' });
   }
@@ -76,6 +96,14 @@ export default async function handler(req, res) {
     .trim();
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ error: 'Too many AI requests. Please wait a minute and retry.' });
+  }
+
+  // Per-user quota (audit P1-6): keyed by the VERIFIED user id from the
+  // auth check above (fallback: token tail, still per-session unique).
+  const userRateKey = verifiedUserId || `tok:${bearerToken.slice(-12)}`;
+  if (isUserRateLimited(userRateKey)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'AI request limit reached for your account. Please wait a minute and retry.' });
   }
 
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();

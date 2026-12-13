@@ -45,7 +45,7 @@ export function isKnownTab(tab: string): tab is ActiveTab {
  * Resolves any browser pathname and query parameters into a structured, validated navigation state.
  * Handles kebab-case URLs, aliases, nested parameters, and gracefully catches invalid paths (404).
  */
-function safeDecodeURIComponent(value: string): string {
+export function safeDecodeURIComponent(value: string): string {
   try {
     return decodeURIComponent(value);
   } catch {
@@ -67,6 +67,10 @@ export function resolvePathToNavigationState(
   let seriesId: string | null = null;
   let isNotFound = false;
 
+  // Segment-boundary prefix match (audit P2): "/pyqXYZ" or "/live-testing"
+  // must 404, not silently resolve to a tab the way bare startsWith did.
+  const isSubPathOf = (prefix: string) => cleanPath === prefix || cleanPath.startsWith(prefix + "/");
+
   // 1. Root & Home
   if (cleanPath === "/" || cleanPath === "/home") {
     tab = "home";
@@ -79,9 +83,9 @@ export function resolvePathToNavigationState(
   }
   // 3. Test Series (supports /test-series, /test_series, /series)
   else if (
-    cleanPath.startsWith("/test-series") ||
-    cleanPath.startsWith("/test_series") ||
-    cleanPath.startsWith("/series")
+    isSubPathOf("/test-series") ||
+    isSubPathOf("/test_series") ||
+    isSubPathOf("/series")
   ) {
     tab = "test_series";
     const parts = cleanPath.split("/").filter(Boolean);
@@ -119,7 +123,9 @@ export function resolvePathToNavigationState(
     cleanPath === "/exam" ||
     cleanPath === "/pyq" ||
     cleanPath === "/pyqs" ||
-    cleanPath.startsWith("/pyq")
+    isSubPathOf("/pyq-vault") ||
+    isSubPathOf("/pyq_vault") ||
+    isSubPathOf("/pyq")
   ) {
     tab = "pyq_vault";
   }
@@ -136,7 +142,10 @@ export function resolvePathToNavigationState(
     cleanPath === "/tests" ||
     cleanPath === "/live" ||
     cleanPath === "/mock-tests" ||
-    cleanPath.startsWith("/live-test")
+    isSubPathOf("/live-tests") ||
+    isSubPathOf("/live_tests") ||
+    isSubPathOf("/live-test") ||
+    isSubPathOf("/mock-tests")
   ) {
     tab = "live_tests";
   }

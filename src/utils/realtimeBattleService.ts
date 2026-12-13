@@ -799,11 +799,15 @@ export function getBattleQuestions(
     pool = [...FALLBACK_BATTLE_QUESTIONS];
   }
 
-  // Ensure enough questions in pool
+  // Ensure enough questions in pool. Audit P2: clones previously got
+  // FAKE suffixed ids (`${id}_c1_0`), so battle progress/attempts were
+  // recorded against question ids that do not exist. Repeat REAL
+  // questions instead (honest repeats; options are re-shuffled per copy
+  // by shuffleQuestionOptions below).
   let cycles = 0;
   while (pool.length < count && pool.length > 0 && cycles < 10) {
     cycles++;
-    const cloned = pool.map((q, idx) => ({ ...q, id: `${q.id}_c${cycles}_${idx}` }));
+    const cloned = pool.map((q) => ({ ...q }));
     pool = [...pool, ...cloned];
   }
 

@@ -6,6 +6,7 @@ import { loadLocalPYQPapers } from "./pyqStorage";
 import { loadLocalLiveTests } from "./liveTestStorage";
 import { fetchArticleBySlug } from "./articleStorage";
 import { fetchQuestionsByTopic } from "./supabaseSyncService";
+import { safeDecodeURIComponent } from "./routeNavigation";
 
 export type ShareContentType =
   | "test"
@@ -51,7 +52,7 @@ export function parseShareUrl(
     const parts = pathname.replace("/share/", "").split("/").filter(Boolean);
     if (parts.length >= 2) {
       const type = parts[0].toLowerCase() as ShareContentType;
-      const id = decodeURIComponent(parts.slice(1).join("/"));
+      const id = safeDecodeURIComponent(parts.slice(1).join("/"));
       if (id && id.trim()) {
         return { type, id: id.trim() };
       }
@@ -64,7 +65,7 @@ export function parseShareUrl(
   );
   if (directMatch) {
     const type = directMatch[1].toLowerCase() as ShareContentType;
-    const id = decodeURIComponent(directMatch[2]);
+    const id = safeDecodeURIComponent(directMatch[2]);
     if (id && id.trim()) {
       return { type, id: id.trim() };
     }

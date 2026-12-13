@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 const HOST = "dishapyq.online";
 const SITE_URL = `https://${HOST}`;
 const INDEXNOW_KEY = "dishapyq-indexnow-2026";
@@ -17,6 +19,21 @@ function isRateLimited(ip) {
   entry.count += 1;
   return entry.count > RATE_MAX_REQUESTS;
 }
+
+function secretMatches(provided, expected) {
+  if (!provided || !expected) return false;
+  const a = Buffer.from(String(provided));
+  const b = Buffer.from(String(expected));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// Staff roles allowed to trigger IndexNow submissions (audit P2: previously
+// ANY authenticated student account was authorized).
+const STAFF_ROLES = new Set([
+  "super_admin", "admin", "sme_teacher", "content_reviewer", "support_agent",
+  "student_support", "finance_manager", "content_manager",
+  "monetization_manager", "analyst", "support", "readonly_analyst",
+]);
 
 function isValidSiteUrl(raw) {
   try {
@@ -38,7 +55,7 @@ export default async function handler(req, res) {
   const authHeader = String(req.headers?.authorization || "").trim();
   const bearerToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
 
-  let authorized = Boolean(adminSecret && providedSecret && providedSecret === adminSecret);
+  let authorized = secretMatches(providedSecret, adminSecret);
   if (!authorized && bearerToken) {
     const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").trim().replace(/\/+$/, "");
     const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
@@ -52,7 +69,31 @@ export default async function handler(req, res) {
           signal: AbortSignal.timeout(5000),
         });
         if (authRes.ok) {
-          authorized = true;
+          const authUser = await authRes.json().catch(() => null);
+          const metaRole = String(authUser?.app_metadata?.role || "").toLowerCase();
+          if (STAFF_ROLES.has(metaRole)) {
+            authorized = true;
+          } else if (authUser?.id) {
+            // Server-side staff-role check against the caller's own profile
+            // row (RLS allows reading your own profile with your JWT).
+            const profRes = await fetch(
+              `${supabaseUrl}/rest/v1/profiles?select=role,staff_role&id=eq.${encodeURIComponent(authUser.id)}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${bearerToken}`,
+                  apikey: supabaseAnonKey,
+                },
+                signal: AbortSignal.timeout(5000),
+              }
+            );
+            if (profRes.ok) {
+              const rows = await profRes.json().catch(() => []);
+              const row = Array.isArray(rows) ? rows[0] : null;
+              const role = String(row?.role || "").toLowerCase();
+              const staffRole = String(row?.staff_role || "").toLowerCase();
+              authorized = STAFF_ROLES.has(role) || STAFF_ROLES.has(staffRole);
+            }
+          }
         }
       } catch {
         // Reject below

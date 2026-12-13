@@ -58,6 +58,7 @@ import {
   triggerHaptic,
 } from "../utils/audioFeedback";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { showAppToast } from "../utils/adminToast";
 
 interface FullExamModalProps {
   isOpen: boolean;
@@ -154,6 +155,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   const timeExpiredTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasSubmittedRef = useRef<boolean>(false);
   const questionStartTimeRef = useRef<number>(Date.now());
+  const prevViewedQuestionRef = useRef<string | null>(null);
 
   // Questions Map lookup
   const questionsMap = useMemo(() => {
@@ -251,24 +253,37 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     };
   }, [screen, exitWarningModal, onClose]);
 
-  // Per-question timer start tracking
+  // Per-question timer tracking.
+  // Audit P1-9: questionStartTimeRef was reset on every question change but
+  // the elapsed time was NEVER accumulated into timeSpentSeconds — every
+  // question was recorded as a fabricated 25s at submit. Now, leaving a
+  // question banks its elapsed seconds into that question's state (covers
+  // Next/Previous AND palette jumps, which all funnel through currentIdx).
   useEffect(() => {
-    if (screen === "active-exam") {
-      questionStartTimeRef.current = Date.now();
-      // Mark visited
-      const currentQId = activeQuestionIds[currentIdx];
-      if (currentQId) {
-        setQuestionStates((prev) => ({
-          ...prev,
-          [currentQId]: {
-            selectedIndex: prev[currentQId]?.selectedIndex ?? null,
-            isMarkedForReview: prev[currentQId]?.isMarkedForReview ?? false,
-            isVisited: true,
-            timeSpentSeconds: prev[currentQId]?.timeSpentSeconds ?? 0,
-          },
-        }));
+    if (screen !== "active-exam") return;
+    const now = Date.now();
+    const currentQId = activeQuestionIds[currentIdx];
+    const prevQId = prevViewedQuestionRef.current;
+    const elapsedSecs = Math.max(0, Math.round((now - questionStartTimeRef.current) / 1000));
+    questionStartTimeRef.current = now;
+    prevViewedQuestionRef.current = currentQId || null;
+    if (!currentQId) return;
+    setQuestionStates((prev) => {
+      const next = { ...prev };
+      if (prevQId && prevQId !== currentQId && next[prevQId] && elapsedSecs > 0) {
+        next[prevQId] = {
+          ...next[prevQId],
+          timeSpentSeconds: (next[prevQId].timeSpentSeconds || 0) + elapsedSecs,
+        };
       }
-    }
+      next[currentQId] = {
+        selectedIndex: prev[currentQId]?.selectedIndex ?? null,
+        isMarkedForReview: prev[currentQId]?.isMarkedForReview ?? false,
+        isVisited: true,
+        timeSpentSeconds: prev[currentQId]?.timeSpentSeconds ?? 0,
+      };
+      return next;
+    });
   }, [currentIdx, screen, activeQuestionIds]);
 
   // Format Time display: always HH:MM:SS format
@@ -302,7 +317,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       targetCount: targetQuestionCount,
     });
 
-    if (selectedQuestionIds.length === 0) return;
+    if (selectedQuestionIds.length === 0) {
+      // Audit P1-9: previously a silent return — the button appeared dead.
+      showAppToast("No questions are available for a full-length mock right now. Please try again later.", "error");
+      return;
+    }
 
     trackFeatureUsage("full_length_tests", userProfile?.id).catch(() => {});
 
@@ -412,11 +431,28 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       timeExpiredTimerRef.current = null;
     }
 
+    // Bank the final question's elapsed segment before scoring (audit P1-9):
+    // the navigation effect only accumulates when LEAVING a question, and
+    // the currently-viewed question has not been left yet at submit time.
+    const finalQuestionStates = { ...questionStates };
+    const submitQId = activeQuestionIds[currentIdx];
+    if (submitQId && finalQuestionStates[submitQId]) {
+      const elapsedSecs = Math.max(0, Math.round((Date.now() - questionStartTimeRef.current) / 1000));
+      if (elapsedSecs > 0) {
+        finalQuestionStates[submitQId] = {
+          ...finalQuestionStates[submitQId],
+          timeSpentSeconds: (finalQuestionStates[submitQId].timeSpentSeconds || 0) + elapsedSecs,
+        };
+      }
+      questionStartTimeRef.current = Date.now();
+      setQuestionStates(finalQuestionStates);
+    }
+
     // Update global progress store & performance recording (deferred buffer -> single flush)
     let recordedAny = false;
     activeQuestionIds.forEach((qId) => {
       const q = questionsMap.get(qId);
-      const state = questionStates[qId];
+      const state = finalQuestionStates[qId];
       if (q && state && state.selectedIndex !== null) {
         recordedAny = true;
         const isUnattemptedE = state.selectedIndex === 4;

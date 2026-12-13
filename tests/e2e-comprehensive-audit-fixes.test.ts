@@ -169,10 +169,16 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
 
     it("Admin AdMob components use valid triggerHaptic presets and AdMobService avoids eager MaxAdContentRating crashes", () => {
       expect(() => triggerHaptic("medium")).not.toThrow();
+      // Audit cleanup (2026-12-13): the 8 orphan AdMob tab components
+      // (Experiments/Governance/Analytics/etc.) were deleted — they had zero
+      // importers. The live AdMob admin surface is AdminAdMobControlSection
+      // plus its 4 wired tabs.
       const admobFiles = [
         "src/components/admin/AdminAdMobControlSection.tsx",
-        "src/components/admin/admob/AdMobExperimentsTab.tsx",
-        "src/components/admin/admob/AdMobGovernanceTab.tsx",
+        "src/components/admin/admob/AdMobOverviewTab.tsx",
+        "src/components/admin/admob/AdMobUnitIdsTab.tsx",
+        "src/components/admin/admob/AdMobScreenPlacementsTab.tsx",
+        "src/components/admin/admob/AdMobFrequencyLimitsTab.tsx",
       ];
       for (const file of admobFiles) {
         expect(readProjectFile(file)).not.toContain("triggerHaptic('heavy')");

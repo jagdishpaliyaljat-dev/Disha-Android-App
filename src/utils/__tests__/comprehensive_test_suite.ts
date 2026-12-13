@@ -40,7 +40,6 @@ function assert(condition: boolean, testName: string, failureDetails?: string) {
   if (condition) {
     passedCount++;
     testResults.push({ name: testName, status: "PASS" });
-    console.log(`  [PASS] ${testName}`);
   } else {
     failedCount++;
     const errMsg = failureDetails || "Assertion failed";
@@ -50,14 +49,10 @@ function assert(condition: boolean, testName: string, failureDetails?: string) {
 }
 
 async function runTestSuite() {
-  console.log("=================================================");
-  console.log("   QUIZPRO COMPREHENSIVE QA TEST SUITE RUNNER    ");
-  console.log("=================================================\n");
 
   // -----------------------------------------------------------------
   // 1. AUTHENTICATION & ACCESS CONTROL TESTS
   // -----------------------------------------------------------------
-  console.log("--- 1. Authentication & Admin Security ---");
   {
     assert(isUserAdmin("jagdishpaliyaljat@gmail.com"), "Auth: Admin email recognized (lowercase)");
     assert(isUserAdmin("KAMLESHCHOUDHARY96022@GMAIL.COM"), "Auth: Admin email recognized (case insensitive)");
@@ -72,7 +67,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 2. REVISION & SPACED REPETITION ENGINE TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 2. Revision & Spaced Repetition Logic ---");
   {
     const today = getTodayDateString();
 
@@ -113,7 +107,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 3. SCORING & EXAM FORMULA TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 3. Exam Scoring & Marks Formulas ---");
   {
     // Test Case: Live Exam Standard RAS (Marks +2, Neg -0.66)
     const totalQ = 10;
@@ -146,7 +139,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 4. USER MANAGEMENT & SECURITY ACTIONS
   // -----------------------------------------------------------------
-  console.log("\n--- 4. User Management, Audit Logs & Safety Controls ---");
   {
     // Mock an admin session for User Management tests
     const adminUser: UserProfile = {
@@ -223,7 +215,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 5. BANNER STORAGE & ORDERING TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 5. Banner Storage & Slides Pipeline ---");
   {
     const bannerId = await saveBanner({
       title: "Test Banner Slide QA",
@@ -251,7 +242,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 6. QUESTIONS STORAGE & SYLLABUS MAPPINGS
   // -----------------------------------------------------------------
-  console.log("\n--- 6. Questions Storage, Subjects & Syllabus Mapping ---");
   {
     const store = loadUserQuestionsStore();
     assert(typeof store === "object", "Questions Storage: Store loads valid object");
@@ -277,7 +267,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 7. CLEAN SLATE & SANITIZATION TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 7. Clean Slate & Dummy Data Sanitization ---");
   {
     const sampleStore: UserQuestionsStore = {
       customSubjects: [
@@ -308,7 +297,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 8. SMART PRIORITY CALCULATION TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 8. Smart Priority & Performance Scoring ---");
   {
     // High Priority: Attempted 3 times, wrong 3 times, accuracy 0%
     const resZeroAccuracy = calculateSmartPriority({
@@ -338,7 +326,6 @@ async function runTestSuite() {
   // -----------------------------------------------------------------
   // 9. FIRESTORE UNDEFINED FIELD SANITIZATION TESTS
   // -----------------------------------------------------------------
-  console.log("\n--- 9. Firestore Undefined Field Sanitization & Bulk Sync ---");
   {
     const { sanitizeForFirestore } = await import("../bulkSyncService");
 
@@ -383,9 +370,6 @@ async function runTestSuite() {
     assert(clean.topics[0].questions[0].text === "प्रश्न 1", "Sanitize: Valid string properties intact");
   }
 
-  console.log("\n=================================================");
-  console.log(`TEST RESULTS SUMMARY: ${passedCount} PASSED / ${failedCount} FAILED`);
-  console.log("=================================================");
 
   if (failedCount > 0) {
     process.exit(1);

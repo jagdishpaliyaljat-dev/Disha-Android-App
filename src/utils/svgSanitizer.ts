@@ -13,13 +13,11 @@ export function sanitizeSvgContent(svgText: string): string {
     });
   }
 
-  let clean = svgText.trim();
-  clean = clean.replace(/<script[\s\S]*?<\/script>/gi, "");
-  clean = clean.replace(/<foreignobject[\s\S]*?<\/foreignobject>/gi, "");
-  clean = clean.replace(/\son\w+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, "");
-  clean = clean.replace(/href\s*=\s*["']?\s*javascript:[^"'>\s]+/gi, 'href="#"');
-  clean = clean.replace(/xlink:href\s*=\s*["']?\s*javascript:[^"'>\s]+/gi, 'xlink:href="#"');
-  return clean;
+  // Audit P2: no DOMPurify (non-browser/test environment) — FAIL CLOSED.
+  // The previous regex-only fallback could be bypassed (nested/malformed
+  // tags, entity-encoded handlers); returning "" matches the article
+  // viewer's fail-closed policy. Browser rendering always has DOMPurify.
+  return "";
 }
 
 export function isValidPngOrSvg(file: File): { valid: boolean; error?: string; type?: "png" | "svg" } {

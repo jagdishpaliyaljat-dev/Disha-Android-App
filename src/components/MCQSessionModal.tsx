@@ -651,13 +651,17 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
   const sentinelPushedRef = useRef(false);
 
-  // Stable unique session identity key
+  // Stable unique session identity key.
+  // Audit P2: questionIds + subTopicId are part of the identity — a NEW
+  // session prop (e.g. AI remedial test from the completed screen) must
+  // reset even when source/chapter/topic/title happen to match the old one.
+  const sessionQuestionIdsKey = (session.questionIds || []).join(",");
   const sessionKey = useMemo(() => {
     return (
       session.testId ||
       session.liveTestDetails?.id ||
       session.pyqDetails?.id ||
-      `${session.source}_${session.chapterId || ""}_${session.topicId || ""}_${session.title}_${session.isTestMode ? "test" : "practice"}`
+      `${session.source}_${session.chapterId || ""}_${session.topicId || ""}_${session.subtopicId || ""}_${session.title}_${session.isTestMode ? "test" : "practice"}_${sessionQuestionIdsKey}`
     );
   }, [
     session.testId,
@@ -666,8 +670,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     session.source,
     session.chapterId,
     session.topicId,
+    session.subtopicId,
     session.title,
     session.isTestMode,
+    sessionQuestionIdsKey,
   ]);
 
   const activeSessionKeyRef = useRef<string | null>(null);

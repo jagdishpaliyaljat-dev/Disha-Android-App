@@ -157,8 +157,18 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             try {
               const { supabase, isSupabaseConfigured } = await import("../lib/supabase");
               if (isSupabaseConfigured()) {
-                const { data, error } = await supabase.from("questions").select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level").in("id", stillMissing);
-                if (!error && data && data.length > 0) {
+                // Audit P2: chunk the IN list — one unbounded .in() with
+                // thousands of ids blows past PostgREST URL-length limits
+                // and the whole fallback silently returns nothing.
+                const IN_CHUNK = 400;
+                const data: any[] = [];
+                for (let i = 0; i < stillMissing.length; i += IN_CHUNK) {
+                  const chunk = stillMissing.slice(i, i + IN_CHUNK);
+                  const { data: chunkData, error } = await supabase.from("questions").select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level").in("id", chunk);
+                  if (error) break;
+                  if (chunkData) data.push(...chunkData);
+                }
+                if (data.length > 0) {
                   data.forEach((q) => {
                     map.set(q.id, {
                       id: q.id,

@@ -1,6 +1,7 @@
 import { App as CapacitorApp, URLOpenListenerEvent } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { safeDecodeURIComponent } from './routeNavigation';
 
 export const NATIVE_CUSTOM_SCHEME = 'com.rajexam.prep://auth-callback';
 export const NATIVE_FALLBACK_SCHEME = 'disha2020://auth-callback';
@@ -128,7 +129,7 @@ export const handleIncomingAuthUrl = async (
       const { accessToken, refreshToken, code, errorDescription } = parseAuthTokensFromUrl(rawUrl);
 
       if (errorDescription) {
-        const cleanErr = decodeURIComponent(errorDescription.replace(/\+/g, ' '));
+        const cleanErr = safeDecodeURIComponent(errorDescription.replace(/\+/g, ' '));
         console.warn('[MobileAuth] OAuth error description received:', cleanErr);
         try {
           await Browser.close();
@@ -260,8 +261,8 @@ export const registerMobileDeepLinkListener = (
           } catch (_) {}
           const orderMatch = incomingUrl.match(/order_id=([^&]+)/);
           const subMatch = incomingUrl.match(/subscription_id=([^&]+)/);
-          const orderId = orderMatch ? decodeURIComponent(orderMatch[1]) : null;
-          const subscriptionId = subMatch ? decodeURIComponent(subMatch[1]) : null;
+          const orderId = orderMatch ? safeDecodeURIComponent(orderMatch[1]) : null;
+          const subscriptionId = subMatch ? safeDecodeURIComponent(subMatch[1]) : null;
           if (orderId || subscriptionId) {
             import('../services/payment/cashfreeService')
               .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
@@ -304,8 +305,8 @@ export const checkLaunchUrlForAuth = async (
       ) {
         const orderMatch = launchUrl.url.match(/order_id=([^&]+)/);
         const subMatch = launchUrl.url.match(/subscription_id=([^&]+)/);
-        const orderId = orderMatch ? decodeURIComponent(orderMatch[1]) : null;
-        const subscriptionId = subMatch ? decodeURIComponent(subMatch[1]) : null;
+        const orderId = orderMatch ? safeDecodeURIComponent(orderMatch[1]) : null;
+        const subscriptionId = subMatch ? safeDecodeURIComponent(subMatch[1]) : null;
         if (orderId || subscriptionId) {
           import('../services/payment/cashfreeService')
             .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {

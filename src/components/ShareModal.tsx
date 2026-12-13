@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, Check, Copy, Share2, Sparkles } from "lucide-react";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackShareClick } from "../utils/analytics";
+import { showAppToast } from "../utils/adminToast";
 
 export interface ShareData {
   title: string;
@@ -29,7 +30,6 @@ const ShareModal: React.FC<ShareModalProps> = ({
   const shareUrl = data.url || (typeof window !== "undefined" ? window.location.href : "https://dishapyq.online");
   const shareTitle = data.title || "Disha PYQ Exam Prep";
   const shareText = data.text ? `${data.text}\n\n` : "";
-  const fullShareMessage = `${shareTitle}\n${shareText}Check it out here: ${shareUrl}`;
 
   // Copy to clipboard
   const handleCopyLink = async () => {
@@ -41,6 +41,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
       setTimeout(() => setCopied(false), 2500);
     } catch (err) {
       console.warn("Failed to copy link:", err);
+      showAppToast("Copy failed — please copy the link manually.", "error");
     }
   };
 

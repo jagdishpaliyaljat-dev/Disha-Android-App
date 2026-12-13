@@ -20,6 +20,13 @@ vi.mock("../src/services/payment/featureAccessService", () => ({
   consumeFeatureQuota: vi.fn().mockResolvedValue(undefined),
   trackFeatureUsage: vi.fn().mockResolvedValue(undefined),
 }));
+// jsdom has no rAF loop (pretendToBeVisual off), so AnimatedCount would
+// freeze at 0. Reduced-motion makes it render the final value immediately.
+vi.mock("motion/react", async (importOriginal) => {
+  const actual: any = await importOriginal();
+  return { ...actual, useReducedMotion: () => true };
+});
+
 vi.mock("../src/utils/userProfileStorage", () => ({
   loadUserProfile: () => ({ uid: "u1", isPremium: false, role: "student" }),
   isUserAdmin: () => false,
@@ -244,6 +251,10 @@ describe("TopicsTab Sub-Topic Navigation", () => {
         />
       );
     });
+    // AnimatedCount is mocked to reduced-motion below (instant final
+    // values) because jsdom does not run requestAnimationFrame without
+    // pretendToBeVisual — previously this assertion raced the 600ms
+    // count-up and caught intermediate/garbled values.
     expect(container.textContent).toContain("2 Sub-Topics · 2 Questions");
     expect(container.textContent).toContain("1 Question");
 

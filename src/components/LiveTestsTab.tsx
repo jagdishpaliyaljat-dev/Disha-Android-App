@@ -138,16 +138,40 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     };
   }, []);
 
+  // Audit P1-11: ticking clock so start/end windows are honoured in the UI
+  // without waiting for a data refresh (previously the memo only re-ran when
+  // `tests` changed, so expired tests stayed startable/listable forever and
+  // upcoming tests could be started before their startTime).
+  const [nowTick, setNowTick] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 20_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const getLiveTestStartState = React.useCallback((t: LiveTest, nowMs: number): "upcoming" | "open" | "ended" => {
+    if (t.endTime && new Date(t.endTime).getTime() <= nowMs) return "ended";
+    if (t.startTime) {
+      return new Date(t.startTime).getTime() > nowMs ? "upcoming" : "open";
+    }
+    return t.status === "live" ? "open" : "upcoming";
+  }, []);
+
+  const formatTestStartTime = (test: LiveTest): string => {
+    if (!test.startTime) return "";
+    const d = new Date(test.startTime);
+    return Number.isNaN(d.getTime())
+      ? test.startTime
+      : d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+
   // Live and Upcoming Tests — also exclude tests whose endTime has already passed (BUG-08)
   const liveAndUpcoming = React.useMemo(() => {
-    const now = Date.now();
     return tests.filter((t) => {
       if (t.status !== "live" && t.status !== "upcoming") return false;
-      // If the test has an endTime and it's already past, exclude it
-      if (t.endTime && new Date(t.endTime).getTime() <= now) return false;
+      if (getLiveTestStartState(t, nowTick) === "ended") return false;
       return true;
     });
-  }, [tests]);
+  }, [tests, nowTick, getLiveTestStartState]);
 
   // Check if test was attempted
   const getTestSubmission = (testId: string) => {
@@ -180,6 +204,19 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   // Start Exam Session with question resolution
   const handleStartLiveTest = async (test: LiveTest) => {
     if (fetchingTestId) return;
+
+    // Audit P1-11: never start before startTime (or while status is still
+    // upcoming), and never start after endTime — regardless of UI state.
+    const startState = getLiveTestStartState(test, Date.now());
+    if (startState === "upcoming") {
+      const when = formatTestStartTime(test);
+      showAppToast(when ? `This test starts at ${when}. Please come back then.` : "This test is not live yet. Please come back later.", "error");
+      return;
+    }
+    if (startState === "ended") {
+      showAppToast("This test has already ended.", "error");
+      return;
+    }
 
     // Check if mock test is VIP locked via central featureAccessService
     const access = canAccess("mock_tests", userProfile);
@@ -277,6 +314,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       });
     } catch (e) {
       console.error("Failed to start live test session:", e);
+      showAppToast("Could not start this test right now. Please check your connection and try again.", "error");
     } finally {
       setFetchingTestId(null);
     }
@@ -488,6 +526,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 const totalMarks = test.totalMarks || 200;
                 const negMark = test.negativeMarking ? `-${test.negativeMarking}` : "-0.33";
                 const isTestLocked = !mockTestsAccess.allowed;
+                const isUpcomingTest = getLiveTestStartState(test, nowTick) === "upcoming";
 
                 return (
                   <article
@@ -532,7 +571,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#991B1B]/10 dark:bg-[#991B1B]/25 border border-[#991B1B]/30 text-[#991B1B] dark:text-[#A78BFA] shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#991B1B] animate-ping" />
                             <span className="text-[11px] font-black uppercase tracking-wider">
-                              LIVE
+                              {isUpcomingTest ? "UPCOMING" : "LIVE"}
                             </span>
                           </div>
                           <button
@@ -613,7 +652,15 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
 
                     {/* Action Area */}
                     <div className="space-y-2 pt-1 border-t border-slate-200/70 dark:border-[#31275E]/70">
-                      {existingSub ? (
+                      {isUpcomingTest ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full bg-slate-200 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300 py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border border-slate-300/60 dark:border-slate-600/40 cursor-not-allowed min-h-[44px]"
+                        >
+                          <span>{formatTestStartTime(test) ? `Starts ${formatTestStartTime(test)}` : "Not Started Yet"}</span>
+                        </button>
+                      ) : existingSub ? (
                         <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 rounded-xl flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block">

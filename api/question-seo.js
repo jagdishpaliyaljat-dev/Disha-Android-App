@@ -45,7 +45,10 @@ export default async function handler(req, res) {
   let row = null;
   try {
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id&id=eq.${encodeURIComponent(
+      // deleted_at=is.null: soft-deleted questions must never be served to
+      // crawlers (audit P1-10 — the related-questions query and sitemap
+      // already filter them out; this main query was missing the filter).
+      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id&deleted_at=is.null&id=eq.${encodeURIComponent(
         cleanId
       )}&limit=1`,
       {

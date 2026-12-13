@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -44,6 +44,13 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
   const [topics, setTopics] = useState<CATopic[]>([]);
   const [subTopics, setSubTopics] = useState<CASubTopic[]>([]);
   const [mcqCounts, setMcqCounts] = useState<Record<string, number>>({});
+  // Audit P2: per-subtopic count-fetch failures are tracked separately from
+  // a genuine zero count, so a network error no longer disables Practice
+  // with a misleading "No MCQs Yet".
+  const [countErrors, setCountErrors] = useState<Record<string, boolean>>({});
+  // Monotonic navigation sequence: rapid chapter/topic clicks must not let
+  // a slower earlier fetch overwrite the newer selection (race guard).
+  const navSeqRef = useRef(0);
 
   const [selectedChapter, setSelectedChapter] = useState<CAChapter | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<CATopic | null>(null);
@@ -66,43 +73,52 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
 
   const handleSelectChapter = async (chapter: CAChapter) => {
     triggerHaptic("light");
+    const seq = ++navSeqRef.current;
     setSelectedChapter(chapter);
     setSelectedTopic(null);
     setSubTopics([]);
+    setCountErrors({});
     setIsLoading(true);
     try {
       const list = await fetchCATopics(chapter.id, false);
+      if (navSeqRef.current !== seq) return; // superseded by a newer tap
       setTopics(list);
     } catch {
-      showAppToast("Could not load topics.", "error");
+      if (navSeqRef.current === seq) showAppToast("Could not load topics.", "error");
     } finally {
-      setIsLoading(false);
+      if (navSeqRef.current === seq) setIsLoading(false);
     }
   };
 
   const handleSelectTopic = async (topic: CATopic) => {
     triggerHaptic("light");
+    const seq = ++navSeqRef.current;
     setSelectedTopic(topic);
+    setCountErrors({});
     setIsLoading(true);
     try {
       const subs = await fetchCASubTopics(topic.id, false);
+      if (navSeqRef.current !== seq) return;
       setSubTopics(subs);
       const counts: Record<string, number> = {};
+      const errors: Record<string, boolean> = {};
       await Promise.all(
         subs.map(async (s) => {
           try {
             const m = await fetchCAMcqs(s.id);
             counts[s.id] = m.length;
           } catch {
-            counts[s.id] = 0;
+            errors[s.id] = true; // unknown count — NOT a genuine zero
           }
         })
       );
+      if (navSeqRef.current !== seq) return;
       setMcqCounts(counts);
+      setCountErrors(errors);
     } catch {
-      showAppToast("Could not load sub-topics.", "error");
+      if (navSeqRef.current === seq) showAppToast("Could not load sub-topics.", "error");
     } finally {
-      setIsLoading(false);
+      if (navSeqRef.current === seq) setIsLoading(false);
     }
   };
 
@@ -282,6 +298,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
             {subTopics.map((sub) => {
               const hasPdf = Boolean(toGoogleDrivePreviewUrl(sub.pdf_drive_url));
               const count = mcqCounts[sub.id] ?? 0;
+              const countFailed = Boolean(countErrors[sub.id]);
               return (
                 <div
                   key={sub.id}
@@ -301,7 +318,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      disabled={startingSubId === sub.id || count === 0}
+                      disabled={startingSubId === sub.id || (count === 0 && !countFailed)}
                       onClick={() => handleStartSubTopicMCQs(sub)}
                       className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
                     >
@@ -311,7 +328,9 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                           ? "Loading..."
                           : count > 0
                             ? `Practice MCQs (${count})`
-                            : "No MCQs Yet"}
+                            : countFailed
+                              ? "Practice MCQs"
+                              : "No MCQs Yet"}
                       </span>
                     </button>
 

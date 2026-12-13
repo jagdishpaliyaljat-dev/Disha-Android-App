@@ -1518,15 +1518,35 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     setIsDeletingAccount(true);
                     triggerHaptic("medium");
                     try {
-                      try {
-                        const { supabase } = await import("../lib/supabase");
-                        const { data: sessionData } = await supabase.auth.getSession();
-                        if (sessionData?.session?.access_token) {
-                          await supabase.functions.invoke("delete-account", {
-                            body: { confirm: "DELETE" },
-                          });
+                      // Audit P1-12: previously the delete-account result was
+                      // ignored (errors swallowed by catch{}), local data was
+                      // wiped, and "Account & data purged" was shown even when
+                      // the server delete had FAILED. Now a failed server
+                      // delete aborts the whole flow with an error — nothing
+                      // is wiped locally and no fake success is shown.
+                      const { supabase } = await import("../lib/supabase");
+                      const { data: sessionData } = await supabase.auth.getSession();
+                      const accessToken = sessionData?.session?.access_token;
+                      const isRealAccount = Boolean(
+                        isAuthenticated ||
+                        (user && user.id && user.id !== "guest" && user.id !== "student_default")
+                      );
+                      if (accessToken) {
+                        const { data: deleteData, error: deleteError } = await supabase.functions.invoke("delete-account", {
+                          body: { confirm: "DELETE" },
+                        });
+                        if (deleteError) {
+                          throw new Error(deleteError.message || "Server rejected account deletion");
                         }
-                      } catch {}
+                        if (deleteData && typeof deleteData === "object" && (deleteData as any).success === false) {
+                          throw new Error((deleteData as any).error || "Server rejected account deletion");
+                        }
+                      } else if (isRealAccount) {
+                        // Real account but no usable session — the server-side
+                        // account still exists. Do not pretend it was deleted.
+                        throw new Error("Your session has expired. Please log in again and retry account deletion.");
+                      }
+                      // Guest (no server account): local purge below is complete.
                       if (onLogout) await Promise.resolve(onLogout());
                       safeClearLocalStorage();
                       safeClearSessionStorage();

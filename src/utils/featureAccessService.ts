@@ -114,7 +114,6 @@ export async function getFeatureAccessConfig(): Promise<FeatureAccessConfig> {
 }
 
 export async function saveFeatureAccessConfig(config: FeatureAccessConfig, _adminEmail: string): Promise<boolean> {
-  console.log("Saving mock config:", config);
   return true;
 }
 

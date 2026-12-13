@@ -58,7 +58,7 @@ import ShareModal, { ShareData } from "../ShareModal";
 import { updateSEOHead, getCanonicalOrigin } from "../../utils/seoHelper";
 import { SITE_CONFIG } from "../../config/siteConfig";
 import { parseSmartText } from "../../utils/smartArticleImporter";
-import { resolvePathToNavigationState } from "../../utils/routeNavigation";
+import { resolvePathToNavigationState, safeDecodeURIComponent } from "../../utils/routeNavigation";
 import { FullScreenLoader, ContentLoader } from "../ui/LoadingScreen";
 import {
   ArticleCalloutBox,
@@ -666,7 +666,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     if (cleanPath.startsWith("/news/")) {
       const slug = cleanPath.slice("/news/".length).split("/")[0];
       if (slug) {
-        handleSelectArticle(decodeURIComponent(slug));
+        handleSelectArticle(safeDecodeURIComponent(slug));
         return;
       }
     }

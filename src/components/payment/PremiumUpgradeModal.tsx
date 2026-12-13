@@ -547,7 +547,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     let isMounted = true;
     let fallbackTimer: any = null;
 
-    console.log("[Cashfree] Listening to Realtime for order:", cashfreeOrderId);
 
     const channel = supabase
       .channel(`payment_rt_${cashfreeOrderId}_${Date.now()}`)
@@ -561,7 +560,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         },
         (payload: any) => {
           if (!isMounted) return;
-          console.log("[Cashfree Realtime] Subscription updated:", payload);
           if (payload.new && payload.new.status === "active") {
             handleActivationSuccess();
           }
@@ -577,7 +575,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         },
         (payload: any) => {
           if (!isMounted) return;
-          console.log("[Cashfree Realtime] Order updated:", payload);
           if (payload.new && payload.new.status === "PAID") {
             handleActivationSuccess();
           }
@@ -589,7 +586,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     fallbackTimer = setTimeout(async () => {
       if (!isMounted) return;
       try {
-        console.log("[Cashfree] 10s fallback verification triggered for:", cashfreeOrderId);
         const res = cashfreeIsAutoPay && cashfreeSubscriptionId
           ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
           : await verifyCashfreeOrder(cashfreeOrderId);
@@ -620,7 +616,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       CapacitorApp.addListener("appStateChange", (state) => {
         if (!isSubscribed) return;
         if (state.isActive && (cashfreeOrderId || cashfreeSubscriptionId)) {
-          console.log("[Cashfree] App resumed, auto-verifying payment...");
           handleVerifyPayment();
         }
       }).then((handle) => {
@@ -637,7 +632,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           event?.url?.includes("payment-callback") &&
           (cashfreeOrderId || cashfreeSubscriptionId)
         ) {
-          console.log("[Cashfree] Deep-link payment-callback received, auto-verifying...");
           handleVerifyPayment();
         }
       }).then((handle) => {

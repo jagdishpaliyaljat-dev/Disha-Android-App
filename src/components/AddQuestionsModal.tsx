@@ -1379,7 +1379,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
     setBulkSaveErrorCode(null);
     setParseError(null);
 
-    console.log(`[MCQ Import] [${requestId}] [Step: Parse] handleBulkSaveQuestions initiated (onlySelected: ${onlySelected})`);
 
     try {
       let toImport = draftQuestions.filter((q) => q.isValid);
@@ -1390,7 +1389,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         toImport = toImport.filter((q) => !duplicateIds.has(q.tempId));
         const skippedCount = initialCount - toImport.length;
         if (skippedCount > 0) {
-          console.log(`[MCQ Import] [Deduplication Guard] Skipped ${skippedCount} duplicate question(s) (>=90% similarity).`);
         }
       }
 
@@ -1411,7 +1409,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       }
 
       // 1. Verify User Authentication & Authorization Pre-check
-      console.log("[MCQ Import] [Step: Auth] Checking admin authorization...");
       const { data: sessionData } = await supabase.auth.getSession();
       const currentUser = sessionData?.session?.user;
       const userProfile = loadUserProfile();
@@ -1433,7 +1430,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         selectedChapter?.subjectId ||
         (availableSubjects.length > 0 ? availableSubjects[0]?.id : "economics");
 
-      console.log(`[MCQ Import] [Step: Parse] Mapping ${toImport.length} questions for database commit...`);
 
       const finalQuestions: Question[] = toImport.map((d, idx) => {
         const chId =
@@ -1464,7 +1460,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         }
 
         if (cleanImageUrl || cleanSvg) {
-          console.log(`[MCQ Import] [Step: Image] Question index ${idx + 1}/${toImport.length}: Inline diagram processed.`);
         }
 
         const stableId = ensureStableUniqueDocId({
@@ -1547,11 +1542,9 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         return;
       }
 
-      console.log(`[MCQ Import] [Step: Batch Commit] Committing ${nonDuplicateQuestions.length} new unique questions (${finalQuestions.length - nonDuplicateQuestions.length} duplicates skipped) in chunks of max 400 docs...`);
 
       // Requirement 5: writeBatch with max 400 docs and progress callback
       const commitResult = await commitQuestions(nonDuplicateQuestions, batchId, (progress) => {
-        console.log(`[MCQ Import] [Step: Batch Commit] Progress: ${progress.progressText} (${progress.committedCount}/${progress.totalCount} docs saved)`);
         setBulkSaveProgress(progress.progressText);
       });
 
@@ -1569,7 +1562,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       }
 
       if (commitResult.committedCount === 0 && (commitResult.skippedCount ?? 0) > 0) {
-        console.log(`[MCQ Import] [Step: Finished] All ${commitResult.skippedCount} questions already match existing hashes (0 writes performed).`);
         const store = loadUserQuestionsStore();
         const allTopicQs = [...(store.cloudCacheQuestions || []), ...finalQuestions].filter(
           (q) => q.topicId === selectedTopicId
@@ -1590,7 +1582,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         return;
       }
 
-      console.log(`[MCQ Import] [Step: Finished] Successfully committed ${commitResult.committedCount} questions.`);
 
       const syncedToCloud = Boolean(commitResult.cloudSynced);
       const committedQuestionsForStore: Question[] = nonDuplicateQuestions.map((q) => ({
@@ -1705,7 +1696,6 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       isBulkSavingRef.current = false;
       setIsBulkSaving(false);
       setBulkSaveProgress(null);
-      console.log("[MCQ Import] [Step: Finished] handleBulkSaveQuestions completed (isBulkSaving reset to false).");
     }
   };
 

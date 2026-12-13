@@ -9,6 +9,13 @@ export const OfflineIndicator: React.FC = () => {
   const [cachedCount, setCachedCount] = useState<number | null>(null);
 
   React.useEffect(() => {
+    if (isOnline) {
+      // Audit P2: re-arm the banner for the NEXT offline episode (dismissed
+      // used to stay true forever) and drop the stale cached count.
+      setDismissed(false);
+      setCachedCount(null);
+      return;
+    }
     if (!isOnline) {
       import('../utils/questionBankCache').then(({ getQuestionBankCacheStats }) => {
         getQuestionBankCacheStats().then((stats) => {

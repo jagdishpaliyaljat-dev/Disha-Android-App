@@ -1,9 +1,6 @@
 import { parseRawMcqText } from '../questionParser';
 import { MCQ_TEST_SAMPLES } from './mcqParserTestSamples';
 
-console.log('================================================================');
-console.log('  REGRESSION SUITE: "rajasthan_energy_4q" ASSERTIONS EVALUATION  ');
-console.log('================================================================\n');
 
 const fixture = MCQ_TEST_SAMPLES.find(s => s.id === 'rajasthan_energy_4q');
 
@@ -133,12 +130,8 @@ questions.forEach((q: any, idx: number) => {
   });
 });
 
-console.log('| Assertion Description | Question | Status | Expected | Got |');
-console.log('|---|---|---|---|---|');
 testRows.forEach(row => {
-  console.log(`| ${row.assertion} | ${row.question} | ${row.status} | ${row.expected} | ${row.got} |`);
 });
 
 const passCount = testRows.filter(r => r.status === 'PASS').length;
 const failCount = testRows.filter(r => r.status === 'FAIL').length;
-console.log(`\nFinal Result: ${passCount} PASSED / ${failCount} FAILED out of ${testRows.length} assertions.`);

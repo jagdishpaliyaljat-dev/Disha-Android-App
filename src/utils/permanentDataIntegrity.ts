@@ -155,7 +155,6 @@ export function ensureStableUniqueDocId(q: Partial<Question>, defaultTopicId = "
  */
 export async function runGlobalDataIntegrityAudit(): Promise<GlobalDataIntegrityReport> {
   const auditTimestamp = new Date().toISOString();
-  console.log(`[DataIntegrityAudit] Starting read-only audit at ${auditTimestamp}...`);
 
   // 1. Load canonical application store
   const store = loadUserQuestionsStore();
@@ -416,7 +415,6 @@ export async function runGlobalDataIntegrityAudit(): Promise<GlobalDataIntegrity
     }
   } catch {}
 
-  console.log(`[DataIntegrityAudit] Completed: ${summaryMessage}`);
   return report;
 }
 
@@ -505,7 +503,6 @@ export async function recoverInterruptedOperation(): Promise<{ recovered: boolea
     return { recovered: false, message: "No interrupted bulk operation found." };
   }
 
-  console.log(`[DataIntegrity] Recovering interrupted operation ${interrupted.id} (${interrupted.type})...`);
   const store = loadUserQuestionsStore();
 
   if (interrupted.type === "move" && interrupted.targetTopicId && interrupted.targetChapterId) {
@@ -666,7 +663,6 @@ export async function executeAdminApprovedCleanup(
     exportSafetyBackup();
   }
 
-  console.log(`[DataIntegrity] Admin approved cleanup of ${duplicateDocIdsToClean.length} records...`);
   const store = loadUserQuestionsStore();
   const idsToRemove = new Set(duplicateDocIdsToClean);
 

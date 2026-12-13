@@ -37,8 +37,52 @@ export class LeaderboardManagerService {
     const d = new Date(date);
     const day = d.getDay();
     const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    const monday = new Date(d.setDate(diff));
-    return monday.toISOString().split('T')[0];
+    d.setDate(diff);
+    // Audit P1-7 follow-up: format in LOCAL time. toISOString() is UTC, so
+    // before 05:30 IST on Mondays it returned Sunday's date (wrong week).
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${dd}`;
+  }
+
+  /**
+   * Upserts the signed-in user's OWN weekly row into `leaderboard_entries`
+   * (audit P1-7: the table + RLS existed, the admin could read it, but no
+   * student code ever WRITES a row — the "live" weekly board only ever
+   * showed same-device localStorage data). RLS enforces user_id = auth.uid(),
+   * so guest/foreign ids are rejected server-side; failures are swallowed
+   * by callers (local stats remain the offline source of truth).
+   */
+  public static async upsertOwnWeeklyEntry(entry: LeaderboardUserEntry): Promise<boolean> {
+    if (!isSupabaseConfigured()) return false;
+    if (!entry?.userId || entry.userId.startsWith('guest') || entry.userId.startsWith('seed-user-')) return false;
+    try {
+      const { error } = await supabase.from('leaderboard_entries').upsert(
+        {
+          user_id: entry.userId,
+          user_name: entry.userName || 'Student',
+          user_photo: entry.userPhoto || null,
+          email: entry.email || null,
+          week_id: entry.weekId || this.getStartOfWeekId(),
+          total_attempted: Math.max(0, Math.floor(Number(entry.totalAttempted) || 0)),
+          total_correct: Math.max(0, Math.floor(Number(entry.totalCorrect) || 0)),
+          average_accuracy: Math.min(100, Math.max(0, Number(entry.averageAccuracy) || 0)),
+          total_points: Math.max(0, Math.floor(Number(entry.totalPoints) || 0)),
+          streak_days: Math.max(0, Math.floor(Number(entry.streakDays) || 0)),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,week_id' }
+      );
+      if (error) {
+        console.warn('[Leaderboard] weekly upsert failed:', error.message);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.warn('[Leaderboard] weekly upsert failed:', err);
+      return false;
+    }
   }
 
   public static getBannedUserIds(): Set<string> {

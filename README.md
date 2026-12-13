@@ -6,11 +6,11 @@
 
 **Bilingual (Hindi & English) PYQs, 5th-Option OMR Mock Tests & AI Tutor for RPSC, RSSB, CET, REET, SSC & UPSC**
 
-[![Version](https://img.shields.io/badge/version-1.0.103-7045D8?style=for-the-badge)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases/tag/v1.0.103)
+[![Version](https://img.shields.io/badge/version-1.0.172-7045D8?style=for-the-badge)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases/tag/v1.0.172)
 [![APK Build](https://img.shields.io/github/actions/workflow/status/jagdishpaliyaljat-dev/Disha-Android-App/build-apk.yml?branch=main&style=for-the-badge&label=APK%20Build)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/actions)
 [![Live Website](https://img.shields.io/badge/Website-dishapyq.online-10b981?style=for-the-badge)](https://dishapyq.online)
 
-[📱 Download Release APK (v1.0.103)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases/download/v1.0.103/app-release.apk) · [🌐 Live Website](https://dishapyq.online) · [📰 Exam Guides](https://dishapyq.online/news) · [📖 Docs](./docs/)
+[📱 Download Release APK (v1.0.172)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases/download/v1.0.172/app-release.apk) · [🌐 Live Website](https://dishapyq.online) · [📰 Exam Guides](https://dishapyq.online/news) · [📖 Docs](./docs/)
 
 </div>
 
@@ -86,8 +86,8 @@ pnpm build
 
 CI workflows in `.github/workflows/` automatically compile and publish Android builds:
 
-- **`build-apk.yml`**: Builds the APK on every push to `main` and publishes a GitHub Release on `v*` tags.
-- **`build-aab.yml`**: Builds the signed Play Store AAB and Release APK (`app-release.apk`).
+- **`build-apk.yml`**: Builds a debug APK artifact on every push to `main`.
+- **`build-aab.yml`**: Builds the signed Play Store AAB and Release APK (`app-release.apk`) on `main` pushes and `v*` tags, and publishes the GitHub Release. (Tag the release to match `versionName` in `android/app/build.gradle`.)
 
 To sync local web changes into the Android project:
 

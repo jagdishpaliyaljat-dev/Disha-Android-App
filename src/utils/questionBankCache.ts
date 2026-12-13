@@ -585,7 +585,6 @@ export async function warmQuestionBankCache(): Promise<{ totalQuestions: number;
     if (collected.length > 0) {
       const deduped = deduplicateQuestionsList(collected);
       await saveQuestionsToCache(deduped, { source: "initial" });
-      console.log(`[QuestionBankCache] Pre-warmed IndexedDB cache with ${deduped.length} MCQs via localforage.`);
     }
 
     isCacheWarmed = true;
@@ -678,5 +677,4 @@ export async function clearQuestionBankCache(): Promise<void> {
   isCacheWarmed = false;
   await questionBankStore.clear();
   await questionMetaStore.clear();
-  console.log("[QuestionBankCache] Question bank IndexedDB cache cleared.");
 }
