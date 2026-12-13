@@ -54,6 +54,7 @@ jobs:
           tests/admob-pause-sync.test.ts
           tests/disha-ai-timeout-budget.test.ts
           tests/disha-ai-latency-metrics.test.ts
+          tests/motion-performance.test.ts
           --testTimeout=20000
 
       - name: Build project

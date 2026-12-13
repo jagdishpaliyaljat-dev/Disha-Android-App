@@ -14,7 +14,7 @@
     ".env.example": "e39e7fda31026ef56fd05cdcfc9434dd65927fbd978c37d32d8428adac96854d",
     ".github/workflows/build-aab.yml": "a0b180e4f89a945686da9074ac8f428329607ef5abc2765dd9c0e1a610b7a99b",
     ".github/workflows/build-apk.yml": "fc1ea572be9f788a911916749969b5b47486a21c97dbe6ac14f1dc661f4ef2ae",
-    ".github/workflows/build-check.yml": "14709597bf3d0c89f62f58a7257a398453715bc8b75b767126759ebfdabca2f7",
+    ".github/workflows/build-check.yml": "4441c5107454d774f6cf14b26fc1a47a8db47f46abe9f047d497fab11b024aad",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
     ".github/workflows/cloudflare-pages-test.yml": "6d21c9b963b7b5f1d560bff4f3fc82ccfd62f70b92e1a8c1eab9f3283b150bab",
@@ -1128,7 +1128,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T14:03:16.580Z",
+  "lastSealedAt": "2026-12-13T14:03:48.166Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
