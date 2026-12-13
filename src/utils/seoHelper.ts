@@ -273,9 +273,12 @@ export function buildFAQSchema(faqs: FAQItem[]): Record<string, any> {
     "mainEntity": (faqs || []).map((f) => ({
       "@type": "Question",
       "name": f.question,
+      "author": { "@type": "Person", "name": "DishaPYQ Editorial Team" },
       "acceptedAnswer": {
         "@type": "Answer",
         "text": f.answer,
+        "author": { "@type": "Person", "name": "DishaPYQ Editorial Team" },
+        "upvoteCount": 0,
       },
     })),
   };
@@ -287,6 +290,7 @@ export interface QuestionQASchemaInput {
   options?: string[];
   correctIndex?: number;
   explanation?: string;
+  createdAt?: string;
 }
 
 /**
@@ -323,6 +327,9 @@ export function buildQuestionQAPageSchemas(
         name: shortQuestion,
         text: question.text,
         answerCount: 1,
+        // Mirror api/question-seo.js: GSC Q&A flags missing
+        // datePublished/author/upvoteCount on these entities.
+        ...(question.createdAt ? { datePublished: question.createdAt } : {}),
         author: {
           "@type": "EducationalOrganization",
           name: "DishaPYQ",
@@ -332,6 +339,9 @@ export function buildQuestionQAPageSchemas(
           "@type": "Answer",
           text: answerText,
           url: canonicalUrl,
+          author: { "@type": "Person", name: "DishaPYQ Editorial Team" },
+          ...(question.createdAt ? { datePublished: question.createdAt } : {}),
+          upvoteCount: 0,
         },
       },
     },

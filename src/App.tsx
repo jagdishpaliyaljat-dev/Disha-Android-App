@@ -3313,7 +3313,7 @@ function AppContent({
         const { supabase } = await import('./lib/supabase');
         const { data } = await supabase
           .from('questions')
-          .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year')
+          .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, created_at')
           .eq('id', rawId)
           .limit(1);
         if (!cancelled && Array.isArray(data) && data.length > 0) {
@@ -3332,6 +3332,7 @@ function AppContent({
             topicId: row.topic_id || '',
             exam: row.exam || undefined,
             year: row.year || undefined,
+            createdAt: row.created_at || undefined,
           };
           setSeoLandingQuestion(mapped);
           updateSEOHead({

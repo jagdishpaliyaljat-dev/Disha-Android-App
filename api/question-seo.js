@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       // deleted_at=is.null: soft-deleted questions must never be served to
       // crawlers (audit P1-10 — the related-questions query and sitemap
       // already filter them out; this main query was missing the filter).
-      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id&deleted_at=is.null&id=eq.${encodeURIComponent(
+      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id,created_at&deleted_at=is.null&id=eq.${encodeURIComponent(
         cleanId
       )}&limit=1`,
       {
@@ -123,6 +123,9 @@ export default async function handler(req, res) {
       name: shortQuestion,
       text: qText,
       answerCount: 1,
+      // GSC Q&A report flags missing datePublished/author/upvoteCount:
+      // mirror the question's own creation date on both entities.
+      ...(row.created_at ? { datePublished: row.created_at } : {}),
       author: {
         "@type": "EducationalOrganization",
         name: "DishaPYQ",
@@ -132,6 +135,9 @@ export default async function handler(req, res) {
         "@type": "Answer",
         text: answerText,
         url: canonicalUrl,
+        author: { "@type": "Person", name: "DishaPYQ Editorial Team" },
+        ...(row.created_at ? { datePublished: row.created_at } : {}),
+        upvoteCount: 0,
       },
     },
   };
