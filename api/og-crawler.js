@@ -1196,6 +1196,23 @@ export default async function handler(req, res) {
       ]
     : [];
 
+  // FAQPage schema for crawlers: the SPA injects this client-side from the
+  // same faqs column, but bots that only read the prerendered HTML need it too.
+  const articleFaqs = Array.isArray(article?.faqs)
+    ? article.faqs.filter((f) => f && (f.question || f.q) && (f.answer || f.a))
+    : [];
+  if (isFound && articleFaqs.length > 0) {
+    articleSchemas.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: articleFaqs.map((f) => ({
+        "@type": "Question",
+        name: f.question || f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.answer || f.a },
+      })),
+    });
+  }
+
   const html = renderSeoHtml({
     title,
     description,

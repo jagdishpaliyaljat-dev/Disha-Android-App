@@ -24,6 +24,16 @@
       "permanent": true
     },
     {
+      "source": "/news/rajasthan-cet-graduate-previous-year-papers-hindi-1",
+      "destination": "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+      "permanent": true
+    },
+    {
+      "source": "/news/rajasthan-cet-graduate-previous-year-papers-hindi-2",
+      "destination": "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+      "permanent": true
+    },
+    {
       "source": "/practice",
       "destination": "/topics",
       "permanent": true
