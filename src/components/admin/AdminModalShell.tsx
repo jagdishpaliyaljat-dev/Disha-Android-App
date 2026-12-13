@@ -14,6 +14,8 @@ interface AdminModalShellProps {
   /** Render panel with no internal padding (full-bleed content). */
   noPadding?: boolean;
   ariaLabel?: string;
+  /** Stacking order. Default 90; nested confirms can pass a higher value. */
+  zIndex?: number;
 }
 
 const SIZE_CLASSES: Record<NonNullable<AdminModalShellProps["size"]>, string> = {
@@ -40,6 +42,7 @@ export const AdminModalShell: React.FC<AdminModalShellProps> = ({
   size = "md",
   noPadding = false,
   ariaLabel,
+  zIndex = 90,
 }) => {
   const panelRef = React.useRef<HTMLDivElement>(null);
   const rich = motionGate.shouldAnimateRich();
@@ -89,7 +92,10 @@ export const AdminModalShell: React.FC<AdminModalShellProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center">
+        <div
+          className="fixed inset-0 flex items-end sm:items-center justify-center"
+          style={{ zIndex }}
+        >
           <motion.button
             type="button"
             aria-label="Close dialog"

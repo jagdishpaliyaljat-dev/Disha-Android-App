@@ -438,7 +438,7 @@
     "src/components/AddSubTopicModal.tsx": "fd05031200c29cd27444a33e1d99eea5c265eb084c84d16f73dbdfe3f4810f40",
     "src/components/AddSubjectModal.tsx": "e0c061ced4066864be9e508c4cbe2c660ebd81df5a09a7161086213c4ecdd621",
     "src/components/AddTopicModal.tsx": "a5f16372c3316dd0a19e2b635b1b6d6628163de7013f173857f585dea97ba311",
-    "src/components/AdminTab.tsx": "6b444f6d8b33e37de8ff312a928cd96a25a7f651911145d467eec2fbb09a6e1c",
+    "src/components/AdminTab.tsx": "394ea2bebf454495bfd112908fb08d9962348edccbe1067c59119660c2869d09",
     "src/components/AnalyticsTab.tsx": "fde554e51ddba3259e057327ef2dad55d7f1c892ed826e633d3160a68b3d286a",
     "src/components/ApiSettingsModal.tsx": "cefefa4730cf8cfd3052202618248a1bb2d6ccaca59521bcbe4512d9a2b3e38d",
     "src/components/AppErrorBoundary.tsx": "b000795582b9e2f27d468f181371f42cd92304aeb77e886991e3776ce1ff1eaf",
@@ -518,7 +518,7 @@
     "src/components/admin/AdminFeatureControlSection.tsx": "f0884d83880b5c166d91253e85b0333ce94c5662bf6466f8ea9ca3c0f2ed734d",
     "src/components/admin/AdminLiveUserPulseStrip.tsx": "10f32d132c4a3fd56c3a1f8e4828bd071a97e553f684185a58eb267ad9813221",
     "src/components/admin/AdminMessagesSection.tsx": "2730cfd9adffdaf7ca50135a08e06379b8bb8fd527c1a8d4fcd8dcf425c289f1",
-    "src/components/admin/AdminModalShell.tsx": "b77f55c92b46d97e2d6064c1d5e7449bf68dee6be865e030f6d8a7f74b252bd7",
+    "src/components/admin/AdminModalShell.tsx": "084d08037753c1dadeaf49ceb807bcd9fd8eb666427c95c97a8cd397e9415644",
     "src/components/admin/AdminNavigationMenu.tsx": "0c1275746b48555151be25c890b4be6ce4b44c2a095dd05d975e3fc276c6df56",
     "src/components/admin/AdminNewsSectionV2.tsx": "ad7ff840f9f3ea231e2045047ce291e59a6d3b19c90023502a689e689b3fc4ce",
     "src/components/admin/AdminNotificationBroadcastSection.tsx": "9d0e1bc8ab6c741fa7bba4e2d1297b574f33c011fcf72c5ec541b10a2b09217d",
@@ -539,7 +539,7 @@
     "src/components/admin/AutoLinkRulesManagerModal.tsx": "cf89a155be1ed40b62a2fce15d152c787075645c986e3de78188cb720264aeb9",
     "src/components/admin/BackupRestoreSection.tsx": "0e2c3d1d9f33b46acfedaf0d971c390cb31a9067dbb314759c5c33ee76729a90",
     "src/components/admin/BulkQuestionDeleteModal.tsx": "dc8188e56d7068396168209a10146c72b7436fe06d6a44275246cce6213269fd",
-    "src/components/admin/ConfirmDialog.tsx": "9b52264b2b1ca8e92e773c8d636f1b2b27cfaa484475e1dc5fd20fcf8052d580",
+    "src/components/admin/ConfirmDialog.tsx": "420f7f9ff8ef7664330bdb745f9338a3f69bfb3ccdee71a08d9b34c2fc737495",
     "src/components/admin/CrashReportsSection.tsx": "03e89eac1a90f12e1f0ea0c63fb6d43ef13ebe4357cac013c0e2f961e96ab0ea",
     "src/components/admin/DatabaseStatusWidget.tsx": "b066c5733838ebfe97e9223180e3c5d6e60c36027f200f23eadc52174c2698fb",
     "src/components/admin/DishaAIDashboard.tsx": "605890120db7549de966e7c6a88dde7af0562f196469cc0bb235f79751bf3791",
@@ -957,6 +957,7 @@
     "tests/admin-panel-content.test.ts": "109cf2bd14caf3abba1aab3c8aac27794b9a22d206d8d3ebf392b52efb23d559",
     "tests/admin-panel-features.test.ts": "94e4ea1f8c7f51b995906eb79f016d21bc463485da43e75f5c5dbb4514a9164b",
     "tests/admin-panel-redesign.test.tsx": "e7203c02251650bb8eccdd46fa93a565925c6f38ead844dd1bced51c11af85dd",
+    "tests/admin-premium-theme.test.ts": "c0365696b8d7b0e9a0455d0d7a6b5fe639aa0f6e7092ed9e92edb33833a41ead",
     "tests/admin-question-bank-cleanliness.test.ts": "cdf018bd55d9c51d05efc0b8d8eb4bc16d89b0dba6fc1c36bda324f5f7675ebf",
     "tests/admin-server-gate.test.ts": "46d9ee89b71704fe061a034b67fb399019fa5bf7f949e87f6a86e3509fb352d0",
     "tests/admin-subject-management.test.ts": "f9ed44f8bb0fff2dcbd6a026052cda992bfd5433654e8f76398b5b9978fc3bcf",
@@ -1134,7 +1135,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T16:55:36.918Z",
+  "lastSealedAt": "2026-12-13T16:58:53.911Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

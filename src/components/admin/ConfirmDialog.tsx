@@ -1,6 +1,7 @@
 import * as React from "react";
-import { X, AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from "lucide-react";
 import { InlineSpinner } from "../ui/LoadingScreen";
+import { AdminModalShell } from "./AdminModalShell";
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -13,6 +14,11 @@ interface ConfirmDialogProps {
   onClose: () => void;
 }
 
+/**
+ * Shared admin confirm dialog on the premium AdminModalShell —
+ * token colors for Light/Dark/AMOLED, spring enter/exit, Escape handling.
+ * Kept API-identical for all existing callers.
+ */
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   isOpen,
   title,
@@ -23,43 +29,50 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onClose,
 }) => {
-  if (!isOpen) return null;
+  const handleClose = React.useCallback(() => {
+    if (!isDeleting) onClose();
+  }, [isDeleting, onClose]);
 
   return (
-    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[20px] border border-slate-100 shadow-2xl w-full max-w-sm overflow-hidden flex flex-col">
-        <div className="p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 text-slate-900 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-tight">{title}</h3>
+    <AdminModalShell
+      open={isOpen}
+      onClose={handleClose}
+      title={title}
+      size="sm"
+      zIndex={1200}
+      noPadding
+    >
+      <div className="px-5 sm:px-6 py-5 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/10 text-[#7045D8] dark:text-[#A78BFA] ring-1 ring-inset ring-[#7045D8]/20 dark:ring-[#A78BFA]/20 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
-          
-          <p className="text-xs text-slate-500 font-medium leading-relaxed">
-            {message}
-          </p>
-        </div>
-
-        <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-50 flex items-center gap-3">
-          <button 
-            onClick={onClose}
-            disabled={isDeleting}
-            className="flex-1 py-2 text-xs font-bold text-slate-400 hover:text-slate-900 transition-colors"
-          >
-            {cancelText}
-          </button>
-          <button 
-            onClick={onConfirm}
-            disabled={isDeleting}
-            className="flex-1 py-2.5 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-slate-800 transition-ui flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" />}
-            <span>{confirmText}</span>
-          </button>
+          <p className="text-xs admin-text-2 font-medium leading-relaxed">{message}</p>
         </div>
       </div>
-    </div>
+
+      <div className="px-5 sm:px-6 py-4 admin-subtle border-t admin-border flex items-center gap-3">
+        <button
+          type="button"
+          onClick={handleClose}
+          disabled={isDeleting}
+          className="flex-1 min-h-[40px] py-2 text-xs font-bold admin-text-2 hover:text-[var(--disha-text-primary)] transition-colors cursor-pointer disabled:opacity-50 admin-focus rounded-xl"
+        >
+          {cancelText}
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={isDeleting}
+          aria-busy={isDeleting}
+          className="flex-1 min-h-[40px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)] transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
+        >
+          {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
+          <span>{confirmText}</span>
+        </button>
+      </div>
+    </AdminModalShell>
   );
 };
 
+export default ConfirmDialog;

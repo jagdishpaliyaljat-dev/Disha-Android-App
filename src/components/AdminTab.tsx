@@ -28,6 +28,7 @@ import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
 import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
 import { motionTokens, safeEnterExit } from "../lib/motion-tokens";
+import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -1329,26 +1330,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "dashboard" && isActivePillarAllowed && (
               <div className="space-y-4">
-                {/* 2-Column Segmented Tab Bar (Mobile & Desktop Friendly) */}
-                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  {[
+                {/* Segmented Tab Bar with sliding active pill */}
+                <AdminSegmentedControl
+                  ariaLabel="Dashboard tabs"
+                  options={[
                     { id: "overview", label: "Overview" },
                     { id: "analytics", label: "Analytics" },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setSubTabDashboard(tab.id as any)}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer truncate ${
-                        subTabDashboard === tab.id
-                          ? "bg-[#7045D8] text-white shadow-xs"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+                  ]}
+                  value={subTabDashboard}
+                  onChange={(id) => setSubTabDashboard(id as typeof subTabDashboard)}
+                />
 
                 <React.Suspense fallback={<AdminSectionLoader type="page" title="Loading Dashboard..." />}>
                   {subTabDashboard === "overview" && (
@@ -1421,35 +1412,20 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "academic" && isActivePillarAllowed && (
               <div className="space-y-4">
-                {/* Segmented Tab Bar (Mobile & Desktop Friendly) */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "syllabus", label: "Syllabus", icon: Layers, allowed: true },
-                    { id: "questions", label: "Questions", icon: Database, allowed: true },
-                    { id: "import", label: "Import", icon: Upload, allowed: rbacPermissions.canCreateQ },
-                    { id: "qa", label: "Health", icon: Stethoscope, allowed: true },
-                  ]
-                    .filter((tab) => tab.allowed)
-                    .map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = subTabAcademic === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => React.startTransition(() => setSubTabAcademic(tab.id as any))}
-                        className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
-                          isActive
-                            ? "bg-[#7045D8] text-white shadow-xs"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* Segmented Tab Bar with sliding active pill */}
+                <AdminSegmentedControl
+                  ariaLabel="Academic tabs"
+                  options={[
+                    { id: "syllabus", label: "Syllabus", icon: Layers },
+                    { id: "questions", label: "Questions", icon: Database },
+                    ...(rbacPermissions.canCreateQ ? [{ id: "import", label: "Import", icon: Upload }] : []),
+                    { id: "qa", label: "Health", icon: Stethoscope },
+                  ]}
+                  value={subTabAcademic}
+                  onChange={(id) =>
+                    React.startTransition(() => setSubTabAcademic(id as typeof subTabAcademic))
+                  }
+                />
 
                 {/* 1. Syllabus Tree */}
                 {subTabAcademic === "syllabus" && (
@@ -1998,34 +1974,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "ai" && isActivePillarAllowed && (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] max-w-sm">
-                  <button
-                    type="button"
-                    onClick={() => setSubTabAI("tokens")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                      subTabAI === "tokens"
-                        ? "bg-[#7045D8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                    }`}
-                  >
-                    <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Analytics</span>
-                  </button>
-                  {rbacPermissions.canManageAIKeys && (
-                    <button
-                      type="button"
-                      onClick={() => setSubTabAI("keys")}
-                      className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                        subTabAI === "keys"
-                          ? "bg-[#7045D8] text-white shadow-xs"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                      }`}
-                    >
-                      <Cpu className="w-3.5 h-3.5 shrink-0" />
-                      <span>API Keys</span>
-                    </button>
-                  )}
-                </div>
+                <AdminSegmentedControl
+                  ariaLabel="Disha AI tabs"
+                  className="max-w-sm"
+                  options={[
+                    { id: "tokens", label: "Analytics", icon: BarChart3 },
+                    ...(rbacPermissions.canManageAIKeys
+                      ? [{ id: "keys", label: "API Keys", icon: Cpu }]
+                      : []),
+                  ]}
+                  value={subTabAI}
+                  onChange={(id) => setSubTabAI(id as typeof subTabAI)}
+                />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Disha AI..." />}>
                   {subTabAI === "keys" && rbacPermissions.canManageAIKeys ? (
@@ -2042,30 +2002,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "revenue" && isActivePillarAllowed && (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  <button
-                    onClick={() => setSubTabRevenue("hub")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                      subTabRevenue === "hub"
-                        ? "bg-[#7045D8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-                    }`}
-                  >
-                    <CreditCard className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Payments</span>
-                  </button>
-                  <button
-                    onClick={() => setSubTabRevenue("plans")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                      subTabRevenue === "plans"
-                        ? "bg-[#7045D8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-                    }`}
-                  >
-                    <Crown className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">VIP &amp; Plans</span>
-                  </button>
-                </div>
+                <AdminSegmentedControl
+                  ariaLabel="Revenue tabs"
+                  options={[
+                    { id: "hub", label: "Payments", icon: CreditCard },
+                    { id: "plans", label: "VIP & Plans", icon: Crown },
+                  ]}
+                  value={subTabRevenue}
+                  onChange={(id) => setSubTabRevenue(id as typeof subTabRevenue)}
+                />
 
                 {subTabRevenue === "hub" ? (
                   <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Monetization Suite..." />}>
@@ -2088,35 +2033,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "system" && isActivePillarAllowed && (
               <div className="space-y-4">
-                {/* Segmented Tab Bar (Mobile & Desktop Friendly) */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  {[
-                    { id: "features", label: "App", icon: Wrench, allowed: rbacPermissions.canViewAppSettings },
-                    { id: "staff", label: "Staff", icon: ShieldCheck, allowed: rbacPermissions.canViewStaffSection },
-                    { id: "crashes", label: "Crashes", icon: Terminal, allowed: rbacPermissions.canViewCrashes },
-                    { id: "backups", label: "Backup", icon: Archive, allowed: rbacPermissions.canViewBackups },
-                  ]
-                    .filter((tab) => tab.allowed)
-                    .map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = subTabSystem === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setSubTabSystem(tab.id as any)}
-                        className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
-                          isActive
-                            ? "bg-[#7045D8] text-white shadow-xs"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* Segmented Tab Bar with sliding active pill */}
+                <AdminSegmentedControl
+                  ariaLabel="System tabs"
+                  options={[
+                    ...(rbacPermissions.canViewAppSettings ? [{ id: "features", label: "App", icon: Wrench }] : []),
+                    ...(rbacPermissions.canViewStaffSection ? [{ id: "staff", label: "Staff", icon: ShieldCheck }] : []),
+                    ...(rbacPermissions.canViewCrashes ? [{ id: "crashes", label: "Crashes", icon: Terminal }] : []),
+                    ...(rbacPermissions.canViewBackups ? [{ id: "backups", label: "Backup", icon: Archive }] : []),
+                  ]}
+                  value={subTabSystem}
+                  onChange={(id) => setSubTabSystem(id as typeof subTabSystem)}
+                />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..." />}>
                   {/* 1. App & Features */}
