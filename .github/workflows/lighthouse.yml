@@ -1,0 +1,118 @@
+name: Lighthouse CI
+
+# Measures production performance on its own runner (no PSI API key needed)
+# with mobile emulation + simulated throttling, approximating PageSpeed
+# Insights. Runs weekly, on manual dispatch, and whenever this workflow
+# file itself changes. Reports are informational: scores land in the job
+# summary and the full HTML/JSON reports are uploaded as artifacts.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC (08:30 IST)
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/lighthouse.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse (mobile, live site)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Locate Chrome
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ]; then
+            echo "No preinstalled Chrome found - installing via puppeteer browsers..."
+            npx -y @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome"
+            CHROME="$(find "$RUNNER_TEMP/chrome" -name chrome -type f | head -n1)"
+          fi
+          echo "Using Chrome: $CHROME"
+          "$CHROME" --version
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+
+      - name: Install Lighthouse
+        run: npm install -g lighthouse@12
+
+      - name: Run Lighthouse - homepage
+        continue-on-error: true
+        env:
+          CHROME_PATH: ${{ env.CHROME_PATH }}
+        run: |
+          mkdir -p lh-reports
+          lighthouse https://dishapyq.online \
+            --output=json --output=html \
+            --output-path=./lh-reports/home \
+            --form-factor=mobile \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+            --quiet || true
+
+      - name: Run Lighthouse - news article
+        continue-on-error: true
+        env:
+          CHROME_PATH: ${{ env.CHROME_PATH }}
+        run: |
+          lighthouse https://dishapyq.online/news/ras-previous-year-question-paper-hindi \
+            --output=json --output=html \
+            --output-path=./lh-reports/article \
+            --form-factor=mobile \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+            --quiet || true
+
+      - name: Job summary
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const files = [
+            ['Homepage', 'lh-reports/home.report.json'],
+            ['News article', 'lh-reports/article.report.json'],
+          ];
+          const lines = [
+            '## Lighthouse scores (mobile, live site)',
+            '',
+            '| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS | Speed index |',
+            '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+          ];
+          for (const [label, path] of files) {
+            try {
+              const r = JSON.parse(fs.readFileSync(path, 'utf8'));
+              const c = r.categories;
+              const s = (k) => Math.round((c[k]?.score ?? 0) * 100);
+              const a = (id) => r.audits?.[id]?.displayValue ?? '-';
+              lines.push(`| ${label} | ${s('performance')} | ${s('accessibility')} | ${s('best-practices')} | ${s('seo')} | ${a('largest-contentful-paint')} | ${a('total-blocking-time')} | ${a('cumulative-layout-shift')} | ${a('speed-index')} |`);
+            } catch (e) {
+              lines.push(`| ${label} | - | - | - | - | report missing (${e.message}) | - | - | - |`);
+            }
+          }
+          lines.push('', `Run: ${new Date().toISOString()} · Full HTML reports are in the workflow artifacts.`);
+          const text = lines.join('\n') + '\n';
+          console.log(text);
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+          NODE
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: lh-reports/
+          if-no-files-found: warn
+          retention-days: 30
