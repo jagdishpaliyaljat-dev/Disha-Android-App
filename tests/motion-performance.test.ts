@@ -58,6 +58,14 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     expect(css).toContain("transition-property: transform, translate, scale, rotate, opacity");
   });
 
+  it("bottom navigation avoids always-on blur compositing", () => {
+    const src = read("src/components/BottomNav.tsx");
+    expect(src).not.toContain("backdrop-blur");
+    expect(src).not.toContain("blur-2xl");
+    expect(src).not.toContain("blur-md");
+    expect(src).toContain("bg-white/95");
+  });
+
   it("motion audit script and report are present", () => {
     expect(fs.existsSync(path.join(ROOT, "scripts/motion_audit.mjs"))).toBe(true);
     const report = read("MOTION_AUDIT_2026-12-13.md");

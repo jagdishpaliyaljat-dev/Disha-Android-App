@@ -66,13 +66,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
     >
       <div className="relative">
-        {/* soft premium glow under the bar */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-2 -bottom-2 top-4 rounded-[32px] bg-gradient-to-r from-[#7045D8]/25 via-[#A78BFA]/15 to-[#7045D8]/25 blur-2xl"
-        />
+        {/* NOTE: no blurred glow / glass-blur bar here anymore — constant GPU
+            compositing on low-end Android WebViews caused scroll jank.
+            The bar's own shadow provides the elevation. */}
 
-        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/88 dark:bg-[#17122C]/92 backdrop-blur-2xl border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
+        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/95 dark:bg-[#17122C]/97 border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
           {/* top highlight for glassy premium feel */}
           <div
             aria-hidden="true"
@@ -96,7 +94,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <div className="relative -mt-7 mb-1">
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-0 rounded-[20px] bg-gradient-to-br from-[#8B5CF6] to-[#5B32BF] blur-md transition-opacity duration-300 ${
+                      className={`absolute inset-0 rounded-[20px] bg-gradient-to-br from-[#8B5CF6] to-[#5B32BF] transition-opacity duration-300 ${
                         isDishaAIOpen ? "opacity-[0.63]" : "opacity-[0.36] group-hover:opacity-[0.54]"
                       }`}
                     />
