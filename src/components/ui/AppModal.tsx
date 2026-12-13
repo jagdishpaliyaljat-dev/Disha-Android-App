@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import { triggerHaptic } from "../../utils/audioFeedback";
@@ -27,6 +27,8 @@ export const AppModal: React.FC<AppModalProps> = ({
   className = "",
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const previouslyFocusedRef = useRef<Element | null>(null);
 
   const maxWidthClasses = {
     sm: "max-w-sm",
@@ -82,6 +84,26 @@ export const AppModal: React.FC<AppModalProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
+  // Move focus into the dialog on open, lock body scroll, restore on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    previouslyFocusedRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => {
+      const first = modalRef.current?.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      (first ?? modalRef.current)?.focus();
+    }, 0);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      const prev = previouslyFocusedRef.current as HTMLElement | null;
+      if (prev && typeof prev.focus === "function") prev.focus();
+    };
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -104,6 +126,8 @@ export const AppModal: React.FC<AppModalProps> = ({
             transition={{ duration: 0.2, ease: "easeOut" }}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            tabIndex={-1}
             className={`relative w-full ${maxWidthClasses} bg-[#F8FAFC] dark:bg-[#130E26] rounded-3xl sm:rounded-[28px] border border-slate-200 dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] z-10 ${className}`}
           >
             {/* Modal Header */}
@@ -117,7 +141,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                   )}
                   <div className="min-w-0">
                     {title && (
-                      <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight truncate font-hindi">
+                      <h3 id={titleId} className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight truncate font-hindi">
                         {title}
                       </h3>
                     )}
@@ -135,7 +159,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                   className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
                   aria-label="Close modal"
                 >
-                  <X className="w-4.5 h-4.5" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             )}

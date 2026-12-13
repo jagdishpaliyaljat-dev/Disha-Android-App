@@ -27,22 +27,23 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   }, [photoURL, name]);
 
   // Extract clean first character/initial
-  const initial = displayName.trim().charAt(0).toUpperCase();
+  // Grapheme-safe initial: spread iterates code points, so emoji/surrogate
+     // pairs and Devanagari base characters are never split in half.
+     const initial = ([...displayName.trim()][0] ?? "").toUpperCase();
 
-  // Safe image URL: use photoURL if present, else sanitized dicebear URL
-  const imageSource = photoURL
-    ? photoURL
-    : `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(displayName)}&backgroundColor=b6e3f4,c0aede,ffd5dc,ffdfbf`;
+  // Privacy/offline: never seed a remote avatar service with the user's name.
+  // Without a photoURL the local gradient initial renders (works offline).
+  const imageSource = photoURL || null;
 
   // Deterministic vibrant gradient based on name
   const getGradient = (str: string) => {
     const gradients = [
       "from-[#7045D8] to-[#A78BFA]",
-      "from-[#6366F1] to-[#818CF8]",
-      "from-[#0284C7] to-[#38BDF8]",
-      "from-[#059669] to-[#34D399]",
-      "from-[#D97706] to-[#FBBF24]",
-      "from-[#DB2777] to-[#F472B6]",
+      "from-[#5B32BF] to-[#7045D8]",
+      "from-[#047857] to-[#10B981]",
+      "from-[#B45309] to-[#F59E0B]",
+      "from-[#31275E] to-[#130E26]",
+      "from-[#BE123C] to-[#E11D48]",
     ];
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -60,7 +61,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         showBorder ? "ring-2 ring-[#7045D8]/40" : ""
       }`}
     >
-      {!imgError ? (
+      {imageSource && !imgError ? (
         <img
           src={imageSource}
           alt={alt || displayName}

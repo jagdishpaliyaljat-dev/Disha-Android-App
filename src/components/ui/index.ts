@@ -5,3 +5,5 @@ export * from "./AppBadge";
 export * from "./AppEmptyState";
 export * from "./AppModal";
 export * from "./UserAvatar";
+export * from "./LoadingScreen";
+export * from "./Icon";

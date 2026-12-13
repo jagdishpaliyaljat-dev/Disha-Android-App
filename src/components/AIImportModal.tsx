@@ -1906,10 +1906,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         return (
           <React.Fragment key={step.id}>
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-ui ${isActive ? "bg-[#800020] dark:bg-[#F47B20] text-white shadow-md shadow-[#800020]/20" : isPast ? "bg-emerald-600 text-white" : "bg-[#F7EFE2] dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-[#E8D9C0] dark:border-[#31374A]"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-ui ${isActive ? "bg-[#5B32BF] dark:bg-[#7045D8] text-white shadow-md shadow-[#5B32BF]/20" : isPast ? "bg-emerald-600 text-white" : "bg-slate-100 dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-slate-200 dark:border-[#31374A]"}`}>
                 {isPast ? <Check className="w-4 h-4" /> : step.num}
               </div>
-              <span className={`text-xs font-black uppercase tracking-wider ${isActive ? "text-[#800020] dark:text-[#F47B20]" : isPast ? "text-emerald-600" : "text-[#52576A] dark:text-[#CBD2E1]"}`}>{step.label}</span>
+              <span className={`text-xs font-black uppercase tracking-wider ${isActive ? "text-[#5B32BF] dark:text-[#7045D8]" : isPast ? "text-emerald-600" : "text-[#52576A] dark:text-[#CBD2E1]"}`}>{step.label}</span>
             </div>
             {i === 0 && <div className="flex-1 h-0.5 mx-4 bg-[#E8D9C0] dark:bg-[#31374A] rounded-full" />}
           </React.Fragment>
@@ -1919,11 +1919,11 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   );
 
   const MobileBottomAction = ({ onClick, disabled, icon: Icon, label, loading }: any) => (
-    <div className="sticky bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-[#111622]/90 backdrop-blur-md border-t border-[#E8D9C0] dark:border-[#263045] z-50">
+    <div className="sticky bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-[#111622]/90 backdrop-blur-md border-t border-slate-200 dark:border-[#263045] z-50">
       <button 
         onClick={onClick} 
         disabled={disabled || loading}
-        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-ui active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(244,123,32,0.35)] bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 text-white cursor-pointer"
+        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-ui active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(112,69,216,0.35)] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 border border-[#A78BFA]/40 text-white cursor-pointer"
       >
         {loading ? <InlineSpinner size="sm" /> : <Icon className="w-5 h-5" />}
         <span>{loading ? "Processing..." : label}</span>
@@ -1934,20 +1934,20 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#FFF9EF] dark:bg-[#171923] font-hindi overflow-hidden">
       {/* Top Accent Strip */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#800020] via-[#F47B20] to-[#C99A45] shrink-0" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#A78BFA] shrink-0" />
       {/* Header */}
-      <div className="safe-top bg-white dark:bg-[#1F2330] border-b border-[#E8D9C0] dark:border-[#31374A] shrink-0">
+      <div className="safe-top bg-white dark:bg-[#1F2330] border-b border-slate-200 dark:border-[#31374A] shrink-0">
         <div className="flex items-center justify-between px-5 h-16">
           <div className="flex items-center gap-3">
             {activeStep !== "setup" && activeStep !== "summary" && (
-              <button onClick={() => setActiveStep(activeStep === "preview" ? "setup" : "setup")} className="p-2 -ml-2 rounded-xl text-[#52576A] dark:text-[#CBD2E1] hover:bg-[#F7EFE2] dark:hover:bg-[#252A3A] transition-colors"><ArrowLeft className="w-5 h-5" /></button>
+              <button onClick={() => setActiveStep(activeStep === "preview" ? "setup" : "setup")} className="p-2 -ml-2 rounded-xl text-[#52576A] dark:text-[#CBD2E1] hover:bg-slate-100 dark:hover:bg-[#252A3A] transition-colors"><ArrowLeft className="w-5 h-5" /></button>
             )}
             <div>
               <h1 className="text-base font-black text-[#171923] dark:text-[#FFF9EF] leading-none">Bulk MCQ Text Import</h1>
-              <p className="text-[10px] font-black uppercase text-[#800020] dark:text-[#F47B20] tracking-widest mt-1">Disha PYQ Question Bank</p>
+              <p className="text-[10px] font-black uppercase text-[#5B32BF] dark:text-[#7045D8] tracking-widest mt-1">Disha PYQ Question Bank</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-xl bg-[#F7EFE2] dark:bg-[#252A3A] border border-[#E8D9C0] dark:border-[#31374A] text-[#52576A] dark:text-[#CBD2E1] hover:text-rose-500 transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-2 rounded-xl bg-slate-100 dark:bg-[#252A3A] border border-slate-200 dark:border-[#31374A] text-[#52576A] dark:text-[#CBD2E1] hover:text-rose-500 transition-colors"><X className="w-5 h-5" /></button>
         </div>
         <StepIndicator />
       </div>
@@ -2840,7 +2840,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               <button
                 onClick={handleAnalyzeWithAI}
                 disabled={isAiProcessing || (activeInputTab === "text" ? !pasteText.trim() : !jsonText.trim())}
-                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 transition-ui shadow-[0_4px_16px_rgba(244,123,32,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 border border-[#A78BFA]/40 transition-ui shadow-[0_4px_16px_rgba(112,69,216,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isAiProcessing ? <InlineSpinner size="sm" /> : <Sparkles className="w-5 h-5 text-[#FFF9EF]" />}
                 <span>{isAiProcessing ? (processingStatus || "Analyzing questions with AI...") : "Preview & Analyze Questions →"}</span>

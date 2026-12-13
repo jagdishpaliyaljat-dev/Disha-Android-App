@@ -1841,19 +1841,19 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
     <div className="fixed inset-0 z-[200] bg-[#171923]/80 backdrop-blur-xs flex flex-col sm:p-4 sm:justify-center sm:items-center overflow-hidden">
       <div
         id="add-questions-modal-card"
-        className="w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-[#E8D9C0] dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"
+        className="w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"
       >
         {/* Heritage accent strip */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#800020] via-[#F47B20] to-[#C99A45] shrink-0" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#A78BFA] shrink-0" />
         {/* Mobile Pull Handle Indicator */}
         <div className="pt-2 pb-1 sm:hidden flex justify-center bg-white dark:bg-[#1F2330] shrink-0">
           <div className="w-10 h-1 bg-[#E8D9C0] dark:bg-[#31374A] rounded-full" />
         </div>
 
         {/* Modal Top Header */}
-        <div className="px-4 py-3 sm:py-3.5 bg-white dark:bg-[#1F2330] border-b border-[#E8D9C0] dark:border-[#31374A] flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 sm:py-3.5 bg-white dark:bg-[#1F2330] border-b border-slate-200 dark:border-[#31374A] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#800020]/10 dark:bg-[#F47B20]/15 text-[#800020] dark:text-[#F47B20] flex items-center justify-center shrink-0 border border-[#800020]/20 dark:border-[#F47B20]/30">
+            <div className="w-9 h-9 rounded-xl bg-[#5B32BF]/10 dark:bg-[#7045D8]/15 text-[#5B32BF] dark:text-[#7045D8] flex items-center justify-center shrink-0 border border-[#5B32BF]/20 dark:border-[#7045D8]/30">
               <PlusCircle className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">

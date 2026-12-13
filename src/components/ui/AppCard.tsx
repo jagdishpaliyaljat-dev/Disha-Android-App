@@ -37,30 +37,45 @@ export const AppCard: React.FC<AppCardProps> = ({
 
   const hasHeader = Boolean(header || title || Icon || headerAction);
 
+  const interactiveProps =
+    variant === "interactive"
+      ? {
+          role: "button" as const,
+          tabIndex: 0,
+          onKeyDown: (e: React.KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              (e.currentTarget as HTMLDivElement).click();
+            }
+          },
+        }
+      : {};
+
   return (
     <div
       {...props}
-      className={`rounded-2xl sm:rounded-3xl overflow-hidden ${variantClasses} ${className}`}
+      {...interactiveProps}
+      className={`rounded-2xl sm:rounded-3xl overflow-hidden ${variantClasses} ${variant === "interactive" ? "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] dark:focus-visible:ring-[#A78BFA]" : ""} ${className}`}
     >
       {hasHeader && (
-        <div className="px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-[#31275E]">
+        <div className={`px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b ${variant === "heritage" ? "border-white/25" : "border-slate-200/80 dark:border-[#31275E]"}`}>
           {header ? (
             header
           ) : (
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {Icon && (
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${variant === "heritage" ? "bg-white/15 text-white" : "bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA]"}`}>
                   <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
               )}
               <div className="min-w-0">
                 {title && (
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight font-hindi">
+                  <h3 className={`text-sm sm:text-base font-extrabold tracking-tight truncate leading-tight font-hindi ${variant === "heritage" ? "text-white" : "text-slate-900 dark:text-slate-50"}`}>
                     {title}
                   </h3>
                 )}
                 {subtitle && (
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium mt-0.5 truncate">
+                  <p className={`text-[11px] sm:text-xs font-medium mt-0.5 truncate ${variant === "heritage" ? "text-white/80" : "text-slate-600 dark:text-slate-300"}`}>
                     {subtitle}
                   </p>
                 )}
@@ -139,7 +154,7 @@ export const AppStatCard: React.FC<AppStatCardProps> = ({
       } ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
           {label}
         </span>
         {Icon && (

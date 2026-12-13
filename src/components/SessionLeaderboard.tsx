@@ -143,22 +143,22 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
   const getRankBadge = (rank: number) => {
     if (rank === 1) {
       return (
-        <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#E5B842] via-[#A78BFA] to-[#997324] text-white font-black text-xs flex items-center justify-center shadow-xs shadow-[#A78BFA]/30 shrink-0 border border-[#F4C542]/50">
-          🥇
+        <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#B45309] text-white font-black text-xs flex items-center justify-center shadow-xs shadow-amber-500/25 shrink-0 border border-amber-600/50">
+          <Medal className="w-4 h-4" aria-hidden="true" />
         </div>
       );
     }
     if (rank === 2) {
       return (
         <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#E2E8F0] via-[#CBD5E1] to-[#94A3B8] text-slate-800 font-black text-xs flex items-center justify-center shadow-xs shrink-0 border border-slate-300">
-          🥈
+          <Medal className="w-4 h-4" aria-hidden="true" />
         </div>
       );
     }
     if (rank === 3) {
       return (
         <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#D97706] to-[#92400E] text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0 border border-amber-600/50">
-          🥉
+          <Medal className="w-4 h-4" aria-hidden="true" />
         </div>
       );
     }
