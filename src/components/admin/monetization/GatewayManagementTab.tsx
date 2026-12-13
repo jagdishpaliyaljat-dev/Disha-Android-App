@@ -214,7 +214,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 type="button"
                 onClick={runTestConnection}
                 disabled={isTesting}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#2e2358] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? "animate-spin text-[#7045D8]" : ""}`} />
                 {isTesting ? "Testing Gateway Connection..." : "Test Cashfree Credentials"}

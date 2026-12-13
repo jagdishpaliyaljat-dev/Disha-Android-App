@@ -1002,7 +1002,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                 <button
                   type="submit"
                   disabled={!newCategoryInput.trim()}
-                  className="px-4 py-2 bg-[#1E5BF0] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   Create
                 </button>

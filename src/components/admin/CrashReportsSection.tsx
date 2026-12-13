@@ -235,7 +235,7 @@ export const CrashReportsSection: React.FC = () => {
             type="button"
             onClick={handleSendTestCrash}
             disabled={testingCrash}
-            className="px-3 py-2 bg-gradient-to-r from-[#A78BFA] to-[#E06716] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-3 py-2 bg-gradient-to-r from-[#A78BFA] to-[#D97706] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
           >
             {testingCrash ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Test Probe</span>

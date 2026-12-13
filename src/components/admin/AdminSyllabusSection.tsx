@@ -1380,7 +1380,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return (
       <div
         key={st.id || idx}
-        className="rounded-xl border border-slate-200/80 dark:border-[#31275E] bg-white dark:bg-[#182035] overflow-hidden"
+        className="rounded-xl border border-slate-200/80 dark:border-[#31275E] bg-white dark:bg-[#130E26] overflow-hidden"
       >
         <div className="p-2.5 flex items-center gap-2.5">
           {renderSerial("subtopic", st.id, idx + 1, max, {

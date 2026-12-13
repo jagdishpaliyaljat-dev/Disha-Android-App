@@ -2,10 +2,10 @@ import * as React from "react";
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
+import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { AIApiConfig, AIProvider, AIKeyHealthStatus } from "../../types";
 import { 
   Plus, 
-  Loader2, 
   Key, 
   Sparkles, 
   RefreshCw, 
@@ -74,7 +74,7 @@ const PROVIDER_METADATA: Record<AIProvider, {
   },
   openrouter: {
     name: "OpenRouter",
-    badgeClass: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
+    badgeClass: "bg-[#EDE9FE] text-[#5B32BF] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD] border-[#DDD6FE] dark:border-[#5B32BF]",
     icon: Globe,
     tagline: "DeepSeek, Llama & Universal Gateway",
   },
@@ -556,7 +556,7 @@ export const AIApiManagementSection: React.FC = () => {
               onClick={() => handleSetPolicy(tab.id as any)}
               className={`px-4 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-ui ${
                 rotationPolicy === tab.id
-                  ? "bg-white text-indigo-600 shadow-sm"
+                  ? "bg-white text-[#7045D8] shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
@@ -569,10 +569,10 @@ export const AIApiManagementSection: React.FC = () => {
       {/* System Status Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Keys in Pool", value: configs.length, icon: Key, color: "text-indigo-600", bg: "bg-indigo-50" },
+          { label: "Keys in Pool", value: configs.length, icon: Key, color: "text-[#7045D8]", bg: "bg-[#F5F0FF]" },
           { label: "Healthy", value: configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
           { label: "Cooldown", value: configs.filter(c => c.status === "rate_limited" || c.status === "temporarily_unavailable" || c.status === "quota_exhausted").length, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
-          { label: "Pool Uptime", value: `${configs.length > 0 ? Math.round((configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length / configs.length) * 100) : 0}%`, icon: Activity, color: "text-blue-600", bg: "bg-blue-50" },
+          { label: "Pool Uptime", value: `${configs.length > 0 ? Math.round((configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length / configs.length) * 100) : 0}%`, icon: Activity, color: "text-[#7045D8]", bg: "bg-[#F5F0FF]" },
         ].map((card, i) => (
           <div key={i} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
@@ -593,7 +593,7 @@ export const AIApiManagementSection: React.FC = () => {
         <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[10px] font-medium text-slate-500">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#7045D8]" />
               <span>Database Instance: <span className="font-bold text-slate-700">{(() => { try { return new URL(SUPABASE_URL).hostname.split(".")[0]; } catch { return "Supabase"; } })()}</span></span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -604,7 +604,7 @@ export const AIApiManagementSection: React.FC = () => {
 
           <button
             onClick={() => setShowFailoverLog(!showFailoverLog)}
-            className="flex items-center gap-1 text-indigo-600 hover:text-indigo-700 font-bold uppercase tracking-wider transition-colors"
+            className="flex items-center gap-1 text-[#7045D8] hover:text-[#5B32BF] font-bold uppercase tracking-wider transition-colors"
           >
             <History className="w-3.5 h-3.5" />
             <span>{showFailoverLog ? "Hide Logic Logs" : "View Logic Logs"}</span>
@@ -681,7 +681,7 @@ export const AIApiManagementSection: React.FC = () => {
       </div>
 
       {/* Shared Platform Key Announcement */}
-      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-blue-500/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-[#7045D8]/10 to-[#7045D8]/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
             <Globe className="w-5 h-5" />
@@ -717,10 +717,7 @@ export const AIApiManagementSection: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin text-slate-300" />
-            <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">Synchronizing Nodes...</span>
-          </div>
+          <ListRowSkeleton count={5} />
         ) : filteredConfigs.length === 0 ? (
           <div className="py-16 text-center">
             <p className="text-xs text-slate-400">No active keys found in this segment.</p>

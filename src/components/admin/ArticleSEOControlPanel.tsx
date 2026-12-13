@@ -368,7 +368,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               type="button"
               onClick={onAiOptimize}
               disabled={aiLoading}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#A78BFA] to-[#E06716] hover:brightness-105 border border-[#A78BFA]/40 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-[0_4px_14px_rgba(244,123,32,0.35)] active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#A78BFA] to-[#D97706] hover:brightness-105 border border-[#A78BFA]/40 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-[0_4px_14px_rgba(244,123,32,0.35)] active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {aiLoading ? (
                 <InlineSpinner size="xs" />

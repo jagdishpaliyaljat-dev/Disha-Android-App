@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Generate unified splash assets (single source of truth for splash screens).
+
+Design (P0, 2026-12-13): ONE splash look on every layer.
+  - Fixed dark background #130E26 everywhere (native / PWA / web / React)
+  - Brand wordmark logo shown ONCE, centered, on a white rounded card
+    (the navy wordmark needs the white card to stay readable on dark)
+  - No duplicated brand text under the logo
+
+Outputs:
+  - public/brand-logo-transparent.png / .webp  (border-connected white made
+    transparent via flood fill so enclosed white letters, e.g. "PYQ", survive)
+  - android/app/src/main/res/drawable*/splash.png at the existing densities
+
+Run: python3 scripts/generate_splash_assets.py
+"""
+
+from collections import deque
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE_LOGO = ROOT / "public" / "pwa-512x512.png"
+SPLASH_BG = (19, 14, 38)  # #130E26
+CARD_BG = (255, 255, 255)
+NEAR_WHITE_MIN = 240
+
+
+def make_transparent_wordmark(src: Image.Image) -> Image.Image:
+    """Make only border-connected near-white pixels transparent, then crop."""
+    img = src.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    alpha = bytearray([255]) * (w * h)
+    visited = bytearray(w * h)
+    queue = deque()
+
+    def is_near_white(x, y):
+        r, g, b, _ = px[x, y]
+        return min(r, g, b) >= NEAR_WHITE_MIN
+
+    def try_seed(x, y):
+        idx = y * w + x
+        if not visited[idx] and is_near_white(x, y):
+            visited[idx] = 1
+            alpha[idx] = 0
+            queue.append((x, y))
+
+    for x in range(w):
+        try_seed(x, 0)
+        try_seed(x, h - 1)
+    for y in range(h):
+        try_seed(0, y)
+        try_seed(w - 1, y)
+
+    while queue:
+        x, y = queue.popleft()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                idx = ny * w + nx
+                if not visited[idx] and is_near_white(nx, ny):
+                    visited[idx] = 1
+                    alpha[idx] = 0
+                    queue.append((nx, ny))
+
+    out_alpha = Image.frombytes("L", (w, h), bytes(alpha))
+    img.putalpha(out_alpha)
+    bbox = out_alpha.getbbox()
+    if bbox is None:
+        raise RuntimeError("Transparent conversion produced an empty logo")
+    pad = 6
+    bbox = (
+        max(0, bbox[0] - pad),
+        max(0, bbox[1] - pad),
+        min(w, bbox[2] + pad),
+        min(h, bbox[3] + pad),
+    )
+    return img.crop(bbox)
+
+
+def main() -> None:
+    logo = make_transparent_wordmark(Image.open(SOURCE_LOGO))
+    png_path = ROOT / "public" / "brand-logo-transparent.png"
+    webp_path = ROOT / "public" / "brand-logo-transparent.webp"
+    logo.save(png_path, optimize=True)
+    try:
+        logo.save(webp_path, quality=84, method=6)
+        webp_note = f"{webp_path.stat().st_size // 1024} KB"
+    except Exception:
+        # Pillow builds without WebP: fall back to the cwebp binary if present.
+        import shutil
+        import subprocess
+
+        cwebp = shutil.which("cwebp")
+        if cwebp:
+            subprocess.run(
+                [cwebp, "-q", "84", "-alpha_q", "90",
+                 str(png_path), "-o", str(webp_path)],
+                check=True, capture_output=True,
+            )
+            webp_note = f"{webp_path.stat().st_size // 1024} KB (cwebp)"
+        else:
+            webp_note = "WebP skipped (no Pillow WebP, no cwebp)"
+    print(f"transparent logo: {logo.size} -> {png_path.name} "
+          f"({png_path.stat().st_size // 1024} KB), webp: {webp_note}")
+
+    res_dir = ROOT / "android" / "app" / "src" / "main" / "res"
+    splash_files = sorted(res_dir.glob("drawable*/splash.png"))
+    if not splash_files:
+        raise RuntimeError("No existing splash.png densities found to reuse sizes from")
+
+    for splash_path in splash_files:
+        w, h = Image.open(splash_path).size
+        canvas = Image.new("RGBA", (w, h), SPLASH_BG + (255,))
+        logo_w = int(min(w, h) * 0.52)
+        logo_h = max(1, round(logo_w * logo.size[1] / logo.size[0]))
+        pad_x = round(logo_w * 0.10)
+        pad_y = round(logo_h * 0.16)
+        card_w, card_h = logo_w + pad_x * 2, logo_h + pad_y * 2
+
+        # Card layer at 2x for smooth rounded corners, then downscale.
+        ss = 2
+        card = Image.new("RGBA", (card_w * ss, card_h * ss), (0, 0, 0, 0))
+        from PIL import ImageDraw
+
+        draw = ImageDraw.Draw(card)
+        radius = int(min(card_w, card_h) * 0.16) * ss
+        draw.rounded_rectangle(
+            [0, 0, card_w * ss - 1, card_h * ss - 1],
+            radius=radius, fill=CARD_BG + (255,),
+        )
+        logo_big = logo.resize((logo_w * ss, logo_h * ss), Image.LANCZOS)
+        card.paste(logo_big, (pad_x * ss, pad_y * ss), logo_big)
+        card = card.resize((card_w, card_h), Image.LANCZOS)
+
+        canvas.alpha_composite(card, ((w - card_w) // 2, (h - card_h) // 2))
+        canvas.convert("RGB").save(splash_path, optimize=True)
+        print(f"splash: {splash_path.parent.name}/splash.png {w}x{h} "
+              f"card {card_w}x{card_h} logo {logo_w}x{logo_h}")
+
+
+if __name__ == "__main__":
+    main()

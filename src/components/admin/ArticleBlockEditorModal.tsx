@@ -332,7 +332,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               type="button"
               disabled={!!actionLoading}
               onClick={() => handleSubmit(true)}
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#A00028] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 hover:brightness-110 active:scale-95 transition-ui flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#B91C1C] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 hover:brightness-110 active:scale-95 transition-ui flex items-center gap-1.5 disabled:opacity-50"
             >
               {actionLoading ? (
                 <>
@@ -370,7 +370,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
         {/* QUICK HTML SNIPPETS TOOLBAR (When in HTML or Split Mode)   */}
         {/* ========================================================= */}
         {viewMode !== "preview" && (
-          <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-[#FDF8F0] dark:bg-[#161924] flex items-center gap-1.5 overflow-x-auto text-xs shrink-0 select-none">
+          <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#1B1536] flex items-center gap-1.5 overflow-x-auto text-xs shrink-0 select-none">
             <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider mr-1">
               Insert:
             </span>
@@ -519,7 +519,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
           <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#1B1536] overflow-hidden">
             {/* 1. HTML VIEW (RAW CODE EDITOR) */}
             {viewMode === "html" && (
-              <div className="flex-1 flex flex-col p-4 overflow-hidden bg-[#FAFAF8] dark:bg-[#13151D]">
+              <div className="flex-1 flex flex-col p-4 overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26]">
                 <div className="text-[11px] text-[#94A3B8] mb-1.5 flex items-center justify-between font-sans">
                   <span>
                     Paste your raw HTML/CSS code directly below. All &lt;style&gt;, &lt;table&gt;, &lt;iframe&gt;, and inline styles are preserved 100% as-is:
@@ -535,16 +535,16 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   onKeyDown={handleKeyDown}
                   placeholder="<h2>Article Headline</h2>&#10;<p>Paste your raw HTML or CSS code here...</p>&#10;<style>&#10;  .custom-box { background: #fdf; }&#10;</style>"
                   spellCheck={false}
-                  className="flex-1 w-full p-4 font-mono text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#181B26] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
+                  className="flex-1 w-full p-4 font-mono text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
                 />
               </div>
             )}
 
             {/* 2. LIVE PREVIEW VIEW */}
             {viewMode === "preview" && (
-              <div className="flex-1 flex flex-col overflow-hidden bg-[#F6F7FA] dark:bg-[#11131A]">
+              <div className="flex-1 flex flex-col overflow-hidden bg-[#F1F5F9] dark:bg-[#130E26]">
                 {/* Viewport Width Toolbar */}
-                <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-white dark:bg-[#181B26] flex items-center justify-between shrink-0">
+                <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-white dark:bg-[#1B1536] flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Device Preview:</span>
                     <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-[#241D48] p-0.5 border border-[#E2E8F0] dark:border-[#31275E]">
@@ -627,7 +627,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             {viewMode === "split" && (
               <div className="flex-1 flex overflow-hidden">
                 {/* Code Left */}
-                <div className="w-1/2 flex flex-col p-4 border-r border-[#E2E8F0] dark:border-[#31275E] bg-[#FAFAF8] dark:bg-[#13151D]">
+                <div className="w-1/2 flex flex-col p-4 border-r border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#130E26]">
                   <div className="text-[11px] font-bold text-[#94A3B8] mb-1.5 flex items-center justify-between">
                     <span>RAW HTML/CSS CODE:</span>
                     <span className="font-mono text-[10px]">{charCount} chars</span>
@@ -639,7 +639,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                     onKeyDown={handleKeyDown}
                     placeholder="Paste raw HTML/CSS here..."
                     spellCheck={false}
-                    className="flex-1 w-full p-4 font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#181B26] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
+                    className="flex-1 w-full p-4 font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
                   />
                 </div>
 
@@ -673,7 +673,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 animate={{ width: 340, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="border-l border-[#E2E8F0] dark:border-[#31275E] bg-[#FDFBF7] dark:bg-[#161924] flex flex-col shrink-0 overflow-y-auto"
+                className="border-l border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#1B1536] flex flex-col shrink-0 overflow-y-auto"
               >
                 <div className="p-4 border-b border-[#E2E8F0] dark:border-[#31275E] flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -713,7 +713,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                           value={newCategoryName}
                           onChange={(e) => setNewCategoryName(e.target.value)}
                           placeholder="Category name..."
-                          className="flex-1 bg-white dark:bg-[#161924] px-2 py-1 rounded-lg border border-[#E2E8F0] dark:border-[#31275E] text-xs focus:outline-hidden"
+                          className="flex-1 bg-white dark:bg-[#1B1536] px-2 py-1 rounded-lg border border-[#E2E8F0] dark:border-[#31275E] text-xs focus:outline-hidden"
                         />
                         <button
                           type="button"

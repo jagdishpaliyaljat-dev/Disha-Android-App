@@ -31,43 +31,31 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[999] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none"
+      className="fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none"
     >
       <div className="relative flex flex-col items-center max-w-xs w-full disha-splash-stage">
-        <div
-          aria-hidden="true"
-          className="absolute -top-5 w-32 h-32 rounded-full bg-[#7045D8]/20 dark:bg-[#A78BFA]/25 blur-xl pointer-events-none disha-splash-glow"
-        />
-
-        <div className="relative w-24 h-24 rounded-3xl bg-white p-2 shadow-[0_14px_32px_-8px_rgba(112,69,216,0.16),0_4px_12px_-2px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.55),0_0_24px_-4px_rgba(167,139,250,0.22)] flex items-center justify-center mb-4 border border-slate-200/90 dark:border-white/15 disha-splash-float">
-          <picture className="w-full h-full flex items-center justify-center">
-            <source srcSet="/brand-logo.avif" type="image/avif" />
-            <source srcSet="/brand-logo.webp" type="image/webp" />
+        {/* Unified splash (P0): fixed deep-navy screen + one white card with the
+            wordmark logo — identical to index.html #initial-app-splash and the
+            native Android splash, so boot has zero visual jumps on any layer. */}
+        <div className="relative rounded-[28px] bg-white px-6 py-5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.55),0_0_32px_-4px_rgba(167,139,250,0.28)] flex items-center justify-center mb-5 border border-white/15 disha-splash-float">
+          <picture className="flex items-center justify-center">
+            <source srcSet="/brand-logo-transparent.webp" type="image/webp" />
             <img
-              src="/brand-logo.png"
+              src="/brand-logo-transparent.png"
               alt="DishaPYQ"
-              width={80}
-              height={80}
+              width={230}
+              height={168}
               decoding="sync"
-              className="w-full h-full object-contain block"
+              className="w-[min(58vw,230px)] h-auto object-contain block"
             />
           </picture>
         </div>
 
-        <div className="flex items-center gap-1.5 leading-none mb-2.5">
-          <span className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-            DISHA
-          </span>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white font-black text-xs tracking-wide shadow-2xs">
-            PYQ
-          </span>
-        </div>
-
-        <div className="w-36 h-1 rounded-full bg-slate-200/90 dark:bg-[#241D48] overflow-hidden mb-3">
+        <div className="w-36 h-1 rounded-full bg-[#241D48] overflow-hidden mb-3">
           <div className="h-full rounded-full disha-splash-bar" />
         </div>
 
-        <p className="text-xs font-semibold text-slate-500 dark:text-[#A39DBE]">
+        <p className="text-xs font-semibold text-[#A39DBE]">
           {message}
         </p>
 
@@ -75,7 +63,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           <button
             type="button"
             onClick={onContinue}
-            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/8 dark:bg-[#A78BFA]/10 hover:bg-[#7045D8]/15 transition-ui cursor-pointer"
+            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#A78BFA] bg-[#A78BFA]/10 hover:bg-[#A78BFA]/15 transition-ui cursor-pointer"
           >
             Continue without waiting →
           </button>

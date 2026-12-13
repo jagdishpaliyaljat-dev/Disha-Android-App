@@ -73,7 +73,7 @@ export default defineConfig(({ command }) => {
           short_name: 'Disha PYQ',
           description: 'Disha PYQ — Premier competitive-exam preparation platform for Previous Year Questions, Mock Tests, and Performance Analytics.',
           theme_color: '#7045D8',
-          background_color: '#171329',
+          background_color: '#130E26',
           display: 'standalone',
           start_url: '/',
           scope: '/',

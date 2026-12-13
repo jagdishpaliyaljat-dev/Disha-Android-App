@@ -1003,7 +1003,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       {/* 4. Side-by-Side AI Review & Approval Modal / Drawer */}
       {activeReviewItem && editForm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white dark:bg-[#1B1536] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
             <div className="px-5 py-4 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">

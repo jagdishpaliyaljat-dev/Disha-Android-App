@@ -309,7 +309,7 @@ export const DishaAIDashboard: React.FC = () => {
       {/* 2. EXECUTIVE METRICS GRID (4 HIGHLIGHT CARDS) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Metric 1: Total Messages (Input + Output) */}
-        <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#1B1536] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Total AI Messages
@@ -347,7 +347,7 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Metric 2: Total Token Usage */}
-        <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#1B1536] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Total Tokens Used
@@ -376,7 +376,7 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Metric 3: Estimated Cost (USD & INR) */}
-        <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#1B1536] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Estimated AI Cost
@@ -401,12 +401,12 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Metric 4: Latency & Success Rate */}
-        <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#1B1536] p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Avg Speed & Uptime
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -431,11 +431,11 @@ export const DishaAIDashboard: React.FC = () => {
       {/* 3. VISUAL CHARTS: DAILY TOKEN USAGE TRENDS & QUERY TYPES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Daily Token Usage Bar Chart (7 Cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#111A2E] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#800020] dark:text-[#F47B20]" />
+                <TrendingUp className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
                 <span>Daily Token Usage & Traffic</span>
               </h3>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
@@ -515,9 +515,9 @@ export const DishaAIDashboard: React.FC = () => {
         {/* Model & Query Type Distribution (5 Cols) */}
         <div className="lg:col-span-5 space-y-4">
           {/* Query Type Breakdown */}
-          <div className="bg-white dark:bg-[#111A2E] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#800020] dark:text-[#F47B20]" />
+              <Layers className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
               <span>Query Types Breakdown</span>
             </h3>
 
@@ -526,7 +526,7 @@ export const DishaAIDashboard: React.FC = () => {
                 { key: "doubt", label: "Subject Doubts & Concepts", color: "bg-purple-500" },
                 { key: "question_explain", label: "MCQ Deep Explanation", color: "bg-teal-500" },
                 { key: "exam_strategy", label: "Exam Strategy & Plans", color: "bg-amber-500" },
-                { key: "general", label: "General Student Guidance", color: "bg-blue-500" },
+                { key: "general", label: "General Student Guidance", color: "bg-[#7045D8]" },
               ].map((item) => {
                 const count = summary.queryTypeBreakdown[item.key]?.count || 0;
                 const tokens = summary.queryTypeBreakdown[item.key]?.totalTokens || 0;
@@ -555,9 +555,9 @@ export const DishaAIDashboard: React.FC = () => {
           </div>
 
           {/* Model Breakdown */}
-          <div className="bg-white dark:bg-[#111A2E] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#1B1536] p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[#800020] dark:text-[#F47B20]" />
+              <Cpu className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
               <span>Models Consumption Share</span>
             </h3>
 
@@ -578,7 +578,7 @@ export const DishaAIDashboard: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-right font-mono">
-                      <span className="font-black text-[#800020] dark:text-[#F47B20] block">
+                      <span className="font-black text-[#7045D8] dark:text-[#A78BFA] block">
                         {data.totalTokens.toLocaleString()} Tok
                       </span>
                       <span className="text-[10px] font-bold text-slate-400">
@@ -594,11 +594,11 @@ export const DishaAIDashboard: React.FC = () => {
       </div>
 
       {/* 4. REAL-TIME AI INTERACTION LOGS TABLE */}
-      <div className="bg-white dark:bg-[#111A2E] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[#1B1536] p-5 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#800020] dark:text-[#F47B20]" />
+              <Bot className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
               <span>Recent Disha AI Interaction Logs</span>
             </h3>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
@@ -615,7 +615,7 @@ export const DishaAIDashboard: React.FC = () => {
                 placeholder="Search queries or models..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#800020] w-48 sm:w-64"
+                className="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#7045D8] w-48 sm:w-64"
               />
             </div>
 
@@ -637,7 +637,7 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-slate-800">
+        <div className="overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-[#31275E]">
           <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-[10px] uppercase font-black text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
               <tr>
@@ -746,7 +746,7 @@ export const DishaAIDashboard: React.FC = () => {
                             triggerHaptic("light");
                             setSelectedLog(log);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#800020] hover:text-white dark:hover:bg-[#F47B20] text-slate-600 dark:text-slate-300 text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1 ml-auto"
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#7045D8] hover:text-white dark:hover:bg-[#A78BFA] text-slate-600 dark:text-slate-300 text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1 ml-auto"
                         >
                           <Eye className="w-3 h-3" />
                           <span>Inspect</span>
@@ -764,8 +764,8 @@ export const DishaAIDashboard: React.FC = () => {
       {/* 5. INSPECT MODAL FOR LOG DETAILS */}
       {selectedLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white dark:bg-[#111A2E] rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="w-full max-w-lg bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#31275E] pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
                   <Bot className="w-4 h-4" />

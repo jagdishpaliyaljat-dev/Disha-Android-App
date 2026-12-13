@@ -159,7 +159,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
-    <link rel="preload" as="image" href="/brand-logo.avif" type="image/avif" fetchpriority="high" />
+    <link rel="preload" as="image" href="/brand-logo-transparent.webp" type="image/webp" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://sdk.cashfree.com" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     
@@ -418,14 +418,12 @@
         justify-content: center;
         padding: 24px;
         text-align: center;
-        background-color: #F8FAFC;
-        color: #0F172A;
-        font-family: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
-        user-select: none;
-      }
-      html.dark #initial-app-splash {
+        /* Unified splash (P0): fixed deep-navy launch screen on every layer
+           (native / PWA / web / React) so there is no color jump at boot. */
         background-color: #130E26;
         color: #F8FAFC;
+        font-family: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
+        user-select: none;
       }
       #initial-app-splash .splash-stage {
         position: relative;
@@ -434,77 +432,33 @@
         align-items: center;
         animation: disha-html-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-      #initial-app-splash .splash-glow {
-        position: absolute;
-        top: -18px;
-        width: 128px;
-        height: 128px;
-        border-radius: 9999px;
-        background: radial-gradient(circle, rgba(112, 69, 216, 0.22) 0%, rgba(167, 139, 250, 0) 70%);
-        filter: blur(14px);
-        pointer-events: none;
-        animation: disha-html-glow 2.8s ease-in-out infinite;
-      }
-      html.dark #initial-app-splash .splash-glow {
-        background: radial-gradient(circle, rgba(167, 139, 250, 0.28) 0%, rgba(112, 69, 216, 0) 70%);
-      }
       #initial-app-splash .splash-card {
         position: relative;
-        width: 96px;
-        height: 96px;
-        border-radius: 24px;
+        border-radius: 28px;
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.9);
-        box-shadow: 0 14px 32px -8px rgba(112, 69, 216, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 0 32px -4px rgba(167, 139, 250, 0.28);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 8px;
-        margin-bottom: 16px;
+        padding: 20px 24px;
+        margin-bottom: 20px;
         animation: disha-html-float 2.8s ease-in-out infinite;
         will-change: transform;
       }
-      html.dark #initial-app-splash .splash-card {
-        background: #FFFFFF;
-        border-color: rgba(255, 255, 255, 0.16);
-        box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 0 24px -4px rgba(167, 139, 250, 0.22);
-      }
       #initial-app-splash .splash-logo {
-        width: 100%;
-        height: 100%;
+        width: min(58vw, 230px);
+        height: auto;
         object-fit: contain;
         display: block;
-      }
-      #initial-app-splash .splash-brand {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        line-height: 1;
-        margin-bottom: 10px;
-      }
-      #initial-app-splash .splash-title {
-        font-size: 20px;
-        font-weight: 900;
-        letter-spacing: -0.02em;
-      }
-      #initial-app-splash .splash-pill {
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 900;
-        color: #FFFFFF;
-        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
       }
       #initial-app-splash .splash-track {
         width: 144px;
         height: 4px;
         border-radius: 9999px;
-        background: rgba(226, 232, 240, 0.9);
+        background: #241D48;
         overflow: hidden;
         margin-bottom: 12px;
-      }
-      html.dark #initial-app-splash .splash-track {
-        background: #241D48;
       }
       #initial-app-splash .splash-bar {
         width: 45%;
@@ -517,9 +471,6 @@
         margin: 0;
         font-size: 12px;
         font-weight: 600;
-        color: #64748B;
-      }
-      html.dark #initial-app-splash .splash-sub {
         color: #A39DBE;
       }
       @keyframes disha-html-enter {
@@ -530,10 +481,6 @@
         0%, 100% { transform: translateY(0px) scale(1); }
         50% { transform: translateY(-3px) scale(1.015); }
       }
-      @keyframes disha-html-glow {
-        0%, 100% { opacity: 0.55; transform: scale(0.95); }
-        50% { opacity: 0.95; transform: scale(1.08); }
-      }
       @keyframes disha-html-slide {
         0% { transform: translateX(-100%); }
         50% { transform: translateX(85%); }
@@ -541,7 +488,6 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #initial-app-splash .splash-stage,
-        #initial-app-splash .splash-glow,
         #initial-app-splash .splash-card { animation: none; transform: none; }
         #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
       }
@@ -655,17 +601,11 @@
       <!-- Instant Pre-React Boot Splash (automatically replaced when React hydrates, eliminating white flash) -->
       <div id="initial-app-splash" aria-hidden="true">
         <div class="splash-stage">
-          <div class="splash-glow"></div>
           <div class="splash-card">
-            <picture style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-              <source srcset="/brand-logo.avif" type="image/avif" />
-              <source srcset="/brand-logo.webp" type="image/webp" />
-              <img src="/brand-logo.png" alt="DishaPYQ" width="80" height="80" decoding="sync" fetchpriority="high" class="splash-logo" />
+            <picture style="display: flex; align-items: center; justify-content: center;">
+              <source srcset="/brand-logo-transparent.webp" type="image/webp" />
+              <img src="/brand-logo-transparent.png" alt="DishaPYQ" width="230" height="168" decoding="sync" fetchpriority="high" class="splash-logo" />
             </picture>
-          </div>
-          <div class="splash-brand">
-            <span class="splash-title">DISHA</span>
-            <span class="splash-pill">PYQ</span>
           </div>
           <div class="splash-track"><div class="splash-bar"></div></div>
           <p class="splash-sub">Preparing your study workspace...</p>

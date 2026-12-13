@@ -537,7 +537,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             <button
               type="submit"
               disabled={schedBusy}
-              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#68001a] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#B91C1C] text-white text-xs font-black cursor-pointer disabled:opacity-50"
             >
               {schedBusy ? "Scheduling..." : "Schedule Battle (Auto-Starts at Time)"}
             </button>

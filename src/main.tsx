@@ -56,3 +56,17 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </AppErrorBoundary>
   </React.StrictMode>
 );
+
+// Unified splash (P0): capacitor.config.ts sets launchAutoHide:false, so the
+// native splash stays until hidden here — after React's first paint replaced
+// the HTML boot splash with the visually identical BootSplashScreen.
+// The 4s safety call guarantees a slow/blocked boot can never strand it.
+if (typeof window !== "undefined") {
+  const hideNativeSplash = () => {
+    import('@capacitor/splash-screen')
+      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 300 }))
+      .catch(() => {});
+  };
+  requestAnimationFrame(() => requestAnimationFrame(hideNativeSplash));
+  setTimeout(hideNativeSplash, 4000);
+}

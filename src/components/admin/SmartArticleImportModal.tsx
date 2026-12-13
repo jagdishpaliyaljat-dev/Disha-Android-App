@@ -685,7 +685,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Draggable & Reorderable Article Sections UI Component */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-4 bg-slate-50/40 dark:bg-[#0B1120]">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-4 bg-slate-50/40 dark:bg-[#130E26]">
               <div className="max-w-4xl mx-auto space-y-3">
                 <ArticleSectionReorderDnd
                   blocks={visibleBlocksWithIndices.map(item => item.block)}
@@ -873,7 +873,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Tab Content Panels */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50/50 dark:bg-[#0B1120]">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50/50 dark:bg-[#130E26]">
               <div className={`mx-auto ${previewDevice === "mobile" ? "max-w-md bg-white dark:bg-[#1B1536] rounded-[32px] border-4 border-slate-300 dark:border-slate-700 shadow-2xl p-4 sm:p-5" : "max-w-5xl"}`}>
                 
                 {/* 1. BLOCKS PREVIEW TAB */}

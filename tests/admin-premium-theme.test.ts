@@ -6,7 +6,7 @@ import * as crypto from "crypto";
 /**
  * Guard rails for the admin premium redesign:
  * - 3-mode theme tokens exist (light / charcoal dark / AMOLED)
- * - legacy maroon/cream palette stays out of admin (frozen dishaAiSystem file exempt)
+ * - legacy maroon/cream palette and indigo/blue utilities stay out of admin
  * - shared premium primitives are wired (segmented control, theme toggle, skeleton)
  */
 
@@ -74,14 +74,26 @@ describe("Admin premium theme system", () => {
     ];
     const offenders: string[] = [];
     for (const file of files) {
-      // Frozen dishaAiSystem file is exempt until its group is unlocked.
-      if (file.endsWith("DishaAIDashboard.tsx")) continue;
       const content = fs.readFileSync(file, "utf8").toUpperCase();
       for (const hex of LEGACY_PALETTE) {
         if (content.includes(hex)) {
           offenders.push(`${path.relative(root, file)} contains ${hex}`);
         }
       }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps indigo/blue utility shades out of admin (brand purple only, widget accents excluded)", () => {
+    const files = [
+      ...walkTsx(path.resolve(root, "src/components/admin")),
+      path.resolve(root, "src/components/AdminTab.tsx"),
+    ];
+    const offenders: string[] = [];
+    const re = /(?:bg|text|border|from|to|via|ring|shadow)-(?:indigo|blue)-\d+/;
+    for (const file of files) {
+      const content = fs.readFileSync(file, "utf8");
+      if (re.test(content)) offenders.push(path.relative(root, file));
     }
     expect(offenders).toEqual([]);
   });

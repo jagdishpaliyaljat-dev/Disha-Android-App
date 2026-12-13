@@ -147,7 +147,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
       {/* EMERGENCY KILL SWITCH CONFIRMATION MODAL */}
       {showKillConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#1E1738] border border-rose-500/30 shadow-2xl space-y-4">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-rose-500/30 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <div className="p-3 rounded-[20px] bg-rose-500/10">
                 <AlertTriangle className="w-6 h-6" />

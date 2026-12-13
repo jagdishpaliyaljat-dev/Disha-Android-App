@@ -108,10 +108,12 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
 
       const status = container.querySelector('[role="status"]');
       expect(status).not.toBeNull();
-      expect(status?.textContent).toContain("DISHA");
-      expect(status?.textContent).toContain("PYQ");
+      // P0 unified splash: wordmark logo shown once (transparent asset),
+      // no duplicated DISHA/PYQ DOM text under it.
+      const logoImg = container.querySelector('img[src="/brand-logo-transparent.png"]');
+      expect(logoImg).not.toBeNull();
+      expect(logoImg?.getAttribute("alt")).toContain("DishaPYQ");
       expect(status?.textContent).toContain("Preparing your study workspace...");
-      expect(container.querySelector('img[src="/brand-logo.png"]')).not.toBeNull();
       // Should NOT show Skip/Continue button immediately at 0ms
       expect(container.querySelector("button")).toBeNull();
 

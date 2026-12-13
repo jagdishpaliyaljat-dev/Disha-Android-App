@@ -330,7 +330,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             key={item.sec}
             type="button"
             onClick={() => onNavigateSection?.(item.sec)}
-            className="h-9 px-3 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-[#4A3E78] text-[12px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-[#31275E] text-[12px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             {item.label}
           </button>
@@ -450,7 +450,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection?.("ai-api")}
-              className="mt-4 w-full h-10 rounded-xl bg-[#7045D8] hover:bg-[#5F38C7] text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="mt-4 w-full h-10 rounded-xl bg-[#7045D8] hover:bg-[#7045D8] text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               Open AI Engine
               <ArrowUpRight className="w-4 h-4" />
@@ -491,7 +491,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection?.("battle")}
-              className="mt-4 w-full h-10 rounded-xl border border-slate-200 dark:border-[#3A2F66] bg-slate-50 dark:bg-[#1E1840] hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="mt-4 w-full h-10 rounded-xl border border-slate-200 dark:border-[#3A2F66] bg-slate-50 dark:bg-[#1B1536] hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               Open Battle Monitor
               <ArrowUpRight className="w-4 h-4" />
