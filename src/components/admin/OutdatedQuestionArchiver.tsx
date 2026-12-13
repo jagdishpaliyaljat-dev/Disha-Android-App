@@ -625,7 +625,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
         {/* Top Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
           {/* Total Audited */}
-          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E]">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Scanned</p>
               <Database className="w-4 h-4 text-slate-400" />
@@ -811,7 +811,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search year, GDP, Repo rate, question..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-amber-600"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-amber-600"
             />
             {searchQuery && (
               <button
@@ -825,13 +825,13 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
         </div>
 
         {/* Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-[#31275E] text-xs">
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] font-bold text-slate-400">Category:</span>
             <select
               value={selectedStalenessFilter}
               onChange={(e) => setSelectedStalenessFilter(e.target.value as any)}
-              className="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
+              className="px-2.5 py-1.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
             >
               <option value="all">All Categories</option>
               <option value="critical_superseded">Critical Superseded (पुराने आंकड़े)</option>
@@ -846,7 +846,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             <select
               value={selectedChapterFilter}
               onChange={(e) => setSelectedChapterFilter(e.target.value)}
-              className="px-2.5 py-1.5 max-w-[200px] truncate bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
+              className="px-2.5 py-1.5 max-w-[200px] truncate bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
             >
               <option value="all">All Chapters</option>
               {chapters.map((ch) => (
@@ -919,7 +919,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                       ? "border-rose-300 dark:border-rose-900/60 bg-rose-50/10 dark:bg-rose-950/10"
                       : item.classification === "needs_refresh"
                       ? "border-amber-300 dark:border-amber-900/60 bg-amber-50/10 dark:bg-amber-950/10"
-                      : "border-slate-200 dark:border-slate-800"
+                      : "border-slate-200 dark:border-[#31275E]"
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -999,7 +999,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
                                 className={`px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 border ${
                                   isCorrect
                                     ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold"
-                                    : "bg-slate-50/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                                    : "bg-slate-50/50 dark:bg-[#1B1536]/50 border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
                                 }`}
                               >
                                 <span className={`w-5 h-5 rounded-md flex items-center justify-center font-bold text-[10px] shrink-0 ${
@@ -1139,8 +1139,8 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
               {/* Side-by-Side Comparison Container */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left Column: Outdated Question */}
-                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#31275E]">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                       Original Outdated Question
                     </span>
@@ -1291,7 +1291,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             </div>
 
             {/* Modal Footer Controls */}
-            <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] flex flex-wrap items-center justify-between gap-3">
               <button
                 onClick={() => {
                   setActiveRefreshItem(null);
