@@ -48,6 +48,28 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(qRewrite.has[0].value).toContain("meta-externalagent");
     });
 
+    it("keeps splash CSS single-sourced between index.html and src/index.css (P2)", () => {
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+      const generator = fs.readFileSync(path.join(ROOT, "scripts/generate_splash_assets.py"), "utf8");
+      // Both targets carry the generated-region markers owned by the generator.
+      expect(html).toContain("/* SPLASH_CSS:START */");
+      expect(html).toContain("/* SPLASH_CSS:END */");
+      expect(css).toContain("/* SPLASH_CSS:START */");
+      expect(css).toContain("/* SPLASH_CSS:END */");
+      expect(generator).toContain("HTML_SPLASH_CSS");
+      expect(generator).toContain("REACT_SPLASH_CSS");
+      // Shared animation values must not drift between the two copies.
+      expect(html).toContain("disha-html-slide 1.25s");
+      expect(css).toContain("disha-splash-slide 1.25s");
+      expect(html).toContain("disha-html-float 2.8s");
+      expect(css).toContain("disha-splash-float 2.8s");
+      expect(html).toContain("background-color: #130E26");
+      // Dead glow animation from the pre-P0 design stays removed.
+      expect(css).not.toContain("disha-splash-glow");
+      expect(html).not.toContain("splash-glow");
+    });
+
     it("includes official WebSite Schema with SearchAction and preconnects to Supabase", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).toContain('"@type": "WebSite"');

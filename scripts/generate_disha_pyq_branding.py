@@ -6,6 +6,8 @@ Generates:
 2. Production Web & PWA PNG Assets (brand-logo, favicon, apple-touch-icon, pwa-192, pwa-512)
 3. Android Launcher & Adaptive Icons (all mipmap densities: mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi)
 4. Android Native Splash Screens (portrait & landscape across densities)
+   NOTE (P2 sync): splash design is owned by generate_splash_assets.py;
+   create_splash_screen() below delegates to it so the two never diverge.
 """
 
 import os
@@ -198,16 +200,40 @@ def create_horizontal_logo(width=800, height=220):
     return img
 
 def create_splash_screen(width, height):
-    """Creates full screen splash image with centered Disha PYQ branding"""
-    img = Image.new("RGBA", (width, height), COLOR_DARK_BG)
-    emblem_size = min(int(min(width, height) * 0.45), 420)
-    emblem = create_master_icon(size=emblem_size, is_maskable=False)
+    """Full-screen splash image — delegated to generate_splash_assets.py.
 
-    ex = (width - emblem_size) // 2
-    ey = (height - emblem_size) // 2 - int(20 * (height / 1000.0))
-    img.paste(emblem, (ex, ey), emblem)
+    P2 sync: scripts/generate_splash_assets.py is the single source of truth
+    for splash design (unified #130E26 background + white card + wordmark).
+    This legacy generator calls into it instead of drawing its own version,
+    so regenerating branding assets can never resurrect a divergent splash.
+    """
+    import sys
 
-    return img
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from generate_splash_assets import make_transparent_wordmark, render_splash_canvas
+
+    public_dir = os.path.join(os.path.dirname(script_dir), "public")
+    logo = None
+    for candidate in ("pwa-512x512.png", "brand-logo.png"):
+        candidate_path = os.path.join(public_dir, candidate)
+        if os.path.exists(candidate_path):
+            logo = make_transparent_wordmark(Image.open(candidate_path))
+            break
+    if logo is None:
+        # Fallback only if no raster logo exists yet: master emblem on the
+        # same unified dark background the splash generator uses.
+        emblem_size = min(int(min(width, height) * 0.45), 420)
+        emblem = create_master_icon(size=emblem_size, is_maskable=False)
+        img = Image.new("RGBA", (width, height), (19, 14, 38, 255))
+        img.paste(
+            emblem,
+            ((width - emblem.size[0]) // 2, (height - emblem.size[1]) // 2),
+            emblem,
+        )
+        return img
+    return render_splash_canvas(width, height, logo)
 
 def generate_svg_icon():
     """Generates modern scalable SVG markup for Disha PYQ"""

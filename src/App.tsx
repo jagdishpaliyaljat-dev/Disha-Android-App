@@ -52,7 +52,7 @@ import { PWAUpdateToast } from './components/PWAUpdateToast';
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
 );
-import { BrandSplashAndOnboarding } from './components/BrandSplashAndOnboarding';
+import { OnboardingDialog } from './components/OnboardingDialog';
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
 import { BootSplashScreen, ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
@@ -115,7 +115,7 @@ import { clearNotificationsStorage, loadNotifications, saveNotifications } from 
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
-import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete } from './utils/analytics';
+import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
 import { 
   loadUserQuestionsStore, 
@@ -527,6 +527,19 @@ function AppContent({
     const exitTimer = setTimeout(() => setBootSplashPhase('done'), 320);
     return () => clearTimeout(exitTimer);
   }, [isAuthReady, bootSplashPhase]);
+
+  // P2 splash telemetry: total splash-to-shell duration, once per cold start.
+  // performance.now() is ms since navigation start, so it includes the
+  // pre-React HTML splash the user actually sat through.
+  const splashTelemetrySentRef = React.useRef(false);
+  React.useEffect(() => {
+    if (bootSplashPhase !== 'done' || splashTelemetrySentRef.current) return;
+    splashTelemetrySentRef.current = true;
+    if (!bootSplashShownRef.current) return;
+    trackCustomEvent('app_splash_duration', {
+      splash_duration_ms: Math.round(performance.now()),
+    });
+  }, [bootSplashPhase]);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
   React.useEffect(() => {
@@ -3892,7 +3905,8 @@ function AppContent({
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#130E26] text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-[#7045D8] selection:text-white w-full max-w-full overflow-x-hidden">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
-        <BrandSplashAndOnboarding />
+        {/* P2: first-run onboarding auto-shows on native app only. */}
+        <OnboardingDialog allowAutoOnboarding={isNativePlatform()} />
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <PWAUpdateToast />
         <OfflineIndicator />

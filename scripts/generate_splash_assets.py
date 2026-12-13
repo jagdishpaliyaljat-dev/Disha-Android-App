@@ -13,6 +13,8 @@ Outputs:
   - android/app/src/main/res/drawable*/splash.png at the existing densities
   - public/apple-touch-startup-*.png (iOS PWA launch images, P1)
   - public/splash-screenshot-narrow.png (PWA manifest screenshot, narrow)
+  - SPLASH_CSS marker regions in index.html and src/index.css (P2 single
+    source for splash CSS — edit templates in this file, not the targets)
 
 Run: python3 scripts/generate_splash_assets.py
 """
@@ -81,7 +83,194 @@ def make_transparent_wordmark(src: Image.Image) -> Image.Image:
     return img.crop(bbox)
 
 
+# --- P2 single-source splash CSS -------------------------------------------
+# The pre-React splash in index.html and the React splash animations in
+# src/index.css used to be hand-duplicated copies that could drift apart.
+# Both blocks are now generated from the templates below (between
+# SPLASH_CSS:START/END markers). Edit values HERE, then re-run this script.
+
+HTML_SPLASH_CSS = """\
+      #initial-app-splash {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        /* Unified splash (P0): fixed deep-navy launch screen on every layer
+           (native / PWA / web / React) so there is no color jump at boot. */
+        background-color: #130E26;
+        color: #F8FAFC;
+        font-family: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      #initial-app-splash .splash-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: disha-html-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #initial-app-splash .splash-card {
+        position: relative;
+        border-radius: 28px;
+        background: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 0 32px -4px rgba(167, 139, 250, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+        animation: disha-html-float 2.8s ease-in-out infinite;
+        will-change: transform;
+      }
+      #initial-app-splash .splash-logo {
+        width: min(58vw, 230px);
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+      #initial-app-splash .splash-track {
+        width: 144px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #241D48;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      #initial-app-splash .splash-bar {
+        width: 45%;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+        animation: disha-html-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      #initial-app-splash .splash-sub {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #A39DBE;
+      }
+      @keyframes disha-html-enter {
+        from { opacity: 0; transform: scale(0.94) translateY(6px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes disha-html-float {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-3px) scale(1.015); }
+      }
+      @keyframes disha-html-slide {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(85%); }
+        100% { transform: translateX(220%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #initial-app-splash .splash-stage,
+        #initial-app-splash .splash-card { animation: none; transform: none; }
+        #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
+      }"""
+
+REACT_SPLASH_CSS = """\
+  /* Smooth Boot Splash Logo Entrance & Float */
+  @keyframes disha-splash-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  @keyframes disha-splash-float {
+    0%, 100% {
+      transform: translateY(0px) scale(1);
+    }
+    50% {
+      transform: translateY(-3px) scale(1.015);
+    }
+  }
+  .disha-splash-stage {
+    animation: disha-splash-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .disha-splash-float {
+    animation: disha-splash-float 2.8s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Smooth Indeterminate Boot Splash Progress Bar */
+  @keyframes disha-splash-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    50% {
+      transform: translateX(85%);
+    }
+    100% {
+      transform: translateX(220%);
+    }
+  }
+  .disha-splash-bar {
+    width: 45%;
+    background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+    animation: disha-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disha-splash-stage,
+    .disha-splash-float {
+      animation: none;
+      transform: none;
+    }
+    .disha-splash-bar {
+      animation: none;
+      width: 100%;
+      transform: none;
+    }
+  }"""
+
+
+def replace_between_markers(path, start_marker, end_marker, content):
+    text = path.read_text(encoding="utf-8")
+    start = text.index(start_marker) + len(start_marker)
+    end = text.index(end_marker, start)
+    new_text = text[:start] + "\n" + content.rstrip("\n") + "\n" + text[end:]
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8")
+        print(f"splash css updated: {path.relative_to(ROOT)}")
+    else:
+        print(f"splash css unchanged: {path.relative_to(ROOT)}")
+
+
+def write_splash_css_files() -> None:
+    # Markers are short CSS comments (valid inside <style> in index.html too).
+    # replace_between_markers keeps everything up to the full start marker and
+    # from the full end marker, so the marker lines themselves stay intact.
+    replace_between_markers(
+        ROOT / "index.html",
+        "/* SPLASH_CSS:START */",
+        "/* SPLASH_CSS:END */",
+        HTML_SPLASH_CSS,
+    )
+    replace_between_markers(
+        ROOT / "src" / "index.css",
+        "/* SPLASH_CSS:START */",
+        "/* SPLASH_CSS:END */",
+        REACT_SPLASH_CSS,
+    )
+
+
 def main() -> None:
+    write_splash_css_files()
     logo = make_transparent_wordmark(Image.open(SOURCE_LOGO))
     png_path = ROOT / "public" / "brand-logo-transparent.png"
     webp_path = ROOT / "public" / "brand-logo-transparent.webp"

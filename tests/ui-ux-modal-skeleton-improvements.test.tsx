@@ -9,6 +9,7 @@ import {
   QuestionCardSkeleton,
   PremiumSkeleton,
 } from "../src/components/ui/LoadingScreen";
+import { OnboardingDialog } from "../src/components/OnboardingDialog";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -147,5 +148,27 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
     expect(status?.className).toContain("opacity-0");
     expect(status?.className).toContain("pointer-events-none");
     expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("OnboardingDialog auto-shows on first run when allowed and completion key is absent", async () => {
+    localStorage.removeItem("disha_onboarding_done_v1");
+    await act(async () => {
+      root.render(<OnboardingDialog allowAutoOnboarding />);
+    });
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  it("OnboardingDialog stays hidden when already done or auto-show is off", async () => {
+    localStorage.setItem("disha_onboarding_done_v1", "1");
+    await act(async () => {
+      root.render(<OnboardingDialog allowAutoOnboarding />);
+    });
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+
+    localStorage.removeItem("disha_onboarding_done_v1");
+    await act(async () => {
+      root.render(<OnboardingDialog />);
+    });
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
   });
 });

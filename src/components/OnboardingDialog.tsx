@@ -18,7 +18,7 @@ import {
 
 const ONBOARDING_STORAGE_KEY = "disha_onboarding_done_v1";
 
-interface BrandSplashAndOnboardingProps {
+interface OnboardingDialogProps {
   /** Only trigger first-run onboarding automatically when landing on home without deep links */
   allowAutoOnboarding?: boolean;
 }
@@ -65,9 +65,17 @@ const ONBOARDING_SLIDES = [
   },
 ];
 
-export const BrandSplashAndOnboarding: React.FC<BrandSplashAndOnboardingProps> = () => {
+export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnboarding = false }) => {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [slideIndex, setSlideIndex] = useState<number>(0);
+
+  // P2: first-run auto-show. App.tsx passes allowAutoOnboarding only on the
+  // native app, so web/SEO first paint is never covered by this dialog.
+  useEffect(() => {
+    if (allowAutoOnboarding && !safeGetLocalStorageItem(ONBOARDING_STORAGE_KEY)) {
+      setShowOnboarding(true);
+    }
+  }, [allowAutoOnboarding]);
 
   useEffect(() => {
     const handleReplay = () => {
