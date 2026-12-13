@@ -34,11 +34,11 @@
 # --- Rewrites to static HTML files / API functions (200) ---
 /sitemap.xml /api/sitemap 200
 /manifest.json /manifest.webmanifest 200
-/auth-callback /auth-callback.html 200
-/delete-account /delete-account.html 200
-/checkout /checkout.html 200
-/payment-return /payment-return.html 200
-/payment-callback /payment-return.html 200
+# NOTE: /auth-callback, /checkout, /payment-return, /payment-callback and
+# /delete-account rewrites to .html files must NOT live here. Combined with
+# Pages' pretty-URL 308 (.html -> extensionless) they form a redirect loop
+# (verified on preview: "Too many redirects"). functions/_middleware.js
+# serves those HTML assets directly instead.
 
 # --- SPA fallback: exact routes ---
 /topics /index.html 200
