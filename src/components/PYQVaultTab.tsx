@@ -10,7 +10,6 @@ import {
   savePYQPaper,
   subscribeToPublishedPYQPapers,
 } from "../utils/pyqStorage";
-import { exportQuestionsToPDF } from "../utils/pdfGenerator";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { navigateInApp } from "../utils/routeNavigation";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
@@ -261,7 +260,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   };
 
   // Handler to Export or View PDF
-  const handleExportPDF = (paper: PYQPaper) => {
+  const handleExportPDF = async (paper: PYQPaper) => {
     const userProfile = loadUserProfile();
     const pdfAccess = canAccess("pdf_export", userProfile);
     if (!pdfAccess.allowed && !isAdmin) {
@@ -304,6 +303,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       explanation: q?.explanation || "",
     }));
 
+    // Lazy-load jsPDF only when the user actually exports a PDF.
+    const { exportQuestionsToPDF } = await import("../utils/pdfGenerator");
     exportQuestionsToPDF({
       title: getSafePaperTitle(paper),
       subtitle: `${paper.examBoard || "Official"} • Official Question Paper (${paper.paperYear || ""})`,

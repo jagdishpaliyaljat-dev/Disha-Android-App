@@ -18,6 +18,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 function loadDotEnvFile(fileName) {
   const envPath = path.resolve(process.cwd(), fileName);
@@ -97,16 +98,21 @@ async function uploadToR2(key, bodyString, cacheControl) {
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
-  const payloadHash = sha256Hex(bodyString);
+  // Objects are stored gzip-compressed: R2 serves the stored
+  // Content-Encoding as-is and browsers decompress transparently.
+  // news.json drops from ~484KB to ~96KB on the wire.
+  const body = gzipSync(Buffer.from(bodyString, 'utf8'));
+  const payloadHash = sha256Hex(body);
 
   const canonicalUri = `/${R2_BUCKET_NAME}/${fullKey}`;
   const canonicalHeaders =
     `cache-control:${cacheControl}\n` +
+    `content-encoding:gzip\n` +
     `content-type:application/json; charset=utf-8\n` +
     `host:${host}\n` +
     `x-amz-content-sha256:${payloadHash}\n` +
     `x-amz-date:${amzDate}\n`;
-  const signedHeaders = 'cache-control;content-type;host;x-amz-content-sha256;x-amz-date';
+  const signedHeaders = 'cache-control;content-encoding;content-type;host;x-amz-content-sha256;x-amz-date';
 
   const canonicalRequest = [
     method,
@@ -136,12 +142,13 @@ async function uploadToR2(key, bodyString, cacheControl) {
     method,
     headers: {
       'Cache-Control': cacheControl,
+      'Content-Encoding': 'gzip',
       'Content-Type': 'application/json; charset=utf-8',
       'x-amz-content-sha256': payloadHash,
       'x-amz-date': amzDate,
       Authorization: authorization,
     },
-    body: bodyString,
+    body,
   });
 
   if (!res.ok) {
