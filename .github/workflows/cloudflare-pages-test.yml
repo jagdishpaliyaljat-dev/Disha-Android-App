@@ -105,9 +105,18 @@ jobs:
         run: |
           BASE="$(echo "$DEPLOY_URL" | sed 's:/*$::')"
           echo "Preview URL: $BASE"
-          sleep 10
-          echo "== homepage (browser UA) =="
-          curl -sS -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/"
+          # Fresh *.pages.dev preview hostnames need a few minutes for
+          # DNS + TLS certificate propagation at the edge (run 49119848154
+          # failed here with curl exit 35 right after deploy). Retry the
+          # homepage until it answers 200 instead of sleeping a fixed 10s.
+          code="000"
+          for i in $(seq 1 30); do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/" 2>/dev/null || echo 000)"
+            echo "homepage try $i: HTTP $code"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          [ "$code" = "200" ] || { echo "::error::Preview homepage never returned 200 (last: $code)"; exit 1; }
           echo "== SPA fallback /news/<slug> (browser UA, expect 200 text/html from index.html) =="
           curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/news/rajasthan-cet-graduate-previous-year-papers-hindi"
           echo "== sitemap function (expect 200 application/xml) =="
