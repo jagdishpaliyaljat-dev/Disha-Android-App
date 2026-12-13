@@ -180,6 +180,54 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "Rajasthan GK के 500 one liner questions हिंदी में — CET, RAS, REET और Patwar के लिए इतिहास, भूगोल, कला-संस्कृति और राजव्यवस्था की quick revision।",
   },
+  "20-ras-previous-year-question-paper-hindi": {
+    dbSlug: "ras-previous-year-question-paper-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "RAS previous year paper Hindi",
+    seoTitle: "RAS Previous Year Paper Hindi: 2013-2026 PYQ",
+    seoDesc:
+      "RAS previous year paper Hindi में हल करें — RPSC Prelims का 150 प्रश्न pattern, 1/3 negative marking, 5वाँ विकल्प E और 2013-2026 PYQ practice plan।",
+  },
+  "21-reet-level-1-previous-year-papers-hindi": {
+    dbSlug: "reet-level-1-previous-year-papers-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "REET Level 1 previous year paper",
+    seoTitle: "REET Level 1 Previous Year Paper Hindi & Plan",
+    seoDesc:
+      "REET Level 1 previous year paper हिंदी में — 150 प्रश्नों का pattern, पाँचों sections का weightage, 5वाँ विकल्प E और 45-day PYQ practice plan।",
+  },
+  "22-reet-level-2-previous-year-papers-hindi": {
+    dbSlug: "reet-level-2-previous-year-papers-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "REET Level 2 previous year paper",
+    seoTitle: "REET Level 2 Previous Year Paper Hindi & Plan",
+    seoDesc:
+      "REET Level 2 previous year paper हिंदी में — 150 प्रश्न pattern, Maths & Science या Social Science का 60-प्रश्न section और PYQ practice plan।",
+  },
+  "23-rajasthan-cet-previous-year-paper-pdf-hindi": {
+    dbSlug: "rajasthan-cet-previous-year-paper-pdf-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan CET previous year paper PDF",
+    seoTitle: "Rajasthan CET Previous Year Paper PDF Hindi",
+    seoDesc:
+      "Rajasthan CET previous year paper PDF से practice करें — 150 प्रश्न, 300 marks pattern, section-wise weightage, 5वाँ विकल्प E और 30-day revision plan।",
+  },
+  "24-rssb-vdo-previous-year-papers-hindi": {
+    dbSlug: "rssb-vdo-previous-year-papers-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "RSSB VDO previous year paper",
+    seoTitle: "RSSB VDO Previous Year Paper Hindi: 160 Qs",
+    seoDesc:
+      "RSSB VDO previous year paper हिंदी में — 160 प्रश्न, 200 marks, 1/3 negative marking, Rajasthan agriculture व geography का weightage और PYQ plan।",
+  },
+  "25-rpsc-5th-option-e-omr-mock-test-guide": {
+    dbSlug: "rpsc-5th-option-e-omr-mock-test-guide",
+    category: "Exam Guides & Strategy",
+    focus: "5th option E OMR mock test",
+    seoTitle: "5th Option (E) OMR Guide: RAS, REET, CET, VDO",
+    seoDesc:
+      "5th Option (E) OMR का पूरा guide — RAS, REET, CET और VDO में E कब भरें, blank पर कटौती, 10% disqualification rule और mock test practice।",
+  },
 };
 
 const esc = (s = "") =>
