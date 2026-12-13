@@ -1061,6 +1061,8 @@ Deno.serve(async (req: Request) => {
     } else {
       const fetchKeyPoolOnce = async () => {
         const startedAt = Date.now();
+        let host = "unknown";
+        try { host = new URL(supabaseUrl).host; } catch {}
         return await withSoftTimeout(
           (async () => {
             try {
@@ -1068,27 +1070,37 @@ Deno.serve(async (req: Request) => {
               const headers = {
                 apikey: serviceKey,
                 Authorization: `Bearer ${serviceKey}`,
+                Accept: "application/json",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
               };
-              const [keysRes, rotRes] = await Promise.all([
-                fetch(`${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`, {
-                  headers,
-                  signal: AbortSignal.timeout(8_000),
-                }),
-                fetch(`${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`, {
-                  headers,
-                  signal: AbortSignal.timeout(8_000),
-                }),
-              ]);
+              const keysRes = await fetch(`${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`, {
+                headers,
+                signal: AbortSignal.timeout(8_000),
+              });
               if (!keysRes.ok) {
-                console.log("[ai-gateway] key pool http", keysRes.status, "ms", Date.now() - startedAt);
+                console.log("[ai-gateway] key pool http", keysRes.status, "host", host, "ms", Date.now() - startedAt);
                 return null;
               }
               const keysData = await keysRes.json().catch(() => null);
-              const rotData = rotRes.ok ? await rotRes.json().catch(() => null) : null;
-              console.log("[ai-gateway] key pool fetched", Array.isArray(keysData) ? keysData.length : -1, "ms", Date.now() - startedAt);
-              return { keys: Array.isArray(keysData) ? keysData : null, rot: Array.isArray(rotData) ? rotData[0] || null : null };
+              let rot: any = null;
+              try {
+                const rotRes = await fetch(`${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`, {
+                  headers,
+                  signal: AbortSignal.timeout(3_000),
+                });
+                if (rotRes.ok) {
+                  const rotData = await rotRes.json().catch(() => null);
+                  rot = Array.isArray(rotData) ? rotData[0] || null : null;
+                } else {
+                  console.log("[ai-gateway] rotation settings http", rotRes.status, "host", host);
+                }
+              } catch (e: any) {
+                console.log("[ai-gateway] rotation settings fetch error", String(e?.message || e), "host", host);
+              }
+              console.log("[ai-gateway] key pool fetched", Array.isArray(keysData) ? keysData.length : -1, "host", host, "ms", Date.now() - startedAt);
+              return { keys: Array.isArray(keysData) ? keysData : null, rot };
             } catch (e: any) {
-              console.log("[ai-gateway] key pool fetch error", String(e?.message || e), "ms", Date.now() - startedAt);
+              console.log("[ai-gateway] key pool fetch error", String(e?.name || ""), String(e?.message || e), "host", host, "ms", Date.now() - startedAt);
               return null;
             }
           })(),
