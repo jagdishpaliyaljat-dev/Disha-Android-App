@@ -1055,7 +1055,6 @@ Deno.serve(async (req: Request) => {
     let rotRrIndex = 0;
 
     let poolDiag = "not-run";
-    let pgDiag = "not-run";
     if (cachedKeyPool && nowMs - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS) {
       keys = cachedKeyPool.keys;
       rotPolicy = cachedKeyPool.policy;
@@ -1066,7 +1065,6 @@ Deno.serve(async (req: Request) => {
         return await withSoftTimeout(
           (async () => {
             const dbUrl = Deno.env.get("SUPABASE_DB_URL") || "";
-            pgDiag = dbUrl ? "not-run" : "no SUPABASE_DB_URL env";
             if (dbUrl) {
               try {
                 const pgMod: any = await import("jsr:@db/postgres");
@@ -1082,16 +1080,14 @@ Deno.serve(async (req: Request) => {
                     console.log("[ai-gateway] rotation settings pg error", String(e?.message || e));
                   }
                   const keysData = keysRes.rows || [];
-                  pgDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
-                  poolDiag = pgDiag;
+                  poolDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
                   console.log("[ai-gateway] key pool", poolDiag);
                   return { keys: keysData, rot };
                 } finally {
                   try { await client.end(); } catch {}
                 }
               } catch (e: any) {
-                pgDiag = "pg failed " + String(e?.name || "") + " " + String(e?.message || e);
-                poolDiag = pgDiag + " - falling back to PostgREST";
+                poolDiag = "pg failed " + String(e?.name || "") + " " + String(e?.message || e) + " - falling back to PostgREST";
                 console.log("[ai-gateway] key pool", poolDiag);
               }
             }
@@ -1216,18 +1212,6 @@ Deno.serve(async (req: Request) => {
     }
 
     if (activePool.length === 0) {
-      if (req.headers.get("x-debug-pool") === "1") {
-        return json({
-          code: "SERVER_AI_NOT_CONFIGURED",
-          debug: {
-            poolDiag,
-            pgDiag,
-            cachePresent: Boolean(cachedKeyPool),
-            cachedCount: cachedKeyPool ? (cachedKeyPool.keys?.length ?? null) : null,
-            nonAuthFailedCount: nonAuthFailedKeys.length,
-          },
-        }, 503);
-      }
       return json({
         code: "SERVER_AI_NOT_CONFIGURED",
         error: "No active AI API key configured in Admin AI Pool.",
