@@ -506,7 +506,7 @@
     "src/components/WrongTab.tsx": "443b040ed4f9a9006cde1630794c06aca78e124e1b2e5f27ebaa6b6e1ed04edf",
     "src/components/admin/AIApiManagementSection.tsx": "6a4d461603cf1f27c498296956d51554d7fea064c88f648e4754f5876f763af3",
     "src/components/admin/AdminAdMobControlSection.tsx": "9cb0ea80dea1daf999be7e30fc8e98fe6ca309e969e5f5e02c6fedfe089d3565",
-    "src/components/admin/AdminAnalyticsDashboard.tsx": "9d4f5b5d67e338d2ace32ee3e0fb8ee01c8f8e13a142358cff789a905feb9fe4",
+    "src/components/admin/AdminAnalyticsDashboard.tsx": "9bf2585ac16a1a8e9d71255a802ee30692c1f2b77630dc6d211e3f75c70701cb",
     "src/components/admin/AdminAnimatedNumber.tsx": "ade678e71677154791b193b5782b233c05205d199f8db4fb759e2f249cebc6ef",
     "src/components/admin/AdminBannerManagementSection.tsx": "4159f9298389ddea0bec7ef4ea1a648a5d4f7f22febaa9e8bbc7ebf19fc5a086",
     "src/components/admin/AdminCard.tsx": "798d521b8728bd8226378ea94c32459de4f9b5dbfbb6a15ca7b8ef7754ba5d8a",
@@ -1135,7 +1135,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T17:08:03.121Z",
+  "lastSealedAt": "2026-12-13T17:09:18.391Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
