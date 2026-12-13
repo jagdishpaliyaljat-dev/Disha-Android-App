@@ -117,7 +117,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl transition-ui cursor-pointer shadow-xs disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl transition-ui cursor-pointer shadow-xs disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
             Refresh Orders
@@ -170,7 +170,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
@@ -185,7 +185,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                   const isManualUpi = ord.payment_method === "UPI_QR";
 
                   return (
-                    <tr key={ord.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d] transition-colors">
+                    <tr key={ord.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536] transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900 dark:text-white font-mono text-[11px]">
                           {ord.order_id}
@@ -408,7 +408,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#7045D8] hover:bg-[#5E37BD] text-white rounded-xl shadow-xs cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#7045D8] hover:bg-[#7045D8] text-white rounded-xl shadow-xs cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Print Tax Invoice
@@ -431,7 +431,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="p-2 border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#251C48] cursor-pointer"
+                  className="p-2 border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
                   title="Download HTML Invoice"
                 >
                   <Download className="w-4 h-4 text-slate-600 dark:text-slate-300" />

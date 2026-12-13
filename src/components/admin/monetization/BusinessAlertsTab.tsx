@@ -199,14 +199,14 @@ export const BusinessAlertsTab: React.FC<BusinessAlertsTabProps> = ({
                   {!isAck && alert.status === "ACTIVE" && (
                     <button
                       onClick={() => handleAcknowledge(alert.id)}
-                      className="px-3 py-1.5 bg-slate-100 dark:bg-[#251C48] text-slate-700 dark:text-slate-300 hover:bg-slate-200 rounded-xl font-bold text-xs cursor-pointer transition-ui"
+                      className="px-3 py-1.5 bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 hover:bg-slate-200 rounded-xl font-bold text-xs cursor-pointer transition-ui"
                     >
                       Acknowledge
                     </button>
                   )}
                   <button
                     onClick={() => onNavigateTab(alert.actionRoute)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] hover:bg-[#6035C8] text-white rounded-xl font-bold text-xs cursor-pointer shadow-xs transition-ui"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] hover:bg-[#7045D8] text-white rounded-xl font-bold text-xs cursor-pointer shadow-xs transition-ui"
                   >
                     <span>Take Action</span>
                     <ArrowRight className="w-3.5 h-3.5" />

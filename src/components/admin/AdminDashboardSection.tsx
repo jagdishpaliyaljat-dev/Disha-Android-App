@@ -433,15 +433,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Queries</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{aiSummary.totalMessages.toLocaleString("en-IN")}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Tokens</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{(aiSummary.totalTokens / 1000).toFixed(1)}k</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Cost</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">₹{aiSummary.totalCostInr}</p>
               </div>
@@ -474,15 +474,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Rooms</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.liveNowRoomsCount}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Today</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">+{battleSummary.todayBattlesCount}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#2A234A] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Accuracy</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.avgAccuracyPercent}%</p>
               </div>

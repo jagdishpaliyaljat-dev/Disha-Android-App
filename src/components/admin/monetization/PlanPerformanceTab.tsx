@@ -50,7 +50,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("plans")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
           >
             <Crown className="w-3.5 h-3.5" />
             <span>Manage Plans & Pricing</span>
@@ -75,7 +75,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#2D2355] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
                 <th className="pb-3">Rank & Plan</th>
                 <th className="pb-3 text-center">Price (INR)</th>
                 <th className="pb-3 text-center">Cycle</th>
@@ -89,11 +89,11 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
                 <th className="pb-3 text-right">Avg Duration</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2D2355]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
               {plans.map((p) => (
-                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-[#251C48]/50">
+                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
                   <td className="py-3 font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#251C48] text-[#7045D8] flex items-center justify-center text-[10px] font-black">
+                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#241D48] text-[#7045D8] flex items-center justify-center text-[10px] font-black">
                       #{p.popularityRank}
                     </span>
                     <span>{p.planName}</span>

@@ -288,7 +288,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
               resetBuilder();
               setShowBuilder(!showBuilder);
             }}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] hover:bg-[#5E35C5] text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             {showBuilder ? 'बिल्डर बंद करें' : 'नया अभियान बनाएं'}
@@ -515,7 +515,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave('send_now')}
-                    className="px-4 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#5E35C5] text-white cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white cursor-pointer flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send Campaign Now

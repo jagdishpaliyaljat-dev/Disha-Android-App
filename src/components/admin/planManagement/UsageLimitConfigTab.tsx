@@ -221,7 +221,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
             <select
               value={resetTimeHour}
               onChange={(e) => setResetTimeHour(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#251D4A] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
             >
               <option value="0">12:00 AM Midnight (मध्यरात्रि IST - डिफ़ॉल्ट)</option>
               <option value="4">04:00 AM Early Morning (प्रातः 4 बजे IST)</option>

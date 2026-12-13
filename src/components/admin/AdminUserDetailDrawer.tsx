@@ -307,7 +307,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
     <div className="fixed inset-0 z-[120] flex justify-end bg-black/50 backdrop-blur-xs">
       <div className="w-full max-w-lg bg-white dark:bg-[#1B1536] h-full shadow-2xl border-l border-slate-200 dark:border-[#31275E] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between bg-[#F8F6FF] dark:bg-[#130E26]">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between bg-[#F5F0FF] dark:bg-[#130E26]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-full bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
               <User className="w-5 h-5" />

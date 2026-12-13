@@ -324,7 +324,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
   return (
     <div className="space-y-6 text-slate-800 dark:text-slate-100">
       {/* Top Banner with Real-time SEO Gauge */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-[#111A2E] to-slate-900 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-[#1B1536] to-slate-900 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-2">
             <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border ${getScoreColor(seoScore)}`}>

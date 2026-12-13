@@ -650,7 +650,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       </AdminCard>
 
       {/* 2. Controls Toolbar & Category Filters */}
-      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Sub-tab view buttons */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
@@ -806,7 +806,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         </div>
 
         {filteredQuestions.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-[#1F2330] rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
+          <div className="p-12 text-center bg-white dark:bg-[#1B1536] rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
             <ShieldCheck className="w-10 h-10 text-emerald-500 mx-auto" />
             <h4 className="text-base font-black text-slate-900 dark:text-white">No Issues Found for Selected Filter</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -834,7 +834,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               return (
                 <div
                   key={item.questionId}
-                  className={`p-4 sm:p-5 bg-white dark:bg-[#1F2330] border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
+                  className={`p-4 sm:p-5 bg-white dark:bg-[#1B1536] border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
                     item.rating === "critical"
                       ? "border-rose-300 dark:border-rose-900/60"
                       : item.rating === "needs_review"
@@ -1003,7 +1003,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       {/* 4. Side-by-Side AI Review & Approval Modal / Drawer */}
       {activeReviewItem && editForm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
             <div className="px-5 py-4 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">

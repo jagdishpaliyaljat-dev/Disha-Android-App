@@ -194,7 +194,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 1: 🟢 Live Users (Right Now) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black shrink-0">
@@ -235,7 +235,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 2: 🆕 Today vs Yesterday Registered */}
         <div
           onClick={() => onNavigateSection?.("users")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#7045D8]/10 via-white to-white dark:from-[#2E1065]/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-[#7045D8]/30 dark:border-[#7045D8]/20 shadow-xs hover:border-[#7045D8]/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#7045D8]/10 via-white to-white dark:from-[#2E1065]/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-[#7045D8]/30 dark:border-[#7045D8]/20 shadow-xs hover:border-[#7045D8]/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black shrink-0">
@@ -279,7 +279,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 3: ⚡ Active Students Today (DAU) */}
         <div
           onClick={() => onNavigateSection?.("activity")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black shrink-0">
@@ -323,7 +323,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 4: 🎯 Today Question (All Users: Practice + Test + PYQ) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-[#111A2E] dark:to-[#111A2E] border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center font-black shrink-0">

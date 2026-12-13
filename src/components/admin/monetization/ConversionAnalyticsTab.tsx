@@ -70,7 +70,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("campaigns")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
           >
             <Megaphone className="w-3.5 h-3.5" />
             <span>Launch Offer Campaign</span>
@@ -84,7 +84,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Free Aspirants</span>
-            <span className="p-1.5 bg-slate-100 dark:bg-[#251C48] text-slate-600 dark:text-slate-300 rounded-lg">
+            <span className="p-1.5 bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 rounded-lg">
               <Users className="w-4 h-4" />
             </span>
           </div>
@@ -104,7 +104,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
               <CheckCircle2 className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-2xl font-black text-[#7045D8] dark:text-[#a88bf8]">
+          <div className="text-2xl font-black text-[#7045D8] dark:text-[#A78BFA]">
             {totalPremiumUsers.toLocaleString("en-IN")}
           </div>
           <div className="text-[11px] text-emerald-600 font-semibold mt-1">
@@ -173,7 +173,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
                   <span className="text-slate-900 dark:text-white font-extrabold">
                     {stage.count.toLocaleString("en-IN")}
                   </span>
-                  <span className="text-[11px] text-[#7045D8] dark:text-[#a88bf8] font-bold w-14 text-right">
+                  <span className="text-[11px] text-[#7045D8] dark:text-[#A78BFA] font-bold w-14 text-right">
                     {stage.conversionRate}%
                   </span>
                   {idx > 0 && stage.dropRate > 0 && (
@@ -208,7 +208,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
 
           <div className="space-y-3.5">
             {sources.map((src) => (
-              <div key={src.source} className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+              <div key={src.source} className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
                 <div className="flex items-center justify-between text-xs font-bold mb-1">
                   <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-[#7045D8]" />
@@ -310,16 +310,16 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#2D2355] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
                 <th className="pb-3">Plan Name</th>
                 <th className="pb-3 text-center">Plan Views</th>
                 <th className="pb-3 text-center">Verified Purchases</th>
                 <th className="pb-3 text-right">View-to-Paid Conversion</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2D2355]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
               {planViewsVsPurchases.map((p) => (
-                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-[#251C48]/50">
+                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
                   <td className="py-3 font-bold text-slate-800 dark:text-slate-200">
                     {p.planName}
                   </td>
@@ -329,7 +329,7 @@ export const ConversionAnalyticsTab: React.FC<ConversionAnalyticsTabProps> = ({
                   <td className="py-3 text-center font-bold text-emerald-600">
                     {p.purchases}
                   </td>
-                  <td className="py-3 text-right font-extrabold text-[#7045D8] dark:text-[#a88bf8]">
+                  <td className="py-3 text-right font-extrabold text-[#7045D8] dark:text-[#A78BFA]">
                     {p.conversionRate}%
                   </td>
                 </tr>

@@ -93,7 +93,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("reconcile")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Batch Reconciliation</span>
@@ -223,19 +223,19 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           </h3>
 
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Total Webhooks</div>
               <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                 {webhookHealth.totalReceived}
               </div>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Delivered</div>
               <div className="text-lg font-black text-emerald-600 mt-0.5">
                 {webhookHealth.successfulDelivery}
               </div>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Success Rate</div>
               <div className="text-lg font-black text-[#7045D8] mt-0.5">
                 {webhookHealth.successRate}%
@@ -272,7 +272,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
             <button
               onClick={handleVerifyOrder}
               disabled={isVerifying || !verifyOrderId.trim()}
-              className="px-4 py-2 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
             >
               {isVerifying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
               <span>Verify Now</span>
@@ -308,7 +308,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#2D2355] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
                 <th className="pb-3">Order ID</th>
                 <th className="pb-3">Customer</th>
                 <th className="pb-3 text-center">Amount</th>
@@ -318,9 +318,9 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
                 <th className="pb-3 text-right">Created At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2D2355]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
               {filteredLogs.slice(0, 25).map((log) => (
-                <tr key={log.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#251C48]/50">
+                <tr key={log.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
                   <td className="py-3 font-mono font-bold text-[#7045D8]">
                     {log.order_id}
                   </td>

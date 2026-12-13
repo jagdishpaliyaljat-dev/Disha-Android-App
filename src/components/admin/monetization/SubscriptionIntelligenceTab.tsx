@@ -69,7 +69,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("expiry-renewals")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#6035C8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Open Expiry & Renewal Desk</span>
@@ -103,7 +103,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
               <RotateCcw className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-2xl font-black text-[#7045D8] dark:text-[#a88bf8]">
+          <div className="text-2xl font-black text-[#7045D8] dark:text-[#A78BFA]">
             {retentionRate}%
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
@@ -198,7 +198,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
             <span className="inline-block px-2 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-[10px] font-bold rounded-md mb-1.5">
               REMINDER
             </span>
-            <div className="text-xl font-black text-[#7045D8] dark:text-[#a88bf8]">
+            <div className="text-xl font-black text-[#7045D8] dark:text-[#A78BFA]">
               {expiring7d}
             </div>
             <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">
@@ -223,7 +223,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
 
           {/* Expiring in 30 Days */}
           <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E] text-center">
-            <span className="inline-block px-2 py-0.5 bg-slate-200 dark:bg-[#251C48] text-slate-600 dark:text-slate-300 text-[10px] font-bold rounded-md mb-1.5">
+            <span className="inline-block px-2 py-0.5 bg-slate-200 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 text-[10px] font-bold rounded-md mb-1.5">
               HEALTHY
             </span>
             <div className="text-xl font-black text-slate-800 dark:text-slate-200">
@@ -254,7 +254,7 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#2D2355] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
                 <th className="pb-3">Cohort Period</th>
                 <th className="pb-3 text-center">New Subscribers</th>
                 <th className="pb-3 text-center">30-Day Retention</th>
@@ -262,9 +262,9 @@ export const SubscriptionIntelligenceTab: React.FC<SubscriptionIntelligenceTabPr
                 <th className="pb-3 text-right">90-Day Retention</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2D2355]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
               {cohorts.map((c) => (
-                <tr key={c.cohortMonth} className="hover:bg-slate-50/50 dark:hover:bg-[#251C48]/50">
+                <tr key={c.cohortMonth} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
                   <td className="py-3 font-bold text-slate-800 dark:text-slate-200">
                     {c.cohortMonth}
                   </td>

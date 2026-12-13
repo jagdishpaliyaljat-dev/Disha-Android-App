@@ -113,7 +113,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
             title="Refresh refunds"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
@@ -136,7 +136,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
@@ -146,7 +146,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 </tr>
               ) : refunds.length > 0 ? (
                 refunds.map((rfd) => (
-                  <tr key={rfd.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d] transition-colors">
+                  <tr key={rfd.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536] transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white text-[11px]">
                       {rfd.refund_id}
                     </td>

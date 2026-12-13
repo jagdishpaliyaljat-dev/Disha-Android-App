@@ -161,7 +161,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowGrantModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Manual VIP Grant
@@ -169,7 +169,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
               title="Refresh subscriptions"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
@@ -222,7 +222,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
@@ -238,7 +238,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                     : 0;
 
                   return (
-                    <tr key={sub.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d] transition-colors">
+                    <tr key={sub.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536] transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900 dark:text-white">
                           {sub.user_name || "Aspirant"}
@@ -395,7 +395,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
               <button
                 onClick={handleExtend}
                 disabled={isSubmittingExtend}
-                className="px-5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
               >
                 {isSubmittingExtend ? "Extending..." : "Confirm Extension"}
               </button>

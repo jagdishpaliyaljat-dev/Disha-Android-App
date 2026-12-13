@@ -166,7 +166,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-3.5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Create Promo Code
@@ -174,7 +174,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
           </button>
@@ -219,12 +219,12 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
               )}
             </div>
 
-            <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 dark:border-[#2D2355] pt-2.5 mb-4">
+            <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 dark:border-[#31275E] pt-2.5 mb-4">
               <div>Min Order: ₹{c.min_order_amount}</div>
               <div>Redeemed: <strong>{c.times_used}</strong> {c.usage_limit ? `/ ${c.usage_limit}` : "(unlimited)"} times</div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#2D2355]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
               <button
                 onClick={() => openEdit(c)}
                 className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg cursor-pointer"
@@ -368,7 +368,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
               <button
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? "Saving..." : "Save Coupon"}
               </button>

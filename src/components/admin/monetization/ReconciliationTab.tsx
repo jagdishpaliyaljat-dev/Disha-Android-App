@@ -124,7 +124,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
           <button
             onClick={handleRunBatch}
             disabled={isRunningBatch}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl shadow-md transition-ui cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl shadow-md transition-ui cursor-pointer disabled:opacity-50"
           >
             <Play className={`w-4 h-4 ${isRunningBatch ? "animate-spin" : ""}`} />
             {isRunningBatch ? "Scanning Cashfree Gateway Orders..." : "Run Batch Reconciliation Now"}
@@ -185,7 +185,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
               <button
                 onClick={handleSingleReconcile}
                 disabled={isReconcilingSingle}
-                className="px-4 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
                 {isReconcilingSingle ? "Checking..." : "Reconcile"}
               </button>
@@ -209,7 +209,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
             </div>
           )}
 
-          <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355] text-[11px] text-slate-500 space-y-1">
+          <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] text-[11px] text-slate-500 space-y-1">
             <div className="font-semibold text-slate-700 dark:text-slate-300">
               Security Guarantee:
             </div>

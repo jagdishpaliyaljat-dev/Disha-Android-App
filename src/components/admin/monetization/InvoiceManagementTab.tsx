@@ -56,7 +56,7 @@ export const InvoiceManagementTab: React.FC<InvoiceManagementTabProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#251C48] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
           Refresh
@@ -91,7 +91,7 @@ export const InvoiceManagementTab: React.FC<InvoiceManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
@@ -101,7 +101,7 @@ export const InvoiceManagementTab: React.FC<InvoiceManagementTabProps> = ({
                 </tr>
               ) : filteredInvoices.length > 0 ? (
                 filteredInvoices.map((inv) => (
-                  <tr key={inv.invoice_number} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d]">
+                  <tr key={inv.invoice_number} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536]">
                     <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
                       {inv.invoice_number}
                       <div className="text-[10px] text-slate-400 font-mono mt-0.5">{inv.order_id}</div>

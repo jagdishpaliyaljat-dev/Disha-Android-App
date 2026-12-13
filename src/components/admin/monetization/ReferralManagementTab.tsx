@@ -87,7 +87,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#251C48] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
           Refresh
@@ -172,10 +172,10 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {filteredReferrals.length > 0 ? (
                 filteredReferrals.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d]">
+                  <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536]">
                     <td className="py-3 px-4 font-mono font-bold text-[#7045D8]">{r.referral_code}</td>
                     <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
                       {r.referrer_email || r.referrer_id.slice(0, 12)}

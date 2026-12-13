@@ -91,7 +91,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
                 estimatedAudience: result?.estimatedCount || 0,
               });
             }}
-            className="px-4 py-2.5 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#5E35C5] text-white flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             इस सेगमेंट पर अभियान बनाएं

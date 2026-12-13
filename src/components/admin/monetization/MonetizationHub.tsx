@@ -415,7 +415,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       )}
 
       {/* Minimalist Category Switcher (3 equal columns on mobile, clean inline on desktop) */}
-      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#2D2355]">
+      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#31275E]">
         <button
           type="button"
           onClick={() => setNavCategory("analytics")}
@@ -469,7 +469,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
                 isActive
                   ? "bg-[#7045D8] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#251C48]"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />

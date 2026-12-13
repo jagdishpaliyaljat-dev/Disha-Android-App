@@ -103,7 +103,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
                         },
                       });
                     }}
-                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#5E35C5] text-white flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
                   >
                     <span>Draft into Campaign</span>
                     <ArrowRight className="w-3.5 h-3.5" />

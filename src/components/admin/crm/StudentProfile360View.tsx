@@ -716,7 +716,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               type="button"
               disabled={busy || !notifTitle.trim() || !notifMessage.trim()}
               onClick={handleSendDirectNotification}
-              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#7045D8] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{busy ? 'Sending...' : 'Send Direct Notification'}</span>

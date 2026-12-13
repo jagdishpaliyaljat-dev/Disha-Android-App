@@ -53,7 +53,7 @@ export const MonetizationAuditTab: React.FC<MonetizationAuditTabProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#251C48] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
           Refresh Logs
@@ -103,7 +103,7 @@ export const MonetizationAuditTab: React.FC<MonetizationAuditTabProps> = ({
                 <th className="py-3 px-4 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#251C48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
@@ -113,7 +113,7 @@ export const MonetizationAuditTab: React.FC<MonetizationAuditTabProps> = ({
                 </tr>
               ) : filteredLogs.length > 0 ? (
                 filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1f183d]">
+                  <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536]">
                     <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white text-[11px]">
                       {log.event_type}
                     </td>

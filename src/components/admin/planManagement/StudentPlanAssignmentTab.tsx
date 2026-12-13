@@ -330,7 +330,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
                       const p = plans.find((x) => x.id === e.target.value);
                       if (p?.durationDays) setGrantDays(p.durationDays);
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#251D4A] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold"
                   >
                     {plans
                       .filter((p) => p.type !== "free")

@@ -108,7 +108,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="flex items-center gap-2 px-5 py-2 bg-[#7045D8] hover:bg-[#5E37BD] text-white text-xs font-bold rounded-xl transition-ui shadow-md cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui shadow-md cursor-pointer disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           {isSaving ? "Saving..." : "Save Gateway Settings"}
@@ -118,7 +118,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Cashfree PG Controls */}
         <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2D2355] pb-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-4">
             <div className="flex items-center gap-2.5">
               <span className="p-2 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-xl">
                 <Zap className="w-5 h-5" />
@@ -214,7 +214,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 type="button"
                 onClick={runTestConnection}
                 disabled={isTesting}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#251C48] hover:bg-slate-200 dark:hover:bg-[#2e2358] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#2e2358] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? "animate-spin text-[#7045D8]" : ""}`} />
                 {isTesting ? "Testing Gateway Connection..." : "Test Cashfree Credentials"}
@@ -235,7 +235,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             </div>
 
             {/* Webhook URL Endpoint */}
-            <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355] space-y-1.5">
+            <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] space-y-1.5">
               <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
                 Cashfree Merchant Webhook URL
               </span>
@@ -249,7 +249,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 <button
                   type="button"
                   onClick={copyWebhookUrl}
-                  className="p-1.5 bg-[#7045D8] hover:bg-[#5E37BD] text-white rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 bg-[#7045D8] hover:bg-[#7045D8] text-white rounded-lg transition-colors cursor-pointer"
                   title="Copy Webhook URL"
                 >
                   {hasCopiedWebhook ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -264,7 +264,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
 
         {/* UPI QR Direct Fallback Controls */}
         <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2D2355] pb-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-4">
             <div className="flex items-center gap-2.5">
               <span className="p-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-xl">
                 <QrCode className="w-5 h-5" />
@@ -345,7 +345,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             </div>
 
             {/* Generated QR Preview */}
-            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#2D2355]">
+            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E]">
               <img
                 src={sampleQrUrl}
                 alt="UPI Payment Live QR Code Preview"

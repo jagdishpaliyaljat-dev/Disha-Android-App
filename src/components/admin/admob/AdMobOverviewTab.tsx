@@ -258,7 +258,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
               }}
               className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'free_only'
-                  ? 'bg-white dark:bg-[#251D4A] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
+                  ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
                   : 'text-slate-500'
               }`}
             >
@@ -271,7 +271,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
               }}
               className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'all'
-                  ? 'bg-white dark:bg-[#251D4A] text-rose-600 shadow-xs'
+                  ? 'bg-white dark:bg-[#241D48] text-rose-600 shadow-xs'
                   : 'text-slate-500'
               }`}
             >

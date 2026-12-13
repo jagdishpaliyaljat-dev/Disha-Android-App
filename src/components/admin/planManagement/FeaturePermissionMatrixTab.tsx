@@ -331,7 +331,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.dailyLimit !== null && rule.dailyLimit !== undefined ? rule.dailyLimit : ""}
                           onChange={(e) => handleDailyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#251D4A] text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold text-center"
                         />
                         <span className="text-[10px] text-slate-400">/दिन</span>
                       </div>
@@ -346,7 +346,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.monthlyLimit !== null && rule.monthlyLimit !== undefined ? rule.monthlyLimit : ""}
                           onChange={(e) => handleMonthlyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#251D4A] text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold text-center"
                         />
                         <span className="text-[10px] text-slate-400">/माह</span>
                       </div>
@@ -384,7 +384,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                               }
                             }}
                             autoFocus
-                            className="w-full px-2 py-1 text-xs rounded-lg border border-violet-500 bg-white dark:bg-[#251D4A]"
+                            className="w-full px-2 py-1 text-xs rounded-lg border border-violet-500 bg-white dark:bg-[#241D48]"
                           />
                         </div>
                       ) : (

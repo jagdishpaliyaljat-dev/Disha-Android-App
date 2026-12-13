@@ -791,7 +791,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
           {/* Primary Action Hero Card */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-[#F5F0FF]/50 to-[#F5F0FF]/30 dark:from-slate-900 dark:to-[#111A2E]">
+            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-[#F5F0FF]/50 to-[#F5F0FF]/30 dark:from-slate-900 dark:to-[#1B1536]">
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/20">
                   <Download className="w-5 h-5" />
@@ -811,7 +811,7 @@ function downloadJsonFile(filename: string, content: string): void {
               </button>
             </AdminCard>
 
-            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-purple-50/50 to-pink-50/30 dark:from-slate-900 dark:to-[#111A2E]">
+            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-purple-50/50 to-pink-50/30 dark:from-slate-900 dark:to-[#1B1536]">
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20">
                   <Upload className="w-5 h-5" />

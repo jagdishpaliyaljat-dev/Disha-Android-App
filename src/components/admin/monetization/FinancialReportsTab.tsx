@@ -152,7 +152,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         </p>
 
         {/* Timeframe Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-[#2D2355]">
+        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-[#31275E]">
           <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" />
             Reporting Window:
@@ -253,10 +253,10 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`p-2 rounded-xl ${isSelected ? "bg-[#7045D8] text-white" : "bg-slate-100 dark:bg-[#251C48] text-slate-600 dark:text-slate-300"}`}>
+                  <span className={`p-2 rounded-xl ${isSelected ? "bg-[#7045D8] text-white" : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300"}`}>
                     <Icon className="w-4 h-4" />
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#251C48] text-slate-600 dark:text-slate-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300">
                     {card.badge}
                   </span>
                 </div>
@@ -284,7 +284,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleDownload("csv")}
-            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#251C48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>

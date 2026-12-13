@@ -188,7 +188,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-[#2D2355] text-slate-400 font-semibold">
+                <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
                   <th className="pb-3">Student Aspirant</th>
                   <th className="pb-3 text-center">Membership Status</th>
                   <th className="pb-3 text-center">Active Pass</th>
@@ -198,9 +198,9 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                   <th className="pb-3 text-right">Admin Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#2D2355]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
                 {filteredRoster.slice(0, 50).map((stu) => (
-                  <tr key={stu.userId} className="hover:bg-slate-50/50 dark:hover:bg-[#251C48]/50">
+                  <tr key={stu.userId} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
                     <td className="py-3">
                       <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                         {stu.userName || "Student Aspirant"}
@@ -219,7 +219,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                             ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600"
                             : stu.status === "EXPIRING_SOON"
                             ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 animate-pulse"
-                            : "bg-slate-100 dark:bg-[#251C48] text-slate-500"
+                            : "bg-slate-100 dark:bg-[#241D48] text-slate-500"
                         }`}
                       >
                         {stu.status}
@@ -254,7 +254,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setSelectedStudent(stu)}
-                          className="px-2.5 py-1 bg-slate-100 dark:bg-[#251C48] text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
+                          className="px-2.5 py-1 bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
                         >
                           View Drawer
                         </button>
@@ -279,7 +279,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-[#1B1536] w-full max-w-xl rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2D2355] pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {selectedStudent.userName || "Student Aspirant"}
@@ -293,19 +293,19 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
 
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
                 <div className="text-[10px] text-slate-400">Total Lifetime Paid</div>
                 <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                   ₹{selectedStudent.totalPaid}
                 </div>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
                 <div className="text-[10px] text-slate-400">Total Orders</div>
                 <div className="text-lg font-black text-[#7045D8] mt-0.5">
                   {selectedStudent.totalOrders}
                 </div>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355]">
+              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
                 <div className="text-[10px] text-slate-400">Days Remaining</div>
                 <div className="text-lg font-black text-emerald-600 mt-0.5">
                   {selectedStudent.daysRemaining || 0}d
@@ -325,7 +325,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                   {selectedStudent.orders.map((o) => (
                     <div
                       key={o.order_id}
-                      className="p-2.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#2D2355] flex items-center justify-between text-xs"
+                      className="p-2.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E] flex items-center justify-between text-xs"
                     >
                       <div>
                         <div className="font-mono font-bold text-[#7045D8]">{o.order_id}</div>
@@ -351,7 +351,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
             </div>
 
             {/* Action Bar */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#2D2355]">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#31275E]">
               <button
                 onClick={() => handleRevokeStudent(selectedStudent.userId)}
                 className="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl font-bold text-xs"
@@ -370,7 +370,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                     handleQuickExtend(selectedStudent.userId, selectedStudent.userName);
                     setSelectedStudent(null);
                   }}
-                  className="px-4 py-1.5 bg-[#7045D8] hover:bg-[#6035C8] text-white text-xs font-bold rounded-xl"
+                  className="px-4 py-1.5 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl"
                 >
                   +30 Days Extension
                 </button>
