@@ -368,12 +368,12 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               type="button"
               onClick={onAiOptimize}
               disabled={aiLoading}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 border border-[#C99A45]/40 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-[0_4px_14px_rgba(244,123,32,0.35)] active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#A78BFA] to-[#E06716] hover:brightness-105 border border-[#A78BFA]/40 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-[0_4px_14px_rgba(244,123,32,0.35)] active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {aiLoading ? (
                 <InlineSpinner size="xs" />
               ) : (
-                <Sparkles className="w-4 h-4 text-[#FFF9EF] animate-pulse" />
+                <Sparkles className="w-4 h-4 text-[#F8FAFC] animate-pulse" />
               )}
               <span>{aiLoading ? "AI Optimizing..." : "AI Auto-Optimize"}</span>
             </button>
@@ -666,7 +666,7 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
             }`}>
               {/* Site Identity & Breadcrumb */}
               <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-                <div className="w-4 h-4 rounded-full bg-[#800020] text-[#FFF9EF] flex items-center justify-center font-black text-[8px] shrink-0">
+                <div className="w-4 h-4 rounded-full bg-[#7045D8] text-[#F8FAFC] flex items-center justify-center font-black text-[8px] shrink-0">
                   D
                 </div>
                 <div className="truncate min-w-0">

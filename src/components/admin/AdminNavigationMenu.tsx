@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { AdminPillar } from "../AdminTab";
 import type { UserProfile } from "../../types";
+import { AdminThemeToggle, type AdminThemeMode } from "./AdminThemeToggle";
 
 export interface AdminMenuSubItem {
   id: string;
@@ -57,6 +58,9 @@ export interface AdminNavigationMenuProps {
   isSuperAdmin: boolean;
   isDark: boolean;
   onToggleTheme: () => void;
+  /** 3-state theme (light/dark/amoled). Falls back to isDark binary when absent. */
+  themeMode?: AdminThemeMode;
+  onSetThemeMode?: (mode: AdminThemeMode) => void;
   canSyncCloud: boolean;
   pendingSyncCount: number;
   isSyncing: boolean;
@@ -117,9 +121,14 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   userProfile,
   staffRole,
   isSuperAdmin,
+  isDark,
+  onToggleTheme,
+  themeMode,
+  onSetThemeMode,
   onExitAdmin,
   onSignOut,
 }) => {
+  const navThemeMode: AdminThemeMode = themeMode ?? (isDark ? "dark" : "light");
   const [searchQuery, setSearchQuery] = React.useState("");
   React.useEffect(() => {
     if (!isMobileOpen) setSearchQuery("");
@@ -314,6 +323,19 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
         </nav>
 
         <div className="p-3 border-t border-slate-200 dark:border-[#31275E] space-y-1 shrink-0">
+          {isDesktopCollapsed ? (
+            <div className="flex justify-center pb-1">
+              <AdminThemeToggle mode={navThemeMode} onCycle={onToggleTheme} variant="icon" />
+            </div>
+          ) : (
+            <AdminThemeToggle
+              mode={navThemeMode}
+              onCycle={onToggleTheme}
+              onSelect={onSetThemeMode}
+              variant="segmented"
+              className="mb-2"
+            />
+          )}
           {onExitAdmin && (
             <button
               type="button"
@@ -416,6 +438,12 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
               </nav>
 
               <div className="p-3 border-t border-slate-200 dark:border-[#31275E] space-y-2 shrink-0 bg-white dark:bg-[#130E26]">
+                <AdminThemeToggle
+                  mode={navThemeMode}
+                  onCycle={onToggleTheme}
+                  onSelect={onSetThemeMode}
+                  variant="segmented"
+                />
                 {onExitAdmin && (
                   <button
                     type="button"

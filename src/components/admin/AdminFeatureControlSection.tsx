@@ -162,7 +162,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
   return (
     <div className="space-y-6">
       {/* 1. Header Banner & Live Status */}
-      <div className="bg-gradient-to-r from-slate-900 via-[#800020] to-slate-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-rose-900/40 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-900 via-[#7045D8] to-slate-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-rose-900/40 relative overflow-hidden">
         <div className="absolute right-0 top-0 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -268,7 +268,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
             >
               {/* Category Header */}
               <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#800020] dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#7045D8] dark:text-amber-400 flex items-center justify-center shrink-0">
                   <CategoryIcon className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -344,7 +344,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                             aria-checked={item.enabled}
                             disabled={isUpdating}
                             onClick={() => handleToggle(item.key, item.enabled)}
-                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#800020] focus:ring-offset-2 ${
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#7045D8] focus:ring-offset-2 ${
                               item.enabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-700"
                             } ${isUpdating ? "opacity-50 cursor-wait" : ""}`}
                           >
@@ -366,12 +366,12 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                               value={tempMsg}
                               onChange={(e) => setTempMsg(e.target.value)}
                               placeholder="e.g. This feature is temporarily under maintenance until 6:00 PM."
-                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#800020]"
+                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
                             />
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => handleSaveMessage(item.key)}
-                                className="px-2.5 py-1 rounded-lg bg-[#800020] text-white text-[10.5px] font-bold flex items-center gap-1 active:scale-95 cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#7045D8] text-white text-[10.5px] font-bold flex items-center gap-1 active:scale-95 cursor-pointer"
                               >
                                 <Save className="w-3 h-3" />
                                 <span>Save</span>
@@ -401,7 +401,7 @@ export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProp
                                 setEditingMsgKey(item.key);
                                 setTempMsg(item.maintenanceMessage || "");
                               }}
-                              className="text-[10.5px] text-[#800020] dark:text-amber-400 font-bold hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
+                              className="text-[10.5px] text-[#7045D8] dark:text-amber-400 font-bold hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
                             >
                               <Edit2 className="w-3 h-3" />
                               <span>{item.maintenanceMessage ? "Edit Note" : "Add Note"}</span>

@@ -18,6 +18,9 @@ import {
 } from "../../utils/userManagementStorage";
 import { fetchAllBanners, getLocalBanners } from "../../utils/bannerStorage";
 import { supabase } from "../../lib/supabase";
+import { motion } from "motion/react";
+import { springs, motionGate } from "../../lib/motion-tokens";
+import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
 import { RecentActivityWidget } from "./RecentActivityWidget";
 import { DatabaseStatusWidget, DatabaseInventoryCounts } from "./DatabaseStatusWidget";
 import { ContentLoader } from "../ui/LoadingScreen";
@@ -210,6 +213,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const kpiCards = [
     {
       label: "Students",
+      num: totalUsers,
       val: totalUsers.toLocaleString("en-IN"),
       icon: Users,
       tint: "text-[#7045D8] dark:text-[#A78BFA]",
@@ -218,6 +222,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     },
     {
       label: "Questions",
+      num: totalQuestionsDisplay,
       val: totalQuestionsDisplay.toLocaleString("en-IN"),
       icon: Database,
       tint: "text-emerald-600 dark:text-emerald-400",
@@ -226,6 +231,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     },
     {
       label: "Live Tests",
+      num: liveTestsCount,
       val: liveTestsCount.toLocaleString("en-IN"),
       icon: Swords,
       tint: "text-amber-600 dark:text-amber-400",
@@ -234,6 +240,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     },
     {
       label: "Banners",
+      num: activeBanners,
       val: activeBanners.toLocaleString("en-IN"),
       icon: ImageIcon,
       tint: "text-sky-600 dark:text-sky-400",
@@ -285,13 +292,17 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       />
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-        {kpiCards.map((card) => {
+        {kpiCards.map((card, idx) => {
           const Icon = card.icon;
           return (
-            <button
+            <motion.button
               key={card.label}
               type="button"
               onClick={card.action}
+              initial={motionGate.shouldAnimateRich() ? { opacity: 0, y: 12 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springs.gentle, delay: idx * 0.06 }}
+              whileTap={{ scale: 0.98 }}
               className="group relative overflow-hidden text-left rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5 hover:border-[#7045D8]/25 dark:hover:border-[#7045D8]/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-[border-color,background-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]"
             >
               <div className="flex items-start justify-between gap-3">
@@ -302,13 +313,13 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               </div>
               <div className="mt-5">
                 <p className="text-2xl sm:text-[28px] leading-none font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums">
-                  {card.val}
+                  <AdminAnimatedNumber value={card.num} />
                 </p>
                 <p className="mt-2 text-[13px] font-medium text-slate-500 dark:text-slate-400">
                   {card.label}
                 </p>
               </div>
-            </button>
+            </motion.button>
           );
         })}
       </div>

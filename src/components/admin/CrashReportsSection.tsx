@@ -211,7 +211,7 @@ export const CrashReportsSection: React.FC = () => {
       {/* Top Header Card */}
       <div className="bg-white dark:bg-[#111A2E] p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#800020] text-white flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#7045D8] text-white flex items-center justify-center shrink-0 shadow-md">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
@@ -234,7 +234,7 @@ export const CrashReportsSection: React.FC = () => {
             type="button"
             onClick={handleSendTestCrash}
             disabled={testingCrash}
-            className="px-3 py-2 bg-gradient-to-r from-[#F47B20] to-[#E06716] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-3 py-2 bg-gradient-to-r from-[#A78BFA] to-[#E06716] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
           >
             {testingCrash ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Test Probe</span>
@@ -293,7 +293,7 @@ export const CrashReportsSection: React.FC = () => {
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">Platform Split</span>
           <div className="flex items-center gap-3 mt-1 text-xs font-bold text-slate-700 dark:text-slate-300">
             <span className="flex items-center gap-1">
-              <Smartphone className="w-3.5 h-3.5 text-[#F47B20]" />
+              <Smartphone className="w-3.5 h-3.5 text-[#A78BFA]" />
               {stats.android} Android
             </span>
             <span className="flex items-center gap-1">
@@ -347,7 +347,7 @@ export const CrashReportsSection: React.FC = () => {
       {/* Crash Logs List */}
       {loading ? (
         <div className="p-12 text-center bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#800020] dark:text-[#F47B20]" />
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#7045D8] dark:text-[#A78BFA]" />
           <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Loading crash reports from Supabase...</p>
         </div>
       ) : logs.length === 0 ? (
@@ -403,7 +403,7 @@ export const CrashReportsSection: React.FC = () => {
                       {/* Platform Pill */}
                       <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800">
                         {log.platform?.includes("android") ? (
-                          <Smartphone className="w-3 h-3 text-[#F47B20]" />
+                          <Smartphone className="w-3 h-3 text-[#A78BFA]" />
                         ) : (
                           <Globe className="w-3 h-3 text-blue-500" />
                         )}
@@ -412,7 +412,7 @@ export const CrashReportsSection: React.FC = () => {
 
                       {/* Component Tag */}
                       {log.component_name && (
-                        <span className="text-[10px] font-bold text-[#800020] dark:text-[#F47B20]">
+                        <span className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
                           @{log.component_name}
                         </span>
                       )}
@@ -502,7 +502,7 @@ export const CrashReportsSection: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleCopy(log.stack_trace || "", `stack_${log.id}`)}
-                            className="text-[10px] font-bold text-[#800020] dark:text-[#F47B20] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             {copiedId === `stack_${log.id}` ? (
                               <>

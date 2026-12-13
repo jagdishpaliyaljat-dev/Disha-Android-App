@@ -6,7 +6,7 @@ import {
   Trophy, ChevronDown, Trash2, Building2,
   FileCode, Archive, LogOut, Timer, FileSpreadsheet, Home, Bot, Swords, ShieldAlert,
   ArchiveRestore, FileCheck, CalendarClock,
-  Search, Stethoscope, BarChart3, Sun, Moon, Layers, Wrench,
+  Search, Stethoscope, BarChart3, Layers, Wrench,
   CreditCard, Wallet, Crown, Image as ImageIcon, HelpCircle, Bell, Mail
 } from "lucide-react";
 import { Subject, Chapter, Topic, SubTopic, UserQuestionsStore, UserProfile } from "../types";
@@ -25,6 +25,9 @@ import {
   editQuestionInStore,
 } from "../utils/questionsStorage";
 import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
+import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle";
+import { AnimatePresence, motion } from "motion/react";
+import { motionTokens, safeEnterExit } from "../lib/motion-tokens";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -106,6 +109,10 @@ const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planMan
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
 
 interface AdminTabProps {
+  /** Master theme from App settings (single source of truth). Optional for tests/standalone mounts. */
+  themeMode?: AdminThemeMode;
+  onCycleTheme?: () => void;
+  onSetThemeMode?: (mode: AdminThemeMode) => void;
   userProfile: UserProfile | null;
   initialSection?: string;
   subjects?: Subject[];
@@ -288,16 +295,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "pdf" | "config" | "config_center">("config_center");
 
   // Layout & Theme State
+  // App settings are the single source of truth (darkMode + amoledBlack).
+  // The local fallback below only applies when AdminTab is mounted without
+  // theme props (tests / standalone), never overriding App state.
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
-  const [isDark, setIsDark] = React.useState(() => {
+  const [isHeaderScrolled, setIsHeaderScrolled] = React.useState(false);
+  const [fallbackIsDark, setFallbackIsDark] = React.useState(() => {
     if (typeof window !== "undefined") {
       try {
         const saved = localStorage.getItem("disha_theme");
         if (saved === "dark" || saved === "light") {
-          const dark = saved === "dark";
-          document.documentElement.classList.toggle("dark", dark);
-          return dark;
+          return saved === "dark";
         }
       } catch {}
     }
@@ -307,14 +316,23 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     return false;
   });
 
+  const effectiveThemeMode: AdminThemeMode =
+    props.themeMode ?? (fallbackIsDark ? "dark" : "light");
+  const isDark = effectiveThemeMode !== "light";
+
   const toggleTheme = () => {
+    if (props.onCycleTheme) {
+      props.onCycleTheme();
+      return;
+    }
     if (typeof document !== "undefined") {
       const next = !document.documentElement.classList.contains("dark");
       document.documentElement.classList.toggle("dark", next);
+      document.documentElement.classList.remove("amoled-black");
       try {
         localStorage.setItem("disha_theme", next ? "dark" : "light");
       } catch {}
-      setIsDark(next);
+      setFallbackIsDark(next);
     }
   };
 
@@ -1106,7 +1124,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         staffRole={staffRole}
         isSuperAdmin={isSuperAdmin}
         isDark={isDark}
+        themeMode={effectiveThemeMode}
         onToggleTheme={toggleTheme}
+        onSetThemeMode={props.onSetThemeMode}
         canSyncCloud={rbacPermissions.canSyncCloud}
         pendingSyncCount={pendingSyncCount}
         isSyncing={Boolean(syncProgress && syncProgress.status === "syncing")}
@@ -1120,7 +1140,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* ===================================================================== */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
+        <header
+          className={`sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)] transition-shadow duration-200 ${
+            isHeaderScrolled ? "admin-shadow-card" : ""
+          }`}
+        >
           <div className="px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
             {/* Left: Menu trigger + context */}
             <div className="flex items-center gap-3 min-w-0">
@@ -1180,15 +1204,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-                title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                aria-label="Toggle theme"
-              >
-                {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
-              </button>
+              <AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon" />
 
               <div className="relative" ref={adminMenuRef}>
                 <button
@@ -1204,8 +1220,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
                 </button>
 
-                {isAdminMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xl p-1.5 z-50">
+                <AnimatePresence>
+                  {isAdminMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                      transition={{ duration: motionTokens.duration.fast, ease: motionTokens.easing.smooth }}
+                      style={{ transformOrigin: "top right" }}
+                      className="absolute right-0 mt-2 w-56 admin-elevated rounded-[20px] p-1.5 z-50"
+                    >
                     <div className="px-3 py-2 border-b border-slate-100 dark:border-[#31275E] mb-1">
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {props.userProfile?.name || "Administrator"}
@@ -1237,8 +1261,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>
                     </button>
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -1247,8 +1272,30 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         <AdminQuotaAlert />
 
         {/* MAIN SCROLLABLE CONTENT */}
-        <main className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
-          <div className="max-w-6xl mx-auto space-y-5">
+        <main
+          className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10"
+          onScroll={(e) => setIsHeaderScrolled(e.currentTarget.scrollTop > 8)}
+        >
+          <div className="max-w-6xl mx-auto">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={[
+                  activePillar,
+                  activeSubItemId,
+                  subTabDashboard,
+                  subTabAcademic,
+                  subTabTests,
+                  subTabEditorial,
+                  subTabAI,
+                  subTabRevenue,
+                  subTabSystem,
+                  featureOrConfig,
+                  staffOrLeaderboard,
+                ].join(":")}
+                {...safeEnterExit(8)}
+                transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
+                className="space-y-5"
+              >
 
             {/* ============================================================== */}
             {/* RBAC ACCESS GUARD FOR DIRECT URL / RESTRICTED PILLARS          */}
@@ -1303,7 +1350,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   ))}
                 </div>
 
-                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Dashboard..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="page" title="Loading Dashboard..." />}>
                   {subTabDashboard === "overview" && (
                     <AdminDashboardSection
                       questionsStore={props.questionsStore}
@@ -1406,7 +1453,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
                 {/* 1. Syllabus Tree */}
                 {subTabAcademic === "syllabus" && (
-                  <React.Suspense fallback={<AdminSectionLoader type="list" title="Loading Syllabus Tree..." />}>
+                  <React.Suspense fallback={<AdminSectionLoader type="tree" title="Loading Syllabus Tree..." />}>
                     <AdminSyllabusSection
                       subjects={combinedSubjectsList}
                       chapters={combinedChaptersList}
@@ -2174,7 +2221,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </React.Suspense>
               </div>
             )}
-
+              </motion.div>
+            </AnimatePresence>
           </div>
         </main>
       </div>

@@ -2144,6 +2144,15 @@ function AppContent({
     });
   }, []);
 
+  const handleSetThemeMode = React.useCallback((mode: "light" | "dark" | "amoled") => {
+    triggerHaptic('light');
+    setSettings((prev) => {
+      if (mode === "light") return { ...prev, darkMode: false, amoledBlack: false };
+      if (mode === "dark") return { ...prev, darkMode: true, amoledBlack: false };
+      return { ...prev, darkMode: true, amoledBlack: true };
+    });
+  }, []);
+
   React.useEffect(() => {
     let visits = 1240;
     try {
@@ -4277,6 +4286,9 @@ function AppContent({
         {activeTab === 'admin' && isAdmin && serverVerifiedAdmin && (
           <AdminErrorBoundary>
             <AdminTab
+              themeMode={settings.darkMode ? (settings.amoledBlack ? "amoled" : "dark") : "light"}
+              onCycleTheme={handleCycleTheme}
+              onSetThemeMode={handleSetThemeMode}
               userProfile={userProfile}
               subjects={combinedSubjects}
               chapters={combinedChapters}

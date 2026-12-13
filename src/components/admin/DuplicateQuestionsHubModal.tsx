@@ -401,7 +401,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
               ) : (
                 <button
                   onClick={() => handleRunScan(threshold)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-xs transition-ui cursor-pointer active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-[#7045D8] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-xs transition-ui cursor-pointer active:scale-95"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{scanReport ? "Rescan Duplicates" : "Start Scan"}</span>
@@ -502,7 +502,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
               </div>
               <div className="w-full bg-amber-200/60 dark:bg-amber-900/40 rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-[#800020] h-2 rounded-full transition-ui duration-200"
+                  className="bg-gradient-to-r from-amber-500 to-[#7045D8] h-2 rounded-full transition-ui duration-200"
                   style={{ width: `${Math.max(5, scanPercent)}%` }}
                 />
               </div>

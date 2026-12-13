@@ -596,7 +596,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             ) : (
               <button
                 onClick={() => runStalenessScan()}
-                className="px-4 py-2 bg-gradient-to-r from-amber-600 via-orange-600 to-[#800020] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-amber-600 via-orange-600 to-[#7045D8] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
                 title="Scan questions for outdated fiscal data and superseded facts"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -615,7 +615,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-600 to-[#800020] h-2 rounded-full transition-ui duration-300"
+                className="bg-gradient-to-r from-amber-600 to-[#7045D8] h-2 rounded-full transition-ui duration-300"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -739,7 +739,7 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
       </AdminCard>
 
       {/* 2. Controls & Filter Bar */}
-      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Subtabs */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto no-scrollbar">
@@ -1101,9 +1101,9 @@ export const OutdatedQuestionArchiver: React.FC<OutdatedQuestionArchiverProps> =
       {/* 4. Side-by-Side AI 2024-25 Refresher Drawer / Modal */}
       {activeRefreshItem && editForm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="px-5 py-4 bg-gradient-to-r from-emerald-700 via-teal-700 to-[#800020] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-gradient-to-r from-emerald-700 via-teal-700 to-[#7045D8] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Brain className="w-5 h-5 text-amber-300" />
                 <div>

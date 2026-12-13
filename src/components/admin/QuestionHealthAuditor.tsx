@@ -514,7 +514,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             ) : (
               <button
                 onClick={() => runFullAudit()}
-                className="px-4 py-2 bg-gradient-to-r from-[#800020] to-[#F47B20] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
                 title="Run complete automated health and error audit across question bank"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -533,7 +533,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#800020] to-[#F47B20] h-2 rounded-full transition-ui duration-300"
+                className="bg-gradient-to-r from-[#7045D8] to-[#A78BFA] h-2 rounded-full transition-ui duration-300"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -650,7 +650,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       </AdminCard>
 
       {/* 2. Controls Toolbar & Category Filters */}
-      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#1F2330] p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Sub-tab view buttons */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
@@ -705,7 +705,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search question text, formula, or ID..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#800020] dark:focus:border-[#F47B20]"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA]"
             />
             {searchQuery && (
               <button
@@ -784,7 +784,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                 setSelectedChapterFilter("all");
                 setSearchQuery("");
               }}
-              className="ml-auto text-[11px] font-bold text-[#800020] dark:text-[#F47B20] hover:underline cursor-pointer"
+              className="ml-auto text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer"
             >
               Reset Filters
             </button>
@@ -990,7 +990,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               <div className="pt-2 text-center">
                 <button
                   onClick={() => setVisibleCount((prev) => prev + 25)}
-                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#800020] dark:hover:border-[#F47B20] text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-ui active:scale-95 cursor-pointer"
+                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-ui active:scale-95 cursor-pointer"
                 >
                   Load More Questions (Showing {visibleCount} of {filteredQuestions.length})
                 </button>
@@ -1003,9 +1003,9 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       {/* 4. Side-by-Side AI Review & Approval Modal / Drawer */}
       {activeReviewItem && editForm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E8D9C0] dark:border-[#31374A] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white dark:bg-[#1A1F2C] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31374A] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="px-5 py-4 bg-gradient-to-r from-[#800020] to-[#F47B20] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Brain className="w-5 h-5 text-amber-300" />
                 <div>

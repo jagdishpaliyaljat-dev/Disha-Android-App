@@ -1,0 +1,81 @@
+import * as React from "react";
+import { motion } from "motion/react";
+import { springs } from "../../lib/motion-tokens";
+
+export interface AdminSegmentedOption<T extends string = string> {
+  id: T;
+  label: string;
+  icon?: React.ElementType;
+}
+
+interface AdminSegmentedControlProps<T extends string = string> {
+  options: AdminSegmentedOption<T>[];
+  value: T;
+  onChange: (id: T) => void;
+  ariaLabel?: string;
+  className?: string;
+  /** Compact = icon-sized buttons (theme toggle, dense toolbars). */
+  compact?: boolean;
+}
+
+/**
+ * Premium segmented control with a spring-sliding active pill (layoutId).
+ * Replaces hand-rolled tab bars whose active background swaps instantly.
+ * Reduced motion is handled globally by MotionConfig in App.
+ */
+export const AdminSegmentedControl = <T extends string = string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  className = "",
+  compact = false,
+}: AdminSegmentedControlProps<T>) => {
+  const rawId = React.useId();
+  const pillId = `admin-seg-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={`grid auto-cols-fr grid-flow-col gap-1 p-1 rounded-2xl admin-surface admin-shadow-card ${className}`}
+    >
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        const active = value === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(opt.id)}
+            title={opt.label}
+            aria-label={opt.label}
+            className={`relative flex items-center justify-center gap-1.5 rounded-xl font-bold cursor-pointer admin-focus transition-colors duration-150 ${
+              compact ? "min-h-[36px] px-2 text-[11px]" : "min-h-[40px] px-3 text-xs"
+            } ${
+              active
+                ? "text-white"
+                : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-[#7045D8]/10 dark:hover:bg-[#A78BFA]/10"
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId={pillId}
+                transition={springs.snappy}
+                className="absolute inset-0 rounded-xl bg-[#7045D8] shadow-[0_2px_10px_-2px_rgba(112,69,216,0.55)]"
+                aria-hidden="true"
+              />
+            )}
+            {Icon && <Icon className="w-4 h-4 shrink-0 relative z-10" aria-hidden="true" />}
+            <span className="relative z-10 truncate">{compact ? "" : opt.label}</span>
+            {compact && <span className="sr-only">{opt.label}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export default AdminSegmentedControl;

@@ -235,7 +235,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
   return (
     <div className="space-y-6 select-none">
       {/* 1. Header Banner & Live Monitoring Status */}
-      <div className="bg-gradient-to-r from-amber-950 via-[#800020] to-rose-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden border border-amber-500/20">
+      <div className="bg-gradient-to-r from-amber-950 via-[#7045D8] to-rose-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden border border-amber-500/20">
         <div className="absolute right-0 top-0 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -388,7 +388,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 Total Student Participants
               </span>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#800020] dark:text-[#F47B20]">
+                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#7045D8] dark:text-[#A78BFA]">
                   {summary.totalParticipantsCount}
                 </span>
                 <span className="text-[10px] font-bold text-stone-400">
@@ -413,7 +413,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("live")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "live"
-                ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
+                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
             }`}
           >
@@ -425,7 +425,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("schedule")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "schedule"
-                ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
+                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
             }`}
           >
@@ -437,7 +437,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("history")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "history"
-                ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
+                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
             }`}
           >
@@ -449,7 +449,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("analytics")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "analytics"
-                ? "bg-[#800020] text-white shadow-md shadow-amber-950/20"
+                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
                 : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
             }`}
           >
@@ -467,7 +467,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             className="bg-white dark:bg-[#111A2E] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3.5"
           >
             <h3 className="text-sm font-black text-stone-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#800020] dark:text-amber-400" />
+              <Clock className="w-4 h-4 text-[#7045D8] dark:text-amber-400" />
               <span>Schedule Auto-Start Live Battle</span>
             </h3>
 
@@ -537,7 +537,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             <button
               type="submit"
               disabled={schedBusy}
-              className="w-full py-2.5 rounded-xl bg-[#800020] hover:bg-[#68001a] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#68001a] text-white text-xs font-black cursor-pointer disabled:opacity-50"
             >
               {schedBusy ? "Scheduling..." : "Schedule Battle (Auto-Starts at Time)"}
             </button>
@@ -551,7 +551,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 type="button"
                 onClick={loadScheduled}
-                className="text-xs font-bold text-[#800020] dark:text-amber-400 cursor-pointer"
+                className="text-xs font-bold text-[#7045D8] dark:text-amber-400 cursor-pointer"
               >
                 Refresh
               </button>
@@ -677,7 +677,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
           {summary.activeLiveRooms.length === 0 ? (
             <div className="bg-white dark:bg-[#111A2E] rounded-3xl p-8 sm:p-12 text-center border border-dashed border-stone-300 dark:border-stone-800 space-y-3">
-              <div className="w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-950/40 text-[#800020] dark:text-amber-300 mx-auto flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-950/40 text-[#7045D8] dark:text-amber-300 mx-auto flex items-center justify-center">
                 <Swords className="w-7 h-7" />
               </div>
               <h3 className="text-base font-bold text-stone-800 dark:text-stone-200">
@@ -704,7 +704,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleCopyCode(room.roomCode)}
-                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-[#800020] dark:text-amber-300 text-xs font-black border border-amber-300/50 hover:bg-amber-200 transition-colors"
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-[#7045D8] dark:text-amber-300 text-xs font-black border border-amber-300/50 hover:bg-amber-200 transition-colors"
                             title="Click to copy room code"
                           >
                             <span>{room.roomCode}</span>
@@ -793,7 +793,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 placeholder="Search room code, host, or winner..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-stone-100 dark:bg-stone-800 border-none focus:outline-none focus:ring-2 focus:ring-[#800020] dark:focus:ring-amber-400 text-stone-900 dark:text-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-stone-100 dark:bg-stone-800 border-none focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-amber-400 text-stone-900 dark:text-white"
               />
             </div>
 
@@ -802,7 +802,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 onClick={() => setStatusFilter("all")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "all" ? "bg-[#800020] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "all" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
                 }`}
               >
                 All
@@ -810,7 +810,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 onClick={() => setStatusFilter("completed")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "completed" ? "bg-[#800020] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "completed" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
                 }`}
               >
                 Completed
@@ -818,7 +818,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 onClick={() => setStatusFilter("in_progress")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "in_progress" ? "bg-[#800020] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "in_progress" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
                 }`}
               >
                 In Progress
@@ -854,7 +854,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       const isCompleted = battle.status === "completed";
                       return (
                         <tr key={battle.id} className="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition">
-                          <td className="py-3 px-4 font-mono font-bold text-[#800020] dark:text-amber-400">
+                          <td className="py-3 px-4 font-mono font-bold text-[#7045D8] dark:text-amber-400">
                             {battle.roomCode}
                           </td>
                           <td className="py-3 px-4">
