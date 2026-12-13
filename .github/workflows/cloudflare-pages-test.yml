@@ -21,6 +21,12 @@ name: Cloudflare Pages Test Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: "Pages deployment branch — test-migration = preview, main = production"
+        required: true
+        default: "test-migration"
+        type: string
 
 permissions:
   contents: read
@@ -97,7 +103,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=dishapyq --branch=test-migration --commit-dirty=true
+          command: pages deploy dist --project-name=dishapyq --branch=${{ inputs.branch }} --commit-dirty=true
 
       - name: Smoke test preview URL
         env:
