@@ -268,7 +268,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               "@type": "NewsArticle",
               headline: art.title,
               description: art.excerpt,
-              image: [art.coverImageUrl || `${origin}/og-preview.png`],
+              image: [art.coverImageUrl || `${origin}/og-preview.jpg`],
               datePublished: art.publishedAt || art.createdAt,
               dateModified: art.updatedAt || art.publishedAt || art.createdAt,
               inLanguage: "hi-IN",

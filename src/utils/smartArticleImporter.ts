@@ -630,7 +630,7 @@ export function generateArticleJsonLd(article: Partial<NewsArticle>): Record<str
       "inLanguage": article.language === "Hindi" ? "hi-IN" : "en-IN",
       "mainEntityOfPage": articleUrl,
       "image": [
-        article.coverImageUrl || `${siteUrl}/og-preview.png`
+        article.coverImageUrl || `${siteUrl}/og-preview.jpg`
       ],
       "author": {
         "@type": "Person",

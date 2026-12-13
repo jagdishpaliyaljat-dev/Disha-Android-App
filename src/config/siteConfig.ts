@@ -42,7 +42,7 @@ export function getSiteDomain(_req?: { protocol?: string; get?: (header: string)
  * (rejecting base64 data: URIs which WhatsApp, X, and LinkedIn scrapers drop).
  */
 export function resolvePublicOgImageUrl(rawImage?: string | null, origin: string = SITE_CONFIG.domain): string {
-  const defaultImg = `${origin}/og-preview.png`;
+  const defaultImg = `${origin}/og-preview.jpg`;
   const trimmed = typeof rawImage === "string" ? rawImage.trim() : "";
   if (!trimmed || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
     return defaultImg;

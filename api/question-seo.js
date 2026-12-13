@@ -1,5 +1,5 @@
 const SITE_URL = "https://dishapyq.online";
-const DEFAULT_IMAGE = `${SITE_URL}/og-preview.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-preview.jpg`;
 
 function escapeHtml(str) {
   return String(str || "")
@@ -208,7 +208,7 @@ export default async function handler(req, res) {
   <meta property="og:description" content="${escapeHtml(metaDesc)}" />
   <meta property="og:image" content="${escapeHtml(DEFAULT_IMAGE)}" />
   <meta property="og:image:secure_url" content="${escapeHtml(DEFAULT_IMAGE)}" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />

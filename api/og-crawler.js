@@ -1,7 +1,7 @@
 const SITE_URL = "https://dishapyq.online";
 const DEFAULT_TITLE = "DishaPYQ — Previous Year Questions & Competitive Exam Preparation";
 const DEFAULT_DESC = "Master Rajasthan & Indian competitive exams with authentic Previous Year Questions, Live Mock Tests, and smart analytics.";
-const DEFAULT_IMAGE = `${SITE_URL}/og-preview.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-preview.jpg`;
 
 function escapeHtml(str) {
   return String(str || "")
@@ -555,7 +555,7 @@ ${verificationHtml ? `${verificationHtml}\n` : ""}
   <meta property="og:description" content="${safeDesc}" />
   <meta property="og:image" content="${safeImage}" />
   <meta property="og:image:secure_url" content="${safeImage}" />
-${isDefaultImg ? `  <meta property="og:image:type" content="image/png" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="630" />\n` : ""}  <meta property="og:image:alt" content="${safeTitle}" />
+${isDefaultImg ? `  <meta property="og:image:type" content="image/jpeg" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="630" />\n` : ""}  <meta property="og:image:alt" content="${safeTitle}" />
   <meta property="og:site_name" content="DishaPYQ" />
   <meta property="og:locale" content="hi_IN" />
 

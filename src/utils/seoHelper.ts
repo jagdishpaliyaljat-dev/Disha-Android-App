@@ -130,14 +130,14 @@ export function updateSEOHead(options: SEOOptions) {
 
   // 4. OpenGraph Tags (defaulting to 1200x630 PNG social card; ignore data: URIs)
   const effectiveImage = resolvePublicOgImageUrl(options.ogImage, origin);
-  const isDefaultImg = effectiveImage === `${origin}/og-preview.png`;
+  const isDefaultImg = effectiveImage === `${origin}/og-preview.jpg`;
   setMeta("property", "og:title", options.title);
   setMeta("property", "og:description", options.description);
   setMeta("property", "og:type", options.ogType || "website");
   setMeta("property", "og:url", fullUrl);
   setMeta("property", "og:image", effectiveImage);
   setMeta("property", "og:image:secure_url", effectiveImage.startsWith("https://") ? effectiveImage : null);
-  setMeta("property", "og:image:type", isDefaultImg ? "image/png" : null);
+  setMeta("property", "og:image:type", isDefaultImg ? "image/jpeg" : null);
   setMeta("property", "og:image:width", isDefaultImg ? "1200" : null);
   setMeta("property", "og:image:height", isDefaultImg ? "630" : null);
   setMeta("property", "og:image:alt", options.title);
