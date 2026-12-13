@@ -63,10 +63,10 @@ interface DishaAITutorModalProps {
 }
 
 const QUICK_MODE_PILLS = [
-  { label: "📊 My Performance", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
-  { label: "🎯 Weak Topics", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
-  { label: "📝 Last Test", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
-  { label: "💡 Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
+  { label: "My Performance", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
+  { label: "Weak Topics", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
+  { label: "Last Test", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
+  { label: "Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
 ];
 
 function buildAIErrorSuggestedAction(_isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
@@ -501,7 +501,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         const stepsMarkdown = prescription.dailySteps
           .map(
             (s) =>
-              `### 📌 कदम ${s.stepNumber}: ${s.title}\n- **कार्रवाई**: ${s.actionItem}\n- 💡 **स्मार्ट टिप/निमोनिक**: *${s.mnemonicOrTip || "सटीक रिवीजन करें"}*`
+              `### कदम ${s.stepNumber}: ${s.title}\n- **कार्रवाई**: ${s.actionItem}\n- **स्मार्ट टिप/निमोनिक**: *${s.mnemonicOrTip || "सटीक रिवीजन करें"}*`
           )
           .join("\n\n");
 
@@ -523,7 +523,7 @@ ${prescription.negativeMarksImpactAdvice}
 ${stepsMarkdown}
 
 ---
-🎯 **अनुमानित मेरिट सुधार**: **${prescription.estimatedScoreGain}**
+**अनुमानित मेरिट सुधार**: **${prescription.estimatedScoreGain}**
 📚 **प्रामाणिक संदर्भ**: ${prescription.officialSourcesCitations.join(" • ")}
 `;
 
@@ -790,12 +790,12 @@ ${stepsMarkdown}
       initial={{ opacity: 0, y: 14, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full overflow-hidden"
+      className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-stone-950 flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26] md:border-x md:border-slate-200/80 dark:md:border-[#31275E]">
+      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-stone-950 md:border-x md:border-slate-200/80 dark:md:border-stone-800">
         {/* Header */}
-        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#A78BFA] via-[#7045D8] to-[#A78BFA]" />
+        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-[#7045D8] text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-[#A78BFA]" />
           
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
@@ -806,12 +806,12 @@ ${stepsMarkdown}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <h3 className="font-black text-sm tracking-tight text-white flex items-center gap-1 min-w-0">
+                <h3 className="font-semibold text-sm tracking-tight text-white flex items-center gap-1 min-w-0">
                   <span className="truncate">Disha AI Tutor</span>
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 </h3>
               </div>
-              <p className="text-[11px] text-slate-200 font-bold truncate">
+              <p className="text-[11px] text-slate-200 font-medium truncate">
                 24×7 Rajasthan Exam AI Mentor
               </p>
             </div>
@@ -842,7 +842,7 @@ ${stepsMarkdown}
                 } catch {}
               }}
               title="Watch Video Ad for Free Doubts"
-              className="px-2 py-1 rounded-xl text-amber-300 hover:text-amber-200 hover:bg-white/15 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold border border-amber-300/30"
+              className="px-2 py-1 rounded-xl text-amber-300 hover:text-amber-200 hover:bg-white/15 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-medium border border-amber-300/30"
             >
               <Video className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">+Doubts</span>
@@ -861,45 +861,45 @@ ${stepsMarkdown}
         </div>
 
         {/* Chat Message Area */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-[#130E26]/95">
+        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-stone-950/95">
           {messages.length === 0 ? (
             <div className="py-3 space-y-4 animate-in fade-in duration-300">
               {/* Live Personalized Student Data Dashboard Card */}
-              <div className="p-4 rounded-3xl bg-gradient-to-br from-[#F8FAFC] to-slate-100 dark:from-[#1B1536] dark:to-[#241D48] border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-3">
+              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-stone-900 border border-slate-200 dark:border-stone-800 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-black text-xs">
+                  <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-semibold text-xs">
                     <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#E5B869]" />
                     <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#E5B869] text-[10.5px] font-black">
+                  <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#E5B869] text-[10.5px] font-semibold">
                     Personalized AI
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Total Practice</p>
-                    <p className="text-sm font-black text-slate-900 dark:text-white mt-0.5">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Accuracy</p>
-                    <p className="text-sm font-black text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
+                    <p className="text-sm font-semibold text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Last Test</p>
-                    <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Last Test</p>
+                    <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
                         : "No Tests Yet"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E]">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Weak Topic</p>
-                    <p className="text-xs font-black text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
+                    <p className="text-xs font-semibold text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
                         : "No Data Yet"}
@@ -910,20 +910,20 @@ ${stepsMarkdown}
 
               {/* 2-Column Smart Personal Action Grid */}
               <div className="space-y-2">
-                <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wider block px-1">
                   Smart Suggestions Based on Your Data
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-[#7045D8]/12 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
                       <Target className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         AI Weakness Diagnosis
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -944,13 +944,13 @@ ${stepsMarkdown}
                           : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <ClipboardCheck className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         Review Last Test
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -969,13 +969,13 @@ ${stepsMarkdown}
                         `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-[#E5B869] flex items-center justify-center shrink-0">
                       <TrendingUp className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         Wrong Questions Fix Plan
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -994,13 +994,13 @@ ${stepsMarkdown}
                         `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
                       <Calendar className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         My 7-Day Revision Plan
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -1015,7 +1015,7 @@ ${stepsMarkdown}
               {/* Dynamic Weak Topic Chips */}
               {liveSummary.weakTopics.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wider block px-1">
                     Instant Help on Weak Topics
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1028,7 +1028,7 @@ ${stepsMarkdown}
                             `मेरा "${topic.name}" टॉपिक कमज़ोर है (सटीकता ${topic.accuracy}%, ${topic.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
                           )
                         }
-                        className="px-3 py-1.5 rounded-full bg-[#7045D8]/10 hover:bg-[#7045D8]/20 dark:bg-[#241D48] dark:hover:bg-[#2D235C] border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-xs font-bold text-[#5B32BF] dark:text-[#E9D5FF] cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-full bg-[#7045D8]/10 hover:bg-[#7045D8]/20 dark:bg-stone-800 dark:hover:bg-[#2D235C] border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-xs font-medium text-[#5B32BF] dark:text-[#E9D5FF] cursor-pointer transition-colors"
                       >
                         📌 {topic.name} ({topic.accuracy}%)
                       </button>
@@ -1049,8 +1049,8 @@ ${stepsMarkdown}
                 <div
                   className={`max-w-[88%] rounded-3xl p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed shadow-xs ${
                     msg.role === "user"
-                      ? "bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] text-white rounded-br-xs border border-[#A78BFA]/30"
-                      : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
+                      ? "bg-[#7045D8] text-white rounded-br-xs border border-[#A78BFA]/30"
+                      : "bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
                   }`}
                 >
                   {msg.role === "assistant" ? (
@@ -1059,7 +1059,7 @@ ${stepsMarkdown}
 
                       {/* Action Button inside Assistant Bubble if needed */}
                       {msg.suggestedAction && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-[#31275E] mt-2">
+                        <div className="pt-2 border-t border-slate-200 dark:border-stone-800 mt-2">
                           <button
                             onClick={() => {
                               triggerHaptic("light");
@@ -1080,7 +1080,7 @@ ${stepsMarkdown}
                                 onClose();
                               }
                             }}
-                            className="px-3 py-1.5 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-bold rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-[#A78BFA]/30"
+                            className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-medium rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-[#A78BFA]/30"
                           >
                             <span>{msg.suggestedAction.label}</span>
                             <ArrowRight className="w-3 h-3 text-amber-500" />
@@ -1089,19 +1089,19 @@ ${stepsMarkdown}
                       )}
 
                       {/* Audio Read-Aloud & Copy Buttons */}
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-[#31275E]/60 text-[11.5px] text-slate-400">
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-stone-800/60 text-[11.5px] text-slate-400">
                         <span>{msg.timestamp}</span>
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-stone-800 text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
                             title="Copy answer"
                           >
                             {copiedId === msg.id ? (
                               <>
                                 <Check className="w-3.5 h-3.5 text-emerald-500" />
-                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Copied</span>
+                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Copied</span>
                               </>
                             ) : (
                               <>
@@ -1113,8 +1113,8 @@ ${stepsMarkdown}
                           <button
                             type="button"
                             onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] transition-colors cursor-pointer ${
-                              speakingId === msg.id ? "text-[#7045D8] dark:text-[#A78BFA] font-black" : "text-slate-500 dark:text-slate-200"
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-stone-800 transition-colors cursor-pointer ${
+                              speakingId === msg.id ? "text-[#7045D8] dark:text-[#A78BFA] font-semibold" : "text-slate-500 dark:text-slate-200"
                             }`}
                           >
                             {speakingId === msg.id ? (
@@ -1155,8 +1155,8 @@ ${stepsMarkdown}
               <div className="w-8 h-8 rounded-xl bg-[#A78BFA]/15 border border-[#A78BFA]/30 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4 text-amber-500 animate-pulse" />
               </div>
-              <div className="p-3.5 bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-black text-amber-500">
+              <div className="p-3.5 bg-white dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
+                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-amber-500">
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
                     {[0, 1, 2].map((dot) => (
                       <motion.span
@@ -1180,7 +1180,7 @@ ${stepsMarkdown}
         </div>
 
         {/* Bottom Input Box with Quick Mode Pills */}
-        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0 space-y-2">
+        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-stone-900 border-t border-slate-200 dark:border-stone-800 shrink-0 space-y-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {QUICK_MODE_PILLS.map((pill, idx) => (
               <button
@@ -1188,7 +1188,7 @@ ${stepsMarkdown}
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSendMessage(pill.prompt)}
-                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#7045D8]/12 dark:bg-[#241D48] dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
+                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#7045D8]/12 dark:bg-stone-800 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
               >
                 {pill.label}
               </button>
@@ -1209,7 +1209,7 @@ ${stepsMarkdown}
               className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
                 isListening
                   ? "bg-rose-600 text-white border-rose-700 animate-pulse"
-                  : "bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#31275E] hover:bg-slate-200 dark:hover:bg-[#31275E]"
+                  : "bg-slate-100 dark:bg-stone-800 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800"
               }`}
             >
               {isListening ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />}
@@ -1221,7 +1221,7 @@ ${stepsMarkdown}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
-              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-ui"
+              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-ui"
             />
 
             {isLoading ? (
