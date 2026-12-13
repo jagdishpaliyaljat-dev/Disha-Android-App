@@ -515,7 +515,6 @@ function AppContent({
   const bootSplashShownRef = React.useRef(false);
   React.useEffect(() => {
     if (!isAuthReady) {
-      bootSplashShownRef.current = true;
       return;
     }
     if (bootSplashPhase !== 'boot') return;
@@ -540,6 +539,34 @@ function AppContent({
       splash_duration_ms: Math.round(performance.now()),
     });
   }, [bootSplashPhase]);
+
+  // Splash-gate exemption (audit item 10): on WEB public SEO routes the app
+  // shell renders immediately (the pre-React HTML splash already covered the
+  // JS-load paint) instead of waiting for the auth check. Native app and
+  // protected tabs stay gated, and OAuth/payment return landings are never
+  // exempt — the splash covers token processing there. bootSplashShownRef
+  // records whether the React splash gate actually rendered, so the exit
+  // overlay and telemetry only fire on boots that truly showed it.
+  const bootHasPendingCallbackRef = React.useRef<boolean | null>(null);
+  if (bootHasPendingCallbackRef.current === null) {
+    bootHasPendingCallbackRef.current =
+      typeof window !== 'undefined' &&
+      (window.location.search.includes('order_id=') ||
+        window.location.search.includes('subscription_id=') ||
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token='));
+  }
+  const isBootSplashExempt = () =>
+    !bootHasPendingCallbackRef.current &&
+    !isNativePlatform() &&
+    isPublicWebSEOTab(activeTab);
+  React.useEffect(() => {
+    if (!isAuthReady && !isBootSplashExempt()) {
+      bootSplashShownRef.current = true;
+    }
+    // isBootSplashExempt reads activeTab/refs only; re-run when they change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthReady, activeTab]);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
   React.useEffect(() => {
@@ -3779,8 +3806,10 @@ function AppContent({
   };
 
   // ─── ROOT AUTH GATE ──────────────────────────────────────────────────────────
-  // 1. Session check in-flight: Show unified branded splash screen (matches #initial-app-splash seamlessly)
-  if (!isAuthReady) {
+  // 1. Session check in-flight: Show unified branded splash screen (matches #initial-app-splash seamlessly).
+  //    Exempt: web public SEO routes (see isBootSplashExempt) — shell renders now,
+  //    auth resolves in the background (profile is already sync-loaded above).
+  if (!isAuthReady && !isBootSplashExempt()) {
     return (
       <BootSplashScreen
         message="आपका स्टडी स्पेस तैयार हो रहा है..."
