@@ -1054,6 +1054,7 @@ Deno.serve(async (req: Request) => {
     let rotPolicy = "priority_failover";
     let rotRrIndex = 0;
 
+    let poolDiag = "not-run";
     if (cachedKeyPool && nowMs - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS) {
       keys = cachedKeyPool.keys;
       rotPolicy = cachedKeyPool.policy;
@@ -1081,7 +1082,8 @@ Deno.serve(async (req: Request) => {
                 signal: AbortSignal.timeout(8_000),
               });
               if (!keysRes.ok) {
-                console.log("[ai-gateway] key pool http", keysRes.status, "host", host, "ms", Date.now() - startedAt);
+                poolDiag = "http " + keysRes.status + " host " + host + " keyFmt " + (serviceKey.startsWith("eyJ") ? "jwt" : serviceKey.startsWith("sb_") ? "sb_" : "other") + " ms " + (Date.now() - startedAt);
+                console.log("[ai-gateway] key pool", poolDiag);
                 return null;
               }
               const keysData = await keysRes.json().catch(() => null);
@@ -1100,10 +1102,12 @@ Deno.serve(async (req: Request) => {
               } catch (e: any) {
                 console.log("[ai-gateway] rotation settings fetch error", String(e?.message || e), "host", host);
               }
-              console.log("[ai-gateway] key pool fetched", Array.isArray(keysData) ? keysData.length : -1, "host", host, "ms", Date.now() - startedAt);
+              poolDiag = "fetched " + (Array.isArray(keysData) ? keysData.length : -1) + " host " + host + " ms " + (Date.now() - startedAt);
+              console.log("[ai-gateway] key pool", poolDiag);
               return { keys: Array.isArray(keysData) ? keysData : null, rot };
             } catch (e: any) {
-              console.log("[ai-gateway] key pool fetch error", String(e?.name || ""), String(e?.message || e), "host", host, "ms", Date.now() - startedAt);
+              poolDiag = "error " + String(e?.name || "") + " " + String(e?.message || e) + " host " + host + " ms " + (Date.now() - startedAt);
+              console.log("[ai-gateway] key pool", poolDiag);
               return null;
             }
           })(),
@@ -1178,6 +1182,17 @@ Deno.serve(async (req: Request) => {
     }
 
     if (activePool.length === 0) {
+      if (req.headers.get("x-debug-pool") === "1") {
+        return json({
+          code: "SERVER_AI_NOT_CONFIGURED",
+          debug: {
+            poolDiag,
+            cachePresent: Boolean(cachedKeyPool),
+            cachedCount: cachedKeyPool ? (cachedKeyPool.keys?.length ?? null) : null,
+            nonAuthFailedCount: nonAuthFailedKeys.length,
+          },
+        }, 503);
+      }
       return json({
         code: "SERVER_AI_NOT_CONFIGURED",
         error: "No active AI API key configured in Admin AI Pool.",
