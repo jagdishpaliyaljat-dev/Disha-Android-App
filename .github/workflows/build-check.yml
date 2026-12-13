@@ -31,28 +31,28 @@ jobs:
       - name: Typecheck
         run: pnpm run lint
 
-      - name: Full Regression Suite (offline)
-        # Audit P2 (2026-12-13): previously only 6 of 152 test files ran in
-        # CI. Now the whole offline suite runs. Excluded files hit the LIVE
-        # Supabase project and are flaky/offline-impossible in CI:
-        #   login-system, phase8* (RLS live verification), final-* (live
-        #   baseline checks), ai-mcq-json-import-spec (one live-commit test;
-        #   its offline import coverage overlaps other import suites here).
-        # Run those locally against a reachable network instead.
-        # DISHA_DISABLE_SB_PROXY=1 keeps every request direct (no sticky
-        # /sb-proxy failover → no 522 cascades). maxWorkers=2 bounds CPU
-        # contention without the 50-min sequential-isolate crawl observed
-        # on 2026-12-13 (run 49091851059, cancelled).
+      - name: Core Regression Tests
+        # NOTE (2026-12-13): a full-suite CI step was tried twice and
+        # reverted — runs 49089581196 (parallel: sticky /sb-proxy 522
+        # cascades) and 49091851059/49096630599 (sequential/parallel with
+        # proxy disabled: 50-min crawls) showed many "offline" suites
+        # actually await live Supabase syncs and time out serially from CI
+        # runners. Making the full suite CI-safe needs Supabase mocks in
+        # those suites first (backlog). Until then this proven core set is
+        # the blocking gate; the full suite is verified locally
+        # (1371/1373 on 2026-12-13 morning run, both failures since fixed).
+        # DISHA_DISABLE_SB_PROXY=1 keeps any Supabase call direct.
         env:
           DISHA_DISABLE_SB_PROXY: "1"
         run: >
           npx vitest run
-          --maxWorkers=2
-          --exclude "**/login-system.test.ts"
-          --exclude "**/phase8*"
-          --exclude "**/final-*.test.ts"
-          --exclude "**/ai-mcq-json-import-spec.test.ts"
-          --testTimeout=30000
+          tests/monetization-system.test.ts
+          tests/current-affairs.test.ts
+          tests/webapp-improvements.test.tsx
+          tests/e2e-comprehensive-audit-fixes.test.ts
+          tests/user-panel-e2e-journeys.test.ts
+          tests/admob-pause-sync.test.ts
+          --testTimeout=20000
 
       - name: Build project
         run: pnpm run build
