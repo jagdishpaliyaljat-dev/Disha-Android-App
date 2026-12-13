@@ -12,7 +12,7 @@
   --font-weight-extrabold: 800;
   --font-weight-black: 800;
 
-  /* Bend named scales onto the brand ramp so existing slate-*/purple-*/violet-*
+  /* Bend named scales onto the brand ramp so existing slate, purple and violet
      utilities render on-palette without touching component files. */
   --color-slate-800: #1B1536;
   --color-slate-900: #130E26;
