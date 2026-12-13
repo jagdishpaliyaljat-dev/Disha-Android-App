@@ -1067,12 +1067,15 @@ Deno.serve(async (req: Request) => {
           (async () => {
             try {
               const base = supabaseUrl.replace(/\/$/, "");
-              const headers = {
+              const headers: Record<string, string> = {
                 apikey: serviceKey,
-                Authorization: `Bearer ${serviceKey}`,
                 Accept: "application/json",
                 "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
               };
+              // Legacy JWT service keys need the Bearer header; new
+              // sb_secret_ keys are rejected by PostgREST when also sent
+              // as a Bearer JWT, so only send Authorization for JWT keys.
+              if (serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
               const keysRes = await fetch(`${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`, {
                 headers,
                 signal: AbortSignal.timeout(8_000),
