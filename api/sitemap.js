@@ -16,6 +16,8 @@ const CORE_ROUTES = [
   { path: "/exam/cet/12th", changefreq: "weekly", priority: "0.85" },
   { path: "/exam/patwar", changefreq: "weekly", priority: "0.8" },
   { path: "/exam/vdo", changefreq: "weekly", priority: "0.8" },
+  { path: "/exam/ssc", changefreq: "weekly", priority: "0.7" },
+  { path: "/exam/upsc", changefreq: "weekly", priority: "0.7" },
   { path: "/exam/rajasthan-police", changefreq: "weekly", priority: "0.8" },
   { path: "/exam/1st-grade-teacher", changefreq: "weekly", priority: "0.8" },
   { path: "/exam/2nd-grade-teacher", changefreq: "weekly", priority: "0.8" },
@@ -33,6 +35,8 @@ const CORE_ROUTES = [
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
   { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
+  { path: "/compare/dishapyq-vs-tayari24.html", changefreq: "monthly", priority: "0.6" },
+  { path: "/compare/dishapyq-vs-testline.html", changefreq: "monthly", priority: "0.6" },
 ];
 
 // Bundled fallbacks mirror BUNDLED_NEWS_FALLBACKS in api/og-crawler.js so
@@ -126,6 +130,66 @@ export default async function handler(req, res) {
         priority: "0.8",
       });
     }
+  }
+
+  // Exam x year programmatic URLs (P2): derived live from published
+  // pyq_papers so only real exam+year combos enter the sitemap (the
+  // matching bot route in api/og-crawler.js validates against the same
+  // table and 404s anything without published papers). Board names not
+  // in this map are skipped deliberately — extend the map when new
+  // boards are published instead of guessing URL slugs.
+  const BOARD_YEAR_SLUG_PATH = {
+    "cet 12th level": "cet/12th",
+    "cet graduate level": "cet/graduate",
+    cet: "cet",
+    ras: "ras",
+    "rpsc ras": "ras",
+    reet: "reet",
+    patwar: "patwar",
+    "rajasthan police": "rajasthan-police",
+    vdo: "vdo",
+    ssc: "ssc",
+    upsc: "upsc",
+    "1st grade teacher": "1st-grade-teacher",
+    "2nd grade teacher": "2nd-grade-teacher",
+    "high court ldc": "high-court-ldc",
+  };
+
+  try {
+    const yResp = await fetch(
+      `${supabaseUrl}/rest/v1/pyq_papers?select=exam_board,paper_year&is_published=eq.true&limit=1000`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (yResp.ok) {
+      const yRows = await yResp.json();
+      if (Array.isArray(yRows)) {
+        const seenYearUrls = new Set();
+        for (const row of yRows) {
+          const boardKey = String(row.exam_board || "").trim().toLowerCase();
+          const basePath = BOARD_YEAR_SLUG_PATH[boardKey];
+          const year = String(row.paper_year || "").trim();
+          if (!basePath || !/^\d{4}$/.test(year)) continue;
+          const loc = `${SITE_URL}/exam/${basePath}/${year}`;
+          if (seenUrls.has(loc) || seenYearUrls.has(loc)) continue;
+          seenYearUrls.add(loc);
+          entries.push({
+            loc,
+            lastmod: today,
+            changefreq: "monthly",
+            priority: "0.7",
+          });
+        }
+      }
+    }
+  } catch {
+    // Year URLs are additive; core + news entries above still ship.
   }
 
   // Policy (SEO audit 2026-12-13): individual /question/{id} pages are

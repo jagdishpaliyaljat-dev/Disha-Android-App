@@ -70,66 +70,91 @@ const STATIC_ROUTE_SEO = {
   },
   "/exam/reet": {
     title: "REET पिछले वर्ष प्रश्न पत्र Level 1 & 2 | DishaPYQ",
+    image: "/og/reet.jpg",
     description:
       "Practice REET Level 1 & 2 Previous Year Question Papers (व्याख्या सहित हल), Rajasthan GK & Child Psychology MCQs with official answer keys.",
   },
   "/exam/ras": {
     title: "RAS पिछले वर्ष प्रश्न पत्र व 5th Option Mock Test | DishaPYQ",
+    image: "/og/ras.jpg",
     description:
       "Prepare for RPSC RAS Prelims with official previous year papers, 5th Option (E) OMR tests, History, Polity & Economy solutions on DishaPYQ.",
   },
   "/exam/cet": {
     title: "Rajasthan CET पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
+    image: "/og/cet.jpg",
     description:
       "Attempt RSSB Rajasthan CET (Graduate & 12th Level) previous year question papers with official answer keys and timed mock tests on DishaPYQ.",
   },
   "/exam/patwar": {
     title: "Patwar पिछले वर्ष प्रश्न पत्र (पटवारी PYQ) | DishaPYQ",
+    image: "/og/patwar.jpg",
     description:
       "Solve official Rajasthan Patwar previous year question papers (पटवारी पुराने पेपर व्याख्या सहित) and Hindi & GK topic-wise quizzes online.",
   },
   "/exam/reet/level-1": {
     title: "REET Level 1 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    image: "/og/reet-level-1.jpg",
     description:
       "Practice REET Level 1 (Classes 1-5) previous year papers with Child Development & Pedagogy, Hindi, English, Mathematics and EVS MCQs (व्याख्या सहित हल) and official answer keys.",
   },
   "/exam/reet/level-2": {
     title: "REET Level 2 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    image: "/og/reet-level-2.jpg",
     description:
       "Practice REET Level 2 (Classes 6-8) subject-wise previous year papers — Hindi, English, Sanskrit, Mathematics-Science and Social Studies — with official answer keys and Hindi explanations.",
   },
   "/exam/cet/graduate": {
     title: "Rajasthan CET Graduate पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    image: "/og/cet-graduate.jpg",
     description:
       "Attempt RSSB Rajasthan CET Graduate Level previous year question papers with official answer keys, Rajasthan GK and timed mock tests (हिंदी व्याख्या सहित) on DishaPYQ.",
   },
   "/exam/cet/12th": {
     title: "Rajasthan CET 12th Level पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    image: "/og/cet-12th.jpg",
     description:
       "Attempt RSSB Rajasthan CET 12th (Senior Secondary) Level previous year question papers with official answer keys, GK, Hindi and Maths sections (हिंदी व्याख्या सहित) on DishaPYQ.",
   },
+  "/exam/ssc": {
+    title: "SSC पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
+    image: "/og/ssc.jpg",
+    description:
+      "Practice SSC CGL, CHSL and GD previous year papers — General Awareness, Reasoning, Quant and English MCQs (हिंदी व्याख्या सहित) with official answer keys on DishaPYQ.",
+  },
+  "/exam/upsc": {
+    title: "UPSC Prelims पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    image: "/og/upsc.jpg",
+    description:
+      "Practice UPSC Prelims General Studies previous year questions — polity, geography, economy, science and current affairs MCQs (हिंदी व्याख्या सहित) with verified answers on DishaPYQ.",
+  },
   "/exam/vdo": {
     title: "RSSB VDO पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
+    image: "/og/vdo.jpg",
     description:
       "Practice RSSB VDO (Gram Vikas Adhikari) previous year papers, Rajasthan GK, Hindi, Maths & Reasoning MCQs (व्याख्या सहित हल) with official answer keys on DishaPYQ.",
   },
   "/exam/rajasthan-police": {
     title: "Rajasthan Police SI & Constable PYQ & Tests | DishaPYQ",
+    image: "/og/police.jpg",
     description:
       "Practice Rajasthan Police Constable & SI previous year papers, reasoning, Computer & Rajasthan GK bilingual mock tests with timer on DishaPYQ.",
   },
   "/exam/1st-grade-teacher": {
     title: "RPSC 1st Grade Lecturer PYQ Papers & Tests | DishaPYQ",
+    image: "/og/1st-grade.jpg",
     description:
       "Practice RPSC 1st Grade (स्कूल व्याख्याता) First Paper GK & subject PYQs with official answer keys and 5th Option (E) OMR tests on DishaPYQ.",
   },
   "/exam/2nd-grade-teacher": {
     title: "RPSC 2nd Grade Teacher PYQ Papers & Tests | DishaPYQ",
+    image: "/og/2nd-grade.jpg",
     description:
       "Solve RPSC 2nd Grade (वरिष्ठ अध्यापक) GK, Education Psychology & Rajasthan PYQs with Hindi/English explanations and merit rank on DishaPYQ.",
   },
   "/exam/high-court-ldc": {
     title: "Rajasthan High Court LDC PYQ & Mock Tests | DishaPYQ",
+    image: "/og/ldc.jpg",
     description:
       "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual online quizzes on DishaPYQ.",
   },
@@ -177,7 +202,7 @@ const STATIC_ROUTE_SEO = {
 
 function formatSlugLabel(slug) {
   return slug
-    .split("-")
+    .split(/[-/]+/)
     .filter(Boolean)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
@@ -189,13 +214,13 @@ function formatSlugLabel(slug) {
 // get the exam fallback; everything else falls through to the handler's
 // real 404 + noindex response.
 const KNOWN_EXAM_SLUGS = new Set([
-  "reet", "ras", "cet", "patwar", "rajasthan-police", "vdo",
+  "reet", "ras", "cet", "patwar", "rajasthan-police", "vdo", "ssc", "upsc",
   "1st-grade-teacher", "2nd-grade-teacher", "high-court-ldc", "vdo-mains",
 ]);
 
 const EXAM_SLUG_TERMS = {
   reet: "REET", ras: "RAS", cet: "CET", patwar: "Patwar", "rajasthan-police": "Police",
-  "1st-grade-teacher": "1st Grade", "2nd-grade-teacher": "2nd Grade", "high-court-ldc": "LDC", vdo: "VDO",
+  "1st-grade-teacher": "1st Grade", "2nd-grade-teacher": "2nd Grade", "high-court-ldc": "LDC", vdo: "VDO", ssc: "SSC", upsc: "UPSC",
 };
 
 // Non-preset exam slugs (e.g. a newly added exam category) are validated
@@ -287,6 +312,66 @@ function getExamFallbackSeo(cleanRoute) {
   };
 }
 
+// Exam x year programmatic pages (P2): only routes backed by real
+// published papers in pyq_papers get an indexable page. Validation is
+// fail-closed — no matching published paper for that exam+year (or DB
+// unreachable) returns the handler's 404 + noindex, so invented
+// exam/year combos can never become doorway pages. Inventory today is
+// thin (pyq_papers published rows are the gate); as admins publish
+// papers tagged by exam + paper_year, year pages unlock automatically.
+const YEAR_ROUTE_BASE_TERMS = {
+  reet: "REET", ras: "RAS", cet: "CET", patwar: "Patwar",
+  "rajasthan-police": "Police", vdo: "VDO", ssc: "SSC", upsc: "UPSC",
+  "1st-grade-teacher": "1st Grade", "2nd-grade-teacher": "2nd Grade",
+  "high-court-ldc": "LDC",
+};
+const YEAR_ROUTE_LEVEL_TERMS = {
+  "reet/level-1": "REET Level 1",
+  "reet/level-2": "REET Level 2",
+  "cet/graduate": "CET Graduate",
+  "cet/12th": "CET 12",
+};
+const YEAR_ROUTE_LEVEL_BASES = new Set(Object.keys(YEAR_ROUTE_LEVEL_TERMS));
+
+function parseExamYearRoute(cleanRoute) {
+  const m = String(cleanRoute).match(/^\/exam\/(.+)\/(\d{4})$/);
+  if (!m) return null;
+  const base = m[1];
+  const year = m[2];
+  const first = base.split("/")[0];
+  if (!(first in YEAR_ROUTE_BASE_TERMS)) return null;
+  if (base.includes("/") && !YEAR_ROUTE_LEVEL_BASES.has(base)) return null;
+  const term = YEAR_ROUTE_LEVEL_TERMS[base] || YEAR_ROUTE_BASE_TERMS[first];
+  return { base, year, term };
+}
+
+async function resolveYearFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
+  const parsed = parseExamYearRoute(cleanRoute);
+  if (!parsed) return null;
+  try {
+    const enc = encodeURIComponent(parsed.term);
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/pyq_papers?select=id&is_published=eq.true&paper_year=eq.${parsed.year}&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&limit=1`,
+      {
+        headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
+      }
+    );
+    if (!resp.ok) return null;
+    const rows = await resp.json().catch(() => null);
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const baseLabel = formatSlugLabel(parsed.base);
+    return {
+      title: `${baseLabel} ${parsed.year} पिछले वर्ष प्रश्न पत्र | DishaPYQ`,
+      description: `Practice ${baseLabel} ${parsed.year} previous year question papers with official answer keys, Hindi/English explanations and 5th Option (E) OMR tests on DishaPYQ.`,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const BUNDLED_NEWS_FALLBACKS = new Set([
   "how-to-study-efficiently-for-10-hours-daily",
   "rajasthan-cet-2026-exam-date-syllabus-admit-card",
@@ -328,6 +413,14 @@ const EXAM_HUB_CONTENT = {
   "patwar": {
     overview: "Rajasthan Patwari (and allied VDO/LDC-style) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification. Village-level administration questions reward factual Rajasthan GK revision, so practising previous-year Patwar-pattern MCQs topic-wise is more effective than reading long notes.",
     topics: [["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+  },
+  "ssc": {
+    overview: "SSC CGL, CHSL and GD papers combine General Awareness, General Intelligence & Reasoning, Quantitative Aptitude and English Comprehension (as notified per exam). The GK/GS sections reward repeated previous-paper themes — science, polity, geography and current affairs — which is why topic-wise bilingual practice with explanations transfers directly from Rajasthan-exam preparation. Timed mock practice matters as much as coverage because SSC marking is speed-sensitive.",
+    topics: [["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"], ["Rajasthan Polity (Indian Polity overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"]],
+  },
+  "upsc": {
+    overview: "UPSC Prelims General Studies I draws on Indian polity, geography, economy, environment, science & technology and current affairs of national and international importance. Previous-paper themes repeat heavily (constitutional bodies, maps, government schemes, reports and indices), so solving Prelims PYQs with Hindi explanations builds both elimination skill and revision density. GS Paper II (CSAT) aptitude practice is covered through the reasoning and comprehension sections of the mock tests.",
+    topics: [["Rajasthan Polity (Constitution overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "vdo": {
     overview: "RSSB VDO (Gram Vikas Adhikari) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification — largely the same pattern family as Patwar. Village-development and panchayat-raj facts reward focused Rajasthan GK revision, so practising previous-pattern MCQs topic-wise in Hindi and English is the highest-return preparation.",
@@ -640,13 +733,17 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
     "2nd-grade-teacher": "2nd Grade",
     "high-court-ldc": "LDC",
     "vdo": "VDO",
+    "ssc": "SSC",
+    "upsc": "UPSC",
   };
   const term = termMap[slug] || formatSlugLabel(slug).split(" ")[0];
   if (!term) return "";
   const enc = encodeURIComponent(term);
+  const yearMatch = cleanRoute.match(/\/(\d{4})$/);
+  const yearFilter = yearMatch ? `&paper_year=eq.${yearMatch[1]}` : "";
   try {
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/pyq_papers?select=title,paper_year,question_count&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&order=paper_year.desc&limit=12`,
+      `${supabaseUrl}/rest/v1/pyq_papers?select=title,paper_year,question_count&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)${yearFilter}&order=paper_year.desc&limit=12`,
       {
         headers: {
           apikey: supabaseKey,
@@ -874,6 +971,7 @@ export default async function handler(req, res) {
     // invented slugs get the real 404 + noindex below instead of a
     // fabricated indexable 200.
     const matchedTopic =
+      (await resolveYearFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
       (await resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
       (await resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey));
     const isKnownRoute = Boolean(matchedStatic || matchedTopic);
@@ -934,7 +1032,7 @@ export default async function handler(req, res) {
     const html = renderSeoHtml({
       title: seo.title,
       description: seo.description,
-      image: DEFAULT_IMAGE,
+      image: seo.image || DEFAULT_IMAGE,
       canonicalUrl,
       ogType: "website",
       bodyLinkHref: cleanRoute,

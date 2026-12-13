@@ -109,6 +109,8 @@ const SEO_LINK_GROUPS = [
       { href: "/exam/cet/12th", label: "CET 12th" },
       { href: "/exam/patwar", label: "Patwar PYQ" },
       { href: "/exam/vdo", label: "RSSB VDO" },
+      { href: "/exam/ssc", label: "SSC" },
+      { href: "/exam/upsc", label: "UPSC" },
       { href: "/exam/rajasthan-police", label: "Rajasthan Police" },
       { href: "/exam/1st-grade-teacher", label: "1st Grade" },
       { href: "/exam/2nd-grade-teacher", label: "2nd Grade" },

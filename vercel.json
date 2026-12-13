@@ -272,6 +272,17 @@
       "destination": "/api/og-crawler?route=/topics/:subjectSlug"
     },
     {
+      "source": "/exam/:a/:b/:c",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot).*"
+        }
+      ],
+      "destination": "/api/og-crawler?route=/exam/:a/:b/:c"
+    },
+    {
       "source": "/exam/:examSlug/:levelSlug",
       "has": [
         {
@@ -305,6 +316,7 @@
     { "source": "/:route(topics|pyq-vault|live-tests|test-series|news|about|contact|privacy-policy|terms-of-service|disclaimer)", "destination": "/index.html" },
     { "source": "/question/:id", "destination": "/index.html" },
     { "source": "/topics/:subjectSlug", "destination": "/index.html" },
+    { "source": "/exam/:a/:b/:c", "destination": "/index.html" },
     { "source": "/exam/:examSlug/:levelSlug", "destination": "/index.html" },
     { "source": "/exam/:examSlug", "destination": "/index.html" },
     { "source": "/test-series/:path*", "destination": "/index.html" },

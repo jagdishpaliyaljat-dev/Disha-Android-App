@@ -100,6 +100,18 @@ const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string;
     desc: "Attempt Rajasthan High Court LDC & RSSB LDC previous year papers, Hindi grammar, English & Rajasthan GK bilingual online quizzes on DishaPYQ.",
     keywords: ["High Court LDC PYQ", "RSSB LDC old paper Hindi", "Rajasthan LDC mock test"],
   },
+  ssc: {
+    name: "SSC (CGL, CHSL, GD)",
+    title: "SSC पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
+    desc: "Practice SSC CGL, CHSL and GD previous year papers — General Awareness, Reasoning, Quant and English MCQs (हिंदी व्याख्या सहित) with official answer keys on DishaPYQ.",
+    keywords: ["SSC previous year paper Hindi", "SSC CGL PYQ mock test", "SSC GK questions Hindi"],
+  },
+  upsc: {
+    name: "UPSC Prelims (GS)",
+    title: "UPSC Prelims पिछले वर्ष प्रश्न पत्र | DishaPYQ",
+    desc: "Practice UPSC Prelims General Studies previous year questions — polity, geography, economy, science and current affairs MCQs (हिंदी व्याख्या सहित) with verified answers on DishaPYQ.",
+    keywords: ["UPSC prelims previous year paper Hindi", "UPSC GS PYQ mock test", "UPSC current affairs MCQ Hindi"],
+  },
   vdo: {
     name: "RSSB VDO (Gram Vikas Adhikari)",
     title: "RSSB VDO पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
