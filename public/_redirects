@@ -1,0 +1,85 @@
+# Cloudflare Pages _redirects — migrated from vercel.json redirects + rewrites.
+# Rules are evaluated top-down; first match wins. SPA fallback rules go last.
+# NOTE: Host-based redirects (www.dishapyq.online, *.vercel.app, disha2020.in)
+# cannot live here — configure those as Cloudflare Redirect Rules in the
+# dashboard during the production switch (see docs/CLOUDFLARE_MIGRATION_PLAN.md).
+
+# --- Permanent path redirects (301) ---
+/index.html / 301
+/index.php / 301
+/home / 301
+/delete-account.html /delete-account 301
+/news/rajasthan-cet-graduate-previous-year-papers-hindi-1 /news/rajasthan-cet-graduate-previous-year-papers-hindi 301
+/news/rajasthan-cet-graduate-previous-year-papers-hindi-2 /news/rajasthan-cet-graduate-previous-year-papers-hindi 301
+/practice /topics 301
+/subjects /topics 301
+/chapters /topics 301
+/study /topics 301
+/curriculum /topics 301
+/pyq_vault /pyq-vault 301
+/pyq /pyq-vault 301
+/pyqs /pyq-vault 301
+/exam /pyq-vault 301
+/live_tests /live-tests 301
+/mock-tests /live-tests 301
+/tests /live-tests 301
+/live /live-tests 301
+/test_series /test-series 301
+/series /test-series 301
+/about-us /about 301
+/contact-us /contact 301
+/privacy /privacy-policy 301
+/terms /terms-of-service 301
+
+# --- Rewrites to static HTML files / API functions (200) ---
+/sitemap.xml /api/sitemap 200
+/manifest.json /manifest.webmanifest 200
+/auth-callback /auth-callback.html 200
+/delete-account /delete-account.html 200
+/checkout /checkout.html 200
+/payment-return /payment-return.html 200
+/payment-callback /payment-return.html 200
+
+# --- SPA fallback: exact routes ---
+/topics /index.html 200
+/pyq-vault /index.html 200
+/live-tests /index.html 200
+/test-series /index.html 200
+/news /index.html 200
+/about /index.html 200
+/contact /index.html 200
+/privacy-policy /index.html 200
+/terms-of-service /index.html 200
+/disclaimer /index.html 200
+/question /index.html 200
+/wrong /index.html 200
+/revision /index.html 200
+/wrong-questions /index.html 200
+/wrong_questions /index.html 200
+/bookmarks /index.html 200
+/profile /index.html 200
+/account /index.html 200
+/me /index.html 200
+/admin /index.html 200
+/notifications /index.html 200
+/alerts /index.html 200
+/analytics /index.html 200
+/performance /index.html 200
+/stats /index.html 200
+/analyzer /index.html 200
+/paper-scan /index.html 200
+/scan /index.html 200
+
+# --- SPA fallback: sub-routes ---
+/news/* /index.html 200
+/topics/* /index.html 200
+/question/* /index.html 200
+/exam/* /index.html 200
+/test-series/* /index.html 200
+/test_series/* /index.html 200
+/series/* /index.html 200
+/pyq-vault/* /index.html 200
+/live-tests/* /index.html 200
+/mock-tests/* /index.html 200
+/live-test/* /index.html 200
+/admin/* /index.html 200

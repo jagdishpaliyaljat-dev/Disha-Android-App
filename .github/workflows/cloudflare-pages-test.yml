@@ -1,0 +1,99 @@
+# Cloudflare Pages TEST deploy (manual only).
+#
+# Purpose: build the site on GitHub's servers and deploy it to a
+# *.pages.dev preview URL, WITHOUT touching production (Vercel keeps
+# serving dishapyq.online). See docs/CLOUDFLARE_MIGRATION_PLAN.md.
+#
+# One-time setup (browser, ~5 min, secrets never enter chat/code):
+#   1. dash.cloudflare.com -> Workers & Pages -> Create -> Pages -> API token:
+#      create a token with "Account.Cloudflare Pages: Edit" permission,
+#      scoped to the account that owns the Pages project.
+#   2. Repo Settings -> Secrets and variables -> Actions -> New secrets:
+#        CLOUDFLARE_API_TOKEN       (from step 1)
+#        CLOUDFLARE_ACCOUNT_ID      (dashboard right sidebar / Workers & Pages URL)
+#   3. Run this workflow manually (Actions tab -> Cloudflare Pages Test -> Run workflow).
+#
+# The deployment lands on a preview branch (test-migration), so the
+# project's production alias is not changed. Custom domain is attached
+# only in Phase 3 of the migration plan.
+
+name: Cloudflare Pages Test Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-test
+  cancel-in-progress: false
+
+jobs:
+  deploy-test:
+    name: Build and deploy preview to Cloudflare Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check Cloudflare secrets are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repo secrets. See header of .github/workflows/cloudflare-pages-test.yml"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build web application
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0' }}
+          VITE_CURRICULUM_CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL || 'https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev' }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ secrets.VITE_GOOGLE_SITE_VERIFICATION }}
+          VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
+        run: pnpm run build
+
+      - name: Deploy preview to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=dishapyq --branch=test-migration
+
+      - name: Smoke test preview URL
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url || 'https://dishapyq.pages.dev' }}
+        run: |
+          BASE="$(echo "$DEPLOY_URL" | sed 's:/*$::')"
+          echo "Preview URL: $BASE"
+          sleep 10
+          echo "== homepage (browser UA) =="
+          curl -sS -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/"
+          echo "== SPA fallback /news/<slug> (browser UA, expect 200 text/html from index.html) =="
+          curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/news/rajasthan-cet-graduate-previous-year-papers-hindi"
+          echo "== sitemap function (expect 200 application/xml) =="
+          curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' "$BASE/sitemap.xml"
+          echo "== bot UA on homepage (expect og-crawler HTML title) =="
+          curl -sS -A 'Googlebot/2.1' "$BASE/" | grep -o '<title>[^<]*</title>' | head -1
+          echo "== browser UA homepage title (expect SPA index title) =="
+          curl -sS -A 'Mozilla/5.0 (Linux; Android 13)' "$BASE/" | grep -o '<title>[^<]*</title>' | head -1

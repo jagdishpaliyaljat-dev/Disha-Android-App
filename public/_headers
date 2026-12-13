@@ -1,0 +1,80 @@
+# Cloudflare Pages _headers — migrated from vercel.json headers.
+# Cloudflare _headers supports splat (*) paths only (no regex), so image
+# extensions get one root-level rule each; /images/* covers news covers.
+# When several rules match, all of them apply; later rules win per-header.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.jpg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.jpeg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.webp
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.avif
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.svg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.ico
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.gif
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/dishapyq-indexnow-2026.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+
+/checkout
+  X-Robots-Tag: noindex, nofollow
+
+/checkout.html
+  X-Robots-Tag: noindex, nofollow
+
+/auth-callback
+  X-Robots-Tag: noindex, nofollow
+
+/auth-callback.html
+  X-Robots-Tag: noindex, nofollow
+
+/payment-return
+  X-Robots-Tag: noindex, nofollow
+
+/payment-return.html
+  X-Robots-Tag: noindex, nofollow
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  X-Permitted-Cross-Domain-Policies: none
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://sdk.cashfree.com https://*.cashfree.com https://va.vercel-scripts.com https://*.sentry.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://dishapyq.online https://www.dishapyq.online https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://stats.g.doubleclick.net https://*.supabase.co wss://*.supabase.co https://api.cashfree.com https://sandbox.cashfree.com https://sdk.cashfree.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://api.dictionaryapi.dev https://freeipapi.com https://*.freeipapi.com https://va.vercel-scripts.com https://*.sentry.io https://*.ingest.sentry.io; frame-src 'self' https://sdk.cashfree.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests;

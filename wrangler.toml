@@ -1,0 +1,13 @@
+# Cloudflare Pages configuration for DishaPYQ.
+# Docs: docs/CLOUDFLARE_MIGRATION_PLAN.md
+# Deploy (Phase 1 test): wrangler pages deploy dist --project-name=dishapyq
+# The *.pages.dev subdomain works immediately; attach the custom domain
+# only at the production switch (Phase 3 in the plan).
+
+name = "dishapyq"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# api/*.js handlers import node:crypto (curriculum-sync, indexnow) and
+# sb.js references Buffer — both need the Node.js compatibility layer.
+compatibility_flags = ["nodejs_compat"]
