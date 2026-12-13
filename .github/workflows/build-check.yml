@@ -55,6 +55,11 @@ jobs:
           tests/disha-ai-timeout-budget.test.ts
           tests/disha-ai-latency-metrics.test.ts
           tests/motion-performance.test.ts
+          tests/battle-arena-redesign.test.ts
+          tests/battle-scoring-and-option-selection.test.ts
+          tests/realtime-battle.test.ts
+          tests/scheduled-live-battle.test.ts
+          tests/battle-ui-redesign.test.tsx
           --testTimeout=20000
 
       - name: Build project

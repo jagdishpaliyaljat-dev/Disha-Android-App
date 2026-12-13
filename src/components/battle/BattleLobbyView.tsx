@@ -20,6 +20,8 @@ import {
   FolderOpen,
   Hash,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type {
   BattlePlayer,
   BattleRoomConfig,
@@ -130,14 +132,18 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none overflow-hidden">
       {/* Top Minimal Premium Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#1B1536] text-white shadow-md border-b border-white/10">
-        <button
+      <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white shadow-lg shadow-[#7045D8]/25 border-b border-white/15 rounded-b-[26px]">
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.94 }}
+          transition={pressSpring}
           onClick={onLeaveRoom}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-xs font-semibold border border-white/10"
+          className="flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          aria-label="Leave battle lobby"
         >
           <ArrowLeft className="w-4 h-4 text-amber-300" />
           <span>Leave</span>
-        </button>
+        </motion.button>
 
         <div className="flex items-center gap-2">
           <div className="p-1 rounded-lg bg-amber-500/20 text-amber-400">
@@ -156,7 +162,12 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {/* Room Code & Direct Link Invite Card */}
-        <div className="relative bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-[#31275E] text-center">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="show"
+          className="relative bg-gradient-to-b from-[#7045D8]/8 via-white to-white dark:from-[#7045D8]/20 dark:via-[#1B1536] dark:to-[#1B1536] rounded-[28px] p-4 sm:p-5 shadow-md shadow-[#7045D8]/5 border border-[#7045D8]/20 dark:border-[#31275E] text-center overflow-hidden"
+        >
           <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
             <Globe className="w-3.5 h-3.5 text-[#7045D8] dark:text-amber-400" />
             <span>Open Link Battle • Anyone can join directly</span>
@@ -169,17 +180,21 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
               </span>
             </div>
 
-            <button
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.88 }}
+              transition={pressSpring}
               onClick={handleCopyCode}
               title="Copy Code"
-              className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-[#7045D8] dark:text-amber-300 active:scale-90 transition border border-amber-200 dark:border-amber-800/60 shadow-xs flex items-center justify-center"
+              aria-label={copied ? "Room code copied" : "Copy room code"}
+              className="w-12 h-12 shrink-0 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white border border-[#A78BFA]/60 shadow-md shadow-[#7045D8]/30 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40"
             >
               {copied ? (
-                <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <Check className="w-5 h-5" />
               ) : (
                 <Copy className="w-5 h-5" />
               )}
-            </button>
+            </motion.button>
           </div>
 
           {copied ? (
@@ -192,14 +207,17 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             </p>
           )}
 
-          <button
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={pressSpring}
             onClick={handleWhatsAppShare}
-            className="w-full mt-2.5 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-sm shadow-sm active:scale-98 transition hover:brightness-105"
+            className="w-full min-h-[52px] mt-2.5 flex items-center justify-center gap-2 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/25 hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40"
           >
             <Share2 className="w-4 h-4" />
             <span>Share Direct Join Link</span>
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
 
         {/* Room Settings Card (Host Configurable) */}
         <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-[#31275E] space-y-4">
@@ -236,7 +254,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={() => onUpdateConfig({ questionSource: "curated" })}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "curated"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -249,7 +267,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={() => onUpdateConfig({ questionSource: "subject" })}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "subject"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -262,7 +280,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={() => onUpdateConfig({ questionSource: "chapter" })}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "chapter"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -275,7 +293,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={() => onUpdateConfig({ questionSource: "topic" })}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "topic"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -291,7 +309,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   }}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "manual_pick"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -306,7 +324,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={() => onUpdateConfig({ questionSource: "custom_bank" })}
                   className={`p-2.5 rounded-2xl text-left border transition text-xs ${
                     roomConfig.questionSource === "custom_bank"
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#31275E]"
                   }`}
                 >
@@ -332,7 +350,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
 
           {/* Sub-selectors for Subject / Chapter / Topic */}
           {isHost && roomConfig.questionSource === "subject" && (
-            <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/80 dark:border-amber-800/40">
+            <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-2xl border border-[#7045D8]/25 dark:border-[#7045D8]/40">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Select Subject
               </label>
@@ -358,7 +376,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           )}
 
           {isHost && roomConfig.questionSource === "chapter" && (
-            <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/80 dark:border-amber-800/40">
+            <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-2xl border border-[#7045D8]/25 dark:border-[#7045D8]/40">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Select Chapter
               </label>
@@ -384,7 +402,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           )}
 
           {isHost && roomConfig.questionSource === "topic" && (
-            <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 space-y-2.5">
+            <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-2xl border border-[#7045D8]/25 dark:border-[#7045D8]/40 space-y-2.5">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                   1. Filter by Chapter
@@ -438,7 +456,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           )}
 
           {isHost && roomConfig.questionSource === "manual_pick" && (
-            <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 flex items-center justify-between">
+            <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-2xl border border-[#7045D8]/25 dark:border-[#7045D8]/40 flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-50">
                   {roomConfig.selectedQuestionIds?.length || 0} questions selected
@@ -473,7 +491,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                     key={sec}
                     type="button"
                     onClick={() => onUpdateConfig({ timePerQuestionSec: sec })}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl border transition ${
+                    className={`flex-1 min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                       (roomConfig.timePerQuestionSec || 10) === sec
                         ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                         : "bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -509,7 +527,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                         setIsCustomCountMode(false);
                         onUpdateConfig({ questionCount: cnt });
                       }}
-                      className={`py-2 text-xs font-bold rounded-xl border transition ${
+                      className={`min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                         !isCustomCountMode && roomConfig.questionCount === cnt
                           ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                           : "bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -521,7 +539,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsCustomCountMode(true)}
-                    className={`py-2 text-xs font-bold rounded-xl border transition ${
+                    className={`min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                       isCustomCountMode
                         ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                         : "bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -562,7 +580,12 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
         </div>
 
         {/* Players List Card with Anime Avatars */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-[#31275E]">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="show"
+          className="bg-white dark:bg-[#1B1536] rounded-[28px] p-4 shadow-sm border border-slate-200 dark:border-[#31275E]"
+        >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold text-slate-800 dark:text-slate-50 flex items-center gap-1.5 uppercase tracking-wider">
               <Users className="w-3.5 h-3.5 text-[#7045D8] dark:text-amber-400" />
@@ -598,16 +621,21 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           )}
 
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {filteredPlayers.map((player) => {
+            {filteredPlayers.map((player, idx) => {
               const isMe = player.id === myPlayerId;
+              const isReadyLike = Boolean(player.isHost || player.isReady || player.isBot);
               return (
-                <div
+                <motion.div
                   key={player.id}
-                  className={`flex items-center justify-between p-2.5 rounded-2xl border transition ${
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: Math.min(idx, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  className={`flex items-center justify-between p-2.5 rounded-2xl border ${
                     isMe
-                      ? "bg-amber-50/60 dark:bg-amber-950/40 border-amber-300 dark:border-amber-400/60 ring-1 ring-amber-300/40"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/60 dark:border-[#A78BFA]/60 ring-1 ring-[#7045D8]/35"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"
-                  }`}
+                  } ${isReadyLike && !isMe ? "ring-1 ring-emerald-400/40 border-emerald-300/60 dark:border-emerald-500/40" : ""}`}
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="relative">
@@ -662,7 +690,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                       </span>
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -674,7 +702,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
               </p>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Quick Reactions Bar */}
         <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-2.5 shadow-sm border border-slate-200 dark:border-[#31275E] flex items-center justify-between">
@@ -690,7 +718,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   triggerHaptic("light");
                   onSendEmoji(emoji);
                 }}
-                className="w-8 h-8 flex items-center justify-center text-lg rounded-xl bg-slate-50 dark:bg-[#241D48] hover:bg-amber-100 dark:hover:bg-[#31275E] active:scale-125 transition border border-slate-200 dark:border-[#31275E]"
+                className="w-10 h-10 flex items-center justify-center text-lg rounded-xl bg-slate-50 dark:bg-[#241D48] hover:bg-[#7045D8]/10 dark:hover:bg-[#31275E] active:scale-125 transition border border-slate-200 dark:border-[#31275E] cursor-pointer"
               >
                 {emoji}
               </button>
@@ -700,21 +728,25 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
       </div>
 
       {/* Sticky Action Footer */}
-      <div className="p-4 bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shadow-md">
+      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]">
         {isHost ? (
           <div>
-            <button
+            <motion.button
+              type="button"
+              whileTap={canStart ? { scale: 0.97 } : undefined}
+              transition={pressSpring}
               onClick={onStartGame}
               disabled={!canStart}
-              className={`w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl font-bold text-base shadow-sm active:scale-98 transition ${
+              aria-label={`Start battle with ${players.length} players`}
+              className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-2xl font-bold text-base focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 ${
                 canStart
-                  ? "bg-[#7045D8] hover:bg-[#68001a] text-white shadow-[#7045D8]/20"
+                  ? "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 text-white shadow-lg shadow-[#7045D8]/35 cursor-pointer"
                   : "bg-slate-200 dark:bg-stone-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
               }`}
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Start Battle ({players.length} Players)</span>
-            </button>
+            </motion.button>
             {!canStart ? (
               <div className="mt-2.5 flex flex-col items-center gap-1.5">
                 <p className="text-center text-xs text-slate-500 dark:text-slate-400">
@@ -736,12 +768,16 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             )}
           </div>
         ) : (
-          <button
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={pressSpring}
             onClick={onToggleReady}
-            className={`w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl font-bold text-base shadow-sm active:scale-98 transition ${
+            aria-pressed={Boolean(myPlayer?.isReady)}
+            className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-2xl font-bold text-base shadow-md focus-visible:outline-none focus-visible:ring-4 cursor-pointer ${
               myPlayer?.isReady
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                : "bg-amber-600 hover:bg-amber-700 text-white"
+                ? "bg-gradient-to-r from-emerald-500 to-emerald-700 text-white shadow-emerald-600/25 focus-visible:ring-emerald-500/40"
+                : "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white shadow-[#7045D8]/30 focus-visible:ring-[#7045D8]/40"
             }`}
           >
             {myPlayer?.isReady ? (
@@ -752,7 +788,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             ) : (
               <span>Tap when Ready</span>
             )}
-          </button>
+          </motion.button>
         )}
       </div>
 

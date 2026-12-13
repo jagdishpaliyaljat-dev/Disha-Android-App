@@ -11,6 +11,8 @@ import {
   Clock,
   CheckCircle2,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { fadeUp, popIn, pressSpring } from "../../utils/motionPresets";
 import type { BattlePlayer } from "./types";
 import { playVictoryFanfare, triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { BattleAvatar } from "./BattleAvatar";
@@ -46,7 +48,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ["#7045D8", "#F59E0B", "#10B981", "#3B82F6", "#EC4899"],
+        colors: ["#7045D8", "#F59E0B", "#10B981", "#A78BFA", "#5B32BF"],
       });
 
       const timer = setTimeout(() => {
@@ -55,14 +57,14 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           angle: 60,
           spread: 55,
           origin: { x: 0 },
-          colors: ["#F59E0B", "#7045D8"],
+          colors: ["#F59E0B", "#7045D8", "#A78BFA"],
         });
         confetti({
           particleCount: 50,
           angle: 120,
           spread: 55,
           origin: { x: 1 },
-          colors: ["#F59E0B", "#7045D8"],
+          colors: ["#F59E0B", "#7045D8", "#A78BFA"],
         });
       }, 500);
 
@@ -96,12 +98,18 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#1B1536] text-white pt-6 pb-5 px-4 text-center shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-400/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white pt-7 pb-6 px-4 text-center shadow-lg shadow-[#7045D8]/25 relative overflow-hidden rounded-b-[28px]">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-56 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-16 -right-8 w-44 h-44 bg-white/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
-        <div className="relative inline-flex items-center justify-center p-3.5 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-amber-500 text-slate-950 shadow-[0_4px_20px_rgba(245,158,11,0.5)] mb-2 ring-2 ring-amber-200/50">
+        <motion.div
+          variants={popIn}
+          initial="hidden"
+          animate="show"
+          className="relative inline-flex items-center justify-center p-3.5 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-amber-500 text-slate-950 shadow-[0_4px_20px_rgba(245,158,11,0.5)] mb-2 ring-2 ring-amber-200/50"
+        >
           <Trophy className="w-8 h-8" />
-        </div>
+        </motion.div>
         <h2 className="text-xl sm:text-2xl font-extrabold tracking-wide drop-shadow-xs">
           Battle Concluded!
         </h2>
@@ -114,7 +122,12 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
 
       <div className="p-4 space-y-4 flex-1">
         {/* 3D Royal Podium Display */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 dark:border-[#31275E]">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="show"
+          className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 dark:border-[#31275E]"
+        >
           <div className="flex items-end justify-center gap-2 pt-8 pb-1">
             {/* 2nd Place */}
             {second && (
@@ -131,12 +144,18 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                   {second.score} pts
                 </span>
-                <div className="w-full bg-gradient-to-t from-stone-400 to-stone-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner">
+                <motion.div
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ delay: 0.25, type: "spring", stiffness: 180, damping: 22 }}
+                  style={{ transformOrigin: "bottom" }}
+                  className="w-full bg-gradient-to-t from-stone-400 to-stone-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner origin-bottom"
+                >
                   <span className="text-xl">🥈</span>
                   <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
                     2nd Place
                   </span>
-                </div>
+                </motion.div>
               </div>
             )}
 
@@ -144,9 +163,13 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
             {first && (
               <div className="flex flex-col items-center flex-1 max-w-[125px]">
                 <div className="relative mb-1">
-                  <div className="absolute -top-7 left-1/2 -translate-x-1/2 text-amber-500 animate-bounce">
+                  <motion.div
+                    animate={{ y: [0, -6, 0], rotate: [0, -4, 4, 0] }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -top-7 left-1/2 -translate-x-1/2 text-amber-500"
+                  >
                     <Crown className="w-7 h-7 fill-amber-400 drop-shadow" />
-                  </div>
+                  </motion.div>
                   <div className="p-1 rounded-full bg-amber-100 border-2 border-amber-400 inline-block shadow-md ring-2 ring-amber-300/50">
                     <BattleAvatar avatar={first.avatar} name={first.name} size="xl" showBadge />
                   </div>
@@ -160,12 +183,18 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <span className="text-xs font-black text-[#7045D8] dark:text-amber-400">
                   {first.score} pts
                 </span>
-                <div className="w-full bg-gradient-to-t from-amber-500 via-amber-400 to-amber-300 h-28 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-200 shadow-md">
+                <motion.div
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ delay: 0.45, type: "spring", stiffness: 180, damping: 22 }}
+                  style={{ transformOrigin: "bottom" }}
+                  className="w-full bg-gradient-to-t from-amber-500 via-amber-400 to-amber-300 h-28 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-200 shadow-md origin-bottom"
+                >
                   <span className="text-2xl drop-shadow">👑 🥇</span>
                   <span className="text-[11px] font-black text-amber-950 uppercase tracking-wider">
                     Champion 1st
                   </span>
-                </div>
+                </motion.div>
               </div>
             )}
 
@@ -184,16 +213,22 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                   {third.score} pts
                 </span>
-                <div className="w-full bg-gradient-to-t from-amber-800 to-amber-600 h-16 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-400 shadow-inner">
+                <motion.div
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ delay: 0.15, type: "spring", stiffness: 180, damping: 22 }}
+                  style={{ transformOrigin: "bottom" }}
+                  className="w-full bg-gradient-to-t from-amber-800 to-amber-600 h-16 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-400 shadow-inner origin-bottom"
+                >
                   <span className="text-xl">🥉</span>
                   <span className="text-[11px] font-extrabold text-amber-100 uppercase tracking-wider">
                     3rd Place
                   </span>
-                </div>
+                </motion.div>
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
 
         {/* User's Match Performance Highlights */}
         {(() => {
@@ -204,7 +239,12 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           );
 
           return (
-            <div className="bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-[#1B1536] dark:via-[#241D48] dark:to-[#1B1536] rounded-3xl p-4 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-xs">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-[#1B1536] dark:via-[#241D48] dark:to-[#1B1536] rounded-3xl p-4 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-xs"
+            >
               <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2.5 flex items-center justify-between">
                 <span>Your Performance Card</span>
                 <span className="text-xs font-extrabold text-[#7045D8] dark:text-amber-300 bg-amber-200/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
@@ -240,7 +280,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })()}
 
@@ -258,11 +298,14 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               );
 
               return (
-                <div
+                <motion.div
                   key={player.id}
-                  className={`flex items-center justify-between p-3 rounded-2xl border transition ${
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: Math.min(idx, 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  className={`flex items-center justify-between p-3 rounded-2xl border ${
                     isMe
-                      ? "bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-400/60 ring-1 ring-amber-400/50 shadow-xs"
+                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/60 dark:border-[#A78BFA]/60 ring-1 ring-[#7045D8]/40 shadow-xs"
                       : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"
                   }`}
                 >
@@ -305,38 +348,52 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                       pts
                     </span>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="space-y-2.5 pt-2">
-          <button
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="show"
+          className="space-y-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        >
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={pressSpring}
             onClick={onRematch}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-extrabold text-sm shadow-md active:scale-98 transition border border-amber-400/40 hover:brightness-110"
+            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-extrabold text-sm shadow-lg shadow-[#7045D8]/30 border border-[#A78BFA]/50 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Play Rematch</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={pressSpring}
             onClick={handleShareResult}
-            className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#1da851] text-white font-extrabold text-sm shadow-sm active:scale-98 transition border border-emerald-400/40 hover:brightness-105"
+            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/25 border border-emerald-400/40 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
             <span>Share Result on WhatsApp</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={pressSpring}
             onClick={onExit}
-            className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-50 font-bold text-sm border border-slate-300 dark:border-[#31275E] active:scale-98 transition"
+            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-50 font-bold text-sm border border-slate-300 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Return to Home</span>
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
       </div>
     </div>
   );

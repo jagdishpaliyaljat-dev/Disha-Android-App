@@ -191,7 +191,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden bg-slate-100 dark:bg-stone-800 ${sizeStyles} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 rounded-full bg-gradient-to-br from-[#7045D8]/20 via-slate-100 to-amber-100 dark:from-[#7045D8]/35 dark:via-stone-800 dark:to-[#31275E] ring-2 ring-white dark:ring-[#31275E] shadow-xs ${sizeStyles} ${className}`}
     >
       {isUrl && !hasError ? (
         <img
@@ -199,7 +199,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
           alt={name ? `${name} battle avatar` : "Player battle avatar"}
           width={48}
           height={48}
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full rounded-full object-cover object-center"
           loading="lazy"
           decoding="async"
           onError={() => setHasError(true)}
@@ -218,7 +218,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
 
       {showBadge && matchedChar && (
         <div
-          className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded-full text-[11px] font-extrabold text-white shadow-xs"
+          className="absolute -bottom-1 -right-1 z-10 px-1 py-0.2 rounded-full text-[11px] font-extrabold text-white shadow-xs ring-1 ring-white/70"
           style={{ backgroundColor: matchedChar.accentColor }}
         >
           {matchedChar.badge}

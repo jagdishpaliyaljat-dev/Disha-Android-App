@@ -11,6 +11,8 @@ import {
   X,
   ArrowLeft,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type { BattlePlayer, BattleQuestion } from "./types";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { BattleAvatar } from "./BattleAvatar";
@@ -100,9 +102,12 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
       {/* 1. TOP BRAND HUD: Minimal Royal Glass Header */}
-      <div className="bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#1B1536] text-white px-3.5 sm:px-5 pt-3 pb-2.5 shadow-md border-b border-white/10 shrink-0 select-none">
+      <div className="relative bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white px-3.5 sm:px-5 pt-3 pb-3 shadow-lg shadow-[#7045D8]/25 border-b border-white/15 rounded-b-[26px] shrink-0 select-none overflow-hidden">
+        {/* Soft brand glow accents */}
+        <div className="absolute -top-10 -right-6 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-amber-300/15 blur-2xl pointer-events-none" aria-hidden="true" />
         {/* Top Info Bar */}
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             {/* On-screen Back / Leave Room Button */}
             {onLeaveRoom && (
@@ -132,31 +137,38 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           </div>
 
           {/* My Live Rank Button */}
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={pressSpring}
             onClick={() => {
               triggerHaptic("light");
               playClickSound();
               setShowAllRanks(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400/20 to-amber-500/30 hover:from-amber-400/30 hover:to-amber-500/40 active:scale-95 transition text-[11px] sm:text-xs font-black text-amber-300 border border-amber-300/40 shadow-xs cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 min-h-11 px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black border border-amber-300/60 shadow-md shadow-amber-500/25 cursor-pointer shrink-0"
             title="View Live Leaderboard"
+            aria-label={`View live leaderboard, your rank ${myRank} of ${players.length}`}
           >
-            <Trophy className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <Trophy className="w-3.5 h-3.5 shrink-0" />
             <span>Rank #{myRank}</span>
-            <span className="text-amber-200/60 font-mono text-[10px]">({players.length})</span>
-          </button>
+            <span className="text-slate-700 font-mono text-[10px]">({players.length})</span>
+          </motion.button>
         </div>
 
         {/* Live Mini Leaderboard Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none no-scrollbar">
+        <div className="relative z-10 flex items-center gap-2 overflow-x-auto py-1 scrollbar-none no-scrollbar">
           {sortedPlayers.slice(0, 8).map((player, idx) => {
             const isMe = player.id === myPlayerId;
             const isFirst = idx === 0;
             return (
-              <div
+              <motion.div
                 key={player.id}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs whitespace-nowrap transition-ui duration-200 border shrink-0 ${
+                layout
+                initial={{ opacity: 0, scale: 0.85, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs whitespace-nowrap border shrink-0 ${
                   isMe
                     ? "bg-amber-400 text-slate-950 border-amber-300 font-black shadow-md shadow-amber-500/20 ring-2 ring-amber-400/30"
                     : "bg-white/10 backdrop-blur-md border-white/15 text-white/95 font-semibold"
@@ -190,7 +202,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     {player.streak}
                   </span>
                 )}
-              </div>
+              </motion.div>
             );
           })}
 
@@ -206,19 +218,19 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
         </div>
 
         {/* Sleek Gradient Progress Bar */}
-        <div className="w-full bg-black/25 dark:bg-black/40 h-1.5 rounded-full mt-2 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-amber-400 via-[#A78BFA] to-white rounded-full transition-ui duration-300 shadow-[0_0_10px_rgba(245,158,11,0.5)]"
-            style={{
-              width: `${((questionIndex + 1) / totalQuestions) * 100}%`,
-            }}
+        <div className="relative z-10 w-full bg-black/25 dark:bg-black/40 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <motion.div
+            className="h-full bg-gradient-to-r from-amber-400 via-[#A78BFA] to-white rounded-full shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+            initial={{ width: "0%" }}
+            animate={{ width: `${((questionIndex + 1) / totalQuestions) * 100}%` }}
+            transition={{ type: "spring", stiffness: 120, damping: 24 }}
           />
         </div>
       </div>
 
       {/* 2. MAIN BATTLE ARENA CANVAS */}
-      <div className="flex-1 overflow-y-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-col justify-between max-w-3xl mx-auto w-full">
-        <div>
+      <div className="flex-1 overflow-y-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-col justify-between max-w-3xl mx-auto w-full pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <motion.div key={questionIndex} variants={fadeUp} initial="hidden" animate="show">
           {/* Circular Countdown Timer (Refined Minimal Design) */}
           <div className="flex flex-col items-center justify-center my-1.5 sm:my-2">
             <div className="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center">
@@ -245,15 +257,20 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center select-none">
-                <span
-                  className={`text-2xl sm:text-3xl font-black font-mono transition-transform ${
+                <motion.span
+                  key={timeRemainingSec}
+                  initial={{ scale: 1.3, opacity: 0.5 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                  className={`text-2xl sm:text-3xl font-black font-mono tabular-nums ${
                     timeRemainingSec <= 3
-                      ? "scale-110 text-rose-500 dark:text-rose-400 animate-pulse font-black"
+                      ? "text-rose-500 dark:text-rose-400"
                       : "text-slate-900 dark:text-white"
                   }`}
+                  aria-live="off"
                 >
                   {timeRemainingSec}
-                </span>
+                </motion.span>
               </div>
             </div>
 
@@ -308,10 +325,15 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               );
             })()}
           </div>
-        </div>
+        </motion.div>
 
         {/* 3. MCQ OPTIONS TILES (Brand Colors, Tactile Minimal Polish) */}
-        <div className="space-y-2.5 sm:space-y-3 my-3">
+        <motion.div
+          key={`options-${questionIndex}`}
+          className="space-y-2.5 sm:space-y-3 my-3"
+          role="group"
+          aria-label="Answer options"
+        >
           {safeOptions.map((option, idx) => {
             const isSelected = selectedOption !== null && Number(selectedOption) === Number(idx);
             const isCorrect = Number(idx) === Number(question.correctIndex);
@@ -336,24 +358,56 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 badgeStyles = "bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-800";
               }
             } else if (isSelected) {
-              cardStyles = "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-2 border-[#7045D8] dark:border-[#A78BFA] ring-2 ring-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] font-black scale-[1.01] shadow-md shadow-[#7045D8]/15";
-              badgeStyles = "bg-[#7045D8] text-white border-[#7045D8] shadow-sm shadow-[#7045D8]/30";
+              cardStyles = "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] border-[#5B32BF] ring-4 ring-[#7045D8]/25 text-white font-black shadow-lg shadow-[#7045D8]/35";
+              badgeStyles = "bg-white/25 text-white border-white/50 backdrop-blur-sm shadow-sm";
             }
 
+            const optionState = isRevealing
+              ? isCorrect
+                ? "correct"
+                : isSelected
+                  ? "wrong"
+                  : "dim"
+              : isSelected
+                ? "selected"
+                : "default";
+
             return (
-              <button
+              <motion.button
                 key={idx}
                 type="button"
                 disabled={hasLockedAnswer || isRevealing}
+                initial={{ opacity: 0, y: 16 }}
+                animate={
+                  isRevealing && isSelected && !isCorrect
+                    ? { opacity: 1, y: 0, x: [0, -9, 9, -6, 6, 0] }
+                    : isRevealing && isCorrect
+                      ? { opacity: 1, y: 0, x: 0, scale: [1, 1.025, 1] }
+                      : { opacity: 1, y: 0, x: 0, scale: 1 }
+                }
+                transition={
+                  isRevealing
+                    ? { duration: 0.45, ease: "easeInOut" }
+                    : {
+                        type: "spring" as const,
+                        stiffness: 380,
+                        damping: 30,
+                        delay: idx * 0.055,
+                      }
+                }
+                whileTap={hasLockedAnswer || isRevealing ? undefined : { scale: 0.97 }}
                 onClick={() => {
                   playClickSound();
                   triggerHaptic("light");
                   onSelectOption(idx);
                 }}
-                className={`w-full min-h-[58px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-ui duration-200 text-left cursor-pointer active:scale-[0.98] relative overflow-hidden ${cardStyles}`}
+                data-option-state={optionState}
+                aria-label={`Option ${OPTION_LETTERS[idx]}: ${cleanOption}`}
+                aria-pressed={isSelected}
+                className={`w-full min-h-[60px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-[20px] border-2 text-left relative overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 disabled:cursor-default ${!hasLockedAnswer && !isRevealing ? "cursor-pointer" : ""} ${cardStyles}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0 mr-2">
-                  <span className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center font-mono font-black text-xs sm:text-sm transition-ui ${badgeStyles}`}>
+                  <span className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl flex items-center justify-center font-mono font-black text-sm sm:text-base ${badgeStyles}`}>
                     {OPTION_LETTERS[idx]}
                   </span>
                   <span className="font-hindi text-sm sm:text-base font-bold leading-snug break-words [overflow-wrap:anywhere] flex-1">
@@ -374,35 +428,43 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                       </div>
                     ) : null
                   ) : isSelected ? (
-                    <span className="text-[11px] font-black text-white bg-[#7045D8] px-2.5 py-1 rounded-full shadow-sm shadow-[#7045D8]/30 animate-pulse whitespace-nowrap">
+                    <span className="text-[11px] font-black text-[#7045D8] bg-white px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap">
                       Locked ✓
                     </span>
                   ) : null}
                 </div>
-              </button>
+              </motion.button>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* 4. FLOATING QUICK REACTION EMOJIS */}
         <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-white/80 dark:bg-[#1B1536]/80 backdrop-blur-md border border-slate-200 dark:border-[#31275E] shadow-sm mx-auto w-fit select-none">
           {QUICK_EMOJIS.map((emoji) => (
-            <button
+            <motion.button
               key={emoji}
               type="button"
+              whileTap={{ scale: 1.25 }}
+              transition={pressSpring}
               onClick={() => onSendEmoji(emoji)}
-              className="w-9 h-9 flex items-center justify-center text-lg rounded-xl hover:bg-slate-100 dark:hover:bg-[#241D48] active:scale-125 transition-transform cursor-pointer"
+              className="w-11 h-11 flex items-center justify-center text-lg rounded-2xl hover:bg-slate-100 dark:hover:bg-[#241D48] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]/50"
               title={`React ${emoji}`}
+              aria-label={`Send reaction ${emoji}`}
             >
               {emoji}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
 
       {/* 5. REVEAL OVERLAY FOOTER */}
       {isRevealing && (
-        <div className="bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] p-4 sm:p-5 shadow-2xl animate-in slide-in-from-bottom-2 duration-200 max-w-3xl mx-auto w-full rounded-t-3xl">
+        <motion.div
+          initial={{ y: 32, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 320, damping: 30 }}
+          className="bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-w-3xl mx-auto w-full rounded-t-[28px]"
+        >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5">
               {selectedOption !== null && Number(selectedOption) === Number(question.correctIndex) ? (
@@ -429,14 +491,19 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               <span className="leading-relaxed">{question.explanation}</span>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* 6. SLIDE-OVER MODAL FOR ALL PLAYERS' LIVE RANKING */}
       {showAllRanks && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#1B1536] rounded-t-[32px] max-h-[80%] flex flex-col overflow-hidden shadow-2xl border-t border-slate-200 dark:border-[#31275E] max-w-2xl mx-auto w-full animate-in slide-in-from-bottom duration-300">
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] text-white flex items-center justify-between">
+          <motion.div
+            initial={{ y: 56, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="bg-white dark:bg-[#1B1536] rounded-t-[32px] max-h-[82%] flex flex-col overflow-hidden shadow-2xl border-t border-slate-200 dark:border-[#31275E] max-w-2xl mx-auto w-full"
+          >
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold shadow-sm">
                   <Trophy className="w-5 h-5 text-slate-950" />
@@ -466,11 +533,14 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 const podiumEmoji = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : null;
 
                 return (
-                  <div
+                  <motion.div
                     key={p.id}
-                    className={`flex items-center justify-between p-3 rounded-2xl border transition-ui ${
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, delay: Math.min(idx, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    className={`flex items-center justify-between p-3 rounded-2xl border ${
                       isMe
-                        ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-400/60 font-bold ring-2 ring-amber-400/30 shadow-xs"
+                        ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/60 dark:border-[#A78BFA]/60 font-bold ring-2 ring-[#7045D8]/25 shadow-xs"
                         : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"
                     }`}
                   >
@@ -504,11 +574,11 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                         {p.score} pts
                       </span>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

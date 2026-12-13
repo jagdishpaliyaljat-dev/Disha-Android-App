@@ -65,6 +65,8 @@ import {
   REVEAL_WINDOW_SEC,
   ScheduledBattle,
 } from "../../utils/scheduledBattleService";
+import { motion } from "motion/react";
+import { fadeUp, popIn, pressSpring } from "../../utils/motionPresets";
 import { BattleLobbyView } from "./BattleLobbyView";
 import { BattleArenaView } from "./BattleArenaView";
 import { BattlePodiumView } from "./BattlePodiumView";
@@ -1401,34 +1403,56 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         {phase === "initial" && (
           <div className="flex flex-col h-full overflow-y-auto">
             {/* Minimal Premium Dark Header */}
-            <div className="bg-gradient-to-r from-[#4A154B] via-[#7045D8] to-[#5B32BF] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#1B1536] text-white p-5 sm:p-6 text-center relative border-b border-white/10">
-              <button
+            <div className="bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white p-5 sm:p-6 pt-6 text-center relative border-b border-white/15 rounded-b-[28px] shadow-lg shadow-[#7045D8]/25 overflow-hidden">
+              <div className="absolute -top-12 -right-8 w-40 h-40 rounded-full bg-white/10 blur-3xl pointer-events-none" aria-hidden="true" />
+              <div className="absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-amber-300/15 blur-3xl pointer-events-none" aria-hidden="true" />
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                transition={pressSpring}
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/10"
+                className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 title="Close"
+                aria-label="Close live battle"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
 
-              <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-2">
+              <motion.div
+                variants={popIn}
+                initial="hidden"
+                animate="show"
+                className="relative inline-flex items-center justify-center p-3.5 rounded-2xl bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 ring-2 ring-amber-200/60 mb-2.5"
+              >
                 <Swords className="w-6 h-6" />
+              </motion.div>
+
+              <div className="relative flex flex-wrap items-center justify-center gap-1.5 mb-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-black uppercase tracking-wider shadow-md shadow-red-500/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" aria-hidden="true" />
+                  Live
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-slate-100 text-[11px] font-semibold border border-white/20">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <span>Live Multiplayer Arena</span>
+                </span>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 text-slate-300 text-[11px] font-semibold border border-white/10 mb-1.5">
-                <Sparkles className="w-3 h-3 text-amber-400" />
-                <span>Live Multiplayer Arena</span>
-              </div>
-
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h2 className="relative text-[22px] sm:text-2xl font-black tracking-tight drop-shadow-sm">
                 Live Quiz Battle
               </h2>
-              <p className="text-xs text-slate-400 max-w-xs mx-auto mt-1">
+              <p className="relative text-xs text-white/80 max-w-xs mx-auto mt-1 leading-relaxed">
                 Fast-paced real-time competition • Direct link joining supported
               </p>
             </div>
 
             {/* Profile Avatar & Name Card with Anime Character Selection */}
-            <div className="p-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] space-y-3">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="p-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] space-y-3"
+            >
               <div className="flex items-center gap-3">
                 <BattleAvatar
                   avatar={selectedAvatar}
@@ -1474,7 +1498,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           triggerHaptic("light");
                           setSelectedAvatar(char.avatarUrl);
                         }}
-                        className={`flex-shrink-0 flex flex-col items-center p-1.5 rounded-2xl border transition-ui ${
+                        className={`flex-shrink-0 flex flex-col items-center p-2 min-w-[68px] rounded-2xl border transition-ui ${
                           isSelected
                             ? "bg-amber-50 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 ring-2 ring-[#7045D8]/20 dark:ring-amber-400/30 scale-105 shadow-sm"
                             : "bg-slate-50 dark:bg-[#241D48] hover:bg-slate-100 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E]"
@@ -1493,7 +1517,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   })}
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Mode Switch: Host Room vs Join Room */}
             <div className="p-4 flex-1 space-y-4">
@@ -1508,7 +1532,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     <span className="text-[10px] font-bold text-slate-400">Late Join Supported</span>
                   </div>
                   <div className="space-y-2">
-                    {scheduledBattles.map((sb) => {
+                    {scheduledBattles.map((sb, sbIdx) => {
                       const pos = computeScheduledBattlePosition(sb, nowTick);
                       if (pos.phase === "ended") return null;
                       const isLiveNow = pos.phase === "live";
@@ -1518,9 +1542,12 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                       const countdownLabel = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
                       return (
-                        <div
+                        <motion.div
                           key={sb.id}
-                          className={`p-3 rounded-[20px] border flex items-center justify-between gap-3 ${
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.28, delay: Math.min(sbIdx, 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                          className={`p-3.5 rounded-[22px] border shadow-xs flex items-center justify-between gap-3 ${
                             isLiveNow
                               ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700/60"
                               : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
@@ -1550,7 +1577,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleJoinScheduledBattle(sb)}
-                            className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-ui ${
+                            className={`min-h-11 px-4 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-ui active:scale-95 ${
                               isLiveNow
                                 ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
                                 : isArmed
@@ -1560,46 +1587,62 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           >
                             {isLiveNow ? "Join Now" : isArmed ? "Auto-Join ON" : "Auto-Join"}
                           </button>
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
                 </div>
               )}
 
-              <div className="flex bg-slate-100 dark:bg-[#241D48] p-1 rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                <button
+              <div className="flex bg-slate-100 dark:bg-[#241D48] p-1.5 rounded-[22px] border border-slate-200 dark:border-[#31275E] shadow-inner" role="tablist" aria-label="Battle mode">
+                <motion.button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "create"}
+                  whileTap={{ scale: 0.97 }}
+                  transition={pressSpring}
                   onClick={() => {
                     triggerHaptic("light");
                     setActiveTab("create");
                   }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui ${
+                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]/50 ${
                     activeTab === "create"
-                      ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-[#31275E]"
+                      ? "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white shadow-md shadow-[#7045D8]/30"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Swords className="w-4 h-4 text-[#7045D8] dark:text-amber-400" />
+                  <Swords className={`w-4 h-4 ${activeTab === "create" ? "text-amber-300" : "text-[#7045D8] dark:text-[#A78BFA]"}`} />
                   <span>Host Room</span>
-                </button>
-                <button
+                </motion.button>
+                <motion.button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "join"}
+                  whileTap={{ scale: 0.97 }}
+                  transition={pressSpring}
                   onClick={() => {
                     triggerHaptic("light");
                     setActiveTab("join");
                   }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui ${
+                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]/50 ${
                     activeTab === "join"
-                      ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-[#31275E]"
+                      ? "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white shadow-md shadow-[#7045D8]/30"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Users className="w-4 h-4 text-[#7045D8] dark:text-amber-400" />
+                  <Users className={`w-4 h-4 ${activeTab === "join" ? "text-amber-300" : "text-[#7045D8] dark:text-[#A78BFA]"}`} />
                   <span>Join Room</span>
-                </button>
+                </motion.button>
               </div>
 
               {activeTab === "create" ? (
-                <div className="space-y-4">
+                <motion.div
+                  key="create-tab"
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
+                  className="space-y-4"
+                >
                   {/* Question Source Selection */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center justify-between">
@@ -1620,7 +1663,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         onClick={() => setQuestionSource("curated")}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "curated"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1633,7 +1676,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         onClick={() => setQuestionSource("subject")}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "subject"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1646,7 +1689,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         onClick={() => setQuestionSource("chapter")}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "chapter"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1659,7 +1702,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         onClick={() => setQuestionSource("topic")}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "topic"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1675,7 +1718,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         }}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "manual_pick"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1690,7 +1733,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         onClick={() => setQuestionSource("custom_bank")}
                         className={`p-2.5 rounded-[14px] text-left border transition text-xs ${
                           questionSource === "custom_bank"
-                            ? "bg-amber-50/80 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 text-[#7045D8] dark:text-amber-300 font-bold shadow-xs"
+                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] font-bold shadow-xs"
                             : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48]"
                         }`}
                       >
@@ -1704,7 +1747,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                   {/* Sub-selector for Subject */}
                   {questionSource === "subject" && (
-                    <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-[20px] border border-amber-200/80 dark:border-amber-800/40">
+                    <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-[20px] border border-[#7045D8]/25 dark:border-[#7045D8]/40">
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Select Subject
                       </label>
@@ -1729,7 +1772,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                   {/* Sub-selector for Chapter */}
                   {questionSource === "chapter" && (
-                    <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-[20px] border border-amber-200/80 dark:border-amber-800/40">
+                    <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-[20px] border border-[#7045D8]/25 dark:border-[#7045D8]/40">
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Select Chapter
                       </label>
@@ -1754,7 +1797,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                   {/* Sub-selector for Topic */}
                   {questionSource === "topic" && (
-                    <div className="bg-amber-50/60 dark:bg-amber-950/30 p-3 rounded-[20px] border border-amber-200/80 dark:border-amber-800/40 space-y-2.5">
+                    <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 p-3 rounded-[20px] border border-[#7045D8]/25 dark:border-[#7045D8]/40 space-y-2.5">
                       <div>
                         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                           1. Filter by Chapter
@@ -1846,7 +1889,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                             triggerHaptic("light");
                             setTimePerQuestionSec(sec);
                           }}
-                          className={`flex-1 py-2 text-xs font-bold rounded-xl border transition ${
+                          className={`flex-1 min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                             timePerQuestionSec === sec
                               ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                               : "bg-slate-50 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -1877,7 +1920,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                               setIsCustomCountMode(false);
                               setQuestionCount(cnt);
                             }}
-                            className={`py-2 text-xs font-bold rounded-xl border transition ${
+                            className={`min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                               !isCustomCountMode && questionCount === cnt
                                 ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                                 : "bg-slate-50 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -1892,7 +1935,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                             triggerHaptic("light");
                             setIsCustomCountMode(true);
                           }}
-                          className={`py-2 text-xs font-bold rounded-xl border transition ${
+                          className={`min-h-11 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                             isCustomCountMode
                               ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
                               : "bg-slate-50 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#31275E]"
@@ -1927,16 +1970,25 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   </div>
 
                   {/* Create Room CTA Button */}
-                  <button
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    transition={pressSpring}
                     onClick={handleCreateRoom}
-                    className="w-full mt-2 flex items-center justify-center gap-2 py-3.5 px-6 rounded-[14px] bg-[#7045D8] hover:bg-[#68001a] text-white font-bold text-base shadow-sm active:scale-98 transition"
+                    className="w-full min-h-[56px] mt-2 flex items-center justify-center gap-2 px-6 rounded-[20px] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 text-white font-extrabold text-base shadow-lg shadow-[#7045D8]/35 border border-[#A78BFA]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40"
                   >
                     <span>Create Room & Get Code</span>
                     <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
+                  </motion.button>
+                </motion.div>
               ) : (
-                <div className="space-y-4">
+                <motion.div
+                  key="join-tab"
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
+                  className="space-y-4"
+                >
                   {/* Join Room Code Input Card */}
                   <div className="bg-white dark:bg-[#1B1536] p-5 rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 text-center">
@@ -1972,19 +2024,24 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     </div>
                   </div>
 
-                  <button
+                  <motion.button
+                    type="button"
+                    whileTap={
+                      inputRoomCode && inputRoomCode.length >= 4 ? { scale: 0.97 } : undefined
+                    }
+                    transition={pressSpring}
                     onClick={() => handleJoinRoom()}
                     disabled={!inputRoomCode || inputRoomCode.length < 4}
-                    className={`w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-[14px] font-bold text-base shadow-sm active:scale-98 transition ${
+                    className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-[20px] font-extrabold text-base focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 ${
                       inputRoomCode && inputRoomCode.length >= 4
-                        ? "bg-[#7045D8] hover:bg-[#68001a] text-white shadow-sm"
+                        ? "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 text-white shadow-lg shadow-[#7045D8]/35 cursor-pointer"
                         : "bg-slate-200 dark:bg-stone-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
                     }`}
                   >
                     <span>Join Battle</span>
                     <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
+                  </motion.button>
+                </motion.div>
               )}
             </div>
           </div>
@@ -2008,7 +2065,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
         {/* Phase: 3-2-1 Countdown (Minimal Royal Violet Brand Theme) */}
         {phase === "countdown" && (
-          <div className="flex-1 flex flex-col items-center justify-center bg-gradient-to-b from-[#4A154B] via-[#7045D8] to-[#130E26] dark:from-[#1E1238] dark:via-[#2D1B54] dark:to-[#130E26] text-white p-6 text-center select-none relative overflow-hidden">
+          <div className="flex-1 flex flex-col items-center justify-center bg-gradient-to-b from-[#5B32BF] via-[#7045D8] to-[#130E26] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#130E26] text-white p-6 text-center select-none relative overflow-hidden">
             {/* Subtle Radial Glow */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(167,139,250,0.22),transparent_65%)] pointer-events-none" />
 
@@ -2019,16 +2076,24 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             </div>
 
             {/* Clean Countdown Ring */}
-            <div className="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-tr from-[#A78BFA] via-white/80 to-amber-300 shadow-[0_0_45px_rgba(112,69,216,0.55)] my-4">
+            <motion.div
+              animate={{ scale: [1, 1.045, 1] }}
+              transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+              className="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-tr from-[#A78BFA] via-white/80 to-amber-300 shadow-[0_0_45px_rgba(112,69,216,0.55)] my-4"
+            >
               <div className="w-full h-full rounded-full bg-[#1B1536]/90 backdrop-blur-md flex items-center justify-center border border-white/15">
-                <span
+                <motion.span
                   key={countdownNum}
-                  className="text-7xl sm:text-8xl font-black font-mono text-white drop-shadow-[0_4px_16px_rgba(167,139,250,0.6)] animate-in zoom-in-50 duration-300"
+                  initial={{ scale: 0.4, opacity: 0, rotate: -8 }}
+                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                  className="text-7xl sm:text-8xl font-black font-mono tabular-nums text-white drop-shadow-[0_4px_16px_rgba(167,139,250,0.6)]"
+                  aria-label={`Starting in ${countdownNum}`}
                 >
                   {countdownNum}
-                </span>
+                </motion.span>
               </div>
-            </div>
+            </motion.div>
 
             <h3 className="relative z-10 text-xl sm:text-2xl font-black tracking-tight text-white mt-3">
               Get Ready!
@@ -2078,8 +2143,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
         {/* Safety Exit Confirmation Modal */}
         {showExitConfirm && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 max-w-xs w-full text-center shadow-2xl border border-slate-200 dark:border-[#31275E]">
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+            <motion.div
+              variants={popIn}
+              initial="hidden"
+              animate="show"
+              className="bg-white dark:bg-[#1B1536] rounded-[24px] p-5 max-w-xs w-full text-center shadow-2xl border border-slate-200 dark:border-[#31275E]"
+            >
               <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
                 Do you want to leave the battle?
@@ -2101,7 +2171,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   Yes, Leave
                 </button>
               </div>
-            </div>
+            </motion.div>
           </div>
         )}
 
