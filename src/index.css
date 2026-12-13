@@ -46,7 +46,8 @@
     --disha-border-subtle: #E2E8F0;
     --disha-text-primary: #0F172A;
     --disha-text-secondary: #475569;
-    --disha-text-muted: #94A3B8;
+    /* #64748B on white = ~4.9:1 (WCAG AA); #94A3B8 was only 2.56:1 */
+    --disha-text-muted: #64748B;
 
     /* 30% Institutional Royal Purple Identity */
     --disha-accent-primary: #7045D8;
