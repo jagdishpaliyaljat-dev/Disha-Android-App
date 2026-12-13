@@ -51,6 +51,19 @@ function readInitialProxyPref(): boolean {
 
 let preferSupabaseProxy = readInitialProxyPref();
 
+// Test/CI kill-switch: with DISHA_DISABLE_SB_PROXY=1 the client never
+// rewrites to the /sb Vercel proxy and never uses the 4s direct-probe
+// timeout — requests go direct with the full timeout. In CI the proxy
+// failover turned transient direct failures into sticky proxy routing
+// (522 timeouts under parallel test load). Unset in production builds.
+const SB_PROXY_DISABLED = (() => {
+  try {
+    return typeof process !== 'undefined' && (process as any)?.env?.DISHA_DISABLE_SB_PROXY === '1';
+  } catch {
+    return false;
+  }
+})();
+
 function setPreferSupabaseProxy(next: boolean): void {
   preferSupabaseProxy = next;
   try {
@@ -87,6 +100,7 @@ function getSupabaseProxyBase(): string {
 }
 
 function rewriteToProxyUrl(input: RequestInfo | URL): RequestInfo | URL | null {
+  if (SB_PROXY_DISABLED) return null;
   const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input || ''));
   if (!urlStr.startsWith(SUPABASE_URL)) return null;
   const suffix = urlStr.slice(SUPABASE_URL.length);

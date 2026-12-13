@@ -39,13 +39,19 @@ jobs:
         #   baseline checks), ai-mcq-json-import-spec (one live-commit test;
         #   its offline import coverage overlaps other import suites here).
         # Run those locally against a reachable network instead.
+        # Sequential (--fileParallelism=false, mirroring `pnpm test`) +
+        # DISHA_DISABLE_SB_PROXY=1: parallel workers + the /sb proxy
+        # failover caused sticky-proxy 522 timeouts on the first full run.
+        env:
+          DISHA_DISABLE_SB_PROXY: "1"
         run: >
           npx vitest run
+          --fileParallelism=false
           --exclude "**/login-system.test.ts"
           --exclude "**/phase8*"
           --exclude "**/final-*.test.ts"
           --exclude "**/ai-mcq-json-import-spec.test.ts"
-          --testTimeout=20000
+          --testTimeout=30000
 
       - name: Build project
         run: pnpm run build

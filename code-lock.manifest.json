@@ -14,7 +14,7 @@
     ".env.example": "e39e7fda31026ef56fd05cdcfc9434dd65927fbd978c37d32d8428adac96854d",
     ".github/workflows/build-aab.yml": "a0b180e4f89a945686da9074ac8f428329607ef5abc2765dd9c0e1a610b7a99b",
     ".github/workflows/build-apk.yml": "fc1ea572be9f788a911916749969b5b47486a21c97dbe6ac14f1dc661f4ef2ae",
-    ".github/workflows/build-check.yml": "ae9d176861a8b3326df1311026759cc4235c84141b1972781ed866fc004be77b",
+    ".github/workflows/build-check.yml": "61258c4fd0900e633ee99e9fffede287cde49d5691223b22527c8740f0e1abfb",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
     ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
@@ -648,7 +648,7 @@
     "src/lib/mcqImport/schema.ts": "ddd03db787c2d8092054bb8d3cb3aeddc9aafa553111af2eed98a43f58f7c9c9",
     "src/lib/mcqImport/smartImport.ts": "88057b21a80b97f989be8d7330b47971a539d77af2d32697c184059227663822",
     "src/lib/mcqImport/validate.ts": "6f415ef76ac32108a83d274ae9c7e38f6c2ce5b0de4c05a3609f4a29bf4c64e0",
-    "src/lib/supabase.ts": "b21e09db4c678a3e1b7e94ac2dc69db49e34d5b325cd0411566c5071c76ca21c",
+    "src/lib/supabase.ts": "e53d87f07935bdafef6dd952114b6a305e1dd038a44bb2f76bd758c05e25453d",
     "src/main.tsx": "8027d7dc657c2e5be49e492be39b23e27002c9aa6aa1c95c86bea8b84c27b484",
     "src/services/admin/appConfigCenterService.ts": "d3a17bf10bb1eb7589feaa7376e0c46f9444e740999183d866a6a1542d18de55",
     "src/services/admin/studentCrmService.ts": "73a0eec25d2eb080af6b121fe0406fd5927d16ff0c536066c2d8c15416541527",
@@ -1089,7 +1089,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T08:44:31.834Z",
+  "lastSealedAt": "2026-12-13T09:17:33.712Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
