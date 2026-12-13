@@ -154,7 +154,7 @@
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
-    "index.html": "985393b1cfe7ca820a0e118b8c20f250d858fbfa25d555ce68aaa6f59d875a59",
+    "index.html": "fb5419501cfd62ccfcd12657272487be8dc2ef19fce583a04a0d91b3cac6658d",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
     "package.json": "7fe1b7f7d17af4c095fb0ada3d4fdd32324e55907d20d8d96d49fa773fa443e1",
     "pnpm-lock.yaml": "cb2e8db29191c16f78346f4ae90537302d86c287eda776ad1fdd53bbb2e136a1",
@@ -1090,7 +1090,7 @@
     "vite.config.ts": "4490973e1ee1f0f3b68124127770343d0ac0a8342eab3e5808b69855dee8808e",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-13T10:47:32.310Z",
+  "lastSealedAt": "2026-12-13T10:48:50.629Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
