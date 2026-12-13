@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   Trophy,
+  Medal,
   RefreshCw,
   Calendar,
   Lock,
@@ -210,11 +211,11 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-7 text-center shrink-0">
                     {rank === 1 ? (
-                      <span className="text-lg">🥇</span>
+                      <Medal className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     ) : rank === 2 ? (
-                      <span className="text-lg">🥈</span>
+                      <Medal className="w-5 h-5 text-slate-400" aria-hidden="true" />
                     ) : rank === 3 ? (
-                      <span className="text-lg">🥉</span>
+                      <Medal className="w-5 h-5 text-amber-700" aria-hidden="true" />
                     ) : (
                       <span className="text-xs font-bold text-slate-400 font-mono">#{rank}</span>
                     )}

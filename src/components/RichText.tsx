@@ -1,7 +1,7 @@
 import React from "react";
 import DOMPurify from 'dompurify';
 import katex from 'katex';
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon, Ruler } from 'lucide-react';
 import 'katex/dist/contrib/mhchem.min.js';
 
 import { 
@@ -202,7 +202,7 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
                       (e.currentTarget as HTMLElement).style.display = 'none';
                       const parent = e.currentTarget.parentElement;
                       if (parent) {
-                        parent.innerHTML = `<div class="p-3 text-center text-xs text-rose-500 font-bold">⚠️ Diagram image failed to load</div>`;
+                        parent.innerHTML = `<div class="p-3 text-center text-xs text-rose-500 font-bold">Diagram image failed to load</div>`;
                       }
                     }}
                   />
@@ -210,8 +210,8 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
               ) : (
                 <div className="p-3 sm:p-4 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 rounded-2xl bg-[#7045D8]/5 dark:bg-[#7045D8]/10 flex flex-col gap-1.5 shadow-2xs">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-[#7045D8] text-white font-black text-[11px] uppercase">
-                      📐 Diagram
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#7045D8] text-white font-bold text-[11px]">
+                      <Ruler className="w-3 h-3" aria-hidden="true" /> Diagram
                     </span>
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-relaxed">

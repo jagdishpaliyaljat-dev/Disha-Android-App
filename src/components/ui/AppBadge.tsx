@@ -24,9 +24,9 @@ export const AppBadge: React.FC<AppBadgeProps> = ({
     brand:
       "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20 dark:border-[#A78BFA]/30",
     saffron:
-      "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] border border-[#7045D8]/25 dark:border-[#A78BFA]/35",
+      "bg-amber-500/10 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 dark:border-amber-400/30",
     gold:
-      "bg-[#A78BFA]/15 dark:bg-[#7045D8]/25 text-amber-500 dark:text-[#A78BFA] border border-[#A78BFA]/30",
+      "bg-amber-500/15 dark:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-500/35 dark:border-amber-400/40",
     live:
       "bg-[#7045D8] text-white shadow-xs font-black",
     success:
@@ -39,7 +39,7 @@ export const AppBadge: React.FC<AppBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-wider rounded-lg sm:rounded-xl select-none leading-none ${sizeClasses} ${variantClasses} ${className}`}
+      className={`inline-flex items-center gap-1.5 font-bold tabular-nums rounded-lg sm:rounded-xl select-none leading-none ${sizeClasses} ${variantClasses} ${className}`}
     >
       {pulse && (
         <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping shrink-0" />

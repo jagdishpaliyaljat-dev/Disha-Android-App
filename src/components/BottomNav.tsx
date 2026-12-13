@@ -70,7 +70,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             compositing on low-end Android WebViews caused scroll jank.
             The bar's own shadow provides the elevation. */}
 
-        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/95 dark:bg-[#17122C]/97 border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
+        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/95 dark:bg-[#130E26] border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
           {/* top highlight for glassy premium feel */}
           <div
             aria-hidden="true"

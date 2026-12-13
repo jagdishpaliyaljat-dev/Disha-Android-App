@@ -115,8 +115,8 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         </h2>
         <p className="text-xs text-amber-200/95 mt-1 max-w-xs mx-auto font-medium">
           {isMeWinner
-            ? "👑 Outstanding Victory! You are the Champion of this battle!"
-            : `🏆 Winner: ${winner?.name || "Player"} (${winner?.score || 0} pts)`}
+            ? "Outstanding Victory! You are the Champion of this battle!"
+            : `Winner: ${winner?.name || "Player"} (${winner?.score || 0} pts)`}
         </p>
       </div>
 
@@ -151,7 +151,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   style={{ transformOrigin: "bottom" }}
                   className="w-full bg-gradient-to-t from-stone-400 to-stone-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner origin-bottom"
                 >
-                  <span className="text-xl">🥈</span>
+                  <Medal className="w-6 h-6 text-slate-500" aria-hidden="true" />
                   <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
                     2nd Place
                   </span>
@@ -190,7 +190,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   style={{ transformOrigin: "bottom" }}
                   className="w-full bg-gradient-to-t from-amber-500 via-amber-400 to-amber-300 h-28 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-200 shadow-md origin-bottom"
                 >
-                  <span className="text-2xl drop-shadow">👑 🥇</span>
+                  <Crown className="w-7 h-7 text-amber-600 drop-shadow" aria-hidden="true" />
                   <span className="text-[11px] font-black text-amber-950 uppercase tracking-wider">
                     Champion 1st
                   </span>
@@ -220,7 +220,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   style={{ transformOrigin: "bottom" }}
                   className="w-full bg-gradient-to-t from-amber-800 to-amber-600 h-16 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-400 shadow-inner origin-bottom"
                 >
-                  <span className="text-xl">🥉</span>
+                  <Medal className="w-6 h-6 text-amber-700" aria-hidden="true" />
                   <span className="text-[11px] font-extrabold text-amber-100 uppercase tracking-wider">
                     3rd Place
                   </span>
@@ -310,8 +310,8 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 text-center font-black text-slate-500 dark:text-slate-400 text-sm">
-                      {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`}
+                    <span className="w-6 flex items-center justify-center font-black text-slate-500 dark:text-slate-400 text-sm">
+                      {idx === 0 ? <Medal className="w-5 h-5 text-amber-500" aria-hidden="true" /> : idx === 1 ? <Medal className="w-5 h-5 text-slate-400" aria-hidden="true" /> : idx === 2 ? <Medal className="w-5 h-5 text-amber-700" aria-hidden="true" /> : `#${idx + 1}`}
                     </span>
                     <BattleAvatar avatar={player.avatar} name={player.name} size="md" />
                     <div>

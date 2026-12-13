@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Sparkles } from "lucide-react";
 
 export interface BootSplashScreenProps {
@@ -66,7 +66,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           <button
             type="button"
             onClick={onContinue}
-            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-[#A78BFA] bg-[#A78BFA]/10 hover:bg-[#A78BFA]/15 transition-ui cursor-pointer"
+            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-[#A78BFA] bg-[#A78BFA]/10 hover:bg-[#A78BFA]/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#130E26]"
           >
             Continue without waiting →
           </button>
@@ -86,10 +86,8 @@ export interface FullScreenLoaderProps {
 
 /**
  * Premium Minimalist Full-Screen Loader for DishaPYQ
- * Color Theory:
- * - 60% Dominant: Deep Obsidian Slate (#0D111A) in Dark Mode / Warm Alabaster Ivory (#FAF7F2) in Light Mode
- * - 30% Structural: Royal Antique Gold (#C99A45) for refined rings, subtle borders, and delicate glows
- * - 10% Intentional Accent: Kesariya / Saffron (#F47B20) strictly for focal glow tips, active indicator, and action buttons
+ * Colour system (UI plan 2026-12-13): quiet slate canvas, brand purple
+ * (#7045D8 / #A78BFA) as the single accent for rings and indicators. 
  */
 export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
   message = "Loading chapter content...",
@@ -147,7 +145,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="mt-5 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] active:scale-95 transition-transform cursor-pointer"
+            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] dark:focus-visible:ring-[#A78BFA]"
           >
             {cancelLabel}
           </button>
@@ -176,12 +174,6 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
   className = "",
   size = "md",
 }) => {
-  const iconSizes = {
-    sm: "w-8 h-8",
-    md: "w-12 h-12",
-    lg: "w-16 h-16",
-  }[size];
-
   const ringSizes = {
     sm: "w-8 h-8 border-[1.5px]",
     md: "w-12 h-12 border-2",
@@ -204,7 +196,7 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
       </p>
 
       {submessage && (
-        <p className="text-[11px] text-[#6F768A] dark:text-[#9AA2B8] mt-1 font-medium">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
           {submessage}
         </p>
       )}
@@ -218,8 +210,7 @@ export interface InlineSpinnerProps {
 }
 
 /**
- * Ultra-Clean Precision Inline SVG Spinner
- * Featuring Antique Gold track (#C99A45) and Saffron accent sweep (#F47B20)
+ * Inline SVG spinner: lavender track, brand purple-to-lavender accent sweep. 
  */
 export const InlineSpinner: React.FC<InlineSpinnerProps> = ({
   size = "sm",
@@ -231,6 +222,7 @@ export const InlineSpinner: React.FC<InlineSpinnerProps> = ({
     md: 24,
     lg: 32,
   }[size];
+  const gradientId = useId();
 
   return (
     <svg
@@ -252,13 +244,13 @@ export const InlineSpinner: React.FC<InlineSpinnerProps> = ({
       />
       <path
         d="M12 2.5C17.2467 2.5 21.5 6.75329 21.5 12C21.5 13.5683 21.1189 15.0475 20.4497 16.3475"
-        stroke="url(#spinner-kesariya-grad)"
+        stroke={`url(#${gradientId})`}
         strokeWidth="2.5"
         strokeLinecap="round"
       />
       <defs>
         <linearGradient
-          id="spinner-kesariya-grad"
+          id={gradientId}
           x1="12"
           y1="2.5"
           x2="21.5"
@@ -283,7 +275,7 @@ export const PremiumSkeleton: React.FC<{
 }> = ({ className = "h-4 w-full", rounded = "rounded-xl" }) => {
   return (
     <div
-      className={`disha-shimmer bg-slate-200/80 dark:bg-[#1E173D] ${rounded} ${className}`}
+      className={`disha-shimmer bg-slate-200/80 dark:bg-[#241D48] ${rounded} ${className}`}
     />
   );
 };
@@ -306,7 +298,7 @@ export const TabContentSkeleton: React.FC<{ className?: string }> = ({
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-2">
           <div className="disha-shimmer h-6 w-40 sm:w-56 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
-          <div className="disha-shimmer h-3.5 w-28 sm:w-36 bg-slate-200/50 dark:bg-[#1E173D] rounded-lg" />
+          <div className="disha-shimmer h-3.5 w-28 sm:w-36 bg-slate-200/50 dark:bg-[#241D48] rounded-lg" />
         </div>
         <div className="disha-shimmer h-10 w-10 sm:w-28 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
       </div>
@@ -341,7 +333,7 @@ export const TabContentSkeleton: React.FC<{ className?: string }> = ({
             <div className="w-12 h-12 rounded-2xl bg-slate-200/80 dark:bg-[#241D48] shrink-0" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-3/4 bg-slate-200/80 dark:bg-[#241D48] rounded-md" />
-              <div className="h-3 w-1/2 bg-slate-200/50 dark:bg-[#1E173D] rounded-md" />
+              <div className="h-3 w-1/2 bg-slate-200/50 dark:bg-[#241D48] rounded-md" />
             </div>
           </div>
         ))}
@@ -373,7 +365,7 @@ export const QuestionCardSkeleton: React.FC<{ className?: string }> = ({
       <div className="space-y-2.5 pt-2">
         <div className="disha-shimmer h-5 w-full bg-slate-200/80 dark:bg-[#241D48] rounded-lg" />
         <div className="disha-shimmer h-5 w-5/6 bg-slate-200/80 dark:bg-[#241D48] rounded-lg" />
-        <div className="disha-shimmer h-5 w-2/3 bg-slate-200/60 dark:bg-[#1E173D] rounded-lg" />
+        <div className="disha-shimmer h-5 w-2/3 bg-slate-200/60 dark:bg-[#241D48] rounded-lg" />
       </div>
 
       {/* 4 Option Buttons Skeleton */}

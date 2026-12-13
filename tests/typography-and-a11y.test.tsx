@@ -9,11 +9,11 @@ import path from 'node:path';
 
 describe('Task 4: Typography, Target Exam Personalization & A11y', () => {
   describe('Typography Font Loading in index.html', () => {
-    it('loads 400 regular weight for Mukta and Plus Jakarta Sans in index.html', () => {
+    it('loads 400 regular weight for Hind and Plus Jakarta Sans in index.html', () => {
       const indexPath = path.resolve(import.meta.dirname, '../index.html');
       const html = fs.readFileSync(indexPath, 'utf8');
 
-      expect(html).toContain('Mukta:wght@400;');
+      expect(html).toContain('Hind:wght@400;');
       expect(html).toContain('Plus+Jakarta+Sans:wght@400;');
     });
   });

@@ -12,7 +12,6 @@ interface AppLogoProps {
   className?: string;
   showText?: boolean;
   showTagline?: boolean;
-  showHindi?: boolean;
   showIcon?: boolean;
 }
 
@@ -89,7 +88,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
     return (
       <div className={`inline-flex flex-col items-center text-center select-none ${className}`}>
         {showIcon && (
-          <div className={`${sizeMap[size]} shrink-0 mb-2 shadow-sm rounded-2xl overflow-hidden`}>
+          <div className={`${sizeMap[size]} shrink-0 mb-2`}>
             {renderMark()}
           </div>
         )}
