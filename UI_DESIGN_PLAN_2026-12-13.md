@@ -149,8 +149,10 @@ stale Mukta test corrected to Hind. All edited files re-sealed in
 - **Legal pages:** new `legal/LegalPageHeader` replaces five hand-rolled sticky bars
   (About, Contact, Privacy, Terms, Disclaimer) with one 44px back target, one focus
   treatment, and one dark chrome colour.
-- **Microtype floor:** every `text-[10px]` in the six heaviest pages is now 11px;
-  10px body/meta text no longer exists outside frozen files.
+- **Microtype floor:** every `text-[10px]` in the six heaviest student pages
+  (MCQ session, News, Profile, Home, Topics, Live Tests) is now 11px. Dense
+  admin/editor tables still use 10px labels deliberately; raising those needs a
+  layout pass of its own.
 - **Gradient/glow pass:** MCQ + Profile primary actions are flat brand purple with
   neutral `shadow-sm` (12 coloured button glows removed), the results-page 450px
   blurred glow blob and top gradient strips are gone, and legacy maroon stops
@@ -171,7 +173,9 @@ stale Mukta test corrected to Hind. All edited files re-sealed in
    arbitrary `w-[18px]`-style sizes are rare and were left where they are load-bearing.
 3. Article/editor HTML (`.rx` prose, RawHtmlArticleViewer) intentionally keeps its own
    content colours; those are document styling, not app chrome.
-4. Rendered visual QA at 390px + desktop remains the launch gate. Run it after the
+4. Dense admin/editor 10px meta labels (125 files) are left at 10px on purpose;
+   the 11px floor covers student-facing surfaces only.
+5. Rendered visual QA at 390px + desktop remains the launch gate. Run it after the
    next APK install: Home, Topics, Live Tests, MCQ session, News article, Profile,
    and the five legal documents.
 
