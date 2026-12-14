@@ -413,7 +413,7 @@ export async function fetchStudent360Profile(
           : Promise.resolve({ data: [] }),
         supabase.from('student_support_tickets').select('id,ticket_number,subject,category,priority,status,assigned_to_email,first_response_at,resolved_at,created_at,updated_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('question_reports').select('id,question_id,question_text,reason,status,source_exam,resolved_at,created_at').eq('reporter_id', userId).order('created_at', { ascending: false }).limit(20),
-        supabase.from('user_direct_notifications').select('id,title,message,type,is_read,read_at,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('user_direct_notifications').select('id,title,message,type,is_read,read_at,created_at,push_status,push_attempted_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('student_admin_notes').select('id,category,note,is_pinned,author_email,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('student_entitlement_overrides').select('id,feature_key,override_type,custom_daily_limit,custom_monthly_limit,expires_at,reason,granted_by_email,is_active,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('admin_audit_logs').select('id,module,action,actor_email,actor_role,reason,details,created_at').eq('target_user_id', userId).order('created_at', { ascending: false }).limit(30),

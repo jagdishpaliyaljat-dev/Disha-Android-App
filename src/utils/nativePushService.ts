@@ -64,6 +64,24 @@ export async function initNativePushNotifications(options?: {
       return () => {};
     }
 
+    // Notification channel required for tray/lock-screen display on Android
+    // 8+. Both FCM send paths (send-fcm-push + smart dispatcher) post to
+    // "disha_default_channel"; without creating it here Android silently
+    // drops those notifications when the app is background/killed.
+    // visibility PRIVATE (0): lock screen shows the title, body stays hidden
+    // until the user unlocks and taps. Importance 4 = HIGH (heads-up).
+    // Channel properties are immutable after first creation on a device.
+    try {
+      await PushNotifications.createChannel({
+        id: "disha_default_channel",
+        name: "DishaPYQ Alerts",
+        description: "परीक्षा अलर्ट और महत्वपूर्ण सूचनाएँ",
+        importance: 4,
+        visibility: 0,
+        vibration: true,
+      });
+    } catch {}
+
     isInitialized = true;
 
     const regListener = await PushNotifications.addListener("registration", async (token) => {

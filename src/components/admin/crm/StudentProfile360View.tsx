@@ -39,6 +39,7 @@ import {
 import { fetchFeatureControlList } from '../../../services/admin/appConfigCenterService';
 import { triggerAdminToast } from '../../../utils/adminToast';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
+import { DirectPushStatusChip } from '../DirectPushStatusChip';
 
 const PLAN_DEFAULT_DAYS: Record<string, number> = {
   trial_weekly: 7,
@@ -168,7 +169,13 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             const notifications = prev.notifications.map((n) => {
               if (n.id !== row.id) return n;
               touched = true;
-              return { ...n, is_read: Boolean(row.is_read), read_at: row.read_at ?? n.read_at };
+              return {
+                ...n,
+                is_read: Boolean(row.is_read),
+                read_at: row.read_at ?? n.read_at,
+                push_status: row.push_status ?? n.push_status,
+                push_attempted_at: row.push_attempted_at ?? n.push_attempted_at,
+              };
             });
             return touched ? { ...prev, notifications } : prev;
           });
@@ -781,8 +788,9 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300">{n.message}</p>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-slate-400">
                       <span>भेजा: {new Date(n.created_at).toLocaleString()}</span>
+                      <DirectPushStatusChip status={n.push_status} />
                       {n.is_read && n.read_at && (
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                           देखा: {new Date(n.read_at).toLocaleString()}

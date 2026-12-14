@@ -263,6 +263,8 @@ export interface Student360Profile {
     is_read: boolean;
     read_at: string | null;
     created_at: string;
+    push_status?: string | null;
+    push_attempted_at?: string | null;
   }>;
   admin_notes: StudentAdminNote[];
   entitlement_overrides: StudentEntitlementOverride[];

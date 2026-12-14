@@ -18,6 +18,7 @@ import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { addNotification } from "../../utils/notificationsStorage";
 import { loadUserProfile } from "../../utils/userProfileStorage";
+import { DirectPushStatusChip } from "./DirectPushStatusChip";
 
 export interface SelectedActivityUser {
   user_id: string;
@@ -66,6 +67,8 @@ interface DirectNotificationItem {
   is_read: boolean;
   read_at: string | null;
   created_at: string;
+  push_status?: string | null;
+  push_attempted_at?: string | null;
 }
 
 interface AdminUserDetailDrawerProps {
@@ -206,7 +209,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
 
     supabase
       .from("user_direct_notifications")
-      .select("id, title, message, type, is_read, read_at, created_at")
+      .select("id, title, message, type, is_read, read_at, created_at, push_status, push_attempted_at")
       .eq("user_id", user.user_id)
       .order("created_at", { ascending: false })
       .limit(20)
@@ -230,7 +233,13 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
           setNotifications((prev) =>
             prev.map((n) =>
               n.id === row.id
-                ? { ...n, is_read: Boolean(row.is_read), read_at: row.read_at ?? n.read_at }
+                ? {
+                    ...n,
+                    is_read: Boolean(row.is_read),
+                    read_at: row.read_at ?? n.read_at,
+                    push_status: row.push_status ?? n.push_status,
+                    push_attempted_at: row.push_attempted_at ?? n.push_attempted_at,
+                  }
                 : n
             )
           );
@@ -254,6 +263,8 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
                     is_read: Boolean(row.is_read),
                     read_at: row.read_at ?? null,
                     created_at: row.created_at,
+                    push_status: row.push_status ?? null,
+                    push_attempted_at: row.push_attempted_at ?? null,
                   } as DirectNotificationItem,
                   ...prev,
                 ]
@@ -289,7 +300,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
           message: notifMessage.trim(),
           type: notifType,
         })
-        .select("id, title, message, type, is_read, read_at, created_at")
+        .select("id, title, message, type, is_read, read_at, created_at, push_status, push_attempted_at")
         .single();
 
       if (error) throw error;
@@ -618,7 +629,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
                           if (user && isSupabaseConfigured()) {
                             supabase
                               .from("user_direct_notifications")
-                              .select("id, title, message, type, is_read, read_at, created_at")
+                              .select("id, title, message, type, is_read, read_at, created_at, push_status, push_attempted_at")
                               .eq("user_id", user.user_id)
                               .order("created_at", { ascending: false })
                               .limit(20)
@@ -658,8 +669,9 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-600 dark:text-slate-300">{n.message}</p>
-                          <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-slate-400 pt-0.5">
                             <span>भेजा: {formatTime(n.created_at)}</span>
+                            <DirectPushStatusChip status={n.push_status} />
                             {n.is_read && n.read_at && (
                               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                                 देखा: {formatTime(n.read_at)}

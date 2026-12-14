@@ -175,14 +175,6 @@ Deno.serve(async (req: Request) => {
       return json({ success: false, error: "Admin authorization required" }, 403);
     }
 
-    if (!rawSa.trim() && (!vapidPublicKey.trim() || !vapidPrivateKey.trim())) {
-      return json({
-        success: false,
-        configured: false,
-        error: "Neither FIREBASE_SERVICE_ACCOUNT_JSON nor VAPID keys are configured",
-      });
-    }
-
     const body = await req.json().catch(() => ({}));
     const mode = String(body?.mode || "direct"); // "direct" | "broadcast"
     const targetUserId = body?.targetUserId ? String(body.targetUserId).trim() : null;
@@ -197,6 +189,28 @@ Deno.serve(async (req: Request) => {
       ? body.notificationId.trim()
       : "";
 
+    // Delivery receipt: record the push outcome on the direct row itself
+    // (service-role write) so Admin can see Sent -> Push -> Seen, including
+    // the not_configured case below which previously failed silently.
+    const recordPushStatus = async (status: string) => {
+      if (!notificationId || mode !== "direct") return;
+      try {
+        await supabaseAdmin
+          .from("user_direct_notifications")
+          .update({ push_status: status, push_attempted_at: new Date().toISOString() })
+          .eq("id", notificationId);
+      } catch {}
+    };
+
+    if (!rawSa.trim() && (!vapidPublicKey.trim() || !vapidPrivateKey.trim())) {
+      await recordPushStatus("not_configured");
+      return json({
+        success: false,
+        configured: false,
+        error: "Neither FIREBASE_SERVICE_ACCOUNT_JSON nor VAPID keys are configured",
+      });
+    }
+
     if (!title || !message) {
       return json({ success: false, error: "title and message are required" }, 400);
     }
@@ -208,6 +222,8 @@ Deno.serve(async (req: Request) => {
     let failed = 0;
     let webSent = 0;
     let webFailed = 0;
+    let androidTargets = 0;
+    let webTargets = 0;
     const staleIds: string[] = [];
 
     // 1. Android FCM Push
@@ -219,6 +235,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: tokenRows } = await query.limit(500);
+      androidTargets = tokenRows?.length || 0;
       if (tokenRows && tokenRows.length > 0) {
         const accessToken = await getGoogleAccessToken(serviceAccount);
         const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
@@ -241,7 +258,7 @@ Deno.serve(async (req: Request) => {
                 },
                 android: {
                   priority: "high",
-                  notification: { sound: "default" },
+                  notification: { sound: "default", channel_id: "disha_default_channel" },
                 },
               },
             }),
@@ -272,6 +289,7 @@ Deno.serve(async (req: Request) => {
         webQuery = webQuery.eq("user_id", targetUserId);
       }
       const { data: subRows } = await webQuery.limit(500);
+      webTargets = subRows?.length || 0;
       if (subRows && subRows.length > 0) {
         const staleWebIds: string[] = [];
         const webPayload = JSON.stringify({
@@ -307,7 +325,14 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    return json({ success: true, sent, failed, webSent, webFailed, deactivatedStale: staleIds.length });
+    const pushStatus = sent > 0 || webSent > 0
+      ? "sent"
+      : androidTargets === 0 && webTargets === 0
+        ? "no_token"
+        : "failed";
+    await recordPushStatus(pushStatus);
+
+    return json({ success: true, sent, failed, webSent, webFailed, deactivatedStale: staleIds.length, pushStatus });
   } catch (err: any) {
     console.error("[send-fcm-push] Error:", err?.message || err);
     return json({ success: false, error: "Internal server error" }, 500);
