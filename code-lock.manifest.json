@@ -558,7 +558,7 @@
     "src/components/MathText.tsx": "ebd0c0e33eb2e52f5e9b2e742e560a091cdab4905a6f42c5a5e8ca163d54547f",
     "src/components/MotionConfettiCelebration.tsx": "8039bd34f4d2c8f82418594ce49404091756c6a797f86bd40ae211f107434f80",
     "src/components/NotFoundView.tsx": "cb4ad87608b066b9452517ec4addb8a1e775605314757b42d869f3be5d9d2e1e",
-    "src/components/NotificationsPage.tsx": "b6e8ac0fcebb5a953a70a04e681f9f4ef120159c9455973400e3417fbdf0ef26",
+    "src/components/NotificationsPage.tsx": "ec34e8eae0f77f7ba96906a7338035a1bd6e665c1031c9b6f87f524d5d97e4cd",
     "src/components/OfflineIndicator.tsx": "8d9001e03d12b60ad40c257722a978fdfb2c1e811aae62148d1d3ed9b44a2523",
     "src/components/OnboardingDialog.tsx": "e01f5c85d9de3300a74844c148c2ff19520ca498e81a54e7af82c60818f78c8c",
     "src/components/OverlayErrorBoundary.tsx": "3c80dfc47722e0d0d6abd3d151c9685547480b10e80754439313d2a9d7d488be",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T19:35:19.472Z",
+  "lastSealedAt": "2026-12-14T19:37:35.953Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
