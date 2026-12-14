@@ -312,7 +312,9 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
     questions.forEach((q) => {
-      init[q.id] = q.status !== "correct";
+      // Wrong rows open by default; Correct and Skipped start collapsed
+      // (expanding every skipped row made partial attempts extremely long).
+      init[q.id] = q.status === "wrong";
     });
     return init;
   });
