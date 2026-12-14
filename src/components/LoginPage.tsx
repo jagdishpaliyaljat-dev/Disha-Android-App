@@ -625,21 +625,14 @@ export function LoginPage({
                 PYQ
               </span>
             </motion.div>
-            <motion.h1
-              variants={staggerItem}
-              className="mt-3 text-[28px] sm:text-[32px] leading-[1.15] font-extrabold tracking-tight text-slate-900 dark:text-white"
-            >
-              {headingText.includes("DISHA PYQ") ? (
-                <>
-                  Sign in to{" "}
-                  <span className="bg-gradient-to-r from-disha-purple to-disha-purple-light bg-clip-text text-transparent">
-                    DISHA PYQ
-                  </span>
-                </>
-              ) : (
-                headingText
-              )}
-            </motion.h1>
+            {!headingText.includes("DISHA PYQ") && (
+              <motion.h1
+                variants={staggerItem}
+                className="mt-3 text-[28px] sm:text-[32px] leading-[1.15] font-extrabold tracking-tight text-slate-900 dark:text-white"
+              >
+                {headingText}
+              </motion.h1>
+            )}
             <motion.p
               variants={staggerItem}
               className="text-[14px] text-slate-500 dark:text-slate-400 font-medium mt-2 leading-relaxed"
