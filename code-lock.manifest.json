@@ -1141,7 +1141,7 @@
     "tests/monetization-e2e-repair.test.ts": "aa71d0eae1a8dfc94967b1a8ec5842129cec40086e550628744fcdbd0c1fbd45",
     "tests/monetization-intelligence.test.ts": "f9e1335c54b217825084e39cf67dece989c0f895c1ee2155efb62b34b56118b3",
     "tests/monetization-system.test.ts": "def6726e63dfc4f8bfed2b33855eeeab56cbd98fb3c418cb56874fa2c084fe11",
-    "tests/motion-performance.test.ts": "aa3c6210ced900b4013845fe307df2b1a63fabf4854c3e9891aaa8f0e064fa19",
+    "tests/motion-performance.test.ts": "fc0024b92e65dcdb9e664622e3376495bb11bf0dbc8d8effb542d2fd0f376ee8",
     "tests/native-stability.test.tsx": "a58e318d7d5ae1209d7b455febcbc84bad33e408d4a78129a520df4e92cdf3b0",
     "tests/navigation-performance-audit.test.ts": "7d639a9fce6ce90aa54be8f3cf3718b175073cacadb2360d240d8b6368a6c4d2",
     "tests/offline-and-backup.test.tsx": "d91488ff3706be9f8c2d84a69e7a0be7f815f80330cafb4df23a2c4d922bb8a7",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T15:17:01.723Z",
+  "lastSealedAt": "2026-12-14T15:19:15.263Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
