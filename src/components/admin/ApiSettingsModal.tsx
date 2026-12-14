@@ -88,7 +88,7 @@ const PROVIDER_INFO: Record<AIProvider, {
     defaultName: "OpenRouter Universal Key",
     docsUrl: "https://openrouter.ai/keys",
     docsLabel: "Get OpenRouter API Key",
-    badgeColor: "bg-[#EDE9FE] text-[#5B32BF] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD] border-[#DDD6FE] dark:border-[#5B32BF]",
+    badgeColor: "bg-disha-purple/10 text-disha-purple-deep dark:bg-disha-purple-deep/60 dark:text-disha-purple-light border-disha-purple/20 dark:border-disha-purple-deep",
   },
 };
 

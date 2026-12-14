@@ -74,7 +74,7 @@ const PROVIDER_METADATA: Record<AIProvider, {
   },
   openrouter: {
     name: "OpenRouter",
-    badgeClass: "bg-[#EDE9FE] text-[#5B32BF] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD] border-[#DDD6FE] dark:border-[#5B32BF]",
+    badgeClass: "bg-disha-purple/10 text-disha-purple-deep dark:bg-disha-purple-deep/60 dark:text-disha-purple-light border-disha-purple/20 dark:border-disha-purple-deep",
     icon: Globe,
     tagline: "DeepSeek, Llama & Universal Gateway",
   },
@@ -486,13 +486,13 @@ export const AIApiManagementSection: React.FC = () => {
       )}
 
       {/* 1. Minimalist Header */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
               AI Rotation Pool
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 text-[10px] font-black">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 text-[10px] font-black">
               {configs.length} Keys
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">
@@ -513,9 +513,9 @@ export const AIApiManagementSection: React.FC = () => {
               setTimeout(() => setToastMessage(null), 3000);
             }}
             disabled={loading}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-disha-purple" : ""}`} />
             <span>Sync</span>
           </button>
           <button
@@ -524,7 +524,7 @@ export const AIApiManagementSection: React.FC = () => {
               setEditingConfig(null);
               setShowModal(true);
             }}
-            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
+            className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Key</span>
@@ -533,9 +533,9 @@ export const AIApiManagementSection: React.FC = () => {
       </div>
 
       {/* Rotation Policy Selector */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <Layers className="w-4.5 h-4.5" />
           </div>
           <div>
@@ -546,7 +546,7 @@ export const AIApiManagementSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:inline-flex p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
+        <div className="grid grid-cols-2 sm:inline-flex p-1 bg-slate-100 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600">
           {[
             { id: "priority_failover", label: "Failover" },
             { id: "round_robin", label: "Round Robin" }
@@ -556,7 +556,7 @@ export const AIApiManagementSection: React.FC = () => {
               onClick={() => handleSetPolicy(tab.id as any)}
               className={`px-4 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-ui ${
                 rotationPolicy === tab.id
-                  ? "bg-white text-[#7045D8] shadow-sm"
+                  ? "bg-white text-disha-purple shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
@@ -569,10 +569,10 @@ export const AIApiManagementSection: React.FC = () => {
       {/* System Status Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Keys in Pool", value: configs.length, icon: Key, color: "text-[#7045D8]", bg: "bg-[#F5F0FF]" },
+          { label: "Keys in Pool", value: configs.length, icon: Key, color: "text-disha-purple", bg: "bg-disha-purple/10" },
           { label: "Healthy", value: configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
           { label: "Cooldown", value: configs.filter(c => c.status === "rate_limited" || c.status === "temporarily_unavailable" || c.status === "quota_exhausted").length, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
-          { label: "Pool Uptime", value: `${configs.length > 0 ? Math.round((configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length / configs.length) * 100) : 0}%`, icon: Activity, color: "text-[#7045D8]", bg: "bg-[#F5F0FF]" },
+          { label: "Pool Uptime", value: `${configs.length > 0 ? Math.round((configs.filter(c => c.enabled && (c.status === "available" || !c.status)).length / configs.length) * 100) : 0}%`, icon: Activity, color: "text-disha-purple", bg: "bg-disha-purple/10" },
         ].map((card, i) => (
           <div key={i} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
@@ -593,7 +593,7 @@ export const AIApiManagementSection: React.FC = () => {
         <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[10px] font-medium text-slate-500">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#7045D8]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-disha-purple" />
               <span>Database Instance: <span className="font-bold text-slate-700">{(() => { try { return new URL(SUPABASE_URL).hostname.split(".")[0]; } catch { return "Supabase"; } })()}</span></span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -604,7 +604,7 @@ export const AIApiManagementSection: React.FC = () => {
 
           <button
             onClick={() => setShowFailoverLog(!showFailoverLog)}
-            className="flex items-center gap-1 text-[#7045D8] hover:text-[#5B32BF] font-bold uppercase tracking-wider transition-colors"
+            className="flex items-center gap-1 text-disha-purple hover:text-disha-purple-deep font-bold uppercase tracking-wider transition-colors"
           >
             <History className="w-3.5 h-3.5" />
             <span>{showFailoverLog ? "Hide Logic Logs" : "View Logic Logs"}</span>
@@ -681,7 +681,7 @@ export const AIApiManagementSection: React.FC = () => {
       </div>
 
       {/* Shared Platform Key Announcement */}
-      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-[#7045D8]/10 to-[#7045D8]/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-disha-purple/10 to-disha-purple/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
             <Globe className="w-5 h-5" />

@@ -570,7 +570,7 @@ export function LoginPage({
       : "Sign In";
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 overflow-y-auto overflow-x-hidden selection:bg-[#7045D8] selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto overflow-x-hidden selection:bg-disha-purple selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
       {/* Subtle institutional radial wash */}
       <div
         aria-hidden="true"
@@ -581,7 +581,7 @@ export function LoginPage({
         aria-hidden="true"
         animate={{ y: [0, -16, 0], x: [0, 10, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none fixed -top-28 -left-24 w-64 h-64 rounded-full bg-[#7045D8]/10 dark:bg-[#A78BFA]/10 blur-3xl"
+        className="pointer-events-none fixed -top-28 -left-24 w-64 h-64 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/10 blur-3xl"
       />
       <motion.div
         aria-hidden="true"
@@ -599,7 +599,7 @@ export function LoginPage({
               onClick={onClose}
               disabled={isLoading}
               whileTap={{ scale: 0.95 }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs cursor-pointer text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <span>Skip</span>
               <X className="w-3.5 h-3.5" />
@@ -618,7 +618,7 @@ export function LoginPage({
           >
             <motion.div
               variants={staggerItem}
-              className="mb-3 p-1.5 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] shadow-xs overflow-hidden"
+              className="mb-3 p-1.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-xs overflow-hidden"
             >
               <motion.div animate={{ y: [0, -3, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
                 <AppLogo size="lg" variant="icon" showText={false} />
@@ -628,7 +628,7 @@ export function LoginPage({
               <span className="text-xs font-extrabold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400">
                 DISHA
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#7045D8] text-white text-[10px] font-black tracking-wider uppercase">
+              <span className="px-2 py-0.5 rounded-md bg-disha-purple text-white text-[10px] font-black tracking-wider uppercase">
                 PYQ
               </span>
             </motion.div>
@@ -651,14 +651,14 @@ export function LoginPage({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200/90 dark:border-[#31275E] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/90 dark:border-ink-600 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)] p-5 sm:p-6 space-y-4"
           >
             {/* Mode Switcher */}
             {authMode === "signin" || authMode === "signup" ? (
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600"
               >
                 <motion.button
                   type="button"
@@ -667,7 +667,7 @@ export function LoginPage({
                   disabled={isLoading}
                   onClick={() => switchMode("signin")}
                   whileTap={{ scale: 0.97 }}
-                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     authMode === "signin"
                       ? "text-slate-900 dark:text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -677,7 +677,7 @@ export function LoginPage({
                     <motion.span
                       layoutId="login-mode-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#241D48] shadow-2xs"
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-ink-700 shadow-2xs"
                     />
                   )}
                   <span className="relative z-10">Sign In</span>
@@ -689,7 +689,7 @@ export function LoginPage({
                   disabled={isLoading}
                   onClick={() => switchMode("signup")}
                   whileTap={{ scale: 0.97 }}
-                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     authMode === "signup"
                       ? "text-slate-900 dark:text-white"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -699,7 +699,7 @@ export function LoginPage({
                     <motion.span
                       layoutId="login-mode-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#241D48] shadow-2xs"
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-ink-700 shadow-2xs"
                     />
                   )}
                   <span className="relative z-10">Create Account</span>
@@ -710,7 +710,7 @@ export function LoginPage({
                 type="button"
                 disabled={isLoading}
                 onClick={() => switchMode("signin")}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-md"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-md"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
@@ -749,7 +749,7 @@ export function LoginPage({
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your full name"
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </motion.div>
@@ -782,7 +782,7 @@ export function LoginPage({
                       }}
                       placeholder={authMode === "reset" ? "student@example.com" : "10-digit mobile or email"}
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </motion.div>
@@ -815,7 +815,7 @@ export function LoginPage({
                         onChange={(e) => setSecondaryContact(e.target.value)}
                         placeholder={isPhonePrimary ? "student@example.com (optional)" : "10-digit mobile (optional)"}
                         disabled={isLoading}
-                        className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                        className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-all disabled:opacity-60"
                       />
                     </div>
                   </motion.div>
@@ -836,7 +836,7 @@ export function LoginPage({
                         type="button"
                         disabled={isLoading}
                         onClick={() => switchMode("reset")}
-                        className="min-h-[44px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-sm"
+                        className="min-h-[44px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
                       >
                         Forgot password?
                       </button>
@@ -857,7 +857,7 @@ export function LoginPage({
                       }}
                       placeholder="Minimum 6 characters"
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-slate-50/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-all disabled:opacity-60"
                     />
                     <button
                       type="button"
@@ -899,7 +899,7 @@ export function LoginPage({
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter your new password"
                       disabled={isLoading}
-                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20 transition-all disabled:opacity-60"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </motion.div>
@@ -909,7 +909,7 @@ export function LoginPage({
                 type="submit"
                 disabled={isLoading}
                 whileTap={{ scale: 0.98 }}
-                className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-sm shadow-sm shadow-[#7045D8]/25 transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-sm shadow-sm shadow-disha-purple/25 transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {activeAction === "email" ? (
@@ -976,9 +976,9 @@ export function LoginPage({
                 onClick={handleContinueAsGuest}
                 disabled={isLoading}
                 whileTap={{ scale: 0.98 }}
-                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-[#1B1536] hover:bg-white dark:hover:bg-[#241D48] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#31275E] transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white/80 dark:bg-ink-800 hover:bg-white dark:hover:bg-ink-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-ink-600 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                <UserCheck className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <UserCheck className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span>Continue as Guest</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </motion.button>
@@ -996,7 +996,7 @@ export function LoginPage({
                 onClick={() => {
                   window.location.href = "/terms-of-service";
                 }}
-                className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
+                className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
               >
                 Terms of Service
               </button>{" "}
@@ -1006,7 +1006,7 @@ export function LoginPage({
                 onClick={() => {
                   window.location.href = "/privacy-policy";
                 }}
-                className="text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
+                className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
               >
                 Privacy Policy
               </button>

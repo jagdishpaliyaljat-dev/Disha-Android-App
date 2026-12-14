@@ -3,12 +3,6 @@ import fs from "fs";
 import path from "path";
 
 const ROOT = path.resolve(__dirname, "..");
-const MANIFEST = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "code-lock.manifest.json"), "utf8")
-);
-const FROZEN = new Set<string>(
-  Object.values(MANIFEST.lockedGroups ?? {}).flatMap((group: any) => group.files ?? [])
-);
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -27,11 +21,9 @@ const BRAND_HEX =
 const STONE = /\bstone-\d{2,3}\b/;
 
 describe("UI design tokens (Phase 2)", () => {
-  const files = walk(path.join(ROOT, "src")).filter(
-    (file) => !FROZEN.has(path.relative(ROOT, file))
-  );
+  const files = walk(path.join(ROOT, "src"));
 
-  it("keeps brand colours on @theme tokens outside frozen groups", () => {
+  it("keeps brand colours on @theme tokens everywhere, frozen groups included", () => {
     const offenders = files.filter((file) =>
       BRAND_HEX.test(fs.readFileSync(file, "utf8"))
     );

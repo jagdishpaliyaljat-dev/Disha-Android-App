@@ -28,15 +28,8 @@ export const FloatingAIAssistant: React.FC<FloatingAIAssistantProps> = ({ onOpen
         }}
         aria-label="Open Disha AI Companion"
         title="Disha AI Companion — 24x7 Rajasthan Exam AI Mentor"
-        className="relative min-h-[44px] flex items-center gap-2 pl-2 pr-3.5 py-1.5 bg-gradient-to-r from-[#7045D8] via-[#6339CA] to-[#4F29AC] hover:from-[#7C3AED] hover:to-[#5B32BF] text-white font-bold rounded-full shadow-[0_8px_24px_rgba(112,69,216,0.38)] hover:shadow-[0_12px_28px_rgba(112,69,216,0.5)] transition-shadow duration-300 cursor-pointer border border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C084FC]"
+        className="relative min-h-[44px] flex items-center gap-2 pl-2 pr-3.5 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-bold rounded-full shadow-sm transition-colors duration-300 cursor-pointer border border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple-light"
       >
-        {/* Ambient Glow Halo — static (was an infinite pulse + blur, always
-            compositing while this always-visible button is mounted) */}
-        <span
-          className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-400/25 via-purple-500/25 to-sky-400/25 opacity-75 pointer-events-none"
-          aria-hidden="true"
-        />
-
         {/* Next-Gen Disha AI Emblem Container */}
         <div className="relative w-7 h-7 rounded-full bg-white/20 border border-white/35 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
           <DishaAIIcon size={18} glow />

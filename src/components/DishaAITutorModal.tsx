@@ -790,19 +790,19 @@ ${stepsMarkdown}
       initial={{ opacity: 0, y: 14, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[250] bg-[#F8FAFC] dark:bg-stone-950 flex flex-col w-full h-full overflow-hidden"
+      className="fixed inset-0 z-[250] bg-slate-50 dark:bg-ink-900 flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-[#F8FAFC] dark:bg-stone-950 md:border-x md:border-slate-200/80 dark:md:border-stone-800">
+      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-ink-900 md:border-x md:border-slate-200/80 dark:md:border-ink-600">
         {/* Header */}
-        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-[#7045D8] text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-[#A78BFA]/30 relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-1 bg-[#A78BFA]" />
+        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-disha-purple text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-disha-purple-light/30 relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-disha-purple-light" />
           
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-[#A78BFA]/40 flex items-center justify-center text-white shadow-xs">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-disha-purple-light/40 flex items-center justify-center text-white shadow-xs">
                 <DishaAIIcon size={22} glow />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#7045D8] rounded-full animate-pulse" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-disha-purple rounded-full animate-pulse" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -861,35 +861,35 @@ ${stepsMarkdown}
         </div>
 
         {/* Chat Message Area */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-stone-950/95">
+        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-ink-900/95">
           {messages.length === 0 ? (
             <div className="py-3 space-y-4 animate-in fade-in duration-300">
               {/* Live Personalized Student Data Dashboard Card */}
-              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-stone-900 border border-slate-200 dark:border-stone-800 shadow-2xs space-y-3">
+              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA] font-semibold text-xs">
-                    <Sparkles className="w-4 h-4 text-[#7045D8] dark:text-[#E5B869]" />
+                  <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light font-semibold text-xs">
+                    <Sparkles className="w-4 h-4 text-disha-purple dark:text-amber-300" />
                     <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/12 dark:bg-[#A78BFA]/20 text-[#7045D8] dark:text-[#E5B869] text-[10.5px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20 text-disha-purple dark:text-amber-300 text-[10.5px] font-semibold">
                     Personalized AI
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
-                    <p className="text-sm font-semibold text-[#7045D8] dark:text-[#A78BFA] mt-0.5">
+                    <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Last Test</p>
                     <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
@@ -897,9 +897,9 @@ ${stepsMarkdown}
                         : "No Tests Yet"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-stone-950 border border-slate-200/80 dark:border-stone-800">
+                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
-                    <p className="text-xs font-semibold text-amber-600 dark:text-[#E5B869] mt-0.5 truncate">
+                    <p className="text-xs font-semibold text-amber-600 dark:text-amber-300 mt-0.5 truncate">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
                         : "No Data Yet"}
@@ -917,9 +917,9 @@ ${stepsMarkdown}
                   <button
                     type="button"
                     onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
-                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/12 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Target className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -932,7 +932,7 @@ ${stepsMarkdown}
                           : "Full breakdown of your practice data"}
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
                   </button>
 
                   <button
@@ -944,7 +944,7 @@ ${stepsMarkdown}
                           : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <ClipboardCheck className="w-4.5 h-4.5" />
@@ -959,7 +959,7 @@ ${stepsMarkdown}
                           : "Test score & accuracy improvement tips"}
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
                   </button>
 
                   <button
@@ -969,9 +969,9 @@ ${stepsMarkdown}
                         `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-[#E5B869] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                       <TrendingUp className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -984,7 +984,7 @@ ${stepsMarkdown}
                           : "1/3 Negative Marking & Option E Strategy"}
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
                   </button>
 
                   <button
@@ -994,7 +994,7 @@ ${stepsMarkdown}
                         `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-stone-900 hover:bg-slate-50 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 rounded-[20px] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-9 h-9 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
                       <Calendar className="w-4.5 h-4.5" />
@@ -1007,7 +1007,7 @@ ${stepsMarkdown}
                         Daily study schedule for {liveSummary.targetExam}
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
                   </button>
                 </div>
               </div>
@@ -1028,7 +1028,7 @@ ${stepsMarkdown}
                             `मेरा "${topic.name}" टॉपिक कमज़ोर है (सटीकता ${topic.accuracy}%, ${topic.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
                           )
                         }
-                        className="px-3 py-1.5 rounded-full bg-[#7045D8]/10 hover:bg-[#7045D8]/20 dark:bg-stone-800 dark:hover:bg-[#2D235C] border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-xs font-medium text-[#5B32BF] dark:text-[#E9D5FF] cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-full bg-disha-purple/10 hover:bg-disha-purple/20 dark:bg-ink-700 dark:hover:bg-ink-600 border border-disha-purple/25 dark:border-disha-purple-light/30 text-xs font-medium text-disha-purple-deep dark:text-purple-200 cursor-pointer transition-colors"
                       >
                         📌 {topic.name} ({topic.accuracy}%)
                       </button>
@@ -1049,8 +1049,8 @@ ${stepsMarkdown}
                 <div
                   className={`max-w-[88%] rounded-3xl p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed shadow-xs ${
                     msg.role === "user"
-                      ? "bg-[#7045D8] text-white rounded-br-xs border border-[#A78BFA]/30"
-                      : "bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
+                      ? "bg-disha-purple text-white rounded-br-xs border border-disha-purple-light/30"
+                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
                   }`}
                 >
                   {msg.role === "assistant" ? (
@@ -1059,7 +1059,7 @@ ${stepsMarkdown}
 
                       {/* Action Button inside Assistant Bubble if needed */}
                       {msg.suggestedAction && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-stone-800 mt-2">
+                        <div className="pt-2 border-t border-slate-200 dark:border-ink-600 mt-2">
                           <button
                             onClick={() => {
                               triggerHaptic("light");
@@ -1080,7 +1080,7 @@ ${stepsMarkdown}
                                 onClose();
                               }
                             }}
-                            className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-medium rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-[#A78BFA]/30"
+                            className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-medium rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-disha-purple-light/30"
                           >
                             <span>{msg.suggestedAction.label}</span>
                             <ArrowRight className="w-3 h-3 text-amber-500" />
@@ -1089,13 +1089,13 @@ ${stepsMarkdown}
                       )}
 
                       {/* Audio Read-Aloud & Copy Buttons */}
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-stone-800/60 text-[11.5px] text-slate-400">
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-ink-600/60 text-[11.5px] text-slate-400">
                         <span>{msg.timestamp}</span>
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-stone-800 text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
                             title="Copy answer"
                           >
                             {copiedId === msg.id ? (
@@ -1113,8 +1113,8 @@ ${stepsMarkdown}
                           <button
                             type="button"
                             onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#F8FAFC] dark:hover:bg-stone-800 transition-colors cursor-pointer ${
-                              speakingId === msg.id ? "text-[#7045D8] dark:text-[#A78BFA] font-semibold" : "text-slate-500 dark:text-slate-200"
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer ${
+                              speakingId === msg.id ? "text-disha-purple dark:text-disha-purple-light font-semibold" : "text-slate-500 dark:text-slate-200"
                             }`}
                           >
                             {speakingId === msg.id ? (
@@ -1152,10 +1152,10 @@ ${stepsMarkdown}
               transition={{ duration: 0.18 }}
               className="flex items-start gap-2.5"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#A78BFA]/15 border border-[#A78BFA]/30 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-disha-purple-light/15 border border-disha-purple-light/30 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4 text-amber-500 animate-pulse" />
               </div>
-              <div className="p-3.5 bg-white dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
+              <div className="p-3.5 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
                 <div className="flex items-center gap-2 text-[13.5px] font-semibold text-amber-500">
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
                     {[0, 1, 2].map((dot) => (
@@ -1169,7 +1169,7 @@ ${stepsMarkdown}
                   </span>
                   <span>Disha AI is preparing your answer...</span>
                 </div>
-                <p className="text-[12px] text-[#6F768A] dark:text-[#9AA2B8]">
+                <p className="text-[12px] text-slate-500 dark:text-slate-400">
                   Analyzing exam facts &amp; concepts...
                 </p>
               </div>
@@ -1180,7 +1180,7 @@ ${stepsMarkdown}
         </div>
 
         {/* Bottom Input Box with Quick Mode Pills */}
-        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-stone-900 border-t border-slate-200 dark:border-stone-800 shrink-0 space-y-2">
+        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 space-y-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {QUICK_MODE_PILLS.map((pill, idx) => (
               <button
@@ -1188,7 +1188,7 @@ ${stepsMarkdown}
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSendMessage(pill.prompt)}
-                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#7045D8]/12 dark:bg-stone-800 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
+                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-disha-purple/12 dark:bg-ink-700 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
               >
                 {pill.label}
               </button>
@@ -1206,10 +1206,10 @@ ${stepsMarkdown}
               onClick={toggleSpeechRecognition}
               aria-label={isListening ? "Stop Microphone" : "Voice Input"}
               title={isListening ? "Stop Microphone" : "Voice Input"}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 isListening
                   ? "bg-rose-600 text-white border-rose-700 animate-pulse"
-                  : "bg-slate-100 dark:bg-stone-800 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-stone-800 hover:bg-slate-200 dark:hover:bg-stone-800"
+                  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700"
               }`}
             >
               {isListening ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />}
@@ -1221,7 +1221,7 @@ ${stepsMarkdown}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
-              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-[#A78BFA] transition-ui"
+              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-disha-purple-light transition-ui"
             />
 
             {isLoading ? (
@@ -1239,7 +1239,7 @@ ${stepsMarkdown}
                 type="submit"
                 disabled={!inputText.trim() || isLoading}
                 aria-label="Send message"
-                className="w-11 h-11 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <Send className="w-4.5 h-4.5" />
               </button>

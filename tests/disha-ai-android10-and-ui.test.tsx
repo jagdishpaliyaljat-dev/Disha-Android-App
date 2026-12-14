@@ -160,7 +160,8 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
     const gatewaySrc = fs.readFileSync(path.join(REPO_ROOT, 'supabase/functions/ai-gateway/index.ts'), 'utf8');
     expect(gatewaySrc).toContain('thinkingBudget: 0');
     expect(gatewaySrc).toContain('AbortSignal.timeout');
-    expect(gatewaySrc).toContain('Promise.all');
+    expect(gatewaySrc).toContain('withSoftTimeout');
+    expect(gatewaySrc).toContain('Promise.race');
     expect(gatewaySrc).toContain('text/event-stream');
     expect(gatewaySrc).toContain('advance_ai_round_robin');
     expect(gatewaySrc).toContain('consume_feature_quota');

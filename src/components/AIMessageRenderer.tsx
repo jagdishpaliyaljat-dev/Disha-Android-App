@@ -97,7 +97,7 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
             const isBlock = codeClass || (typeof children === "string" && children.includes("\n"));
             if (!isBlock) {
               return (
-                <code className="px-1.5 py-0.5 rounded-md bg-violet-50 dark:bg-slate-800 text-[#7045D8] dark:text-[#A78BFA] font-mono text-[12px] sm:text-[13.5px] font-semibold border border-violet-100 dark:border-violet-900/40 dark:border-slate-700" {...props}>
+                <code className="px-1.5 py-0.5 rounded-md bg-violet-50 dark:bg-slate-800 text-disha-purple dark:text-disha-purple-light font-mono text-[12px] sm:text-[13.5px] font-semibold border border-violet-100 dark:border-violet-900/40 dark:border-slate-700" {...props}>
                   {children}
                 </code>
               );
@@ -152,7 +152,7 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline underline-offset-2 hover:text-[#5B32BF] dark:hover:text-[#A78BFA]"
+              className="text-disha-purple dark:text-disha-purple-light font-bold underline underline-offset-2 hover:text-disha-purple-deep dark:hover:text-disha-purple-light"
               {...props}
             >
               {children}
