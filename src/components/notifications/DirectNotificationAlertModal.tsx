@@ -234,7 +234,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               e.stopPropagation();
               void handlePrimary();
             }}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-[15px] font-black text-white shadow-lg shadow-disha-purple/25 transition-all hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-[15px] font-black text-white shadow-lg shadow-disha-purple/25 transition-ui hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
           >
             {notification.actionType === 'open_link' && notification.actionData?.url ? (
               <ExternalLink className="h-4.5 w-4.5" />

@@ -728,7 +728,7 @@
     "src/components/news/GfmMarkdown.tsx": "67c37e2a13d889d30cf80cd0b4b3ddb5fe69969d962ac6e75234033195bd24ab",
     "src/components/news/NewsPage.tsx": "e4394933a7ff044008045fab9a064e18b64ae92d7a1d9ec4529358cd1193eb9b",
     "src/components/news/RawHtmlArticleViewer.tsx": "4b16c4d5ec44bed174726193b7fe1bb21f0289ab9e2e3d6c11e8e9f15c284776",
-    "src/components/notifications/DirectNotificationAlertModal.tsx": "72ebe1708bee1ce8307c0f7dd7af8b7972807cc86d92e15e9d807d5d8ca5d061",
+    "src/components/notifications/DirectNotificationAlertModal.tsx": "987799a5c6e7fc49942af7e93eb60096032f7ed56c88b098e7a1f0379af41e70",
     "src/components/notifications/HomeBroadcastBanner.tsx": "ef5c9fce8102846e00412597c8bd2599f9f5bbce3b94581d895b864630eb3bd0",
     "src/components/payment/CheckoutBridgeView.tsx": "9d5e58bb0140455b46da76ae6ba8d10dd8a698506189c5fc1d1284449b5c6e0a",
     "src/components/payment/FeatureAccessDeniedCard.tsx": "e3d70a95363323b0f0c2a636a4782b11f2083f3e4e6a25b81dfd05178024b297",
@@ -1224,7 +1224,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T10:35:56.018Z",
+  "lastSealedAt": "2026-12-14T10:43:35.542Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
