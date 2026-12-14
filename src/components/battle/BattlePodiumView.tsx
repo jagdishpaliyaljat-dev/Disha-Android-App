@@ -3,12 +3,10 @@ import confetti from "canvas-confetti";
 import {
   Trophy,
   Crown,
-  Medal,
   RotateCcw,
   Home,
   Share2,
   Flame,
-  Clock,
   CheckCircle2,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -24,6 +22,12 @@ interface BattlePodiumViewProps {
   onRematch: () => void;
   onExit: () => void;
 }
+
+const RANK_CHIP = [
+  "bg-amber-400 text-slate-900",
+  "bg-slate-300 text-slate-800",
+  "bg-amber-700 text-white",
+];
 
 export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   players,
@@ -42,7 +46,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
     playVictoryFanfare();
     triggerHaptic("success");
 
-    // Confetti cannon blast
+    // Confetti cannon blast — brand palette only
     try {
       confetti({
         particleCount: 80,
@@ -94,279 +98,189 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   const first = rankedPlayers[0];
   const second = rankedPlayers[1];
   const third = rankedPlayers[2];
+  const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId);
+  const myRank = rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
+  const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / totalQuestions) * 100);
+
+  const podiumBar = (
+    player: BattlePlayer,
+    rank: number,
+    label: string,
+    barClass: string,
+    heightClass: string,
+    delay: number
+  ) => (
+    <div className="flex flex-col items-center flex-1 min-w-0">
+      <div className="relative">
+        <BattleAvatar avatar={player.avatar} name={player.name} size={rank === 1 ? "xl" : "lg"} />
+        <span
+          className={`absolute -bottom-1 -right-1 text-[11px] font-bold rounded-full w-6 h-6 flex items-center justify-center border-2 border-white dark:border-ink-900 ${RANK_CHIP[rank - 1]}`}
+        >
+          {rank}
+        </span>
+      </div>
+      <span className="text-xs font-bold truncate w-full text-center mt-2">{player.name}</span>
+      <span className="text-[11px] font-medium text-slate-400 tabular-nums">{player.score} pts</span>
+      <motion.div
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 1 }}
+        transition={{ delay, type: "spring", stiffness: 180, damping: 24 }}
+        style={{ transformOrigin: "bottom" }}
+        className={`w-full ${heightClass} rounded-t-[20px] mt-2.5 flex items-start justify-center pt-3 ${barClass}`}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-wider text-center px-1">{label}</span>
+      </motion.div>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-ink-800 text-white pt-7 pb-6 px-4 text-center shadow-lg shadow-disha-purple/25 relative overflow-hidden rounded-b-[28px]">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-56 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-16 -right-8 w-44 h-44 bg-white/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-
+    <div className="flex flex-col h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
+      {/* Flat header */}
+      <header className="px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-center border-b border-slate-200/70 dark:border-ink-600">
         <motion.div
           variants={popIn}
           initial="hidden"
           animate="show"
-          className="relative inline-flex items-center justify-center p-3.5 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-amber-500 text-slate-950 shadow-[0_4px_20px_rgba(245,158,11,0.5)] mb-2 ring-2 ring-amber-200/50"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 mb-2.5"
         >
-          <Trophy className="w-8 h-8" />
+          <Trophy className="w-6 h-6" />
         </motion.div>
-        <h2 className="text-xl sm:text-2xl font-extrabold tracking-wide drop-shadow-xs">
-          Battle Concluded!
-        </h2>
-        <p className="text-xs text-amber-200/95 mt-1 max-w-xs mx-auto font-medium">
+        <h2 className="text-xl font-bold tracking-tight">Battle Concluded!</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
           {isMeWinner
-            ? "Outstanding Victory! You are the Champion of this battle!"
+            ? "Outstanding victory — you won this battle."
             : `Winner: ${winner?.name || "Player"} (${winner?.score || 0} pts)`}
         </p>
-      </div>
+      </header>
 
-      <div className="p-4 space-y-4 flex-1">
-        {/* 3D Royal Podium Display */}
-        <motion.div
+      <div className="px-5 py-5 space-y-6 flex-1 max-w-lg mx-auto w-full">
+        {/* Flat podium — solid bars, no gradients */}
+        {(first || second || third) && (
+          <motion.section variants={fadeUp} initial="hidden" animate="show" aria-label="Podium">
+            {first && (
+              <div className="flex justify-center mb-1">
+                <Crown className="w-6 h-6 text-amber-500 fill-amber-400" aria-hidden="true" />
+              </div>
+            )}
+            <div className="flex items-end justify-center gap-2">
+              {second
+                ? podiumBar(second, 2, "2nd Place", "bg-slate-200 dark:bg-ink-700 text-slate-500 dark:text-slate-400", "h-20", 0.3)
+                : <div className="flex-1" aria-hidden="true" />}
+              {first
+                ? podiumBar(first, 1, "Champion 1st", "bg-amber-400 text-amber-950", "h-28", 0.15)
+                : <div className="flex-1" aria-hidden="true" />}
+              {third
+                ? podiumBar(third, 3, "3rd Place", "bg-amber-600 text-amber-50", "h-16", 0.45)
+                : <div className="flex-1" aria-hidden="true" />}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Your performance — flat divided stats */}
+        <motion.section
           variants={fadeUp}
           initial="hidden"
           animate="show"
-          className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 dark:border-ink-600"
+          className="border-y border-slate-200/70 dark:border-ink-600 py-4"
+          aria-label="Your performance"
         >
-          <div className="flex items-end justify-center gap-2 pt-8 pb-1">
-            {/* 2nd Place */}
-            {second && (
-              <div className="flex flex-col items-center flex-1 max-w-[100px]">
-                <div className="relative mb-1">
-                  <BattleAvatar avatar={second.avatar} name={second.name} size="lg" />
-                  <span className="absolute -top-1 -right-1 bg-slate-300 text-slate-800 text-[11px] font-extrabold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow">
-                    2
-                  </span>
-                </div>
-                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate w-full text-center">
-                  {second.name}
-                </span>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {second.score} pts
-                </span>
-                <motion.div
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ delay: 0.25, type: "spring", stiffness: 180, damping: 22 }}
-                  style={{ transformOrigin: "bottom" }}
-                  className="w-full bg-gradient-to-t from-slate-400 to-slate-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner origin-bottom"
-                >
-                  <Medal className="w-6 h-6 text-slate-500" aria-hidden="true" />
-                  <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
-                    2nd Place
-                  </span>
-                </motion.div>
-              </div>
-            )}
-
-            {/* 1st Place (Center, Champion) */}
-            {first && (
-              <div className="flex flex-col items-center flex-1 max-w-[125px]">
-                <div className="relative mb-1">
-                  <motion.div
-                    animate={{ y: [0, -6, 0], rotate: [0, -4, 4, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-7 left-1/2 -translate-x-1/2 text-amber-500"
-                  >
-                    <Crown className="w-7 h-7 fill-amber-400 drop-shadow" />
-                  </motion.div>
-                  <div className="p-1 rounded-full bg-amber-100 border-2 border-amber-400 inline-block shadow-md ring-2 ring-amber-300/50">
-                    <BattleAvatar avatar={first.avatar} name={first.name} size="xl" showBadge />
-                  </div>
-                  <span className="absolute -bottom-1 -right-1 bg-amber-400 text-slate-900 text-xs font-black rounded-full w-6 h-6 flex items-center justify-center border-2 border-white shadow">
-                    1
-                  </span>
-                </div>
-                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate w-full text-center mt-1">
-                  {first.name}
-                </span>
-                <span className="text-xs font-black text-disha-purple dark:text-amber-400">
-                  {first.score} pts
-                </span>
-                <motion.div
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ delay: 0.45, type: "spring", stiffness: 180, damping: 22 }}
-                  style={{ transformOrigin: "bottom" }}
-                  className="w-full bg-gradient-to-t from-amber-500 via-amber-400 to-amber-300 h-28 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-200 shadow-md origin-bottom"
-                >
-                  <Crown className="w-7 h-7 text-amber-600 drop-shadow" aria-hidden="true" />
-                  <span className="text-[11px] font-black text-amber-950 uppercase tracking-wider">
-                    Champion 1st
-                  </span>
-                </motion.div>
-              </div>
-            )}
-
-            {/* 3rd Place */}
-            {third && (
-              <div className="flex flex-col items-center flex-1 max-w-[100px]">
-                <div className="relative mb-1">
-                  <BattleAvatar avatar={third.avatar} name={third.name} size="lg" />
-                  <span className="absolute -top-1 -right-1 bg-amber-700 text-white text-[11px] font-extrabold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow">
-                    3
-                  </span>
-                </div>
-                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate w-full text-center">
-                  {third.name}
-                </span>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {third.score} pts
-                </span>
-                <motion.div
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ delay: 0.15, type: "spring", stiffness: 180, damping: 22 }}
-                  style={{ transformOrigin: "bottom" }}
-                  className="w-full bg-gradient-to-t from-amber-800 to-amber-600 h-16 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-amber-400 shadow-inner origin-bottom"
-                >
-                  <Medal className="w-6 h-6 text-amber-700" aria-hidden="true" />
-                  <span className="text-[11px] font-extrabold text-amber-100 uppercase tracking-wider">
-                    3rd Place
-                  </span>
-                </motion.div>
-              </div>
-            )}
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Your Performance
+            </h3>
+            <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2.5 py-1 rounded-full tabular-nums">
+              Rank #{myRank} / {rankedPlayers.length}
+            </span>
           </div>
-        </motion.div>
+          <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600 text-center">
+            <div className="px-2">
+              <p className="text-lg font-bold font-mono tabular-nums">{myPlayer?.score || 0}</p>
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Total Score</p>
+            </div>
+            <div className="px-2">
+              <p className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                {myPlayer?.correctCount || 0}/{totalQuestions}
+              </p>
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
+                Correct ({myAccuracy}%)
+              </p>
+            </div>
+            <div className="px-2">
+              <p className="text-lg font-bold font-mono tabular-nums text-orange-500 flex items-center justify-center gap-1">
+                <Flame className="w-4 h-4 fill-current" aria-hidden="true" />
+                {myPlayer?.streak || 0}
+              </p>
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Best Streak</p>
+            </div>
+          </div>
+        </motion.section>
 
-        {/* User's Match Performance Highlights */}
-        {(() => {
-          const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId);
-          const myRank = rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
-          const accuracy = Math.round(
-            ((myPlayer?.correctCount || 0) / totalQuestions) * 100
-          );
-
-          return (
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-ink-800 dark:via-ink-700 dark:to-ink-800 rounded-3xl p-4 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-xs"
-            >
-              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2.5 flex items-center justify-between">
-                <span>Your Performance Card</span>
-                <span className="text-xs font-extrabold text-disha-purple dark:text-amber-300 bg-amber-200/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
-                  Rank #{myRank} / {rankedPlayers.length}
-                </span>
-              </h3>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
-                  <span className="block text-base sm:text-lg font-black text-disha-purple dark:text-amber-400">
-                    {myPlayer?.score || 0}
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
-                    Total Score
-                  </span>
-                </div>
-
-                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
-                  <span className="block text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400">
-                    {myPlayer?.correctCount || 0}/{totalQuestions}
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
-                    Correct ({accuracy}%)
-                  </span>
-                </div>
-
-                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
-                  <span className="block text-base sm:text-lg font-black text-orange-600 dark:text-orange-400">
-                    🔥 {myPlayer?.streak || 0}
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
-                    Max Streak
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          );
-        })()}
-
-        {/* Detailed Leaderboard Table */}
-        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-ink-600">
-          <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-            Complete Scorecard ({rankedPlayers.length} Players)
+        {/* Scorecard — flat divided rows */}
+        <section aria-label="Complete scorecard">
+          <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+            Scorecard · {rankedPlayers.length} Players
           </h3>
-
-          <div className="space-y-2">
+          <ul className="divide-y divide-slate-100 dark:divide-ink-600/60">
             {rankedPlayers.map((player, idx) => {
               const isMe = player.id === myPlayerId;
-              const accuracy = Math.round(
-                ((player.correctCount || 0) / totalQuestions) * 100
-              );
-
+              const accuracy = Math.round(((player.correctCount || 0) / totalQuestions) * 100);
               return (
-                <motion.div
+                <motion.li
                   key={player.id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: Math.min(idx, 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className={`flex items-center justify-between p-3 rounded-2xl border ${
-                    isMe
-                      ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/60 dark:border-disha-purple-light/60 ring-1 ring-disha-purple/40 shadow-xs"
-                      : "bg-slate-50 dark:bg-ink-700 border-slate-200 dark:border-ink-600"
-                  }`}
+                  transition={{ duration: 0.2, delay: Math.min(idx, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                  className={`relative flex items-center gap-3 py-3 ${isMe ? "bg-disha-purple/5 dark:bg-disha-purple/15 -mx-3 px-3 rounded-2xl" : ""}`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="w-6 flex items-center justify-center font-black text-slate-500 dark:text-slate-400 text-sm">
-                      {idx === 0 ? <Medal className="w-5 h-5 text-amber-500" aria-hidden="true" /> : idx === 1 ? <Medal className="w-5 h-5 text-slate-400" aria-hidden="true" /> : idx === 2 ? <Medal className="w-5 h-5 text-amber-700" aria-hidden="true" /> : `#${idx + 1}`}
-                    </span>
-                    <BattleAvatar avatar={player.avatar} name={player.name} size="md" />
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-extrabold text-sm text-slate-800 dark:text-slate-50">
-                          {player.name}
+                  {isMe && <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-disha-purple" />}
+                  <span
+                    className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold tabular-nums ${
+                      idx < 3 ? RANK_CHIP[idx] : "bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <BattleAvatar avatar={player.avatar} name={player.name} size="md" />
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-sm font-semibold truncate">{player.name}</span>
+                      {isMe && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
+                          You
                         </span>
-                        {isMe && (
-                          <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-disha-purple text-white">
-                            You
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        <span className="flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 font-semibold">
-                          <CheckCircle2 className="w-3 h-3" />
-                          {player.correctCount || 0}/{totalQuestions} ({accuracy}%)
+                      )}
+                    </span>
+                    <span className="flex items-center gap-3 text-xs text-slate-400 mt-0.5">
+                      <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {player.correctCount || 0}/{totalQuestions} ({accuracy}%)
+                      </span>
+                      {player.streak >= 2 && (
+                        <span className="flex items-center gap-1 font-medium text-orange-500">
+                          <Flame className="w-3.5 h-3.5 fill-current" />
+                          {player.streak} streak
                         </span>
-                        {player.streak >= 2 && (
-                          <span className="flex items-center gap-0.5 text-orange-600 dark:text-orange-400 font-semibold">
-                            <Flame className="w-3 h-3 fill-current" />
-                            {player.streak} streak
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="text-base font-black text-disha-purple dark:text-amber-400">
-                      {player.score}
+                      )}
                     </span>
-                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
-                      pts
-                    </span>
-                  </div>
-                </motion.div>
+                  </span>
+                  <span className="text-right shrink-0">
+                    <span className="text-base font-bold font-mono tabular-nums">{player.score}</span>
+                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">pts</span>
+                  </span>
+                </motion.li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
 
-        {/* Action Buttons */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          className="space-y-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-        >
+        {/* Actions — one solid primary, quiet secondaries */}
+        <motion.div variants={fadeUp} initial="hidden" animate="show" className="space-y-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.98 }}
             transition={pressSpring}
             onClick={onRematch}
-            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white font-extrabold text-sm shadow-lg shadow-disha-purple/30 border border-disha-purple-light/50 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 cursor-pointer"
+            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/60 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Play Rematch</span>
@@ -374,10 +288,10 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.98 }}
             transition={pressSpring}
             onClick={handleShareResult}
-            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/25 border border-emerald-400/40 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-white dark:bg-transparent border border-emerald-600/40 text-emerald-700 dark:text-emerald-400 font-bold text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
             <span>Share Result on WhatsApp</span>
@@ -385,10 +299,10 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.98 }}
             transition={pressSpring}
             onClick={onExit}
-            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-50 font-bold text-sm border border-slate-300 dark:border-ink-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Return to Home</span>

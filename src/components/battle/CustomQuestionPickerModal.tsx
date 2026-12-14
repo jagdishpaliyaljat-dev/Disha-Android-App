@@ -114,25 +114,26 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-5 select-none">
       <div className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-2xl h-[90vh] max-h-[720px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-300/80 dark:border-amber-500/50">
         {/* Royal Header */}
-        <div className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-deep text-white p-4 sm:p-5 flex items-center justify-between shadow-md border-b border-amber-400/20">
+        <div className="bg-white dark:bg-ink-800 text-slate-900 dark:text-slate-50 px-4 py-3.5 sm:px-5 flex items-center justify-between border-b border-slate-200/70 dark:border-ink-600">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-[14px] bg-amber-400/20 text-amber-300 border border-amber-300/30">
+            <div className="p-2.5 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold tracking-wide">
+              <h3 className="text-base font-bold tracking-tight">
                 Select Custom Questions
               </h3>
-              <p className="text-xs text-amber-200/90 font-medium">
-                Selected: <span className="font-black text-amber-300">{selectedIds.length}</span> questions (Target: {targetCount})
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium tabular-nums">
+                Selected: <span className="font-bold text-disha-purple dark:text-disha-purple-light">{selectedIds.length}</span> questions (Target: {targetCount})
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/10"
+            className="w-11 h-11 -mr-1.5 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
             title="Close"
+            aria-label="Close question picker"
           >
             <X className="w-5 h-5" />
           </button>
@@ -319,7 +320,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
             <button
               type="button"
               onClick={handleSave}
-              className="min-h-12 flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/30 active:scale-95 transition border border-disha-purple-light/50 hover:brightness-110 cursor-pointer"
+              className="min-h-12 flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-disha-purple hover:bg-disha-purple-deep text-white active:scale-95 transition cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save Selection ({selectedIds.length})</span>

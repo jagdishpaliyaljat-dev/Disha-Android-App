@@ -191,7 +191,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 rounded-full bg-gradient-to-br from-disha-purple/20 via-slate-100 to-amber-100 dark:from-disha-purple/35 dark:via-slate-800 dark:to-ink-600 ring-2 ring-white dark:ring-ink-600 shadow-xs ${sizeStyles} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 rounded-full bg-slate-100 dark:bg-ink-700 ring-1 ring-slate-200/80 dark:ring-ink-600 ${sizeStyles} ${className}`}
     >
       {isUrl && !hasError ? (
         <img
