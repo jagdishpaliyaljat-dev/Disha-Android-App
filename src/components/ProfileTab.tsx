@@ -450,7 +450,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-card transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="min-h-[56px] sm:min-h-[60px] px-4 sm:px-6 lg:px-8 py-2.5 max-w-5xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -502,7 +502,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs relative overflow-hidden"
+          className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
         >
           <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
@@ -690,7 +690,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("medium");
                   onOpenLogin?.();
                 }}
-                className="px-3.5 py-2 min-h-[40px] bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <LogIn size={14} />
                 <span>Sign In</span>
@@ -733,7 +733,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("medium");
                 onOpenPremium?.();
               }}
-              className="px-3.5 py-2 min-h-[40px] bg-white text-[#4C1D95] hover:bg-slate-100 rounded-xl text-xs font-bold active:scale-95 transition-ui shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
+              className="min-h-[44px] px-3.5 py-2 bg-white text-[#4C1D95] hover:bg-slate-100 rounded-xl text-xs font-bold active:scale-95 transition-ui shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
             >
               <span>{isVipActive ? "Details" : "Upgrade"}</span>
               <ChevronRight size={14} />
@@ -797,7 +797,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <Share2 size={18} />
                 </div>
                 <div className="min-w-0">
@@ -819,7 +819,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
                   <Send size={18} />
                 </div>
                 <div className="min-w-0">
@@ -851,7 +851,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <ShieldCheck size={18} />
                 </div>
                 <div className="min-w-0">
@@ -961,7 +961,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
                   <RefreshCw size={18} />
                 </div>
                 <div className="min-w-0">
@@ -983,7 +983,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <LogOut size={18} />
                   </div>
                   <div className="min-w-0">
@@ -1009,7 +1009,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                   <AlertCircle size={18} />
                 </div>
                 <div className="min-w-0">
