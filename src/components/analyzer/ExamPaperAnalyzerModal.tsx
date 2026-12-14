@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   Subject,
   Chapter,
@@ -23,7 +22,6 @@ import {
   updateQuestionMatchReview,
 } from "../../utils/examPaperStorage";
 import {
-  extractQuestionsFromImage,
   extractQuestionsFromText,
 } from "../../utils/examOcrExtractor";
 import {
@@ -34,14 +32,12 @@ import { apiFetch } from "../../utils/api";
 import { recordAIUsage } from "../../utils/aiUsageTracker";
 import {
   X,
-  Sparkles,
   ArrowLeft,
   History,
-  FileCheck,
-  CheckCircle2,
   AlertCircle,
-  Key,
-  Loader2,
+  ScanLine,
+  FileSearch,
+  BarChart3,
 } from "lucide-react";
 import { InlineSpinner } from "../ui/LoadingScreen";
 
@@ -55,6 +51,12 @@ interface ExamPaperAnalyzerModalProps {
   onNavigateToChapter?: (chapterId: string) => void;
 }
 
+const STEPS = [
+  { id: "upload" as const, label: "Upload", icon: ScanLine },
+  { id: "review_extracted" as const, label: "Review", icon: FileSearch },
+  { id: "report" as const, label: "Report", icon: BarChart3 },
+];
+
 export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   isOpen,
   onClose,
@@ -64,27 +66,20 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   onStartSession,
   onNavigateToChapter,
 }) => {
-  // Step state: "upload" | "review_extracted" | "report"
   const [currentStep, setCurrentStep] = useState<"upload" | "review_extracted" | "report">("upload");
   const [extractedQuestions, setExtractedQuestions] = useState<ExtractedQuestionDraft[]>([]);
   const [activeAnalysis, setActiveAnalysis] = useState<ExamPaperAnalysis | null>(null);
   const [savedAnalyses, setSavedAnalyses] = useState<ExamPaperAnalysis[]>([]);
 
-  // Sub-modals
   const [selectedMatchForComparison, setSelectedMatchForComparison] = useState<ExamQuestionMatch | null>(null);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
 
-  // Loading & status states
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractionProgress, setExtractionProgress] = useState("");
   const [extractionError, setExtractionError] = useState<string | null>(null);
-  // Audit P1-15: partial extraction warning (some pages failed/empty while
-  // others succeeded). Previously failed pages were silently dropped, so a
-  // 5-page paper could quietly become a 3-page report.
   const [extractionWarning, setExtractionWarning] = useState<string | null>(null);
   const extractionCancelledRef = useRef(false);
 
-  // Stop scanning when the analyzer is unmounted mid-extraction.
   useEffect(() => {
     return () => {
       extractionCancelledRef.current = true;
@@ -94,7 +89,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   const [matchingStatusText, setMatchingStatusText] = useState("");
   const [activeMetadata, setActiveMetadata] = useState<ExamMetadata | null>(null);
 
-  // Load history on mount or open
   useEffect(() => {
     if (isOpen) {
       getAnalysesHistory().then((list) => {
@@ -105,7 +99,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
   if (!isOpen) return null;
 
-  // 1. Handle Start Analysis (OCR & Extraction step)
   const handleStartAnalysis = async (
     files: UploadedFileItem[],
     rawText: string,
@@ -117,14 +110,13 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     setExtractionError(null);
     setExtractionWarning(null);
     extractionCancelledRef.current = false;
-    setExtractionProgress("Initializing AI Exam OCR Engine...");
+    setExtractionProgress("Paper scan shuru ho raha hai...");
 
     const allQuestions: ExtractedQuestionDraft[] = [];
     const failedPages: number[] = [];
     const emptyPages: number[] = [];
 
     try {
-      // Flow A: Multi-page or Single-page Image/PDF Upload
       if (files && files.length > 0) {
         for (let i = 0; i < files.length; i++) {
           if (extractionCancelledRef.current) break;
@@ -132,8 +124,8 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           const pageLabel = file.pageNumber || i + 1;
           setExtractionProgress(
             files.length > 1
-              ? `Scanning page ${i + 1} of ${files.length} with AI Vision...`
-              : "Scanning exam paper with Gemini Vision OCR..."
+              ? `Page ${i + 1}/${files.length} scan ho raha hai...`
+              : "Paper scan ho raha hai..."
           );
 
           const lightFile = {
@@ -156,8 +148,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           });
 
           if (!response || !response.ok) {
-            // Audit P1-15: record the failure instead of silently skipping
-            // this page (the report must tell the user a page is missing).
             failedPages.push(pageLabel);
             continue;
           }
@@ -166,8 +156,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           const data = await response.json();
           if (data.requiresApiKey) {
             setExtractionError(
-              data.error ||
-                "AI image extraction is temporarily unavailable. Please try again later."
+              data.error || "AI extraction abhi uplabdh nahi hai. Thodi der baad try karein."
             );
             setIsExtracting(false);
             return;
@@ -182,9 +171,8 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         }
       }
 
-      // Flow B: Pasted Exam Text or Uploaded JSON
       if (rawText && rawText.trim()) {
-        setExtractionProgress("Parsing questions and options with AI...");
+        setExtractionProgress("Questions read kiye ja rahe hain...");
 
         const response = await apiFetch("/api/exam-paper/extract", {
           method: "POST",
@@ -204,7 +192,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
           }
         }
 
-        // Local smart regex parser fallback for pasted text
         if (allQuestions.length === 0) {
           const localParsed = await extractQuestionsFromText(rawText);
           if (localParsed.length > 0) {
@@ -213,26 +200,23 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         }
       }
 
-      // Audit P1-15: build the partial-extraction warning from tracked
-      // per-page outcomes so missing pages are visible in the review step.
       const partialNotes: string[] = [];
       if (failedPages.length > 0) {
-        partialNotes.push(`${failedPages.length} page(s) failed to scan (page ${failedPages.join(", ")})`);
+        partialNotes.push(`${failedPages.length} page scan nahi ho paya (page ${failedPages.join(", ")})`);
       }
       if (emptyPages.length > 0) {
-        partialNotes.push(`no readable questions were detected on page(s) ${emptyPages.join(", ")}`);
+        partialNotes.push(`page ${emptyPages.join(", ")} par question nahi mile`);
       }
       if (extractionCancelledRef.current) {
-        partialNotes.push("scanning was stopped before every page was processed");
+        partialNotes.push("scan beech me ruk gaya");
       }
       const partialWarning =
         partialNotes.length > 0
-          ? `Partial extraction: ${partialNotes.join("; ")}. Those pages are NOT included in this report — please re-upload or retry them if needed.`
+          ? `Kuch pages poore nahi hue: ${partialNotes.join("; ")}. Zarurat ho to un pages ko dobara upload karein.`
           : null;
       if (partialWarning) setExtractionWarning(partialWarning);
 
       if (allQuestions.length > 0) {
-        // Re-number sequentially if duplicates exist
         const normalized = allQuestions.map((q, idx) => ({
           ...q,
           originalQuestionNumber: q.originalQuestionNumber || idx + 1,
@@ -253,19 +237,18 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
       } else {
         const failureDetail =
           failedPages.length > 0
-            ? ` ${failedPages.length} of ${files.length} page(s) failed to scan entirely (server/network error) — please retry those pages.`
+            ? ` ${failedPages.length}/${files.length} page scan fail hua — dobara try karein.`
             : emptyPages.length > 0
-              ? ` No readable questions were detected on ${emptyPages.length} page(s).`
+              ? ` ${emptyPages.length} page par readable question nahi mila.`
               : "";
         setExtractionError(
           (files && files.length > 0
-            ? "Could not detect readable multiple-choice questions from this document/image. Please make sure the paper is sharp, well-lit, upright, or try pasting the questions directly in 'Paste Exam Text'."
-            : "Could not parse multiple-choice questions from the provided text. Please ensure question statements and options (A, B, C, D) are present.") + failureDetail
+            ? "Paper se questions read nahi ho paye. Clear photo, seedha page, achhi light me dobara try karein — ya 'Paste Text' use karein."
+            : "Text se MCQ parse nahi ho paye. Question aur options (A, B, C, D) saaf hon.") + failureDetail
         );
       }
     } catch (err: any) {
       console.warn("Scan AI extraction error:", err);
-      // Attempt local regex fallback if raw text was provided
       if (rawText && rawText.trim()) {
         const localParsed = await extractQuestionsFromText(rawText);
         if (localParsed.length > 0) {
@@ -276,8 +259,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
       }
 
       setExtractionError(
-        err?.message ||
-          "An unexpected error occurred while processing the exam paper. Please check your network connection and try again."
+        err?.message || "Paper process karte waqt error aaya. Network check karke dobara try karein."
       );
     } finally {
       setIsExtracting(false);
@@ -285,10 +267,9 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     }
   };
 
-  // 2. Handle Proceed to Matching (Matches against Question Bank)
   const handleProceedToMatch = async (reviewedDrafts: ExtractedQuestionDraft[]) => {
     setIsMatching(true);
-    setMatchingStatusText("Normalizing questions and searching Question Bank...");
+    setMatchingStatusText("Question bank se match ho raha hai...");
 
     let targetBank = questions;
     if (activeMetadata?.selectedSubjectId && activeMetadata.selectedSubjectId !== "all") {
@@ -298,8 +279,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     }
 
     try {
-      setMatchingStatusText("Executing staged hybrid matching & AI semantic comparison...");
-
       const response = await apiFetch("/api/exam-paper/match", {
         method: "POST",
         body: JSON.stringify({
@@ -324,7 +303,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         }
       }
 
-      // Offline / Fallback Matcher: Run deterministic algorithm locally
       const localMatches: ExamQuestionMatch[] = reviewedDrafts.map((draft) =>
         matchQuestionAgainstBank(draft, targetBank)
       );
@@ -398,27 +376,23 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     }
   };
 
-  // 3. Handle Manual Review Override on a question
   const handleUpdateCategory = async (
     examQuestionId: string,
     newCategory: ExamMatchCategory,
     notes?: string
   ) => {
     if (!activeAnalysis) return;
-
     const updated = await updateQuestionMatchReview(
       activeAnalysis.analysisId,
       examQuestionId,
       newCategory,
       notes
     );
-
     if (updated) {
       setActiveAnalysis({ ...updated });
     }
   };
 
-  // 4. Handle "Open in Question Bank"
   const handleOpenInQuestionBank = (questionId: string) => {
     if (!onStartSession) return;
     const found = questions.find((q) => q.id === questionId);
@@ -437,7 +411,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     }
   };
 
-  // Delete analysis
   const handleDeleteAnalysis = (analysisId: string) => {
     deleteLocalAnalysis(analysisId);
     setSavedAnalyses((prev) => prev.filter((a) => a.analysisId !== analysisId));
@@ -447,7 +420,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     }
   };
 
-  // Clear all analyses strictly from local device
   const handleClearAllAnalyses = async () => {
     await clearAllLocalAnalyses();
     setSavedAnalyses([]);
@@ -455,172 +427,165 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     setCurrentStep("upload");
   };
 
-  return (
-    <div className="fixed inset-x-0 top-0 bottom-[60px] md:bottom-0 z-40 overflow-y-auto bg-[#F8FAFC] dark:bg-ink-900 flex flex-col pb-32 md:pb-12">
-      {/* Top Navigation Bar with Step Progression */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 px-3.5 sm:px-5 pt-[calc(0.625rem+env(safe-area-inset-top,0px))] pb-2.5 shadow-2xs">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => {
-                if (currentStep === "report") setCurrentStep("upload");
-                else if (currentStep === "review_extracted") setCurrentStep("upload");
-                else onClose();
-              }}
-              className="p-2 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-slate-50 hover:border-disha-purple transition-colors cursor-pointer shadow-2xs"
-              title="Go Back"
-            >
-              <ArrowLeft className="w-4.5 h-4.5" />
-            </button>
+  const stepIndex = STEPS.findIndex((s) => s.id === currentStep);
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
-                <h1 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate">
-                  AI Exam Paper Analyzer
+  return (
+    <div className="fixed inset-0 z-40 bg-[var(--disha-bg-canvas)] flex flex-col">
+      {/* Header */}
+      <header className="shrink-0 bg-[var(--disha-bg-surface)]/95 backdrop-blur-md border-b border-[var(--disha-border-subtle)] pt-[calc(0.5rem+env(safe-area-inset-top,0px))]">
+        <div className="max-w-3xl mx-auto px-4 pb-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                onClick={() => {
+                  if (currentStep === "report") setCurrentStep("review_extracted");
+                  else if (currentStep === "review_extracted") setCurrentStep("upload");
+                  else onClose();
+                }}
+                className="w-10 h-10 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-primary)] flex items-center justify-center hover:border-disha-purple/40 active:scale-95 transition-ui shrink-0"
+                aria-label="Back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light">
+                  Disha PYQ
+                </p>
+                <h1 className="text-base sm:text-lg font-black text-[var(--disha-text-primary)] tracking-tight truncate">
+                  Exam Analyzer
                 </h1>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setShowHistoryModal(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-disha-purple dark:text-slate-50 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title="Analysis History"
-            >
-              <History className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-              <span className="hidden sm:inline">History</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-600 text-slate-500 hover:text-disha-purple dark:hover:text-white transition-colors cursor-pointer"
-              title="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Minimal 3-Step Progress Bar */}
-        <div className="max-w-4xl mx-auto mt-2.5 grid grid-cols-3 gap-1.5 text-[11px]">
-          {[
-            { id: "upload", num: 1, label: "Upload" },
-            { id: "review_extracted", num: 2, label: "Review" },
-            { id: "report", num: 3, label: "Report" },
-          ].map((step) => {
-            const isCurrent = currentStep === step.id;
-            const isDone =
-              (step.id === "upload" && currentStep !== "upload") ||
-              (step.id === "review_extracted" && currentStep === "report");
-            return (
-              <div
-                key={step.id}
-                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-ui ${
-                  isCurrent
-                    ? "bg-disha-purple text-white font-bold shadow-2xs"
-                    : isDone
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold"
-                    : "bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-400 font-medium"
-                }`}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => setShowHistoryModal(true)}
+                className="w-10 h-10 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] flex items-center justify-center hover:text-disha-purple hover:border-disha-purple/40 active:scale-95 transition-ui"
+                aria-label="History"
+                title="History"
               >
-                <span className="text-[11px] font-black tabular-nums">{step.num}.</span>
-                <span>{step.label}</span>
-              </div>
-            );
-          })}
+                <History className="w-4.5 h-4.5" />
+              </button>
+              <button
+                onClick={onClose}
+                className="w-10 h-10 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] flex items-center justify-center hover:text-rose-500 hover:border-rose-200 active:scale-95 transition-ui"
+                aria-label="Close"
+                title="Close"
+              >
+                <X className="w-4.5 h-4.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Stepper */}
+          <div className="mt-3 flex items-center gap-2">
+            {STEPS.map((step, i) => {
+              const Icon = step.icon;
+              const active = i === stepIndex;
+              const done = i < stepIndex;
+              return (
+                <React.Fragment key={step.id}>
+                  <div
+                    className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold transition-ui ${
+                      active
+                        ? "bg-disha-purple text-white shadow-sm"
+                        : done
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : "bg-[var(--disha-bg-subtle)] text-[var(--disha-text-muted)]"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{step.label}</span>
+                    <span className="sm:hidden">{i + 1}</span>
+                  </div>
+                  {i < STEPS.length - 1 && (
+                    <div className={`h-px flex-1 ${i < stepIndex ? "bg-emerald-400/60" : "bg-[var(--disha-border-subtle)]"}`} />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-6 max-w-4xl w-full mx-auto">
-        {/* Real-time Extraction Status Banner */}
-        {isExtracting && extractionProgress && (
-          <div className="mb-4 p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-disha-purple/30 flex items-center gap-3.5 shadow-xs">
-            <InlineSpinner size="md" />
-            <div>
-              <p className="text-xs font-bold text-slate-900 dark:text-slate-50">{extractionProgress}</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Processing Hindi & English text with Disha PYQ Vision OCR...</p>
-            </div>
-          </div>
-        )}
-
-        {/* Extraction Error Alert */}
-        {extractionError && (
-          <div className="mb-4 p-4 rounded-[20px] bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs font-bold text-rose-900 dark:text-rose-200">{extractionError}</p>
-                <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5">
-                  Make sure the exam paper is clear, well-lit, and right-side-up before retrying.
-                </p>
+      {/* Content */}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-4 py-4 pb-28 sm:pb-10 space-y-3">
+          {isExtracting && extractionProgress && (
+            <div className="p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 shadow-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
+                <InlineSpinner size="md" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--disha-text-primary)]">{extractionProgress}</p>
+                <p className="text-[11px] text-[var(--disha-text-muted)]">Hindi + English questions auto-detect ho rahe hain</p>
               </div>
             </div>
+          )}
 
-            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button
-                onClick={() => setExtractionError(null)}
-                className="p-1 rounded-lg text-rose-400 hover:text-rose-600 transition-colors cursor-pointer"
-                title="Dismiss"
-              >
+          {extractionError && (
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">{extractionError}</p>
+                <p className="text-[11px] text-rose-600/80 dark:text-rose-300/80 mt-1">Clear, seedhi, achhi light wali photo sabse behtar result deti hai.</p>
+              </div>
+              <button onClick={() => setExtractionError(null)} className="p-1.5 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/40" aria-label="Dismiss">
                 <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Partial Extraction Warning (audit P1-15) */}
-        {extractionWarning && (
-          <div className="mb-4 p-4 rounded-[20px] bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <p className="text-xs font-bold text-amber-900 dark:text-amber-200">{extractionWarning}</p>
-            </div>
-            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button
-                onClick={() => setExtractionWarning(null)}
-                className="p-1 rounded-lg text-amber-400 hover:text-amber-600 transition-colors cursor-pointer"
-                title="Dismiss"
-              >
+          {extractionWarning && (
+            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-200 flex-1">{extractionWarning}</p>
+              <button onClick={() => setExtractionWarning(null)} className="p-1.5 rounded-lg text-amber-400 hover:text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900/40" aria-label="Dismiss">
                 <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        )}
+          )}
 
-        {currentStep === "upload" && (
-          <PaperUploadSection
-            subjects={subjects}
-            onStartAnalysis={handleStartAnalysis}
-            isLoading={isExtracting}
-            onOpenHistory={() => setShowHistoryModal(true)}
-          />
-        )}
+          {isMatching && matchingStatusText && (
+            <div className="p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 shadow-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
+                <InlineSpinner size="md" />
+              </div>
+              <p className="text-sm font-bold text-[var(--disha-text-primary)]">{matchingStatusText}</p>
+            </div>
+          )}
 
-        {currentStep === "review_extracted" && (
-          <ExtractionReviewSection
-            questions={extractedQuestions}
-            totalPages={1}
-            onProceedToMatch={handleProceedToMatch}
-            onBackToUpload={() => setCurrentStep("upload")}
-            isMatching={isMatching}
-          />
-        )}
+          {currentStep === "upload" && (
+            <PaperUploadSection
+              subjects={subjects}
+              onStartAnalysis={handleStartAnalysis}
+              isLoading={isExtracting}
+              onOpenHistory={() => setShowHistoryModal(true)}
+            />
+          )}
 
-        {currentStep === "report" && activeAnalysis && (
-          <AnalysisReportView
-            analysis={activeAnalysis}
-            onOpenQuestionComparison={(match) => setSelectedMatchForComparison(match)}
-            onStartSession={onStartSession}
-            onNewAnalysis={() => setCurrentStep("upload")}
-            onOpenHistory={() => setShowHistoryModal(true)}
-          />
-        )}
+          {currentStep === "review_extracted" && (
+            <ExtractionReviewSection
+              questions={extractedQuestions}
+              totalPages={1}
+              onProceedToMatch={handleProceedToMatch}
+              onBackToUpload={() => setCurrentStep("upload")}
+              isMatching={isMatching}
+            />
+          )}
+
+          {currentStep === "report" && activeAnalysis && (
+            <AnalysisReportView
+              analysis={activeAnalysis}
+              onOpenQuestionComparison={(match) => setSelectedMatchForComparison(match)}
+              onStartSession={onStartSession}
+              onNewAnalysis={() => setCurrentStep("upload")}
+              onOpenHistory={() => setShowHistoryModal(true)}
+            />
+          )}
+        </div>
       </main>
 
-      {/* Question Comparison Modal */}
       {selectedMatchForComparison && (
         <QuestionComparisonModal
           questionMatch={selectedMatchForComparison}
@@ -631,7 +596,6 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
         />
       )}
 
-      {/* History Modal */}
       {showHistoryModal && (
         <AnalysesHistoryModal
           analyses={savedAnalyses}

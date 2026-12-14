@@ -705,12 +705,12 @@
     "src/components/admin/planManagement/SubscriptionAnalyticsTab.tsx": "e0ac7f69f2c556307da166f2df01312a985d138970031dc95a48f0bbce6b0355",
     "src/components/admin/planManagement/UsageLimitConfigTab.tsx": "58f3f04bf4ddbff6f0c66a24d2ebd790a605ee22fcb1387c958aba2106a4118d",
     "src/components/ads/NativeInFeedAdCard.tsx": "00b24d546e1dcc6081bef0fcd6f7132529abf01f535bc8d6a0781745c82aaf28",
-    "src/components/analyzer/AnalysesHistoryModal.tsx": "17fb5cd83314e075bee45a0c50888b6f821e29193e4bd05dc946869bc6546556",
-    "src/components/analyzer/AnalysisReportView.tsx": "0870fd009bb62ec90f991e9059437a42033c37993520a22024bf88a7f8bf0551",
-    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "223e50f05b11929b33f77f1c488a3e8b01aa25cec59c9704ca93088851b9fa3a",
-    "src/components/analyzer/ExtractionReviewSection.tsx": "ee3305d8e8a52674388a8424dc301bb1389ae0ba643944264e90abee72080ff4",
-    "src/components/analyzer/PaperUploadSection.tsx": "499715778ec6c24a5361e1e22f3d34933319a644ba9f25c9f014048dd13c62b0",
-    "src/components/analyzer/QuestionComparisonModal.tsx": "d910466a324fc9e51bef5ac1e2e8486af08c91b8349accf9e108c12cc0ad471a",
+    "src/components/analyzer/AnalysesHistoryModal.tsx": "89dacb47026d994b4dc2f450b0587d262e700189afa50ed67a722c23422b9ead",
+    "src/components/analyzer/AnalysisReportView.tsx": "41a42f31f37ffe91075fca7a38ceff26ea2a36589bbf1df6a0079830dcb795db",
+    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "2ff69dbdba837954bebc101d3b84fdaef0befaecb25ea49ed967e6b627eb87bb",
+    "src/components/analyzer/ExtractionReviewSection.tsx": "37b34dd9077c84aa4edeea9eecfa008e009a4a6e94559f1f2ea9ad23a3a60cf4",
+    "src/components/analyzer/PaperUploadSection.tsx": "a4deb22dd6eb0af005f84b519116664a5349bc14472c00133321f1f93eccef75",
+    "src/components/analyzer/QuestionComparisonModal.tsx": "1b60ac4a7b9dc0f420aefd5518a8f6b0534f59196880a4e23b525185ae180f83",
     "src/components/battle/BattleArenaView.tsx": "4722bd03c960be5c85852152c929f995cee69a6bcb5bb3531536dd1a85a7be93",
     "src/components/battle/BattleAvatar.tsx": "95294680214158baa3aaed0df47c767f00fb53bea12ddae5d058efd95520f43c",
     "src/components/battle/BattleLobbyView.tsx": "e9bd91345e0daf275b4d93ece7c6dc54b4eff5665fb95dc7750d60a0db4e90b2",
@@ -1226,7 +1226,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T11:47:22.657Z",
+  "lastSealedAt": "2026-12-14T13:19:35.423Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

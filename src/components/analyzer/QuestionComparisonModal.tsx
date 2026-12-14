@@ -68,7 +68,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
       case "concept_related":
         return "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple dark:text-disha-purple-light border-disha-purple/30 dark:border-disha-purple/30";
       default:
-        return "bg-slate-100 text-slate-600 dark:bg-ink-700 dark:text-slate-300 border-slate-200 dark:border-ink-600";
+        return "bg-slate-100 text-slate-600 dark:bg-ink-700 dark:text-slate-300 border-[var(--disha-border-subtle)]";
     }
   };
 
@@ -109,19 +109,19 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="bg-[#F8FAFC] dark:bg-ink-800 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-ink-600 overflow-hidden"
+          className="bg-[var(--disha-bg-subtle)] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[var(--disha-border-subtle)] overflow-hidden"
         >
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between shrink-0 bg-white dark:bg-ink-700">
+          <div className="px-5 py-4 border-b border-[var(--disha-border-subtle)] flex items-center justify-between shrink-0 bg-white dark:bg-ink-700">
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl bg-disha-purple text-[#FFFFFF] font-black text-xs tabular-nums flex items-center justify-center">
                 Q{questionMatch.originalQuestionNumber}
               </span>
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-slate-50">
+                <h3 className="text-sm font-black text-[var(--disha-text-primary)]">
                   Exam Question vs Disha PYQ Question Bank
                 </h3>
-                <p className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-medium tabular-nums text-[var(--disha-text-muted)]">
                   Source Page: {questionMatch.sourcePageNumber} • Score: {questionMatch.matchScore}%
                 </p>
               </div>
@@ -182,27 +182,27 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Comparison Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {/* Left Column: Exam Paper Question */}
-              <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 space-y-2.5">
+              <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-[var(--disha-border-subtle)] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                  <span className="text-[11px] font-black uppercase text-[var(--disha-text-muted)] tracking-wider">
                     Exam Paper Question
                   </span>
-                  <span className="text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-bold tabular-nums text-[var(--disha-text-muted)]">
                     Page {questionMatch.sourcePageNumber}
                   </span>
                 </div>
 
-                <p className="text-slate-900 dark:text-slate-50 font-semibold leading-relaxed whitespace-pre-line">
+                <p className="text-[var(--disha-text-primary)] font-semibold leading-relaxed whitespace-pre-line">
                   {questionMatch.originalText}
                 </p>
 
                 {questionMatch.extractedOptions && questionMatch.extractedOptions.length > 0 && (
                   <div className="space-y-1 pt-1">
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">Extracted Options:</span>
+                    <span className="text-[11px] font-bold text-[var(--disha-text-muted)] uppercase">Extracted Options:</span>
                     {questionMatch.extractedOptions.map((opt, i) => (
                       <div
                         key={i}
-                        className="px-2.5 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-900 dark:text-slate-50 flex items-start gap-1.5"
+                        className="px-2.5 py-1.5 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[11px] text-[var(--disha-text-primary)] flex items-start gap-1.5"
                       >
                         <span className="font-bold text-disha-purple dark:text-disha-purple-light">{String.fromCharCode(65 + i)}.</span>
                         <span>{opt}</span>
@@ -227,7 +227,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
                 {questionMatch.bestMatchQuestion ? (
                   <>
-                    <p className="text-slate-900 dark:text-slate-50 font-semibold leading-relaxed whitespace-pre-line">
+                    <p className="text-[var(--disha-text-primary)] font-semibold leading-relaxed whitespace-pre-line">
                       {questionMatch.bestMatchQuestion.text}
                     </p>
 
@@ -244,7 +244,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                               className={`px-2.5 py-1.5 rounded-xl border text-[11px] flex items-start gap-1.5 ${
                                 isCorrect
                                   ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold"
-                                  : "bg-[#F8FAFC] dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50"
+                                  : "bg-[var(--disha-bg-subtle)] border-[var(--disha-border-subtle)] text-[var(--disha-text-primary)]"
                               }`}
                             >
                               <span className="font-bold">{String.fromCharCode(65 + i)}.</span>
@@ -259,7 +259,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     )}
 
                     {questionMatch.bestMatchQuestion.explanation && (
-                      <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-600 dark:text-slate-300">
+                      <div className="p-2.5 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[11px] text-[var(--disha-text-secondary)]">
                         <span className="font-bold text-disha-purple dark:text-disha-purple-light block mb-0.5">
                           Explanation:
                         </span>
@@ -283,7 +283,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     )}
                   </>
                 ) : (
-                  <div className="py-8 text-center text-slate-500 dark:text-slate-400">
+                  <div className="py-8 text-center text-[var(--disha-text-muted)]">
                     <p className="font-medium text-xs">No candidate question matched from Question Bank.</p>
                   </div>
                 )}
@@ -293,20 +293,20 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Alternative Candidate Matches */}
             {questionMatch.alternativeMatches && questionMatch.alternativeMatches.length > 0 && (
               <div className="space-y-1.5 pt-2">
-                <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                <span className="text-[11px] font-black uppercase text-[var(--disha-text-muted)] tracking-wider">
                   Alternative Candidates Considered:
                 </span>
                 <div className="space-y-1.5">
                   {questionMatch.alternativeMatches.map((alt, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl bg-white dark:bg-ink-700 border border-[var(--disha-border-subtle)] flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-medium text-slate-900 dark:text-slate-50 truncate">
+                        <p className="text-[11px] font-medium text-[var(--disha-text-primary)] truncate">
                           "{alt.questionText}"
                         </p>
-                        <span className="text-[9.5px] tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="text-[9.5px] tabular-nums text-[var(--disha-text-muted)]">
                           {alt.category} • {alt.score}% match
                         </span>
                       </div>
@@ -329,7 +329,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
             {/* Manual Review / Reclassify Section */}
             {onUpdateCategory && (
-              <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 space-y-2">
+              <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-[var(--disha-border-subtle)] space-y-2">
                 <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
                   <Edit3 className="w-3 h-3" />
                   Manual Match Review & Override:
@@ -351,7 +351,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                       className={`py-1.5 px-2 rounded-xl text-[10.5px] font-bold border transition-ui cursor-pointer ${
                         selectedCategory === cat.id
                           ? "bg-disha-purple dark:bg-disha-purple text-white border-disha-purple dark:border-disha-purple-light shadow-xs"
-                          : "bg-[#F8FAFC] dark:bg-ink-800 text-slate-900 dark:text-slate-50 border-slate-200 dark:border-ink-600"
+                          : "bg-[var(--disha-bg-subtle)] text-[var(--disha-text-primary)] border-[var(--disha-border-subtle)]"
                       }`}
                     >
                       {cat.label}
@@ -365,7 +365,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     placeholder="Optional review notes..."
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[11px] text-[var(--disha-text-primary)] focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
                   />
                   <button
                     onClick={handleSaveReview}

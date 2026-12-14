@@ -1,13 +1,11 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ExtractedQuestionDraft } from "../../types";
 import {
-  CheckCircle2,
   AlertTriangle,
   Edit2,
   Trash2,
   Plus,
-  ArrowRight,
   ArrowLeft,
   Sparkles,
   FileCheck,
@@ -78,116 +76,87 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
   };
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto pb-24">
-      {/* Top Banner */}
-      <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex items-center justify-between gap-3">
-        <div>
-          <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
-            <FileCheck className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-            Disha PYQ • OCR Extraction Review
-          </span>
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 mt-0.5 tabular-nums">
-            Review Extracted Questions ({questions.length})
+    <div className="space-y-4 pb-28">
+      <div className="bg-[var(--disha-bg-surface)] rounded-3xl p-4 sm:p-5 border border-[var(--disha-border-subtle)] shadow-xs flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-disha-purple dark:text-disha-purple-light">
+            <FileCheck className="w-3.5 h-3.5" />
+            <span>Review</span>
+          </div>
+          <h2 className="text-lg font-black text-[var(--disha-text-primary)] mt-1 tracking-tight">
+            {questions.length} questions mile
           </h2>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Verify question statements and options before matching against the Question Bank.
+          <p className="text-sm text-[var(--disha-text-secondary)] mt-1">
+            Match se pehle text/option check kar lo. Galat ho to edit karo.
           </p>
         </div>
-
         <button
           onClick={handleAddNewQuestion}
-          className="px-3 py-1.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold text-xs flex items-center gap-1 hover:bg-disha-purple/15 transition-colors cursor-pointer shrink-0"
+          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold hover:bg-disha-purple/15 transition-ui"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Add Question</span>
+          <span className="hidden sm:inline">Add</span>
         </button>
       </div>
 
-      {/* Questions Review List */}
       <div className="space-y-3">
         {questions.map((q, idx) => {
           const isEditing = editingId === q.tempId;
-
           return (
             <motion.div
               key={q.tempId}
               layout
-              className={`p-4 rounded-2xl border transition-ui ${
+              className={`p-4 rounded-3xl border transition-ui ${
                 q.isFlaggedForReview
-                  ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-300 dark:border-amber-900/60"
-                  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 shadow-xs"
+                  ? "bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50"
+                  : "bg-[var(--disha-bg-surface)] border-[var(--disha-border-subtle)]"
               }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="w-7 h-7 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-black text-xs tabular-nums flex items-center justify-center shrink-0">
-                    Q{q.originalQuestionNumber || idx + 1}
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
+                    {q.originalQuestionNumber || idx + 1}
                   </span>
-                  <span className="text-slate-500 dark:text-slate-400 font-bold text-[11px] tabular-nums">
-                    Page {q.sourcePageNumber}
-                  </span>
-                  {q.isFlaggedForReview && (
-                    <>
-                      <span className="text-slate-300 dark:text-ink-600" aria-hidden="true">·</span>
-                      <span className="text-amber-600 dark:text-amber-400 text-[11px] font-bold flex items-center gap-1">
-                        <AlertTriangle className="w-3.5 h-3.5" />
-                        Low Confidence
-                      </span>
-                    </>
-                  )}
-                  {q.ocrStatus === "edited" && (
-                    <>
-                      <span className="text-slate-300 dark:text-ink-600" aria-hidden="true">·</span>
-                      <span className="text-disha-purple dark:text-disha-purple-light text-[11px] font-bold">
-                        Edited
-                      </span>
-                    </>
-                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[var(--disha-text-secondary)]">Page {q.sourcePageNumber}</p>
+                    <div className="flex items-center gap-2 text-[11px]">
+                      {q.isFlaggedForReview && (
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold inline-flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" /> Check karein
+                        </span>
+                      )}
+                      {q.ocrStatus === "edited" && <span className="text-disha-purple dark:text-disha-purple-light font-semibold">Edited</span>}
+                    </div>
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-1">
-                  {!isEditing ? (
-                    <button
-                      onClick={() => handleStartEdit(q)}
-                      className="p-2 rounded-xl text-slate-500 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-[#F8FAFC] dark:hover:bg-ink-600 transition-colors cursor-pointer"
-                      title="Edit text"
-                    >
+                <div className="flex items-center gap-1 shrink-0">
+                  {!isEditing && (
+                    <button onClick={() => handleStartEdit(q)} className="p-2 rounded-xl text-[var(--disha-text-muted)] hover:text-disha-purple hover:bg-disha-purple/8 transition-ui" title="Edit">
                       <Edit2 className="w-4 h-4" />
                     </button>
-                  ) : null}
-                  <button
-                    onClick={() => handleDelete(q.tempId)}
-                    className="p-2 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                    title="Delete question"
-                  >
+                  )}
+                  <button onClick={() => handleDelete(q.tempId)} className="p-2 rounded-xl text-[var(--disha-text-muted)] hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-ui" title="Delete">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
               {isEditing ? (
-                <div className="space-y-3 pt-1">
+                <div className="space-y-3">
                   <div>
-                    <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
-                      Question Statement:
-                    </label>
+                    <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--disha-text-muted)] block mb-1.5">Question</label>
                     <textarea
                       rows={3}
                       value={editText}
                       onChange={(e) => setEditText(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50 leading-relaxed focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
+                      className="w-full p-3 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-sm text-[var(--disha-text-primary)] leading-relaxed focus:outline-hidden focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
                     />
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block">
-                      Options (A, B, C, D):
-                    </label>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--disha-text-muted)] block">Options</label>
                     {editOptions.map((opt, optIdx) => (
                       <div key={optIdx} className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light w-4">
-                          {String.fromCharCode(65 + optIdx)}.
-                        </span>
+                        <span className="w-6 text-xs font-black text-disha-purple dark:text-disha-purple-light">{String.fromCharCode(65 + optIdx)}</span>
                         <input
                           type="text"
                           value={opt}
@@ -196,44 +165,25 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
                             updated[optIdx] = e.target.value;
                             setEditOptions(updated);
                           }}
-                          className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50"
+                          className="flex-1 px-3 py-2.5 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-sm text-[var(--disha-text-primary)] focus:outline-hidden focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
                         />
                       </div>
                     ))}
                   </div>
-
                   <div className="flex justify-end gap-2 pt-1">
-                    <button
-                      onClick={() => setEditingId(null)}
-                      className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-[#F8FAFC] dark:hover:bg-ink-600"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={() => handleSaveEdit(q.tempId)}
-                      className="px-4 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-xs"
-                    >
-                      Save Changes
-                    </button>
+                    <button onClick={() => setEditingId(null)} className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[var(--disha-text-secondary)] hover:bg-[var(--disha-bg-subtle)]">Cancel</button>
+                    <button onClick={() => handleSaveEdit(q.tempId)} className="px-4 py-2.5 rounded-xl bg-disha-purple text-white text-sm font-bold">Save</button>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 leading-relaxed whitespace-pre-line">
-                    {q.originalText}
-                  </p>
-
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-[var(--disha-text-primary)] leading-relaxed whitespace-pre-line">{q.originalText}</p>
                   {q.extractedOptions && q.extractedOptions.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.extractedOptions.map((opt, i) => (
-                        <div
-                          key={i}
-                          className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-1.5"
-                        >
-                          <span className="font-bold text-disha-purple dark:text-disha-purple-light">
-                            {String.fromCharCode(65 + i)}.
-                          </span>
-                          <span className="truncate">{opt}</span>
+                        <div key={i} className="px-3 py-2 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-xs text-[var(--disha-text-secondary)] flex gap-2">
+                          <span className="font-black text-disha-purple dark:text-disha-purple-light shrink-0">{String.fromCharCode(65 + i)}.</span>
+                          <span className="min-w-0 break-words">{opt}</span>
                         </div>
                       ))}
                     </div>
@@ -245,33 +195,33 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
         })}
       </div>
 
-      {/* Bottom Sticky Action Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md p-3 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xl flex items-center justify-between gap-3">
-        <button
-          onClick={onBackToUpload}
-          className="px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-ink-600 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Upload</span>
-        </button>
-
-        <button
-          onClick={() => onProceedToMatch(questions)}
-          disabled={isMatching || questions.length === 0}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:from-disha-purple-deep hover:to-ink-700 dark:from-disha-purple dark:to-disha-purple text-white font-black text-xs flex items-center gap-2 shadow-md transition-ui active:scale-[0.98] cursor-pointer disabled:opacity-50"
-        >
-          {isMatching ? (
-            <>
-              <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              <span>Matching Against Question Bank...</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light dark:text-white" />
-              <span>Match Against Question Bank ➔</span>
-            </>
-          )}
-        </button>
+      <div className="fixed left-0 right-0 bottom-0 z-20 bg-[var(--disha-bg-surface)]/95 backdrop-blur-md border-t border-[var(--disha-border-subtle)] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className="max-w-3xl mx-auto flex items-center gap-3">
+          <button
+            onClick={onBackToUpload}
+            className="px-4 py-3 rounded-2xl text-sm font-bold text-[var(--disha-text-secondary)] bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] inline-flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
+          <button
+            onClick={() => onProceedToMatch(questions)}
+            disabled={isMatching || questions.length === 0}
+            className="flex-1 py-3.5 px-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-ui disabled:opacity-60"
+          >
+            {isMatching ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                <span>Match ho raha hai...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                <span>Question Bank se match karein</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
