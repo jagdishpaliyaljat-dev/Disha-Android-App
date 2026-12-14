@@ -5174,6 +5174,7 @@ function AppContent({
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         onOpenExamAnalyzer={() => setIsExamAnalyzerOpen(true)}
         onToggleDarkMode={handleCycleTheme}
+        onSetThemeMode={handleSetThemeMode}
         onOpenLogin={() => setIsLoginOpen(true)}
         onLogout={handleLogout}
       />
