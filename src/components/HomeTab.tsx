@@ -144,7 +144,7 @@ type HomeActionCardProps = {
 };
 
 const HOME_CARD_BASE =
-  "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+  "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-card shadow-card cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
 
 const HomeActionCard: React.FC<HomeActionCardProps> = ({
   variant,
@@ -166,7 +166,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
         className={`${HOME_CARD_BASE} p-3.5 sm:p-4 rounded-[20px] flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow]`}
       >
         <div className="flex items-center justify-between w-full">
-          <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}>
             <Icon className="w-5 h-5" />
           </div>
           {tag && <span className={`text-xs font-semibold ${tagClassName ?? ""}`}>{tag}</span>}
@@ -188,7 +188,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
       className={`w-full min-h-[56px] ${HOME_CARD_BASE} rounded-[20px] p-3.5 flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] select-none`}
     >
       <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-        <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}>
           <Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -476,7 +476,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <div>
               <div className="flex items-center justify-between mb-2.5 sm:mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-md bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <BarChart2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -494,7 +494,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               </div>
 
               {!isAuthenticated ? (
-                <div className="rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     Sign in karke apni progress save karo — attempted questions, accuracy aur streak har device par milega.
                   </p>
@@ -517,7 +517,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </div>
                 </div>
               ) : attemptedCount === 0 ? (
-                <div className="rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     Abhi tak koi question attempt nahi kiya. Pehla test aaj hi shuru karo — progress yahan dikhegi.
                   </p>
@@ -532,7 +532,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Attempted
                     </p>
@@ -540,7 +540,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       {attemptedCount}
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Accuracy
                     </p>
@@ -548,7 +548,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       {accuracy}%
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
                     <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Correct
                     </p>
@@ -665,7 +665,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab?.(centerConfig.announcement.actionTab as ActiveTab)}
-                className="shrink-0 inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg bg-disha-purple text-white font-medium text-[11px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="shrink-0 inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple text-white font-medium text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {centerConfig.announcement.actionText}
               </button>
