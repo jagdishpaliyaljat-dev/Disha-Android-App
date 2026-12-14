@@ -170,7 +170,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         score,
         tier: "Ranker's Track",
         grade: "A+",
-        color: "text-emerald-600 dark:text-emerald-400",
+        color: "text-emerald-700 dark:text-emerald-400",
         ringColor: "#10B981",
         note: "Strong precision & retention aligned with top cutoff ranks.",
       };
@@ -190,7 +190,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         score,
         tier: "Steady Progress",
         grade: "B",
-        color: "text-amber-600 dark:text-amber-400",
+        color: "text-amber-700 dark:text-amber-400",
         ringColor: "#F59E0B",
         note: "Review mistakes daily and revise due PYQs to boost retention.",
       };
@@ -373,7 +373,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
     triggerHaptic("light");
     setShareData({
       title: `Disha PYQ Analysis Report: ${readiness.grade} (${readiness.score}%)`,
-      text: `🎯 Exam Readiness: ${readiness.score}% (${readiness.tier})\n🔥 Streak: ${streakDays} Days\n📊 Accuracy: ${stats.overallAccuracy}% (${stats.totalPracticed} Qs)\nPractice PYQs on Disha PYQ!`,
+      text: ` Exam Readiness: ${readiness.score}% (${readiness.tier})\n Streak: ${streakDays} Days\n Accuracy: ${stats.overallAccuracy}% (${stats.totalPracticed} Qs)\nPractice PYQs on Disha PYQ!`,
       url: window.location.origin,
     });
   };
@@ -390,7 +390,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         <div className="max-w-6xl mx-auto px-4 lg:px-8 pt-3">
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+              <Lock className="w-4 h-4 text-amber-700 shrink-0" />
               <p className="text-xs font-bold truncate">
                 {analyticsAccess.message || "Full Performance Analytics is included in VIP Pass."}
               </p>
@@ -403,7 +403,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   new CustomEvent("open_premium_modal", { detail: { trigger: "performance_analytics" } })
                 );
               }}
-              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shrink-0 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 cursor-pointer"
             >
               Unlock
             </button>
@@ -412,7 +412,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
       )}
 
       {/* Minimalist Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-ink-600">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
         <div className="max-w-6xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -428,7 +428,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
                 Analysis Report
               </h1>
               <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
@@ -440,7 +440,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
           <button
             type="button"
             onClick={handleShareReport}
-            className="h-9 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="h-9 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share</span>
@@ -465,11 +465,11 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   triggerHaptic("light");
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2 rounded-lg text-xs font-black transition-ui cursor-pointer truncate ${
-                  activeTab === tab.id
-                    ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
+                className={`py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer truncate ${
+ activeTab === tab.id
+ ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
+ : "text-slate-500 dark:text-slate-400"
+ }`}
               >
                 {tab.label}
               </button>
@@ -509,10 +509,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
+                    <span className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">
                       {readiness.score}%
                     </span>
-                    <span className={`text-[11px] font-black ${readiness.color}`}>
+                    <span className={`text-[11px] font-bold ${readiness.color}`}>
                       Grade {readiness.grade}
                     </span>
                   </div>
@@ -520,10 +520,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-bold text-slate-400">
                       Exam Readiness
                     </span>
-                    <span className={`text-[11px] font-black ${readiness.color}`}>
+                    <span className={`text-[11px] font-bold ${readiness.color}`}>
                       • {readiness.tier}
                     </span>
                   </div>
@@ -542,7 +542,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     onNavigateTab("topics");
                   }
                 }}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] text-white text-xs font-black flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>
@@ -555,10 +555,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[11px] font-bold uppercase">Practiced</span>
+                  <span className="text-[11px] font-bold ">Practiced</span>
                   <BookOpen className="w-3.5 h-3.5 text-disha-purple" />
                 </div>
-                <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                <p className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                   {stats.totalPracticed}
                 </p>
                 <p className="text-[11px] text-slate-500">{stats.syllabusCoverage}% of bank</p>
@@ -566,10 +566,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[11px] font-bold uppercase">Accuracy</span>
-                  <Target className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="text-[11px] font-bold ">Accuracy</span>
+                  <Target className="w-3.5 h-3.5 text-emerald-700" />
                 </div>
-                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {stats.overallAccuracy}%
                 </p>
                 <p className="text-[11px] text-slate-500">
@@ -579,10 +579,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[11px] font-bold uppercase">Negative Loss</span>
+                  <span className="text-[11px] font-bold ">Negative Loss</span>
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                 </div>
-                <p className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">
+                <p className="text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                   -{stats.negativeMarksLost}
                 </p>
                 <p className="text-[11px] text-slate-500">@ 0.33 per wrong</p>
@@ -590,10 +590,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[11px] font-bold uppercase">Streak</span>
-                  <Flame className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="text-[11px] font-bold ">Streak</span>
+                  <Flame className="w-3.5 h-3.5 text-amber-700" />
                 </div>
-                <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                <p className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                   {streakDays}d
                 </p>
                 <p className="text-[11px] text-slate-500">{stats.masteredCount} mastered</p>
@@ -604,7 +604,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <h2 className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-disha-purple" /> Last 7 Days Activity
                   </h2>
                   <span className="text-[11px] font-bold text-slate-400">Questions / day</span>
@@ -623,8 +623,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                             animate={{ scaleY: heightPct / 100 }}
                             transition={{ duration: 0.45, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
                             className={`w-full h-full origin-bottom rounded-lg ${
-                              day.total > 0 ? "bg-disha-purple" : "bg-slate-200 dark:bg-ink-700"
-                            }`}
+ day.total > 0 ? "bg-disha-purple" : "bg-slate-200 dark:bg-ink-700"
+ }`}
                           />
                         </div>
                         <span className="text-[11px] font-bold text-slate-400 max-w-full truncate text-center">{day.dayLabel}</span>
@@ -635,8 +635,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
               </section>
 
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-2.5">
-                <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-500" /> Quick Revision Actions
+                <h2 className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5 text-amber-700" /> Quick Revision Actions
                 </h2>
                 <div className="space-y-2">
                   <button
@@ -645,14 +645,14 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
                     <div>
-                      <p className="text-xs font-black text-slate-900 dark:text-white">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">
                         Wrong Question Bank
                       </p>
                       <p className="text-[11px] text-slate-500">
                         {stats.wrongQuestions.length} incorrect questions to clear
                       </p>
                     </div>
-                    <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light">Review →</span>
+                    <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">Review →</span>
                   </button>
 
                   <button
@@ -661,14 +661,14 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
                     <div>
-                      <p className="text-xs font-black text-slate-900 dark:text-white">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">
                         Due for Revision Today
                       </p>
                       <p className="text-[11px] text-slate-500">
                         {stats.dueQuestions.length} spaced-repetition questions due
                       </p>
                     </div>
-                    <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light">Practice →</span>
+                    <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">Practice →</span>
                   </button>
                 </div>
               </section>
@@ -681,7 +681,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
           <div className="space-y-3">
             <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-disha-purple" /> Smart Remedial Drill
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -692,7 +692,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 type="button"
                 disabled={stats.totalPracticed === 0}
                 onClick={handleStartRemedialPractice}
-                className="px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-black cursor-pointer shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-bold cursor-pointer shrink-0"
               >
                 Start 15-Q Drill
               </button>
@@ -700,8 +700,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
             {weakTopics.length === 0 ? (
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-8 text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-                <p className="text-sm font-black text-slate-900 dark:text-white">No Weak Topics Flagged</p>
+                <CheckCircle2 className="w-8 h-8 text-emerald-700 mx-auto" />
+                <p className="text-sm font-bold text-slate-900 dark:text-white">No Weak Topics Flagged</p>
                 <p className="text-xs text-slate-500">
                   Practice more topic sets to unlock automated weak-spot diagnostics.
                 </p>
@@ -721,10 +721,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-xs font-black text-slate-900 dark:text-white line-clamp-2">
+                        <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
                           {topic.name}
                         </h3>
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 text-[11px] font-black shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 text-[11px] font-bold shrink-0">
                           {topic.accuracy}%
                         </span>
                       </div>
@@ -739,7 +739,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handlePracticeWeakTopic(topic)}
-                        className="text-disha-purple dark:text-disha-purple-light font-black hover:underline cursor-pointer"
+                        className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
                       >
                         Fix Topic →
                       </button>
@@ -765,10 +765,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   type="button"
                   onClick={() => setSubjectFilter(f.id)}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                    subjectFilter === f.id
-                      ? "bg-disha-purple text-white"
-                      : "text-slate-600 dark:text-slate-300"
-                  }`}
+ subjectFilter === f.id
+ ? "bg-disha-purple text-white"
+ : "text-slate-600 dark:text-slate-300"
+ }`}
                 >
                   {f.label}
                 </button>
@@ -793,10 +793,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {sub.subject.name}
                       </h3>
-                      <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light shrink-0 tabular-nums">
+                      <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light shrink-0 tabular-nums">
                         {sub.accuracy}%
                       </span>
                     </div>
@@ -817,7 +817,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigateTab("topics")}
-                        className="text-disha-purple dark:text-disha-purple-light font-black hover:underline cursor-pointer"
+                        className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
                       >
                         Practice →
                       </button>

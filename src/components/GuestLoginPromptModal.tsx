@@ -55,7 +55,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleDismissClick}
-          className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-black/65 transition-opacity"
         />
 
         {/* Modal Dialog */}
@@ -68,10 +68,6 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
           role="dialog"
           aria-modal="true"
         >
-          {/* Top Decorative Glow */}
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-44 h-44 rounded-full bg-gradient-to-br from-disha-purple/25 to-disha-purple/20 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-44 h-44 rounded-full bg-gradient-to-tr from-amber-400/20 to-transparent blur-3xl pointer-events-none" />
-
           {/* Close / Skip button */}
           <button
             type="button"
@@ -85,7 +81,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
           <div className="relative z-10 flex flex-col items-center text-center">
             {/* Achievement Trophy Icon */}
             <div className="relative mb-3.5">
-              <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-gradient-to-br from-amber-400 to-disha-purple text-white flex items-center justify-center shadow-lg shadow-disha-purple/30 transform -rotate-3 hover:rotate-0 transition-transform">
+              <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-disha-purple/30 transform -rotate-3 hover:rotate-0 transition-transform bg-disha-purple">
                 <Trophy className="w-8 h-8 sm:w-9 sm:h-9" />
               </div>
               <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-disha-purple text-amber-300 border-2 border-white dark:border-ink-800 flex items-center justify-center">
@@ -94,12 +90,12 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
             </div>
 
             {/* Title & Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-disha-purple/15 text-disha-purple-deep dark:text-disha-purple-light border border-disha-purple/25 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-disha-purple/15 text-disha-purple-deep dark:text-disha-purple-light border border-disha-purple/25 mb-2">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>अभ्यास संपन्न • Test Complete</span>
             </div>
 
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 leading-snug">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug">
               शानदार प्रयास! अपना स्कोर सुरक्षित करें
             </h3>
 
@@ -155,7 +151,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               </div>
 
               <div className="flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -174,7 +170,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               <button
                 type="button"
                 onClick={handleLoginClick}
-                className="w-full py-3 px-4 rounded-[14px] bg-disha-purple hover:bg-disha-purple-deep active:scale-98 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep active:scale-98 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>लॉगिन करें / मुफ़्त खाता बनाएं</span>

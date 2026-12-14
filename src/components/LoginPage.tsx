@@ -577,19 +577,6 @@ export function LoginPage({
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(112,69,216,0.08),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.12),transparent_55%)]"
       />
       {/* Ambient floating glow blobs (transform-only; auto-disabled with reduced motion) */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ y: [0, -16, 0], x: [0, 10, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none fixed -top-28 -left-24 w-64 h-64 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/10 blur-3xl"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ y: [0, 12, 0], x: [0, -8, 0] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none fixed -bottom-32 -right-24 w-72 h-72 rounded-full bg-amber-400/10 dark:bg-amber-400/5 blur-3xl"
-      />
-
       <div className="relative z-10 min-h-full flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-8">
         {/* Top Skip Bar */}
         <div className="w-full max-w-[400px] mx-auto flex justify-end items-center min-h-[44px]">
@@ -625,10 +612,10 @@ export function LoginPage({
               </motion.div>
             </motion.div>
             <motion.div variants={staggerItem} className="inline-flex items-center gap-1.5 mb-2">
-              <span className="text-xs font-extrabold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400">
                 DISHA
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-disha-purple text-white text-[10px] font-black tracking-wider uppercase">
+              <span className="px-2 py-0.5 rounded-md bg-disha-purple text-white text-[11px] font-bold ">
                 PYQ
               </span>
             </motion.div>
@@ -668,10 +655,10 @@ export function LoginPage({
                   onClick={() => switchMode("signin")}
                   whileTap={{ scale: 0.97 }}
                   className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                    authMode === "signin"
-                      ? "text-slate-900 dark:text-white"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                  }`}
+ authMode === "signin"
+ ? "text-slate-900 dark:text-white"
+ : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+ }`}
                 >
                   {authMode === "signin" && (
                     <motion.span
@@ -690,10 +677,10 @@ export function LoginPage({
                   onClick={() => switchMode("signup")}
                   whileTap={{ scale: 0.97 }}
                   className={`relative min-h-[44px] rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                    authMode === "signup"
-                      ? "text-slate-900 dark:text-white"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                  }`}
+ authMode === "signup"
+ ? "text-slate-900 dark:text-white"
+ : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+ }`}
                 >
                   {authMode === "signup" && (
                     <motion.span
@@ -985,7 +972,7 @@ export function LoginPage({
             )}
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>Encrypted cloud sync for bookmarks &amp; mock history</span>
             </div>
 

@@ -32,8 +32,9 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      role={exiting ? undefined : "status"}
+      aria-live={exiting ? undefined : "polite"}
+      aria-hidden={exiting || undefined}
       className={`fixed inset-0 z-[999] bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
       <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
@@ -127,7 +128,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           </div>
         </div>
 
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light mb-1">
+        <span className="text-[11px] font-extrabold text-disha-purple dark:text-disha-purple-light mb-1">
           DishaPYQ
         </span>
 
@@ -312,7 +313,7 @@ export const TabContentSkeleton: React.FC<{ className?: string }> = ({
       </div>
 
       {/* 3. Hero Action Card Skeleton */}
-      <div className="disha-shimmer h-36 sm:h-40 w-full bg-gradient-to-br from-slate-200/80 via-slate-200/50 to-slate-200/80 dark:from-ink-700 dark:via-ink-800 dark:to-ink-700 rounded-3xl p-5 flex flex-col justify-between border border-slate-200/60 dark:border-ink-600/60 shadow-xs">
+      <div className="disha-shimmer h-36 sm:h-40 w-full dark:from-ink-700 dark:via-ink-800 dark:to-ink-700 rounded-3xl p-5 flex flex-col justify-between border border-slate-200/60 dark:border-ink-600/60 shadow-xs">
         <div className="space-y-2">
           <div className="h-4 w-28 bg-slate-300/70 dark:bg-ink-600 rounded-md" />
           <div className="h-6 w-3/4 sm:w-1/2 bg-slate-300/80 dark:bg-ink-600 rounded-lg" />

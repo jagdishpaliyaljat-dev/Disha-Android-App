@@ -432,7 +432,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const fullUrl = `${origin}/news/${targetArt.slug}`;
     const title = getDisplayArticleTitle(targetArt);
     const excerpt = targetArt.excerpt || "High-yield study notes and past year questions guide for competitive exams.";
-    const text = `📚 *${title}*\n\n${excerpt}\n\n👉 *Read full article here:* ${fullUrl}\n\n_Disha PYQ · Precision Learning_`;
+    const text = ` *${title}*\n\n${excerpt}\n\n *Read full article here:* ${fullUrl}\n\n_Disha PYQ · Precision Learning_`;
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     if (typeof window !== "undefined") {
       window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -711,9 +711,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     if (trimmed === "---" || trimmed === "___" || trimmed === "***") {
       return (
         <div className="my-8 flex items-center justify-center gap-3">
-          <span className="h-px bg-gradient-to-r from-transparent via-disha-purple-light/50 to-transparent flex-1" />
+          <span className="h-px flex-1" />
           <span className="w-1.5 h-1.5 rotate-45 bg-disha-purple-light" />
-          <span className="h-px bg-gradient-to-r from-transparent via-disha-purple-light/50 to-transparent flex-1" />
+          <span className="h-px flex-1" />
         </div>
       );
     }
@@ -798,7 +798,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             <h1
               key={blk.id || idx}
               id={anchorId}
-              className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-50 mt-10 mb-4 scroll-mt-24 font-hindi tracking-tight leading-snug break-words"
+              className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 mt-10 mb-4 scroll-mt-24 font-hindi tracking-tight leading-snug break-words"
             >
               {blk.text}
             </h1>
@@ -830,7 +830,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           <h2
             key={blk.id || idx}
             id={anchorId}
-            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 mt-10 mb-4 pt-4 border-t border-slate-200 dark:border-ink-600 scroll-mt-24 font-hindi tracking-tight leading-snug break-words"
+            className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 mt-10 mb-4 pt-4 border-t border-slate-200 dark:border-ink-600 scroll-mt-24 font-hindi tracking-tight leading-snug break-words"
           >
             {blk.text}
           </h2>
@@ -843,9 +843,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             key={blk.id || idx}
             className="my-6 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-slate-100/70 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5"
           >
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+            <div className="flex items-center gap-2 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               <BookOpen className="w-4 h-4 shrink-0" />
-              <span>ARTICLE OVERVIEW &amp; INTRO</span>
+              <span>Article overview &amp; intro</span>
             </div>
             <p className="text-[17px] sm:text-[18.5px] leading-[1.8] font-medium text-slate-900 dark:text-slate-50 break-words">
               {renderFormattedTextWithLinks(injectInternalLinks(blk.text))}
@@ -857,9 +857,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-slate-100/70 to-[#F8FAFC] dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-800 border border-disha-purple-light/40 dark:border-disha-purple-light/30 shadow-xs space-y-3"
+            className="my-8 p-6 sm:p-7 rounded-2xl sm:rounded-3xl dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-800 border border-disha-purple-light/40 dark:border-disha-purple-light/30 shadow-xs space-y-3"
           >
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+            <div className="flex items-center gap-2 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               <CheckCircle2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <span>Conclusion &amp; Final Takeaways</span>
             </div>
@@ -906,8 +906,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             key={blk.id || idx}
             className="my-7 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/50 space-y-3.5 shadow-xs"
           >
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>KEY TAKEAWAYS &amp; SUMMARY POINTS</span>
             </div>
             <ul className="space-y-3 pl-1">
@@ -916,7 +916,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   key={i}
                   className="flex items-start gap-3 text-sm sm:text-base font-semibold text-emerald-950 dark:text-emerald-100 leading-relaxed break-words"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-1" />
                   <span>{renderFormattedTextWithLinks(item)}</span>
                 </li>
               ))}
@@ -995,7 +995,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     alt: blk.imageAlt || "Article Image",
                   })
                 }
-                className="absolute top-3 right-3 p-2 bg-black/60 hover:bg-black/80 text-white rounded-xl backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                className="absolute top-3 right-3 p-2 bg-black/60 hover:bg-black/80 text-white rounded-xl opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 title="Expand image"
               >
                 <Maximize2 className="w-4 h-4" />
@@ -1025,14 +1025,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-6 rounded-3xl bg-gradient-to-br from-[#F8FAFC] to-slate-100 dark:from-ink-800 dark:to-ink-700 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
+            className="my-8 p-6 rounded-3xl dark:from-ink-800 dark:to-ink-700 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-disha-purple text-white flex items-center justify-center font-black shrink-0 shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-disha-purple text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
                 <BookOpen className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                   Disha PYQ · Related Quiz Topic
                 </span>
                 <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-50 mt-0.5">
@@ -1048,7 +1048,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               className="w-full sm:w-auto px-5 py-2.5 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-xl text-xs font-semibold border border-disha-purple-light/30 transition-ui duration-180 shadow-sm active:scale-95 cursor-pointer shrink-0 text-center whitespace-nowrap flex items-center justify-center gap-1.5 group"
             >
               <span>Practice Free MCQs</span>
-              <span className="text-amber-500 group-hover:translate-x-0.5 transition-transform">→</span>
+              <span className="text-amber-700 group-hover:translate-x-0.5 transition-transform">→</span>
             </button>
           </div>
         );
@@ -1063,7 +1063,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-10 p-1 bg-gradient-to-br from-slate-100 to-slate-200/60 dark:from-ink-700 dark:to-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs"
+            className="my-10 p-1 dark:from-ink-700 dark:to-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs"
           >
             <div className="bg-white dark:bg-ink-900 rounded-[22px] p-6 sm:p-8">
               {blk.diagramType === "active_recall" && (
@@ -1073,7 +1073,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       <div className="w-20 h-20 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center group-hover:scale-105 transition-transform">
                         <HelpCircle className="w-10 h-10" />
                       </div>
-                      <span className="text-sm font-black uppercase text-slate-900 dark:text-slate-50">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                         Question
                       </span>
                     </div>
@@ -1081,21 +1081,21 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       <div className="w-20 h-20 rounded-2xl bg-disha-purple/15 text-disha-purple flex items-center justify-center group-hover:scale-105 transition-transform">
                         <Sparkles className="w-10 h-10" />
                       </div>
-                      <span className="text-sm font-black uppercase text-slate-900 dark:text-slate-50">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                         Retrieve
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-3 group">
-                      <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <div className="w-20 h-20 rounded-2xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
                         <CheckCircle2 className="w-10 h-10" />
                       </div>
-                      <span className="text-sm font-black uppercase text-slate-900 dark:text-slate-50">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                         Correct
                       </span>
                     </div>
                   </div>
                   <div className="max-w-md text-center space-y-2">
-                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-50">
+                    <h4 className="text-lg font-bold text-slate-900 dark:text-slate-50">
                       Active Recall Cycle
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1128,7 +1128,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     ))}
                   </div>
                   <div className="text-center space-y-2">
-                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-50">
+                    <h4 className="text-lg font-bold text-slate-900 dark:text-slate-50">
                       Spaced Repetition Curve
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1144,15 +1144,15 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     <div className="w-24 h-24 rounded-full border-8 border-disha-purple dark:border-disha-purple-light border-t-transparent flex items-center justify-center">
                       <Clock className="w-10 h-10 text-disha-purple dark:text-disha-purple-light" />
                     </div>
-                    <div className="absolute -top-4 bg-disha-purple text-white text-[11px] font-black px-2 py-1 rounded-lg tabular-nums">
+                    <div className="absolute -top-4 bg-disha-purple text-white text-[11px] font-bold px-2 py-1 rounded-lg tabular-nums">
                       25 MIN
                     </div>
-                    <div className="absolute -bottom-4 bg-emerald-600 text-white text-[11px] font-black px-2 py-1 rounded-lg tabular-nums">
+                    <div className="absolute -bottom-4 bg-emerald-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg tabular-nums">
                       5 MIN BREAK
                     </div>
                   </div>
                   <div className="text-center space-y-2">
-                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-50">
+                    <h4 className="text-lg font-bold text-slate-900 dark:text-slate-50">
                       Pomodoro Focus Timer
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1176,8 +1176,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             key={blk.id || idx}
             className="my-8 p-6 sm:p-7 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4"
           >
-            <div className="flex items-center gap-2.5 text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
-              <div className="w-7 h-7 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black">
+            <div className="flex items-center gap-2.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+              <div className="w-7 h-7 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-bold">
                 ?
               </div>
               <span>Frequently Asked Questions (FAQ)</span>
@@ -1217,7 +1217,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-slate-100/70 to-white dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-900 border border-slate-200 dark:border-ink-600 shadow-sm transition-ui hover:shadow-md"
+            className="my-8 p-5 sm:p-6 rounded-3xl dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-900 border border-slate-200 dark:border-ink-600 shadow-sm transition-ui hover:shadow-md"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-4">
@@ -1226,7 +1226,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
-                    <span className="text-disha-purple dark:text-disha-purple-light uppercase tracking-wider font-black">
+                    <span className="text-disha-purple dark:text-disha-purple-light font-bold">
                       {badge}
                     </span>
                     <span className="text-slate-200 dark:text-ink-600">·</span>
@@ -1234,7 +1234,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       {sizeInfo}
                     </span>
                   </div>
-                  <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 font-hindi leading-snug">
+                  <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug">
                     {title}
                   </h4>
                   {desc && (
@@ -1251,7 +1251,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 download={url.startsWith("data:") ? `${title.replace(/[^a-z0-9]/gi, "_")}.pdf` : undefined}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-semibold text-xs sm:text-sm border border-disha-purple-light/40 transition-ui duration-180 shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer text-center whitespace-nowrap active:scale-95 group"
               >
-                <Download className="w-4 h-4 text-amber-500" />
+                <Download className="w-4 h-4 text-amber-700" />
                 <span>{btnText}</span>
               </a>
             </div>
@@ -1291,13 +1291,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     loading="lazy"
                   />
                 ) : (
-                  <div className="w-36 h-48 rounded-xl bg-gradient-to-br from-disha-purple to-disha-purple-deep border border-disha-purple-light/40 text-white p-4 flex flex-col justify-between shadow-md">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-500">Disha PYQ</span>
+                  <div className="w-36 h-48 rounded-xl border border-disha-purple-light/40 text-white p-4 flex flex-col justify-between shadow-md bg-disha-purple">
+                    <span className="text-[11px] font-bold text-amber-700">Disha PYQ</span>
                     <BookOpen className="w-8 h-8 text-disha-purple mx-auto" />
                     <span className="text-[11px] font-bold leading-snug line-clamp-2 text-center">{title}</span>
                   </div>
                 )}
-                <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-disha-purple text-white shadow-xs">
+                <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[11px] font-bold bg-disha-purple text-white shadow-xs">
                   {badge}
                 </span>
               </div>
@@ -1306,13 +1306,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                       <GraduationCap className="w-3.5 h-3.5" />
                       {itemType === "book" ? "Book" : itemType === "course" ? "Online Course" : "Exam Prep Resource"}
                     </span>
                     {price && (
                       <div className="flex items-center gap-2 tabular-nums">
-                        <span className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400">
+                        <span className="text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400">
                           {price}
                         </span>
                         {originalPrice && (
@@ -1324,7 +1324,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     )}
                   </div>
 
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 leading-snug">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug">
                     {title}
                   </h3>
                   {subtitle && (
@@ -1347,7 +1347,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
                 <div className="pt-2 flex items-center justify-between gap-3 flex-wrap">
                   <div className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Verified Recommendation by Disha PYQ Editorial</span>
                   </div>
                   <a
@@ -1356,9 +1356,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     rel="noopener noreferrer"
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-semibold text-xs sm:text-sm border border-disha-purple-light/40 transition-ui duration-180 shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-95 group"
                   >
-                    <ShoppingBag className="w-4 h-4 text-amber-500" />
+                    <ShoppingBag className="w-4 h-4 text-amber-700" />
                     <span>{btnText}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-amber-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-amber-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </a>
                 </div>
               </div>
@@ -1380,24 +1380,24 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const categoryBadge = activeArticle?.category || "Rajasthan Exam Special";
 
     return (
-      <div className="w-full aspect-[16/9] max-h-[420px] rounded-3xl overflow-hidden bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white relative shadow-xl flex flex-col justify-between p-6 sm:p-10 border border-disha-purple-light/35">
-        <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-disha-purple-light via-transparent to-transparent" />
+      <div className="w-full aspect-[16/9] max-h-[420px] rounded-3xl overflow-hidden text-white relative shadow-xl flex flex-col justify-between p-6 sm:p-10 border border-disha-purple-light/35 bg-disha-purple">
+        <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))]" />
 
         <div className="relative z-10 flex items-center justify-between gap-3">
           {/* Refined, compact category badge (pill design, clearly distinct from a button) */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 backdrop-blur-md border border-disha-purple-light/40 text-white text-[11px] font-semibold tracking-wide shadow-xs">
-            <Compass className="w-3.5 h-3.5 text-amber-500" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-disha-purple-light/40 text-white text-[11px] font-semibold shadow-xs">
+            <Compass className="w-3.5 h-3.5 text-amber-700" />
             <span className="truncate max-w-[200px] sm:max-w-none">{categoryBadge}</span>
           </div>
           {/* Balanced branding pill */}
-          <div className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-md border border-disha-purple-light/30 text-white font-bold flex items-center gap-1.5 text-xs shadow-xs shrink-0">
+          <div className="px-3 py-1 rounded-full bg-black/25 border border-disha-purple-light/30 text-white font-bold flex items-center gap-1.5 text-xs shadow-xs shrink-0">
             <span>DISHA</span>
             <span className="text-disha-purple-light">PYQ</span>
           </div>
         </div>
 
         <div className="relative z-10 space-y-2 max-w-2xl">
-          <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">
+          <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug drop-shadow-md">
             {displayTitle}
           </h2>
           <p className="text-xs sm:text-sm text-white/80 font-medium">
@@ -1411,16 +1411,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const renderCtaCard = (key: string | number, customTitle?: string) => (
     <div
       key={key}
-      className="my-6 sm:my-8 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-disha-purple via-disha-purple-deep to-ink-900 text-white border border-disha-purple-light/30 shadow-xl relative overflow-hidden"
+      className="my-6 sm:my-8 p-5 sm:p-7 rounded-2xl sm:rounded-3xl text-white border border-disha-purple-light/30 shadow-xl relative overflow-hidden bg-disha-purple"
     >
-      <div className="absolute -top-12 -right-12 w-56 h-56 bg-disha-purple-light/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
         <div className="space-y-2 text-left">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300 border border-white/15">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-[11px] font-extrabold text-amber-300 border border-white/15">
             <span>★ Disha PYQ · Free Practice</span>
           </div>
-          <h3 className="text-base sm:text-xl font-black text-white tracking-tight leading-snug">
+          <h3 className="text-base sm:text-xl font-bold text-white tracking-tight leading-snug">
             {customTitle || "High-Yield PYQs & Live Mock Tests"}
           </h3>
           <p className="text-xs sm:text-sm text-slate-200/90 max-w-xl leading-relaxed">
@@ -1484,14 +1482,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             <div className="w-16 h-16 bg-red-100 dark:bg-red-950/50 text-red-600 rounded-2xl flex items-center justify-center mx-auto">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-slate-50">Article Not Found</h1>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Article Not Found</h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">
               This article is unavailable or has been removed. Please browse the main news archive.
             </p>
             <div className="pt-2">
               <button
                 onClick={handleBackToList}
-                className="w-full py-3.5 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-black rounded-[14px] text-sm transition-[background-color,transform,box-shadow] shadow-md active:scale-95 cursor-pointer"
+                className="w-full py-3.5 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold rounded-2xl text-sm transition-[background-color,transform,box-shadow] shadow-md active:scale-95 cursor-pointer"
               >
                 Back to Exam News &amp; Guides
               </button>
@@ -1519,10 +1517,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     return (
       <article className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 pb-28 text-slate-900 dark:text-slate-50 selection:bg-disha-purple selection:text-white overflow-x-hidden">
         {/* Institutional Sticky Top Bar + Reading Progress */}
-        <header className="sticky top-0 z-40 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-ink-600">
+        <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
           <div className="h-[3px] bg-slate-100 dark:bg-ink-700 w-full">
             <div
-              className="h-full bg-gradient-to-r from-disha-purple to-amber-500 dark:from-disha-purple-light dark:to-amber-400 transition-ui duration-150"
+              className="h-full bg-disha-purple dark:bg-disha-purple-light transition-ui duration-150"
               style={{ width: `${readingProgress}%` }}
             />
           </div>
@@ -1551,10 +1549,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     type="button"
                     onClick={() => setFontScale(sz)}
                     className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                      fontScale === sz
-                        ? "bg-white dark:bg-disha-purple text-disha-purple dark:text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                    }`}
+ fontScale === sz
+ ? "bg-white dark:bg-disha-purple text-disha-purple dark:text-white shadow-xs"
+ : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+ }`}
                     title={`Text size: ${sz.toUpperCase()}`}
                   >
                     {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
@@ -1579,7 +1577,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 className="p-2 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer text-xs flex items-center gap-1 font-semibold whitespace-nowrap"
                 title="Copy article link"
               >
-                {copiedLink ? <Check className="w-4 h-4 text-emerald-500" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
+                {copiedLink ? <Check className="w-4 h-4 text-emerald-700" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
                 <span className="hidden md:inline">{copiedLink ? "Copied" : "Copy"}</span>
               </button>
 
@@ -1619,10 +1617,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-              <span className="px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light font-extrabold text-[11px] tracking-wide uppercase">
+              <span className="px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light font-extrabold text-[11px] ">
                 {activeArticle.category}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Verified Research
               </span>
@@ -1634,7 +1632,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <span className="tabular-nums">{publishedFormatted}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl break-words [overflow-wrap:anywhere]">
+            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-bold text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl break-words [overflow-wrap:anywhere]">
               {getDisplayArticleTitle(activeArticle)}
             </h1>
 
@@ -1658,7 +1656,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-disha-purple/20"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white flex items-center justify-center font-black text-sm shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs bg-disha-purple">
                     {activeArticle.authorName ? activeArticle.authorName[0] : "D"}
                   </div>
                 )}
@@ -1720,7 +1718,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             <div className="lg:hidden p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
               <button
                 onClick={() => setTocOpen(!tocOpen)}
-                className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-50 cursor-pointer select-none"
+                className="w-full flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-50 cursor-pointer select-none"
               >
                 <span className="flex items-center gap-2">
                   <List className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
@@ -1743,8 +1741,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         }
                       }}
                       className={`flex items-start gap-2 text-xs rounded-lg px-2.5 py-1.5 leading-snug ${
-                        item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"
-                      } text-slate-700 dark:text-slate-200 hover:bg-disha-purple/10`}
+ item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"
+ } text-slate-700 dark:text-slate-200 hover:bg-disha-purple/10`}
                     >
                       <span className="font-mono font-bold shrink-0 text-disha-purple dark:text-disha-purple-light">{item.numbering}</span>
                       <span className="truncate">{item.text}</span>
@@ -1760,17 +1758,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {/* Article Body Content */}
             <main
               className={`${
-                tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12 max-w-4xl mx-auto"
-              } w-full min-w-0 space-y-6`}
+ tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12 max-w-4xl mx-auto"
+ } w-full min-w-0 space-y-6`}
             >
               <div
                 className={`bg-white dark:bg-ink-800 rounded-[20px] sm:rounded-3xl border border-slate-200/80 dark:border-ink-600 p-4 sm:p-8 lg:p-10 shadow-xs ${
-                  fontScale === "sm"
-                    ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
-                    : fontScale === "lg"
-                      ? "[&_p]:text-[17.5px] sm:[&_p]:text-[18.5px] [&_li]:text-[17px] sm:[&_li]:text-[18px]"
-                      : ""
-                }`}
+ fontScale === "sm"
+ ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
+ : fontScale === "lg"
+ ? "[&_p]:text-[17.5px] sm:[&_p]:text-[18.5px] [&_li]:text-[17px] sm:[&_li]:text-[18px]"
+ : ""
+ }`}
               >
                 {activeArticle.content && activeArticle.content.trim() && /<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
                   <RawHtmlArticleViewer htmlContent={activeArticle.content} />
@@ -1814,7 +1812,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         ?
                       </div>
                       <div>
-                        <h3 className="text-lg font-black text-slate-900 dark:text-slate-50">
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50">
                           Frequently Asked Questions (FAQ)
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-slate-300 font-bold">
@@ -1831,7 +1829,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         >
                           <summary className="flex items-center justify-between font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-50 cursor-pointer select-none list-none gap-3">
                             <span className="flex items-center gap-2.5">
-                              <span className="w-5 h-5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black flex items-center justify-center shrink-0 tabular-nums">
+                              <span className="w-5 h-5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                                 {idx + 1}
                               </span>
                               <span>{faq.question}</span>
@@ -1853,7 +1851,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 aria-label="Related Exam Practice Links"
                 className="mt-8 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3"
               >
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50">
                   Related PYQ Papers &amp; Exam Practice Hubs
                 </h3>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
@@ -1892,7 +1890,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         <BookOpen className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-black text-slate-900 dark:text-slate-50 leading-tight">
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight">
                           Related Articles &amp; Guides
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1900,7 +1898,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         </p>
                       </div>
                     </div>
-                    <span className="hidden sm:inline-block text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                    <span className="hidden sm:inline-block text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                       Disha PYQ · Editor's Pick
                     </span>
                   </div>
@@ -1928,13 +1926,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                             </div>
                           ) : null}
 
-                          <div className="flex items-center gap-2 text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-wider tabular-nums">
+                          <div className="flex items-center gap-2 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                             <span>{relArt.category}</span>
                             <span className="text-slate-200 dark:text-ink-600">·</span>
                             <span className="text-slate-600 dark:text-slate-300">{getReadingTime(relArt.content)}</span>
                           </div>
 
-                          <h4 className="text-sm font-black text-slate-900 dark:text-slate-50 line-clamp-2 leading-snug group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 line-clamp-2 leading-snug group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
                             <a
                               href={`/news/${encodeURIComponent(relArt.slug)}`}
                               onClick={(e) => {
@@ -1997,10 +1995,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   </div>
                 )}
                 <div className="space-y-1 text-xs">
-                  <span className="text-[11px] uppercase font-black tracking-wider text-disha-purple dark:text-disha-purple-light">
+                  <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                     Written by · Disha PYQ
                   </span>
-                  <h4 className="text-sm font-black text-slate-900 dark:text-slate-50">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                     {activeArticle.authorName || "Disha PYQ Editorial Team"}
                   </h4>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -2016,7 +2014,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <div className="flex items-center gap-3">
                     <Send className="w-6 h-6 text-[#0088cc] shrink-0" />
                     <div>
-                      <h4 className="text-sm font-black text-slate-900 dark:text-slate-50">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                         Get Real-Time Exam Updates on Telegram
                       </h4>
                       <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
@@ -2040,7 +2038,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {tableOfContents.length > 0 && (
               <aside className="hidden lg:block lg:col-span-4 space-y-5 lg:sticky lg:top-20">
                 <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-xs">
-                  <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-50 pb-3 border-b border-slate-100 dark:border-ink-600">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-50 pb-3 border-b border-slate-100 dark:border-ink-600">
                     <span className="flex items-center gap-2">
                       <List className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
                       <span>Table of Contents</span>
@@ -2064,10 +2062,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                           }
                         }}
                         className={`flex items-start gap-2 text-xs transition-colors rounded-xl px-2.5 py-2 leading-snug cursor-pointer ${
-                          activeSectionId === item.id
-                            ? "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-extrabold"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-ink-700"
-                        } ${item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"}`}
+ activeSectionId === item.id
+ ? "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-extrabold"
+ : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-ink-700"
+ } ${item.level === 3 ? "pl-5 text-[11.5px]" : "font-bold"}`}
                       >
                         <span className="font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
                         <span className="line-clamp-2">{item.text}</span>
@@ -2077,12 +2075,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
 
                 {/* Institutional Practice Quick-Action Card */}
-                <div className="p-5 rounded-3xl bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white shadow-sm space-y-3">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider">
+                <div className="p-5 rounded-3xl text-white shadow-sm space-y-3 bg-disha-purple">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold ">
                     <Award className="w-3.5 h-3.5 text-amber-300" />
                     <span>DishaPYQ Practice</span>
                   </div>
-                  <h4 className="text-base font-black leading-snug">
+                  <h4 className="text-base font-bold leading-snug">
                     Practice Bilingual PYQs &amp; 5th Option OMR Tests
                   </h4>
                   <p className="text-xs text-white/85 leading-relaxed">
@@ -2105,7 +2103,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         {/* Fullscreen Image Lightbox */}
         {zoomedImage && (
           <div
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
             onClick={() => setZoomedImage(null)}
           >
             <div className="relative max-w-4xl max-h-[90vh]">
@@ -2145,7 +2143,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   return (
     <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 pb-28 text-slate-900 dark:text-slate-50 overflow-x-hidden">
       {/* Institutional Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-ink-600 px-3 sm:px-4 py-3">
+      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600 px-3 sm:px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -2156,7 +2154,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <ArrowLeft className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 leading-tight truncate">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 leading-tight truncate">
                 DishaPYQ Knowledge Center
               </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">
@@ -2209,11 +2207,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-extrabold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-extrabold ">
                 <BookOpen className="w-3.5 h-3.5" />
                 Academic Research &amp; Study Guides
               </span>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
                 RPSC, RSSB, REET &amp; CET तैयारी गाइड्स
               </h2>
             </div>
@@ -2231,7 +2229,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search Disha 2020, CET, REET, RAS, book reviews..."
-                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-[14px] text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
+                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
               />
               {searchQuery && (
                 <button
@@ -2250,10 +2248,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 ${
-                    selectedCategory === cat
-                      ? "bg-disha-purple text-white shadow-xs"
-                      : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
-                  }`}
+ selectedCategory === cat
+ ? "bg-disha-purple text-white shadow-xs"
+ : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
+ }`}
                 >
                   {cat}
                 </button>
@@ -2270,8 +2268,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           <div
             onClick={() => handleSelectArticle(heroArticle.slug)}
             className={`group relative bg-slate-50/70 dark:bg-ink-800 rounded-[20px] border border-slate-200/80 dark:border-ink-600 overflow-hidden hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-[border-color,box-shadow] cursor-pointer grid grid-cols-1 ${
-              heroArticle.coverImageUrl ? "md:grid-cols-12" : ""
-            } gap-0 items-stretch`}
+ heroArticle.coverImageUrl ? "md:grid-cols-12" : ""
+ } gap-0 items-stretch`}
           >
             {heroArticle.coverImageUrl && (
               <div className="md:col-span-6 aspect-[16/9] md:aspect-auto relative overflow-hidden bg-slate-100 dark:bg-ink-700">
@@ -2291,7 +2289,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
             <div className={`${heroArticle.coverImageUrl ? "md:col-span-6" : ""} p-5 sm:p-6 flex flex-col justify-between space-y-3`}>
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light tabular-nums">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                   <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15">Featured</span>
                   <span>{heroArticle.category}</span>
                   <span className="text-slate-300 dark:text-ink-600">·</span>
@@ -2334,7 +2332,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 className="bg-white dark:bg-ink-900 rounded-3xl border border-slate-200 dark:border-ink-600 p-4 space-y-3.5 shadow-xs overflow-hidden relative"
               >
                 <div className="w-full aspect-[16/9] bg-slate-100 dark:bg-ink-700 rounded-[20px] relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#F8FAFC]/40 dark:via-disha-purple-deep/10 to-transparent animate-pulse" />
+                  <div className="absolute inset-0 animate-pulse" />
                 </div>
                 <div className="h-3 bg-slate-100 dark:bg-ink-700 rounded-full w-1/4" />
                 <div className="h-4 bg-slate-100 dark:bg-ink-700 rounded-full w-full" />
@@ -2346,7 +2344,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         ) : gridArticles.length === 0 ? (
           <div className="py-16 text-center bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-8 space-y-2 shadow-xs">
             <BookOpen className="w-8 h-8 text-disha-purple/40 dark:text-disha-purple-light/40 mx-auto" />
-            <h3 className="text-sm font-black text-slate-900 dark:text-slate-50">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
               No exam news or guides found
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
@@ -2378,13 +2376,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   ) : null}
 
                   {/* Category & Read Time Metadata */}
-                  <div className="flex items-center gap-2 text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-wider tabular-nums">
+                  <div className="flex items-center gap-2 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                     <span>{article.category}</span>
                     <span className="text-slate-200 dark:text-ink-600">·</span>
                     <span className="text-slate-600 dark:text-slate-300">{getReadingTime(article.content)}</span>
                   </div>
 
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 leading-snug line-clamp-2 font-hindi group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug line-clamp-2 font-hindi group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
                     <a
                       href={`/news/${encodeURIComponent(article.slug)}`}
                       onClick={(e) => {
@@ -2423,7 +2421,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       }}
                       className="text-disha-purple dark:text-disha-purple-light text-xs font-semibold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
                     >
-                      Read More <ArrowRight className="w-3 h-3 text-amber-500" />
+                      Read More <ArrowRight className="w-3 h-3 text-amber-700" />
                     </a>
                     <button
                       type="button"
@@ -2449,7 +2447,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           aria-label="Exam Practice Hubs"
           className="mt-8 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-4 sm:p-5 space-y-2.5 shadow-xs"
         >
-          <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
             Explore Related PYQ Papers &amp; Mock Tests
           </h2>
           <div className="flex flex-wrap gap-2 text-xs font-bold">

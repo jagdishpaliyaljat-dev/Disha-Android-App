@@ -422,13 +422,13 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           return;
         }
         await triggerRewardedAd('ai_doubts', (amount) => {
-          showAppToast(`🎉 +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
+          showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
           setMessages((prev) => [
             ...prev,
             {
               id: `ai_${Date.now()}`,
               role: "assistant",
-              content: `🎁 **Reward Unlocked!** You watched a video ad and earned **+${amount} Free AI Doubts**. Ask your questions now!`,
+              content: ` **Reward Unlocked!** You watched a video ad and earned **+${amount} Free AI Doubts**. Ask your questions now!`,
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             },
           ]);
@@ -477,7 +477,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       const userMsg: ChatMessage = {
         id: `user_${Date.now()}`,
         role: "user",
-        content: "🩺 मेरा AI कमजोरी पोस्टमॉर्टम करो और अध्ययन नुस्खा (Study Prescription) बताओ।",
+        content: " मेरा AI कमजोरी पोस्टमॉर्टम करो और अध्ययन नुस्खा (Study Prescription) बताओ।",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -505,26 +505,26 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           )
           .join("\n\n");
 
-        const postmortemContent = `## 📋 Disha AI कमजोरी पोस्टमॉर्टम व अध्ययन नुस्खा
+        const postmortemContent = `##  Disha AI कमजोरी पोस्टमॉर्टम व अध्ययन नुस्खा
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### 🩺 प्राथमिक निदान (Primary Diagnosis)
+###  प्राथमिक निदान (Primary Diagnosis)
 > **${prescription.diagnosisSummary}**
 
-### 🔍 विफलता का मूल कारण (Root Cause Analysis)
+###  विफलता का मूल कारण (Root Cause Analysis)
 ${prescription.rootCauseAnalysis}
 
-### ⚠️ नेगेटिव मार्किंग का प्रभाव (Negative Marking Bleed)
+###  नेगेटिव मार्किंग का प्रभाव (Negative Marking Bleed)
 ${prescription.negativeMarksImpactAdvice}
 
 ---
 
-### 💊 दैनिक 3-चरणीय उपचार (3-Step Daily Treatment)
+###  दैनिक 3-चरणीय उपचार (3-Step Daily Treatment)
 ${stepsMarkdown}
 
 ---
 **अनुमानित मेरिट सुधार**: **${prescription.estimatedScoreGain}**
-📚 **प्रामाणिक संदर्भ**: ${prescription.officialSourcesCitations.join(" • ")}
+ **प्रामाणिक संदर्भ**: ${prescription.officialSourcesCitations.join(" • ")}
 `;
 
         const remedialSession = createRemedialTestSession(diag, 15);
@@ -799,7 +799,7 @@ ${stepsMarkdown}
           
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-disha-purple-light/40 flex items-center justify-center text-white shadow-xs">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-disha-purple-light/40 flex items-center justify-center text-white shadow-xs">
                 <DishaAIIcon size={22} glow />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-disha-purple rounded-full animate-pulse" />
@@ -808,7 +808,7 @@ ${stepsMarkdown}
               <div className="flex items-center gap-1.5 min-w-0">
                 <h3 className="font-semibold text-sm tracking-tight text-white flex items-center gap-1 min-w-0">
                   <span className="truncate">Disha AI Tutor</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                 </h3>
               </div>
               <p className="text-[11px] text-slate-200 font-medium truncate">
@@ -834,7 +834,7 @@ ${stepsMarkdown}
                   const profile = loadUserProfile();
                   const isPro = isAdFreeEntitled(profile);
                   const adStarted = await triggerRewardedAd('ai_doubts', (amount) => {
-                    showAppToast(`🎉 +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
+                    showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
                   }, isPro, profile?.id || (profile as any)?.uid);
                   if (!adStarted) {
                     showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
@@ -861,7 +861,7 @@ ${stepsMarkdown}
         </div>
 
         {/* Chat Message Area */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-ink-900/95">
+        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-ink-900">
           {messages.length === 0 ? (
             <div className="py-3 space-y-4 animate-in fade-in duration-300">
               {/* Live Personalized Student Data Dashboard Card */}
@@ -877,29 +877,29 @@ ${stepsMarkdown}
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
                     <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Last Test</p>
-                    <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Last Test</p>
+                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
                         : "No Tests Yet"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-[14px] bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
-                    <p className="text-xs font-semibold text-amber-600 dark:text-amber-300 mt-0.5 truncate">
+                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
+                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5 truncate">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
                         : "No Data Yet"}
@@ -910,7 +910,7 @@ ${stepsMarkdown}
 
               {/* 2-Column Smart Personal Action Grid */}
               <div className="space-y-2">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wider block px-1">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block px-1">
                   Smart Suggestions Based on Your Data
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -946,7 +946,7 @@ ${stepsMarkdown}
                     }
                     className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <ClipboardCheck className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -971,7 +971,7 @@ ${stepsMarkdown}
                     }
                     className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                       <TrendingUp className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1015,7 +1015,7 @@ ${stepsMarkdown}
               {/* Dynamic Weak Topic Chips */}
               {liveSummary.weakTopics.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wider block px-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block px-1">
                     Instant Help on Weak Topics
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1030,7 +1030,7 @@ ${stepsMarkdown}
                         }
                         className="px-3 py-1.5 rounded-full bg-disha-purple/10 hover:bg-disha-purple/20 dark:bg-ink-700 dark:hover:bg-ink-600 border border-disha-purple/25 dark:border-disha-purple-light/30 text-xs font-medium text-disha-purple-deep dark:text-purple-200 cursor-pointer transition-colors"
                       >
-                        📌 {topic.name} ({topic.accuracy}%)
+                         {topic.name} ({topic.accuracy}%)
                       </button>
                     ))}
                   </div>
@@ -1048,10 +1048,10 @@ ${stepsMarkdown}
               >
                 <div
                   className={`max-w-[88%] rounded-3xl p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed shadow-xs ${
-                    msg.role === "user"
-                      ? "bg-disha-purple text-white rounded-br-xs border border-disha-purple-light/30"
-                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
-                  }`}
+ msg.role === "user"
+ ? "bg-disha-purple text-white rounded-br-xs border border-disha-purple-light/30"
+ : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
+ }`}
                 >
                   {msg.role === "assistant" ? (
                     <div className="space-y-2.5">
@@ -1083,7 +1083,7 @@ ${stepsMarkdown}
                             className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-medium rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-disha-purple-light/30"
                           >
                             <span>{msg.suggestedAction.label}</span>
-                            <ArrowRight className="w-3 h-3 text-amber-500" />
+                            <ArrowRight className="w-3 h-3 text-amber-700" />
                           </button>
                         </div>
                       )}
@@ -1100,8 +1100,8 @@ ${stepsMarkdown}
                           >
                             {copiedId === msg.id ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-500" />
-                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Copied</span>
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <span className="text-emerald-700 dark:text-emerald-400 font-medium">Copied</span>
                               </>
                             ) : (
                               <>
@@ -1114,8 +1114,8 @@ ${stepsMarkdown}
                             type="button"
                             onClick={() => handleToggleSpeak(msg.id, msg.content)}
                             className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer ${
-                              speakingId === msg.id ? "text-disha-purple dark:text-disha-purple-light font-semibold" : "text-slate-500 dark:text-slate-200"
-                            }`}
+ speakingId === msg.id ? "text-disha-purple dark:text-disha-purple-light font-semibold" : "text-slate-500 dark:text-slate-200"
+ }`}
                           >
                             {speakingId === msg.id ? (
                               <>
@@ -1153,10 +1153,10 @@ ${stepsMarkdown}
               className="flex items-start gap-2.5"
             >
               <div className="w-8 h-8 rounded-xl bg-disha-purple-light/15 border border-disha-purple-light/30 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-amber-500 animate-pulse" />
+                <Bot className="w-4 h-4 text-amber-700 animate-pulse" />
               </div>
               <div className="p-3.5 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-amber-500">
+                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-amber-700">
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
                     {[0, 1, 2].map((dot) => (
                       <motion.span
@@ -1207,10 +1207,10 @@ ${stepsMarkdown}
               aria-label={isListening ? "Stop Microphone" : "Voice Input"}
               title={isListening ? "Stop Microphone" : "Voice Input"}
               className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                isListening
-                  ? "bg-rose-600 text-white border-rose-700 animate-pulse"
-                  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700"
-              }`}
+ isListening
+ ? "bg-rose-600 text-white border-rose-700 animate-pulse"
+ : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700"
+ }`}
             >
               {isListening ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />}
             </button>

@@ -307,7 +307,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200 dark:border-ink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200 dark:border-ink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
               <Menu className="w-5 h-5" />
@@ -320,7 +320,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="relative w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Notifications"
             >
               <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -332,9 +332,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              aria-label={!settings.darkMode ? "Light Mode" : !settings.amoledBlack ? "Charcoal Dark" : "AMOLED Black"}
-              title={!settings.darkMode ? "Light Mode (Tap for Charcoal Dark)" : !settings.amoledBlack ? "Charcoal Dark (Tap for AMOLED Black)" : "AMOLED Black (Tap for Light)"}
+              className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
+              title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
               {!settings.darkMode ? (
                 <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-disha-purple" />
@@ -349,7 +349,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="flex items-center gap-1 min-h-[38px] sm:min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-[11px] sm:text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Login to DishaPYQ"
               >
                 <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -360,10 +360,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 type="button"
                 onClick={() => onNavigateTab?.("profile")}
                 className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                  isVipActive
-                    ? "p-[2px] bg-amber-400 ring-2 ring-amber-400/40"
-                    : "ring-2 ring-disha-purple/40 hover:ring-disha-purple bg-slate-100 dark:bg-ink-700 overflow-hidden"
-                }`}
+ isVipActive
+ ? "p-[2px] bg-amber-400 ring-2 ring-amber-400/40"
+ : "ring-2 ring-disha-purple/40 hover:ring-disha-purple bg-slate-100 dark:bg-ink-700 overflow-hidden"
+ }`}
                 aria-label="User Profile"
               >
                 <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-ink-700 flex items-center justify-center">
@@ -384,7 +384,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
         {!isNativePlatform() && (
           <div className="px-0.5">
-            <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 font-hindi">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug">
               DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
             </h1>
           </div>
@@ -406,7 +406,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <BarChart2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight">
                       Preparation Overview
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -440,7 +440,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                     Correct
                   </p>
-                  <p className="text-base sm:text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+                  <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
                     {correctCount}
                   </p>
                 </div>
@@ -469,7 +469,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                   Live Tests
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
@@ -503,12 +503,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <div className="w-9 h-9 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Newspaper className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className="text-xs font-semibold tracking-wide text-amber-700 dark:text-amber-400">
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                   DAILY
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                   Current Affairs
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
@@ -539,12 +539,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <div className="w-9 h-9 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <Compass className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className="text-xs font-semibold tracking-wide text-disha-purple dark:text-disha-purple-light">
+                <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                   20-20
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                   Custom Test
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
@@ -562,7 +562,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               className="bg-white dark:bg-ink-800 p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-md bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-md bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <FileX className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
@@ -570,7 +570,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                   Mistake Bank
                 </h3>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
@@ -585,14 +585,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {centerConfig.announcement?.enabled && centerConfig.announcement?.message && (
           <div
             className={`rounded-[20px] px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
-              centerConfig.announcement.type === "critical"
-                ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
-                : centerConfig.announcement.type === "warning"
-                  ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
-                  : centerConfig.announcement.type === "success"
-                    ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
-                    : "bg-disha-purple/10 border-disha-purple/25 text-slate-800 dark:text-slate-100"
-            }`}
+ centerConfig.announcement.type === "critical"
+ ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
+ : centerConfig.announcement.type === "warning"
+ ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
+ : centerConfig.announcement.type === "success"
+ ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+ : "bg-disha-purple/10 border-disha-purple/25 text-slate-800 dark:text-slate-100"
+ }`}
           >
             <div className="min-w-0">
               {centerConfig.announcement.title && (
@@ -632,7 +632,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
                     Disha VIP Pass
                   </h2>
                   <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-medium shrink-0">
@@ -646,7 +646,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
             <span className="relative shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-disha-purple group-hover:bg-disha-purple-deep text-white text-xs font-medium shadow-xs transition-colors">
               Upgrade
-              <ChevronRight size={13} />
+              <ChevronRight size={14} />
             </span>
           </button>
         )}
@@ -654,7 +654,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3.5 SMART PRACTICE & EXAM TOOLS */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
               <Brain className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <span>Smart Practice &amp; Exam Tools</span>
             </h2>
@@ -678,11 +678,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                       1v1 Live Quiz Battle
                     </h3>
                     {vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed && (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold">
                         VIP
                       </span>
                     )}
@@ -708,7 +708,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   <Target className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                     AI Diagnosis Radar
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
@@ -742,7 +742,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                       Paper &amp; OMR Scanner
                     </h3>
                   </div>
@@ -764,7 +764,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-xs space-y-5 select-text"
         >
           <div className="space-y-1.5">
-            <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
               DishaPYQ क्या है? (Direct Answer &amp; Exam Overview)
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
@@ -773,7 +773,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
               Plans &amp; Pricing
             </h2>
             {/* Mobile: 2-col plan cards instead of a horizontally scrolling table */}
@@ -781,7 +781,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {SEO_PLANS.map((plan) => (
                 <div
                   key={plan.name}
-                  className="rounded-[14px] bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
+                  className="rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
                 >
                   <p className="text-xs font-medium text-slate-900 dark:text-white truncate">{plan.name}</p>
                   <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums">{plan.price}</p>
@@ -814,7 +814,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
 
           <div className="space-y-2.5">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
               अक्सर पूछे जाने वाले प्रश्न (FAQ)
             </h2>
             {/* HOME_FAQS is the single source for both this list and the FAQPage schema */}
@@ -822,7 +822,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {HOME_FAQS.map((faq) => (
                 <div
                   key={faq.question}
-                  className="rounded-[14px] bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
+                  className="rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
                 >
                   <dt className="font-medium text-slate-900 dark:text-slate-100 leading-snug">{faq.question}</dt>
                   <dd className="leading-relaxed">{faq.answer}</dd>
@@ -832,7 +832,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-ink-600 space-y-3">
-            <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">
               Quick Exam &amp; Topic Practice Links
             </h2>
             <div className="grid sm:grid-cols-3 gap-x-4 gap-y-3">

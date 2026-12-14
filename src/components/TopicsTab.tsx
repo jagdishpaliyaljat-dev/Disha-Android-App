@@ -350,7 +350,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
       return (
         <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subtopics-explorer">
-          <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+          <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
             <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
               <button
                 type="button"
@@ -361,7 +361,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <ArrowLeft className="w-4.5 h-4.5" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
+                <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light truncate">
                   {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
                 </p>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -373,11 +373,11 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
           <main className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-28 md:pb-8 max-w-6xl mx-auto w-full space-y-3">
             <div className="flex items-center justify-between px-0.5">
-              <p className="text-[11px] font-semibold tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Sub-Topics ({activeSubTopics.length})
               </p>
               {isParentLocked && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                   <Lock className="w-3 h-3" />
                   Premium Topic
                 </span>
@@ -426,11 +426,11 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       handleSelectSubTopic(UNASSIGNED_SUBTOPIC_KEY);
                     }
                   }}
-                  className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
-                    isParentLocked
-                      ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                      : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
-                  }`}
+                  className={`w-full bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+ isParentLocked
+ ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+ : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
+ }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
@@ -438,15 +438,15 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors truncate flex items-center gap-1.5">
-                        {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                        {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
                         <span>General / Unassigned MCQs</span>
                         {isParentLocked && (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                             Premium
                           </span>
                         )}
                       </h4>
-                      <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                         <AnimatedCount value={unassignedQuestionsCount} />{" "}
                         {unassignedQuestionsCount === 1 ? "Question" : "Questions"}
                       </p>
@@ -488,7 +488,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeChapter) {
     return (
       <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="topics-explorer">
-        <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -502,7 +502,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
+              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 {activeSubject?.name || "Subject"} · Chapter {activeChapter.number || 1}
               </p>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -546,7 +546,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeSubject) {
     return (
       <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subject-chapters">
-        <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -560,7 +560,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
+              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 Disha PYQ Syllabus
               </p>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -599,27 +599,27 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectChapter(chapter.id);
                     }}
-                    className={`w-full min-h-[64px] bg-white dark:bg-ink-800 border rounded-[14px] p-3.5 flex items-center gap-3.5 group transition-[border-color,box-shadow] text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                      vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
-                        ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                        : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
-                    }`}
+                    className={`w-full min-h-[64px] bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex items-center gap-3.5 group transition-[border-color,box-shadow] text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+ vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
+ ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+ : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
+ }`}
                   >
                     <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
                       {chNum}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors font-hindi truncate flex items-center gap-1.5">
-                        {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                        {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
                         {getChapterDisplayName(chapter)}
                         {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                             Premium
                           </span>
                         )}
                         {chQuestionCount === 0 && !(vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin) && <ComingSoonChip />}
                       </h4>
-                      <p className={`text-[11px] font-medium tracking-wider mt-0.5 tabular-nums ${chQuestionCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+                      <p className={`text-[11px] font-medium mt-0.5 tabular-nums ${chQuestionCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
                         {chQuestionCount === 0
                           ? (chapter.topics || []).length > 0
                             ? `${(chapter.topics || []).length} Topics · Coming Soon`
@@ -648,7 +648,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="all-subjects">
-      <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="max-w-6xl mx-auto w-full px-3.5 sm:px-4 lg:px-8 py-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <button
@@ -667,7 +667,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="flex-1 text-center md:text-left min-w-0 px-2 md:px-0">
-              <h1 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-none truncate">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 leading-none truncate">
                 Curriculum &amp; Subjects
               </h1>
               <p className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light mt-1 truncate">
@@ -708,10 +708,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="text-left min-w-0">
-                  <h4 className="text-[14.5px] font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors leading-snug">
+                  <h4 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors leading-snug">
                     PYQ (Exam Wise)
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider truncate mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
                     Official Papers
                   </p>
                 </div>
@@ -763,10 +763,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       onSelectSubject(subject.id);
                     }}
                     className={`bg-white dark:bg-ink-800 border rounded-[20px] py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-[border-color,box-shadow] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                      vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
-                        ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                        : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
-                    }`}
+ vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
+ ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+ : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
+ }`}
                   >
                     <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light font-mono font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
@@ -775,23 +775,23 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       <div className="text-left min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h4 className="text-[14.5px] sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors leading-snug flex items-center gap-1.5">
-                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-500 shrink-0" />}
+                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-700 shrink-0" />}
                             {getSubjectDisplayName(subject)}
                             {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
-                              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+                              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                                 Premium
                               </span>
                             )}
                             
                           </h4>
                           {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
-                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold tracking-wider">
+                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold ">
                               Target
                             </span>
                           )}
                         </div>
                         <p className="text-[11px] font-medium mt-0.5 tabular-nums text-slate-500 dark:text-slate-400">
-                          {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}</>) : `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}`}
+                          {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
                         </p>
                       </div>
                     </div>
@@ -809,7 +809,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
 function ComingSoonChip() {
   return (
-    <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+    <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
       Coming Soon
     </span>
   );
@@ -855,11 +855,11 @@ function TopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickTopic}
-      className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
-        isLocked
-          ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-          : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
-      }`}
+      className={`w-full bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+ isLocked
+ ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+ : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
+ }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
@@ -867,15 +867,15 @@ function TopicListItem({
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors font-hindi truncate flex items-center gap-1.5">
-            {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+            {isLocked && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
             {getTopicDisplayName(topic)}
             {isLocked && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                 Premium
               </span>
             )}
           </h4>
-          <p className={`text-[11px] font-medium tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+          <p className={`text-[11px] font-medium mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
             {qCount === 0
               ? subTopicsCount > 0
                 ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
@@ -933,11 +933,11 @@ function SubTopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickSubTopic}
-      className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
-        isLocked
-          ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-          : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
-      }`}
+      className={`w-full bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+ isLocked
+ ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
+ : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
+ }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
@@ -945,10 +945,10 @@ function SubTopicListItem({
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors font-hindi truncate flex items-center gap-1.5">
-            {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+            {isLocked && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
             <span className="truncate">{getSubTopicDisplayName(subTopic)}</span>
             {isLocked && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold tracking-wider">
+              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-semibold ">
                 Premium
               </span>
             )}
@@ -958,7 +958,7 @@ function SubTopicListItem({
               {secondary}
             </p>
           )}
-          <p className={`text-[11px] font-medium tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
+          <p className={`text-[11px] font-medium mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
             {qCount === 0 ? "Coming Soon" : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
@@ -1411,7 +1411,7 @@ function TopicDetailView({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#0F0A1E]" id="topic-detail-view">
       {/* Institutional Academic Header */}
-      <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
@@ -1424,7 +1424,7 @@ function TopicDetailView({
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-disha-purple dark:text-disha-purple-light min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-disha-purple dark:text-disha-purple-light min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
                 <span className="truncate">{getSubjectDisplayName(activeSubject)}</span>
                 <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
@@ -1449,14 +1449,14 @@ function TopicDetailView({
             onClick={handleOfflineDownload}
             disabled={isDownloading || isDownloaded}
             className={`offlineDownload shrink-0 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-ui active:scale-95 border ${
-              isDownloaded
-                ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
-                : "bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 dark:hover:bg-disha-purple/30 text-disha-purple-deep dark:text-disha-purple-light border-disha-purple/25 cursor-pointer"
-            }`}
+ isDownloaded
+ ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
+ : "bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 dark:hover:bg-disha-purple/30 text-disha-purple-deep dark:text-disha-purple-light border-disha-purple/25 cursor-pointer"
+ }`}
           >
             {isDownloaded ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>Offline Ready</span>
               </>
             ) : isDownloading ? (
@@ -1480,9 +1480,8 @@ function TopicDetailView({
         <section className="rounded-[20px] overflow-hidden bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-sm">
           {/* Top Institutional Header */}
           <div className="relative p-3.5 sm:p-4 bg-slate-900 dark:bg-ink-900 border-b border-slate-800 dark:border-ink-600 text-white">
-            <div className="absolute top-0 right-0 w-44 h-44 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl pointer-events-none" />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold tracking-wider bg-white/15 border border-white/20 text-white">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-white/15 border border-white/20 text-white">
                 <Sparkle className="w-3 h-3 text-amber-300 fill-amber-300" />
                 RPSC &amp; RSMSSB Test Series
               </span>
@@ -1507,18 +1506,18 @@ function TopicDetailView({
           {/* Structured 3-Column Academic Metadata Strip (Zero Truncation) */}
           <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-ink-600 bg-slate-50/80 dark:bg-ink-900/70 border-t border-slate-200 dark:border-ink-600">
             <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 <HelpCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">Questions</span>
               </div>
-              <p className={`text-sm sm:text-base font-semibold mt-0.5 tabular-nums ${questionCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"}`}>
+              <p className={`text-sm sm:text-base font-semibold mt-0.5 tabular-nums ${questionCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-900 dark:text-white"}`}>
                 {questionCount === 0 ? "Coming Soon" : `${questionCount} MCQs`}
               </p>
             </div>
 
             <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <Clock className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span className="truncate">Live Time</span>
               </div>
               <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
@@ -1527,8 +1526,8 @@ function TopicDetailView({
             </div>
 
             <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
-                <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <Award className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                 <span className="truncate">Marking</span>
               </div>
               <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
@@ -1540,7 +1539,7 @@ function TopicDetailView({
 
         {questionCount === 0 && (
           <section className="rounded-[20px] border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-xs flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -1560,11 +1559,11 @@ function TopicDetailView({
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-                <span className="text-xs font-semibold tracking-wider text-slate-700 dark:text-slate-200">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   {subTopic ? "Your Sub-Topic Readiness" : "Your Topic Readiness"}
                 </span>
               </div>
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {topicStats.accuracyPct}% Accuracy
               </span>
             </div>
@@ -1600,7 +1599,7 @@ function TopicDetailView({
                 </p>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 shrink-0">
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 shrink-0">
               OMR 5th Option
             </span>
           </div>
@@ -1615,7 +1614,7 @@ function TopicDetailView({
               className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-ink-600 border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-emerald-600/10 dark:bg-emerald-600/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                   {fetchingMode === "practice" ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
                   ) : (
@@ -1627,7 +1626,7 @@ function TopicDetailView({
                     <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                       Practice Mode
                     </span>
-                    {isPracticeLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                    {isPracticeLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
                   </div>
                   <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
                     No Negative · Instant Explanation
@@ -1662,7 +1661,7 @@ function TopicDetailView({
                     <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                       Live Test Mode
                     </span>
-                    {isTestLocked && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                    {isTestLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
                   </div>
                   <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
                     {estimatedMinutes} Min · -⅓ Negative · Rank Card
@@ -1680,13 +1679,13 @@ function TopicDetailView({
 
         {/* 4. INSTITUTIONAL EXAM GUIDELINES */}
         <section className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
             <Shield className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             <span>Exam Instructions &amp; Marking Scheme</span>
           </div>
           <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
             <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
               <span><strong>+1.00 Mark</strong> awarded for every correct answer in both modes.</span>
             </li>
             <li className="flex items-start gap-2">
@@ -1703,7 +1702,7 @@ function TopicDetailView({
         {/* 5. KEY CONCEPTS & SYLLABUS BRIEF */}
         {(topic.introText || topic.seoDescription) && (
           <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple rounded-[20px] p-4 sm:p-5 shadow-xs space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-disha-purple dark:text-disha-purple-light">
+            <div className="flex items-center gap-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
               <Sparkles className="w-4 h-4" />
               <span>Key Concepts &amp; Exam Pointers</span>
             </div>

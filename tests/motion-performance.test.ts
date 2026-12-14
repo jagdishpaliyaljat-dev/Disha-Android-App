@@ -63,7 +63,7 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     expect(src).not.toContain("backdrop-blur");
     expect(src).not.toContain("blur-2xl");
     expect(src).not.toContain("blur-md");
-    expect(src).toContain("bg-white/95");
+    expect(src).toContain("bg-white dark:bg-ink-900");
   });
 
   it("always-visible floating AI button does not run an infinite blur pulse", () => {

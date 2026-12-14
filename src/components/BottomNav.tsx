@@ -62,127 +62,90 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <nav
       id="bottom-navigation-bar"
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 z-50 mx-auto w-full max-w-[430px] px-4 md:hidden"
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
+      className="fixed inset-x-0 bottom-0 z-50 w-full md:hidden bg-white dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px))" }}
     >
-      <div className="relative">
-        {/* NOTE: no blurred glow / glass-blur bar here anymore — constant GPU
-            compositing on low-end Android WebViews caused scroll jank.
-            The bar's own shadow provides the elevation. */}
-
-        <div className="relative w-full flex items-end justify-around gap-1 px-1.5 pt-2 pb-1.5 min-h-[72px] rounded-[28px] bg-white/95 dark:bg-ink-900 border border-white/80 dark:border-white/10 shadow-[0_18px_50px_rgba(15,10,35,0.18),0_6px_18px_rgba(112,69,216,0.18)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] transition-colors overflow-visible">
-          {/* top highlight for glassy premium feel */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-white/40 dark:bg-disha-purple-light/40"
-          />
-
-          {items.map((item) => {
-            if (item.kind === "ai") {
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  data-testid="nav-tab-disha_ai"
-                  onClick={handleAIClick}
-                  aria-label="Open Disha AI Tutor"
-                  aria-pressed={isDishaAIOpen}
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                  className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-end pb-0.5 px-0.5 overflow-visible select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                >
-                  <div className="relative -mt-7 mb-1">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-0 rounded-[20px] bg-[#8B5CF6] transition-opacity duration-300 ${
-                        isDishaAIOpen ? "opacity-[0.63]" : "opacity-[0.36] group-hover:opacity-[0.54]"
-                      }`}
-                    />
-                    <motion.div
-                      animate={{ scale: isDishaAIOpen ? 1.04 : 1, y: isDishaAIOpen ? -2 : 0 }}
-                      transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      className={`relative w-[52px] h-[52px] rounded-[20px] bg-disha-purple text-white flex items-center justify-center border border-white/20 shadow-[0_6px_16px_-6px_rgba(28,25,23,0.35)] transition-ui duration-200 ${
-                        isDishaAIOpen ? "ring-2 ring-[#C4B5FD] ring-offset-2 ring-offset-white dark:ring-offset-[#17122C]" : ""
-                      }`}
-                    >
-                      <DishaAIIcon size={30} glow />
-                    </motion.div>
-                  </div>
-                  <span
-                    className={`text-[11px] leading-tight truncate w-full text-center transition-colors duration-200 ${
-                      isDishaAIOpen
-                        ? "text-disha-purple-deep dark:text-[#C4B5FD] font-semibold"
-                        : "text-disha-purple dark:text-disha-purple-light font-medium"
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`mt-1 h-1 rounded-full bg-disha-purple transition-ui duration-300 ${
-                      isDishaAIOpen ? "w-4 opacity-100" : "w-0 opacity-0"
-                    }`}
-                  />
-                </motion.button>
-              );
-            }
-
-            const isActive = activeTab === item.id;
-            const Icon = item.icon;
+      <div className="relative w-full flex items-stretch justify-around gap-1 px-1.5 pt-1.5 pb-2">
+        {items.map((item) => {
+          if (item.kind === "ai") {
             return (
               <motion.button
                 key={item.id}
                 type="button"
-                data-testid={`nav-tab-${item.id}`}
-                onClick={() => handleTabClick(item.id)}
-                aria-current={isActive ? "page" : undefined}
-                aria-label={item.label}
-                whileTap={{ scale: 0.92 }}
+                data-testid="nav-tab-disha_ai"
+                onClick={handleAIClick}
+                aria-label="Open Disha AI Tutor"
+                aria-pressed={isDishaAIOpen}
+                whileTap={{ scale: 0.94 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-end pb-0.5 px-0.5 overflow-visible select-none cursor-pointer relative group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                <div className="relative flex items-center justify-center w-12 h-10 mb-1">
-                  {isActive && (
-                    <motion.span
-                      layoutId="bottom-nav-active-pill"
-                      transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                      className="absolute inset-0 rounded-2xl bg-disha-purple shadow-[0_6px_14px_-6px_rgba(28,25,23,0.3)]"
-                    />
-                  )}
-                  <motion.span
-                    animate={{ y: isActive ? -1 : 0, scale: isActive ? 1.04 : 1 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 24 }}
-                    className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
-                      isActive
-                        ? "text-white"
-                        : "text-slate-500 dark:text-slate-400 group-hover:text-disha-purple dark:group-hover:text-[#C4B5FD]"
-                    }`}
-                  >
-                    <Icon
-                      className="w-[22px] h-[22px]"
-                      strokeWidth={isActive ? 2.2 : 1.8}
-                    />
-                  </motion.span>
-                </div>
                 <span
-                  className={`text-[11px] transition-ui duration-200 truncate w-full text-center leading-tight ${
-                    isActive
-                      ? "text-disha-purple-deep dark:text-[#C4B5FD] font-semibold"
-                      : "text-slate-500 dark:text-slate-400 font-semibold group-hover:text-slate-700 dark:group-hover:text-slate-200"
-                  }`}
+                  className={`flex items-center justify-center w-10 h-10 rounded-xl transition-colors ${
+ isDishaAIOpen
+ ? "bg-disha-purple text-white"
+ : "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light"
+ }`}
+                >
+                  <DishaAIIcon size={22} />
+                </span>
+                <span
+                  className={`text-xs leading-tight truncate w-full text-center transition-colors duration-200 ${
+ isDishaAIOpen
+ ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
+ : "text-disha-purple dark:text-disha-purple-light font-medium"
+ }`}
                 >
                   {item.label}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={`mt-1 h-1 rounded-full bg-disha-purple transition-ui duration-300 ${
-                    isActive ? "w-4 opacity-100" : "w-0 opacity-0"
-                  }`}
-                />
               </motion.button>
             );
-          })}
-        </div>
+          }
+
+          const isActive = activeTab === item.id;
+          const Icon = item.icon;
+          return (
+            <motion.button
+              key={item.id}
+              type="button"
+              data-testid={`nav-tab-${item.id}`}
+              onClick={() => handleTabClick(item.id)}
+              aria-current={isActive ? "page" : undefined}
+              aria-label={item.label}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              className="flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+            >
+              <span className="relative flex items-center justify-center w-12 h-8">
+                {isActive && (
+                  <motion.span
+                    layoutId="bottom-nav-active-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
+                    className="absolute inset-0 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20"
+                  />
+                )}
+                <span
+                  className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
+ isActive
+ ? "text-disha-purple dark:text-disha-purple-light"
+ : "text-slate-500 dark:text-slate-400"
+ }`}
+                >
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.8} />
+                </span>
+              </span>
+              <span
+                className={`text-xs transition-ui duration-200 truncate w-full text-center leading-tight ${
+ isActive
+ ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
+ : "text-slate-500 dark:text-slate-400 font-semibold"
+ }`}
+              >
+                {item.label}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
     </nav>
   );

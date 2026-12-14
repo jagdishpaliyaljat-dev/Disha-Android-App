@@ -143,10 +143,12 @@ describe("UI/UX Improvements — Popups, Buttons & Skeletons", () => {
         />
       );
     });
-    const status = container.querySelector('[role="status"]');
-    expect(status).not.toBeNull();
-    expect(status?.className).toContain("opacity-0");
-    expect(status?.className).toContain("pointer-events-none");
+    // Exiting splash is leaving the a11y tree: hidden from AT, no live region.
+    const splash = container.firstElementChild;
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(splash?.getAttribute("aria-hidden")).toBe("true");
+    expect(splash?.className).toContain("opacity-0");
+    expect(splash?.className).toContain("pointer-events-none");
     expect(container.querySelector("button")).toBeNull();
   });
 

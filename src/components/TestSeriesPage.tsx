@@ -316,7 +316,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
                   {activeCoaching?.name} • {activeExam?.examName}
                 </span>
-                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {activeSeries?.seriesName || "Tests"}
                 </h1>
               </div>
@@ -351,7 +351,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                           {index + 1}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold flex items-center gap-1 border border-disha-purple-light/30">
-                          <ShieldCheck size={11} className="text-amber-500" />
+                          <ShieldCheck size={12} className="text-amber-700" />
                           Option E Rule
                         </span>
                         {sub && (
@@ -380,9 +380,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                         className="w-full sm:w-auto px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-sm transition-ui cursor-pointer"
                       >
                         {fetchingTestId === test.id ? (
-                          <RefreshCw size={13} className="animate-spin text-amber-500" />
+                          <RefreshCw size={14} className="animate-spin text-amber-700" />
                         ) : (
-                          <Play size={13} fill="currentColor" className="text-amber-500" />
+                          <Play size={14} fill="currentColor" className="text-amber-700" />
                         )}
                         <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
                       </button>
@@ -409,7 +409,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
                   {activeCoaching?.name}
                 </span>
-                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {activeExam?.examName || "Test Series"}
                 </h1>
               </div>
@@ -441,7 +441,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       <Layers size={18} />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 tracking-wider block">
+                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
                         Series Package #{index + 1}
                       </span>
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
@@ -476,7 +476,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
                   Coaching Institutes
                 </span>
-                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate">
                   {activeCoaching?.name || "Exams"}
                 </h1>
               </div>
@@ -508,7 +508,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       <Award size={18} />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 tracking-wider block">
+                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
                         Exam #{index + 1}
                       </span>
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
@@ -546,7 +546,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 </button>
               )}
               <div>
-                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 leading-tight">
                   Premier Coaching Test Series
                 </h1>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -575,7 +575,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     <FileText size={20} />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 tracking-wider block">
+                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">
                       Official PYQ Subject
                     </span>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
@@ -614,12 +614,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-xs group-hover:scale-105 transition-transform">
-                      <span className="text-base font-semibold text-amber-500">
+                      <span className="text-base font-semibold text-amber-700">
                         {coaching.name.charAt(0)}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-semibold text-amber-500 tracking-wider block">
+                      <span className="text-[11px] font-semibold text-amber-700 block">
                         Institute #{index + 1}
                       </span>
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">

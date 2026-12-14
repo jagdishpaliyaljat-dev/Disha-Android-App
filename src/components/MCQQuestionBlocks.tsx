@@ -30,12 +30,12 @@ export const StatementBlock: React.FC<{ statements: string[] | Statement[] }> = 
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-[0.7875rem] sm:p-[0.9rem] rounded-xl sm:rounded-2xl shadow-sm transition-colors flex flex-col gap-2.5"
             >
               <div className="flex items-center gap-2.5">
-                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-black text-[11px] sm:text-[11px] uppercase tracking-wider shadow-sm">
+                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-bold text-[11px] sm:text-[11px] shadow-sm">
                   {label}
                 </span>
                 <div className="h-[1px] flex-grow bg-slate-100 dark:bg-slate-800/80" />
               </div>
-              <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 leading-[1.6] sm:leading-relaxed font-black">
+              <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 leading-[1.6] sm:leading-relaxed font-bold">
                 <RichText text={body} enablePronunciation={true} />
               </div>
             </div>
@@ -85,15 +85,15 @@ export const MatchFollowingBlock: React.FC<{
     <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
       <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800/60">
         <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
-          <span className="text-[11px] sm:text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-widest flex items-center gap-1.5 sm:gap-2">
+          <span className="text-[11px] sm:text-[11px] font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-disha-purple shrink-0" />
-            <span className="whitespace-normal leading-tight font-black">{lTitle}</span>
+            <span className="whitespace-normal leading-tight font-bold">{lTitle}</span>
           </span>
         </div>
         <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
-          <span className="text-[11px] sm:text-[11px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest flex items-center gap-1.5 sm:gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-            <span className="whitespace-normal leading-tight font-black">{rTitle}</span>
+          <span className="text-[11px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 sm:gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+            <span className="whitespace-normal leading-tight font-bold">{rTitle}</span>
           </span>
         </div>
 
@@ -103,18 +103,18 @@ export const MatchFollowingBlock: React.FC<{
           return (
             <React.Fragment key={idx}>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[11px] sm:text-[11px] font-black font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[11px] sm:text-[11px] font-bold font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
-                <div className="text-[1.07rem] sm:text-[1.2rem] font-black text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
+                <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
                   <RichText text={leftParsed.body} enablePronunciation={true} />
                 </div>
               </div>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[11px] sm:text-[11px] font-black font-mono border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[11px] sm:text-[11px] font-bold font-mono border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
-                <div className="text-[1.07rem] sm:text-[1.2rem] font-black text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
+                <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
                   <RichText text={rightParsed.body} enablePronunciation={true} />
                 </div>
               </div>
@@ -136,14 +136,14 @@ export const AssertionReasonBlock: React.FC<{ assertion: string; reason: string 
   return (
     <div className="space-y-2.5 sm:space-y-3.5 my-2.5 sm:my-3 w-full">
       {cleanA && (
-        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-black leading-[1.4] sm:leading-relaxed break-words">
+        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
           <span className="text-disha-purple dark:text-disha-purple-light font-extrabold mr-2">Assertion (A):</span>
           <RichText text={cleanA} inline enablePronunciation={true} />
         </div>
       )}
       {cleanR && (
-        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-black leading-[1.4] sm:leading-relaxed break-words">
-          <span className="text-amber-600 dark:text-amber-400 font-extrabold mr-2">Reason (R):</span>
+        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
+          <span className="text-amber-700 dark:text-amber-400 font-extrabold mr-2">Reason (R):</span>
           <RichText text={cleanR} inline enablePronunciation={true} />
         </div>
       )}
@@ -159,9 +159,9 @@ export const PassageBlock: React.FC<{ passage: string; title?: string }> = ({ pa
     <div className="my-4 sm:my-6 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-[28px] p-[0.9rem] sm:p-[1.575rem]">
       <div className="flex items-center gap-2 mb-3 sm:mb-4">
         <FileText className="w-4 h-4 text-slate-400" />
-        <h3 className="text-[11px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">{title}</h3>
+        <h3 className="text-[11px] sm:text-xs font-bold text-slate-500 ">{title}</h3>
       </div>
-      <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-black">
+      <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-bold">
         <RichText text={passage} enablePronunciation={true} />
       </div>
     </div>
@@ -176,7 +176,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
 
   return (
     <div className="space-y-2 sm:space-y-2.5 my-2.5 sm:my-3.5 w-full">
-      <div className="text-[11px] sm:text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-widest pb-0.5 flex items-center gap-1.5">
+      <div className="text-[11px] sm:text-[11px] font-bold text-disha-purple dark:text-disha-purple-light pb-0.5 flex items-center gap-1.5">
         <Layers className="w-3.5 h-3.5 text-disha-purple" />
         <span>Arrange in Sequence:</span>
       </div>
@@ -193,7 +193,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
               key={idx}
               className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-[0.5625rem] sm:p-[0.7875rem] rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3"
             >
-              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-[11px] sm:text-xs font-black text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
+              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-[11px] sm:text-xs font-bold text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
                 {displayNumber}.
               </span>
               <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-850 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
@@ -213,8 +213,8 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
 export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string[] }[] }> = ({ headers, rows }) => {
   return (
     <div className="my-4 sm:my-5 w-full overflow-hidden border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-950">
-      <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-black text-slate-500 dark:text-slate-400">
-        <span className="flex items-center gap-1.5 uppercase tracking-wider font-mono">
+      <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+        <span className="flex items-center gap-1.5 font-mono">
           <TableIcon className="w-3.5 h-3.5 text-teal-500" />
           <span>Data Table</span>
         </span>
@@ -224,7 +224,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
           <thead>
             <tr className="bg-slate-100/60 dark:bg-slate-900/40">
               {headers.map((h, i) => (
-                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-200/80 dark:border-slate-800">
+                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800">
                   <RichText text={h} inline />
                 </th>
               ))}
@@ -234,7 +234,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
             {rows.map((row, ri) => (
               <tr key={ri} className="group hover:bg-slate-50/60 dark:hover:bg-slate-900/30 transition-colors">
                 {row.cells.map((cell, ci) => (
-                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12.8px] sm:text-[15px] font-black text-slate-850 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
+                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12.8px] sm:text-[15px] font-bold text-slate-850 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
                     <RichText text={cell} inline />
                   </td>
                 ))}
@@ -290,7 +290,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
         {hasError ? (
           <div className="flex flex-col items-center justify-center p-8 text-slate-400 bg-slate-50 dark:bg-slate-900/50 w-full h-full">
             <X className="w-8 h-8 mb-2 opacity-20" />
-            <p className="text-[11px] font-black uppercase tracking-widest text-center">Diagram Unavailable</p>
+            <p className="text-[11px] font-bold text-center">Diagram Unavailable</p>
             <p className="text-[11px] mt-1 opacity-60 text-center">Failed to load visual resource.</p>
           </div>
         ) : (
@@ -326,7 +326,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
                   e.stopPropagation();
                   setIsZoomed(true);
                 }}
-                className="absolute bottom-3 right-3 p-2 rounded-xl bg-white/90 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm backdrop-blur-sm cursor-pointer z-10 hover:scale-110 active:scale-95"
+                className="absolute bottom-3 right-3 p-2 rounded-xl bg-white/90 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm cursor-pointer z-10 hover:scale-110 active:scale-95"
                 title="View Full Size"
               >
                 <Maximize2 className="w-4 h-4" />
@@ -337,7 +337,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
       </div>
       
       {caption && (
-        <p className="text-center text-[11px] font-black text-slate-500 uppercase tracking-widest italic px-4">
+        <p className="text-center text-[11px] font-bold text-slate-500 italic px-4">
           {caption}
         </p>
       )}
@@ -345,7 +345,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
       {/* Zoom Modal */}
       {isZoomed && (
         <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md cursor-zoom-out animate-in fade-in"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 cursor-zoom-out animate-in fade-in"
           onClick={() => setIsZoomed(false)}
         >
           <div className="relative max-w-5xl max-h-[90vh] w-full flex flex-col items-center">
@@ -373,7 +373,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             )}
 
             {caption && (
-              <p className="mt-4 text-white text-sm font-bold bg-black/40 px-4 py-2 rounded-full backdrop-blur-sm">
+              <p className="mt-4 text-white text-sm font-bold bg-black/40 px-4 py-2 rounded-full ">
                 {caption}
               </p>
             )}

@@ -13,7 +13,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Disha PYQ Live Test Series",
     subtitle: "Right Direction, Accurate Preparation · Real-time All-India ranking",
     badge: "Live Arena",
-    color: "from-disha-purple to-disha-purple",
+    color: "",
     iconName: "Image",
     actionLabel: "Attempt Live Test",
     actionTab: "live_tests",
@@ -26,7 +26,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Official PYQ Vault (2013–2025)",
     subtitle: "RAS, 1st Grade, Patwar, REET & CET solved papers",
     badge: "PYQ Archive",
-    color: "from-disha-purple to-disha-purple",
+    color: "",
     iconName: "Image",
     actionLabel: "Explore PYQ Papers",
     actionTab: "pyq_vault",
@@ -70,8 +70,8 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
   return (
     <section
       className={`relative w-full overflow-hidden rounded-2xl min-h-[172px] sm:min-h-[192px] ${
-        activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
-      } touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none`}
+ activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
+ } touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -101,8 +101,8 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   ease: [0.4, 0, 0.2, 1],
                 }}
                 className={`relative w-full ${
-                  banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
-                } ${banner.color ? `bg-gradient-to-br ${banner.color}` : "bg-disha-purple"} cursor-pointer overflow-hidden`}
+ banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
+ } bg-disha-purple cursor-pointer overflow-hidden`}
               >
                 {banner.imageUrl ? (
                   <img
@@ -156,7 +156,6 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   </div>
                 )}
 
-                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
               </motion.div>
             )
           );
@@ -175,8 +174,8 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
           >
             <span
               className={`h-1.5 rounded-full transition-ui duration-300 overflow-hidden relative block ${
-                i === safeCurrentIndex ? "w-9 bg-white/35" : "w-2.5 bg-white/55"
-              }`}
+ i === safeCurrentIndex ? "w-9 bg-white/35" : "w-2.5 bg-white/55"
+ }`}
             >
               {i === safeCurrentIndex && (
                 <motion.div
