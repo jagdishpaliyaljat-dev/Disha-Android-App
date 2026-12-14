@@ -101,6 +101,7 @@ import {
   checkLaunchUrlForAuth,
   parseAuthTokensFromUrl
 } from './utils/mobileAuthService';
+import { syncNativeStatusBar } from './utils/statusBarSync';
 import {
   registerCapacitorBackListener,
   hasActiveLocalBackHandler,
@@ -2197,6 +2198,7 @@ function AppContent({
     } else {
       document.documentElement.classList.remove('amoled-black');
     }
+    void syncNativeStatusBar(settings.darkMode, settings.amoledBlack);
   }, [settings]);
 
   const handleCycleTheme = React.useCallback(() => {
