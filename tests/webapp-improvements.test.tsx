@@ -193,7 +193,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     it("guest overview, tap targets and labels stay accessible", () => {
       const home = read("src/components/HomeTab.tsx");
       expect(home).toContain("Sign in karke apni progress save karo");
-      expect(home).toContain("min-h-[40px]");
+      expect(home).toContain("min-h-[44px]");
       expect(home).toContain("unread");
       expect(home).not.toMatch(/>\s*DAILY\s*</);
       expect(home).toContain("Daily practice aur accuracy score");

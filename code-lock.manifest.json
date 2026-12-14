@@ -1219,7 +1219,7 @@
     "tests/vercel-curriculum-sync-api.test.ts": "c60d1022a1e26f3cdc7c0a854b4aa74b1d72d8e8bc8b2a604601ca64a0c1c4d1",
     "tests/version-control-force-update.test.ts": "a83f3bd62946337715b224ae8129536c2f6b1d871ebb516c084aab632b4251fe",
     "tests/version-control-validation.test.ts": "e3ce96022451c86a29cd46e5e8a4134013c07a6bfdd47900a767c0165a9cac37",
-    "tests/webapp-improvements.test.tsx": "8095d9cf89ac3e15cd593a4a8bb4a298e54dd83a558f99fd60b326b752e638e6",
+    "tests/webapp-improvements.test.tsx": "cdd9de95d42cc0cd509632c0fd63ce7c64fa723484c922c67cf64ebbecacf823",
     "tests/weekly-leaderboard-cloud.test.tsx": "2dddbfa842fec2bc72e161eb806284a8e925cc570b974157c27528703e75fcbe",
     "tests/window-open-noopener.test.ts": "fd5e8e4afcadcca2ba98f0b99f7e4388b83d88ab0c35cbdfba70c57ddaf0d5d3",
     "tsconfig.json": "ebe4a92888aff06f79df6c1789b061008786efff8640f4ea742aa3a7b9c3871f",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T18:01:30.783Z",
+  "lastSealedAt": "2026-12-14T18:03:51.131Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
