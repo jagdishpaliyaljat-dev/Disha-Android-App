@@ -222,16 +222,31 @@ describe("Analysis Report & Performance Summary UI Verification", () => {
     expect(summary).toBeTruthy();
 
     const summaryText = summary.textContent || "";
-    // 1. Header & Branding
+    // 1. Header & minimal hero (2026-12-14 result redesign: shared TestResultView)
     expect(summaryText).toContain("Analysis Report");
     expect(summaryText).toContain("Performance Summary");
     expect(summaryText).toContain("Rivers of Rajasthan");
-    expect(summaryText).toContain("Performance Breakdown");
-    expect(summaryText).toContain("Target Benchmark (75%)");
-    expect(summaryText).toContain("Question Grid");
-    expect(summaryText).toContain("Solution Audit");
-    expect(summaryText).toContain("Mastery Keys");
-    expect(summaryText).toContain("Expert Tip");
+    expect(summaryText).toContain("Solutions");
+    expect(summaryText).not.toContain("Performance Breakdown");
+    expect(summaryText).not.toContain("Target Benchmark (75%)");
+    expect(summaryText).not.toContain("Question Grid");
+    expect(summaryText).not.toContain("Solution Audit");
+    expect(summaryText).not.toContain("Session Leaderboard");
+    expect(summary.querySelector('[data-testid="mock-leaderboard"]')).toBeNull();
+
+    // Correct rows start collapsed; Wrong/Skipped start expanded.
+    // Q2 (wrong) explanation is visible without any tap:
+    expect(summaryText).toContain("Explanation");
+    expect(summaryText).not.toContain("Mastery Keys");
+    const q1Row = summary.querySelector("#result-q-q_ar_1") as HTMLElement;
+    expect(q1Row).toBeTruthy();
+    expect(q1Row.textContent || "").not.toContain("Expert Tip");
+    const q1Toggle = q1Row.querySelector("button") as HTMLButtonElement;
+    expect(q1Toggle).toBeTruthy();
+    await act(async () => {
+      q1Toggle.click();
+    });
+    expect(q1Row.textContent || "").toContain("Expert Tip");
 
     // 2. English-only UI & zero legacy burgundy/gold hexes
     expect(summaryText).toContain("Guest Mode: Save your score & rank");
@@ -253,31 +268,31 @@ describe("Analysis Report & Performance Summary UI Verification", () => {
     });
     expect(onOpenLogin).toHaveBeenCalledTimes(1);
 
-    // 4. Filter tabs in Solution Audit filter cards accurately
-    expect(summary.querySelector("#analytics-q-q_ar_1")).toBeTruthy();
-    expect(summary.querySelector("#analytics-q-q_ar_2")).toBeTruthy();
-    expect(summary.querySelector("#analytics-q-q_ar_3")).toBeTruthy();
+    // 4. Filter chips in Solutions filter rows accurately
+    expect(summary.querySelector("#result-q-q_ar_1")).toBeTruthy();
+    expect(summary.querySelector("#result-q-q_ar_2")).toBeTruthy();
+    expect(summary.querySelector("#result-q-q_ar_3")).toBeTruthy();
 
     const wrongTab = findButtonByText(summary, "Wrong");
     expect(wrongTab).toBeTruthy();
     await act(async () => {
       wrongTab!.click();
     });
-    expect(summary.querySelector("#analytics-q-q_ar_1")).toBeNull();
-    expect(summary.querySelector("#analytics-q-q_ar_2")).toBeTruthy();
-    expect(summary.querySelector("#analytics-q-q_ar_3")).toBeNull();
+    expect(summary.querySelector("#result-q-q_ar_1")).toBeNull();
+    expect(summary.querySelector("#result-q-q_ar_2")).toBeTruthy();
+    expect(summary.querySelector("#result-q-q_ar_3")).toBeNull();
 
     const skippedTab = findButtonByText(summary, "Skipped");
     expect(skippedTab).toBeTruthy();
     await act(async () => {
       skippedTab!.click();
     });
-    expect(summary.querySelector("#analytics-q-q_ar_1")).toBeNull();
-    expect(summary.querySelector("#analytics-q-q_ar_2")).toBeNull();
-    expect(summary.querySelector("#analytics-q-q_ar_3")).toBeTruthy();
+    expect(summary.querySelector("#result-q-q_ar_1")).toBeNull();
+    expect(summary.querySelector("#result-q-q_ar_2")).toBeNull();
+    expect(summary.querySelector("#result-q-q_ar_3")).toBeTruthy();
 
-    // 5. Review Errors button starts mistake-review session with wrong question IDs
-    const reviewErrorsBtn = findButtonByText(summary, "Review Errors (1)");
+    // 5. Review Wrong button starts mistake-review session with wrong question IDs
+    const reviewErrorsBtn = findButtonByText(summary, "Review Wrong (1)");
     expect(reviewErrorsBtn).toBeTruthy();
     await act(async () => {
       reviewErrorsBtn!.click();
@@ -289,16 +304,18 @@ describe("Analysis Report & Performance Summary UI Verification", () => {
       })
     );
 
-    // 6. Share Result opens ShareModal
-    const shareBtn = findButtonByText(summary, "Share Result");
+    // 6. Header share icon opens ShareModal
+    const shareBtn = summary.querySelector('button[aria-label="Share result"]') as HTMLButtonElement;
     expect(shareBtn).toBeTruthy();
     await act(async () => {
       shareBtn!.click();
     });
     expect(container.querySelector('[data-testid="mock-share-modal"]')).toBeTruthy();
 
-    // 7. Return to Dashboard calls onClose
-    const dashboardBtn = findButtonByText(summary, "Return to Dashboard");
+    // 7. Home (sticky footer) calls onClose
+    const dashboardBtn = Array.from(summary.querySelectorAll("button")).find(
+      (b) => (b.textContent || "").trim() === "Home"
+    ) as HTMLButtonElement | undefined;
     expect(dashboardBtn).toBeTruthy();
     await act(async () => {
       dashboardBtn!.click();
