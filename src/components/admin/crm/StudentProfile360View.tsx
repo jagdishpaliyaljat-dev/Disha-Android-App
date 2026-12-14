@@ -38,6 +38,7 @@ import {
 } from '../../../services/admin/studentCrmService';
 import { fetchFeatureControlList } from '../../../services/admin/appConfigCenterService';
 import { triggerAdminToast } from '../../../utils/adminToast';
+import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 
 const PLAN_DEFAULT_DAYS: Record<string, number> = {
   trial_weekly: 7,
@@ -148,6 +149,38 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   useEffect(() => {
     load360();
   }, [studentId, role]);
+
+  // Live direct-notification read receipts: when the student taps the card,
+  // is_read flips in Supabase — update the Read/Seen chip instantly.
+  useEffect(() => {
+    if (!studentId || !isSupabaseConfigured()) return;
+    const channel = supabase
+      .channel(`crm360-direct-${studentId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "user_direct_notifications", filter: `user_id=eq.${studentId}` },
+        (payload: any) => {
+          const row = payload.new;
+          if (!row?.id) return;
+          setData((prev) => {
+            if (!prev) return prev;
+            let touched = false;
+            const notifications = prev.notifications.map((n) => {
+              if (n.id !== row.id) return n;
+              touched = true;
+              return { ...n, is_read: Boolean(row.is_read), read_at: row.read_at ?? n.read_at };
+            });
+            return touched ? { ...prev, notifications } : prev;
+          });
+        }
+      )
+      .subscribe();
+    return () => {
+      try {
+        void supabase.removeChannel(channel);
+      } catch {}
+    };
+  }, [studentId]);
 
   const handlePermanentDelete = async () => {
     if (!isSuperAdminRole || deleteConfirmText !== 'DELETE') return;
@@ -738,15 +771,24 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold truncate">{n.title}</p>
                       <span
-                        className={`text-[10px] font-black shrink-0 ${
-                          n.is_read ? 'text-emerald-600' : 'text-amber-600'
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          n.is_read
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                         }`}
                       >
-                        {n.is_read ? 'Read' : 'Unread'}
+                        {n.is_read ? '✓✓ Seen (देखा गया)' : '⏳ Sent (देखा जाना शेष)'}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300">{n.message}</p>
-                    <p className="text-[10px] text-slate-400">{new Date(n.created_at).toLocaleString()}</p>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>भेजा: {new Date(n.created_at).toLocaleString()}</span>
+                      {n.is_read && n.read_at && (
+                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          देखा: {new Date(n.read_at).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))
               )}

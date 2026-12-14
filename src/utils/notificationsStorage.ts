@@ -192,3 +192,70 @@ export function saveNotificationSettings(settings: NotificationSettings): void {
     console.error("Failed to save notification settings", e);
   }
 }
+
+/**
+ * Direct-notification (admin → single student) local tracking.
+ *
+ * Two small per-device sets, both capped FIFO at 200 ids:
+ * - Deleted tombstones: a direct notification the student deleted from their
+ *   list must not resurrect on the next cloud sync (fetch would otherwise
+ *   re-add any row that is not already in the local list). Ids are UUIDs, so a
+ *   single global key is collision-safe across users on a shared device.
+ * - Popup-shown ids (per user): a fresh direct alert pops up at most once per
+ *   device per user. Dismissing it without tapping records the id here, so it
+ *   never pops again on later app opens even while still unread in the list.
+ */
+const DIRECT_DELETED_KEY = "disha_direct_deleted_v1";
+const DIRECT_POPUP_SHOWN_KEY_PREFIX = "disha_direct_popup_shown_v1:";
+const DIRECT_ID_SET_CAP = 200;
+
+function loadDirectIdSet(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDirectIdSet(key: string, ids: string[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids.slice(-DIRECT_ID_SET_CAP)));
+  } catch {}
+}
+
+export function loadDirectDeletedIds(): Set<string> {
+  return new Set(loadDirectIdSet(DIRECT_DELETED_KEY));
+}
+
+export function addDirectDeletedId(notifId: string): void {
+  const clean = String(notifId || "").trim();
+  if (!clean) return;
+  const key = DIRECT_DELETED_KEY;
+  const ids = loadDirectIdSet(key);
+  if (!ids.includes(clean)) {
+    ids.push(clean);
+    saveDirectIdSet(key, ids);
+  }
+}
+
+function directPopupShownKey(userId?: string | null): string {
+  return `${DIRECT_POPUP_SHOWN_KEY_PREFIX}${String(userId || "guest").trim() || "guest"}`;
+}
+
+export function loadDirectPopupShownIds(userId?: string | null): string[] {
+  return loadDirectIdSet(directPopupShownKey(userId));
+}
+
+export function markDirectPopupShown(userId: string | null | undefined, notifId: string): string[] {
+  const clean = String(notifId || "").trim();
+  const key = directPopupShownKey(userId);
+  const ids = loadDirectIdSet(key);
+  if (clean && !ids.includes(clean)) {
+    ids.push(clean);
+    saveDirectIdSet(key, ids);
+  }
+  return ids;
+}

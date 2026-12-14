@@ -914,14 +914,18 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Notification title and message are required" }, 400);
       }
 
-      const { error: insErr } = await supabaseAdmin.from("user_direct_notifications").insert({
-        user_id: targetUserId,
-        sent_by: user.id,
-        title,
-        message,
-        type: notifType,
-        action_url: actionUrl,
-      });
+      const { data: insData, error: insErr } = await supabaseAdmin
+        .from("user_direct_notifications")
+        .insert({
+          user_id: targetUserId,
+          sent_by: user.id,
+          title,
+          message,
+          type: notifType,
+          action_url: actionUrl,
+        })
+        .select("id")
+        .single();
       if (insErr) {
         console.error("[admin-crm-config] send_direct_notification failed:", insErr.message);
         return json({ success: false, error: "Failed to deliver notification" }, 500);
@@ -937,7 +941,9 @@ Deno.serve(async (req: Request) => {
         details: { type: notifType },
       });
 
-      return json({ success: true });
+      // Thread the row id to the caller so the FCM payload can carry it —
+      // tapping the tray notification then marks this exact direct read.
+      return json({ success: true, notificationId: insData?.id ?? null });
     }
 
     if (action === "update_user_role") {

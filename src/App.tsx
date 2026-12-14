@@ -111,7 +111,7 @@ import {
 } from './utils/hardwareBackButton';
 import { prefetchCoreRoutes } from './utils/routePrefetcher';
 import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage, saveProgressToStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage, saveStudyHistoryToStorage, mergeRealtimeProgressDelta } from './utils/storage';
-import { clearNotificationsStorage, loadNotifications, saveNotifications } from './utils/notificationsStorage';
+import { clearNotificationsStorage, loadNotifications, saveNotifications, loadDirectPopupShownIds, markDirectPopupShown } from './utils/notificationsStorage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
@@ -647,25 +647,40 @@ function AppContent({
     saveNotifications(next);
   }, []);
 
-  const [dismissedDirectAlertId, setDismissedDirectAlertId] = React.useState<string | null>(null);
+  // Direct alert popup policy: only a FRESH direct notification (created after
+  // this app session started) pops up, and each one pops at most once per
+  // device per user (persisted shown-ids). Older unread directs stay in the
+  // Notifications list only, instead of re-popping on every app open.
+  const directSessionStartRef = React.useRef<number>(Date.now());
+  const [directPopupShownIds, setDirectPopupShownIds] = React.useState<string[]>([]);
   const latestUnreadDirectNotification = React.useMemo(() => {
     if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest" || isLoginOpen) {
       return null;
     }
     return (
-      notifications.find(
-        (n) => n.id.startsWith("direct_") && !n.read && n.id !== dismissedDirectAlertId
-      ) || null
+      notifications.find((n) => {
+        if (!n.id.startsWith("direct_") || n.read) return false;
+        if (directPopupShownIds.includes(n.id)) return false;
+        const ts = Date.parse(n.timestamp || "");
+        return Number.isFinite(ts) && ts >= directSessionStartRef.current;
+      }) || null
     );
-  }, [notifications, dismissedDirectAlertId, isAuthenticated, userProfile?.id, isLoginOpen]);
+  }, [notifications, directPopupShownIds, isAuthenticated, userProfile?.id, isLoginOpen]);
+
+  const handleDismissDirectAlert = React.useCallback(() => {
+    if (!latestUnreadDirectNotification || !userProfile?.id) return;
+    setDirectPopupShownIds(markDirectPopupShown(userProfile.id, latestUnreadDirectNotification.id));
+  }, [latestUnreadDirectNotification, userProfile?.id]);
 
   // Clear notifications from view when user is not logged in; reload when logged in
   React.useEffect(() => {
     if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
       setNotifications([]);
-      setDismissedDirectAlertId(null);
+      setDirectPopupShownIds([]);
     } else {
+      directSessionStartRef.current = Date.now();
       setNotifications(loadNotifications());
+      setDirectPopupShownIds(loadDirectPopupShownIds(userProfile.id));
     }
     import("./utils/nativePushService")
       .then(({ syncFcmTokenUser }) => syncFcmTokenUser(isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null))
@@ -759,7 +774,7 @@ function AppContent({
 
         if (directNotifs && directNotifs.length > 0) {
           const res = mergeDirectNotificationsIntoUserNotifications(current, directNotifs);
-          if (res.newCount > 0 || res.updatedNotifications.length !== current.length) {
+          if (res.newCount > 0 || res.changed || res.updatedNotifications.length !== current.length) {
             current = res.updatedNotifications;
             changed = true;
           }
@@ -983,20 +998,15 @@ function AppContent({
     };
   }, [userProfile?.id, userProfile?.isPremium]);
 
-  // Re-sync & auto-acknowledge direct notifications whenever user opens Notifications tab
+  // Re-sync notifications whenever user opens the Notifications tab. Direct
+  // notifications are marked read ONLY on card tap/Acknowledge (NotificationsPage
+  // handleMarkAsRead + alert modal), never merely for opening the list — so the
+  // admin "Seen" state always means the student actually tapped the card.
   React.useEffect(() => {
     if (activeTab === "notifications") {
       syncAllNotifications();
-      const unreadDirect = notifications.filter((n) => n.id.startsWith("direct_") && !n.read);
-      if (unreadDirect.length > 0) {
-        import("./utils/directNotificationService").then(({ markDirectNotificationAsRead }) => {
-          unreadDirect.forEach((n) => {
-            markDirectNotificationAsRead(n.id).catch(() => {});
-          });
-        });
-      }
     }
-  }, [activeTab, notifications, syncAllNotifications]);
+  }, [activeTab, syncAllNotifications]);
 
   // Periodic background heartbeat (2m fallback when Realtime is unavailable; skips when hidden)
   React.useEffect(() => {
@@ -3273,7 +3283,7 @@ function AppContent({
     updateProgress(() => ({}));
     clearNotificationsStorage();
     setNotifications([]);
-    setDismissedDirectAlertId(null);
+    setDirectPopupShownIds([]);
     setUserProfile(null);
     setIsAuthenticated(false);
     clearSentryUser();
@@ -5219,22 +5229,18 @@ function AppContent({
       <OverlayErrorBoundary
         viewName="Direct Notification"
         onReset={() => {
-          if (latestUnreadDirectNotification) {
-            setDismissedDirectAlertId(latestUnreadDirectNotification.id);
-          }
+          handleDismissDirectAlert();
         }}
       >
         <DirectNotificationAlertModal
           notification={latestUnreadDirectNotification}
-          onDismiss={() => {
-            if (latestUnreadDirectNotification) {
-              setDismissedDirectAlertId(latestUnreadDirectNotification.id);
-            }
-          }}
+          onDismiss={handleDismissDirectAlert}
           onMarkAsRead={(id) => {
-            setNotifications((prev) =>
-              prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-            );
+            const next = notifications.map((n) => (n.id === id ? { ...n, read: true } : n));
+            handleUpdateNotifications(next);
+            if (userProfile?.id) {
+              setDirectPopupShownIds(markDirectPopupShown(userProfile.id, id));
+            }
           }}
           onNavigateTab={(tab) => React.startTransition(() => setActiveTab(tab))}
         />

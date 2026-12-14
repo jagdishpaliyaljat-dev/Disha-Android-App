@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, ArrowRight } from 'lucide-react';
 import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
@@ -11,12 +11,38 @@ interface DirectNotificationAlertModalProps {
   onNavigateTab?: (tab: ActiveTab) => void;
 }
 
+function formatRelativeTime(iso?: string): string {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return '';
+  const diffMs = Date.now() - ts;
+  if (diffMs < 60_000) return 'अभी-अभी';
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 60) return `${mins} मिनट पहले`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} घंटे पहले`;
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return 'कल';
+  if (days < 7) return `${days} दिन पहले`;
+  return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+/**
+ * Premium direct-alert card shown when Admin sends a notification to this
+ * student. Tapping anywhere on the card (or the single primary button) is the
+ * "read" gesture: it flips is_read/read_at in Supabase so Admin sees ✓✓ Seen.
+ * Closing via X / backdrop / Escape / "बाद में" only dismisses — the card stays
+ * unread in the Notifications list and Admin still sees "Sent".
+ */
 export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModalProps> = ({
   notification,
   onDismiss,
   onMarkAsRead,
   onNavigateTab,
 }) => {
+  const busyRef = useRef(false);
+  const primaryButtonRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     if (!notification) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -26,150 +52,213 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    primaryButtonRef.current?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [notification, onDismiss]);
 
   if (!notification) return null;
 
   const isUrgent = notification.category === 'exam' || (notification.priority as any) === 'urgent';
   const isHigh = notification.priority === 'high';
+  const title = notification.title || notification.hindiTitle || 'New Notice';
+  const message = notification.message || notification.hindiMessage || '';
+  const relativeTime = formatRelativeTime(notification.timestamp);
 
-  const handleAcknowledge = async () => {
+  const markReadNow = async () => {
     onMarkAsRead(notification.id);
-    await markDirectNotificationAsRead(notification.id);
-    onDismiss();
+    try {
+      await markDirectNotificationAsRead(notification.id);
+    } catch {}
+  };
+
+  const handlePrimary = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      if (notification.actionType === 'open_link' && notification.actionData?.url) {
+        await markReadNow();
+        await openExternalNotificationLink(notification.actionData.url);
+        onDismiss();
+        return;
+      }
+      if (notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab) {
+        const targetTab = notification.actionData.tab as ActiveTab;
+        await markReadNow();
+        onDismiss();
+        onNavigateTab(targetTab);
+        return;
+      }
+      await markReadNow();
+      onDismiss();
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   const renderIcon = () => {
     if (isUrgent) {
-      return <AlertCircle className="w-[18px] h-[18px] text-rose-500 dark:text-rose-400" />;
+      return <AlertCircle className="w-6 h-6 text-rose-500 dark:text-rose-400" />;
     }
     if (isHigh) {
-      return <Award className="w-[18px] h-[18px] text-amber-500 dark:text-amber-400" />;
+      return <Award className="w-6 h-6 text-amber-500 dark:text-amber-400" />;
     }
-    return <Sparkles className="w-[18px] h-[18px] text-disha-purple dark:text-disha-purple-light" />;
+    return <Sparkles className="w-6 h-6 text-disha-purple dark:text-disha-purple-light" />;
   };
 
-  const badgeLabel = isUrgent
-    ? 'Disha Admin • Urgent'
+  const priorityPill = isUrgent
+    ? 'ज़रूरी • Urgent'
     : isHigh
-      ? 'Disha Admin • Priority'
-      : 'Disha Admin';
+      ? 'Priority सूचना'
+      : null;
+
+  const primaryLabel = notification.actionType === 'open_link' && notification.actionData?.url
+    ? 'Link खोलें'
+    : notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab
+      ? 'Section खोलें'
+      : 'ठीक है, समझ गया';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:items-center sm:p-4"
       onClick={onDismiss}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="direct-notif-title"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[376px] bg-white/95 dark:bg-ink-800/95 backdrop-blur-xl rounded-[20px] shadow-[0_20px_50px_-12px_rgba(112,69,216,0.3)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] border border-disha-purple/20 dark:border-ink-600 animate-in zoom-in-95 duration-200 relative overflow-hidden"
+        aria-describedby={message ? 'direct-notif-message' : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          void handlePrimary();
+        }}
+        className="relative flex max-h-[92dvh] w-full cursor-pointer flex-col overflow-hidden rounded-t-[28px] border border-disha-purple/20 bg-white/95 shadow-[0_24px_60px_-12px_rgba(112,69,216,0.35)] backdrop-blur-xl animate-in slide-in-from-bottom-6 duration-300 motion-reduce:animate-none dark:border-ink-600 dark:bg-ink-800/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] sm:max-w-[440px] sm:rounded-[24px] sm:animate-in sm:zoom-in-95 sm:slide-in-from-bottom-0 sm:duration-200"
       >
         {/* Top Brand Gradient Accent Bar */}
         <div
-          className={`h-1 w-full ${
+          className={`h-1.5 w-full shrink-0 ${
             isUrgent
               ? 'bg-gradient-to-r from-rose-500 via-disha-purple to-amber-500'
               : 'bg-gradient-to-r from-disha-purple via-disha-purple-light to-[#F59E0B]'
           }`}
         />
 
+        {/* Mobile drag pill */}
+        <div className="flex shrink-0 justify-center pt-2.5 sm:hidden" aria-hidden="true">
+          <span className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-ink-600" />
+        </div>
+
         {/* Subtle Brand Ambient Glow */}
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-disha-purple/12 dark:bg-disha-purple/20 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-6 -left-6 w-20 h-20 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-disha-purple/10 blur-3xl dark:bg-disha-purple/20" />
+        <div className="pointer-events-none absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-amber-400/10 blur-3xl" />
 
-        <div className="p-4 sm:p-[18px] space-y-3 relative">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <div
-                className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border ${
-                  isUrgent
-                    ? 'bg-rose-500/10 border-rose-500/20'
-                    : isHigh
-                      ? 'bg-amber-500/10 border-amber-500/25'
-                      : 'bg-gradient-to-br from-disha-purple/15 to-disha-purple-light/15 border-disha-purple/20 dark:border-disha-purple-light/25'
-                }`}
-              >
-                {renderIcon()}
-              </div>
-              <div className="min-w-0">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/15 dark:border-disha-purple-light/20">
-                  {badgeLabel}
-                </span>
-                <h3
-                  id="direct-notif-title"
-                  className="text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug tracking-tight mt-1"
+        {/* Header */}
+        <div className="relative flex shrink-0 items-start gap-3 px-5 pt-4 sm:px-6">
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border shadow-sm ${
+              isUrgent
+                ? 'border-rose-500/25 bg-rose-500/10'
+                : isHigh
+                  ? 'border-amber-500/30 bg-amber-500/10'
+                  : 'border-disha-purple/20 bg-gradient-to-br from-disha-purple/15 to-disha-purple-light/15 dark:border-disha-purple-light/25'
+            }`}
+          >
+            {renderIcon()}
+          </div>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full border border-disha-purple/20 bg-disha-purple/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-disha-purple dark:border-disha-purple-light/25 dark:bg-disha-purple/25 dark:text-disha-purple-light">
+                <BadgeCheck className="h-3 w-3" />
+                Disha Admin
+              </span>
+              {priorityPill && (
+                <span
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                    isUrgent
+                      ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                      : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  }`}
                 >
-                  {notification.title || notification.hindiTitle || 'New Notice'}
-                </h3>
-              </div>
+                  {priorityPill}
+                </span>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={onDismiss}
-              aria-label="Close"
-              className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {relativeTime && (
+              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                <Clock3 className="h-3 w-3" />
+                <span>{relativeTime}</span>
+              </div>
+            )}
           </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDismiss();
+            }}
+            aria-label="बंद करें"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-ink-700 dark:hover:text-slate-200"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
-          {/* Message Body */}
-          <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-ink-900/90 border border-slate-200/70 dark:border-ink-600/80 text-slate-700 dark:text-slate-200 text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
-            {notification.message || notification.hindiMessage}
-          </div>
-
-          {/* Optional Action Link / Deep Link */}
-          {notification.actionType === 'open_link' && notification.actionData?.url && (
-            <button
-              type="button"
-              onClick={async () => {
-                await openExternalNotificationLink(notification.actionData?.url);
-                await handleAcknowledge();
-              }}
-              className="w-full py-2 px-3.5 rounded-xl bg-disha-purple-deep hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
+        {/* Scrollable body */}
+        <div className="relative overflow-y-auto px-5 pb-2 pt-3 sm:px-6">
+          <h3
+            id="direct-notif-title"
+            className="text-[17px] font-extrabold leading-snug tracking-tight text-slate-900 dark:text-white"
+          >
+            {title}
+          </h3>
+          {message && (
+            <p
+              id="direct-notif-message"
+              className="mt-2.5 whitespace-pre-wrap break-words rounded-2xl border border-slate-200/70 bg-slate-50/90 p-4 text-[14px] font-medium leading-relaxed text-slate-700 dark:border-ink-600/80 dark:bg-ink-900/90 dark:text-slate-200"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Open Link</span>
-            </button>
+              {message}
+            </p>
           )}
-          {notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab && (
-            <button
-              type="button"
-              onClick={async () => {
-                const targetTab = notification.actionData?.tab as ActiveTab;
-                await handleAcknowledge();
-                onNavigateTab(targetTab);
-              }}
-              className="w-full py-2 px-3.5 rounded-xl bg-disha-purple-deep hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Open Section</span>
-            </button>
-          )}
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={onDismiss}
-              className="flex-1 py-2 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer"
-            >
-              Dismiss
-            </button>
-            <button
-              type="button"
-              onClick={handleAcknowledge}
-              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:from-disha-purple-deep hover:to-[#4C28A6] text-white text-xs font-black shadow-md shadow-disha-purple/25 flex items-center justify-center gap-1.5 transition-ui active:scale-[0.98] cursor-pointer"
-            >
-              <CheckCheck className="w-3.5 h-3.5" />
-              <span>Acknowledge</span>
-            </button>
-          </div>
+        {/* Footer actions */}
+        <div className="relative shrink-0 px-5 pb-[calc(18px+env(safe-area-inset-bottom,0px))] pt-3 sm:px-6 sm:pb-6">
+          <button
+            ref={primaryButtonRef}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              void handlePrimary();
+            }}
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-[15px] font-black text-white shadow-lg shadow-disha-purple/25 transition-all hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
+          >
+            {notification.actionType === 'open_link' && notification.actionData?.url ? (
+              <ExternalLink className="h-4.5 w-4.5" />
+            ) : notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab ? (
+              <ArrowRight className="h-4.5 w-4.5" />
+            ) : (
+              <CheckCheck className="h-5 w-5" />
+            )}
+            <span>{primaryLabel}</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDismiss();
+            }}
+            className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-sm font-bold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-ink-700 dark:hover:text-slate-200"
+          >
+            <Clock3 className="h-4 w-4" />
+            <span>बाद में देखूँगा</span>
+          </button>
+          <p className="mt-1 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            कार्ड पर tap करने से यह Admin को पढ़ा हुआ दिखेगा
+          </p>
         </div>
       </div>
     </div>

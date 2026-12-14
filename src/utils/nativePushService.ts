@@ -83,6 +83,15 @@ export async function initNativePushNotifications(options?: {
 
     const actionListener = await PushNotifications.addListener("pushNotificationActionPerformed", async (event) => {
       const data = event?.notification?.data || {};
+      // Tray tap = the student saw the card: mark that exact direct
+      // notification read so Admin sees ✓✓ Seen (see DirectNotificationAlertModal).
+      const directNotificationId = typeof data.directNotificationId === "string" ? data.directNotificationId.trim() : "";
+      if (directNotificationId) {
+        try {
+          const { markDirectNotificationAsRead } = await import("./directNotificationService");
+          await markDirectNotificationAsRead(`direct_${directNotificationId}`);
+        } catch {}
+      }
       const actionUrl = typeof data.actionUrl === "string" ? data.actionUrl.trim() : "";
       if (actionUrl && /^https?:\/\//i.test(actionUrl)) {
         await openExternalNotificationLink(actionUrl);

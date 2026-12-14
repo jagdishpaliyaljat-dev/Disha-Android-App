@@ -216,8 +216,57 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
         }
       });
 
+    // Live read receipts: when the student taps the card, is_read flips in
+    // Supabase — reflect "✓✓ Seen" here instantly, no manual refresh needed.
+    // INSERT covers notifications sent from other admin surfaces (CRM 360).
+    const directChannel = supabase
+      .channel(`admin-user-direct-${user.user_id}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "user_direct_notifications", filter: `user_id=eq.${user.user_id}` },
+        (payload: any) => {
+          const row = payload.new;
+          if (!row?.id) return;
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === row.id
+                ? { ...n, is_read: Boolean(row.is_read), read_at: row.read_at ?? n.read_at }
+                : n
+            )
+          );
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "user_direct_notifications", filter: `user_id=eq.${user.user_id}` },
+        (payload: any) => {
+          const row = payload.new;
+          if (!row?.id) return;
+          setNotifications((prev) =>
+            prev.some((n) => n.id === row.id)
+              ? prev
+              : [
+                  {
+                    id: row.id,
+                    title: row.title,
+                    message: row.message,
+                    type: row.type,
+                    is_read: Boolean(row.is_read),
+                    read_at: row.read_at ?? null,
+                    created_at: row.created_at,
+                  } as DirectNotificationItem,
+                  ...prev,
+                ]
+          );
+        }
+      )
+      .subscribe();
+
     return () => {
       cancelled = true;
+      try {
+        void supabase.removeChannel(directChannel);
+      } catch {}
     };
   }, [user]);
 
@@ -276,6 +325,7 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
               targetUserId: user.user_id,
               title: data.title,
               message: data.message,
+              notificationId: data.id,
             },
           })?.catch?.(() => {});
         } catch {}

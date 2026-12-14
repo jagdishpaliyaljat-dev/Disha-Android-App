@@ -191,6 +191,11 @@ Deno.serve(async (req: Request) => {
     const actionUrl = typeof body?.actionUrl === "string" && /^https?:\/\//i.test(body.actionUrl.trim())
       ? body.actionUrl.trim().slice(0, 500)
       : "";
+    // Direct notifications carry their row id so a tray tap can mark that
+    // exact notification read on the device (Admin sees ✓✓ Seen).
+    const notificationId = typeof body?.notificationId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.notificationId.trim())
+      ? body.notificationId.trim()
+      : "";
 
     if (!title || !message) {
       return json({ success: false, error: "title and message are required" }, 400);
@@ -229,7 +234,11 @@ Deno.serve(async (req: Request) => {
               message: {
                 token: row.token,
                 notification: { title, body: message },
-                data: { ...(actionUrl ? { actionUrl } : {}), mode },
+                data: {
+                  ...(actionUrl ? { actionUrl } : {}),
+                  mode,
+                  ...(notificationId ? { directNotificationId: notificationId } : {}),
+                },
                 android: {
                   priority: "high",
                   notification: { sound: "default" },
@@ -269,7 +278,12 @@ Deno.serve(async (req: Request) => {
           title,
           body: message,
           url: actionUrl || "/",
-          tag: mode === "direct" ? "disha-direct" : "disha-broadcast",
+          tag: notificationId
+            ? `direct_${notificationId}`
+            : mode === "direct"
+              ? "disha-direct"
+              : "disha-broadcast",
+          ...(notificationId ? { directNotificationId: notificationId } : {}),
         });
 
         for (const sub of subRows) {

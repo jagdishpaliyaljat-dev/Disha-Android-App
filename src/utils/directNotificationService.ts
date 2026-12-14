@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { ActiveTab, AppNotification } from "../types";
-import { addNotification, loadNotifications, saveNotifications, NOTIFICATIONS_UPDATED_EVENT } from "./notificationsStorage";
+import { addNotification, loadNotifications, saveNotifications, NOTIFICATIONS_UPDATED_EVENT, loadDirectDeletedIds } from "./notificationsStorage";
 
 export interface DirectNotificationRecord {
   id: string;
@@ -97,7 +97,11 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
     }
 
     if (Array.isArray(data)) {
-      return data.map((row: any) => mapDirectNotificationToAppNotification(row));
+      // Deleted-on-device direct notifications must not resurrect on sync.
+      const deletedIds = loadDirectDeletedIds();
+      return data
+        .map((row: any) => mapDirectNotificationToAppNotification(row))
+        .filter((n) => !deletedIds.has(n.id));
     }
   } catch (err) {
     console.warn("[DirectNotification] Network fetch note:", err);
@@ -132,6 +136,7 @@ export function subscribeToUserDirectNotifications(
         (payload: any) => {
           if (payload.new) {
             const notif = mapDirectNotificationToAppNotification(payload.new);
+            if (loadDirectDeletedIds().has(notif.id)) return;
             onReceived(notif);
           }
         }
@@ -170,13 +175,16 @@ export async function markDirectNotificationAsRead(notifId: string): Promise<boo
   }
 
   try {
+    // Idempotent: only the first read wins, so read_at always reflects the
+    // moment the student first tapped the card (Admin "Seen" time).
     const { error } = await supabase
       .from("user_direct_notifications")
       .update({
         is_read: true,
         read_at: new Date().toISOString(),
       })
-      .eq("id", cleanId);
+      .eq("id", cleanId)
+      .eq("is_read", false);
 
     return !error;
   } catch {
@@ -185,30 +193,61 @@ export async function markDirectNotificationAsRead(notifId: string): Promise<boo
 }
 
 /**
- * Merge direct notifications into existing user notifications without duplicates
+ * Merge direct notifications into existing user notifications without duplicates.
+ *
+ * Server rows are the source of truth for already-known ids: if the student
+ * read a direct notification on another device (or the admin view changed),
+ * the fresh is_read/title/message overlay the local copy instead of leaving a
+ * stale unread entry behind. Deleted-on-device ids (tombstones) are dropped.
  */
 export function mergeDirectNotificationsIntoUserNotifications(
   currentNotifications: AppNotification[],
   directNotifications: AppNotification[]
-): { updatedNotifications: AppNotification[]; newCount: number } {
+): { updatedNotifications: AppNotification[]; newCount: number; changed: boolean } {
   if (!directNotifications || directNotifications.length === 0) {
-    return { updatedNotifications: currentNotifications, newCount: 0 };
+    return { updatedNotifications: currentNotifications, newCount: 0, changed: false };
   }
 
+  const deletedIds = loadDirectDeletedIds();
+  const freshList = directNotifications.filter((d) => !deletedIds.has(d.id));
   const existingMap = new Map(currentNotifications.map((n) => [n.id, n]));
-  const toAdd: AppNotification[] = [];
+  const freshMap = new Map(freshList.map((d) => [d.id, d]));
 
-  directNotifications.forEach((d) => {
-    if (!existingMap.has(d.id)) {
-      toAdd.push(d);
+  let changed = false;
+  const overlaidCurrent = currentNotifications.map((n) => {
+    const fresh = freshMap.get(n.id);
+    if (!fresh) return n;
+    if (
+      fresh.read === n.read &&
+      fresh.title === n.title &&
+      fresh.message === n.message &&
+      fresh.actionType === n.actionType &&
+      JSON.stringify(fresh.actionData ?? null) === JSON.stringify(n.actionData ?? null)
+    ) {
+      return n;
     }
+    changed = true;
+    return {
+      ...n,
+      read: fresh.read,
+      title: fresh.title,
+      hindiTitle: fresh.hindiTitle ?? n.hindiTitle,
+      message: fresh.message,
+      hindiMessage: fresh.hindiMessage ?? n.hindiMessage,
+      category: fresh.category ?? n.category,
+      priority: fresh.priority ?? n.priority,
+      timestamp: fresh.timestamp ?? n.timestamp,
+      actionType: fresh.actionType,
+      actionData: fresh.actionData,
+    };
   });
 
-  if (toAdd.length === 0) {
-    return { updatedNotifications: currentNotifications, newCount: 0 };
+  const toAdd = freshList.filter((d) => !existingMap.has(d.id));
+  if (toAdd.length === 0 && !changed) {
+    return { updatedNotifications: currentNotifications, newCount: 0, changed: false };
   }
 
-  const merged = [...toAdd, ...currentNotifications];
+  const merged = [...toAdd, ...overlaidCurrent];
   const newCount = toAdd.filter((n) => !n.read).length;
-  return { updatedNotifications: merged, newCount };
+  return { updatedNotifications: merged, newCount, changed: true };
 }

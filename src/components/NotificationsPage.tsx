@@ -23,13 +23,15 @@ import {
   PlusCircle,
   Smartphone,
   ExternalLink,
-  RefreshCw
+  RefreshCw,
+  BadgeCheck
 } from "lucide-react";
 import {
   NotificationSettings,
   loadNotificationSettings,
   saveNotificationSettings,
-  openExternalNotificationLink
+  openExternalNotificationLink,
+  addDirectDeletedId
 } from "../utils/notificationsStorage";
 import {
   getNotificationPermission,
@@ -163,6 +165,16 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     if (unreadCount === 0) return;
     const updated = notifications.map((n) => ({ ...n, read: true }));
     onUpdateNotifications(updated);
+    // Direct notifications must also flip in Supabase, otherwise Admin keeps
+    // seeing them as "Sent" even though the student marked all as read.
+    const unreadDirect = notifications.filter((n) => n.id.startsWith("direct_") && !n.read);
+    if (unreadDirect.length > 0) {
+      import("../utils/directNotificationService").then(({ markDirectNotificationAsRead }) => {
+        unreadDirect.forEach((n) => {
+          markDirectNotificationAsRead(n.id).catch(() => {});
+        });
+      });
+    }
     showToast("All marked as read");
   };
 
@@ -171,6 +183,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     e.stopPropagation();
     const updated = notifications.filter((n) => n.id !== id);
     onUpdateNotifications(updated);
+    // Tombstone direct ids so the next cloud sync does not resurrect them.
+    if (id.startsWith("direct_")) {
+      addDirectDeletedId(id);
+    }
     showToast("Notification removed");
   };
 
@@ -181,6 +197,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   };
 
   const confirmClearAll = () => {
+    notifications.forEach((n) => {
+      if (n.id.startsWith("direct_")) addDirectDeletedId(n.id);
+    });
     onUpdateNotifications([]);
     setShowClearConfirm(false);
     showToast("All notifications cleared");
@@ -568,6 +587,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                       <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
                         {meta.tag}
                       </span>
+                      {item.id.startsWith("direct_") && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-md bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20 dark:border-disha-purple-light/30">
+                          <BadgeCheck className="w-3 h-3" />
+                          Disha Admin
+                        </span>
+                      )}
                       <span className="text-[11px] text-slate-400 flex items-center gap-1 font-medium">
                         <Clock className="w-3 h-3" />
                         {formatTime(item.timestamp)}

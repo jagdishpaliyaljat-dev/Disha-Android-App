@@ -1191,6 +1191,11 @@ export async function sendDirectStudentNotification(params: {
             title,
             message,
             actionUrl,
+            // Carried into the FCM data payload so a tray tap marks this
+            // exact direct notification read (Admin sees ✓✓ Seen).
+            ...(typeof data?.notificationId === 'string' && data.notificationId
+              ? { notificationId: data.notificationId }
+              : {}),
           },
         }).catch(() => {});
         return { success: true };

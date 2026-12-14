@@ -23,15 +23,29 @@ vi.mock("../src/lib/supabase", () => {
             }),
           }),
         }),
-        update: (updates: any) => ({
-          eq: async (_col: string, val: string) => {
-            const idx = mockDirectRows.findIndex((r) => r.id === val);
-            if (idx !== -1) {
-              mockDirectRows[idx] = { ...mockDirectRows[idx], ...updates };
-            }
-            return { error: null };
-          },
-        }),
+        update: (updates: any) => {
+          // Thenable chained builder mirroring PostgREST: .eq().eq() must work,
+          // and the is_read=false guard must make mark-read idempotent.
+          let idVal: string | null = null;
+          let unreadOnly = false;
+          const builder: any = {
+            eq: (_col: string, val: any) => {
+              if (_col === "id") idVal = val;
+              if (_col === "is_read" && val === false) unreadOnly = true;
+              return builder;
+            },
+            then: (resolve: any, reject: any) => {
+              const idx = mockDirectRows.findIndex(
+                (r) => r.id === idVal && (!unreadOnly || r.is_read === false)
+              );
+              if (idx !== -1) {
+                mockDirectRows[idx] = { ...mockDirectRows[idx], ...updates };
+              }
+              return Promise.resolve({ error: null }).then(resolve, reject);
+            },
+          };
+          return builder;
+        },
       }),
       channel: () => ({
         on: () => ({
@@ -50,6 +64,7 @@ import {
   markDirectNotificationAsRead,
   subscribeToUserDirectNotifications
 } from "../src/utils/directNotificationService";
+import { addDirectDeletedId } from "../src/utils/notificationsStorage";
 
 describe("Direct Notification Service", () => {
   beforeEach(() => {
@@ -154,5 +169,86 @@ describe("Direct Notification Service", () => {
     const unsub = subscribeToUserDirectNotifications("user_test_123", () => {});
     expect(typeof unsub).toBe("function");
     unsub();
+  });
+
+  it("mark-read is idempotent: second call does not overwrite read_at", async () => {
+    mockDirectRows.push({
+      id: "notif_505",
+      user_id: "user_test_123",
+      sent_by: "admin_1",
+      title: "Pending Title",
+      message: "Pending Msg",
+      type: "info",
+      is_read: false,
+      read_at: null,
+      created_at: new Date().toISOString(),
+    });
+
+    expect(await markDirectNotificationAsRead("direct_notif_505")).toBe(true);
+    const firstReadAt = mockDirectRows[0].read_at;
+    expect(firstReadAt).toBeTruthy();
+
+    expect(await markDirectNotificationAsRead("direct_notif_505")).toBe(true);
+    expect(mockDirectRows[0].is_read).toBe(true);
+    expect(mockDirectRows[0].read_at).toBe(firstReadAt);
+  });
+
+  it("merge overlays fresh server read status onto existing local item", () => {
+    const existing = [
+      {
+        id: "direct_notif_606",
+        title: "Old Title",
+        message: "Old body",
+        timestamp: new Date().toISOString(),
+        read: false,
+      } as any,
+    ];
+    const fresh = [
+      {
+        id: "direct_notif_606",
+        title: "New Title",
+        message: "New body",
+        timestamp: existing[0].timestamp,
+        read: true,
+      } as any,
+    ];
+
+    const res = mergeDirectNotificationsIntoUserNotifications(existing, fresh);
+    expect(res.changed).toBe(true);
+    expect(res.newCount).toBe(0);
+    expect(res.updatedNotifications).toHaveLength(1);
+    expect(res.updatedNotifications[0].read).toBe(true);
+    expect(res.updatedNotifications[0].title).toBe("New Title");
+    expect(res.updatedNotifications[0].message).toBe("New body");
+  });
+
+  it("tombstoned direct ids do not resurrect via merge or fetch", async () => {
+    addDirectDeletedId("direct_notif_707");
+
+    const res = mergeDirectNotificationsIntoUserNotifications([], [
+      {
+        id: "direct_notif_707",
+        title: "Deleted Alert",
+        message: "Should stay deleted",
+        timestamp: new Date().toISOString(),
+        read: false,
+      } as any,
+    ]);
+    expect(res.updatedNotifications).toHaveLength(0);
+    expect(res.newCount).toBe(0);
+
+    mockDirectRows.push({
+      id: "notif_707",
+      user_id: "user_test_123",
+      sent_by: "admin_1",
+      title: "Deleted Alert",
+      message: "Should stay deleted",
+      type: "info",
+      is_read: false,
+      read_at: null,
+      created_at: new Date().toISOString(),
+    });
+    const fetched = await fetchUserDirectNotifications("user_test_123");
+    expect(fetched).toHaveLength(0);
   });
 });
