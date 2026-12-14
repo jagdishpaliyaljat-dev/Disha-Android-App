@@ -32,7 +32,7 @@ export const AppCard: React.FC<AppCardProps> = ({
     interactive:
       "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 shadow-xs hover:shadow-md transition-ui active:scale-[0.99] cursor-pointer",
     heritage:
-      "bg-gradient-to-br from-disha-purple via-disha-purple-deep to-ink-900 text-white border border-disha-purple-light/40 shadow-lg shadow-disha-purple/20",
+      "bg-disha-purple-deep text-white border border-disha-purple-light/40 shadow-card",
   }[variant];
 
   const hasHeader = Boolean(header || title || Icon || headerAction);

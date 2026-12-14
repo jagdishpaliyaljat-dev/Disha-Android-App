@@ -864,7 +864,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                         key={link.href}
                         href={link.href}
                         onClick={(e) => navigateInApp(link.href, e)}
-                        className="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-[border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-[border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                         {link.label}
                       </a>
@@ -887,7 +887,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 key={item.href}
                 href={item.href}
                 onClick={(e) => navigateInApp(item.href, e)}
-                className="inline-flex items-center min-h-[36px] px-2 rounded-md hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="inline-flex items-center min-h-[44px] px-2.5 rounded-md hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {item.label}
               </a>

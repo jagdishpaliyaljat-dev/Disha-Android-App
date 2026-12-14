@@ -151,7 +151,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                           e.stopPropagation();
                           if (banner.actionTab) onNavigateTab?.(banner.actionTab);
                         }}
-                        className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-disha-purple-deep px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="mt-2.5 inline-flex items-center gap-1.5 self-start min-h-[44px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {banner.actionLabel}
                       </button>
@@ -173,7 +173,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
             type="button"
             aria-label={`Banner slide ${i + 1}`}
             onClick={() => setCurrentIndex(i)}
-            className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
           >
             <span
               className={`h-1.5 rounded-full transition-ui duration-300 overflow-hidden relative block ${
