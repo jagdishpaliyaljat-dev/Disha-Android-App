@@ -666,8 +666,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
               <div
-                className="h-full rounded-full bg-disha-purple transition-all duration-500"
-                style={{ width: `${levelProgressPercent}%` }}
+                className="h-full w-full rounded-full bg-disha-purple origin-left transition-transform duration-500"
+                style={{ transform: `scaleX(${levelProgressPercent / 100})` }}
               />
             </div>
             <div className="mt-2 flex items-center justify-between gap-3 text-[11px]">
