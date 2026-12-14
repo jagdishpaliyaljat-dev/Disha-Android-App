@@ -794,24 +794,19 @@ ${stepsMarkdown}
     >
       <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-ink-900 md:border-x md:border-slate-200/80 dark:md:border-ink-600">
         {/* Header */}
-        <div className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-disha-purple text-white flex items-center justify-between gap-2 shadow-xs shrink-0 border-b border-disha-purple-light/30 relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-1 bg-disha-purple-light" />
-          
+        <div className="px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 bg-white dark:bg-ink-800 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200 dark:border-ink-600">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-disha-purple-light/40 flex items-center justify-center text-white shadow-xs">
-                <DishaAIIcon size={22} glow />
+              <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/25 flex items-center justify-center">
+                <DishaAIIcon size={22} />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-disha-purple rounded-full animate-pulse" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-ink-800 rounded-full" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <h3 className="font-semibold text-sm tracking-tight text-white flex items-center gap-1 min-w-0">
-                  <span className="truncate">Disha AI Tutor</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                </h3>
-              </div>
-              <p className="text-[11px] text-slate-200 font-medium truncate">
+              <h3 className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-50 truncate">
+                Disha AI Tutor
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
                 24×7 Rajasthan Exam AI Mentor
               </p>
             </div>
@@ -819,9 +814,11 @@ ${stepsMarkdown}
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={handleResetChat}
               title="Reset Chat"
-              className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+              aria-label="Reset chat"
+              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -842,18 +839,21 @@ ${stepsMarkdown}
                 } catch {}
               }}
               title="Watch Video Ad for Free Doubts"
-              className="px-2 py-1 rounded-xl text-amber-300 hover:text-amber-200 hover:bg-white/15 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-medium border border-amber-300/30"
+              aria-label="Watch video ad for free doubts"
+              className="min-h-[44px] px-3 rounded-xl text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 transition-ui cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-amber-500/40 dark:border-amber-300/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <Video className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">+Doubts</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 triggerHaptic("light");
                 onClose();
               }}
               title="Close"
-              className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+              aria-label="Close Disha AI Tutor"
+              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
             </button>
@@ -868,10 +868,10 @@ ${stepsMarkdown}
               <div className="p-4 rounded-3xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light font-semibold text-xs">
-                    <Sparkles className="w-4 h-4 text-disha-purple dark:text-amber-300" />
+                    <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
                     <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20 text-disha-purple dark:text-amber-300 text-[10.5px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold">
                     Personalized AI
                   </span>
                 </div>
@@ -917,9 +917,9 @@ ${stepsMarkdown}
                   <button
                     type="button"
                     onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Target className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -944,9 +944,9 @@ ${stepsMarkdown}
                           : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <ClipboardCheck className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -969,9 +969,9 @@ ${stepsMarkdown}
                         `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                       <TrendingUp className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -994,9 +994,9 @@ ${stepsMarkdown}
                         `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
                       )
                     }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-xs cursor-pointer"
+                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
                       <Calendar className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1028,7 +1028,7 @@ ${stepsMarkdown}
                             `मेरा "${topic.name}" टॉपिक कमज़ोर है (सटीकता ${topic.accuracy}%, ${topic.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
                           )
                         }
-                        className="px-3 py-1.5 rounded-full bg-disha-purple/10 hover:bg-disha-purple/20 dark:bg-ink-700 dark:hover:bg-ink-600 border border-disha-purple/25 dark:border-disha-purple-light/30 text-xs font-medium text-disha-purple-deep dark:text-purple-200 cursor-pointer transition-colors"
+                        className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-full bg-disha-purple/10 hover:bg-disha-purple/20 dark:bg-ink-700 dark:hover:bg-ink-600 border border-disha-purple/25 dark:border-disha-purple-light/30 text-xs font-medium text-disha-purple-deep dark:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                          {topic.name} ({topic.accuracy}%)
                       </button>
@@ -1047,10 +1047,10 @@ ${stepsMarkdown}
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-3xl p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed shadow-xs ${
+                  className={`max-w-[88%] rounded-[20px] p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed ${
  msg.role === "user"
- ? "bg-disha-purple text-white rounded-br-xs border border-disha-purple-light/30"
- : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-xs shadow-2xs"
+ ? "bg-disha-purple text-white rounded-br-md shadow-card"
+ : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-md shadow-card"
  }`}
                 >
                   {msg.role === "assistant" ? (
@@ -1080,10 +1080,10 @@ ${stepsMarkdown}
                                 onClose();
                               }
                             }}
-                            className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-medium rounded-xl text-[13px] flex items-center gap-1.5 transition-ui cursor-pointer shadow-xs border border-disha-purple-light/30"
+                            className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold rounded-xl text-sm flex items-center gap-1.5 transition-ui cursor-pointer shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
                             <span>{msg.suggestedAction.label}</span>
-                            <ArrowRight className="w-3 h-3 text-amber-700" />
+                            <ArrowRight className="w-4 h-4 text-white/70 shrink-0" />
                           </button>
                         </div>
                       )}
@@ -1095,7 +1095,7 @@ ${stepsMarkdown}
                           <button
                             type="button"
                             onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-colors cursor-pointer"
+                            className="flex items-center gap-1 min-h-[40px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                             title="Copy answer"
                           >
                             {copiedId === msg.id ? (
@@ -1113,7 +1113,7 @@ ${stepsMarkdown}
                           <button
                             type="button"
                             onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1 min-h-[40px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  speakingId === msg.id ? "text-disha-purple dark:text-disha-purple-light font-semibold" : "text-slate-500 dark:text-slate-200"
  }`}
                           >
@@ -1152,18 +1152,18 @@ ${stepsMarkdown}
               transition={{ duration: 0.18 }}
               className="flex items-start gap-2.5"
             >
-              <div className="w-8 h-8 rounded-xl bg-disha-purple-light/15 border border-disha-purple-light/30 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-amber-700 animate-pulse" />
+              <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/25 flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               </div>
-              <div className="p-3.5 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl rounded-bl-xs shadow-xs space-y-1.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-amber-700">
+              <div className="p-3.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl rounded-bl-md shadow-card space-y-1.5">
+                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-disha-purple dark:text-disha-purple-light">
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
                     {[0, 1, 2].map((dot) => (
                       <motion.span
                         key={dot}
                         animate={{ y: [0, -4, 0] }}
                         transition={{ duration: 0.65, repeat: Infinity, delay: dot * 0.14, ease: "easeInOut" }}
-                        className="w-1.5 h-1.5 rounded-full bg-amber-500"
+                        className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light"
                       />
                     ))}
                   </span>
@@ -1188,7 +1188,7 @@ ${stepsMarkdown}
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSendMessage(pill.prompt)}
-                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-disha-purple/12 dark:bg-ink-700 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
+                className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-full bg-slate-100 hover:bg-disha-purple/10 dark:bg-ink-700 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-ui disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {pill.label}
               </button>
@@ -1221,7 +1221,7 @@ ${stepsMarkdown}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
-              className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-disha-purple-light transition-ui"
+              className="flex-1 min-w-0 min-h-[48px] px-4 py-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-base sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-disha-purple-light transition-ui"
             />
 
             {isLoading ? (
