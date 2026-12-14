@@ -403,7 +403,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   new CustomEvent("open_premium_modal", { detail: { trigger: "performance_analytics" } })
                 );
               }}
-              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               Unlock
             </button>
@@ -422,7 +422,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 if (onBack) onBack();
                 else onNavigateTab("home");
               }}
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to Home"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -440,7 +440,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
           <button
             type="button"
             onClick={handleShareReport}
-            className="h-9 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share</span>
@@ -465,9 +465,9 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   triggerHaptic("light");
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer truncate ${
+                className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  activeTab === tab.id
- ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
+ ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-card"
  : "text-slate-500 dark:text-slate-400"
  }`}
               >
@@ -542,7 +542,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     onNavigateTab("topics");
                   }
                 }}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>
@@ -642,7 +642,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab("wrong")}
-                    className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <div>
                       <p className="text-xs font-bold text-slate-900 dark:text-white">
@@ -658,7 +658,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab("topics")}
-                    className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] p-3 rounded-xl bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-between text-left cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <div>
                       <p className="text-xs font-bold text-slate-900 dark:text-white">
@@ -692,7 +692,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 type="button"
                 disabled={stats.totalPracticed === 0}
                 onClick={handleStartRemedialPractice}
-                className="px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-bold cursor-pointer shrink-0"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-bold cursor-pointer shrink-0 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Start 15-Q Drill
               </button>
@@ -739,7 +739,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handlePracticeWeakTopic(topic)}
-                        className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
+                        className="inline-flex items-center min-h-[44px] px-2 -my-2 text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-md"
                       >
                         Fix Topic →
                       </button>
@@ -764,7 +764,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   key={f.id}
                   type="button"
                   onClick={() => setSubjectFilter(f.id)}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                  className={`min-h-[44px] py-2 px-3 rounded-lg text-xs font-bold cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  subjectFilter === f.id
  ? "bg-disha-purple text-white"
  : "text-slate-600 dark:text-slate-300"
@@ -817,7 +817,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigateTab("topics")}
-                        className="text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer"
+                        className="inline-flex items-center min-h-[44px] px-2 -my-2 text-disha-purple dark:text-disha-purple-light font-bold hover:underline cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-md"
                       >
                         Practice →
                       </button>

@@ -522,7 +522,7 @@
     "src/components/AddSubjectModal.tsx": "ff3455ace5f862c5968a9751474736fcf735f0015dbba4dacabcaa54987fcea6",
     "src/components/AddTopicModal.tsx": "9bacd71f4fe36b62685c4c4110790713dfaeef1294556065725bf6a64422ec55",
     "src/components/AdminTab.tsx": "b8fe299195b1be933299d164d7bf0fb209573fed52a62fe8cae2d688b7e32c3f",
-    "src/components/AnalyticsTab.tsx": "be3e72d2936dbc8e7b873e4705f64dbc085d34901eafa8b0b94852070b55181a",
+    "src/components/AnalyticsTab.tsx": "9f5140c45bcc9ddc719a1019ab101798aa5db9916fffde8f3ca18211a0d0df08",
     "src/components/ApiSettingsModal.tsx": "57b6d26b773ff2d40f1c8d0e7d8233b7ed341b7e73c3592bbf5fcebd342e2074",
     "src/components/AppErrorBoundary.tsx": "96f751031adcba06d648bc0813b046cd17328077ac2db505b568b26951e8ef47",
     "src/components/AppLogo.tsx": "1c1689765b5ad504b7d5e1e67edec71c5dd6ba4f9db5d2d8f53c0c11b768e246",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T19:25:49.180Z",
+  "lastSealedAt": "2026-12-14T19:35:19.472Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
