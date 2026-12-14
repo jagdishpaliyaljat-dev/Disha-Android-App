@@ -18,7 +18,6 @@ import {
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import {
   Clock,
-  ChevronRight,
   Play,
   Bookmark,
   Calendar,
@@ -479,41 +478,30 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return (
       <div
         key={`${badgeType}_${q.id}`}
-        className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 shadow-xs space-y-3 transition-[border-color,box-shadow]"
+        className="relative bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] p-4 shadow-none space-y-3"
       >
-        {/* Top Row: Badges & Bookmark Toggle */}
+        {isWrong && (
+          <span aria-hidden="true" className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-rose-400 dark:bg-rose-500" />
+        )}
+        {/* Meta row: question number, chapter, reason tag + icon actions */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold tabular-nums">
+          <div className="flex items-center gap-2 min-w-0 pt-2.5">
+            <span className="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
               Q.{index + 1}
             </span>
-            {isBookmarked && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-[#946B1E] dark:text-[#E5BC6B] border border-disha-purple-light/30 text-[11px] font-extrabold ">
-                <Bookmark size={12} className="fill-current" />
-                Bookmarked
+            {ch && (
+              <span className="truncate text-xs text-slate-500 dark:text-slate-400 font-hindi">
+                {ch.title}
               </span>
             )}
             {bookmarkTagMeta && (
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${bookmarkTagMeta.badgeClass}`}
-              >
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium shrink-0">
                 {bookmarkTagMeta.shortLabel}
-              </span>
-            )}
-            {isWrong && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/50 text-[11px] font-extrabold ">
-                <XCircle size={12} />
-                Mistake
-              </span>
-            )}
-            {ch && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold truncate max-w-[200px] font-hindi">
-                {ch.title}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -523,10 +511,10 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setShowReportModal(true);
               }}
               title="Report Question / Raise Objection"
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-ui cursor-pointer active:scale-90 bg-slate-100 dark:bg-ink-700 text-amber-700 dark:text-amber-400 border border-slate-200 dark:border-ink-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-full flex items-center justify-center transition-ui cursor-pointer active:scale-90 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Report Question"
             >
-              <Flag size={16} />
+              <Flag className="w-[18px] h-[18px]" />
             </button>
 
             <SmartBookmarkButton
@@ -534,58 +522,60 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               isBookmarked={isBookmarked}
               currentTag={prog?.bookmarkTag}
               onToggleBookmark={handleBookmarkClick}
-              size="sm"
+              size="md"
             />
           </div>
         </div>
 
         {/* Question Text */}
-        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-relaxed font-hindi whitespace-pre-line">
+        <p className="text-[15px] font-medium text-slate-900 dark:text-slate-50 leading-relaxed font-hindi whitespace-pre-line">
           {qText}
         </p>
 
-        {/* Options List */}
+        {/* Options List — tap any option to reveal the answer */}
         {options.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+          <div className="space-y-2 pt-0.5">
             {options.map((opt: string, optIdx: number) => {
               const isCorrectOpt = optIdx === correctIndex;
               const userLastSelected = progressStore[q.id]?.lastSelectedOption === optIdx;
               const optionLetter = String.fromCharCode(65 + optIdx);
-
-              let optStyle =
-                "bg-[#F8FAFC]/70 dark:bg-ink-900/60 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300";
-              if (isRevealed) {
-                if (isCorrectOpt) {
-                  optStyle =
-                    "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-bold";
-                } else if (userLastSelected) {
-                  optStyle =
-                    "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300";
-                }
-              }
+              const optState = !isRevealed
+                ? "border-slate-200/80 dark:border-ink-600/70 bg-transparent text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-ink-600 cursor-pointer"
+                : isCorrectOpt
+                ? "border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200"
+                : userLastSelected
+                ? "border-rose-300 dark:border-rose-800/70 bg-rose-50/60 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300"
+                : "border-slate-200/60 dark:border-ink-600/50 text-slate-400 dark:text-slate-500";
 
               return (
                 <button
                   key={optIdx}
                   type="button"
+                  tabIndex={isRevealed ? -1 : 0}
+                  aria-disabled={isRevealed || undefined}
                   onClick={() => {
                     if (!isRevealed) toggleRevealAnswer(q.id);
                   }}
                   aria-label={`Option ${optionLetter}: ${opt}`}
-                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl border text-xs flex items-start gap-2 transition-ui cursor-pointer font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${optStyle}`}
+                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-lg border flex items-start gap-2.5 transition-ui font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${optState}`}
                 >
                   <span
-                    className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 ${
- isRevealed && isCorrectOpt
- ? "bg-emerald-600 text-white"
- : "bg-slate-200/80 dark:bg-ink-700 text-slate-700 dark:text-slate-300"
- }`}
+                    className={`w-5 shrink-0 text-center text-xs font-semibold mt-0.5 ${
+                      isRevealed && isCorrectOpt
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : isRevealed && userLastSelected
+                        ? "text-rose-500 dark:text-rose-400"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
                   >
                     {optionLetter}
                   </span>
-                  <span className="flex-1 leading-snug">{opt}</span>
+                  <span className="flex-1 leading-snug text-sm">{opt}</span>
                   {isRevealed && isCorrectOpt && (
-                    <CheckCircle2 size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  )}
+                  {isRevealed && userLastSelected && !isCorrectOpt && (
+                    <XCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
                   )}
                 </button>
               );
@@ -593,24 +583,25 @@ export const WrongTab: React.FC<WrongTabProps> = ({
           </div>
         )}
 
-        {/* Explanation Box when Revealed */}
+        {/* Explanation when Revealed */}
         {isRevealed && q.explanation && (
-          <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-600 dark:text-slate-300 space-y-1 font-hindi">
-            <div className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+          <div className="border-l-2 border-disha-purple/30 dark:border-disha-purple-light/30 pl-3 space-y-1 font-hindi">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Explanation
-            </div>
-            <p className="leading-relaxed whitespace-pre-line">{q.explanation}</p>
+            </p>
+            <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
           </div>
         )}
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-ink-600/60">
+        <div className="flex items-center justify-between border-t border-slate-100 dark:border-ink-600/60 pt-1">
           <button
             type="button"
             onClick={() => toggleRevealAnswer(q.id)}
-            className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
+            aria-pressed={isRevealed}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-1 -ml-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light transition-ui cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            {isRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
+            {isRevealed ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             <span>{isRevealed ? "Hide Answer" : "Show Answer"}</span>
           </button>
 
@@ -629,9 +620,9 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 });
               }
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-extrabold hover:bg-disha-purple hover:text-white dark:hover:bg-disha-purple dark:hover:text-white transition-ui cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg bg-disha-purple/10 dark:bg-disha-purple-light/10 text-disha-purple dark:text-disha-purple-light text-sm font-semibold hover:bg-disha-purple hover:text-white transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            <Play size={12} className="fill-current" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             <span>Practice</span>
           </button>
         </div>
@@ -642,15 +633,12 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   return (
     <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto pb-28 md:pb-8 select-none">
       {/* Header */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light" />
-              <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Mistake Bank &amp; Bookmarks</h1>
-            </div>
-            <p className="text-slate-600 dark:text-slate-300 text-xs mt-0.5 font-medium">
-              Review bookmarked questions and revise weak areas
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50 truncate">Mistake Bank</h1>
+            <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+              Galtiyaan aur saved questions — yahan revise karo
             </p>
           </div>
           <button
@@ -669,98 +657,19 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               triggerHaptic("light");
               setShowScheduleModal(true);
             }}
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            title="Revision Algorithm"
-            aria-label="Revision Logic"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+            title="Revision schedule"
+            aria-label="Revision schedule"
           >
-            <Clock size={18} />
+            <Clock className="w-5 h-5" />
           </button>
         </div>
       </header>
 
       <main className="p-4 lg:px-8 space-y-4 max-w-6xl mx-auto w-full">
-        {/* Top Summary CTA Cards: Mistakes & Bookmarked */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {/* Bookmarked Questions Quick Card */}
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            onClick={() => {
-              if (totalBookmarkedCount > 0) {
-                handleStartAllBookmarksPractice();
-              } else {
-                setActiveFilter("bookmarked");
-              }
-            }}
-            className="w-full px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-disha-purple/15 border border-disha-purple-light/40 active:scale-[0.98] transition-ui group text-left cursor-pointer bg-disha-purple"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 bg-disha-purple-light rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
-                <Bookmark size={16} fill="white" className="text-white" />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="px-1.5 py-0 rounded bg-disha-purple-light/25 text-white border border-disha-purple-light/40 text-[9.5px] font-bold leading-snug">
-                    SAVED MCQS
-                  </span>
-                </div>
-                <h3 className="text-[13px] font-extrabold text-white mt-0.5 leading-tight truncate">Bookmarked Questions</h3>
-                <p className="text-white/85 text-[11px] mt-0.5 leading-tight font-medium tabular-nums">
-                  {totalBookmarkedCount > 0
-                    ? `${totalBookmarkedCount} Bookmarked • Tap to Practice`
-                    : "0 Bookmarked Questions"}
-                </p>
-              </div>
-            </div>
-            <div className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <ChevronRight size={14} className="text-white" />
-            </div>
-          </motion.button>
-
-          {/* Wrong Questions Quick Card */}
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            onClick={() => {
-              if (totalWrongCount > 0) {
-                handleStartAllMistakesPractice();
-              } else {
-                setActiveFilter("mistakes");
-              }
-            }}
-            className="w-full bg-white dark:bg-ink-800 px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light active:scale-[0.98] transition-ui group text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 bg-rose-500/12 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center shrink-0">
-                <XCircle size={16} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="px-1.5 py-0 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[9.5px] font-bold leading-snug">
-                    PRIORITY REVISION
-                  </span>
-                  {isMistakeLocked && (
-                    <span className="px-1.5 py-0 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[9.5px] font-bold leading-snug flex items-center gap-0.5">
-                      <Lock size={8} /> VIP PASS
-                    </span>
-                  )}
-                </div>
-                <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-slate-50 mt-0.5 leading-tight truncate">
-                  Practice All Mistakes
-                </h3>
-                <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-0.5 leading-tight font-medium tabular-nums">
-                  {totalWrongCount > 0
-                    ? `${totalWrongCount} Wrong Qs • Tap to Master`
-                    : "0 Pending Mistakes"}
-                </p>
-              </div>
-            </div>
-            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-ink-700 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <ChevronRight size={14} className="text-disha-purple dark:text-disha-purple-light" />
-            </div>
-          </motion.button>
-        </div>
-
         {/* Segmented Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="sticky top-16 md:top-[7.25rem] z-20 -mx-4 px-4 lg:-mx-8 lg:px-8 py-2 bg-[#F8FAFC] dark:bg-ink-900">
+          <div role="tablist" aria-label="Mistake Bank views" className="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-200/60 dark:bg-ink-700 border border-slate-200/70 dark:border-ink-600 max-w-xl">
           {[
             { id: "bookmarked", label: `Bookmarks (${totalBookmarkedCount})` },
             { id: "mistakes", label: `Mistakes (${totalWrongCount})` },
@@ -770,42 +679,43 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             return (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => {
                   triggerHaptic("light");
                   setActiveFilter(tab.id as any);
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui shrink-0 active:scale-95 cursor-pointer tabular-nums flex items-center gap-1.5 ${
- isActive
- ? "bg-disha-purple dark:bg-disha-purple text-white shadow-xs"
- : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
- }`}
+                className={`min-h-[44px] rounded-full text-sm font-semibold transition-ui cursor-pointer tabular-nums flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                  isActive
+                    ? "bg-white dark:bg-ink-600 text-slate-900 dark:text-slate-50 shadow-xs"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 active:scale-[0.98]"
+                }`}
               >
-                {tab.id === "bookmarked" && (
-                  <Bookmark size={12} className={isActive ? "fill-white" : ""} />
-                )}
                 <span>{tab.label}</span>
               </button>
             );
           })}
+          </div>
         </div>
 
         {/* 1. BOOKMARKED QUESTIONS SECTION */}
         {activeFilter === "bookmarked" && (
           <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Bookmark size={16} className="text-amber-700 fill-amber-500" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                  Bookmarked Questions ({filteredBookmarkedQuestions.length})
-                </h2>
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="sr-only">
+                Bookmarked Questions ({filteredBookmarkedQuestions.length})
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+                {filteredBookmarkedQuestions.length} {filteredBookmarkedQuestions.length === 1 ? "question saved" : "questions saved"}
+              </p>
               {filteredBookmarkedQuestions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => handleStartAllBookmarksPractice()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-disha-purple dark:bg-disha-purple text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-disha-purple text-white text-sm font-semibold shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
-                  <Play size={12} className="fill-white" />
+                  <Play className="w-3.5 h-3.5 fill-white" />
                   <span>
                     {bookmarkTagFilter === "all"
                       ? `Practice All (${filteredBookmarkedQuestions.length})`
@@ -826,11 +736,11 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     triggerHaptic("light");
                     setBookmarkTagFilter("all");
                   }}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition-ui cursor-pointer ${
- bookmarkTagFilter === "all"
- ? "bg-disha-purple dark:bg-disha-purple text-white border-transparent shadow-2xs"
- : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
- }`}
+                  className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    bookmarkTagFilter === "all"
+                      ? "bg-disha-purple text-white border-disha-purple shadow-xs"
+                      : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
+                  }`}
                 >
                   All ({bookmarkTagCounts.all})
                 </button>
@@ -845,11 +755,11 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         triggerHaptic("light");
                         setBookmarkTagFilter(tag.id);
                       }}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition-ui cursor-pointer ${
- isActive
- ? tag.activeButtonClass
- : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
- }`}
+                      className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                        isActive
+                          ? "bg-disha-purple text-white border-disha-purple shadow-xs"
+                          : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
+                      }`}
                     >
                       {tag.shortLabel} ({count})
                     </button>
@@ -862,11 +772,11 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                       triggerHaptic("light");
                       setBookmarkTagFilter("untagged");
                     }}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition-ui cursor-pointer ${
- bookmarkTagFilter === "untagged"
- ? "bg-slate-700 text-white border-slate-700"
- : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
- }`}
+                    className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                      bookmarkTagFilter === "untagged"
+                        ? "bg-disha-purple text-white border-disha-purple shadow-xs"
+                        : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
+                    }`}
                   >
                     Untagged ({bookmarkTagCounts.untagged})
                   </button>
@@ -875,24 +785,24 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             )}
 
             {bookmarkedQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
-                <div className="w-12 h-12 bg-disha-purple-light/15 rounded-2xl flex items-center justify-center mb-2.5 text-[#946B1E] dark:text-[#E5BC6B]">
-                  <Bookmark size={22} />
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+                  <Bookmark className="w-5 h-5" />
                 </div>
-                <p className="font-extrabold text-sm text-slate-900 dark:text-slate-50 mb-1">
-                  No Bookmarked Questions Yet
+                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                  No bookmarked questions yet
                 </p>
-                <p className="text-slate-600 dark:text-slate-300 text-xs max-w-xs">
-                  Tap the bookmark icon on any question during a quiz or test to save it with a reason tag for quick revision.
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
+                  Quiz me kisi question ko bookmark icon se save karo — reason tag ke saath revision yahan milegi.
                 </p>
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
-              <div className="p-5 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-2">
-                <p className="font-extrabold text-xs text-slate-900 dark:text-slate-50">
-                  No bookmarked questions in this tag
+              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600">
+                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                  Is tag me koi bookmark nahi hai
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Tap the bookmark icon on any question to tag it as &quot;Memorize&quot;, &quot;Confusing Pair&quot;, &quot;Silly Mistake&quot;, or &quot;High-Yield PYQ&quot;.
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  Bookmark ko &quot;Memorize&quot;, &quot;Confusing Pair&quot;, &quot;Silly Mistake&quot; ya &quot;High-Yield PYQ&quot; tag do — woh yahan dikhega.
                 </p>
               </div>
             ) : (
@@ -906,24 +816,22 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* 2. WRONG QUESTIONS SECTION */}
         {activeFilter === "mistakes" && (
           <section className="space-y-3 pt-1">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <XCircle size={16} className="text-rose-600 dark:text-rose-400" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                  Wrong Questions ({totalWrongCount})
-                </h2>
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="sr-only">
+                Wrong Questions ({totalWrongCount})
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+                {totalWrongCount} {totalWrongCount === 1 ? "mistake pending" : "mistakes pending"}
+              </p>
               {totalWrongCount > 0 && (
                 <button
                   type="button"
                   onClick={handleStartAllMistakesPractice}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer ${
- isMistakeLocked
- ? " text-white"
- : "bg-rose-600 text-white"
- } bg-disha-purple`}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    isMistakeLocked ? "bg-amber-500 text-white" : "bg-disha-purple text-white"
+                  }`}
                 >
-                  {isMistakeLocked ? <Lock size={12} /> : <Play size={12} className="fill-white" />}
+                  {isMistakeLocked ? <Lock className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-white" />}
                   <span>{isMistakeLocked ? "Unlock Mistake Bank" : `Practice Mistakes (${totalWrongCount})`}</span>
                 </button>
               )}
@@ -936,15 +844,15 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 featureKey="mistake_bank"
               />
             ) : wrongQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
-                <div className="w-12 h-12 bg-emerald-600/10 rounded-2xl flex items-center justify-center mb-2.5 text-emerald-700 dark:text-emerald-400">
-                  <Sparkles size={22} />
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-emerald-600/10 rounded-full flex items-center justify-center mb-3 text-emerald-700 dark:text-emerald-400">
+                  <Sparkles className="w-5 h-5" />
                 </div>
-                <p className="font-extrabold text-sm text-slate-900 dark:text-slate-50 mb-1">
-                  Zero Pending Mistakes!
+                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                  Zero pending mistakes
                 </p>
-                <p className="text-slate-600 dark:text-slate-300 text-xs max-w-xs">
-                  All your attempted questions are clean. Keep practicing to build mastery!
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
+                  Saare attempted questions clean hain — practice jaari rakho, mastery badhegi.
                 </p>
               </div>
             ) : (
@@ -958,62 +866,53 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* 3. CHAPTER-WISE BREAKDOWN (Shown in "by-chapter" view) */}
         {activeFilter === "by-chapter" && (
           <section className="space-y-3">
-            <div className="flex items-center gap-2">
-              <BookOpen size={16} className="text-disha-purple dark:text-disha-purple-light" />
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                Chapter-wise Mistakes &amp; Bookmarks
-              </h2>
-            </div>
+            <h2 className="sr-only">
+              Chapter-wise Mistakes &amp; Bookmarks
+            </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {chaptersBreakdown.length === 0 ? (
-                <div className="md:col-span-2 p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
-                  <div className="w-12 h-12 bg-disha-purple/10 dark:bg-disha-purple/15 rounded-2xl flex items-center justify-center mb-2.5">
-                    <Sparkles size={22} className="text-disha-purple dark:text-disha-purple-light" />
-                  </div>
-                  <p className="font-extrabold text-sm text-slate-900 dark:text-slate-50 mb-1">No Chapters Found</p>
-                  <p className="text-slate-600 dark:text-slate-300 text-xs max-w-xs">
-                    No chapters currently have wrong or bookmarked questions.
-                  </p>
+            {chaptersBreakdown.length === 0 ? (
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+                  <BookOpen className="w-5 h-5" />
                 </div>
-              ) : (
-                chaptersBreakdown.map(({ chapter, wrongQs, bookmarkedQs, wrongCount, bookmarkedCount }) => (
-                  <div
-                    key={chapter.id}
-                    className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 shadow-xs space-y-3 transition-[border-color,box-shadow]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
-                        {chapter.title}
-                      </h4>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {bookmarkedCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "bookmarked")}
-                          className="flex-1 py-2 px-3 rounded-xl bg-disha-purple-light/15 hover:bg-disha-purple-light/25 text-[#946B1E] dark:text-[#E5BC6B] border border-disha-purple-light/30 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
-                        >
-                          <Bookmark size={14} className="fill-current" />
-                          <span>{bookmarkedCount} Bookmarked</span>
-                        </button>
-                      )}
-                      {wrongCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "wrong")}
-                          className="flex-1 py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/50 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
-                        >
-                          <XCircle size={14} />
-                          <span>{wrongCount} Wrong</span>
-                        </button>
-                      )}
-                    </div>
+                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">No chapters yet</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
+                  Kisi chapter me galti ya bookmark hoga to woh yahan chapter-wise dikhega.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
+                {chaptersBreakdown.map(({ chapter, wrongQs, bookmarkedQs, wrongCount, bookmarkedCount }) => (
+                  <div key={chapter.id} className="flex items-center gap-1 px-3 py-1.5">
+                    <h4 className="flex-1 min-w-0 text-sm font-medium text-slate-800 dark:text-slate-100 truncate font-hindi">
+                      {chapter.title}
+                    </h4>
+                    {bookmarkedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "bookmarked")}
+                        aria-label={`Practice ${bookmarkedCount} bookmarked questions from ${chapter.title}`}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui cursor-pointer tabular-nums shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <Bookmark className="w-4 h-4 fill-current" />
+                        <span className="text-xs font-semibold">{bookmarkedCount}</span>
+                      </button>
+                    )}
+                    {wrongCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "wrong")}
+                        aria-label={`Practice ${wrongCount} wrong questions from ${chapter.title}`}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-ui cursor-pointer tabular-nums shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <XCircle className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+                        <span className="text-xs font-semibold">{wrongCount}</span>
+                      </button>
+                    )}
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
       </main>
@@ -1031,18 +930,20 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl p-5 shadow-2xl space-y-4"
+              className="w-full max-w-sm bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 shadow-2xl space-y-4"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-ink-600">
-                <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-                  <Calendar size={18} />
-                  <h3 className="font-extrabold text-xs">Spaced Repetition</h3>
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-ink-600">
+                <div className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500">
+                  <Calendar className="w-[18px] h-[18px]" />
+                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">Spaced Repetition</h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  aria-label="Close"
+                  className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 hover:text-slate-900 dark:hover:text-white active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
-                  <X size={16} />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
@@ -1051,7 +952,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   Every incorrect question is automatically logged and scheduled for review using an algorithmic spaced repetition schedule:
                 </p>
 
-                <div className="bg-[#F8FAFC] dark:bg-ink-900 p-3 rounded-2xl border border-slate-200 dark:border-ink-600 text-center">
+                <div className="bg-slate-50 dark:bg-ink-900 px-3 py-2.5 rounded-xl border border-slate-200/70 dark:border-ink-600 text-center">
                   <p className="text-disha-purple dark:text-disha-purple-light font-bold text-xs tabular-nums">
                     DAY 3 → 7 → 21 → 45 → 75
                   </p>
@@ -1079,7 +980,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   triggerHaptic("light");
                   setShowScheduleModal(false);
                 }}
-                className="w-full bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-ui shadow-md cursor-pointer"
+                className="w-full min-h-[48px] bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-sm font-semibold active:scale-[0.99] transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Got It
               </button>

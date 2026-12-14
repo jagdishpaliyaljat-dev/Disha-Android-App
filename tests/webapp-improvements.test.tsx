@@ -249,5 +249,23 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(profile).toContain("Sign Out");
       expect(profile).toContain("Privacy Policy");
     });
+
+    it("mistake bank has no flood CTA cards and uses a sticky segmented tablist", () => {
+      const wrong = read("src/components/WrongTab.tsx");
+      expect(wrong).not.toContain("SAVED MCQS");
+      expect(wrong).not.toContain("PRIORITY REVISION");
+      expect(wrong).toContain('role="tablist"');
+      expect(wrong).toContain('aria-label="Mistake Bank views"');
+      expect(wrong).toContain("Galtiyaan aur saved questions");
+    });
+
+    it("mistake bank question cards are flat with 44px actions", () => {
+      const wrong = read("src/components/WrongTab.tsx");
+      expect(wrong).not.toContain('text-[#946B1E]');
+      expect(wrong).not.toContain("No Bookmarked Questions Yet");
+      expect(wrong).toContain("No bookmarked questions yet");
+      expect(wrong).toContain('size="md"');
+      expect(wrong).toContain("aria-selected={isActive}");
+    });
   });
 });
