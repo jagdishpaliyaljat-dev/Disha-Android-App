@@ -545,7 +545,7 @@
     "src/components/HomeTab.tsx": "4842a9aae756d15bcafe737a7945fec96558881bba31deb4d0eed1f74af0c795",
     "src/components/KeyboardShortcutsModal.tsx": "9bbbe16ec5a0827c7b86f41e9dfc4b08a8fe3b0b5787cefe0dc183fc5a9eddf3",
     "src/components/LiveTestsTab.tsx": "6c2f11c90e71700a5b3e075648717bc5ef970728950e247f04f1b2d8d26f322c",
-    "src/components/LoginPage.tsx": "8149dd3c6d26179daa82677add1be8c3fe0831cf6bc1099c8a3d01bb30c3b2f7",
+    "src/components/LoginPage.tsx": "18e0e75c4697d5367ed38f6a22922a4eff187cf4d113d3f9c177a15cefb210ad",
     "src/components/MCQQuestionBlocks.tsx": "e8e3e8c201979cf82be7e1516b3e178c18731e472a0f844b41fd5dea2f4deba2",
     "src/components/MCQSessionModal.tsx": "73ea5515270fdf2b745e79b0d2ff61f30003733472dd52056ae2401906a9fcfd",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T19:58:18.812Z",
+  "lastSealedAt": "2026-12-14T20:11:33.707Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
