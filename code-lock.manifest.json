@@ -547,7 +547,7 @@
     "src/components/LiveTestsTab.tsx": "c96edf10f88c31d368187cc19ae7c8154eb479232c1206f0b62f0394e02e8a59",
     "src/components/LoginPage.tsx": "d2265061e13d0295a782dc2be0b2b375e985fd46f82fd4a6092ca3e912975e81",
     "src/components/MCQQuestionBlocks.tsx": "e8e3e8c201979cf82be7e1516b3e178c18731e472a0f844b41fd5dea2f4deba2",
-    "src/components/MCQSessionModal.tsx": "47179aa5fd7b27945e882917fa7ce64f7e83103fbc05d4c194a4235d8584fe90",
+    "src/components/MCQSessionModal.tsx": "73ea5515270fdf2b745e79b0d2ff61f30003733472dd52056ae2401906a9fcfd",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
     "src/components/ManageLiveTestsModal.tsx": "b0831f448d57d2440dda79416e8a78721451a739bb5a6e6875a657be79f6de6f",
     "src/components/ManagePYQVaultModal.tsx": "6b1cb02776fc4991cdb77c09c5f639728874942fdca77d76538b0886cee0c401",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T18:18:10.700Z",
+  "lastSealedAt": "2026-12-14T18:21:02.764Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

@@ -2103,7 +2103,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Exit analysis report"
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:text-disha-purple dark:hover:text-disha-purple-light flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:text-disha-purple dark:hover:text-disha-purple-light flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
@@ -2128,7 +2128,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 });
               }}
               aria-label="Share analysis report"
-              className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-ink-700 border border-disha-purple/20 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-ink-700 border border-disha-purple/20 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <Share2 className="w-4 h-4" />
             </button>
@@ -2313,7 +2313,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPerfectCelebration(true)}
-                  className="px-2.5 py-1.5 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-[11px] shrink-0 cursor-pointer active:scale-95 transition-transform"
+                  className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   Replay
                 </button>
@@ -2848,7 +2848,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     }
                     setShareData(sharePayload);
                   }}
-                  className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center active:scale-90 transition-transform cursor-pointer border border-slate-200 dark:border-ink-600 shadow-2xs"
+                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center active:scale-90 transition-ui cursor-pointer border border-slate-200 dark:border-ink-600 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   title="Share Test"
                 >
                   <Share2 className="w-5 h-5" />
@@ -3409,7 +3409,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                           setShowReportModal(true);
                         }
                       }}
-                      className="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="inline-flex items-center min-h-[44px] px-2 py-2 text-xs font-bold text-amber-300 hover:text-amber-200 gap-1.5 transition-ui cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                       <Flag className="w-3.5 h-3.5 fill-current" />
                       <span>Found an error or typo? Report Question</span>
@@ -3469,7 +3469,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowSubmitConfirm(true)}
-                    className="flex-1 h-12 sm:h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
+                    className="flex-1 h-12 sm:h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-card flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                   >
                     <CheckCircle2 size={18} />
                     <span>Submit examination</span>
@@ -3530,7 +3530,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 </div>
                 <button
                   onClick={() => setShowPalette(false)}
-                  className="w-10 h-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-11 h-11 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <X className="w-5 h-5 text-slate-400" />
                 </button>
@@ -4425,7 +4425,7 @@ function RedesignedLiveAndPYQTestView({
                 </div>
                 <button
                   onClick={() => setShowPaletteDrawer(false)}
-                  className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+                  className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center active:scale-90 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <X size={20} />
                 </button>
@@ -4455,7 +4455,7 @@ function RedesignedLiveAndPYQTestView({
                     <button
                       key={`drawer-chunk-${cIdx}`}
                       onClick={() => setPaletteChunkIndex(cIdx)}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-ui shrink-0 cursor-pointer ${
+                      className={`inline-flex items-center min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  paletteChunkIndex === cIdx
  ? "bg-disha-purple text-white shadow-xs"
  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
@@ -5150,7 +5150,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPerfectCelebration(true)}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-[11px] active:scale-95 transition-ui shadow cursor-pointer shrink-0 border border-disha-purple-light/40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs active:scale-95 transition-ui shadow-card cursor-pointer shrink-0 border border-disha-purple-light/40 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Replay</span>
@@ -5414,7 +5414,7 @@ const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-bold transition-ui cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  filter === tab.id
  ? "bg-disha-purple text-white shadow-sm"
  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
