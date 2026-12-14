@@ -525,7 +525,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
                     : "bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-400 font-medium"
                 }`}
               >
-                <span className="text-[10px] font-black tabular-nums">{step.num}.</span>
+                <span className="text-[11px] font-black tabular-nums">{step.num}.</span>
                 <span>{step.label}</span>
               </div>
             );

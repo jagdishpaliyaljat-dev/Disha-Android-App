@@ -512,7 +512,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
                       {readiness.score}%
                     </span>
-                    <span className={`text-[10px] font-black ${readiness.color}`}>
+                    <span className={`text-[11px] font-black ${readiness.color}`}>
                       Grade {readiness.grade}
                     </span>
                   </div>
@@ -520,7 +520,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
 
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                       Exam Readiness
                     </span>
                     <span className={`text-[11px] font-black ${readiness.color}`}>
@@ -555,48 +555,48 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[10px] font-bold uppercase">Practiced</span>
+                  <span className="text-[11px] font-bold uppercase">Practiced</span>
                   <BookOpen className="w-3.5 h-3.5 text-disha-purple" />
                 </div>
                 <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
                   {stats.totalPracticed}
                 </p>
-                <p className="text-[10px] text-slate-500">{stats.syllabusCoverage}% of bank</p>
+                <p className="text-[11px] text-slate-500">{stats.syllabusCoverage}% of bank</p>
               </div>
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[10px] font-bold uppercase">Accuracy</span>
+                  <span className="text-[11px] font-bold uppercase">Accuracy</span>
                   <Target className="w-3.5 h-3.5 text-emerald-500" />
                 </div>
                 <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {stats.overallAccuracy}%
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[11px] text-slate-500">
                   {stats.totalCorrectCount} right • {stats.totalWrongCount} wrong
                 </p>
               </div>
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[10px] font-bold uppercase">Negative Loss</span>
+                  <span className="text-[11px] font-bold uppercase">Negative Loss</span>
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                 </div>
                 <p className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">
                   -{stats.negativeMarksLost}
                 </p>
-                <p className="text-[10px] text-slate-500">@ 0.33 per wrong</p>
+                <p className="text-[11px] text-slate-500">@ 0.33 per wrong</p>
               </div>
 
               <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between text-slate-400 mb-1">
-                  <span className="text-[10px] font-bold uppercase">Streak</span>
+                  <span className="text-[11px] font-bold uppercase">Streak</span>
                   <Flame className="w-3.5 h-3.5 text-amber-500" />
                 </div>
                 <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
                   {streakDays}d
                 </p>
-                <p className="text-[10px] text-slate-500">{stats.masteredCount} mastered</p>
+                <p className="text-[11px] text-slate-500">{stats.masteredCount} mastered</p>
               </div>
             </section>
 
@@ -607,14 +607,14 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-disha-purple" /> Last 7 Days Activity
                   </h2>
-                  <span className="text-[10px] font-bold text-slate-400">Questions / day</span>
+                  <span className="text-[11px] font-bold text-slate-400">Questions / day</span>
                 </div>
                 <div className="grid grid-cols-7 gap-1 sm:gap-2 items-end h-28 pt-2">
                   {last7DaysData.map((day, idx) => {
                     const heightPct = day.total > 0 ? Math.max(14, Math.round((day.total / maxDailyCount) * 100)) : 6;
                     return (
                       <div key={day.date} className="min-w-0 flex flex-col items-center gap-1.5 h-full justify-end">
-                        <span className="text-[10px] font-bold text-slate-500 tabular-nums">
+                        <span className="text-[11px] font-bold text-slate-500 tabular-nums">
                           {day.total > 0 ? day.total : ""}
                         </span>
                         <div className="w-full max-w-[28px] bg-slate-100 dark:bg-ink-900 rounded-lg h-16 flex items-end overflow-hidden">
@@ -627,7 +627,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                             }`}
                           />
                         </div>
-                        <span className="text-[10px] font-bold text-slate-400 max-w-full truncate text-center">{day.dayLabel}</span>
+                        <span className="text-[11px] font-bold text-slate-400 max-w-full truncate text-center">{day.dayLabel}</span>
                       </div>
                     );
                   })}
@@ -724,7 +724,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                         <h3 className="text-xs font-black text-slate-900 dark:text-white line-clamp-2">
                           {topic.name}
                         </h3>
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 text-[10px] font-black shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 text-[11px] font-black shrink-0">
                           {topic.accuracy}%
                         </span>
                       </div>

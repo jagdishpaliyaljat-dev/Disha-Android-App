@@ -1428,7 +1428,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               </motion.div>
 
               <div className="relative flex flex-wrap items-center justify-center gap-1.5 mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-black uppercase tracking-wider shadow-md shadow-red-500/40">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-black uppercase tracking-wider shadow-md shadow-red-500/40">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" aria-hidden="true" />
                   Live
                 </span>
@@ -1529,7 +1529,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                       <Clock className="w-3.5 h-3.5" />
                       <span>Scheduled &amp; Live Battles</span>
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400">Late Join Supported</span>
+                    <span className="text-[11px] font-bold text-slate-400">Late Join Supported</span>
                   </div>
                   <div className="space-y-2">
                     {scheduledBattles.map((sb, sbIdx) => {
@@ -1556,21 +1556,21 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {isLiveNow ? (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase flex items-center gap-1">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black uppercase flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                                   LIVE • Q{pos.currentQuestionIndex + 1}/{sb.questionCount}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black font-mono">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-black font-mono">
                                   Starts in {countdownLabel}
                                 </span>
                               )}
-                              <span className="text-[10px] font-mono text-slate-400">#{sb.roomCode}</span>
+                              <span className="text-[11px] font-mono text-slate-400">#{sb.roomCode}</span>
                             </div>
                             <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate mt-1">
                               {sb.title}
                             </p>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
                               {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q
                             </p>
                           </div>

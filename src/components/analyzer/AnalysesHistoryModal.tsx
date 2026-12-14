@@ -77,7 +77,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(true)}
-                className="text-[10px] font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 hover:underline shrink-0 cursor-pointer"
+                className="text-[11px] font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 hover:underline shrink-0 cursor-pointer"
               >
                 Clear All
               </button>

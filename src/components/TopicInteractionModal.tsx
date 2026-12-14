@@ -306,7 +306,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                     Select Sub-Topic ({sortedSubTopics.length})
                   </span>
                   {isParentLocked && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider">
                       <Lock className="w-3 h-3" />
                       Premium Topic
                     </span>
@@ -441,7 +441,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       <span className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white block leading-tight truncate">
                         Practice Mode
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium block truncate">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium block truncate">
                         No Negative · Instant Explanation
                       </span>
                     </div>
@@ -467,7 +467,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       <span className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white block leading-tight truncate">
                         Live Test Mode
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium block truncate">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium block truncate">
                         Timer + 1/3 Negative Marking
                       </span>
                     </div>

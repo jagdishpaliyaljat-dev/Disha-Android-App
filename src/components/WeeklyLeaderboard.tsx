@@ -157,7 +157,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
         <div className="p-4 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex flex-col items-center justify-center shrink-0">
-              <span className="text-[10px] font-semibold uppercase opacity-80 leading-none">Rank</span>
+              <span className="text-[11px] font-semibold uppercase opacity-80 leading-none">Rank</span>
               <span className="text-xs font-extrabold font-mono leading-tight">#{userRank}</span>
             </div>
             <div className="min-w-0">
@@ -248,7 +248,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
                 <div className="text-right shrink-0 font-mono">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                    {entry.totalPoints} <span className="text-[10px] font-semibold text-slate-400">pts</span>
+                    {entry.totalPoints} <span className="text-[11px] font-semibold text-slate-400">pts</span>
                   </div>
                   <div
                     className={`text-[11px] font-semibold ${

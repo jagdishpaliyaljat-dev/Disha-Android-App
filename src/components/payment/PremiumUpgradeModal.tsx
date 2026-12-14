@@ -1056,7 +1056,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 </div>
                 {Array.isArray(premium.orders) && premium.orders.length > 0 && (
                   <div className="pt-2 border-t border-current/15 space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider opacity-75">
+                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-75">
                       हाल के ऑर्डर व भुगतान (Payment History)
                     </p>
                     {premium.orders.slice(0, 3).map((ord) => (
@@ -1241,11 +1241,11 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                   <span className="font-mono font-bold text-xs text-emerald-700 dark:text-emerald-300 tracking-wider">
                                     {appliedCoupon.code}
                                   </span>
-                                  <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
+                                  <span className="text-[11px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
                                     ₹{appliedCoupon.discount_amount} off applied
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                                <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
                                   {appliedCoupon.discount_type === "PERCENTAGE"
                                     ? `${appliedCoupon.discount_value}% discount`
                                     : `₹${appliedCoupon.discount_value} flat discount`}
@@ -1442,7 +1442,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   Submit UTR
                 </button>
                 {upiOrderId && (
-                  <p className="text-[10px] text-emerald-600 dark:text-emerald-400 text-center font-medium">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 text-center font-medium">
                     Order ID: {upiOrderId.slice(-8)} submitted for verification.
                   </p>
                 )}

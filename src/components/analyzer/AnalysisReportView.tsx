@@ -79,7 +79,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
       <div className="bg-gradient-to-r from-disha-purple via-disha-purple-deep to-ink-600 text-white rounded-3xl p-4 sm:p-5 shadow-xl border border-disha-purple/30 relative overflow-hidden">
         <div className="relative z-10 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="px-2.5 py-0.5 rounded-md bg-disha-purple text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
+            <span className="px-2.5 py-0.5 rounded-md bg-disha-purple text-white text-[11px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
               <Sparkles className="w-3 h-3 text-[#FFFFFF] fill-[#FFFFFF]" />
               Disha PYQ • Verified Analysis Report
             </span>
@@ -117,14 +117,14 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {/* Metric 1: Exact Coverage */}
         <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-2xl p-3.5 space-y-1">
-          <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400 tracking-wider block">
+          <span className="text-[11px] font-black uppercase text-emerald-800 dark:text-emerald-400 tracking-wider block">
             Exact Match Coverage
           </span>
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="text-2xl font-black text-emerald-900 dark:text-emerald-200">
               {coverage.exactCoverage}%
             </span>
-            <span className="text-[10px] font-bold text-emerald-700/80 dark:text-emerald-400/80">
+            <span className="text-[11px] font-bold text-emerald-700/80 dark:text-emerald-400/80">
               ({coverage.exact}/{coverage.total})
             </span>
           </div>
@@ -135,14 +135,14 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
 
         {/* Metric 2: Near-Exact Coverage */}
         <div className="bg-disha-purple/5 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-ink-600 rounded-2xl p-3.5 space-y-1">
-          <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
+          <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
             Near-Exact Coverage
           </span>
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="text-2xl font-black text-slate-900 dark:text-slate-50">
               {coverage.nearExactCoverage}%
             </span>
-            <span className="text-[10px] font-bold text-disha-purple/80 dark:text-disha-purple-light/80">
+            <span className="text-[11px] font-bold text-disha-purple/80 dark:text-disha-purple-light/80">
               ({coverage.exact + coverage.nearExact}/{coverage.total})
             </span>
           </div>
@@ -153,14 +153,14 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
 
         {/* Metric 3: Related Question Coverage */}
         <div className="bg-[#F8FAFC] dark:bg-ink-800 border border-disha-purple/60 dark:border-disha-purple-light/40 rounded-2xl p-3.5 space-y-1">
-          <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
+          <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
             Related Question Coverage
           </span>
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="text-2xl font-black text-disha-purple dark:text-slate-50">
               {coverage.relatedCoverage}%
             </span>
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-300">
               ({coverage.exact + coverage.nearExact + coverage.similar + coverage.concept}/{coverage.total})
             </span>
           </div>
@@ -406,7 +406,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                       <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                         {stats.name || chId}
                       </h4>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                         Exact: {stats.exact} • Near-Exact: {stats.nearExact} • Similar: {stats.similar} • Related: {stats.concept}
                       </p>
                     </div>

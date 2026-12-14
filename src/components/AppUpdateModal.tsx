@@ -112,7 +112,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               {/* Status Pill */}
               <div className="mb-5 flex justify-center">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-[0.14em] border ${
                     isHardLock
                       ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                       : 'bg-disha-purple/20 text-purple-200 border-disha-purple/40'
@@ -163,7 +163,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               {/* Release Notes Card */}
               {updateInfo.releaseNotes && updateInfo.releaseNotes.length > 0 && (
                 <div className="mb-6 p-4 rounded-[20px] bg-white/[0.04] border border-white/10 text-left">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black text-amber-300/90 uppercase tracking-[0.12em] mb-2.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-300/90 uppercase tracking-[0.12em] mb-2.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>What&apos;s New</span>
                   </div>

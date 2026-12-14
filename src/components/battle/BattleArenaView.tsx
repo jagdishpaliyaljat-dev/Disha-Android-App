@@ -152,7 +152,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" />
             <span>Rank #{myRank}</span>
-            <span className="text-slate-700 font-mono text-[10px]">({players.length})</span>
+            <span className="text-slate-700 font-mono text-[11px]">({players.length})</span>
           </motion.button>
         </div>
 
@@ -174,7 +174,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     : "bg-white/10 backdrop-blur-md border-white/15 text-white/95 font-semibold"
                 }`}
               >
-                <span className={`text-[10px] font-black font-mono ${isMe ? "text-slate-900" : isFirst ? "text-amber-300" : "text-white/60"}`}>
+                <span className={`text-[11px] font-black font-mono ${isMe ? "text-slate-900" : isFirst ? "text-amber-300" : "text-white/60"}`}>
                   #{idx + 1}
                 </span>
 
@@ -197,7 +197,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 </span>
 
                 {player.streak >= 2 && (
-                  <span className={`flex items-center text-[10px] font-black ${isMe ? "text-orange-950" : "text-orange-400"}`}>
+                  <span className={`flex items-center text-[11px] font-black ${isMe ? "text-orange-950" : "text-orange-400"}`}>
                     <Flame className="w-3 h-3 fill-current inline" />
                     {player.streak}
                   </span>
@@ -555,7 +555,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                             {p.name}
                           </span>
                           {isMe && (
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-disha-purple text-white shrink-0">
+                            <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-disha-purple text-white shrink-0">
                               You
                             </span>
                           )}

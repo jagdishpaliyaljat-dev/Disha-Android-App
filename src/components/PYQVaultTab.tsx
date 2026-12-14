@@ -451,14 +451,14 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 >
                   <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider">
+                      <span className="bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider">
                         {paper.examBoard || "RPSC"}
                       </span>
-                      <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-md tabular-nums">
+                      <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold px-2 py-0.5 rounded-md tabular-nums">
                         {paper.paperYear || "2023"}
                       </span>
                       {bestAttempt && (
-                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[10px] font-black px-2 py-0.5 rounded-md tabular-nums">
+                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded-md tabular-nums">
                           Best: {bestAttempt.score}/{bestAttempt.totalMarks}
                         </span>
                       )}

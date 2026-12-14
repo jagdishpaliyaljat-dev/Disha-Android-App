@@ -645,7 +645,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                           <Icon className="w-3.5 h-3.5 shrink-0" />
                           <span>{fc.title}</span>
                         </div>
-                        <p className="text-[10px] opacity-75 mt-0.5">{fc.desc}</p>
+                        <p className="text-[11px] opacity-75 mt-0.5">{fc.desc}</p>
                       </button>
                     );
                   })}

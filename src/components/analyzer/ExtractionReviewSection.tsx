@@ -82,7 +82,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
       {/* Top Banner */}
       <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex items-center justify-between gap-3">
         <div>
-          <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
+          <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
             <FileCheck className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
             Disha PYQ • OCR Extraction Review
           </span>
@@ -168,7 +168,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
               {isEditing ? (
                 <div className="space-y-3 pt-1">
                   <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
+                    <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">
                       Question Statement:
                     </label>
                     <textarea
@@ -180,7 +180,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block">
+                    <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block">
                       Options (A, B, C, D):
                     </label>
                     {editOptions.map((opt, optIdx) => (

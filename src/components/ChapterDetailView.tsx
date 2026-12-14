@@ -378,7 +378,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs">
               हम इस चैप्टर के टॉपिक्स और सवाल जोड़ रहे हैं। तब तक बाकी चैप्टर्स से अभ्यास जारी रखें।
             </p>
-            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider">
               Coming Soon
             </span>
           </div>

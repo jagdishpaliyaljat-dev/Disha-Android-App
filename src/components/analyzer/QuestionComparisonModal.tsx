@@ -184,10 +184,10 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
               {/* Left Column: Exam Paper Question */}
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                  <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
                     Exam Paper Question
                   </span>
-                  <span className="text-[10px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
                     Page {questionMatch.sourcePageNumber}
                   </span>
                 </div>
@@ -198,7 +198,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
                 {questionMatch.extractedOptions && questionMatch.extractedOptions.length > 0 && (
                   <div className="space-y-1 pt-1">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Extracted Options:</span>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">Extracted Options:</span>
                     {questionMatch.extractedOptions.map((opt, i) => (
                       <div
                         key={i}
@@ -215,11 +215,11 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
               {/* Right Column: Question Bank Match */}
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border-2 border-disha-purple/60 dark:border-disha-purple-light/40 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
+                  <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
                     Disha PYQ Question Bank Match
                   </span>
                   {questionMatch.bestMatchQuestionId && (
-                    <span className="text-[10px] font-mono text-disha-purple dark:text-disha-purple-light">
+                    <span className="text-[11px] font-mono text-disha-purple dark:text-disha-purple-light">
                       ID: {questionMatch.bestMatchQuestionId.slice(0, 10)}
                     </span>
                   )}
@@ -233,7 +233,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
                     {questionMatch.bestMatchQuestion.options && (
                       <div className="space-y-1 pt-1">
-                        <span className="text-[10px] font-bold text-disha-purple dark:text-disha-purple-light uppercase">
+                        <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase">
                           Options & Correct Answer:
                         </span>
                         {questionMatch.bestMatchQuestion.options.map((opt, i) => {
@@ -293,7 +293,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Alternative Candidate Matches */}
             {questionMatch.alternativeMatches && questionMatch.alternativeMatches.length > 0 && (
               <div className="space-y-1.5 pt-2">
-                <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
                   Alternative Candidates Considered:
                 </span>
                 <div className="space-y-1.5">
@@ -316,7 +316,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                             onOpenInQuestionBank(alt.questionId);
                             onClose();
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 hover:bg-disha-purple hover:text-white text-[10px] font-bold text-disha-purple dark:text-disha-purple-light transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 hover:bg-disha-purple hover:text-white text-[11px] font-bold text-disha-purple dark:text-disha-purple-light transition-colors"
                         >
                           View
                         </button>
@@ -330,7 +330,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Manual Review / Reclassify Section */}
             {onUpdateCategory && (
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 space-y-2">
-                <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
+                <span className="text-[11px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
                   <Edit3 className="w-3 h-3" />
                   Manual Match Review & Override:
                 </span>

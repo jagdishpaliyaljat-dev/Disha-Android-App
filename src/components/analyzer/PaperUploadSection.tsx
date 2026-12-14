@@ -335,10 +335,10 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/20 px-2 py-0.5 rounded-md border border-disha-purple/20">
+              <span className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/20 px-2 py-0.5 rounded-md border border-disha-purple/20">
                 DISHA PYQ AI VISION
               </span>
-              <span className="hidden sm:inline-block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <span className="hidden sm:inline-block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 OCR 2.0
               </span>
             </div>
@@ -540,7 +540,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleInsertSampleText}
-                  className="text-[10px] font-bold text-disha-purple dark:text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-disha-purple dark:text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
                 >
                   Insert Sample
                 </button>
@@ -548,7 +548,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setPastedText("")}
-                    className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
                   >
                     Clear
                   </button>
@@ -562,7 +562,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               placeholder="Paste exam questions text or JSON here...&#10;&#10;Example:&#10;Q1. When was the Rajasthan Solar Energy Policy declared?&#10;(A) 2018 (B) 2019 (C) 2021 (D) 2022"
               className="w-full p-3 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple leading-relaxed font-sans placeholder:text-[#94A3B8]"
             />
-            <div className="flex justify-between text-[10px] text-[#64748B] dark:text-[#94A3B8] px-1">
+            <div className="flex justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] px-1">
               <span>Supports both bilingual text & JSON</span>
               <span className="tabular-nums">{pastedText.length} characters</span>
             </div>
@@ -614,21 +614,21 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   ) : file.type === "json" ? (
                     <div className="w-full h-24 rounded-lg bg-disha-purple/5 dark:bg-disha-purple/15 flex flex-col items-center justify-center p-2 text-center">
                       <Layers className="w-7 h-7 text-disha-purple dark:text-disha-purple-light mb-1" />
-                      <span className="text-[10px] font-bold text-slate-900 dark:text-slate-50 truncate w-full">
+                      <span className="text-[11px] font-bold text-slate-900 dark:text-slate-50 truncate w-full">
                         {file.name}
                       </span>
                     </div>
                   ) : (
                     <div className="w-full h-24 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 flex flex-col items-center justify-center p-2 text-center">
                       <FileText className="w-7 h-7 text-rose-500 mb-1" />
-                      <span className="text-[10px] font-bold text-slate-900 dark:text-slate-50 truncate w-full">
+                      <span className="text-[11px] font-bold text-slate-900 dark:text-slate-50 truncate w-full">
                         {file.name}
                       </span>
                     </div>
                   )}
 
                   <div className="flex items-center justify-between pt-2 px-0.5">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[65px]">
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[65px]">
                       {file.name}
                     </span>
 
@@ -689,7 +689,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
           {/* Quick Preset Chips */}
           <div className="space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
               Quick Presets:
             </span>
             <div className="flex flex-wrap gap-1">
@@ -698,7 +698,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => handlePresetSelect(preset)}
-                  className="px-2 py-0.5 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:border-disha-purple hover:text-disha-purple transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-disha-purple hover:text-disha-purple transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -708,7 +708,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
           <div className="space-y-2.5">
             <div>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
+              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
                 Exam Title / Post
               </label>
               <input
@@ -722,7 +722,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                   <span>Exam Year</span>
                 </label>
@@ -736,7 +736,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
                   <Clock className="w-3 h-3 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                   <span>Shift / Series</span>
                 </label>
@@ -763,7 +763,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
+              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
                 Compare Against Subject
               </label>
               <select
@@ -785,19 +785,19 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>Intelligent Question Matching</span>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 Matches questions via full text, Hindi/English terminology, options, and key concepts against Disha PYQ verified PYQ archives.
               </p>
             </div>
           </div>
 
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between pt-1">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between pt-1">
             <span>Exam Date:</span>
             <input
               type="date"
               value={metadata.paperDate}
               onChange={(e) => setMetadata({ ...metadata, paperDate: e.target.value })}
-              className="px-2 py-1 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[10px] text-slate-900 dark:text-white"
+              className="px-2 py-1 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-900 dark:text-white"
             />
           </div>
         </div>

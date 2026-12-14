@@ -181,9 +181,9 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     </div>
                     <div className="text-left flex-1 min-w-0">
                       <span className="text-xs font-bold block leading-tight truncate">Install Web App</span>
-                      <span className="text-[10px] text-white/80 block leading-tight truncate">Offline practice on home screen</span>
+                      <span className="text-[11px] text-white/80 block leading-tight truncate">Offline practice on home screen</span>
                     </div>
-                    <span className="text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-[11px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full shrink-0">
                       Install
                     </span>
                   </button>

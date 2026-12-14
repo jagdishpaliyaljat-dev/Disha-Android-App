@@ -73,7 +73,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     </div>
                     {item.orKey && (
                       <>
-                        <span className="text-[10px] text-slate-600 dark:text-slate-300">or</span>
+                        <span className="text-[11px] text-slate-600 dark:text-slate-300">or</span>
                         <kbd className="px-2 py-1 text-[11px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200">
                           {item.orKey}
                         </kbd>
