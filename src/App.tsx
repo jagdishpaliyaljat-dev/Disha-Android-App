@@ -1,6 +1,5 @@
 import * as React from "react";
 import { MotionConfig, motion } from 'motion/react';
-import { Analytics } from '@vercel/analytics/react';
 import { useQuestions } from './context/QuestionsContext';
 import { useProgress } from './context/ProgressContext';
 import { 
@@ -3949,7 +3948,6 @@ function AppContent({
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <PWAUpdateToast />
         <OfflineIndicator />
-        <Analytics />
       </OverlayErrorBoundary>
 
       {/* Desktop Top Navigation Header */}

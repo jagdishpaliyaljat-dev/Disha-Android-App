@@ -39,7 +39,6 @@
     "@sentry/react": "^11.15.0",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^6.1.1",
     "canvas-confetti": "^1.9.4",
     "capacitor-plugin-cashfree-pg": "^0.1.0",
