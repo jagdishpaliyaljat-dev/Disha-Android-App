@@ -168,4 +168,53 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(css).toContain("overflow-x: hidden;");
     });
   });
+
+  describe("Home UI audit regressions (2026-12-14)", () => {
+    const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
+
+    it("banner crossfades without a blank gap and pauses for reduced-motion users", () => {
+      const banner = read("src/components/BannerSlides.tsx");
+      expect(banner).not.toContain('mode="wait"');
+      expect(banner).toContain("h-[172px] sm:h-[192px] bg-disha-purple");
+      expect(banner).toContain("useReducedMotion");
+      expect(banner).toContain("bannerPaused");
+      expect(banner).toContain("stopPropagation");
+    });
+
+    it("home cards share one HomeActionCard component with unified icon sizes", () => {
+      const home = read("src/components/HomeTab.tsx");
+      const usages = home.split("<HomeActionCard").length - 1;
+      expect(usages).toBeGreaterThanOrEqual(7);
+      expect(home).not.toContain("w-4.5");
+      expect(home).not.toContain("size={16}");
+      expect(home).not.toContain("size={14}");
+    });
+
+    it("guest overview, tap targets and labels stay accessible", () => {
+      const home = read("src/components/HomeTab.tsx");
+      expect(home).toContain("Sign in karke apni progress save karo");
+      expect(home).toContain("min-h-[40px]");
+      expect(home).toContain("unread");
+      expect(home).not.toMatch(/>\s*DAILY\s*</);
+      expect(home).toContain("Daily practice aur accuracy score");
+    });
+
+    it("student drawer exposes Light/Dark/AMOLED segmented theme control", () => {
+      const drawer = read("src/components/StudentNavigationDrawer.tsx");
+      expect(drawer).toContain('aria-label="Theme mode"');
+      expect(drawer).toContain("onSetThemeMode");
+      expect(drawer).toContain("AMOLED");
+      const app = read("src/App.tsx");
+      expect(app).toContain("onSetThemeMode={handleSetThemeMode}");
+      expect(app).toContain("syncNativeStatusBar");
+    });
+
+    it("native status bar sync util targets the three theme surfaces", () => {
+      const util = read("src/utils/statusBarSync.ts");
+      expect(util).toContain("#130E26");
+      expect(util).toContain("#000000");
+      expect(util).toContain("#F8FAFC");
+      expect(util).toContain("@capacitor/status-bar");
+    });
+  });
 });

@@ -23,7 +23,7 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
 
   it("banner autoplay indicator uses scaleX", () => {
     const src = read("src/components/BannerSlides.tsx");
-    expect(src).toContain("animate={{ scaleX: isHovered ? 0 : 1 }}");
+    expect(src).toContain("animate={{ scaleX: bannerPaused ? 0 : 1 }}");
     expect(src).not.toContain('initial={{ width: "0%" }}');
   });
 

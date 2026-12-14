@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AppBanner } from "../types";
 
 interface BannerSlidesProps {
@@ -39,19 +39,21 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
 export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateTab }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const bannerPaused = isHovered || !!prefersReducedMotion;
 
   const displayBanners: AppBanner[] = banners && banners.length > 0 ? banners : DEFAULT_BANNER_SLIDES;
   const safeCurrentIndex = currentIndex < displayBanners.length ? currentIndex : 0;
 
   useEffect(() => {
-    if (displayBanners.length <= 1 || isHovered) return;
+    if (displayBanners.length <= 1 || bannerPaused) return;
 
     const timer = setTimeout(() => {
       setCurrentIndex((curr) => (curr + 1) % displayBanners.length);
     }, 5000);
 
     return () => clearTimeout(timer);
-  }, [currentIndex, isHovered, displayBanners.length]);
+  }, [currentIndex, bannerPaused, displayBanners.length]);
 
   const paginate = (newDirection: number) => {
     if (displayBanners.length <= 1) return;
@@ -180,11 +182,11 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
             >
               {i === safeCurrentIndex && (
                 <motion.div
-                  key={`${safeCurrentIndex}-${isHovered ? "paused" : "playing"}`}
+                  key={`${safeCurrentIndex}-${bannerPaused ? "paused" : "playing"}`}
                   className="absolute inset-y-0 left-0 w-full origin-left bg-white"
                   initial={{ scaleX: 0 }}
-                  animate={{ scaleX: isHovered ? 0 : 1 }}
-                  transition={{ duration: isHovered ? 0.2 : 5, ease: "linear" }}
+                  animate={{ scaleX: bannerPaused ? 0 : 1 }}
+                  transition={{ duration: bannerPaused ? 0.2 : 5, ease: "linear" }}
                 />
               )}
             </span>
