@@ -666,7 +666,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 pb-8 sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
+            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
           >
             {/* Mobile Sheet Drag Indicator Pill */}
             <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-ink-600 rounded-full mx-auto mb-3" />

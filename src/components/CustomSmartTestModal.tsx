@@ -258,7 +258,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 <span>Number of Questions</span>
               </label>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold tabular-nums">
-                Pool Available: {totalAvailable}
+                {allQuestions.length === 0 ? "Loading question bank…" : `Pool Available: ${totalAvailable}`}
               </span>
             </div>
 

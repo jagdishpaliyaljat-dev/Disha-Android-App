@@ -149,7 +149,7 @@ export default async function handler(req, res) {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature,
-        maxOutputTokens: 4096,
+        maxOutputTokens: 8192,
         ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),

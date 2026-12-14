@@ -51,6 +51,34 @@ function readInitialProxyPref(): boolean {
 
 let preferSupabaseProxy = readInitialProxyPref();
 
+/**
+ * True only for real Supabase auth user ids (UUIDs). The local guest profile
+ * uses the sentinel id "guest" — queries scoped to it (user_subscriptions,
+ * profiles, subscription RPC) always fail (400 invalid UUID / 401), so
+ * callers must treat it as "no user" and skip server sync entirely.
+ */
+export function isRealUserId(id: unknown): id is string {
+  return typeof id === "string" && id.length >= 8 && id !== "guest";
+}
+
+// In-memory circuit breaker: after repeated direct-path timeouts in this
+// session (common on ISPs that throttle supabase.co), stop paying the 4s
+// probe on every request and go straight to the /sb proxy.
+let directTimeoutStreak = 0;
+function noteDirectOutcome(timedOut: boolean): void {
+  if (timedOut) {
+    directTimeoutStreak += 1;
+    if (directTimeoutStreak >= 2 && !SB_PROXY_DISABLED_REF()) {
+      setPreferSupabaseProxy(true);
+    }
+  } else {
+    directTimeoutStreak = 0;
+  }
+}
+function SB_PROXY_DISABLED_REF(): boolean {
+  return SB_PROXY_DISABLED;
+}
+
 // Test/CI kill-switch: with DISHA_DISABLE_SB_PROXY=1 the client never
 // rewrites to the /sb Vercel proxy and never uses the 4s direct-probe
 // timeout — requests go direct with the full timeout. In CI the proxy
@@ -158,6 +186,7 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
     : SUPABASE_WRITE_TIMEOUT_MS;
 
   const proxiedInput = rewriteToProxyUrl(input);
+  let lastError: any = null;
 
   // Once direct supabase.co failed on this network, route straight through proxy with 0ms delay
   if (preferSupabaseProxy && proxiedInput) {
@@ -166,21 +195,32 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
       if (isValidProxyResponse(proxyRes)) {
         return proxyRes;
       }
+      lastError = new Error(`Supabase proxy returned HTTP ${proxyRes.status}`);
       setPreferSupabaseProxy(false);
-    } catch {
+    } catch (proxyErr: any) {
+      lastError = proxyErr;
       setPreferSupabaseProxy(false);
       // Fall through to direct attempt if proxy itself failed
     }
   }
 
-  const directTimeoutMs = proxiedInput && (isIdempotent || isAuthRequest)
+  // Auth requests (login/reset) get the FULL timeout on the direct attempt:
+  // the 4s probe aborted slow-but-working direct connections and surfaced
+  // misleading "timed out after 4s" errors even when the proxy retry was
+  // also in flight. Reads keep the short probe so ISP-blocked networks fail
+  // over to the proxy quickly.
+  const directTimeoutMs = proxiedInput && isIdempotent && !isAuthRequest
     ? DIRECT_PROBE_TIMEOUT_MS
     : fullTimeoutMs;
 
   try {
-    return await doTimedFetch(input, init, directTimeoutMs);
+    const res = await doTimedFetch(input, init, directTimeoutMs);
+    noteDirectOutcome(false);
+    return res;
   } catch (err: any) {
     const externalAborted = Boolean(init?.signal?.aborted);
+    const timedOut = !externalAborted && /timed?\s*out/i.test(String(err?.message || ""));
+    if (timedOut) noteDirectOutcome(true);
     if (!externalAborted && proxiedInput) {
       try {
         const proxyRes = await doTimedFetch(proxiedInput, init, fullTimeoutMs);
@@ -188,11 +228,14 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
           setPreferSupabaseProxy(true);
           return proxyRes;
         }
-      } catch {
-        // Fall through and throw original/timeout error
+        lastError = new Error(`Supabase proxy returned HTTP ${proxyRes.status}`);
+      } catch (proxyErr: any) {
+        lastError = proxyErr;
       }
     }
-    throw err;
+    // Prefer the proxy failure context when a proxy attempt was made;
+    // otherwise surface the direct error.
+    throw lastError || err;
   }
 };
 

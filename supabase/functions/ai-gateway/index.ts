@@ -299,7 +299,7 @@ export async function callProviderChat(params: {
   timeoutMs?: number;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
   const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, timeoutMs } = params;
-  const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 18_000);
+  const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 30_000);
 
   if (provider === "gemini") {
     // Flash-Lite first: it is the fastest Gemini alias and historically the
@@ -314,7 +314,7 @@ export async function callProviderChat(params: {
 
     const baseGenerationConfig: Record<string, unknown> = {
       temperature,
-      maxOutputTokens: jsonMode ? 3072 : 2048,
+      maxOutputTokens: jsonMode ? 3072 : 8192,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
     };
 
@@ -423,7 +423,7 @@ export async function callProviderChat(params: {
       signal: AbortSignal.timeout(reqTimeoutMs),
       body: JSON.stringify({
         model: model || "claude-3-5-haiku-20241022",
-        max_tokens: jsonMode ? 3072 : 2048,
+        max_tokens: jsonMode ? 3072 : 8192,
         temperature,
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
@@ -489,7 +489,7 @@ export async function callProviderChat(params: {
       model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
       messages,
       temperature,
-      max_tokens: jsonMode ? 3072 : 2048,
+      max_tokens: jsonMode ? 3072 : 8192,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });

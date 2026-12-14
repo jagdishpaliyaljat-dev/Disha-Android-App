@@ -472,11 +472,13 @@ function AppContent({
   // becomes true only after a LIVE Supabase session whose uid matches the
   // profile AND whose server-side profile/metadata confirms a staff role.
   const [serverVerifiedAdmin, setServerVerifiedAdmin] = React.useState<boolean>(false);
+  const [adminVerifyTimedOut, setAdminVerifyTimedOut] = React.useState<boolean>(false);
   React.useEffect(() => {
     let cancelled = false;
     const profileClaimsAdmin = Boolean(userProfile && isUserAdmin(userProfile));
     if (!profileClaimsAdmin || !userProfile?.id) {
       setServerVerifiedAdmin(false);
+      setAdminVerifyTimedOut(false);
       return;
     }
     (async () => {
@@ -486,18 +488,39 @@ function AppContent({
           if (!cancelled) setServerVerifiedAdmin(false);
           return;
         }
-        const { data: { user } } = await supabase.auth.getUser();
+        // Bound total verification time: on slow/blocked networks getUser()
+        // can hang for 30s+, which previously trapped admins on the
+        // "Verifying staff access…" screen with no way out. On timeout we
+        // degrade to the locally cached session (signed JWT claims +
+        // uid match) — RLS still enforces real staff access server-side,
+        // so this only affects which UI shell renders.
+        const verifyWithServer = (async () => {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user || user.id !== userProfile.id) return false;
+          const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
+          const remote: any = await fetchUserProfileFromSupabase(user.id).catch(() => null);
+          const metaIsAdmin =
+            user.app_metadata?.role === 'admin' || user.app_metadata?.role === 'super_admin';
+          return Boolean((remote && isUserAdmin(remote)) || metaIsAdmin);
+        })();
+        const timeout = new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 10000));
+        const result = await Promise.race([verifyWithServer.then((v) => (v ? 'ok' as const : 'no' as const)), timeout]);
         if (cancelled) return;
-        if (!user || user.id !== userProfile.id) {
-          setServerVerifiedAdmin(false);
+        if (result === 'timeout') {
+          setAdminVerifyTimedOut(true);
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const localUser: any = session?.user;
+            const localMetaAdmin =
+              localUser?.app_metadata?.role === 'admin' || localUser?.app_metadata?.role === 'super_admin';
+            if (localUser && localUser.id === userProfile.id && localMetaAdmin) {
+              setServerVerifiedAdmin(true);
+            }
+          } catch {}
           return;
         }
-        const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
-        const remote: any = await fetchUserProfileFromSupabase(user.id).catch(() => null);
-        if (cancelled) return;
-        const metaIsAdmin =
-          user.app_metadata?.role === 'admin' || user.app_metadata?.role === 'super_admin';
-        setServerVerifiedAdmin(Boolean((remote && isUserAdmin(remote)) || metaIsAdmin));
+        setAdminVerifyTimedOut(false);
+        setServerVerifiedAdmin(result === 'ok');
       } catch {
         if (!cancelled) setServerVerifiedAdmin(false);
       }
@@ -568,6 +591,13 @@ function AppContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthReady, activeTab]);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
+  // Tab to return to after login/guest-continue. Captured when the login UI
+  // opens (or the deep-linked tab at boot for the mandatory gates), so e.g.
+  // opening Mistake Bank while logged out no longer dumps guests on Home.
+  const loginReturnTabRef = React.useRef<ActiveTab>(initialNavState.tab || 'home');
+  React.useEffect(() => {
+    if (isLoginOpen) loginReturnTabRef.current = activeTab;
+  }, [isLoginOpen, activeTab]);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
   React.useEffect(() => {
     if (!isLoginOpen) {
@@ -2337,7 +2367,13 @@ function AppContent({
           }
 
           const preferStudentView = safeGetSessionStorageItem("disha_admin_view_mode") === "student";
-          if (hasFastAdminRole && !preferStudentView) {
+          // Never hijack an explicit deep link (e.g. /pyq-vault, /wrong):
+          // auto-promotion to the admin tab only applies on the root/admin paths.
+          const onRootOrAdminPath =
+            typeof window === "undefined" ||
+            window.location.pathname === "/" ||
+            window.location.pathname === "/admin";
+          if (hasFastAdminRole && !preferStudentView && onRootOrAdminPath) {
             setActiveTab("admin");
           }
 
@@ -2376,7 +2412,7 @@ function AppContent({
           if (remoteProfile) {
             setUserProfile(profile);
             saveProfile(profile);
-            if (hasAdminRole && !preferStudentView) {
+            if (hasAdminRole && !preferStudentView && onRootOrAdminPath) {
               setActiveTab("admin");
             }
           }
@@ -3872,7 +3908,7 @@ function AppContent({
             if (isUserAdmin(profile)) {
               setActiveTab('admin');
             } else {
-              setActiveTab('home');
+              setActiveTab(loginReturnTabRef.current || 'home');
             }
           }}
         />
@@ -3915,7 +3951,7 @@ function AppContent({
             saveUserProfile(guest);
             safeSetLocalStorageItem('disha_guest_mode_active', 'true');
             setIsAuthenticated(false);
-            setActiveTab('home');
+            setActiveTab(loginReturnTabRef.current || 'home');
           }}
           onLoginSuccess={(profile: UserProfile) => {
             setUserProfile(profile);
@@ -3931,7 +3967,7 @@ function AppContent({
             if (isUserAdmin(profile)) {
               setActiveTab('admin');
             } else {
-              setActiveTab('home');
+              setActiveTab(loginReturnTabRef.current || 'home');
             }
           }}
         />
@@ -4368,8 +4404,20 @@ function AppContent({
         )}
 
         {activeTab === 'admin' && isAdmin && !serverVerifiedAdmin && (
-          <div className="min-h-[50vh] flex items-center justify-center px-4">
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Verifying staff access…</p>
+          <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {adminVerifyTimedOut ? "Server verification is taking too long…" : "Verifying staff access…"}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                safeSetSessionStorageItem("disha_admin_view_mode", "student");
+                setActiveTab('home');
+              }}
+              className="min-h-[44px] px-4 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer"
+            >
+              Continue to student app
+            </button>
           </div>
         )}
 
@@ -4644,7 +4692,7 @@ function AppContent({
               if (isUserAdmin(profile)) {
                 setActiveTab('admin');
               } else {
-                setActiveTab('home');
+                setActiveTab(loginReturnTabRef.current || 'home');
               }
             }}
           />

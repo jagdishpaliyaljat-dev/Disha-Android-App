@@ -60,7 +60,11 @@ export const AdminSegmentedControl = <T extends string = string>({
             title={opt.label}
             aria-label={opt.label}
             className={`relative flex items-center justify-center gap-1.5 rounded-xl font-bold cursor-pointer admin-focus transition-colors duration-150 ${
-              wrap ? "shrink-0 min-h-[36px] px-3.5 text-xs" : compact ? "min-h-[36px] px-2 text-[11px]" : "min-h-[40px] px-3 text-xs"
+              wrap
+                ? "shrink-0 min-h-[36px] px-3.5 text-xs"
+                : compact
+                  ? "flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-[44px] sm:min-h-[36px] px-1.5 sm:px-2 py-1.5 sm:py-0 text-[11px]"
+                  : "min-h-[40px] px-3 text-xs"
             } ${
               active
                 ? "text-white"
@@ -75,10 +79,13 @@ export const AdminSegmentedControl = <T extends string = string>({
                 aria-hidden="true"
               />
             )}
-            {Icon && <Icon className="w-4 h-4 shrink-0 relative z-10" aria-hidden="true" />}
-            <span className="relative z-10 truncate">{compact ? "" : opt.label}</span>
+            {Icon && (
+              <Icon className={compact ? "w-4 h-4 shrink-0 relative z-10" : "w-4 h-4 shrink-0 relative z-10"} aria-hidden="true" />
+            )}
+            <span className={`relative z-10 truncate ${compact ? "text-[9px] leading-none sm:text-[11px] sm:leading-normal" : ""}`}>
+              {opt.label}
+            </span>
             {opt.badge && <span className="relative z-10 shrink-0 flex items-center">{opt.badge}</span>}
-            {compact && <span className="sr-only">{opt.label}</span>}
           </button>
         );
       })}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useContext } from "react";
-import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
 import { UserProfile } from "../types";
 import { loadUserProfile, saveUserProfile } from "../utils/userProfileStorage";
 import {
@@ -44,7 +44,9 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
     lastChecked: Date.now(),
   });
 
-  const profileId = userProfile?.id || (userProfile as any)?.uid;
+  const rawProfileId = userProfile?.id || (userProfile as any)?.uid;
+  // Guest sentinel id "guest" must never be used in Supabase queries.
+  const profileId = isRealUserId(rawProfileId) ? rawProfileId : undefined;
   const isMounted = useRef(true);
   const skipSelfDispatchRef = useRef(false);
   const isFetchingRef = useRef(false);

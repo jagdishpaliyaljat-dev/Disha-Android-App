@@ -317,7 +317,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
   const activeSource = sourceOptions.find((s) => s.id === uploadMode) ?? sourceOptions[0];
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-6">
       {/* Intro */}
       <div className="bg-[var(--disha-bg-surface)] rounded-3xl border border-[var(--disha-border-subtle)] p-4 sm:p-5 shadow-xs">
         <div className="flex items-start gap-3">

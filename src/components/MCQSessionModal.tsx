@@ -2276,7 +2276,17 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           headerTitle="Analysis Report"
           headerSubtitle="Performance Summary"
           statusLabel={session.isSmartTest ? "Mastery Achieved" : isTestMode ? "Exam Finalized" : "Practice Completed"}
-          title={sessionAccuracy >= 80 ? "Outstanding Mastery!" : sessionAccuracy >= 50 ? "Solid Progress!" : "Keep Pushing Forward!"}
+          title={
+            // Accuracy praise must be gated on attempt volume — 1/1 correct
+            // with 14 skipped is not "Outstanding Mastery".
+            questions.length > 0 && (totalCorrect + totalWrong) / questions.length < 0.5
+              ? "Session Started — Keep Going!"
+              : sessionAccuracy >= 80
+                ? "Outstanding Mastery!"
+                : sessionAccuracy >= 50
+                  ? "Solid Progress!"
+                  : "Keep Pushing Forward!"
+          }
           subtitle={`${session.title}${session.subtitle ? ` \u2022 ${session.subtitle}` : ""}`}
           scoreValue={totalCorrect}
           scoreMax={questions.length}
@@ -2290,13 +2300,15 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           elapsedLabel={formatTime(elapsedSeconds)}
           avgPerQuestionLabel={avgTimePerQuestion}
           insight={
-            sessionAccuracy >= 85
-              ? "Excellent accuracy and strong conceptual clarity. Keep this precision across full-length tests."
-              : sessionAccuracy >= 65
-                ? `Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
-                : totalSkipped > questions.length * 0.35
-                  ? `High unattempted rate (${totalSkipped} skipped). Revisit syllabus topics to increase attempt volume.`
-                  : `Prioritize targeted revision: ${totalWrong} questions need review.`
+            questions.length > 0 && (totalCorrect + totalWrong) / questions.length < 0.5
+              ? `You attempted ${totalCorrect + totalWrong} of ${questions.length} questions. Accuracy here only counts attempted questions — try answering more to see your real level.`
+              : sessionAccuracy >= 85
+                ? "Excellent accuracy and strong conceptual clarity. Keep this precision across full-length tests."
+                : sessionAccuracy >= 65
+                  ? `Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
+                  : totalSkipped > questions.length * 0.35
+                    ? `High unattempted rate (${totalSkipped} skipped). Revisit syllabus topics to increase attempt volume.`
+                    : `Prioritize targeted revision: ${totalWrong} questions need review.`
           }
           guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
           questions={practiceResultItems}

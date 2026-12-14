@@ -170,8 +170,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     }
   }, [activeProfile, settings.dailyGoal]);
 
+  const guestCustomName =
+    activeProfile?.name &&
+    !["Student", "Guest Aspirant", "अतिथि छात्र (Guest)"].includes(activeProfile.name.trim())
+      ? activeProfile.name
+      : null;
   const userName = !isAuthenticated
-    ? "Guest Aspirant"
+    ? guestCustomName || "Guest Aspirant"
     : (activeProfile?.name && activeProfile.name !== "Student" && activeProfile.name !== "Guest Aspirant"
         ? activeProfile.name
         : (activeProfile?.email?.split("@")[0] || "Aspirant"));

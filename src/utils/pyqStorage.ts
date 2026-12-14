@@ -2,6 +2,7 @@ import { PYQPaper, PYQPaperAttempt } from "../types";
 import { safeSetLocalStorageItem } from "./safeStorage";
 import { isTestOrMockPYQ } from "./cleanSlate";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
 
 const PYQ_PAPERS_STORAGE_KEY = "remix_rajprep_pyq_papers_v2";
 const PYQ_ATTEMPTS_STORAGE_KEY = "remix_rajprep_pyq_attempts_v2";
@@ -228,10 +229,14 @@ export async function fetchPYQPapers(): Promise<PYQPaper[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("pyq_papers")
-        .select("*")
-        .order("paper_year", { ascending: false });
+      const result: any = await withTimeout(
+        supabase
+          .from("pyq_papers")
+          .select("*")
+          .order("paper_year", { ascending: false }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      const { data, error } = result ?? { data: null, error: null };
 
       if (!error && Array.isArray(data)) {
         const cloudPapers = data.map(mapRowToPYQPaper).filter((p) => !deletedIds.has(p.id));

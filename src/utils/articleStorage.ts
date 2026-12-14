@@ -9,6 +9,7 @@ import {
 import { generateSlug } from "./seoHelper";
 import { updateSitemapFileOnServer } from "./sitemapGenerator";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
 
 const LOCAL_ARTICLES_KEY = "disha2020_news_articles_v2";
 const LEGACY_LOCAL_ARTICLES_KEY = "quizpro_news_articles_v2";
@@ -424,12 +425,15 @@ export async function fetchPublishedArticles(): Promise<NewsArticle[]> {
         } catch {}
       }
       if (!cloudRows) {
-        const { data, error } = await supabase
-          .from("news_articles")
-          .select("*")
-          .eq("status", "published")
-          .order("created_at", { ascending: false });
-        if (!error && Array.isArray(data)) cloudRows = data;
+        const result: any = await withTimeout(
+          supabase
+            .from("news_articles")
+            .select(ARTICLE_LIST_COLUMNS)
+            .eq("status", "published")
+            .order("created_at", { ascending: false }),
+          ADMIN_FETCH_TIMEOUT_MS
+        );
+        if (result && !result.error && Array.isArray(result.data)) cloudRows = result.data;
       }
       if (cloudRows) {
         cloudRows.forEach((r) => {
@@ -516,6 +520,9 @@ export async function fetchArticleBySlug(slug: string): Promise<NewsArticle | nu
 /**
  * Admin: Fetch all articles including drafts and scheduled
  */
+const ARTICLE_LIST_COLUMNS =
+  "id,slug,title,subtitle,subject_name,chapter_name,topic_name,hindi_title,excerpt,category,tags,language,cover_image_url,author_name,author_bio,author_photo_url,status,scheduled_for,is_featured,is_pinned,pinned_at,style_variant,layout_config,focus_keyword,canonical_url,og_image_url,published_at,views,seo_title,seo_description,seo_keywords,faqs,created_at,updated_at";
+
 export async function fetchAllArticlesAdmin(): Promise<NewsArticle[]> {
   const profile = loadUserProfile();
   if (!isUserAdmin(profile)) {
@@ -528,10 +535,14 @@ export async function fetchAllArticlesAdmin(): Promise<NewsArticle[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("news_articles")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const result: any = await withTimeout(
+        supabase
+          .from("news_articles")
+          .select(ARTICLE_LIST_COLUMNS)
+          .order("created_at", { ascending: false }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      const { data, error } = result ?? { data: null, error: null };
 
       if (!error && Array.isArray(data)) {
         data.forEach((r) => {
@@ -560,6 +571,19 @@ export async function fetchArticleByIdAdmin(id: string): Promise<NewsArticle | n
 
   const local = getLocalArticles();
   const found = local.find(a => a.id === id);
+
+  if (isSupabaseConfigured()) {
+    try {
+      const result: any = await withTimeout(
+        supabase.from("news_articles").select("*").eq("id", id).maybeSingle(),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      if (result && !result.error && result.data) {
+        return mapRowToArticle(result.data);
+      }
+    } catch {}
+  }
+
   return found ? normalizeArticle(found) : null;
 }
 
