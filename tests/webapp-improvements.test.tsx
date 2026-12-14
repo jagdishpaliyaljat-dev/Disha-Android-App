@@ -35,15 +35,21 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     });
   });
 
-  describe("Web Security Headers in vercel.json", () => {
+  describe("Web Security Headers in public/_headers", () => {
     it("enforces X-Frame-Options, X-Content-Type-Options, HSTS, and Permissions-Policy", () => {
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      expect(vercel.headers).toBeDefined();
+      const raw = fs.readFileSync(path.join(ROOT, "public/_headers"), "utf8");
+      const lines = raw.split("\n");
+      const start = lines.findIndex((l) => l.trim() === "/*");
+      expect(start).toBeGreaterThanOrEqual(0);
 
-      const globalHeaders = vercel.headers.find((h: any) => h.source === "/(.*)")?.headers;
-      expect(globalHeaders).toBeDefined();
+      const headerMap: Record<string, string> = {};
+      for (let i = start + 1; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.trim() === "") break;
+        const m = line.match(/^\s+([^:]+):\s+(.*)$/);
+        if (m) headerMap[m[1].trim()] = m[2].trim();
+      }
 
-      const headerMap = Object.fromEntries(globalHeaders.map((h: any) => [h.key, h.value]));
       expect(headerMap["X-Frame-Options"]).toBe("SAMEORIGIN");
       expect(headerMap["X-Content-Type-Options"]).toBe("nosniff");
       expect(headerMap["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
