@@ -575,9 +575,9 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
   return (
     <div className="space-y-4 max-w-7xl mx-auto pb-20">
       {/* 1. Minimalist Header & Quick Actions */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <Newspaper className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -585,7 +585,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
                 Articles CMS
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black shrink-0">
                 {articles.length} Total
               </span>
             </div>
@@ -599,7 +599,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsManageCategoriesOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui cursor-pointer"
+            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui cursor-pointer"
           >
             Categories
           </button>
@@ -607,7 +607,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             type="button"
             onClick={handleInitiateRefreshAll}
             disabled={actionLoading === "refresh-all-dates"}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>{actionLoading === "refresh-all-dates" ? "Syncing..." : "Sync Dates"}</span>
@@ -615,7 +615,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsSmartImportOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Import</span>
@@ -623,7 +623,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={() => setIsAiModalOpen(true)}
-            className="h-9 px-3 bg-slate-900 dark:bg-[#241D48] text-white hover:opacity-90 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 bg-slate-900 dark:bg-ink-700 text-white hover:opacity-90 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>AI Write</span>
@@ -631,7 +631,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Article</span>
@@ -640,7 +640,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       </div>
 
       {/* 2. Search & Filter Bar */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -649,7 +649,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, slug or ID..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
             />
           </div>
           <div className="grid grid-cols-3 md:flex items-center gap-2">
@@ -657,7 +657,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter by category"
-              className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
+              className="px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -670,7 +670,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
+              className="px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="all">All Status</option>
               <option value="published">Published</option>
@@ -680,7 +680,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               type="button"
               onClick={loadData}
               aria-label="Reload articles"
-              className="h-9 px-3 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer"
+              className="h-9 px-3 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             </button>
@@ -696,7 +696,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="flex items-center justify-between p-2.5 bg-slate-900 dark:bg-[#130E26] rounded-xl">
+              <div className="flex items-center justify-between p-2.5 bg-slate-900 dark:bg-ink-900 rounded-xl">
                 <span className="text-xs font-bold text-white ml-2">
                   {selectedIds.length} selected
                 </span>
@@ -704,7 +704,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   <button
                     type="button"
                     onClick={() => handleBulkStatus("published")}
-                    className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-[11px] font-bold cursor-pointer"
+                    className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-[11px] font-bold cursor-pointer"
                   >
                     Publish
                   </button>
@@ -735,7 +735,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
         {loading ? (
           <CardGridSkeleton count={4} cols={2} />
         ) : filteredArticles.length === 0 ? (
-          <div className="py-16 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-[20px] space-y-3">
+          <div className="py-16 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-[20px] space-y-3">
             <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
             <div className="space-y-1">
               <p className="text-sm font-black text-slate-900 dark:text-white">No articles found</p>
@@ -754,8 +754,8 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                 return (
                   <div
                     key={article.id}
-                    className={`p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border transition-[border-color,background-color,box-shadow,transform] ${
-                      isSelected ? "border-[#7045D8] shadow-sm" : "border-slate-200 dark:border-[#31275E]"
+                    className={`p-4 rounded-[20px] bg-white dark:bg-ink-800 border transition-[border-color,background-color,box-shadow,transform] ${
+                      isSelected ? "border-disha-purple shadow-sm" : "border-slate-200 dark:border-ink-600"
                     } space-y-3`}
                   >
                     <div className="flex items-start gap-4">
@@ -800,12 +800,12 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                           height={64}
                           loading="lazy"
                           decoding="async"
-                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-[#31275E]"
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-ink-600"
                         />
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#31275E]/60">
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-ink-600/60">
                       <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-tighter tabular-nums">
                         <div className="flex items-center gap-1">
                           <Eye className="w-3 h-3" />
@@ -819,14 +819,14 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                         <button
                           onClick={() => handleRefreshSingleArticleDate(article.id)}
                           disabled={actionLoading === `refresh-date-${article.id}`}
-                          className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#130E26] rounded-lg transition-colors cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-900 rounded-lg transition-colors cursor-pointer"
                           title="Sync Date"
                         >
                           <Clock className={`w-4 h-4 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
                         </button>
                         <button
                           onClick={() => handleOpenEdit(article)}
-                          className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#130E26] rounded-lg transition-colors cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-900 rounded-lg transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -846,17 +846,17 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
             </div>
 
             {/* DESKTOP TABLE VIEW (>= sm) — Phase 3 Redesign */}
-            <div className="hidden sm:block bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] overflow-hidden">
+            <div className="hidden sm:block bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E]">
+                    <tr className="bg-slate-50 dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600">
                       <th className="px-5 py-3.5 w-10">
                         <input
                           type="checkbox"
                           checked={selectedIds.length === filteredArticles.length && filteredArticles.length > 0}
                           onChange={handleSelectAll}
-                          className="w-4 h-4 rounded border-slate-300 dark:border-[#31275E] text-[#7045D8] focus:ring-[#7045D8]"
+                          className="w-4 h-4 rounded border-slate-300 dark:border-ink-600 text-disha-purple focus:ring-disha-purple"
                         />
                       </th>
                       <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Article Identity</th>
@@ -865,25 +865,25 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                       <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]/60">
+                  <tbody className="divide-y divide-slate-100 dark:divide-ink-600/60">
                     {filteredArticles.map(article => {
                       const isSelected = selectedIds.includes(article.id);
                       const statusColor = article.status === "published" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400";
                       const statusDot = article.status === "published" ? "bg-emerald-500" : "bg-amber-500";
 
                       return (
-                        <tr key={article.id} className={`group hover:bg-slate-50/70 dark:hover:bg-[#241D48]/40 transition-colors ${isSelected ? 'bg-[#7045D8]/5 dark:bg-[#7045D8]/10' : ''}`}>
+                        <tr key={article.id} className={`group hover:bg-slate-50/70 dark:hover:bg-ink-700/40 transition-colors ${isSelected ? 'bg-disha-purple/5 dark:bg-disha-purple/10' : ''}`}>
                           <td className="px-5 py-3.5">
                             <input
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => handleToggleSelect(article.id)}
-                              className="w-4 h-4 rounded border-slate-300 dark:border-[#31275E] text-[#7045D8] focus:ring-[#7045D8]"
+                              className="w-4 h-4 rounded border-slate-300 dark:border-ink-600 text-disha-purple focus:ring-disha-purple"
                             />
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-3.5">
-                              <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] overflow-hidden shrink-0">
+                              <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 overflow-hidden shrink-0">
                                 {article.coverImageUrl ? (
                                   <img src={article.coverImageUrl} alt={article.title || "Article thumbnail"} width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                 ) : (
@@ -895,7 +895,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 mb-0.5">
                                   <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[300px]">{article.title}</span>
-                                  {article.isPinned && <Pin className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />}
+                                  {article.isPinned && <Pin className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />}
                                 </div>
                                 <div className="flex items-center gap-2 text-[10px] font-medium text-slate-400 uppercase tracking-tighter">
                                   <span className="text-slate-700 dark:text-slate-300">{article.category}</span>
@@ -926,21 +926,21 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                               <button
                                 onClick={() => handleRefreshSingleArticleDate(article.id)}
                                 disabled={actionLoading === `refresh-date-${article.id}`}
-                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-ui cursor-pointer"
+                                className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900 rounded-lg transition-ui cursor-pointer"
                                 title="Sync Date"
                               >
                                 <Clock className={`w-3.5 h-3.5 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
                               </button>
                               <button
                                 onClick={() => handleTogglePin(article)}
-                                className={`p-2 rounded-lg transition-ui cursor-pointer ${article.isPinned ? 'text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10' : 'text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26]'}`}
+                                className={`p-2 rounded-lg transition-ui cursor-pointer ${article.isPinned ? 'text-disha-purple dark:text-disha-purple-light bg-disha-purple/10' : 'text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900'}`}
                                 title="Pin"
                               >
                                 <Pin className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleOpenEdit(article)}
-                                className="p-2 text-slate-400 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-100 dark:hover:bg-[#130E26] rounded-lg transition-ui cursor-pointer"
+                                className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900 rounded-lg transition-ui cursor-pointer"
                                 title="Edit"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -968,8 +968,8 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 4. MANAGE CATEGORIES MODAL */}
       {isManageCategoriesOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#31275E]">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 space-y-6 my-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <FolderPlus className="w-5 h-5" />
@@ -997,12 +997,12 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   value={newCategoryInput}
                   onChange={(e) => setNewCategoryInput(e.target.value)}
                   placeholder="e.g. Result & Answer Key"
-                  className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white"
+                  className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white"
                 />
                 <button
                   type="submit"
                   disabled={!newCategoryInput.trim()}
-                  className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   Create
                 </button>
@@ -1018,10 +1018,10 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   return (
                     <div
                       key={cat}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200/60 dark:border-[#31275E] text-xs font-bold text-slate-800 dark:text-slate-200"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-ink-800/60 border border-slate-200/60 dark:border-ink-600 text-xs font-bold text-slate-800 dark:text-slate-200"
                     >
                       <div className="flex items-center gap-2">
-                        <Tag className="w-3.5 h-3.5 text-[#7045D8]" />
+                        <Tag className="w-3.5 h-3.5 text-disha-purple" />
                         <span>{cat}</span>
                         {isDefault && (
                           <span className="text-[9px] px-2 py-0.2 bg-slate-200 dark:bg-slate-800 text-slate-500 rounded-full font-medium">Default</span>
@@ -1049,8 +1049,8 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
       {/* 5. AI WRITE ASSIST MODAL */}
       {isAiModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-[32px] shadow-2xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#31275E]">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-[32px] shadow-2xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 space-y-6 my-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <Sparkles className="w-5 h-5" />
@@ -1077,7 +1077,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   value={aiTopic}
                   onChange={e => setAiTopic(e.target.value)}
                   placeholder="e.g. Rajasthan Economic Survey 2023-24 Sectoral Highlights"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -1089,7 +1089,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                     value={aiExamTarget}
                     onChange={e => setAiExamTarget(e.target.value)}
                     placeholder="RPSC RAS Pre & Mains"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1098,7 +1098,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                   <select
                     value={aiLanguage}
                     onChange={e => setAiLanguage(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                   >
                     <option value="Both">Both (Bilingual English + Hindi)</option>
                     <option value="Hindi">Hindi Only</option>
@@ -1112,7 +1112,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
                 <select
                   value={aiCategory}
                   onChange={e => setAiCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
                 >
                   {categories.map(cat => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -1123,7 +1123,7 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
               <button
                 onClick={handleGenerateAiArticle}
                 disabled={aiGenerating || !aiTopic.trim()}
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-[#7045D8] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 bg-gradient-to-r from-purple-600 to-disha-purple text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
               >
                 {aiGenerating ? (
                   <>

@@ -98,10 +98,10 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#7045D8]" />
+            <FileText className="w-4 h-4 text-disha-purple" />
             पुनः प्रयोज्य टेम्पलेट लाइब्रेरी (Template Library)
           </h3>
           <p className="text-xs text-slate-500">
@@ -112,7 +112,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
         {!readOnly && (
           <button
             onClick={() => setShowCreator(!showCreator)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-disha-purple text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             {showCreator ? 'बंद करें' : 'नया टेम्पलेट'}
@@ -123,7 +123,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
       {showCreator && !readOnly && (
         <form
           onSubmit={handleSave}
-          className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-[#7045D8]/30 shadow-md space-y-3"
+          className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-disha-purple/30 shadow-md space-y-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -131,12 +131,12 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
               value={tplName}
               onChange={(e) => setTplName(e.target.value)}
               placeholder="Template Name"
-              className="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+              className="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
             />
             <select
               value={tplCategory}
               onChange={(e) => setTplCategory(e.target.value as any)}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
             >
               <option value="welcome">Welcome</option>
               <option value="study">Study</option>
@@ -152,14 +152,14 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
             value={titleHi}
             onChange={(e) => setTitleHi(e.target.value)}
             placeholder="Title (e.g. स्वागत है {{student_name}}!)"
-            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
           />
           <textarea
             rows={2}
             value={messageHi}
             onChange={(e) => setMessageHi(e.target.value)}
             placeholder="Body Message with {{variables}}..."
-            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
           />
           <button
             type="submit"
@@ -179,7 +179,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
             return (
               <div
                 key={tpl.id}
-                className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2.5 flex flex-col justify-between"
+                className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5 flex flex-col justify-between"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -188,7 +188,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                       {tpl.category}
                     </span>
                   </div>
-                  <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 space-y-1">
+                  <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-ink-800/60 space-y-1">
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {renderTemplateText(tpl.titleHi, sampleVars)}
                     </p>
@@ -207,7 +207,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#31275E]">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-ink-600">
                   <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     {check.valid ? 'Variables Validated' : 'Missing Sample Var'}
@@ -226,7 +226,7 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                         actionButtonLabel: tpl.defaultActionLabel,
                       });
                     }}
-                    className="px-3 py-1.5 rounded-xl text-[11px] font-black bg-[#7045D8]/10 hover:bg-[#7045D8] text-[#7045D8] hover:text-white transition-ui cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl text-[11px] font-black bg-disha-purple/10 hover:bg-disha-purple text-disha-purple hover:text-white transition-ui cursor-pointer flex items-center gap-1"
                   >
                     <Send className="w-3 h-3" /> Use Template
                   </button>

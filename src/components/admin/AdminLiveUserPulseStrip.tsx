@@ -184,7 +184,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
             title="Refresh Pulse Metrics"
           >
-            <RefreshCw size={13} className={refreshing ? "animate-spin text-[#7045D8]" : ""} />
+            <RefreshCw size={13} className={refreshing ? "animate-spin text-disha-purple" : ""} />
           </button>
         </div>
       </div>
@@ -194,7 +194,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 1: 🟢 Live Users (Right Now) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-ink-800 dark:to-ink-800 border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black shrink-0">
@@ -219,7 +219,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             Online Active Students
           </p>
 
-          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E] text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
             <span className="flex items-center gap-1">
               <Smartphone size={12} className="text-slate-400" />
               <span>{livePresence.appCount} App</span>
@@ -235,10 +235,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 2: 🆕 Today vs Yesterday Registered */}
         <div
           onClick={() => onNavigateSection?.("users")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#7045D8]/10 via-white to-white dark:from-[#2E1065]/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-[#7045D8]/30 dark:border-[#7045D8]/20 shadow-xs hover:border-[#7045D8]/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-disha-purple/10 via-white to-white dark:from-[#2E1065]/20 dark:via-ink-800 dark:to-ink-800 border border-disha-purple/30 dark:border-disha-purple/20 shadow-xs hover:border-disha-purple/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black shrink-0">
               <UserPlus className="w-5 h-5" />
             </div>
             <div
@@ -261,7 +261,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
               {velocity.todayRegistered}
             </span>
-            <span className="text-xs font-bold text-[#7045D8] dark:text-[#A78BFA]">
+            <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               Today
             </span>
           </div>
@@ -270,7 +270,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             New Registrations Today
           </p>
 
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E] text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
             <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayRegistered}</strong></span>
             <span>Total: <strong className="text-slate-800 dark:text-slate-200">{velocity.totalRegistered.toLocaleString()}</strong></span>
           </div>
@@ -279,7 +279,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 3: ⚡ Active Students Today (DAU) */}
         <div
           onClick={() => onNavigateSection?.("activity")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-white dark:from-amber-950/20 dark:via-ink-800 dark:to-ink-800 border border-amber-500/30 dark:border-amber-500/20 shadow-xs hover:border-amber-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black shrink-0">
@@ -314,7 +314,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             Daily Active Students (DAU)
           </p>
 
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E] text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
             <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayActive}</strong> active</span>
             <span className="text-amber-600 dark:text-amber-400 font-bold">DAU Active</span>
           </div>
@@ -323,7 +323,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         {/* Card 4: 🎯 Today Question (All Users: Practice + Test + PYQ) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-[#1B1536] dark:to-[#1B1536] border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-white to-white dark:from-sky-950/20 dark:via-ink-800 dark:to-ink-800 border border-sky-500/30 dark:border-sky-500/20 shadow-xs hover:border-sky-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center font-black shrink-0">
@@ -360,7 +360,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             Today Question
           </p>
 
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E] text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
             <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200">{velocity.yesterdayQuestionsAttempted.toLocaleString()}</strong></span>
             <span className="text-sky-600 dark:text-sky-400 font-bold">Practice • Test • PYQ</span>
           </div>
@@ -369,7 +369,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Expandable Today Question Breakdown (Practice • Test • PYQ) ── */}
       {showQuestionBreakdown && (
-        <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-sky-500/25 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-sky-500/25 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <Target size={13} className="text-sky-500" />
@@ -388,11 +388,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 Practice
               </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#7045D8]/5 border border-[#7045D8]/15 text-center">
+            <div className="p-2.5 rounded-xl bg-disha-purple/5 border border-disha-purple/15 text-center">
               <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white tabular-nums">
                 {(velocity.todayQuestionBreakdown?.test ?? 0).toLocaleString()}
               </p>
-              <p className="text-[10px] font-bold text-[#5B32BF] dark:text-[#C4B5FD] uppercase tracking-wider">
+              <p className="text-[10px] font-bold text-disha-purple-deep dark:text-[#C4B5FD] uppercase tracking-wider">
                 Test / Live
               </p>
             </div>
@@ -410,7 +410,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Real 7-Day History Chart (DAU | Questions toggle) ──────── */}
       {velocity.dauHistory.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <BarChart3
@@ -526,10 +526,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
       {/* ── Expandable Live Page Breakdown ─────────────────────────── */}
       {showLiveBreakdown && (
-        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-ink-600">
             <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
+              <Sparkles size={14} className="text-disha-purple dark:text-disha-purple-light" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
                 Current Live Student Page Activity (Real-Time)
               </h4>
@@ -544,7 +544,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               pagesArray.map(([page, count], idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-[#31275E] text-center"
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-ink-600 text-center"
                 >
                   <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
                     {count}
@@ -567,7 +567,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </div>
 
           {livePresence.activeUsers.length > 0 && (
-            <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] space-y-1.5">
+            <div className="pt-2 border-t border-slate-100 dark:border-ink-600 space-y-1.5">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Online Students Right Now ({livePresence.activeUsers.length})
               </p>
@@ -577,7 +577,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                   return (
                     <div
                       key={u.userId || u.visitorId || idx}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-[#31275E] text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-ink-600 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
@@ -591,7 +591,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                         className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
                           isApp
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                            : "bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]"
+                            : "bg-disha-purple/10 text-disha-purple-deep dark:text-[#C4B5FD]"
                         }`}
                       >
                         {isApp ? "App" : "Web"}

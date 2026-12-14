@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  ArrowLeft,
   CheckCircle2,
   Trophy,
   TrendingUp,
@@ -17,7 +16,7 @@ import {
   Check,
   HeartHandshake,
 } from "lucide-react";
-import { AppLogo } from "./AppLogo";
+import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { navigateInApp } from "../utils/routeNavigation";
 
 interface AboutPageProps {
@@ -42,9 +41,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       title: "MCQ Practice",
       description: "Practice multiple-choice questions across various subjects and topics.",
       icon: CheckCircle2,
-      color: "text-[#7045D8] dark:text-[#A78BFA]",
-      bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/15",
-      border: "border-[#7045D8]/20 dark:border-[#A78BFA]/25",
+      color: "text-disha-purple dark:text-disha-purple-light",
+      bg: "bg-disha-purple/10 dark:bg-disha-purple/15",
+      border: "border-disha-purple/20 dark:border-disha-purple-light/25",
     },
     {
       title: "Mock Tests",
@@ -66,17 +65,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       title: "Wrong Question Practice",
       description: "Revisit incorrectly answered questions to strengthen your understanding.",
       icon: RotateCcw,
-      color: "text-[#7045D8] dark:text-[#A78BFA]",
-      bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/20",
-      border: "border-[#7045D8]/25",
+      color: "text-disha-purple dark:text-disha-purple-light",
+      bg: "bg-disha-purple/10 dark:bg-disha-purple/20",
+      border: "border-disha-purple/25",
     },
     {
       title: "Topic-Wise Learning",
       description: "Organize your practice by subject, chapter, and topic wherever supported.",
       icon: BookOpen,
-      color: "text-[#7045D8] dark:text-[#A78BFA]",
-      bg: "bg-[#7045D8]/10 dark:bg-[#A78BFA]/15",
-      border: "border-[#7045D8]/20 dark:border-[#A78BFA]/25",
+      color: "text-disha-purple dark:text-disha-purple-light",
+      bg: "bg-disha-purple/10 dark:bg-disha-purple-light/15",
+      border: "border-disha-purple/20 dark:border-disha-purple-light/25",
     },
     {
       title: "Continuous Improvement",
@@ -97,45 +96,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   ];
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
       {/* Top Header / Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
-        <div className="px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onNavigateHome}
-            aria-label="Back to Homepage"
-            className="min-h-[44px] px-3 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Home</span>
-          </button>
-          <div className="h-4 w-px bg-slate-200 dark:bg-[#31275E]" />
-          <div
-            className="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-xl px-1"
-            onClick={onNavigateHome}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onNavigateHome();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Disha PYQ Home"
-          >
-            <AppLogo size="sm" variant="horizontal" showTagline={true} />
-          </div>
-        </div>
-        </div>
-      </header>
+            <LegalPageHeader
+        title="About Disha PYQ"
+        onNavigateHome={onNavigateHome}
+        variant="horizontal"
+        showClose={false}
+      />
 
       {/* Main Content Area */}
       <main className="max-w-2xl mx-auto w-full px-4 pt-6 space-y-6">
         {/* 1. Hero & Welcome Section */}
-        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black uppercase tracking-wider">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>About Disha PYQ</span>
           </div>
@@ -146,18 +120,18 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             <strong>DishaPYQ</strong> is an independent competitive-exam preparation platform for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice authentic{" "}
-            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Previous Year Questions (PYQs)</a>{" "}
+            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Previous Year Questions (PYQs)</a>{" "}
             and{" "}
-            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">topic-wise bilingual MCQs</a>{" "}
+            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">topic-wise bilingual MCQs</a>{" "}
             with verified board answer keys, Hindi &amp; English explanations, Mistake Bank spaced repetition, offline PWA caching, and{" "}
-            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">5th Option (E) OMR mock tests</a>. Core PYQ practice is free at <strong>₹0</strong>, while <strong>Disha VIP</strong> (ad-free mock tests &amp; AI Doubt Tutor) offers a <strong>₹1 7-day trial</strong>, <strong>₹10/month</strong>, and <strong>₹149/year</strong>.
+            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. Core PYQ practice is free at <strong>₹0</strong>, while <strong>Disha VIP</strong> (ad-free mock tests &amp; AI Doubt Tutor) offers a <strong>₹1 7-day trial</strong>, <strong>₹10/month</strong>, and <strong>₹149/year</strong>.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={onStartPracticing}
-              className="min-h-[44px] px-5 py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs rounded-xl shadow-sm transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-5 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs rounded-xl shadow-sm transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -165,7 +139,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-xs rounded-xl transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 text-slate-900 dark:text-slate-50 font-bold text-xs rounded-xl transition-ui active:scale-95 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <Home className="w-4 h-4" />
               <span>Explore Homepage</span>
@@ -174,8 +148,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 2. Our Mission */}
-        <section className="bg-slate-100 dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+        <section className="bg-slate-100 dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <Target className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
               Our Mission
@@ -197,17 +171,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] shadow-2xs">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-2xs">
             <table className="w-full text-left border-collapse text-xs">
               <caption className="sr-only">DishaPYQ Free Plan vs Disha VIP Feature Comparison</caption>
               <thead>
-                <tr className="bg-slate-50 dark:bg-[#241D48] border-b border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50">
+                <tr className="bg-slate-50 dark:bg-ink-700 border-b border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50">
                   <th scope="col" className="py-2.5 px-3 font-black">Feature / Rule</th>
                   <th scope="col" className="py-2.5 px-3 font-black">Free Plan (₹0)</th>
                   <th scope="col" className="py-2.5 px-3 font-black">Disha VIP (₹1 / ₹10 / ₹149)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-[#31275E] text-slate-700 dark:text-slate-200">
+              <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600 text-slate-700 dark:text-slate-200">
                 <tr>
                   <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Official PYQ Vault &amp; Topic MCQs</th>
                   <td className="py-2.5 px-3">Daily Bilingual Practice</td>
@@ -233,7 +207,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               return (
                 <div
                   key={item.title}
-                  className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] shadow-2xs flex items-start gap-3 hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors"
+                  className="bg-white dark:bg-ink-800 rounded-2xl p-4 border border-slate-200 dark:border-ink-600 shadow-2xs flex items-start gap-3 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors"
                 >
                   <div className={`p-2 rounded-xl shrink-0 ${item.bg} ${item.color} ${item.border} border`}>
                     <Icon className="w-4 h-4" />
@@ -253,8 +227,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 4. Our Vision */}
-        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <Eye className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
               Our Vision
@@ -266,7 +240,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 5. Why Choose Disha PYQ? — Q&A */}
-        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-3.5">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3.5">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
@@ -301,7 +275,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </div>
           </div>
 
-          <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+          <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-ink-600">
             {whyChoosePoints.map((point) => (
               <li key={point} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <span className="p-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
@@ -314,8 +288,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 6. Our Commitment */}
-        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <HeartHandshake className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
               Our Commitment
@@ -327,24 +301,24 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 6B. Source & Verification (E-E-A-T) */}
-        <section className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-[#31275E] shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <ShieldAlert className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
               Source &amp; Verification Policy
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Previous year papers (PYQs) hosted in the <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Official PYQ Vault</a> are taken from papers and answer keys as published by <strong>RPSC / RSSB (RSMSSB)</strong> and cross-checked against the official keys before publishing (page-wise verification status updated Dec 2026). Explanations are written in Hindi and English by the DishaPYQ editorial team; where a key is revised by the board, the vault copy is corrected and re-verified.
+            Previous year papers (PYQs) hosted in the <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Official PYQ Vault</a> are taken from papers and answer keys as published by <strong>RPSC / RSSB (RSMSSB)</strong> and cross-checked against the official keys before publishing (page-wise verification status updated Dec 2026). Explanations are written in Hindi and English by the DishaPYQ editorial team; where a key is revised by the board, the vault copy is corrected and re-verified.
           </p>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Found an error in a question or answer key? Report it from the <a href="/contact" onClick={(e) => navigateInApp("/contact", e)} className="text-[#7045D8] dark:text-[#A78BFA] font-bold underline">Contact page</a> with the question link — verified corrections are applied to the live question bank. Exam pattern, syllabus and dates always follow the latest official RPSC / RSSB notification; this platform is an independent practice resource and is not affiliated with any examination board.
+            Found an error in a question or answer key? Report it from the <a href="/contact" onClick={(e) => navigateInApp("/contact", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Contact page</a> with the question link — verified corrections are applied to the live question bank. Exam pattern, syllabus and dates always follow the latest official RPSC / RSSB notification; this platform is an independent practice resource and is not affiliated with any examination board.
           </p>
         </section>
 
         {/* 7. Important Disclaimer */}
-        <section className="bg-slate-100 dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 border border-[#7045D8]/25 dark:border-[#A78BFA]/25 shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 text-[#7045D8] dark:text-[#A78BFA]">
+        <section className="bg-slate-100 dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-2xs space-y-2.5">
+          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <ShieldAlert className="w-5 h-5 shrink-0" />
             <h2 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-slate-50">
               Important Disclaimer
@@ -356,7 +330,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 8. Get Started with Disha PYQ (Bottom CTA) */}
-        <section className="bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-4 text-center">
+        <section className="bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-4 text-center">
           <div className="space-y-1.5 max-w-md mx-auto">
             <h2 className="text-lg sm:text-xl font-black tracking-tight">
               Get Started with Disha PYQ
@@ -370,7 +344,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onStartPracticing}
-              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-[#7045D8] hover:bg-slate-100 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-disha-purple hover:bg-slate-100 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -387,7 +361,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 9. Trust & Legal Navigation Links (Semantic Footer <a> Links) */}
-        <footer aria-label="Legal and Info Footer" className="pt-4 border-t border-slate-200 dark:border-[#31275E] text-center space-y-3">
+        <footer aria-label="Legal and Info Footer" className="pt-4 border-t border-slate-200 dark:border-ink-600 text-center space-y-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <a
               href="/"
@@ -395,7 +369,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 e.preventDefault();
                 onNavigateHome();
               }}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Home
             </a>
@@ -407,7 +381,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 if (onOpenPrivacyPolicy) onOpenPrivacyPolicy();
                 else navigateInApp("/privacy-policy", e);
               }}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Privacy Policy
             </a>
@@ -419,7 +393,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 if (onOpenTerms) onOpenTerms();
                 else navigateInApp("/terms-of-service", e);
               }}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Terms &amp; Conditions
             </a>
@@ -431,7 +405,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 if (onOpenContact) onOpenContact();
                 else navigateInApp("/contact", e);
               }}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Contact Us
             </a>
@@ -443,7 +417,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 if (onOpenDisclaimer) onOpenDisclaimer();
                 else navigateInApp("/disclaimer", e);
               }}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Disclaimer
             </a>

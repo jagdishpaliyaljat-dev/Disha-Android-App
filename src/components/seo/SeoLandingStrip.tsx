@@ -45,14 +45,14 @@ export const SeoLandingStrip: React.FC<{ className?: string }> = ({ className = 
   return (
     <section
       aria-label={meta.heading}
-      className={`relative bg-white dark:bg-[#1B1536] rounded-[20px] border border-[#7045D8]/25 dark:border-[#A78BFA]/25 shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 space-y-2 select-text overflow-hidden ${className}`}
+      className={`relative bg-white dark:bg-ink-800 rounded-[20px] border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 space-y-2 select-text overflow-hidden ${className}`}
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-[#7045D8]/[0.07] via-transparent to-amber-500/[0.06] dark:from-[#7045D8]/20 dark:via-transparent dark:to-amber-500/10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-disha-purple/[0.07] via-transparent to-amber-500/[0.06] dark:from-disha-purple/20 dark:via-transparent dark:to-amber-500/10 pointer-events-none" />
       <button
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Dismiss introduction"
-        className="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#241D48] active:scale-95 transition-[background-color,color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+        className="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition-[background-color,color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
       >
         <X size={14} />
       </button>
@@ -62,7 +62,7 @@ export const SeoLandingStrip: React.FC<{ className?: string }> = ({ className = 
           <a
             href="/"
             onClick={(e) => navigateInApp("/", e)}
-            className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors"
+            className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors"
           >
             Home
           </a>
@@ -70,12 +70,12 @@ export const SeoLandingStrip: React.FC<{ className?: string }> = ({ className = 
           <a
             href={meta.parentHref}
             onClick={(e) => navigateInApp(meta.parentHref, e)}
-            className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors"
+            className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors"
           >
             {meta.parentLabel}
           </a>
           <ChevronRight size={12} className="shrink-0" aria-hidden="true" />
-          <span aria-current="page" className="text-[#7045D8] dark:text-[#A78BFA] truncate max-w-[45vw]">
+          <span aria-current="page" className="text-disha-purple dark:text-disha-purple-light truncate max-w-[45vw]">
             {isExam ? meta.heading.replace(/ PYQ Papers & Mock Tests$/, "") : meta.heading.replace(/ PYQs & MCQs Practice$/, "")}
           </span>
         </nav>
@@ -91,7 +91,7 @@ export const SeoLandingStrip: React.FC<{ className?: string }> = ({ className = 
           <a
             href={meta.ctaHref}
             onClick={(e) => navigateInApp(meta.ctaHref, e)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white text-xs font-bold active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white text-xs font-bold active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
             <span>{meta.ctaLabel}</span>
             <ArrowRight size={14} />

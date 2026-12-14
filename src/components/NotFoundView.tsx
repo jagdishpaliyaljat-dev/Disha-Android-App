@@ -22,10 +22,10 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
     >
       {/* 404 Visual Icon Badge */}
       <div className="relative mb-6">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shadow-xl shadow-[#7045D8]/5 animate-pulse">
+        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shadow-xl shadow-disha-purple/5 animate-pulse">
           <Compass className="w-10 h-10 sm:w-12 sm:h-12 stroke-[1.8]" />
         </div>
-        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#7045D8] text-white dark:bg-[#7045D8] shadow-md">
+        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-disha-purple text-white dark:bg-disha-purple shadow-md">
           404
         </span>
       </div>
@@ -50,7 +50,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab("home")}
-          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-sm tracking-wide shadow-lg shadow-[#7045D8]/20 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-sm tracking-wide shadow-lg shadow-disha-purple/20 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
         >
           <Home className="w-4 h-4" />
           <span>Go to Home</span>
@@ -60,7 +60,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 font-bold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Go Back</span>
@@ -69,8 +69,8 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
       </div>
 
       {/* Quick Navigation Directory */}
-      <div className="mt-10 pt-8 border-t border-slate-200 dark:border-[#31275E] w-full">
-        <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-wider mb-4">
+      <div className="mt-10 pt-8 border-t border-slate-200 dark:border-ink-600 w-full">
+        <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-wider mb-4">
           Quick Links
         </p>
 
@@ -78,9 +78,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("topics")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
           >
-            <BookOpen className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
+            <BookOpen className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Subjects</div>
             <div className="text-[11px] text-slate-600 dark:text-slate-400">Course Index</div>
           </button>
@@ -88,9 +88,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("live_tests")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
           >
-            <Trophy className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
+            <Trophy className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Live Tests</div>
             <div className="text-[11px] text-slate-600 dark:text-slate-400">Mock Exams</div>
           </button>
@@ -98,9 +98,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("pyq_vault")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
           >
-            <Archive className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
+            <Archive className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">PYQ Vault</div>
             <div className="text-[11px] text-slate-600 dark:text-slate-400">Past Papers</div>
           </button>
@@ -108,9 +108,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("profile")}
-            className="p-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-left transition-ui active:scale-95 cursor-pointer group"
+            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
           >
-            <User className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] mb-1.5 group-hover:scale-110 transition-transform" />
+            <User className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Profile</div>
             <div className="text-[11px] text-slate-600 dark:text-slate-400">Student Profile</div>
           </button>

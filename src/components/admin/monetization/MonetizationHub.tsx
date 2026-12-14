@@ -415,13 +415,13 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       )}
 
       {/* Minimalist Category Switcher (3 equal columns on mobile, clean inline on desktop) */}
-      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-2xl border border-slate-200/80 dark:border-[#31275E]">
+      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-2xl border border-slate-200/80 dark:border-ink-600">
         <button
           type="button"
           onClick={() => setNavCategory("analytics")}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "analytics"
-              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
+              ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
           }`}
         >
@@ -434,7 +434,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
           onClick={() => setNavCategory("operations")}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "operations"
-              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
+              ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
           }`}
         >
@@ -447,7 +447,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
           onClick={() => setNavCategory("compliance")}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
             navCategory === "compliance"
-              ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
+              ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
           }`}
         >
@@ -457,7 +457,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       </div>
 
       {/* Wrapping Sub-Tab Pills (no hidden horizontal scroll on mobile or desktop) */}
-      <div className="p-1.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-wrap items-center gap-1">
+      <div className="p-1.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-wrap items-center gap-1">
         {currentNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -468,8 +468,8 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
               onClick={() => setActiveTab(item.id as MonetizationTabId)}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
                 isActive
-                  ? "bg-[#7045D8] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                  ? "bg-disha-purple text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />

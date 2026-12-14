@@ -93,15 +93,15 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Feature Selector List */}
-      <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2 max-h-[640px] overflow-y-auto">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
+      <div className="lg:col-span-5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-2 max-h-[640px] overflow-y-auto">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-ink-600">
           <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Sliders className="w-3.5 h-3.5 text-[#7045D8]" /> Controlled Modules ({features.length})
+            <Sliders className="w-3.5 h-3.5 text-disha-purple" /> Controlled Modules ({features.length})
           </span>
           <button
             type="button"
             onClick={loadFeatures}
-            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-500 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-500 cursor-pointer"
             title="Refresh from Supabase"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -117,8 +117,8 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
               onClick={() => setSelectedKey(f.featureKey)}
               className={`w-full text-left p-3 rounded-xl border transition-ui flex items-center justify-between gap-2 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#7045D8]/10 border-[#7045D8] text-slate-900 dark:text-white'
-                  : 'bg-slate-50/70 dark:bg-[#130E26] border-slate-200/70 dark:border-[#31275E] hover:border-[#7045D8]/40'
+                  ? 'bg-disha-purple/10 border-disha-purple text-slate-900 dark:text-white'
+                  : 'bg-slate-50/70 dark:bg-ink-900 border-slate-200/70 dark:border-ink-600 hover:border-disha-purple/40'
               }`}
             >
               <div className="min-w-0">
@@ -132,7 +132,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                     : f.accessLevel === 'free'
                       ? 'bg-emerald-500/15 text-emerald-600'
                       : f.accessLevel === 'both'
-                        ? 'bg-[#7045D8]/15 text-[#7045D8]'
+                        ? 'bg-disha-purple/15 text-disha-purple'
                         : 'bg-rose-500/15 text-rose-600'
                 }`}>
                   {f.accessLevel}
@@ -146,8 +146,8 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
 
       {/* Feature Detail Editor */}
       {selected && (
-        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+        <div className="lg:col-span-7 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white">{selected.titleEn}</h3>
               <p className="text-[11px] text-slate-500">{selected.titleHi} • <span className="font-mono">{selected.featureKey}</span></p>
@@ -158,7 +158,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 disabled={!canEdit}
                 checked={selected.isEnabled}
                 onChange={(e) => updateSelected({ isEnabled: e.target.checked })}
-                className="rounded accent-[#7045D8]"
+                className="rounded accent-disha-purple"
               />
               <span className={selected.isEnabled ? 'text-emerald-600' : 'text-rose-600'}>
                 {selected.isEnabled ? 'Feature Enabled' : 'Globally Disabled'}
@@ -176,7 +176,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 disabled={!canEdit}
                 value={selected.accessLevel}
                 onChange={(e) => updateSelected({ accessLevel: e.target.value as any })}
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
               >
                 <option value="free">Free (All Students)</option>
                 <option value="both">Both (Free Limited + VIP Unlimited)</option>
@@ -193,7 +193,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 value={selected.dailyLimit ?? ''}
                 onChange={(e) => updateSelected({ dailyLimit: e.target.value === '' ? null : Number(e.target.value) })}
                 placeholder="Unlimited"
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
               />
             </div>
             <div>
@@ -205,7 +205,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 value={selected.monthlyLimit ?? ''}
                 onChange={(e) => updateSelected({ monthlyLimit: e.target.value === '' ? null : Number(e.target.value) })}
                 placeholder="Unlimited"
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
               />
             </div>
           </div>
@@ -226,8 +226,8 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                     onClick={() => toggleExam(exam)}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-ui cursor-pointer ${
                       active
-                        ? 'bg-[#7045D8] text-white border-[#7045D8]'
-                        : 'bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]'
+                        ? 'bg-disha-purple text-white border-disha-purple'
+                        : 'bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600'
                     }`}
                   >
                     {exam}
@@ -250,7 +250,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 onChange={(e) =>
                   updateSelected({ scheduledEnableAt: e.target.value ? new Date(e.target.value).toISOString() : null })
                 }
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
             </div>
             <div>
@@ -264,7 +264,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 onChange={(e) =>
                   updateSelected({ scheduledDisableAt: e.target.value ? new Date(e.target.value).toISOString() : null })
                 }
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 value={selected.maintenanceMessage || ''}
                 onChange={(e) => updateSelected({ maintenanceMessage: e.target.value || null })}
                 placeholder="Shown when feature is paused..."
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
             </div>
             <div>
@@ -289,7 +289,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
                 disabled={!canEdit}
                 value={selected.customLockMessage || ''}
                 onChange={(e) => updateSelected({ customLockMessage: e.target.value || null })}
-                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
               disabled={!canEdit}
               value={configJsonText}
               onChange={(e) => setConfigJsonText(e.target.value)}
-              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
+              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
             />
             {jsonError && (
               <p className="text-[11px] font-bold text-rose-600 mt-1 flex items-center gap-1">
@@ -311,12 +311,12 @@ export const FeatureControlManagerTab: React.FC<Props> = ({ canEdit, adminEmail 
             )}
           </div>
 
-          <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-[#31275E]">
+          <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-ink-600">
             <button
               type="button"
               disabled={!canEdit || savingKey === selected.featureKey}
               onClick={handleSave}
-              className="px-4 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
             >
               {savingKey === selected.featureKey ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               <span>Save Feature Policy to Supabase</span>

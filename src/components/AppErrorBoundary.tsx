@@ -185,9 +185,9 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
       const isChunk = this.state.isChunkError;
 
       return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B1536] flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-800 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
           <div className="max-w-md w-full bg-white dark:bg-[#17223B] rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-[#25324D] space-y-5 sm:space-y-6">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shadow-inner">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shadow-inner">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
@@ -217,7 +217,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               <button
                 type="button"
                 onClick={this.handleSelfHealingRecovery}
-                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 text-white font-black rounded-xl text-xs shadow-md shadow-[#7045D8]/25 transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-black rounded-xl text-xs shadow-md shadow-disha-purple/25 transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <span>1-Tap Auto-Repair &amp; Launch</span>
               </button>
@@ -226,14 +226,14 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                 <button
                   type="button"
                   onClick={this.handleGoHome}
-                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   Home
                 </button>
                 <button
                   type="button"
                   onClick={this.handleReload}
-                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] sm:flex-1 py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   Reload
                 </button>
@@ -255,7 +255,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                     <button
                       type="button"
                       onClick={this.handleCopyDiagnostics}
-                      className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
                     >
                       {this.state.copiedReport ? "Copied!" : "Copy Report"}
                     </button>

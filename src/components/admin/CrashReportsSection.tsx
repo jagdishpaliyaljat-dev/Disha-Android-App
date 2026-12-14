@@ -210,9 +210,9 @@ export const CrashReportsSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header Card */}
-      <div className="bg-white dark:bg-[#1B1536] p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-[#31275E] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-ink-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#7045D8] text-white flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-disha-purple text-white flex items-center justify-center shrink-0 shadow-md">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
@@ -235,7 +235,7 @@ export const CrashReportsSection: React.FC = () => {
             type="button"
             onClick={handleSendTestCrash}
             disabled={testingCrash}
-            className="px-3 py-2 bg-gradient-to-r from-[#A78BFA] to-[#D97706] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+            className="px-3 py-2 bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
           >
             {testingCrash ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Test Probe</span>
@@ -266,7 +266,7 @@ export const CrashReportsSection: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-2xs">
+        <div className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-slate-200/80 dark:border-ink-600 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">Total Logs</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-slate-900 dark:text-white">{stats.total}</span>
@@ -274,7 +274,7 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] border border-rose-200/60 dark:border-rose-950/60 shadow-2xs">
+        <div className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-rose-200/60 dark:border-rose-950/60 shadow-2xs">
           <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 block mb-1">Critical Issues</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-rose-600 dark:text-rose-400">{stats.critical}</span>
@@ -282,7 +282,7 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] border border-amber-200/60 dark:border-amber-950/60 shadow-2xs">
+        <div className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-amber-200/60 dark:border-amber-950/60 shadow-2xs">
           <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 block mb-1">Open / Unresolved</span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-amber-600 dark:text-amber-400">{stats.open}</span>
@@ -290,15 +290,15 @@ export const CrashReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-2xs">
+        <div className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-slate-200/80 dark:border-ink-600 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">Platform Split</span>
           <div className="flex items-center gap-3 mt-1 text-xs font-bold text-slate-700 dark:text-slate-300">
             <span className="flex items-center gap-1">
-              <Smartphone className="w-3.5 h-3.5 text-[#A78BFA]" />
+              <Smartphone className="w-3.5 h-3.5 text-disha-purple-light" />
               {stats.android} Android
             </span>
             <span className="flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5 text-[#7045D8]" />
+              <Globe className="w-3.5 h-3.5 text-disha-purple" />
               {stats.web} Web
             </span>
           </div>
@@ -306,7 +306,7 @@ export const CrashReportsSection: React.FC = () => {
       </div>
 
       {/* Filter Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1B1536] p-3 sm:p-4 rounded-[20px] border border-slate-200/80 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-ink-800 p-3 sm:p-4 rounded-[20px] border border-slate-200/80 dark:border-ink-600 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400 mr-2">
             <Filter className="w-3.5 h-3.5" />
@@ -368,12 +368,12 @@ export const CrashReportsSection: React.FC = () => {
             return (
               <div
                 key={log.id}
-                className={`bg-white dark:bg-[#1B1536] rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] shadow-xs ${
+                className={`bg-white dark:bg-ink-800 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] shadow-xs ${
                   isCritical
                     ? "border-rose-200 dark:border-rose-950/80"
                     : isHigh
                     ? "border-amber-200 dark:border-amber-950/80"
-                    : "border-slate-200/80 dark:border-[#31275E]"
+                    : "border-slate-200/80 dark:border-ink-600"
                 }`}
               >
                 {/* Header Row */}
@@ -399,18 +399,18 @@ export const CrashReportsSection: React.FC = () => {
                       </span>
 
                       {/* Platform Pill */}
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1B1536] px-2 py-0.5 rounded-full border border-slate-200 dark:border-[#31275E]">
+                      <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-ink-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-ink-600">
                         {log.platform?.includes("android") ? (
-                          <Smartphone className="w-3 h-3 text-[#A78BFA]" />
+                          <Smartphone className="w-3 h-3 text-disha-purple-light" />
                         ) : (
-                          <Globe className="w-3 h-3 text-[#7045D8]" />
+                          <Globe className="w-3 h-3 text-disha-purple" />
                         )}
                         <span>{log.platform}</span>
                       </span>
 
                       {/* Component Tag */}
                       {log.component_name && (
-                        <span className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
+                        <span className="text-[10px] font-bold text-disha-purple dark:text-disha-purple-light">
                           @{log.component_name}
                         </span>
                       )}
@@ -438,7 +438,7 @@ export const CrashReportsSection: React.FC = () => {
                         log.status === "resolved"
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900"
                           : log.status === "investigating"
-                          ? "bg-[#F5F0FF] text-[#5B32BF] border-[#DDD6FE] dark:bg-[#2E1065]/60 dark:text-[#A78BFA] dark:border-[#4C1D95]"
+                          ? "bg-[#F5F0FF] text-disha-purple-deep border-[#DDD6FE] dark:bg-[#2E1065]/60 dark:text-disha-purple-light dark:border-[#4C1D95]"
                           : log.status === "ignored"
                           ? "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
                           : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900"
@@ -463,7 +463,7 @@ export const CrashReportsSection: React.FC = () => {
 
                 {/* Expanded Details Body */}
                 {isExpanded && (
-                  <div className="border-t border-slate-100 dark:border-[#31275E]/80 p-4 sm:p-5 bg-slate-50/60 dark:bg-[#1B1536]/40 rounded-b-2xl space-y-4">
+                  <div className="border-t border-slate-100 dark:border-ink-600/80 p-4 sm:p-5 bg-slate-50/60 dark:bg-ink-800/40 rounded-b-2xl space-y-4">
                     {/* Device & Session Specs */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                       <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -500,7 +500,7 @@ export const CrashReportsSection: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleCopy(log.stack_trace || "", `stack_${log.id}`)}
-                            className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-[10px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             {copiedId === `stack_${log.id}` ? (
                               <>
@@ -522,7 +522,7 @@ export const CrashReportsSection: React.FC = () => {
                     )}
 
                     {/* User Agent & Actions */}
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 dark:border-[#31275E] text-[10px] text-slate-400 flex-wrap">
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 dark:border-ink-600 text-[10px] text-slate-400 flex-wrap">
                       <span className="truncate max-w-md font-mono">{log.user_agent || "No User-Agent"}</span>
                       <div className="flex items-center gap-2">
                         <button

@@ -264,7 +264,7 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
           <button
             onClick={() => onConfirmMove(targetChapterId, targetTopicId, targetSubTopicId || undefined)}
             disabled={isMoving || isSameLocation || !targetTopicId}
-            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 flex items-center justify-center gap-1.5 transition-ui cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-disha-purple/20 flex items-center justify-center gap-1.5 transition-ui cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isMoving ? (
               <>
@@ -647,7 +647,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
           </button>
           <button
             onClick={handleSave}
-            className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-[#7045D8]/20 cursor-pointer active:scale-95 transition-ui"
+            className="flex-1 py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-disha-purple/20 cursor-pointer active:scale-95 transition-ui"
           >
             Save Changes
           </button>

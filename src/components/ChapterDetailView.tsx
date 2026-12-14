@@ -98,7 +98,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         <p className="text-sm text-slate-500">Chapter not found</p>
         <button
           onClick={onBack}
-          className="mt-3 text-xs text-[#7045D8] dark:text-[#A78BFA] font-bold"
+          className="mt-3 text-xs text-disha-purple dark:text-disha-purple-light font-bold"
         >
           Go Back
         </button>
@@ -324,9 +324,9 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   };
 
   return (
-    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
+    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
       {/* Header */}
-      <div className="bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-md px-5 pt-4 pb-4 border-b border-slate-200 dark:border-[#31275E] sticky top-0 z-10 shadow-xs">
+      <div className="bg-white/95 dark:bg-ink-800/95 backdrop-blur-md px-5 pt-4 pb-4 border-b border-slate-200 dark:border-ink-600 sticky top-0 z-10 shadow-xs">
         <div className="flex items-center justify-between max-w-3xl mx-auto w-full">
           <button
             onClick={() => {
@@ -341,7 +341,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 window.history.back();
               }
             }}
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-transform cursor-pointer"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-transform cursor-pointer"
           >
             <ArrowLeft size={18} />
           </button>
@@ -349,14 +349,14 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate max-w-[200px] sm:max-w-md font-hindi">
               {getChapterDisplayName(chapter)}
             </h1>
-            <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest mt-0.5 tabular-nums">
+            <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-widest mt-0.5 tabular-nums">
               Chapter {chapter.number}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleShareChapter}
-              className="w-11 h-11 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8]/15 active:scale-95 transition-transform cursor-pointer"
+              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple/15 active:scale-95 transition-transform cursor-pointer"
               title="Share Chapter"
               aria-label="Share chapter"
             >
@@ -408,14 +408,14 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                   setLocalTopicForModal(topic);
                 }
               }}
-              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl p-3.5 shadow-xs hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60 active:scale-[0.99] transition-ui flex items-center justify-between group cursor-pointer min-h-[56px]"
+              className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-3.5 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60 active:scale-[0.99] transition-ui flex items-center justify-between group cursor-pointer min-h-[56px]"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-black text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
+                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-black text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
                   {topicNum}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors truncate font-hindi flex items-center gap-1.5">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors truncate font-hindi flex items-center gap-1.5">
                     {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
@@ -431,7 +431,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 </div>
               </div>
 
-              <ChevronRight size={18} className="text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui shrink-0" />
+              <ChevronRight size={18} className="text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.div>
           );
         })}

@@ -130,7 +130,7 @@ export function getOptionMicroDelightStyles({
       };
     }
     return {
-      cardClass: "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-slate-700",
+      cardClass: "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-slate-700",
       labelClass: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
       textClass: "text-slate-900 dark:text-white font-bold",
       hasRippleGlow: false,
@@ -183,16 +183,16 @@ export function getOptionMicroDelightStyles({
   // Practice Mode Unsubmitted State
   if (isSelected) {
     return {
-      cardClass: "bg-[#7045D8]/10 border-[#7045D8] ring-2 ring-[#7045D8]/20 shadow-md shadow-[#7045D8]/10",
-      labelClass: "bg-[#7045D8] text-white",
-      textClass: "text-[#7045D8] dark:text-[#A78BFA] font-black",
+      cardClass: "bg-disha-purple/10 border-disha-purple ring-2 ring-disha-purple/20 shadow-md shadow-disha-purple/10",
+      labelClass: "bg-disha-purple text-white",
+      textClass: "text-disha-purple dark:text-disha-purple-light font-black",
       hasRippleGlow: false,
       animationType: "selected-neutral",
     };
   }
 
   return {
-    cardClass: "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/40 dark:hover:border-[#7045D8]/40 transition-ui",
+    cardClass: "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 dark:hover:border-disha-purple/40 transition-ui",
     labelClass: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400",
     textClass: "text-slate-900 dark:text-white font-bold",
     hasRippleGlow: false,

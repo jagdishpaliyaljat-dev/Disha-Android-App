@@ -95,10 +95,10 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-[#7045D8]" />
+            <CreditCard className="w-5 h-5 text-disha-purple" />
             Cashfree Payment Gateway & UPI Architecture
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -108,7 +108,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="flex items-center gap-2 px-5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui shadow-md cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui shadow-md cursor-pointer disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           {isSaving ? "Saving..." : "Save Gateway Settings"}
@@ -117,10 +117,10 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Cashfree PG Controls */}
-        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-4">
+        <div className="p-6 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="p-2 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-xl">
+              <span className="p-2 bg-purple-50 dark:bg-purple-950/40 text-disha-purple rounded-xl">
                 <Zap className="w-5 h-5" />
               </span>
               <div>
@@ -140,7 +140,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 }
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui dark:border-slate-600 peer-checked:bg-[#7045D8]"></div>
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-ui dark:border-slate-600 peer-checked:bg-disha-purple"></div>
             </label>
           </div>
 
@@ -162,7 +162,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   className={`py-2 px-3 rounded-xl font-bold border transition-ui cursor-pointer ${
                     draftConfig.cashfree.environment === "PRODUCTION"
                       ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 shadow-xs"
-                      : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#31275E]"
+                      : "bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   PRODUCTION (Live Money)
@@ -178,7 +178,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   className={`py-2 px-3 rounded-xl font-bold border transition-ui cursor-pointer ${
                     draftConfig.cashfree.environment === "SANDBOX"
                       ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 shadow-xs"
-                      : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#31275E]"
+                      : "bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   SANDBOX (Test Mode)
@@ -201,7 +201,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   })
                 }
                 placeholder="e.g. 1184323e0ec01e679c16d514a63234811"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-mono"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-mono"
               />
               <p className="text-[10px] text-slate-400 mt-1">
                 Note: Secret Key (cfsk_...) is stored strictly in Supabase Edge Function Secrets for security.
@@ -214,9 +214,9 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 type="button"
                 onClick={runTestConnection}
                 disabled={isTesting}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-800 dark:text-white font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? "animate-spin text-[#7045D8]" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? "animate-spin text-disha-purple" : ""}`} />
                 {isTesting ? "Testing Gateway Connection..." : "Test Cashfree Credentials"}
               </button>
 
@@ -235,7 +235,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
             </div>
 
             {/* Webhook URL Endpoint */}
-            <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] space-y-1.5">
+            <div className="p-3.5 bg-slate-50 dark:bg-ink-900 rounded-[20px] border border-slate-200/80 dark:border-ink-600 space-y-1.5">
               <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
                 Cashfree Merchant Webhook URL
               </span>
@@ -244,12 +244,12 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   type="text"
                   readOnly
                   value={webhookUrl}
-                  className="flex-1 px-2.5 py-1.5 text-[11px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-lg font-mono text-slate-600 dark:text-slate-300 select-all"
+                  className="flex-1 px-2.5 py-1.5 text-[11px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-lg font-mono text-slate-600 dark:text-slate-300 select-all"
                 />
                 <button
                   type="button"
                   onClick={copyWebhookUrl}
-                  className="p-1.5 bg-[#7045D8] hover:bg-[#7045D8] text-white rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 bg-disha-purple hover:bg-disha-purple text-white rounded-lg transition-colors cursor-pointer"
                   title="Copy Webhook URL"
                 >
                   {hasCopiedWebhook ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -263,8 +263,8 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
         </div>
 
         {/* UPI QR Direct Fallback Controls */}
-        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-4">
+        <div className="p-6 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-4">
             <div className="flex items-center gap-2.5">
               <span className="p-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-xl">
                 <QrCode className="w-5 h-5" />
@@ -305,7 +305,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   })
                 }
                 placeholder="e.g. jagdishpaliyaljat@okhdfcbank"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-mono"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-mono"
               />
             </div>
 
@@ -323,7 +323,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                   })
                 }
                 placeholder="e.g. Disha PYQ Online"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
               />
             </div>
 
@@ -340,12 +340,12 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                     upi: { ...draftConfig.upi, instructions: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
               />
             </div>
 
             {/* Generated QR Preview */}
-            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E]">
+            <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-ink-900 rounded-[20px] border border-slate-200/80 dark:border-ink-600">
               <img
                 src={sampleQrUrl}
                 alt="UPI Payment Live QR Code Preview"
@@ -356,7 +356,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
               />
               <div className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
                 <div className="font-bold text-slate-900 dark:text-white">Live QR Code Preview</div>
-                <div>Deep link: <span className="font-mono text-[9px] text-[#7045D8] truncate block max-w-[200px]">{sampleDeepLink}</span></div>
+                <div>Deep link: <span className="font-mono text-[9px] text-disha-purple truncate block max-w-[200px]">{sampleDeepLink}</span></div>
                 <div className="text-emerald-600 font-semibold">✓ Compatible with GPay, PhonePe, Paytm, BHIM</div>
               </div>
             </div>

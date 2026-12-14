@@ -27,12 +27,12 @@ export const AppEmptyState: React.FC<AppEmptyStateProps> = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className={`p-8 sm:p-12 text-center bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] flex flex-col items-center max-w-lg mx-auto shadow-xs ${className}`}
+      className={`p-8 sm:p-12 text-center bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 flex flex-col items-center max-w-lg mx-auto shadow-xs ${className}`}
     >
       <motion.div
         animate={{ y: [0, -5, 0] }}
         transition={{ duration: 2.8, repeat: isInView ? Infinity : 0, ease: "easeInOut" }}
-        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] mb-3.5 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 shadow-xs"
+        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3.5 border border-disha-purple/20 dark:border-disha-purple-light/30 shadow-xs"
       >
         <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
       </motion.div>

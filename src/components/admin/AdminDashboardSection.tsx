@@ -216,8 +216,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       num: totalUsers,
       val: totalUsers.toLocaleString("en-IN"),
       icon: Users,
-      tint: "text-[#7045D8] dark:text-[#A78BFA]",
-      bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/18",
+      tint: "text-disha-purple dark:text-disha-purple-light",
+      bg: "bg-disha-purple/10 dark:bg-disha-purple/18",
       action: () => onNavigateSection?.("users"),
     },
     {
@@ -266,7 +266,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           </h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline-flex items-center h-9 px-3 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="hidden sm:inline-flex items-center h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
             {lastUpdatedLabel}
           </span>
           <button
@@ -274,7 +274,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             onClick={handleRefresh}
             aria-label="Refresh dashboard"
             title="Refresh"
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:border-[#7045D8]/30 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+            className="w-10 h-10 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:border-disha-purple/30 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -303,13 +303,13 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...springs.gentle, delay: idx * 0.06 }}
               whileTap={{ scale: 0.98 }}
-              className="group relative overflow-hidden text-left rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5 hover:border-[#7045D8]/25 dark:hover:border-[#7045D8]/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-[border-color,background-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]"
+              className="group relative overflow-hidden text-left rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5 hover:border-disha-purple/25 dark:hover:border-disha-purple/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-[border-color,background-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className={`w-10 h-10 rounded-xl ${card.bg} ${card.tint} flex items-center justify-center shrink-0`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
               </div>
               <div className="mt-5">
                 <p className="text-2xl sm:text-[28px] leading-none font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums">
@@ -330,7 +330,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             key={item.sec}
             type="button"
             onClick={() => onNavigateSection?.(item.sec)}
-            className="h-9 px-3 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-[#31275E] text-[12px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-ink-600 text-[12px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             {item.label}
           </button>
@@ -342,15 +342,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-7 space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] overflow-hidden">
-            <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between gap-3">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 overflow-hidden">
+            <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Recent students</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateSection?.("users")}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-medium text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer shrink-0"
               >
                 View all
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -362,7 +362,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                 <ListRowSkeleton count={5} />
               ) : recentUsers.length === 0 ? (
                 <div className="py-12 text-center">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-400 flex items-center justify-center mx-auto">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-400 flex items-center justify-center mx-auto">
                     <Users className="w-5 h-5" />
                   </div>
                   <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">No students yet</p>
@@ -375,9 +375,9 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                       key={user.id}
                       type="button"
                       onClick={() => onSelectUser?.(user)}
-                      className="w-full text-left flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48]/60 transition-colors cursor-pointer group"
+                      className="w-full text-left flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors cursor-pointer group"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm shrink-0 uppercase">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm shrink-0 uppercase">
                         {user.name?.slice(0, 1) || "S"}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -392,7 +392,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                         <span
                           className={`text-[11px] font-medium ${
                             user.role === "admin"
-                              ? "text-[#7045D8] dark:text-[#A78BFA]"
+                              ? "text-disha-purple dark:text-disha-purple-light"
                               : user.status === "blocked"
                                 ? "text-rose-500"
                                 : "text-emerald-600 dark:text-emerald-400"
@@ -416,10 +416,10 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         </div>
 
         <div className="xl:col-span-5 space-y-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/18 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/18 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -433,15 +433,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Queries</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{aiSummary.totalMessages.toLocaleString("en-IN")}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Tokens</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{(aiSummary.totalTokens / 1000).toFixed(1)}k</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Cost</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">₹{aiSummary.totalCostInr}</p>
               </div>
@@ -450,14 +450,14 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection?.("ai-api")}
-              className="mt-4 w-full h-10 rounded-xl bg-[#7045D8] hover:bg-[#7045D8] text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="mt-4 w-full h-10 rounded-xl bg-disha-purple hover:bg-disha-purple text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               Open AI Engine
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/90 dark:border-[#31275E] p-4 sm:p-5">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -474,15 +474,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Rooms</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.liveNowRoomsCount}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Today</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">+{battleSummary.todayBattlesCount}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-100 dark:border-[#241D48] p-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-100 dark:border-ink-700 p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Accuracy</p>
                 <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.avgAccuracyPercent}%</p>
               </div>
@@ -491,7 +491,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection?.("battle")}
-              className="mt-4 w-full h-10 rounded-xl border border-slate-200 dark:border-[#3A2F66] bg-slate-50 dark:bg-[#1B1536] hover:bg-slate-100 dark:hover:bg-[#241D48] text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="mt-4 w-full h-10 rounded-xl border border-slate-200 dark:border-[#3A2F66] bg-slate-50 dark:bg-ink-800 hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               Open Battle Monitor
               <ArrowUpRight className="w-4 h-4" />

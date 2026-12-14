@@ -139,25 +139,25 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
   return (
     <div
       id="custom-smart-test-modal"
-      className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] overflow-hidden animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] overflow-hidden animate-in fade-in duration-150"
     >
       <div 
         role="dialog"
         aria-modal="true"
         aria-label="Custom Smart Test"
-        className="bg-[#F8FAFC] dark:bg-[#130E26] w-full h-full overflow-hidden flex flex-col"
+        className="bg-[#F8FAFC] dark:bg-ink-900 w-full h-full overflow-hidden flex flex-col"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#31275E] flex items-start justify-between bg-white dark:bg-[#1B1536] shrink-0">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-ink-600 flex items-start justify-between bg-white dark:bg-ink-800 shrink-0">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/20 shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center shadow-md shadow-disha-purple/20 shrink-0 mt-0.5">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
                   <span>Custom Smart Test</span>
-                  <span className="text-[11px] font-mono font-bold bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] px-2 py-0.5 rounded-md border border-[#7045D8]/30">
+                  <span className="text-[11px] font-mono font-bold bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light px-2 py-0.5 rounded-md border border-disha-purple/30">
                     SMART PRIORITY
                   </span>
                 </h2>
@@ -172,7 +172,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close smart test modal"
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -183,7 +183,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {/* 1. Subject Selector */}
           <div className="space-y-1.5" id="section-subject">
             <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <BookOpen className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
               <span>Subject</span>
             </label>
             <div className="relative">
@@ -191,7 +191,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 id="select-smart-test-subject"
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
+                className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
               >
                 <option value="all">★ All Subjects Combined</option>
                 {subjects.map((sub) => (
@@ -206,7 +206,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {/* 2. Chapter Selector */}
           <div className="space-y-1.5" id="section-chapter">
             <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <Folder className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Folder className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
               <span>Chapter</span>
             </label>
             <select
@@ -216,7 +216,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 setSelectedChapterId(e.target.value);
                 setSelectedTopicId("all");
               }}
-              className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
+              className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
             >
               <option value="all">All Chapters ({chapters.length} Chapters Combined)</option>
               {chapters.map((ch) => (
@@ -231,14 +231,14 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {selectedChapterId !== "all" && (
             <div className="space-y-1.5 animate-in fade-in duration-150" id="section-topic">
               <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#7045D8]" />
+                <Layers className="w-3.5 h-3.5 text-disha-purple" />
                 <span>Topic</span>
               </label>
               <select
                 id="select-smart-test-topic"
                 value={selectedTopicId}
                 onChange={(e) => setSelectedTopicId(e.target.value)}
-                className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 dark:focus:ring-[#A78BFA]/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
+                className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:outline-none transition-[border-color,background-color,box-shadow] cursor-pointer"
               >
                 <option value="all">All Topics in this Chapter ({availableTopics.length} Topics)</option>
                 {availableTopics.map((tp, tpIdx) => (
@@ -254,7 +254,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           <div className="space-y-2" id="section-question-count">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                <Sliders className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                 <span>Number of Questions</span>
               </label>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold tabular-nums">
@@ -271,8 +271,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   onClick={() => setQuestionCountType(count)}
                   className={`py-2 sm:py-2.5 rounded-xl font-bold font-mono text-xs sm:text-sm transition-ui cursor-pointer tabular-nums ${
                     questionCountType === count
-                      ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
-                      : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#7045D8]/40"
+                      ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
+                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple/40"
                   }`}
                 >
                   {count}
@@ -285,8 +285,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 onClick={() => setQuestionCountType("custom")}
                 className={`py-2 sm:py-2.5 rounded-xl font-bold text-xs transition-ui cursor-pointer ${
                   questionCountType === "custom"
-                    ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-sm"
-                    : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#7045D8]/40"
+                    ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
+                    : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple/40"
                 }`}
               >
                 Custom
@@ -295,8 +295,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
 
             {/* Inline Custom Input */}
             {questionCountType === "custom" && (
-              <div className="flex items-center gap-3 p-3 rounded-[20px] bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] mt-2">
-                <span className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA]">
+              <div className="flex items-center gap-3 p-3 rounded-[20px] bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 mt-2">
+                <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                   Custom Question Count:
                 </span>
                 <input
@@ -306,7 +306,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   max={Math.min(100, Math.max(5, totalAvailable))}
                   value={customCount}
                   onChange={(e) => setCustomCount(Math.max(5, parseInt(e.target.value) || 5))}
-                  className="w-20 bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-center text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-[#7045D8]/30 focus:outline-none tabular-nums"
+                  className="w-20 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-center text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 focus:outline-none tabular-nums"
                 />
                 <span className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">(5 - {totalAvailable} MCQs)</span>
               </div>
@@ -316,7 +316,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {/* 5. Difficulty Selection */}
           <div className="space-y-2" id="section-difficulty">
             <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-[#7045D8]" />
+              <Zap className="w-3.5 h-3.5 text-disha-purple" />
               <span>Difficulty</span>
             </label>
             <div className="grid grid-cols-4 gap-1.5">
@@ -333,8 +333,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   onClick={() => setDifficulty(diff.id as any)}
                   className={`py-2 px-1 rounded-xl text-xs font-bold transition-ui cursor-pointer capitalize ${
                     difficulty === diff.id
-                      ? "bg-[#130E26] dark:bg-[#F8FAFC] text-white dark:text-slate-900 shadow-xs"
-                      : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
+                      ? "bg-ink-900 dark:bg-[#F8FAFC] text-white dark:text-slate-900 shadow-xs"
+                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   {diff.label}
@@ -362,8 +362,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   onClick={() => setQuestionSource(src.id as any)}
                   className={`p-2.5 rounded-[14px] border text-left transition-[border-color,background-color,box-shadow] cursor-pointer ${
                     questionSource === src.id
-                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-slate-50 shadow-xs"
-                      : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 hover:border-[#A78BFA]"
+                      ? "bg-disha-purple/10 dark:bg-disha-purple/15 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-slate-50 shadow-xs"
+                      : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple-light"
                   }`}
                 >
                   <div className="text-xs font-bold leading-tight">{src.label}</div>
@@ -378,11 +378,11 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {/* 7. Smart Priority Card & Switch */}
           <div
             id="card-smart-priority"
-            className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-[#A78BFA]/50 dark:border-[#A78BFA]/40 space-y-3"
+            className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-disha-purple-light/50 dark:border-disha-purple-light/40 space-y-3"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center shrink-0 mt-0.5">
                   <Flame className="w-4 h-4" />
                 </div>
                 <div>
@@ -414,8 +414,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 role="switch"
                 aria-checked={smartPriorityEnabled}
                 onClick={() => setSmartPriorityEnabled(!smartPriorityEnabled)}
-                className={`w-12 h-7 rounded-full transition-colors relative p-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] focus-visible:ring-offset-2 cursor-pointer ${
-                  smartPriorityEnabled ? "bg-[#7045D8]" : "bg-slate-300 dark:bg-slate-700"
+                className={`w-12 h-7 rounded-full transition-colors relative p-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 cursor-pointer ${
+                  smartPriorityEnabled ? "bg-disha-purple" : "bg-slate-300 dark:bg-slate-700"
                 }`}
                 title={smartPriorityEnabled ? "Disable Smart Priority" : "Enable Smart Priority"}
               >
@@ -429,10 +429,10 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
 
             {/* Real-time Priority Breakdown Bar */}
             {smartPriorityEnabled && totalAvailable > 0 && (
-              <div className="pt-2 border-t border-slate-200 dark:border-[#31275E] flex items-center justify-between text-[11px]">
+              <div className="pt-2 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                   <span className="flex items-center gap-1 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#7045D8] inline-block" />
+                    <span className="w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple inline-block" />
                     High/Med Priority:{" "}
                     <strong className="text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                       {priorityQuestionsCount}
@@ -440,7 +440,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   </span>
                   <span className="text-slate-400">·</span>
                   <span className="flex items-center gap-1 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#A78BFA] inline-block" />
+                    <span className="w-2 h-2 rounded-full bg-disha-purple-light inline-block" />
                     New:{" "}
                     <strong className="text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                       {categoryCounts.new}
@@ -455,9 +455,9 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           {isPoolLimited && (
             <div
               id="banner-pool-limited-warning"
-              className="p-3.5 rounded-[20px] bg-[#7045D8]/10 border border-[#7045D8]/30 flex items-start gap-2.5 animate-in fade-in"
+              className="p-3.5 rounded-[20px] bg-disha-purple/10 border border-disha-purple/30 flex items-start gap-2.5 animate-in fade-in"
             >
-              <AlertCircle className="w-4 h-4 text-[#7045D8] shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-disha-purple shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                   Limited Question Pool
@@ -470,7 +470,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                     type="button"
                     id="btn-create-limited-pool-test"
                     onClick={() => handleCreateTest(totalAvailable)}
-                    className="px-3 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-[11px] cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-[11px] cursor-pointer transition-colors"
                   >
                     CREATE {totalAvailable}-QUESTION TEST
                   </button>
@@ -483,7 +483,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                       setQuestionSource("both");
                       setDifficulty("mixed");
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 text-[11px] font-semibold cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 text-[11px] font-semibold cursor-pointer transition-colors"
                   >
                     CHANGE FILTERS (Expand Pool)
                   </button>
@@ -494,11 +494,11 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] shrink-0 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shrink-0 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-3 rounded-[14px] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
+            className="px-4 py-3 rounded-[14px] border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -508,7 +508,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
             id="btn-create-smart-test"
             disabled={selectedQuestions.length === 0}
             onClick={() => handleCreateTest()}
-            className="flex-1 py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[14px] font-bold text-xs sm:text-sm shadow-lg shadow-[#7045D8]/20 dark:shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer"
+            className="flex-1 py-3.5 px-4 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[14px] font-bold text-xs sm:text-sm shadow-lg shadow-disha-purple/20 dark:shadow-disha-purple/20 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-amber-500 dark:text-white" />
             <span>

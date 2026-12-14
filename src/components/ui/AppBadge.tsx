@@ -22,17 +22,17 @@ export const AppBadge: React.FC<AppBadgeProps> = ({
 
   const variantClasses = {
     brand:
-      "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20 dark:border-[#A78BFA]/30",
+      "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20 dark:border-disha-purple-light/30",
     saffron:
       "bg-amber-500/10 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 dark:border-amber-400/30",
     gold:
       "bg-amber-500/15 dark:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-500/35 dark:border-amber-400/40",
     live:
-      "bg-[#7045D8] text-white shadow-xs font-black",
+      "bg-disha-purple text-white shadow-xs font-black",
     success:
       "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
     neutral:
-      "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]",
+      "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600",
     danger:
       "bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25",
   }[variant];

@@ -73,8 +73,8 @@ export const VersionPublishingTab: React.FC<Props> = ({
   const renderPlatformCard = (platform: 'android' | 'web', title: string, icon: React.ReactNode) => {
     const cfg = draft.versions[platform];
     return (
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2.5">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2.5">
           <div className="flex items-center gap-2">
             {icon}
             <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{title}</h4>
@@ -99,7 +99,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               disabled={!canManage}
               value={cfg.minSupportedVersion}
               onChange={(e) => updatePlatformVer(platform, { minSupportedVersion: e.target.value.trim() })}
-              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono font-bold"
+              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono font-bold"
             />
           </div>
           <div>
@@ -109,7 +109,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               disabled={!canManage}
               value={cfg.latestVersion}
               onChange={(e) => updatePlatformVer(platform, { latestVersion: e.target.value.trim() })}
-              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono font-bold"
+              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono font-bold"
             />
           </div>
         </div>
@@ -120,7 +120,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
             disabled={!canManage}
             value={cfg.updateTitle}
             onChange={(e) => updatePlatformVer(platform, { updateTitle: e.target.value })}
-            className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+            className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
           />
         </div>
         <div>
@@ -130,7 +130,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
             disabled={!canManage}
             value={cfg.downloadUrl}
             onChange={(e) => updatePlatformVer(platform, { downloadUrl: e.target.value })}
-            className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+            className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
           />
         </div>
       </div>
@@ -148,7 +148,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {renderPlatformCard('android', 'Android APK / Play Store Version Rules', <Smartphone className="w-4 h-4 text-emerald-500" />)}
-        {renderPlatformCard('web', 'Web & PWA Version Rules', <Globe className="w-4 h-4 text-[#7045D8]" />)}
+        {renderPlatformCard('web', 'Web & PWA Version Rules', <Globe className="w-4 h-4 text-disha-purple" />)}
       </div>
 
       {/* 2. Emergency Kill Switches (Instant Live Guardrails) */}
@@ -176,7 +176,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               className={`p-3 rounded-xl border text-left flex items-center justify-between transition-ui cursor-pointer disabled:opacity-50 ${
                 sw.active
                   ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
-                  : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                  : 'bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
               }`}
             >
               <span className="text-xs font-bold">{sw.label}</span>
@@ -189,7 +189,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
       </div>
 
       {/* 3. Draft / Schedule / Publish Controls */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
             Publish &amp; Schedule Center
@@ -210,7 +210,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               value={releaseNotes}
               onChange={(e) => setReleaseNotes(e.target.value)}
               placeholder="Describe what changed (e.g. Enabled CET featured section)..."
-              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
           </div>
           <div>
@@ -220,7 +220,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
               disabled={!canPublish}
               value={scheduledFor}
               onChange={(e) => setScheduledFor(e.target.value)}
-              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
           </div>
         </div>
@@ -230,7 +230,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
             type="button"
             disabled={!canManage || busy}
             onClick={() => onSaveDraft(releaseNotes || 'Saved draft configuration')}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" /> Save Draft
           </button>
@@ -251,13 +251,13 @@ export const VersionPublishingTab: React.FC<Props> = ({
               type="button"
               disabled={!canPublish || busy}
               onClick={() => setConfirmPublish(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Rocket className="w-3.5 h-3.5" /> Publish Global Config
             </button>
           ) : (
-            <div className="flex items-center gap-2 bg-[#7045D8]/10 px-3 py-1.5 rounded-xl border border-[#7045D8]/30">
-              <span className="text-[11px] font-bold text-[#7045D8]">Confirm live rollout?</span>
+            <div className="flex items-center gap-2 bg-disha-purple/10 px-3 py-1.5 rounded-xl border border-disha-purple/30">
+              <span className="text-[11px] font-bold text-disha-purple">Confirm live rollout?</span>
               <button
                 type="button"
                 disabled={busy}
@@ -265,7 +265,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
                   setConfirmPublish(false);
                   onPublishNow(releaseNotes || 'Published configuration snapshot');
                 }}
-                className="px-3 py-1 rounded-lg bg-[#7045D8] text-white text-xs font-black cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-disha-purple text-white text-xs font-black cursor-pointer"
               >
                 Confirm
               </button>
@@ -282,9 +282,9 @@ export const VersionPublishingTab: React.FC<Props> = ({
       </div>
 
       {/* 4. Version History & Instant Rollback */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-[#31275E] pb-2.5">
-          <History className="w-4 h-4 text-[#7045D8]" />
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-3">
+        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-ink-600 pb-2.5">
+          <History className="w-4 h-4 text-disha-purple" />
           <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
             Configuration Version History &amp; Rollback
           </h4>
@@ -297,7 +297,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
             {versions.map((ver) => (
               <div
                 key={ver.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E]"
+                className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -322,7 +322,7 @@ export const VersionPublishingTab: React.FC<Props> = ({
                     type="button"
                     disabled={!canPublish || busy}
                     onClick={() => onRollback(ver.id, `Admin rollback to v${ver.versionNumber}`)}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Rollback
                   </button>

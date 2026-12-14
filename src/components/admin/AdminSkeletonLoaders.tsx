@@ -296,7 +296,7 @@ export const AdminTopProgressBar: React.FC<{ active?: boolean }> = ({ active = t
   if (!active) return null;
   return (
     <div
-      className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#7045D8]/15 dark:bg-[#A78BFA]/20"
+      className="relative h-[3px] w-full overflow-hidden rounded-full bg-disha-purple/15 dark:bg-disha-purple-light/20"
       role="progressbar"
       aria-label="Refreshing content"
       aria-busy="true"
@@ -319,7 +319,7 @@ export const AdminEmptyState: React.FC<{
     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
     className={`admin-surface rounded-[20px] sm:rounded-3xl px-5 py-10 text-center ${className}`}
   >
-    <div className="w-12 h-12 mx-auto rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
+    <div className="w-12 h-12 mx-auto rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
       <Inbox className="w-5 h-5" aria-hidden="true" />
     </div>
     <p className="mt-4 text-sm font-black admin-text-1 font-hindi">{title}</p>

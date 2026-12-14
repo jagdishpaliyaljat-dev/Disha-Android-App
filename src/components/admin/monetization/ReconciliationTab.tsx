@@ -90,9 +90,9 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <RotateCcw className="w-5 h-5 text-[#7045D8]" />
+          <RotateCcw className="w-5 h-5 text-disha-purple" />
           Automated Payment Recovery & Reconciliation Center
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -102,9 +102,9 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Automated Batch Scanner */}
-        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-6 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-xl">
+            <span className="p-2 bg-purple-50 dark:bg-purple-950/40 text-disha-purple rounded-xl">
               <Zap className="w-5 h-5" />
             </span>
             <div>
@@ -124,28 +124,28 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
           <button
             onClick={handleRunBatch}
             disabled={isRunningBatch}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl shadow-md transition-ui cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl shadow-md transition-ui cursor-pointer disabled:opacity-50"
           >
             <Play className={`w-4 h-4 ${isRunningBatch ? "animate-spin" : ""}`} />
             {isRunningBatch ? "Scanning Cashfree Gateway Orders..." : "Run Batch Reconciliation Now"}
           </button>
 
           {batchSummary && (
-            <div className="p-4 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2 text-xs">
+            <div className="p-4 bg-slate-50 dark:bg-ink-900 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-2 text-xs">
               <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                 <span>Batch Scan Summary</span>
                 <span className="text-emerald-500">Completed</span>
               </div>
               <div className="grid grid-cols-3 gap-2 pt-1">
-                <div className="text-center p-2 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60">
+                <div className="text-center p-2 bg-white dark:bg-ink-800 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
                   <div className="text-[10px] text-slate-400">Scanned</div>
                   <div className="font-black text-slate-800 dark:text-white text-sm">{batchSummary.scanned}</div>
                 </div>
-                <div className="text-center p-2 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60">
+                <div className="text-center p-2 bg-white dark:bg-ink-800 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
                   <div className="text-[10px] text-emerald-500 font-bold">Recovered</div>
                   <div className="font-black text-emerald-600 text-sm">{batchSummary.activated}</div>
                 </div>
-                <div className="text-center p-2 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60">
+                <div className="text-center p-2 bg-white dark:bg-ink-800 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
                   <div className="text-[10px] text-slate-400">Pending</div>
                   <div className="font-black text-slate-600 dark:text-slate-300 text-sm">{batchSummary.pending}</div>
                 </div>
@@ -155,9 +155,9 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
         </div>
 
         {/* Single Order Direct Lookup */}
-        <div className="p-6 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-6 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] rounded-xl">
+            <span className="p-2 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple rounded-xl">
               <Search className="w-5 h-5" />
             </span>
             <div>
@@ -180,12 +180,12 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
                 value={singleOrderId}
                 onChange={(e) => setSingleOrderId(e.target.value.trim())}
                 placeholder="Enter exact Order ID..."
-                className="flex-1 px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-mono"
+                className="flex-1 px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-mono"
               />
               <button
                 onClick={handleSingleReconcile}
                 disabled={isReconcilingSingle}
-                className="px-4 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui cursor-pointer disabled:opacity-50"
               >
                 {isReconcilingSingle ? "Checking..." : "Reconcile"}
               </button>
@@ -209,7 +209,7 @@ export const ReconciliationTab: React.FC<ReconciliationTabProps> = ({
             </div>
           )}
 
-          <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] text-[11px] text-slate-500 space-y-1">
+          <div className="p-3.5 bg-slate-50 dark:bg-ink-900 rounded-[20px] border border-slate-200/80 dark:border-ink-600 text-[11px] text-slate-500 space-y-1">
             <div className="font-semibold text-slate-700 dark:text-slate-300">
               Security Guarantee:
             </div>

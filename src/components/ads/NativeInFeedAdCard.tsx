@@ -75,7 +75,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
         </div>
         <button
           onClick={handleClick}
-          className="px-2.5 py-1 text-[11px] font-black rounded-lg bg-[#7045D8] text-white hover:bg-[#5E35C5] transition-ui shrink-0 cursor-pointer flex items-center gap-1"
+          className="px-2.5 py-1 text-[11px] font-black rounded-lg bg-disha-purple text-white hover:bg-[#5E35C5] transition-ui shrink-0 cursor-pointer flex items-center gap-1"
         >
           देखें <ArrowRight className="w-3 h-3" />
         </button>
@@ -113,7 +113,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
 
         <button
           onClick={handleClick}
-          className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#7045D8] to-purple-700 hover:from-[#5E35C5] hover:to-purple-800 text-white shadow-md shadow-[#7045D8]/20 transition-ui flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-disha-purple to-purple-700 hover:from-[#5E35C5] hover:to-purple-800 text-white shadow-md shadow-disha-purple/20 transition-ui flex items-center gap-1.5 cursor-pointer"
         >
           <span>अनलॉक करें</span>
           <ArrowRight className="w-3.5 h-3.5" />

@@ -55,9 +55,9 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" />
           </div>
           <div>
@@ -75,7 +75,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
             type="button"
             onClick={refresh}
             disabled={isLoading}
-            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -84,7 +84,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-ui disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-ui disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{saving ? "Saving..." : "Save Controls"}</span>
@@ -94,10 +94,10 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
 
       {/* 1. Master Toggle & Access Tier */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
+        <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Download className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Download className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 Master Availability
               </h4>
@@ -124,14 +124,14 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                 type="text"
                 value={draft.disabledMessage}
                 onChange={(e) => setDraft((d) => ({ ...d, disabledMessage: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               />
             </div>
           )}
 
           <div className="space-y-2 pt-1">
             <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#7045D8]" />
+              <Lock className="w-3.5 h-3.5 text-disha-purple" />
               <span>Who Can Download PDFs?</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -146,8 +146,8 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                   onClick={() => setDraft((d) => ({ ...d, accessTier: tier.id as PDFAccessTier }))}
                   className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-ui cursor-pointer ${
                     draft.accessTier === tier.id
-                      ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
-                      : "bg-[#F8FAFC] dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E]"
+                      ? "bg-disha-purple text-white border-disha-purple shadow-xs"
+                      : "bg-[#F8FAFC] dark:bg-ink-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   {tier.label}
@@ -158,9 +158,9 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
         </div>
 
         {/* 2. Limits & Quotas */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-4">
+        <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 space-y-4">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+            <Sliders className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Free User Quotas &amp; Limits
             </h4>
@@ -174,7 +174,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
               <select
                 value={draft.maxQuestionsFree}
                 onChange={(e) => setDraft((d) => ({ ...d, maxQuestionsFree: Number(e.target.value) }))}
-                className="w-full h-10 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               >
                 <option value={0}>Unlimited</option>
                 <option value={15}>15 Questions</option>
@@ -191,7 +191,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
               <select
                 value={draft.dailyQuotaFree}
                 onChange={(e) => setDraft((d) => ({ ...d, dailyQuotaFree: Number(e.target.value) }))}
-                className="w-full h-10 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               >
                 <option value={0}>Unlimited</option>
                 <option value={1}>1 PDF / day</option>
@@ -211,9 +211,9 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
 
       {/* 3. Allowed Formats & Branding */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 space-y-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+            <CheckCircle2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Allowed Formats &amp; Actions
             </h4>
@@ -230,7 +230,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
               return (
                 <label
                   key={item.key}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] cursor-pointer"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 cursor-pointer"
                 >
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{item.label}</span>
                   <input
@@ -242,39 +242,39 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                         allowedFormats: { ...d.allowedFormats, [k]: e.target.checked },
                       }))
                     }
-                    className="w-4 h-4 accent-[#7045D8] rounded cursor-pointer"
+                    className="w-4 h-4 accent-disha-purple rounded cursor-pointer"
                   />
                 </label>
               );
             })}
 
-            <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+            <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 cursor-pointer">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Allow Print / New Tab</span>
               <input
                 type="checkbox"
                 checked={draft.allowPrint}
                 onChange={(e) => setDraft((d) => ({ ...d, allowPrint: e.target.checked }))}
-                className="w-4 h-4 accent-[#7045D8] rounded cursor-pointer"
+                className="w-4 h-4 accent-disha-purple rounded cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+            <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 cursor-pointer">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Allow JSON Export</span>
               <input
                 type="checkbox"
                 checked={draft.allowJsonExport}
                 onChange={(e) => setDraft((d) => ({ ...d, allowJsonExport: e.target.checked }))}
-                className="w-4 h-4 accent-[#7045D8] rounded cursor-pointer"
+                className="w-4 h-4 accent-disha-purple rounded cursor-pointer"
               />
             </label>
           </div>
         </div>
 
         {/* 4. Branding & Watermark */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Type className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Type className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 PDF Branding &amp; Watermark
               </h4>
@@ -284,7 +284,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                 type="checkbox"
                 checked={draft.forceBranding}
                 onChange={(e) => setDraft((d) => ({ ...d, forceBranding: e.target.checked }))}
-                className="w-4 h-4 accent-[#7045D8] rounded cursor-pointer"
+                className="w-4 h-4 accent-disha-purple rounded cursor-pointer"
               />
               <span>Force Header/Footer</span>
             </label>
@@ -300,7 +300,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                 value={draft.brandTitle}
                 onChange={(e) => setDraft((d) => ({ ...d, brandTitle: e.target.value }))}
                 placeholder="Disha PYQ — Rajasthan Exam Prep"
-                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               />
             </div>
 
@@ -313,7 +313,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                 value={draft.watermarkText}
                 onChange={(e) => setDraft((d) => ({ ...d, watermarkText: e.target.value }))}
                 placeholder="Downloaded from Disha PYQ App"
-                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               />
             </div>
 
@@ -332,8 +332,8 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
                     onClick={() => setDraft((d) => ({ ...d, defaultColorMode: m.id as "color" | "bw" }))}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition-ui cursor-pointer ${
                       (draft.defaultColorMode || "color") === m.id
-                        ? "bg-[#7045D8] text-white border-[#7045D8]"
-                        : "bg-[#F8FAFC] dark:bg-[#241D48] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#31275E]"
+                        ? "bg-disha-purple text-white border-disha-purple"
+                        : "bg-[#F8FAFC] dark:bg-ink-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-ink-600"
                     }`}
                   >
                     {m.label}
@@ -347,7 +347,7 @@ export const AdminPDFControlSection: React.FC<AdminPDFControlSectionProps> = ({
             <button
               type="button"
               onClick={handleReset}
-              className="text-[11px] font-bold text-slate-500 hover:text-[#7045D8] dark:text-slate-400 cursor-pointer"
+              className="text-[11px] font-bold text-slate-500 hover:text-disha-purple dark:text-slate-400 cursor-pointer"
             >
               Reset to Default
             </button>

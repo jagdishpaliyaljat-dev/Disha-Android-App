@@ -121,7 +121,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="w-full sm:max-w-lg bg-white dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"
+        className="w-full sm:max-w-lg bg-white dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800/60 shrink-0">
@@ -221,7 +221,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
                       onClick={() => setSelectedIcon(item.name)}
                       className={`h-12 rounded-xl border flex flex-col items-center justify-center transition-ui cursor-pointer ${
                         isSelected
-                          ? "bg-blue-50 dark:bg-blue-950/60 border-[#7045D8] text-blue-600 dark:text-blue-400 scale-105 shadow-sm"
+                          ? "bg-blue-50 dark:bg-blue-950/60 border-disha-purple text-blue-600 dark:text-blue-400 scale-105 shadow-sm"
                           : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
                       }`}
                       title={item.label}
@@ -259,7 +259,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-3 p-4 border-t border-slate-100 dark:border-slate-800/60 shrink-0 bg-white dark:bg-[#130E26]">
+        <div className="flex items-center gap-3 p-4 border-t border-slate-100 dark:border-slate-800/60 shrink-0 bg-white dark:bg-ink-900">
           <button
             type="button"
             id="btn-cancel-add-subject"
@@ -273,7 +273,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             type="submit"
             id="btn-submit-add-subject"
             disabled={isLoading}
-            className={`flex-1 py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLoading ? (
               "Saving..."

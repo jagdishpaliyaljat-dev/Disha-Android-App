@@ -527,7 +527,7 @@ Answer: A`;
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full h-full sm:max-w-6xl sm:max-h-[94vh] bg-white dark:bg-[#130E26] border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        className="w-full h-full sm:max-w-6xl sm:max-h-[94vh] bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/60">
@@ -721,7 +721,7 @@ Answer: A`;
         </div>
 
         {/* Filter Tabs */}
-        <div className="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto text-[11px] font-bold bg-white dark:bg-[#130E26]">
+        <div className="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto text-[11px] font-bold bg-white dark:bg-ink-900">
           <span className="text-slate-400 uppercase tracking-wider text-[11px]">Filter:</span>
           {[
             { id: "all", label: `All (${totalCount})` },

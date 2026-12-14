@@ -214,7 +214,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       )}
 
       {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {CATEGORY_TABS.map((tab) => (
             <button
@@ -247,7 +247,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       </div>
 
       {/* Permission Matrix Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -282,7 +282,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           className={`p-2 rounded-xl shrink-0 ${
                             isPremiumOnly
                               ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                              : "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]"
+                              : "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
                           }`}
                         >
                           {isPremiumOnly ? <Crown className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
@@ -311,7 +311,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                             : isBoth
                             ? "bg-violet-500/10 border-violet-500/20 text-violet-700 dark:text-violet-300"
                             : isFreeOnly
-                            ? "bg-[#7045D8]/10 border-[#7045D8]/20 text-[#5B32BF] dark:text-[#C4B5FD]"
+                            ? "bg-disha-purple/10 border-disha-purple/20 text-disha-purple-deep dark:text-[#C4B5FD]"
                             : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
                         }`}
                       >
@@ -331,7 +331,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.dailyLimit !== null && rule.dailyLimit !== undefined ? rule.dailyLimit : ""}
                           onChange={(e) => handleDailyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
                         />
                         <span className="text-[10px] text-slate-400">/दिन</span>
                       </div>
@@ -346,7 +346,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.monthlyLimit !== null && rule.monthlyLimit !== undefined ? rule.monthlyLimit : ""}
                           onChange={(e) => handleMonthlyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
                         />
                         <span className="text-[10px] text-slate-400">/माह</span>
                       </div>
@@ -384,7 +384,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                               }
                             }}
                             autoFocus
-                            className="w-full px-2 py-1 text-xs rounded-lg border border-violet-500 bg-white dark:bg-[#241D48]"
+                            className="w-full px-2 py-1 text-xs rounded-lg border border-violet-500 bg-white dark:bg-ink-700"
                           />
                         </div>
                       ) : (

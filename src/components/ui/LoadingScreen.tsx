@@ -34,7 +34,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-0 z-[999] bg-[#130E26] flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
+      className={`fixed inset-0 z-[999] bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
       <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
         {/* Unified splash (P0): fixed deep-navy screen + one white card with the
@@ -54,7 +54,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           </picture>
         </div>
 
-        <div className="w-36 h-1 rounded-full bg-[#241D48] overflow-hidden mb-3">
+        <div className="w-36 h-1 rounded-full bg-ink-700 overflow-hidden mb-3">
           <div className="h-full rounded-full disha-splash-bar" />
         </div>
 
@@ -66,7 +66,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           <button
             type="button"
             onClick={onContinue}
-            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-[#A78BFA] bg-[#A78BFA]/10 hover:bg-[#A78BFA]/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#130E26]"
+            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-disha-purple-light bg-disha-purple-light/10 hover:bg-disha-purple-light/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
           >
             Continue without waiting →
           </button>
@@ -100,12 +100,12 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
     >
       <div className="flex flex-col items-center text-center max-w-xs">
         <div className="relative mb-5 flex items-center justify-center w-16 h-16">
           <div
-            className="w-16 h-16 rounded-full border-2 border-[#7045D8]/20 dark:border-[#A78BFA]/20 border-t-[#7045D8] dark:border-t-[#A78BFA] animate-spin"
+            className="w-16 h-16 rounded-full border-2 border-disha-purple/20 dark:border-disha-purple-light/20 border-t-disha-purple dark:border-t-disha-purple-light animate-spin"
           />
           <div className="absolute inset-0 flex items-center justify-center">
             {showLogo ? (
@@ -122,12 +122,12 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
                 />
               </picture>
             ) : (
-              <Sparkles className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Sparkles className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
             )}
           </div>
         </div>
 
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7045D8] dark:text-[#A78BFA] mb-1">
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light mb-1">
           DishaPYQ
         </span>
 
@@ -145,7 +145,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] dark:focus-visible:ring-[#A78BFA]"
+            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light"
           >
             {cancelLabel}
           </button>
@@ -187,7 +187,7 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
     >
       <div className="relative mb-3 flex items-center justify-center">
         <div
-          className={`${ringSizes} rounded-full border-[#7045D8]/20 dark:border-[#A78BFA]/20 border-t-[#7045D8] dark:border-t-[#A78BFA] animate-spin`}
+          className={`${ringSizes} rounded-full border-disha-purple/20 dark:border-disha-purple-light/20 border-t-disha-purple dark:border-t-disha-purple-light animate-spin`}
         />
       </div>
 
@@ -275,7 +275,7 @@ export const PremiumSkeleton: React.FC<{
 }> = ({ className = "h-4 w-full", rounded = "rounded-xl" }) => {
   return (
     <div
-      className={`disha-shimmer bg-slate-200/80 dark:bg-[#241D48] ${rounded} ${className}`}
+      className={`disha-shimmer bg-slate-200/80 dark:bg-ink-700 ${rounded} ${className}`}
     />
   );
 };
@@ -297,29 +297,29 @@ export const TabContentSkeleton: React.FC<{ className?: string }> = ({
       {/* 1. Header & Quick Controls Skeleton */}
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="disha-shimmer h-6 w-40 sm:w-56 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
-          <div className="disha-shimmer h-3.5 w-28 sm:w-36 bg-slate-200/50 dark:bg-[#241D48] rounded-lg" />
+          <div className="disha-shimmer h-6 w-40 sm:w-56 bg-slate-200/80 dark:bg-ink-700 rounded-xl" />
+          <div className="disha-shimmer h-3.5 w-28 sm:w-36 bg-slate-200/50 dark:bg-ink-700 rounded-lg" />
         </div>
-        <div className="disha-shimmer h-10 w-10 sm:w-28 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
+        <div className="disha-shimmer h-10 w-10 sm:w-28 bg-slate-200/80 dark:bg-ink-700 rounded-xl" />
       </div>
 
       {/* 2. Top Filter / Category Pills Skeleton */}
       <div className="flex gap-2.5 overflow-x-hidden pt-1">
-        <div className="disha-shimmer h-9 w-24 bg-[#7045D8]/20 rounded-full shrink-0" />
-        <div className="disha-shimmer h-9 w-28 bg-slate-200/80 dark:bg-[#241D48] rounded-full shrink-0" />
-        <div className="disha-shimmer h-9 w-20 bg-slate-200/80 dark:bg-[#241D48] rounded-full shrink-0" />
-        <div className="disha-shimmer h-9 w-32 bg-slate-200/80 dark:bg-[#241D48] rounded-full shrink-0" />
+        <div className="disha-shimmer h-9 w-24 bg-disha-purple/20 rounded-full shrink-0" />
+        <div className="disha-shimmer h-9 w-28 bg-slate-200/80 dark:bg-ink-700 rounded-full shrink-0" />
+        <div className="disha-shimmer h-9 w-20 bg-slate-200/80 dark:bg-ink-700 rounded-full shrink-0" />
+        <div className="disha-shimmer h-9 w-32 bg-slate-200/80 dark:bg-ink-700 rounded-full shrink-0" />
       </div>
 
       {/* 3. Hero Action Card Skeleton */}
-      <div className="disha-shimmer h-36 sm:h-40 w-full bg-gradient-to-br from-slate-200/80 via-slate-200/50 to-slate-200/80 dark:from-[#241D48] dark:via-[#1B1536] dark:to-[#241D48] rounded-3xl p-5 flex flex-col justify-between border border-slate-200/60 dark:border-[#31275E]/60 shadow-xs">
+      <div className="disha-shimmer h-36 sm:h-40 w-full bg-gradient-to-br from-slate-200/80 via-slate-200/50 to-slate-200/80 dark:from-ink-700 dark:via-ink-800 dark:to-ink-700 rounded-3xl p-5 flex flex-col justify-between border border-slate-200/60 dark:border-ink-600/60 shadow-xs">
         <div className="space-y-2">
-          <div className="h-4 w-28 bg-slate-300/70 dark:bg-[#31275E] rounded-md" />
-          <div className="h-6 w-3/4 sm:w-1/2 bg-slate-300/80 dark:bg-[#31275E] rounded-lg" />
+          <div className="h-4 w-28 bg-slate-300/70 dark:bg-ink-600 rounded-md" />
+          <div className="h-6 w-3/4 sm:w-1/2 bg-slate-300/80 dark:bg-ink-600 rounded-lg" />
         </div>
         <div className="flex items-center justify-between pt-2">
-          <div className="h-4 w-32 bg-slate-300/70 dark:bg-[#31275E] rounded-md" />
-          <div className="h-9 w-28 bg-[#7045D8]/30 rounded-xl" />
+          <div className="h-4 w-32 bg-slate-300/70 dark:bg-ink-600 rounded-md" />
+          <div className="h-9 w-28 bg-disha-purple/30 rounded-xl" />
         </div>
       </div>
 
@@ -328,12 +328,12 @@ export const TabContentSkeleton: React.FC<{ className?: string }> = ({
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="disha-shimmer h-28 rounded-2xl bg-white/80 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] p-4 flex items-center gap-3.5 shadow-xs"
+            className="disha-shimmer h-28 rounded-2xl bg-white/80 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 p-4 flex items-center gap-3.5 shadow-xs"
           >
-            <div className="w-12 h-12 rounded-2xl bg-slate-200/80 dark:bg-[#241D48] shrink-0" />
+            <div className="w-12 h-12 rounded-2xl bg-slate-200/80 dark:bg-ink-700 shrink-0" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-3/4 bg-slate-200/80 dark:bg-[#241D48] rounded-md" />
-              <div className="h-3 w-1/2 bg-slate-200/50 dark:bg-[#241D48] rounded-md" />
+              <div className="h-4 w-3/4 bg-slate-200/80 dark:bg-ink-700 rounded-md" />
+              <div className="h-3 w-1/2 bg-slate-200/50 dark:bg-ink-700 rounded-md" />
             </div>
           </div>
         ))}
@@ -357,15 +357,15 @@ export const QuestionCardSkeleton: React.FC<{ className?: string }> = ({
     >
       {/* Question Header Meta */}
       <div className="flex items-center justify-between">
-        <div className="disha-shimmer h-6 w-28 bg-[#7045D8]/20 rounded-full" />
-        <div className="disha-shimmer h-8 w-20 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
+        <div className="disha-shimmer h-6 w-28 bg-disha-purple/20 rounded-full" />
+        <div className="disha-shimmer h-8 w-20 bg-slate-200/80 dark:bg-ink-700 rounded-xl" />
       </div>
 
       {/* Question Body Text */}
       <div className="space-y-2.5 pt-2">
-        <div className="disha-shimmer h-5 w-full bg-slate-200/80 dark:bg-[#241D48] rounded-lg" />
-        <div className="disha-shimmer h-5 w-5/6 bg-slate-200/80 dark:bg-[#241D48] rounded-lg" />
-        <div className="disha-shimmer h-5 w-2/3 bg-slate-200/60 dark:bg-[#241D48] rounded-lg" />
+        <div className="disha-shimmer h-5 w-full bg-slate-200/80 dark:bg-ink-700 rounded-lg" />
+        <div className="disha-shimmer h-5 w-5/6 bg-slate-200/80 dark:bg-ink-700 rounded-lg" />
+        <div className="disha-shimmer h-5 w-2/3 bg-slate-200/60 dark:bg-ink-700 rounded-lg" />
       </div>
 
       {/* 4 Option Buttons Skeleton */}
@@ -373,18 +373,18 @@ export const QuestionCardSkeleton: React.FC<{ className?: string }> = ({
         {[1, 2, 3, 4].map((opt) => (
           <div
             key={opt}
-            className="disha-shimmer h-14 w-full rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-3.5 flex items-center gap-3.5 shadow-xs"
+            className="disha-shimmer h-14 w-full rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-3.5 flex items-center gap-3.5 shadow-xs"
           >
-            <div className="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-[#241D48] shrink-0" />
-            <div className="h-4 w-2/3 bg-slate-200/70 dark:bg-[#241D48] rounded-md" />
+            <div className="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-ink-700 shrink-0" />
+            <div className="h-4 w-2/3 bg-slate-200/70 dark:bg-ink-700 rounded-md" />
           </div>
         ))}
       </div>
 
       {/* Bottom Actions Bar */}
       <div className="flex items-center justify-between pt-4">
-        <div className="disha-shimmer h-11 w-28 bg-slate-200/80 dark:bg-[#241D48] rounded-xl" />
-        <div className="disha-shimmer h-11 w-32 bg-[#7045D8]/30 rounded-xl" />
+        <div className="disha-shimmer h-11 w-28 bg-slate-200/80 dark:bg-ink-700 rounded-xl" />
+        <div className="disha-shimmer h-11 w-32 bg-disha-purple/30 rounded-xl" />
       </div>
     </div>
   );

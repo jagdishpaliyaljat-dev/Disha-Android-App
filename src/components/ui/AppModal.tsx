@@ -114,7 +114,7 @@ export const AppModal: React.FC<AppModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-[#130E26]/60 dark:bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-ink-900/60 dark:bg-black/80 backdrop-blur-sm"
           />
 
           {/* Modal Container */}
@@ -128,14 +128,14 @@ export const AppModal: React.FC<AppModalProps> = ({
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             tabIndex={-1}
-            className={`relative w-full ${maxWidthClasses} bg-[#F8FAFC] dark:bg-[#130E26] rounded-3xl sm:rounded-[28px] border border-slate-200 dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] z-10 ${className}`}
+            className={`relative w-full ${maxWidthClasses} bg-[#F8FAFC] dark:bg-ink-900 rounded-3xl sm:rounded-[28px] border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] z-10 ${className}`}
           >
             {/* Modal Header */}
             {(title || Icon) && (
-              <div className="px-5 py-4 sm:px-6 sm:py-4.5 bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between shrink-0">
+              <div className="px-5 py-4 sm:px-6 sm:py-4.5 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   {Icon && (
-                    <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
                   )}
@@ -156,7 +156,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-ink-600 flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
@@ -169,7 +169,7 @@ export const AppModal: React.FC<AppModalProps> = ({
 
             {/* Modal Footer */}
             {footer && (
-              <div className="px-5 py-3.5 sm:px-6 sm:py-4 bg-white/95 dark:bg-[#1B1536]/95 border-t border-slate-200 dark:border-[#31275E] flex items-center justify-end gap-2.5 shrink-0 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+              <div className="px-5 py-3.5 sm:px-6 sm:py-4 bg-white/95 dark:bg-ink-800/95 border-t border-slate-200 dark:border-ink-600 flex items-center justify-end gap-2.5 shrink-0 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
                 {footer}
               </div>
             )}

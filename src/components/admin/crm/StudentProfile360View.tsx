@@ -365,7 +365,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-[#241D48] text-xs font-bold cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-ink-700 text-xs font-bold cursor-pointer"
         >
           Back to Directory
         </button>
@@ -378,18 +378,18 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   return (
     <div className="space-y-4">
       {/* 1. MINIMALIST PROFILE HEADER */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={onBack}
               aria-label="Back to student directory"
-              className="w-9 h-9 rounded-xl border border-slate-200 dark:border-[#31275E] hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-9 h-9 rounded-xl border border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div className="w-10 h-10 rounded-full bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="w-10 h-10 rounded-full bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
               {(p.display_name || 'S').trim().charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -428,7 +428,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 type="button"
                 disabled={busy}
                 onClick={handleExport}
-                className="flex-1 sm:flex-none h-9 px-3 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#241D48]"
+                className="flex-1 sm:flex-none h-9 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-700"
               >
                 <Download className="w-3.5 h-3.5" /> Export
               </button>
@@ -436,7 +436,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             <button
               type="button"
               onClick={load360}
-              className="flex-1 sm:flex-none h-9 px-3 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 sm:flex-none h-9 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
@@ -444,8 +444,8 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
         </div>
 
         {/* 4-Metric Quick Summary Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-[#31275E]">
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-ink-600">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
             <p className="text-[10px] font-bold text-slate-400 uppercase">Questions Attempted</p>
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
               Today: {(data.attempt_summary as any).today_questions ?? 0} <span className="text-slate-400 font-semibold">•</span> Lifetime: {data.attempt_summary.total_questions}
@@ -454,19 +454,19 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               {data.attempt_summary.total_correct} correct ({data.attempt_summary.accuracy_pct}%)
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
             <p className="text-[10px] font-bold text-slate-400 uppercase">MCQ Sets &amp; Tests</p>
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
               {data.attempt_summary.total_attempts} Sets • {data.mock_tests.length} Mock
             </p>
             <p className="text-[10px] text-slate-500">Streak: {p.streak_days}d</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
             <p className="text-[10px] font-bold text-slate-400 uppercase">Target Exam</p>
             <p className="text-sm font-black mt-0.5 truncate text-slate-900 dark:text-white">{p.target_exam}</p>
             <p className="text-[10px] text-slate-500">Goal: {p.daily_goal_questions} Qs/day</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
             <p className="text-[10px] font-bold text-slate-400 uppercase">Saved &amp; Support</p>
             <p className="text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
               {data.bookmarks.length} Saved • {data.support_tickets.length} Tkt
@@ -477,7 +477,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       </div>
 
       {/* 2. CLEAN 4-COLUMN SEGMENTED NAV */}
-      <div className="grid grid-cols-4 gap-1.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-1.5 rounded-2xl">
+      <div className="grid grid-cols-4 gap-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-1.5 rounded-2xl">
         {[
           { id: 'overview' as ProfileSectionTab, label: 'Overview', icon: BarChart3 },
           { id: 'notify' as ProfileSectionTab, label: 'Notify', icon: Bell },
@@ -493,8 +493,8 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               onClick={() => setActiveTab(tab.id)}
               className={`py-2 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                 isActive
-                  ? 'bg-[#7045D8] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48]'
+                  ? 'bg-disha-purple text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -507,42 +507,42 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 3. OVERVIEW TAB: MCQ, MOCK TESTS & ACTIVITY */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <ClipboardCheck className="w-4 h-4 text-[#7045D8]" /> Practice &amp; Test Breakdown
+              <ClipboardCheck className="w-4 h-4 text-disha-purple" /> Practice &amp; Test Breakdown
             </h4>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Total Questions Solved</span>
                 <p className="text-base font-black mt-0.5 tabular-nums">{data.attempt_summary.total_questions}</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Correct Answers</span>
                 <p className="text-base font-black mt-0.5 tabular-nums text-emerald-600 dark:text-emerald-400">
                   {data.attempt_summary.total_correct} ({data.attempt_summary.accuracy_pct}%)
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">MCQ Practice Sessions</span>
                 <p className="text-base font-black mt-0.5 tabular-nums">{data.attempt_summary.total_attempts}</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Mock Tests Completed</span>
                 <p className="text-base font-black mt-0.5 tabular-nums">{data.mock_tests.length}</p>
               </div>
             </div>
 
             {data.mock_tests.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+              <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-ink-600">
                 <p className="text-[10px] font-black uppercase text-slate-400">Recent Mock Tests</p>
                 <div className="max-h-40 overflow-y-auto space-y-1.5">
                   {data.mock_tests.slice(0, 8).map((mt, idx) => (
                     <div
                       key={`${mt.test_title}-${mt.submitted_at || idx}`}
-                      className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] flex items-center justify-between text-xs"
+                      className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-center justify-between text-xs"
                     >
                       <span className="font-bold truncate">{mt.test_title}</span>
-                      <span className="text-[11px] font-black text-[#7045D8] shrink-0 ml-2">
+                      <span className="text-[11px] font-black text-disha-purple shrink-0 ml-2">
                         {mt.score}/{mt.total_marks} ({mt.accuracy}%)
                       </span>
                     </div>
@@ -552,16 +552,16 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <FileWarning className="w-4 h-4 text-rose-500" /> Objections &amp; Saved Bookmarks
             </h4>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Question Reports</span>
                 <p className="text-base font-black mt-0.5 tabular-nums">{data.question_reports.length}</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Saved Bookmarks</span>
                 <p className="text-base font-black mt-0.5 tabular-nums">{data.bookmarks.length}</p>
               </div>
@@ -571,7 +571,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 <p className="text-slate-400 text-[11px] py-4 text-center">No question objections submitted.</p>
               ) : (
                 data.question_reports.slice(0, 10).map((r) => (
-                  <div key={r.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                  <div key={r.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
                     <p className="font-bold truncate">{r.reason}</p>
                     <p className="text-[10px] text-slate-400">
                       {r.status} • {new Date(r.created_at).toLocaleDateString()}
@@ -582,9 +582,9 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             </div>
           </div>
 
-          <div className="lg:col-span-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="lg:col-span-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#7045D8]" /> Recent App Activity (Screen, Duration &amp; Action)
+              <Clock className="w-4 h-4 text-disha-purple" /> Recent App Activity (Screen, Duration &amp; Action)
             </h4>
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {(!Array.isArray(data.activity_logs) || data.activity_logs.length === 0) ? (
@@ -601,7 +601,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                   return (
                     <div
                       key={act.id}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] text-xs"
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 dark:text-white truncate">
@@ -612,7 +612,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                         )}
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[10px] tabular-nums">
+                        <span className="inline-block px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-bold text-[10px] tabular-nums">
                           {durText}
                         </span>
                         <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
@@ -631,10 +631,10 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 4. NOTIFY TAB: PER-USER DIRECT NOTIFICATION */}
       {activeTab === 'notify' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                <Send className="w-4 h-4 text-[#7045D8]" /> Send Notification to {p.display_name}
+                <Send className="w-4 h-4 text-disha-purple" /> Send Notification to {p.display_name}
               </h4>
               <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Direct Inbox</span>
             </div>
@@ -669,7 +669,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     setNotifTitle(preset.title);
                     setNotifMessage(preset.msg);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#241D48] text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-[#7045D8]/15 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-ink-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-disha-purple/15 cursor-pointer"
                 >
                   + {preset.label}
                 </button>
@@ -680,7 +680,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <select
                 value={notifType}
                 onChange={(e) => setNotifType(e.target.value as any)}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
               >
                 <option value="reminder">Reminder</option>
                 <option value="info">Info</option>
@@ -692,7 +692,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 value={notifTitle}
                 onChange={(e) => setNotifTitle(e.target.value)}
                 placeholder="Notification title..."
-                className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
             </div>
 
@@ -701,7 +701,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               value={notifMessage}
               onChange={(e) => setNotifMessage(e.target.value)}
               placeholder={`Write personal message for ${p.display_name}...`}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
 
             <input
@@ -709,21 +709,21 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               value={notifActionUrl}
               onChange={(e) => setNotifActionUrl(e.target.value)}
               placeholder="Social media / External link (Optional, e.g. https://t.me/... or https://youtube.com/...)"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
 
             <button
               type="button"
               disabled={busy || !notifTitle.trim() || !notifMessage.trim()}
               onClick={handleSendDirectNotification}
-              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#7045D8] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{busy ? 'Sending...' : 'Send Direct Notification'}</span>
             </button>
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <Bell className="w-4 h-4 text-amber-500" /> Direct Inbox History ({data.notifications.length})
             </h4>
@@ -734,7 +734,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 </p>
               ) : (
                 data.notifications.map((n) => (
-                  <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] space-y-1">
+                  <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold truncate">{n.title}</p>
                       <span
@@ -759,8 +759,8 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {activeTab === 'access' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Manual Membership Management */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
                 <Crown className="w-4 h-4 text-amber-500" /> VIP Membership
               </h4>
@@ -780,7 +780,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     setDays(PLAN_DEFAULT_DAYS[nextPlan]);
                   }
                 }}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
               >
                 <option value="trial_weekly">Trial Weekly (7d)</option>
                 <option value="monthly">Monthly Pass</option>
@@ -802,7 +802,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                   if (!days || days < 1) setDays(PLAN_DEFAULT_DAYS[planId] || 30);
                 }}
                 placeholder="Days"
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
               />
             </div>
 
@@ -812,7 +812,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               value={memberReason}
               onChange={(e) => setMemberReason(e.target.value)}
               placeholder="Audit reason (e.g. Scholarship, Support grant)..."
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
 
             <div className="grid grid-cols-3 gap-2">
@@ -828,7 +828,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 type="button"
                 disabled={!canManageMembership || busy}
                 onClick={() => handleMembershipAction('extend')}
-                className="py-2 rounded-xl bg-[#7045D8] text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                className="py-2 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer disabled:opacity-40"
               >
                 Extend +{days}d
               </button>
@@ -843,7 +843,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             </div>
 
             {/* Per-student Feature Override */}
-            <div className="pt-3 border-t border-slate-100 dark:border-[#31275E] space-y-2">
+            <div className="pt-3 border-t border-slate-100 dark:border-ink-600 space-y-2">
               <h5 className="text-[11px] font-black uppercase text-slate-500 flex items-center gap-1">
                 <Key className="w-3.5 h-3.5" /> Feature Override
               </h5>
@@ -851,7 +851,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 <select
                   value={overrideFeatureKey}
                   onChange={(e) => setOverrideFeatureKey(e.target.value)}
-                  className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                 >
                   {features.map((f) => (
                     <option key={f.featureKey} value={f.featureKey}>
@@ -862,7 +862,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 <select
                   value={overrideType}
                   onChange={(e) => setOverrideType(e.target.value as any)}
-                  className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                 >
                   <option value="grant">Grant Exception</option>
                   <option value="revoke">Revoke / Lock</option>
@@ -874,7 +874,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                   value={overrideReason}
                   onChange={(e) => setOverrideReason(e.target.value)}
                   placeholder="Override reason..."
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
                 />
                 <button
                   type="button"
@@ -892,7 +892,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     .map((ov) => (
                       <div
                         key={ov.id}
-                        className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 text-[11px]"
+                        className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 text-[11px]"
                       >
                         <div className="min-w-0">
                           <p className="font-bold truncate">
@@ -919,8 +919,8 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
           </div>
 
           {/* Account Security Controls */}
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3.5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-2">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-rose-500" /> Account Controls
               </h4>
@@ -935,7 +935,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               value={controlReason}
               onChange={(e) => setControlReason(e.target.value)}
               placeholder="Mandatory audit reason (e.g. Spam, User request)..."
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
 
             <div className="grid grid-cols-2 gap-2">
@@ -943,7 +943,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 type="button"
                 disabled={!canRestrict || busy}
                 onClick={() => handleAccountControl(p.blocked ? 'activate' : 'deactivate')}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
                 {p.blocked ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -957,7 +957,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 type="button"
                 disabled={!canRestrict || busy}
                 onClick={() => handleAccountControl('force_logout')}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
                 <LogOut className="w-3.5 h-3.5 text-amber-500" /> Revoke Sessions
               </button>
@@ -969,7 +969,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                   max={720}
                   value={tempHours}
                   onChange={(e) => setTempHours(Number(e.target.value) || 24)}
-                  className="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-mono"
+                  className="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
                 />
                 <button
                   type="button"
@@ -1016,12 +1016,12 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
 
             {/* Role & Admin Access Promotion */}
             {(isSuperAdminRole || role === 'admin') && (
-              <div className="pt-3 border-t border-slate-100 dark:border-[#31275E] space-y-2">
+              <div className="pt-3 border-t border-slate-100 dark:border-ink-600 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#7045D8]" /> Role & Admin Access
+                    <ShieldCheck className="w-3.5 h-3.5 text-disha-purple" /> Role & Admin Access
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] uppercase">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light uppercase">
                     Current: {p.role || 'student'}
                   </span>
                 </div>
@@ -1030,7 +1030,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     type="button"
                     disabled={busy}
                     onClick={() => handleRoleUpdate('admin')}
-                    className="px-3 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold cursor-pointer disabled:opacity-40 transition-colors"
+                    className="px-3 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold cursor-pointer disabled:opacity-40 transition-colors"
                   >
                     Promote to Admin
                   </button>
@@ -1048,7 +1048,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     type="button"
                     disabled={busy}
                     onClick={() => handleRoleUpdate('support_agent')}
-                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
+                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
                   >
                     Support Agent
                   </button>
@@ -1056,7 +1056,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     type="button"
                     disabled={busy}
                     onClick={() => handleRoleUpdate('content_manager')}
-                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
+                    className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-40"
                   >
                     Content Manager
                   </button>
@@ -1064,7 +1064,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                     type="button"
                     disabled={busy}
                     onClick={() => handleRoleUpdate('student')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-40"
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-40"
                   >
                     Set as Student
                   </button>
@@ -1078,9 +1078,9 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* 6. LEDGER & NOTES TAB */}
       {activeTab === 'ledger' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <CreditCard className="w-4 h-4 text-[#7045D8]" /> Verified Cashfree Payment Ledger
+              <CreditCard className="w-4 h-4 text-disha-purple" /> Verified Cashfree Payment Ledger
             </h4>
             {!canViewPayments ? (
               <p className="text-xs text-slate-400 italic py-4">Payment details hidden for role ({role}).</p>
@@ -1091,7 +1091,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 {data.payments.map((pay) => (
                   <div
                     key={pay.order_id}
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-between text-xs"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-between text-xs"
                   >
                     <div>
                       <p className="font-bold font-mono">{pay.order_id}</p>
@@ -1111,7 +1111,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
               <StickyNote className="w-4 h-4 text-amber-500" /> Staff Notes &amp; Audit Trail
             </h4>
@@ -1119,7 +1119,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               <select
                 value={noteCategory}
                 onChange={(e) => setNoteCategory(e.target.value as any)}
-                className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
               >
                 <option value="general">General</option>
                 <option value="billing">Billing</option>
@@ -1132,13 +1132,13 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Add internal staff CRM note..."
-                className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
               />
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleAddNote}
-                className="px-3 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-bold cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer"
               >
                 Add
               </button>
@@ -1159,7 +1159,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
               {data.admin_actions.map((a) => (
                 <div
                   key={a.id}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs"
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs"
                 >
                   <p className="font-bold">
                     {a.action} ({a.module})
@@ -1181,7 +1181,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
       {/* SUPER ADMIN PERMANENT DELETE MODAL */}
       {showDeleteModal && isSuperAdminRole && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white dark:bg-[#1B1536] border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-sm bg-white dark:bg-ink-800 border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-5 shadow-2xl space-y-4">
             <div className="flex items-center gap-2.5 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -1207,7 +1207,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
                 placeholder="DELETE"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
             </div>
 
@@ -1216,7 +1216,7 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 type="button"
                 disabled={busy}
                 onClick={() => setShowDeleteModal(false)}
-                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 Cancel
               </button>

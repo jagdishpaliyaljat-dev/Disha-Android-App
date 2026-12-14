@@ -350,7 +350,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
         <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b admin-border flex flex-col gap-3 admin-subtle shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-center shadow-md shadow-[#7045D8]/25 shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-disha-purple to-disha-purple-light text-white flex items-center justify-center shadow-md shadow-disha-purple/25 shrink-0">
                 <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
@@ -358,7 +358,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white truncate">
                     Smart Article Import
                   </h3>
-                  <span className="hidden xs:inline-block px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase tracking-wider shrink-0">
+                  <span className="hidden xs:inline-block px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase tracking-wider shrink-0">
                     SEO Ready
                   </span>
                 </div>
@@ -385,11 +385,11 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               onClick={() => setCurrentStage("input")}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 cursor-pointer ${
                 currentStage === "input"
-                  ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-white shadow-xs"
+                  ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <span className="w-5 h-5 rounded-full bg-[#7045D8]/20 text-[#7045D8] flex items-center justify-center text-[10px] font-bold">1</span>
+              <span className="w-5 h-5 rounded-full bg-disha-purple/20 text-disha-purple flex items-center justify-center text-[10px] font-bold">1</span>
               <span>1. Ingest Text</span>
             </button>
 
@@ -399,11 +399,11 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               onClick={() => setCurrentStage("structuring")}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 currentStage === "structuring"
-                  ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-white shadow-xs"
+                  ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <span className="w-5 h-5 rounded-full bg-[#7045D8]/20 text-[#7045D8] flex items-center justify-center text-[10px] font-bold">2</span>
+              <span className="w-5 h-5 rounded-full bg-disha-purple/20 text-disha-purple flex items-center justify-center text-[10px] font-bold">2</span>
               <span>2. Structure Blocks</span>
             </button>
 
@@ -413,7 +413,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               onClick={() => setCurrentStage("review")}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-ui flex items-center gap-2 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 currentStage === "review"
-                  ? "bg-white dark:bg-[#1B1536] text-emerald-600 dark:text-white shadow-xs"
+                  ? "bg-white dark:bg-ink-800 text-emerald-600 dark:text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
@@ -425,9 +425,9 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
         {/* ───────────── STAGE 1: INPUT INGESTION ───────────── */}
         {currentStage === "input" && (
-          <div className="flex-1 p-4 sm:p-8 overflow-y-auto space-y-5 bg-white dark:bg-[#1B1536]">
+          <div className="flex-1 p-4 sm:p-8 overflow-y-auto space-y-5 bg-white dark:bg-ink-800">
             {/* Input Method Selector Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-ink-600 pb-3">
               <button
                 type="button"
                 onClick={() => setActiveInputTab("paste")}
@@ -479,7 +479,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   onChange={e => setPastedText(e.target.value)}
                   placeholder={`# Your Article Title Here\n\nIntroductory overview paragraph...\n\nKey Points:\n* Highlight 1\n* Highlight 2\n\n## 1. Exam Pattern & Marking Scheme\n| Stage | Marks | Duration |\n| Prelims | 200 | 3 Hours |\n\n## Conclusion\nSummary and strategy advice...\n\n## Frequently Asked Questions\nQ: What is the age limit?\nA: 21 to 40 years as of official notification.`}
                   rows={12}
-                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/20 resize-y"
+                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-disha-purple/20 resize-y"
                 />
               </div>
             )}
@@ -495,9 +495,9 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 />
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-3xl p-6 sm:p-12 text-center cursor-pointer transition-ui bg-slate-50/50 dark:bg-[#1B1536]/20 group"
+                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-disha-purple dark:hover:border-disha-purple-light rounded-3xl p-6 sm:p-12 text-center cursor-pointer transition-ui bg-slate-50/50 dark:bg-ink-800/20 group"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                  <div className="w-14 h-14 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                     <Upload className="w-7 h-7" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
@@ -527,12 +527,12 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   onChange={e => setHtmlInput(e.target.value)}
                   placeholder={`<h1>RPSC RAS 2025 Complete Guide</h1>\n<p>Overview text...</p>\n<table>\n  <tr><th>Subject</th><th>Marks</th></tr>\n  <tr><td>General Knowledge</td><td>200</td></tr>\n</table>`}
                   rows={12}
-                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/20 resize-y"
+                  className="w-full p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-disha-purple/20 resize-y"
                 />
               </div>
             )}
 
-            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-[#31275E]">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-ink-600">
               <button
                 type="button"
                 onClick={handleClear}
@@ -544,7 +544,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-black text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-center"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-black text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -552,7 +552,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   type="button"
                   onClick={handleProcessInput}
                   disabled={isProcessing}
-                  className="min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-[#7045D8] to-[#7045D8] hover:from-[#5B32BF] hover:to-[#5B32BF] text-white rounded-xl text-xs font-black shadow-lg shadow-[#7045D8]/25 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-disha-purple to-disha-purple hover:from-disha-purple-deep hover:to-disha-purple-deep text-white rounded-xl text-xs font-black shadow-lg shadow-disha-purple/25 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
@@ -573,17 +573,17 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
         {/* ───────────── STAGE 2: CONTENT STRUCTURING & DRAG-AND-DROP REORDERING ───────────── */}
         {currentStage === "structuring" && editingArticleData && (
-          <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-[#1B1536]">
+          <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-ink-800">
             {/* Structuring Top Bar with Logical Block Counters */}
-            <div className="px-4 sm:px-8 py-3.5 border-b border-slate-200 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-8 py-3.5 border-b border-slate-200 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <Layers className="w-4 h-4" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                     <span>Content Structuring Stage</span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-bold">
                       {editingArticleData.blocks?.length || 0} Total Blocks
                     </span>
                   </h4>
@@ -598,7 +598,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 <button
                   type="button"
                   onClick={handleApplyStandardSeoFlow}
-                  className="min-h-[38px] flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
+                  className="min-h-[38px] flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple dark:text-disha-purple-light hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
                   title="Auto-order blocks: Intro → Key Points → Main Sections → Tables → Conclusion → FAQs → CTA"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -617,7 +617,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Filter Pills for Logical Sections */}
-            <div className="px-4 sm:px-8 py-2.5 bg-slate-100/60 dark:bg-[#1B1536]/60 border-b border-slate-200/80 dark:border-[#31275E] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            <div className="px-4 sm:px-8 py-2.5 bg-slate-100/60 dark:bg-ink-800/60 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mr-1 shrink-0">
                 <ListFilter className="w-3.5 h-3.5" />
                 <span className="hidden xs:inline">Filter:</span>
@@ -637,7 +637,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 type="button"
                 onClick={() => setStructuringFilter("intro")}
                 className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
-                  structuringFilter === "intro" ? "bg-[#7045D8] text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
+                  structuringFilter === "intro" ? "bg-disha-purple text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
                 Intro ({blockCounts.intro})
@@ -647,7 +647,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                 type="button"
                 onClick={() => setStructuringFilter("sections")}
                 className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-black transition-ui shrink-0 cursor-pointer ${
-                  structuringFilter === "sections" ? "bg-[#7045D8] text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
+                  structuringFilter === "sections" ? "bg-disha-purple text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60"
                 }`}
               >
                 Sections ({blockCounts.sections})
@@ -685,7 +685,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Draggable & Reorderable Article Sections UI Component */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-4 bg-slate-50/40 dark:bg-[#130E26]">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-4 bg-slate-50/40 dark:bg-ink-900">
               <div className="max-w-4xl mx-auto space-y-3">
                 <ArticleSectionReorderDnd
                   blocks={visibleBlocksWithIndices.map(item => item.block)}
@@ -703,7 +703,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Structuring Bottom Action Bar */}
-            <div className="px-4 sm:px-8 py-3.5 border-t border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+            <div className="px-4 sm:px-8 py-3.5 border-t border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCurrentStage("input")}
@@ -728,7 +728,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
         {/* ───────────── STAGE 3: SEO REVIEW, AUDIT & PUBLISH ───────────── */}
         {currentStage === "review" && importResult && editingArticleData && (
-          <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-[#1B1536]">
+          <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-ink-800">
             {importResult.duplicateWarning?.isDuplicate && (
               <div className="px-4 sm:px-6 py-3 bg-amber-500/10 border-b border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-amber-700 dark:text-amber-400 text-xs font-medium shrink-0">
                 <div className="flex items-center gap-2">
@@ -750,7 +750,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             )}
 
             {/* Review Navigation Bar */}
-            <div className="px-4 sm:px-8 py-3 border-b border-slate-200 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/40 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-8 py-3 border-b border-slate-200 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-800/40 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className={`px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5 ${
                   importResult.seoAudit.score >= 80
@@ -768,7 +768,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <span>•</span>
                   <span>{importResult.detectedMeta.readingTimeMinutes} min read</span>
                   <span>•</span>
-                  <span className="font-mono text-[#7045D8] dark:text-[#A78BFA]">
+                  <span className="font-mono text-disha-purple dark:text-disha-purple-light">
                     {importResult.detectedMeta.headingsCount.h1}H1/{importResult.detectedMeta.headingsCount.h2}H2/{importResult.detectedMeta.headingsCount.h3}H3
                   </span>
                 </div>
@@ -776,13 +776,13 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
               
               {saveProgress && (
                 <div className="flex-1 max-w-xs mx-4 space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+                  <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
                     <span>{saveProgress.stage === 'metadata' ? 'Saving Metadata...' : `Saving Blocks (Batch ${saveProgress.currentBatch}/${saveProgress.totalBatches})`}</span>
                     <span>{saveProgress.percent}%</span>
                   </div>
-                  <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-[#7045D8]/10">
+                  <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-disha-purple/10">
                     <motion.div 
-                      className="h-full bg-[#7045D8] shadow-[0_0_8px_rgba(37,99,235,0.4)]"
+                      className="h-full bg-disha-purple shadow-[0_0_8px_rgba(37,99,235,0.4)]"
                       initial={{ width: 0 }}
                       animate={{ width: `${saveProgress.percent}%` }}
                     />
@@ -798,7 +798,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     onClick={() => setReviewTab("blocks")}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "blocks"
-                        ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-white shadow-xs"
+                        ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -809,7 +809,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     onClick={() => setReviewTab("seo")}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "seo"
-                        ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-white shadow-xs"
+                        ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -820,7 +820,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     onClick={() => setReviewTab("audit")}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "audit"
-                        ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-white shadow-xs"
+                        ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -831,7 +831,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     onClick={() => setReviewTab("schema")}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "schema"
-                        ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-white shadow-xs"
+                        ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -842,7 +842,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     onClick={() => setReviewTab("links")}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-black transition-ui cursor-pointer ${
                       reviewTab === "links"
-                        ? "bg-white dark:bg-[#1B1536] text-slate-900 dark:text-white shadow-xs"
+                        ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -855,7 +855,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setPreviewDevice("desktop")}
-                    className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg flex items-center justify-center cursor-pointer ${previewDevice === "desktop" ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs" : "text-slate-400"}`}
+                    className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg flex items-center justify-center cursor-pointer ${previewDevice === "desktop" ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs" : "text-slate-400"}`}
                     title="Desktop View"
                   >
                     <Monitor className="w-4 h-4" />
@@ -863,7 +863,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   <button
                     type="button"
                     onClick={() => setPreviewDevice("mobile")}
-                    className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg flex items-center justify-center cursor-pointer ${previewDevice === "mobile" ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs" : "text-slate-400"}`}
+                    className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg flex items-center justify-center cursor-pointer ${previewDevice === "mobile" ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs" : "text-slate-400"}`}
                     title="Mobile View"
                   >
                     <Smartphone className="w-4 h-4" />
@@ -873,14 +873,14 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Tab Content Panels */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50/50 dark:bg-[#130E26]">
-              <div className={`mx-auto ${previewDevice === "mobile" ? "max-w-md bg-white dark:bg-[#1B1536] rounded-[32px] border-4 border-slate-300 dark:border-slate-700 shadow-2xl p-4 sm:p-5" : "max-w-5xl"}`}>
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50/50 dark:bg-ink-900">
+              <div className={`mx-auto ${previewDevice === "mobile" ? "max-w-md bg-white dark:bg-ink-800 rounded-[32px] border-4 border-slate-300 dark:border-slate-700 shadow-2xl p-4 sm:p-5" : "max-w-5xl"}`}>
                 
                 {/* 1. BLOCKS PREVIEW TAB */}
                 {reviewTab === "blocks" && (
                   <div className="space-y-5">
-                    <div className="space-y-2 border-b border-slate-200 dark:border-[#31275E] pb-4">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7045D8]/10 text-[#7045D8] text-[10px] font-black uppercase tracking-wider">
+                    <div className="space-y-2 border-b border-slate-200 dark:border-ink-600 pb-4">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-disha-purple/10 text-disha-purple text-[10px] font-black uppercase tracking-wider">
                         <span>{editingArticleData?.category || "General"}</span>
                         <span>•</span>
                         <span>{importResult.detectedMeta.searchIntent}</span>
@@ -890,7 +890,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         value={editingArticleData?.title || ""}
                         onChange={e => handleUpdateArticleField("title", e.target.value)}
                         placeholder="Article Title..."
-                        className="w-full text-lg sm:text-2xl font-black text-slate-900 dark:text-white bg-transparent border-b border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] focus:outline-none transition-ui py-1.5"
+                        className="w-full text-lg sm:text-2xl font-black text-slate-900 dark:text-white bg-transparent border-b border-slate-200 dark:border-ink-600 focus:border-disha-purple focus:outline-none transition-ui py-1.5"
                       />
                       {editingArticleData?.hindiTitle && (
                         <input
@@ -898,7 +898,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           value={editingArticleData.hindiTitle}
                           onChange={e => handleUpdateArticleField("hindiTitle", e.target.value)}
                           placeholder="Hindi Title Translation..."
-                          className="w-full text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 bg-transparent border-b border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] focus:outline-none py-1"
+                          className="w-full text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 bg-transparent border-b border-slate-200 dark:border-ink-600 focus:border-disha-purple focus:outline-none py-1"
                         />
                       )}
                     </div>
@@ -907,7 +907,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                       {editingArticleData?.blocks?.map((block, idx) => (
                         <div
                           key={block.id || idx}
-                          className="group relative p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/40 shadow-xs transition-[border-color,background-color,box-shadow,transform]"
+                          className="group relative p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 shadow-xs transition-[border-color,background-color,box-shadow,transform]"
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
@@ -954,7 +954,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                                     blocks[idx] = { ...blocks[idx], level: Number(e.target.value) as 1 | 2 | 3 | 4 };
                                     setEditingArticleData(prev => ({ ...prev, blocks }));
                                   }}
-                                  className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] border border-slate-200 dark:border-slate-700"
+                                  className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-slate-700"
                                 >
                                   <option value={1}>H1 Main Heading</option>
                                   <option value={2}>H2 Section Heading</option>
@@ -975,8 +975,8 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                           {block.type === "intro" && (
                             <div className="p-3.5 rounded-xl bg-[#F5F0FF]/50 dark:bg-[#2E1065]/20 border-l-4 border-l-blue-600 border-y border-r border-[#DDD6FE]/60 dark:border-[#4C1D95]/40 space-y-2">
-                              <div className="flex items-center gap-2 text-xs font-black text-[#5B32BF] dark:text-[#A78BFA]">
-                                <span className="w-2 h-2 rounded-full bg-[#7045D8] animate-pulse" />
+                              <div className="flex items-center gap-2 text-xs font-black text-disha-purple-deep dark:text-disha-purple-light">
+                                <span className="w-2 h-2 rounded-full bg-disha-purple animate-pulse" />
                                 <span>Article Introduction / Hook</span>
                               </div>
                               <textarea
@@ -1038,7 +1038,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                             <div className="space-y-2">
                               <div className="flex items-center justify-between text-xs font-bold text-slate-500">
                                 <div className="flex items-center gap-1.5">
-                                  <TableIcon className="w-4 h-4 text-[#7045D8]" />
+                                  <TableIcon className="w-4 h-4 text-disha-purple" />
                                   <span>Responsive Data Table ({block.tableRows?.length || 0} rows)</span>
                                 </div>
                                 <span className="text-[10px] text-slate-400">Mobile scroll enabled</span>
@@ -1053,7 +1053,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           )}
 
                           {block.type === "image" && (
-                            <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E]">
+                            <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
                               <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                                 <span>SEO Image Block</span>
                                 {block.imageUrl && (
@@ -1085,7 +1085,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                                     placeholder="Image URL or upload file"
                                     className="flex-1 p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"
                                   />
-                                  <label className="min-h-[40px] px-3 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0">
+                                  <label className="min-h-[40px] px-3 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0">
                                     <Upload className="w-3.5 h-3.5" />
                                     <span>Upload</span>
                                     <input
@@ -1123,7 +1123,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                                 />
                               </div>
                               {block.imageUrl && (
-                                <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-[#31275E] bg-slate-100 dark:bg-slate-800">
+                                <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-slate-800">
                                   <img
                                     src={block.imageUrl}
                                     alt={block.imageAlt || "Article block image preview"}
@@ -1164,12 +1164,12 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           {block.type === "faq" && (
                             <div className="space-y-3">
                               <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-                                <HelpCircle className="w-4 h-4 text-[#7045D8]" />
+                                <HelpCircle className="w-4 h-4 text-disha-purple" />
                                 <span>FAQ Accordion Section ({block.faqs?.length || 0} Questions)</span>
                               </div>
                               <div className="space-y-2">
                                 {block.faqs?.map((f, fIdx) => (
-                                  <div key={fIdx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] space-y-1">
+                                  <div key={fIdx} className="p-3 rounded-xl bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 space-y-1">
                                     <p className="text-xs font-black text-slate-900 dark:text-white">Q: {f.question}</p>
                                     <p className="text-xs text-slate-600 dark:text-slate-400">A: {f.answer}</p>
                                   </div>
@@ -1179,7 +1179,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           )}
 
                           {block.type === "cta" && (
-                            <div className="p-4 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#7045D8] text-white flex items-center justify-between gap-3">
+                            <div className="p-4 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple text-white flex items-center justify-between gap-3">
                               <div>
                                 <h5 className="text-xs sm:text-sm font-black">{block.ctaText || "Start Practicing"}</h5>
                                 <p className="text-[10px] text-[#EDE9FE] mt-0.5">Disha PYQ Online Mock Test Series</p>
@@ -1197,9 +1197,9 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 2. SEO META TAB */}
                 {reviewTab === "seo" && (
-                  <div className="space-y-5 bg-white dark:bg-[#1B1536] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+                  <div className="space-y-5 bg-white dark:bg-ink-800 p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-ink-600">
                     <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                      <Sliders className="w-4 h-4 text-[#7045D8]" />
+                      <Sliders className="w-4 h-4 text-disha-purple" />
                       <span>SEO & Metadata Configuration</span>
                     </h4>
 
@@ -1210,7 +1210,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           type="text"
                           value={editingArticleData?.slug || ""}
                           onChange={e => handleUpdateArticleField("slug", e.target.value)}
-                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-mono"
+                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-mono"
                         />
                       </div>
 
@@ -1220,7 +1220,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           type="text"
                           value={editingArticleData?.focusKeyword || ""}
                           onChange={e => handleUpdateArticleField("focusKeyword", e.target.value)}
-                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold"
+                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold"
                         />
                       </div>
 
@@ -1229,7 +1229,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         <select
                           value={editingArticleData?.category || categories[0]}
                           onChange={e => handleUpdateArticleField("category", e.target.value)}
-                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold"
+                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold"
                         >
                           {categories.map(c => (
                             <option key={c} value={c}>{c}</option>
@@ -1242,7 +1242,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         <select
                           value={editingArticleData?.language || "Both"}
                           onChange={e => handleUpdateArticleField("language", e.target.value)}
-                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold"
+                          className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold"
                         >
                           <option value="Both">Both (Hindi & English)</option>
                           <option value="Hindi">Hindi Only</option>
@@ -1266,7 +1266,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         type="text"
                         value={editingArticleData?.seoTitle || ""}
                         onChange={e => handleUpdateArticleField("seoTitle", e.target.value)}
-                        className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-medium"
+                        className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-medium"
                       />
                     </div>
 
@@ -1285,7 +1285,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         value={editingArticleData?.seoDescription || ""}
                         onChange={e => handleUpdateArticleField("seoDescription", e.target.value)}
                         rows={3}
-                        className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-medium resize-y"
+                        className="w-full p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-medium resize-y"
                       />
                     </div>
 
@@ -1308,9 +1308,9 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           value={editingArticleData?.coverImageUrl || ""}
                           onChange={e => handleUpdateArticleField("coverImageUrl", e.target.value)}
                           placeholder="https://images.unsplash.com/... or upload below"
-                          className="flex-1 p-3 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-mono"
+                          className="flex-1 p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-mono"
                         />
-                        <label className="min-h-[44px] px-4 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0">
+                        <label className="min-h-[44px] px-4 py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload IMG</span>
                           <input
@@ -1341,7 +1341,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         </label>
                       </div>
                       {editingArticleData?.coverImageUrl && (
-                        <div className="relative w-full h-40 rounded-xl overflow-hidden border border-slate-200 dark:border-[#31275E] bg-slate-100 dark:bg-[#1B1536]">
+                        <div className="relative w-full h-40 rounded-xl overflow-hidden border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-ink-800">
                           <img
                             src={editingArticleData.coverImageUrl}
                             alt={editingArticleData.title ? `${editingArticleData.title} cover preview` : "Article cover preview"}
@@ -1368,7 +1368,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 3. AUDIT CHECKLIST TAB */}
                 {reviewTab === "audit" && (
-                  <div className="space-y-4 bg-white dark:bg-[#1B1536] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+                  <div className="space-y-4 bg-white dark:bg-ink-800 p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-ink-600">
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -1408,11 +1408,11 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 4. JSON-LD SCHEMA TAB */}
                 {reviewTab === "schema" && (
-                  <div className="space-y-4 bg-white dark:bg-[#1B1536] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+                  <div className="space-y-4 bg-white dark:bg-ink-800 p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-ink-600">
                     <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                          <FileCode className="w-4 h-4 text-[#7045D8]" />
+                          <FileCode className="w-4 h-4 text-disha-purple" />
                           <span>Generated Schema.org JSON-LD</span>
                         </h4>
                         <p className="text-xs text-slate-500">Google NewsArticle, BreadcrumbList, and FAQPage schemas</p>
@@ -1420,7 +1420,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                       <button
                         type="button"
                         onClick={handleCopySchema}
-                        className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#4C1D95]/40 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer w-full xs:w-auto"
+                        className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#4C1D95]/40 text-disha-purple dark:text-disha-purple-light hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer w-full xs:w-auto"
                       >
                         {copiedSchema ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedSchema ? "Copied!" : "Copy JSON-LD"}</span>
@@ -1435,11 +1435,11 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
 
                 {/* 5. INTERNAL & EXTERNAL LINKS TAB */}
                 {reviewTab === "links" && (
-                  <div className="space-y-5 bg-white dark:bg-[#1B1536] p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-[#31275E]">
+                  <div className="space-y-5 bg-white dark:bg-ink-800 p-4 sm:p-6 rounded-[20px] border border-slate-200 dark:border-ink-600">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-ink-600">
                       <div className="space-y-0.5">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                          <Link className="w-4 h-4 text-[#7045D8]" />
+                          <Link className="w-4 h-4 text-disha-purple" />
                           <span>Auto-Injected Internal & External Links</span>
                         </h4>
                         <p className="text-xs text-slate-500">
@@ -1451,7 +1451,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         <button
                           type="button"
                           onClick={() => setIsRulesManagerOpen(true)}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer flex-1 sm:flex-initial"
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-disha-purple dark:text-disha-purple-light hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer flex-1 sm:flex-initial"
                         >
                           <Sliders className="w-3.5 h-3.5" />
                           <span>Manage Custom Rules</span>
@@ -1476,7 +1476,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                             }
                             triggerAdminToast(`Auto-linked ${res.internalLinksCount} internal and ${res.externalLinksCount} external links across article blocks!`, "success");
                           }}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-ui shrink-0 cursor-pointer flex-1 sm:flex-initial"
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple dark:text-disha-purple-light hover:bg-[#EDE9FE] text-xs font-black flex items-center justify-center gap-1.5 transition-ui shrink-0 cursor-pointer flex-1 sm:flex-initial"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Re-apply Auto Links</span>
@@ -1488,8 +1488,8 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div className="p-4 rounded-xl bg-[#F5F0FF]/60 dark:bg-[#2E1065]/20 border border-[#DDD6FE] dark:border-[#4C1D95]/40">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-[#5B32BF] dark:text-[#C4B5FD]">Internal Links Auto-Added</span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#7045D8] text-white text-xs font-black">
+                          <span className="text-xs font-black text-disha-purple-deep dark:text-[#C4B5FD]">Internal Links Auto-Added</span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-disha-purple text-white text-xs font-black">
                             {importResult.detectedMeta.internalLinksDetected || 0}
                           </span>
                         </div>
@@ -1519,13 +1519,13 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                         </h5>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {importResult.detectedMeta.injectedLinksSummary.map((item, idx) => (
-                            <div key={idx} className="p-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#1B1536] flex items-center justify-between gap-2 text-xs">
+                            <div key={idx} className="p-2.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 flex items-center justify-between gap-2 text-xs">
                               <div className="truncate">
                                 <span className="font-bold text-slate-900 dark:text-white">{item.keyword}</span>
                                 <span className="text-[10px] text-slate-400 block truncate">{item.url}</span>
                               </div>
                               <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
-                                item.type === "internal" ? "bg-[#7045D8]/10 text-[#7045D8]" : "bg-purple-500/10 text-purple-600"
+                                item.type === "internal" ? "bg-disha-purple/10 text-disha-purple" : "bg-purple-500/10 text-purple-600"
                               }`}>
                                 {item.type}
                               </span>
@@ -1536,7 +1536,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                     )}
 
                     {/* Published Articles Internal Linking Suggestions */}
-                    <div className="pt-4 border-t border-slate-200 dark:border-[#31275E] space-y-3">
+                    <div className="pt-4 border-t border-slate-200 dark:border-ink-600 space-y-3">
                       <h5 className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                         Related Published Articles ({importResult.internalLinkingSuggestions.length}):
                       </h5>
@@ -1549,10 +1549,10 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           {importResult.internalLinkingSuggestions.map((item, i) => (
                             <div
                               key={i}
-                              className="p-3.5 rounded-xl border border-slate-200 dark:border-[#31275E] flex flex-col xs:flex-row xs:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#1B1536]/30"
+                              className="p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 flex flex-col xs:flex-row xs:items-center justify-between gap-3 bg-slate-50/50 dark:bg-ink-800/30"
                             >
                               <div className="space-y-0.5 min-w-0">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
                                   Matched: "{item.matchedKeyword}"
                                 </span>
                                 <h5 className="text-xs font-black text-slate-900 dark:text-white truncate">{item.title}</h5>
@@ -1561,7 +1561,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                               <button
                                 type="button"
                                 onClick={() => handleInsertInternalLink(item)}
-                                className="min-h-[36px] px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-xs font-black shrink-0 transition-colors cursor-pointer text-center"
+                                className="min-h-[36px] px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-xs font-black shrink-0 transition-colors cursor-pointer text-center"
                               >
                                 + Insert Link Box
                               </button>
@@ -1577,7 +1577,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
             </div>
 
             {/* Stage 3 Bottom Action Bar */}
-            <div className="px-4 sm:px-8 py-3.5 border-t border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+            <div className="px-4 sm:px-8 py-3.5 border-t border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCurrentStage("structuring")}

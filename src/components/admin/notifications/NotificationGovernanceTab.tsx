@@ -61,11 +61,11 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
   return (
     <div className="space-y-6">
       {/* 1. FREQUENCY LIMITS & QUIET HOURS SETTINGS */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#7045D8]" />
+              <Sliders className="w-4 h-4 text-disha-purple" />
               ग्लोबल फ्रीक्वेंसी कैप एवं Quiet Hours नियंत्रण
             </h3>
             <p className="text-xs text-slate-500">
@@ -76,7 +76,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+              className="px-4 py-2 rounded-xl text-xs font-black bg-disha-purple hover:bg-disha-purple text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
             >
               <Save className="w-3.5 h-3.5" />
               {saving ? 'सेव हो रहा है...' : 'नियम सेव करें'}
@@ -85,7 +85,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-[#31275E] space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-ink-600 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               अधिकतम दैनिक नोटिफिकेशन / छात्र
             </label>
@@ -100,7 +100,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             />
           </div>
 
-          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-[#31275E] space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-ink-600 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               अधिकतम साप्ताहिक नोटिफिकेशन / छात्र
             </label>
@@ -115,7 +115,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             />
           </div>
 
-          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-[#31275E] space-y-2">
+          <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-ink-600 space-y-2">
             <label className="text-xs font-black text-slate-700 dark:text-slate-200 block">
               दो नोटिफिकेशन के बीच न्यूनतम अंतराल (Minutes)
             </label>
@@ -132,9 +132,9 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
         </div>
 
         {/* Quiet Hours */}
-        <div className="p-4 rounded-[20px] bg-[#7045D8]/5 border border-[#7045D8]/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <div className="p-4 rounded-[20px] bg-disha-purple/5 border border-disha-purple/20 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
           <div className="md:col-span-2 flex items-center gap-3">
-            <Moon className="w-5 h-5 text-[#7045D8] shrink-0" />
+            <Moon className="w-5 h-5 text-disha-purple shrink-0" />
             <div>
               <h5 className="text-xs font-black text-slate-900 dark:text-white">
                 रात्रि शांत समय (Quiet Hours — {cfg.timezone})
@@ -167,7 +167,7 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
             disabled={!perms.canModifyGlobalSettings}
             onClick={() => setCfg({ ...cfg, quietHoursEnabled: !cfg.quietHoursEnabled })}
             className={`px-3 py-2 rounded-xl text-xs font-black cursor-pointer ${
-              cfg.quietHoursEnabled ? 'bg-[#7045D8] text-white' : 'bg-slate-200 text-slate-600'
+              cfg.quietHoursEnabled ? 'bg-disha-purple text-white' : 'bg-slate-200 text-slate-600'
             }`}
           >
             {cfg.quietHoursEnabled ? 'Quiet Hours: ON' : 'Quiet Hours: OFF'}
@@ -176,10 +176,10 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
       </div>
 
       {/* 2. RBAC ROLE PERMISSIONS MATRIX */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div>
           <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <UserCog className="w-4 h-4 text-[#7045D8]" />
+            <UserCog className="w-4 h-4 text-disha-purple" />
             भूमिका-आधारित सुरक्षा व अनुमतियां (RBAC Preview)
           </h4>
           <p className="text-xs text-slate-500">
@@ -198,8 +198,8 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
                 }}
                 className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
                   adminRole === r
-                    ? 'bg-[#7045D8]/10 border-[#7045D8]'
-                    : 'bg-slate-50 dark:bg-[#1B1536]/50 border-slate-200 dark:border-[#31275E]'
+                    ? 'bg-disha-purple/10 border-disha-purple'
+                    : 'bg-slate-50 dark:bg-ink-800/50 border-slate-200 dark:border-ink-600'
                 }`}
               >
                 <div className="text-xs font-black uppercase text-slate-900 dark:text-white">

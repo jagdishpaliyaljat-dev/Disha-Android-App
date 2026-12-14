@@ -53,7 +53,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {group.title}
             </h4>
-            <div className="rounded-[20px] border border-slate-200 dark:border-[#31275E] bg-slate-50/60 dark:bg-[#130E26]/60 divide-y divide-slate-200 dark:divide-[#31275E] overflow-hidden">
+            <div className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-slate-50/60 dark:bg-ink-900/60 divide-y divide-slate-200 dark:divide-ink-600 overflow-hidden">
               {group.items.map((item) => (
                 <div
                   key={item.label}

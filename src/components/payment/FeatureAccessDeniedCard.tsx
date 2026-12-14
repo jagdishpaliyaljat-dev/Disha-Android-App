@@ -39,7 +39,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
   };
 
   return (
-    <div className="bg-white dark:bg-[#1B1536] border border-amber-300/60 dark:border-amber-700/40 rounded-3xl p-6 text-center space-y-4 shadow-sm">
+    <div className="bg-white dark:bg-ink-800 border border-amber-300/60 dark:border-amber-700/40 rounded-3xl p-6 text-center space-y-4 shadow-sm">
       <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
         <Lock className="w-6 h-6" />
       </div>
@@ -54,7 +54,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
       {(isDailyLimit || isMonthlyLimit || isBookmarkCap) &&
         activeLimit !== null &&
         activeLimit !== undefined && (
-          <div className="max-w-xs mx-auto p-3 rounded-2xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs space-y-1">
+          <div className="max-w-xs mx-auto p-3 rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs space-y-1">
             <div className="flex justify-between font-bold text-slate-700 dark:text-slate-200">
               <span>{isMonthlyLimit ? "Monthly Usage" : isBookmarkCap ? "Saved Bookmarks" : "Daily Usage"}:</span>
               <span className="font-mono">{activeUsed} / {activeLimit}</span>
@@ -64,7 +64,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
               <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{activeRemaining}</span>
             </div>
             {resetIso && !isBookmarkCap && (
-              <div className="pt-1 border-t border-slate-200 dark:border-[#31275E] text-[11px] text-slate-500 flex items-center justify-center gap-1">
+              <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-[11px] text-slate-500 flex items-center justify-center gap-1">
                 <Clock className="w-3 h-3" />
                 <span>Resets: {new Date(resetIso).toLocaleString()}</span>
               </div>
@@ -76,7 +76,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
         <button
           type="button"
           onClick={handleUpgrade}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 text-white text-xs font-black shadow-md inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 text-white text-xs font-black shadow-md inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
         >
           <Crown className="w-4 h-4 text-amber-200" />
           <span>VIP पास से अनलॉक करें</span>

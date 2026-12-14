@@ -76,10 +76,10 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
   return (
     <div className="space-y-4 max-w-2xl mx-auto pb-14">
       {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#31275E] text-white rounded-3xl p-4 sm:p-5 shadow-xl border border-[#7045D8]/30 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-disha-purple via-disha-purple-deep to-ink-600 text-white rounded-3xl p-4 sm:p-5 shadow-xl border border-disha-purple/30 relative overflow-hidden">
         <div className="relative z-10 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="px-2.5 py-0.5 rounded-md bg-[#7045D8] text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
+            <span className="px-2.5 py-0.5 rounded-md bg-disha-purple text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
               <Sparkles className="w-3 h-3 text-[#FFFFFF] fill-[#FFFFFF]" />
               Disha PYQ • Verified Analysis Report
             </span>
@@ -93,10 +93,10 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                   }
                   generateExamAnalysisPDF(analysis);
                 }}
-                className="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-[#7045D8]/30 text-[11px] font-bold text-[#FFFFFF] flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-disha-purple/30 text-[11px] font-bold text-[#FFFFFF] flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
                 title="Download PDF Report"
               >
-                <Download className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                <Download className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                 <span>Export PDF</span>
               </button>
             </div>
@@ -134,15 +134,15 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
         </div>
 
         {/* Metric 2: Near-Exact Coverage */}
-        <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#31275E] rounded-2xl p-3.5 space-y-1">
-          <span className="text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider block">
+        <div className="bg-disha-purple/5 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-ink-600 rounded-2xl p-3.5 space-y-1">
+          <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
             Near-Exact Coverage
           </span>
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="text-2xl font-black text-slate-900 dark:text-slate-50">
               {coverage.nearExactCoverage}%
             </span>
-            <span className="text-[10px] font-bold text-[#7045D8]/80 dark:text-[#A78BFA]/80">
+            <span className="text-[10px] font-bold text-disha-purple/80 dark:text-disha-purple-light/80">
               ({coverage.exact + coverage.nearExact}/{coverage.total})
             </span>
           </div>
@@ -152,12 +152,12 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
         </div>
 
         {/* Metric 3: Related Question Coverage */}
-        <div className="bg-[#F8FAFC] dark:bg-[#1B1536] border border-[#7045D8]/60 dark:border-[#A78BFA]/40 rounded-2xl p-3.5 space-y-1">
-          <span className="text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider block">
+        <div className="bg-[#F8FAFC] dark:bg-ink-800 border border-disha-purple/60 dark:border-disha-purple-light/40 rounded-2xl p-3.5 space-y-1">
+          <span className="text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider block">
             Related Question Coverage
           </span>
           <div className="flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-2xl font-black text-[#7045D8] dark:text-slate-50">
+            <span className="text-2xl font-black text-disha-purple dark:text-slate-50">
               {coverage.relatedCoverage}%
             </span>
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300">
@@ -171,7 +171,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
       </div>
 
       {/* Primary KPI Breakdown Row */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-3.5 border border-slate-200 dark:border-[#31275E] shadow-xs grid grid-cols-2 sm:grid-cols-6 gap-2 text-center tabular-nums">
+      <div className="bg-white dark:bg-ink-800 rounded-3xl p-3.5 border border-slate-200 dark:border-ink-600 shadow-xs grid grid-cols-2 sm:grid-cols-6 gap-2 text-center tabular-nums">
         <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30">
           <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 block uppercase">
             Exact
@@ -181,8 +181,8 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           </span>
         </div>
 
-        <div className="p-2 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20">
-          <span className="text-[9.5px] font-bold text-[#7045D8] dark:text-[#A78BFA] block uppercase">
+        <div className="p-2 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20">
+          <span className="text-[9.5px] font-bold text-disha-purple dark:text-disha-purple-light block uppercase">
             Near-Exact
           </span>
           <span className="text-base font-black text-slate-900 dark:text-slate-50">
@@ -190,8 +190,8 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           </span>
         </div>
 
-        <div className="p-2 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20">
-          <span className="text-[9.5px] font-bold text-[#5B32BF] dark:text-[#A78BFA] block uppercase">
+        <div className="p-2 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20">
+          <span className="text-[9.5px] font-bold text-disha-purple-deep dark:text-disha-purple-light block uppercase">
             Similar
           </span>
           <span className="text-base font-black text-slate-900 dark:text-slate-50">
@@ -199,16 +199,16 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           </span>
         </div>
 
-        <div className="p-2 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25">
-          <span className="text-[9.5px] font-bold text-[#7045D8] dark:text-[#A78BFA] block uppercase">
+        <div className="p-2 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/25">
+          <span className="text-[9.5px] font-bold text-disha-purple dark:text-disha-purple-light block uppercase">
             Related
           </span>
-          <span className="text-base font-black text-[#7045D8] dark:text-slate-50">
+          <span className="text-base font-black text-disha-purple dark:text-slate-50">
             {coverage.concept}
           </span>
         </div>
 
-        <div className="p-2 rounded-xl bg-slate-100 dark:bg-[#241D48]">
+        <div className="p-2 rounded-xl bg-slate-100 dark:bg-ink-700">
           <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 block uppercase">
             Unmatched
           </span>
@@ -232,7 +232,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
         {coverage.exact + coverage.nearExact + coverage.similar + coverage.concept > 0 && onStartSession && (
           <button
             onClick={handlePracticeMatched}
-            className="flex-1 py-2.5 px-3 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer tabular-nums"
+            className="flex-1 py-2.5 px-3 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer tabular-nums"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
             <span>Practice Matched Questions ({coverage.exact + coverage.nearExact + coverage.similar + coverage.concept})</span>
@@ -241,20 +241,20 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
 
         <button
           onClick={onNewAnalysis}
-          className="py-2.5 px-3 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] text-slate-900 dark:text-slate-50 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
+          className="py-2.5 px-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-slate-900 dark:text-slate-50 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#7045D8]" />
+          <RotateCcw className="w-3.5 h-3.5 text-disha-purple" />
           <span>New Paper</span>
         </button>
       </div>
 
       {/* Tabs: Questions List vs Breakdowns */}
-      <div className="flex border-b border-slate-200 dark:border-[#31275E]">
+      <div className="flex border-b border-slate-200 dark:border-ink-600">
         <button
           onClick={() => setActiveTab("questions")}
           className={`py-2 px-4 text-xs font-black border-b-2 transition-colors cursor-pointer tabular-nums ${
             activeTab === "questions"
-              ? "border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA]"
+              ? "border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -265,7 +265,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           onClick={() => setActiveTab("breakdowns")}
           className={`py-2 px-4 text-xs font-black border-b-2 transition-colors cursor-pointer ${
             activeTab === "breakdowns"
-              ? "border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA]"
+              ? "border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -276,7 +276,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
       {activeTab === "questions" && (
         <div className="space-y-3">
           {/* Category Filter Controls */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl overflow-x-auto scrollbar-none">
             {[
               { id: "all", label: "All Questions" },
               { id: "exact", label: "Exact" },
@@ -291,8 +291,8 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                 onClick={() => setFilterCategory(f.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui shrink-0 cursor-pointer min-h-[36px] ${
                   filterCategory === f.id
-                    ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-white"
+                    ? "bg-disha-purple dark:bg-disha-purple text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-white"
                 }`}
               >
                 {f.label}
@@ -310,13 +310,13 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                 categoryTextColor = "text-emerald-700 dark:text-emerald-400";
                 badgeText = "Exact Match";
               } else if (q.primaryMatchCategory === "near_exact") {
-                categoryTextColor = "text-[#7045D8] dark:text-[#A78BFA]";
+                categoryTextColor = "text-disha-purple dark:text-disha-purple-light";
                 badgeText = "Near-Exact Match";
               } else if (q.primaryMatchCategory === "similar") {
-                categoryTextColor = "text-[#5B32BF] dark:text-[#A78BFA]";
+                categoryTextColor = "text-disha-purple-deep dark:text-disha-purple-light";
                 badgeText = "Similar Question";
               } else if (q.primaryMatchCategory === "concept_related") {
-                categoryTextColor = "text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]";
+                categoryTextColor = "text-disha-purple dark:text-disha-purple dark:text-disha-purple-light";
                 badgeText = "Related Concept";
               }
 
@@ -324,11 +324,11 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                 <div
                   key={q.examQuestionId || idx}
                   onClick={() => onOpenQuestionComparison(q)}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-2xs hover:border-[#7045D8] dark:hover:border-[#A78BFA] hover:shadow-xs transition-ui cursor-pointer group space-y-2.5"
+                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-2xs hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-xs transition-ui cursor-pointer group space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="w-6 h-6 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[11px] tabular-nums flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold text-[11px] tabular-nums flex items-center justify-center shrink-0">
                         Q{q.originalQuestionNumber || idx + 1}
                       </span>
                       <span className={`font-black ${categoryTextColor}`}>
@@ -336,19 +336,19 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                       </span>
                       {q.matchScore > 0 && (
                         <>
-                          <span className="text-slate-300 dark:text-[#31275E]" aria-hidden="true">·</span>
+                          <span className="text-slate-300 dark:text-ink-600" aria-hidden="true">·</span>
                           <span className="text-slate-500 dark:text-slate-400 font-semibold text-[11px] tabular-nums">
                             {q.matchScore}% Score
                           </span>
                         </>
                       )}
-                      <span className="text-slate-300 dark:text-[#31275E]" aria-hidden="true">·</span>
+                      <span className="text-slate-300 dark:text-ink-600" aria-hidden="true">·</span>
                       <span className="text-slate-500 dark:text-slate-400 text-[10.5px] tabular-nums">
                         Page {q.sourcePageNumber}
                       </span>
                       {q.processingStatus === "needs_review" && (
                         <>
-                          <span className="text-slate-300 dark:text-[#31275E]" aria-hidden="true">·</span>
+                          <span className="text-slate-300 dark:text-ink-600" aria-hidden="true">·</span>
                           <span className="text-amber-600 dark:text-amber-400 text-[10.5px] font-bold flex items-center gap-0.5">
                             <AlertTriangle className="w-3 h-3" />
                             Needs Review
@@ -357,7 +357,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] group-hover:translate-x-0.5 transition-transform shrink-0">
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light group-hover:translate-x-0.5 transition-transform shrink-0">
                       <span>Side-by-side</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </div>
@@ -368,10 +368,10 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                   </p>
 
                   {q.bestMatchQuestion && (
-                    <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                      <BookOpen className="w-3.5 h-3.5 text-[#7045D8] shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                      <BookOpen className="w-3.5 h-3.5 text-disha-purple shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
-                        <span className="font-bold text-[#7045D8] dark:text-slate-50 mr-1">
+                        <span className="font-bold text-disha-purple dark:text-slate-50 mr-1">
                           Question Bank Match:
                         </span>
                         <span className="italic line-clamp-1">
@@ -391,8 +391,8 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
         <div className="space-y-4">
           {/* Chapter / Subject Breakdown Table */}
           {analysis.chapterBreakdown && Object.keys(analysis.chapterBreakdown).length > 0 ? (
-            <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
-              <h3 className="text-xs font-black uppercase text-[#7045D8] dark:text-[#A78BFA] tracking-wider">
+            <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
+              <h3 className="text-xs font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
                 Chapter-Wise Coverage Breakdown
               </h3>
 
@@ -400,7 +400,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                 {Object.entries(analysis.chapterBreakdown).map(([chId, stats]) => (
                   <div
                     key={chId}
-                    className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-between"
+                    className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-between"
                   >
                     <div>
                       <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50">
@@ -412,7 +412,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                     </div>
 
                     <div className="text-right">
-                      <span className="text-xs font-black tabular-nums text-[#7045D8] dark:text-[#A78BFA]">
+                      <span className="text-xs font-black tabular-nums text-disha-purple dark:text-disha-purple-light">
                         {stats.total} Questions
                       </span>
                     </div>
@@ -421,7 +421,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="py-8 text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E]">
+            <div className="py-8 text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600">
               <p className="text-xs font-medium">Chapter breakdown will appear when questions are mapped to syllabus.</p>
             </div>
           )}

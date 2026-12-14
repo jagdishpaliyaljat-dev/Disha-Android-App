@@ -93,7 +93,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("reconcile")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-disha-purple text-white text-xs font-bold rounded-xl hover:bg-disha-purple transition-ui cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Batch Reconciliation</span>
@@ -103,7 +103,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
 
       {/* KPI Status Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Successful Payments</span>
             <span className="p-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-lg">
@@ -116,7 +116,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">100% verified & activated</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Failed Payments</span>
             <span className="p-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-500 rounded-lg">
@@ -129,7 +129,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">Bank or UPI dropoffs</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Pending Verification</span>
             <span className="p-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-500 rounded-lg">
@@ -142,14 +142,14 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-slate-500 mt-1">Awaiting bank settlement</div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1">
             <span>Abandoned Checkouts</span>
-            <span className="p-1.5 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] rounded-lg">
+            <span className="p-1.5 bg-purple-50 dark:bg-purple-950/40 text-disha-purple rounded-lg">
               <TrendingDown className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-2xl font-black text-[#7045D8]">
+          <div className="text-2xl font-black text-disha-purple">
             {abandonedCount}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Drop-off recovery candidates</div>
@@ -176,15 +176,15 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
             {duplicateOrders.map((dup, idx) => (
               <div
                 key={idx}
-                className="p-3 bg-white dark:bg-[#1B1536] rounded-xl border border-rose-100 dark:border-rose-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="p-3 bg-white dark:bg-ink-800 rounded-xl border border-rose-100 dark:border-rose-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div>
                   <div className="font-bold text-slate-900 dark:text-white">
                     {dup.userEmail || dup.userId} — ₹{dup.amount}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Order A: <span className="font-mono text-[#7045D8]">{dup.orderId1}</span> | Order B:{" "}
-                    <span className="font-mono text-[#7045D8]">{dup.orderId2}</span> ({dup.timeDiffMinutes} min apart)
+                    Order A: <span className="font-mono text-disha-purple">{dup.orderId1}</span> | Order B:{" "}
+                    <span className="font-mono text-disha-purple">{dup.orderId2}</span> ({dup.timeDiffMinutes} min apart)
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -216,28 +216,28 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
       {/* Webhook Delivery Health & Instant Order Verification Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Webhook Delivery Health */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-emerald-500" />
             Cashfree Webhook Delivery Status
           </h3>
 
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+            <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Total Webhooks</div>
               <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                 {webhookHealth.totalReceived}
               </div>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+            <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Delivered</div>
               <div className="text-lg font-black text-emerald-600 mt-0.5">
                 {webhookHealth.successfulDelivery}
               </div>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+            <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
               <div className="text-[10px] text-slate-400 font-semibold uppercase">Success Rate</div>
-              <div className="text-lg font-black text-[#7045D8] mt-0.5">
+              <div className="text-lg font-black text-disha-purple mt-0.5">
                 {webhookHealth.successRate}%
               </div>
             </div>
@@ -252,9 +252,9 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         </div>
 
         {/* Instant Order Verification */}
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#7045D8]" />
+            <Search className="w-4 h-4 text-disha-purple" />
             Instant Cashfree Order Lookup & Verification
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -267,12 +267,12 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
               placeholder="e.g. ord_20261129_abc123"
               value={verifyOrderId}
               onChange={(e) => setVerifyOrderId(e.target.value)}
-              className="flex-1 px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-[#7045D8]"
+              className="flex-1 px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-disha-purple"
             />
             <button
               onClick={handleVerifyOrder}
               disabled={isVerifying || !verifyOrderId.trim()}
-              className="px-4 py-2 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-2 bg-disha-purple text-white text-xs font-bold rounded-xl hover:bg-disha-purple transition-ui cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
             >
               {isVerifying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
               <span>Verify Now</span>
@@ -282,11 +282,11 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
       </div>
 
       {/* Gateway Transaction Logs Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#7045D8]" />
+              <Clock className="w-4 h-4 text-disha-purple" />
               Gateway Transaction Ledger & Verification Logs
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -300,7 +300,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
               placeholder="Search by Order ID, UTR, Email..."
               value={searchLog}
               onChange={(e) => setSearchLog(e.target.value)}
-              className="px-3 py-1.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs text-slate-900 dark:text-white outline-none w-60"
+              className="px-3 py-1.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs text-slate-900 dark:text-white outline-none w-60"
             />
           </div>
         </div>
@@ -308,7 +308,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-ink-600 text-slate-400 font-semibold">
                 <th className="pb-3">Order ID</th>
                 <th className="pb-3">Customer</th>
                 <th className="pb-3 text-center">Amount</th>
@@ -318,10 +318,10 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
                 <th className="pb-3 text-right">Created At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-600">
               {filteredLogs.slice(0, 25).map((log) => (
-                <tr key={log.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
-                  <td className="py-3 font-mono font-bold text-[#7045D8]">
+                <tr key={log.order_id} className="hover:bg-slate-50/50 dark:hover:bg-ink-700/50">
+                  <td className="py-3 font-mono font-bold text-disha-purple">
                     {log.order_id}
                   </td>
                   <td className="py-3 text-slate-800 dark:text-slate-200">

@@ -813,24 +813,24 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           className="relative w-full h-full bg-white dark:bg-[#0D091F] text-slate-900 dark:text-white flex flex-col select-none overflow-hidden transition-colors"
         >
           {/* Ambient Background Glow */}
-          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-72 bg-gradient-to-b from-[#7045D8]/20 to-transparent dark:from-[#7045D8]/30 rounded-full blur-[90px] pointer-events-none" />
+          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-72 bg-gradient-to-b from-disha-purple/20 to-transparent dark:from-disha-purple/30 rounded-full blur-[90px] pointer-events-none" />
           <div className="absolute top-1/3 -right-24 w-60 h-60 bg-amber-400/15 dark:bg-amber-500/10 rounded-full blur-[80px] pointer-events-none" />
 
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 1. TOP APP BAR */}
-          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200/80 dark:border-[#31275E] z-20 shrink-0 bg-white/90 dark:bg-[#130E26]/90 backdrop-blur-md">
+          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200/80 dark:border-ink-600 z-20 shrink-0 bg-white/90 dark:bg-ink-900/90 backdrop-blur-md">
             <button
               onClick={handleDismiss}
               disabled={isBusy}
-              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-[#241D48] dark:hover:bg-[#31275E] dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer disabled:opacity-40"
+              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-ink-700 dark:hover:bg-ink-600 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer disabled:opacity-40"
               aria-label="Close"
             >
               <X size={18} />
             </button>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/20 dark:border-[#A78BFA]/25">
-              <Crown className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
-              <span className="text-xs font-extrabold tracking-wide text-[#7045D8] dark:text-[#A78BFA]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25">
+              <Crown className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+              <span className="text-xs font-extrabold tracking-wide text-disha-purple dark:text-disha-purple-light">
                 Disha VIP Pass
               </span>
             </div>
@@ -852,7 +852,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 custom-scrollbar z-10">
             {/* Hero Value Headline */}
             <div className="text-center space-y-1.5 pt-0.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20">
                 <Sparkles size={12} />
                 <span>RPSC • RSMSSB • CET 2026-27</span>
               </div>
@@ -876,9 +876,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 return (
                   <div
                     key={idx}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E]"
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Icon size={16} />
                     </div>
                     <div className="min-w-0">
@@ -952,8 +952,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         isBestValue ? "disha-shine-sweep" : ""
                       } ${
                         isSelected
-                          ? "bg-[#7045D8]/[0.06] dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA] shadow-sm ring-1 ring-[#7045D8]/40 dark:ring-[#A78BFA]/40"
-                          : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50"
+                          ? "bg-disha-purple/[0.06] dark:bg-disha-purple/20 border-disha-purple dark:border-disha-purple-light shadow-sm ring-1 ring-disha-purple/40 dark:ring-disha-purple-light/40"
+                          : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -963,7 +963,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           transition={{ duration: 0.22 }}
                           className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors shrink-0 ${
                             isSelected
-                              ? "bg-[#7045D8] text-white"
+                              ? "bg-disha-purple text-white"
                               : "border-2 border-slate-300 dark:border-slate-600 bg-transparent"
                           }`}
                         >
@@ -981,7 +981,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                 className={`px-2 py-0.5 rounded-md text-[11px] font-bold tracking-tight ${
                                   isBestValue
                                     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                                    : "bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/15 dark:text-[#A78BFA]"
+                                    : "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light"
                                 }`}
                               >
                                 {badgeLabel}
@@ -1076,7 +1076,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 className={`p-3 rounded-[20px] text-xs font-medium flex items-center gap-2 ${
                   error
                     ? "bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300"
-                    : "bg-purple-50 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/30 text-purple-900 dark:text-purple-100"
+                    : "bg-purple-50 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/30 text-purple-900 dark:text-purple-100"
                 }`}
               >
                 {isBusy ? (
@@ -1091,19 +1091,19 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             )}
 
             {/* Trust Points */}
-            <div className="flex items-center justify-around py-2 px-1 text-xs text-slate-500 dark:text-slate-400 font-medium border-t border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-around py-2 px-1 text-xs text-slate-500 dark:text-slate-400 font-medium border-t border-slate-100 dark:border-ink-600">
               <span className="flex items-center gap-1">
                 <ShieldCheck size={14} className="text-emerald-500" />
                 <span>100% Secure</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <Zap size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                <Zap size={14} className="text-disha-purple dark:text-disha-purple-light" />
                 <span>Instant Activation</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <Lock size={13} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                <Lock size={13} className="text-disha-purple dark:text-disha-purple-light" />
                 <span>Cashfree Official</span>
               </span>
             </div>
@@ -1112,7 +1112,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 3. FIXED BOTTOM STICKY CTA BAR (Testbook / PW Style)          */}
           {/* ───────────────────────────────────────────────────────────── */}
-          <footer className="relative px-4 sm:px-6 pt-3 pb-5 border-t border-slate-100 dark:border-white/5 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md z-20 shrink-0 space-y-2.5">
+          <footer className="relative px-4 sm:px-6 pt-3 pb-5 border-t border-slate-100 dark:border-white/5 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md z-20 shrink-0 space-y-2.5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={
@@ -1129,9 +1129,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               >
                 {status === "verifying" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-black text-sm">
-                        <Loader2 className="w-5 h-5 animate-spin text-[#7045D8] dark:text-amber-400" />
+                        <Loader2 className="w-5 h-5 animate-spin text-disha-purple dark:text-amber-400" />
                         <span>Verifying payment...</span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-purple-200/80">
@@ -1158,7 +1158,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   </div>
                 ) : status === "ready_to_pay" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-purple-400/40 backdrop-blur-md text-center space-y-2 shadow-md">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-disha-purple/20 border border-purple-200 dark:border-purple-400/40 backdrop-blur-md text-center space-y-2 shadow-md">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
                         <span>Checkout Window Opened</span>
@@ -1302,7 +1302,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       data-testid="premium-unlock-cta"
                       onClick={handlePrimaryAction}
                       disabled={isBusy || isAlreadyActiveAndLocked}
-                      className="w-full min-h-[52px] py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-ui shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-[#A78BFA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full min-h-[52px] py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm sm:text-base tracking-wide transition-ui shadow-[0_6px_20px_rgba(112,69,216,0.35)] border border-disha-purple-light/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isBusy ? (
                         <>
@@ -1372,7 +1372,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-[#7045D8]/40 backdrop-blur-xl z-30 p-6 flex flex-col justify-between"
+              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-xl z-30 p-6 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -1400,7 +1400,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="flex items-center gap-2 bg-purple-50 dark:bg-[#7045D8]/20 border border-purple-200 dark:border-[#7045D8]/40 px-3 py-1.5 rounded-xl mb-1">
+                  <div className="flex items-center gap-2 bg-purple-50 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 px-3 py-1.5 rounded-xl mb-1">
                     <span className="text-xs font-mono text-slate-800 dark:text-white/90">
                       {gateway?.upi?.upiId}
                     </span>
@@ -1430,14 +1430,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   value={utr}
                   onChange={(e) => setUtr(e.target.value)}
                   placeholder="12-digit UTR / Transaction ID"
-                  className="w-full px-4 py-3 rounded-xl text-xs font-mono font-bold border border-purple-200 dark:border-[#7045D8]/40 bg-slate-50 dark:bg-[#16102D] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-amber-500 transition-colors"
+                  className="w-full px-4 py-3 rounded-xl text-xs font-mono font-bold border border-purple-200 dark:border-disha-purple/40 bg-slate-50 dark:bg-[#16102D] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-amber-500 transition-colors"
                 />
                 <button
                   type="button"
                   data-testid="premium-submit-utr-btn"
                   onClick={handleSubmitUtr}
                   disabled={isBusy || utr.trim().length < 6}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-amber-500 hover:brightness-110 text-white font-extrabold text-xs tracking-wide transition-ui cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 hover:brightness-110 text-white font-extrabold text-xs tracking-wide transition-ui cursor-pointer disabled:opacity-50"
                 >
                   Submit UTR
                 </button>
@@ -1456,7 +1456,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-[#7045D8]/40 backdrop-blur-xl z-30 p-6 flex flex-col"
+              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-xl z-30 p-6 flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tracking-wide uppercase">
@@ -1509,7 +1509,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               <button
                 type="button"
                 onClick={() => setLegalModal("none")}
-                className="w-full py-3 mt-4 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-200 text-purple-900 dark:bg-[#7045D8]/20 dark:hover:bg-[#7045D8]/30 dark:border-[#7045D8]/40 dark:text-white font-bold text-xs cursor-pointer transition-colors"
+                className="w-full py-3 mt-4 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-200 text-purple-900 dark:bg-disha-purple/20 dark:hover:bg-disha-purple/30 dark:border-disha-purple/40 dark:text-white font-bold text-xs cursor-pointer transition-colors"
               >
                 Close
               </button>
@@ -1538,7 +1538,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   scale: { duration: 0.35, ease: "easeOut" },
                   opacity: { duration: 0.35, ease: "easeOut" },
                 }}
-                className="w-14 h-14 rounded-full border-[3px] border-purple-300 dark:border-purple-400/25 border-t-[#7045D8] dark:border-t-amber-400 shadow-[0_0_30px_rgba(112,69,216,0.3)] dark:shadow-[0_0_30px_rgba(112,69,216,0.5)]"
+                className="w-14 h-14 rounded-full border-[3px] border-purple-300 dark:border-purple-400/25 border-t-disha-purple dark:border-t-amber-400 shadow-[0_0_30px_rgba(112,69,216,0.3)] dark:shadow-[0_0_30px_rgba(112,69,216,0.5)]"
               />
               <div className="text-center space-y-1.5 px-8">
                 <p className="text-slate-900 dark:text-white font-black text-sm tracking-wide">

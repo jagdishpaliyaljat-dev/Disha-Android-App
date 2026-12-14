@@ -156,9 +156,9 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
   return (
     <div className="space-y-6">
       {/* 1. EDUCATIONAL INTEGRITY SHIELD BANNER */}
-      <div className="p-4 rounded-3xl bg-[#7045D8]/10 border border-[#7045D8]/20 text-[#4C1D95] dark:text-[#DDD6FE]">
+      <div className="p-4 rounded-3xl bg-disha-purple/10 border border-disha-purple/20 text-[#4C1D95] dark:text-[#DDD6FE]">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-[20px] bg-[#7045D8] text-white shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-[20px] bg-disha-purple text-white shrink-0 mt-0.5">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="space-y-1">
@@ -176,11 +176,11 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
       </div>
 
       {/* 2. SCREEN-WISE PLACEMENT TABLE */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#7045D8]" />
+              <Layers className="w-4 h-4 text-disha-purple" />
               स्क्रीन-वाइज विज्ञापन विन्यास (Screen-wise Placement Matrix)
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -243,7 +243,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                         disabled={readOnly || !placement.enabled}
                         value={placement.priority || (s.id === 'home' || s.id === 'test_result' ? 'HIGH' : 'MEDIUM')}
                         onChange={(e) => handleFieldChange(s.id, 'priority', e.target.value as PlacementPriority)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                       >
                         <option value="HIGH">HIGH</option>
                         <option value="MEDIUM">MEDIUM</option>
@@ -298,7 +298,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                           onClick={() => handleScreenToggle(s.id, 'interstitial')}
                           className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-ui cursor-pointer disabled:cursor-not-allowed ${
                             placement.interstitial
-                              ? 'bg-[#7045D8] text-white shadow-xs'
+                              ? 'bg-disha-purple text-white shadow-xs'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                           }`}
                           title="Toggle Interstitial Ad"
@@ -314,7 +314,7 @@ export const AdMobScreenPlacementsTab: React.FC<AdMobScreenPlacementsTabProps> =
                         disabled={readOnly || !placement.enabled}
                         value={placement.fallbackBehavior || 'house_vip'}
                         onChange={(e) => handleFieldChange(s.id, 'fallbackBehavior', e.target.value)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                        className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                       >
                         <option value="house_vip">VIP House Ad</option>
                         <option value="collapse">Collapse Space</option>

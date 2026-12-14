@@ -76,13 +76,13 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
       {/* CONTROLS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* 1. Min Interstitial Interval */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#7045D8]" />
+              <Clock className="w-4 h-4 text-disha-purple" />
               इंटरस्टीशियल न्यूनतम अंतराल (Cooldown)
             </span>
-            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]">
+            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-disha-purple/10 text-disha-purple-deep dark:text-[#C4B5FD]">
               {freq.minInterstitialIntervalSeconds} सेकंड ({Math.round(freq.minInterstitialIntervalSeconds / 60)} मिनट)
             </span>
           </div>
@@ -106,7 +106,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         </div>
 
         {/* 2. Quizzes Per Interstitial */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Repeat className="w-4 h-4 text-purple-500" />
@@ -126,7 +126,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
                 onClick={() => handleUpdate('quizzesPerInterstitial', num)}
                 className={`py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
                   freq.quizzesPerInterstitial === num
-                    ? 'bg-[#7045D8] text-white shadow-xs'
+                    ? 'bg-disha-purple text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -137,7 +137,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         </div>
 
         {/* 3. Daily Interstitial Cap */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Sliders className="w-4 h-4 text-emerald-500" />
@@ -167,7 +167,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         </div>
 
         {/* 4. Session Interstitial Cap */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-amber-500" />
@@ -197,13 +197,13 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         </div>
 
         {/* 5. App Open Cooldown */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#7045D8]" />
+              <Clock className="w-4 h-4 text-disha-purple" />
               ऐप ओपन Ad कूलडाउन (App Open Cooldown)
             </span>
-            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-[#7045D8]/10 text-[#5B32BF] dark:text-[#C4B5FD]">
+            <span className="px-2.5 py-1 text-xs font-black rounded-lg bg-disha-purple/10 text-disha-purple-deep dark:text-[#C4B5FD]">
               {freq.appOpenCooldownHours} घंटे
             </span>
           </div>
@@ -227,7 +227,7 @@ export const AdMobFrequencyLimitsTab: React.FC<AdMobFrequencyLimitsTabProps> = (
         </div>
 
         {/* 6. Cooldown Between Any Ads */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-rose-500" />

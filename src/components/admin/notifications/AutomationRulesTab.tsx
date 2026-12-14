@@ -111,8 +111,8 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-black shrink-0 flex items-center gap-1.5 cursor-pointer ${
                 activeGroup === g.id
-                  ? 'bg-[#7045D8] text-white'
-                  : 'bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300'
+                  ? 'bg-disha-purple text-white'
+                  : 'bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -132,15 +132,15 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
               key={rule.ruleKey}
               className={`p-4 rounded-3xl border transition-ui space-y-3 ${
                 rule.isEnabled
-                  ? 'bg-white dark:bg-[#1B1536] border-emerald-500/30 shadow-xs'
-                  : 'bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E] opacity-75'
+                  ? 'bg-white dark:bg-ink-800 border-emerald-500/30 shadow-xs'
+                  : 'bg-slate-50 dark:bg-ink-800/40 border-slate-200 dark:border-ink-600 opacity-75'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-xs font-black text-slate-900 dark:text-white">{rule.name}</h4>
-                    <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-[#7045D8]/10 text-[#7045D8] uppercase">
+                    <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-disha-purple/10 text-disha-purple uppercase">
                       {rule.priority}
                     </span>
                   </div>
@@ -163,7 +163,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 dark:border-[#31275E]">
+              <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 dark:border-ink-600">
                 <span className="text-slate-500 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   {rule.scheduleTime ? `Time: ${rule.scheduleTime} IST` : 'Event-Triggered'}
@@ -174,7 +174,7 @@ export const AutomationRulesTab: React.FC<AutomationRulesTabProps> = ({
                     disabled={readOnly}
                     value={rule.cooldownHours}
                     onChange={(e) => handleCooldownChange(rule, Number(e.target.value))}
-                    className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 font-bold"
+                    className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 font-bold"
                   >
                     <option value={0}>0h (Immediate)</option>
                     <option value={12}>12h</option>

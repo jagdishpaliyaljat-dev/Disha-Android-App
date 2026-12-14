@@ -158,7 +158,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
   return (
     <div className="space-y-6">
       {/* Search Header */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <h2 className="text-base font-bold text-slate-800 dark:text-white mb-1">
           छात्र प्लान असाइनमेंट व मैनुअल ग्रांट (Student Plan Assignment & Control)
         </h2>
@@ -216,7 +216,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
           return (
             <div
               key={student.userId}
-              className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3.5">
                 <div
@@ -309,7 +309,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
       {/* Action Modals */}
       {activeActionModal && selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-slate-800 dark:text-white">
               {activeActionModal === "grant" && `VIP प्लान असाइन करें: ${selectedStudent.displayName}`}
               {activeActionModal === "extend" && `वैधता बढ़ाएं: ${selectedStudent.displayName}`}
@@ -330,7 +330,7 @@ export const StudentPlanAssignmentTab: React.FC<StudentPlanAssignmentTabProps> =
                       const p = plans.find((x) => x.id === e.target.value);
                       if (p?.durationDays) setGrantDays(p.durationDays);
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold"
                   >
                     {plans
                       .filter((p) => p.type !== "free")

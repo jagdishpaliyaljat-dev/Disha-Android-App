@@ -354,7 +354,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             delay: 0.1,
           }}
           onClick={(e) => e.stopPropagation()}
-          className="relative z-20 w-full max-w-md bg-white dark:bg-[#1B1536] rounded-[32px] p-6 sm:p-8 border border-amber-400/40 shadow-2xl shadow-amber-500/20 text-center overflow-hidden"
+          className="relative z-20 w-full max-w-md bg-white dark:bg-ink-800 rounded-[32px] p-6 sm:p-8 border border-amber-400/40 shadow-2xl shadow-amber-500/20 text-center overflow-hidden"
         >
           {/* Subtle Rotating Sunburst Behind Trophy */}
           <motion.div
@@ -483,7 +483,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Correct
               </span>
-              <span className="text-xl sm:text-2xl font-black text-[#7045D8] dark:text-[#A78BFA] font-mono">
+              <span className="text-xl sm:text-2xl font-black text-disha-purple dark:text-disha-purple-light font-mono">
                 {totalQuestions} / {totalQuestions}
               </span>
             </div>

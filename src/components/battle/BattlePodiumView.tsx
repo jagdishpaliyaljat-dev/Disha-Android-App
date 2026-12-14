@@ -96,9 +96,9 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   const third = rankedPlayers[2];
 
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
+    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white pt-7 pb-6 px-4 text-center shadow-lg shadow-[#7045D8]/25 relative overflow-hidden rounded-b-[28px]">
+      <div className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-ink-800 text-white pt-7 pb-6 px-4 text-center shadow-lg shadow-disha-purple/25 relative overflow-hidden rounded-b-[28px]">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-56 h-56 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
         <div className="absolute -bottom-16 -right-8 w-44 h-44 bg-white/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
@@ -126,7 +126,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           variants={fadeUp}
           initial="hidden"
           animate="show"
-          className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 dark:border-[#31275E]"
+          className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 dark:border-ink-600"
         >
           <div className="flex items-end justify-center gap-2 pt-8 pb-1">
             {/* 2nd Place */}
@@ -134,11 +134,11 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               <div className="flex flex-col items-center flex-1 max-w-[100px]">
                 <div className="relative mb-1">
                   <BattleAvatar avatar={second.avatar} name={second.name} size="lg" />
-                  <span className="absolute -top-1 -right-1 bg-stone-300 text-slate-800 text-[11px] font-extrabold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow">
+                  <span className="absolute -top-1 -right-1 bg-slate-300 text-slate-800 text-[11px] font-extrabold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow">
                     2
                   </span>
                 </div>
-                <span className="text-xs font-extrabold text-slate-800 dark:text-stone-100 truncate w-full text-center">
+                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate w-full text-center">
                   {second.name}
                 </span>
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
@@ -149,7 +149,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   animate={{ scaleY: 1 }}
                   transition={{ delay: 0.25, type: "spring", stiffness: 180, damping: 22 }}
                   style={{ transformOrigin: "bottom" }}
-                  className="w-full bg-gradient-to-t from-stone-400 to-stone-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner origin-bottom"
+                  className="w-full bg-gradient-to-t from-slate-400 to-slate-200 h-20 rounded-t-2xl mt-2 flex flex-col items-center justify-center border-t-2 border-white shadow-inner origin-bottom"
                 >
                   <Medal className="w-6 h-6 text-slate-500" aria-hidden="true" />
                   <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
@@ -180,7 +180,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate w-full text-center mt-1">
                   {first.name}
                 </span>
-                <span className="text-xs font-black text-[#7045D8] dark:text-amber-400">
+                <span className="text-xs font-black text-disha-purple dark:text-amber-400">
                   {first.score} pts
                 </span>
                 <motion.div
@@ -207,7 +207,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                     3
                   </span>
                 </div>
-                <span className="text-xs font-extrabold text-slate-800 dark:text-stone-100 truncate w-full text-center">
+                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate w-full text-center">
                   {third.name}
                 </span>
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
@@ -243,18 +243,18 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-[#1B1536] dark:via-[#241D48] dark:to-[#1B1536] rounded-3xl p-4 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-xs"
+              className="bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-ink-800 dark:via-ink-700 dark:to-ink-800 rounded-3xl p-4 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-xs"
             >
               <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2.5 flex items-center justify-between">
                 <span>Your Performance Card</span>
-                <span className="text-xs font-extrabold text-[#7045D8] dark:text-amber-300 bg-amber-200/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-extrabold text-disha-purple dark:text-amber-300 bg-amber-200/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
                   Rank #{myRank} / {rankedPlayers.length}
                 </span>
               </h3>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-white dark:bg-[#1B1536] p-2.5 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
-                  <span className="block text-base sm:text-lg font-black text-[#7045D8] dark:text-amber-400">
+                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
+                  <span className="block text-base sm:text-lg font-black text-disha-purple dark:text-amber-400">
                     {myPlayer?.score || 0}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
@@ -262,7 +262,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </span>
                 </div>
 
-                <div className="bg-white dark:bg-[#1B1536] p-2.5 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
                   <span className="block text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400">
                     {myPlayer?.correctCount || 0}/{totalQuestions}
                   </span>
@@ -271,7 +271,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </span>
                 </div>
 
-                <div className="bg-white dark:bg-[#1B1536] p-2.5 rounded-2xl border border-slate-200 dark:border-[#31275E] shadow-xs">
+                <div className="bg-white dark:bg-ink-800 p-2.5 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs">
                   <span className="block text-base sm:text-lg font-black text-orange-600 dark:text-orange-400">
                     🔥 {myPlayer?.streak || 0}
                   </span>
@@ -285,7 +285,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         })()}
 
         {/* Detailed Leaderboard Table */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-[#31275E]">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-ink-600">
           <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
             Complete Scorecard ({rankedPlayers.length} Players)
           </h3>
@@ -305,8 +305,8 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   transition={{ duration: 0.28, delay: Math.min(idx, 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   className={`flex items-center justify-between p-3 rounded-2xl border ${
                     isMe
-                      ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/60 dark:border-[#A78BFA]/60 ring-1 ring-[#7045D8]/40 shadow-xs"
-                      : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"
+                      ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/60 dark:border-disha-purple-light/60 ring-1 ring-disha-purple/40 shadow-xs"
+                      : "bg-slate-50 dark:bg-ink-700 border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -320,7 +320,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                           {player.name}
                         </span>
                         {isMe && (
-                          <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-[#7045D8] text-white">
+                          <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-disha-purple text-white">
                             You
                           </span>
                         )}
@@ -341,7 +341,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-base font-black text-[#7045D8] dark:text-amber-400">
+                    <span className="text-base font-black text-disha-purple dark:text-amber-400">
                       {player.score}
                     </span>
                     <span className="block text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase">
@@ -366,7 +366,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
             whileTap={{ scale: 0.97 }}
             transition={pressSpring}
             onClick={onRematch}
-            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white font-extrabold text-sm shadow-lg shadow-[#7045D8]/30 border border-[#A78BFA]/50 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 cursor-pointer"
+            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white font-extrabold text-sm shadow-lg shadow-disha-purple/30 border border-disha-purple-light/50 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Play Rematch</span>
@@ -388,7 +388,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
             whileTap={{ scale: 0.97 }}
             transition={pressSpring}
             onClick={onExit}
-            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-50 font-bold text-sm border border-slate-300 dark:border-[#31275E] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-50 font-bold text-sm border border-slate-300 dark:border-ink-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Return to Home</span>

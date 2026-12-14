@@ -263,15 +263,15 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
             }}
             disabled={isLoading}
             aria-label="Reload plans from cloud"
-            className="h-9 w-9 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+            className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
           >
-            <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
           </button>
 
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
+            className="h-9 px-3.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-ui active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Plan</span>
@@ -280,7 +280,7 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
       </div>
 
       {/* Responsive Navigation: 4x2 grid on mobile, 8-col single row on desktop */}
-      <div className="grid grid-cols-4 lg:grid-cols-8 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+      <div className="grid grid-cols-4 lg:grid-cols-8 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -294,8 +294,8 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
               }}
               className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] font-bold transition-ui cursor-pointer ${
                 isActive
-                  ? "bg-[#7045D8] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                  ? "bg-disha-purple text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />

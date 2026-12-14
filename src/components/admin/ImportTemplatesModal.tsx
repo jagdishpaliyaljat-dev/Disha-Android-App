@@ -94,7 +94,7 @@ export const ImportTemplatesModal: React.FC<ImportTemplatesModalProps> = ({ isOp
                 <button
                   type="button"
                   aria-label={copied === type ? "Copied" : `Copy ${type} ${activeTab} template`}
-                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg admin-elevated admin-border border flex items-center justify-center admin-text-2 hover:text-[#7045D8] dark:hover:text-[#A78BFA] cursor-pointer admin-focus transition-colors"
+                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg admin-elevated admin-border border flex items-center justify-center admin-text-2 hover:text-disha-purple dark:hover:text-disha-purple-light cursor-pointer admin-focus transition-colors"
                   onClick={() =>
                     copyToClipboard(data[activeTab.toLowerCase() as keyof typeof data], type)
                   }

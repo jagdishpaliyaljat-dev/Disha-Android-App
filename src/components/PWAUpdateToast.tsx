@@ -27,18 +27,18 @@ const PWAUpdateToastInner: React.FC = () => {
   if (!needRefresh || !import.meta.env.PROD) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-slate-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-[#7045D8]/30 flex items-center gap-3 sm:gap-4 animate-bounce-in">
-      <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/20 text-[#A78BFA] flex items-center justify-center shrink-0">
+    <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-slate-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-disha-purple/30 flex items-center gap-3 sm:gap-4 animate-bounce-in">
+      <div className="w-10 h-10 rounded-2xl bg-disha-purple/20 text-disha-purple-light flex items-center justify-center shrink-0">
         <Sparkles className="w-5 h-5" />
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-xs font-black uppercase tracking-wider text-[#A78BFA]">Update Available</h4>
+        <h4 className="text-xs font-black uppercase tracking-wider text-disha-purple-light">Update Available</h4>
         <p className="text-xs text-slate-300 mt-0.5 truncate">A new version of Disha PYQ is ready.</p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => updateServiceWorker(true)}
-          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-[#7045D8]/25 flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
+          className="px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-disha-purple/25 flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reload</span>

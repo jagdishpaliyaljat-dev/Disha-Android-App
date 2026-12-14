@@ -93,7 +93,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
     <div className="space-y-6">
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Wallet className="w-4 h-4 text-emerald-500" />
             <span>कुल राजस्व (Total Revenue)</span>
@@ -104,7 +104,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
           <p className="text-[11px] text-slate-400 mt-1">सफल भुगतान से अर्जित कुल राशि</p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Crown className="w-4 h-4 text-amber-500" />
             <span>सक्रिय VIP सदस्य (Subscribers)</span>
@@ -115,18 +115,18 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
           <p className="text-[11px] text-slate-400 mt-1">वर्तमान सक्रिय VIP पास धारक</p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
-            <Users className="w-4 h-4 text-[#7045D8]" />
+            <Users className="w-4 h-4 text-disha-purple" />
             <span>मुफ़्त छात्र (Free Students)</span>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#7045D8]">
+          <div className="text-2xl sm:text-3xl font-black text-disha-purple">
             {metrics?.freeUsers ?? 0}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">मुफ़्त प्लान का उपयोग कर रहे छात्र</p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <TrendingUp className="w-4 h-4 text-violet-500" />
             <span>मासिक अनुमानित (MRR)</span>
@@ -146,7 +146,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
       )}
 
       {/* Plan Breakdown Grid */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4">
           प्लान-वाइज़ ग्राहक व राजस्व विभाजन (Plan Revenue Breakdown)
         </h3>
@@ -176,7 +176,7 @@ export const SubscriptionAnalyticsTab: React.FC<SubscriptionAnalyticsTabProps> =
       </div>
 
       {/* Reconcile Order Tool & Transactions List */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-white">

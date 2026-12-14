@@ -100,9 +100,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
+    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
       {/* 1. TOP BRAND HUD: Minimal Royal Glass Header */}
-      <div className="relative bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-[#1B1536] text-white px-3.5 sm:px-5 pt-3 pb-3 shadow-lg shadow-[#7045D8]/25 border-b border-white/15 rounded-b-[26px] shrink-0 select-none overflow-hidden">
+      <div className="relative bg-gradient-to-r from-disha-purple-deep via-disha-purple to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-ink-800 text-white px-3.5 sm:px-5 pt-3 pb-3 shadow-lg shadow-disha-purple/25 border-b border-white/15 rounded-b-[26px] shrink-0 select-none overflow-hidden">
         {/* Soft brand glow accents */}
         <div className="absolute -top-10 -right-6 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none" aria-hidden="true" />
         <div className="absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-amber-300/15 blur-2xl pointer-events-none" aria-hidden="true" />
@@ -182,7 +182,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   <BattleAvatar avatar={player.avatar} name={player.name} size="sm" />
                   {player.lastAnswer?.questionIndex === questionIndex && (
                     <span
-                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-stone-900 ring-1 ring-emerald-300 shadow-xs animate-pulse"
+                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-slate-900 ring-1 ring-emerald-300 shadow-xs animate-pulse"
                       title="Answer locked"
                     />
                   )}
@@ -220,7 +220,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
         {/* Sleek Gradient Progress Bar */}
         <div className="relative z-10 w-full bg-black/25 dark:bg-black/40 h-1.5 rounded-full mt-2.5 overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-amber-400 via-[#A78BFA] to-white rounded-full shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+            className="h-full bg-gradient-to-r from-amber-400 via-disha-purple-light to-white rounded-full shadow-[0_0_10px_rgba(245,158,11,0.5)]"
             initial={{ width: "0%" }}
             animate={{ width: `${((questionIndex + 1) / totalQuestions) * 100}%` }}
             transition={{ type: "spring", stiffness: 120, damping: 24 }}
@@ -239,7 +239,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   cx="32"
                   cy="32"
                   r={radius}
-                  className="stroke-slate-200 dark:stroke-[#241D48]"
+                  className="stroke-slate-200 dark:stroke-ink-700"
                   strokeWidth="4"
                   fill="transparent"
                 />
@@ -282,9 +282,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           </div>
 
           {/* Premium Question Text Card */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90 dark:border-[#31275E] mt-2 relative overflow-hidden">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90 dark:border-ink-600 mt-2 relative overflow-hidden">
             {/* Subtle Brand Accent line */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#7045D8] opacity-75" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-purple opacity-75" />
             {(() => {
               const structured = formatStructuredQuestion(safeQuestionText);
               if (!structured.isStructured) {
@@ -305,9 +305,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     {structured.items.map((item, sIdx) => (
                       <div
                         key={sIdx}
-                        className="flex items-start gap-2 p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#241D48]/80 border border-slate-200/80 dark:border-[#31275E]"
+                        className="flex items-start gap-2 p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-700/80 border border-slate-200/80 dark:border-ink-600"
                       >
-                        <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/25 px-1.5 py-0.5 rounded-md shrink-0 mt-0.5">
+                        <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-1.5 py-0.5 rounded-md shrink-0 mt-0.5">
                           {item.label}
                         </span>
                         <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
@@ -317,7 +317,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     ))}
                   </div>
                   {structured.outro && (
-                    <p className="text-xs sm:text-sm font-extrabold text-[#7045D8] dark:text-[#A78BFA] pt-0.5">
+                    <p className="text-xs sm:text-sm font-extrabold text-disha-purple dark:text-disha-purple-light pt-0.5">
                       {structured.outro}
                     </p>
                   )}
@@ -343,8 +343,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               .replace(/^(?:[A-Da-d1-4][\.\)\:\-]\s*|\([A-Da-d1-4]\)\s*|[क-घ][\.\)\:\-]\s*)/, "")
               .trim() || String(option || "");
 
-            let cardStyles = "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-100 hover:border-[#7045D8]/50 hover:bg-[#7045D8]/5 shadow-xs";
-            let badgeStyles = "bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]";
+            let cardStyles = "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-100 hover:border-disha-purple/50 hover:bg-disha-purple/5 shadow-xs";
+            let badgeStyles = "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-ink-600";
 
             if (isRevealing) {
               if (isCorrect) {
@@ -358,7 +358,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 badgeStyles = "bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-800";
               }
             } else if (isSelected) {
-              cardStyles = "bg-gradient-to-r from-[#7045D8] to-[#5B32BF] border-[#5B32BF] ring-4 ring-[#7045D8]/25 text-white font-black shadow-lg shadow-[#7045D8]/35";
+              cardStyles = "bg-gradient-to-r from-disha-purple to-disha-purple-deep border-disha-purple-deep ring-4 ring-disha-purple/25 text-white font-black shadow-lg shadow-disha-purple/35";
               badgeStyles = "bg-white/25 text-white border-white/50 backdrop-blur-sm shadow-sm";
             }
 
@@ -404,7 +404,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 data-option-state={optionState}
                 aria-label={`Option ${OPTION_LETTERS[idx]}: ${cleanOption}`}
                 aria-pressed={isSelected}
-                className={`w-full min-h-[60px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-[20px] border-2 text-left relative overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7045D8]/40 disabled:cursor-default ${!hasLockedAnswer && !isRevealing ? "cursor-pointer" : ""} ${cardStyles}`}
+                className={`w-full min-h-[60px] sm:min-h-[64px] flex items-center justify-between p-3 sm:p-3.5 rounded-[20px] border-2 text-left relative overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 disabled:cursor-default ${!hasLockedAnswer && !isRevealing ? "cursor-pointer" : ""} ${cardStyles}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0 mr-2">
                   <span className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl flex items-center justify-center font-mono font-black text-sm sm:text-base ${badgeStyles}`}>
@@ -428,7 +428,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                       </div>
                     ) : null
                   ) : isSelected ? (
-                    <span className="text-[11px] font-black text-[#7045D8] bg-white px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap">
+                    <span className="text-[11px] font-black text-disha-purple bg-white px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap">
                       Locked ✓
                     </span>
                   ) : null}
@@ -439,7 +439,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
         </motion.div>
 
         {/* 4. FLOATING QUICK REACTION EMOJIS */}
-        <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-white/80 dark:bg-[#1B1536]/80 backdrop-blur-md border border-slate-200 dark:border-[#31275E] shadow-sm mx-auto w-fit select-none">
+        <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-white/80 dark:bg-ink-800/80 backdrop-blur-md border border-slate-200 dark:border-ink-600 shadow-sm mx-auto w-fit select-none">
           {QUICK_EMOJIS.map((emoji) => (
             <motion.button
               key={emoji}
@@ -447,7 +447,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               whileTap={{ scale: 1.25 }}
               transition={pressSpring}
               onClick={() => onSendEmoji(emoji)}
-              className="w-11 h-11 flex items-center justify-center text-lg rounded-2xl hover:bg-slate-100 dark:hover:bg-[#241D48] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]/50"
+              className="w-11 h-11 flex items-center justify-center text-lg rounded-2xl hover:bg-slate-100 dark:hover:bg-ink-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
               title={`React ${emoji}`}
               aria-label={`Send reaction ${emoji}`}
             >
@@ -463,7 +463,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           initial={{ y: 32, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-w-3xl mx-auto w-full rounded-t-[28px]"
+          className="bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-w-3xl mx-auto w-full rounded-t-[28px]"
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5">
@@ -486,8 +486,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           </div>
 
           {question.explanation && (
-            <div className="bg-[#7045D8]/5 dark:bg-[#7045D8]/10 p-3 rounded-2xl border border-[#7045D8]/20 text-xs font-hindi font-medium text-slate-800 dark:text-slate-200 flex items-start gap-2.5 mt-2">
-              <HelpCircle className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0 mt-0.5" />
+            <div className="bg-disha-purple/5 dark:bg-disha-purple/10 p-3 rounded-2xl border border-disha-purple/20 text-xs font-hindi font-medium text-slate-800 dark:text-slate-200 flex items-start gap-2.5 mt-2">
+              <HelpCircle className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0 mt-0.5" />
               <span className="leading-relaxed">{question.explanation}</span>
             </div>
           )}
@@ -501,9 +501,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             initial={{ y: 56, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="bg-white dark:bg-[#1B1536] rounded-t-[32px] max-h-[82%] flex flex-col overflow-hidden shadow-2xl border-t border-slate-200 dark:border-[#31275E] max-w-2xl mx-auto w-full"
+            className="bg-white dark:bg-ink-800 rounded-t-[32px] max-h-[82%] flex flex-col overflow-hidden shadow-2xl border-t border-slate-200 dark:border-ink-600 max-w-2xl mx-auto w-full"
           >
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#8B5CF6] text-white flex items-center justify-between">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-disha-purple-deep via-disha-purple to-[#8B5CF6] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold shadow-sm">
                   <Trophy className="w-5 h-5 text-slate-950" />
@@ -540,8 +540,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     transition={{ duration: 0.25, delay: Math.min(idx, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
                     className={`flex items-center justify-between p-3 rounded-2xl border ${
                       isMe
-                        ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/60 dark:border-[#A78BFA]/60 font-bold ring-2 ring-[#7045D8]/25 shadow-xs"
-                        : "bg-slate-50 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E]"
+                        ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/60 dark:border-disha-purple-light/60 font-bold ring-2 ring-disha-purple/25 shadow-xs"
+                        : "bg-slate-50 dark:bg-ink-700 border-slate-200 dark:border-ink-600"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -555,7 +555,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                             {p.name}
                           </span>
                           {isMe && (
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#7045D8] text-white shrink-0">
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-disha-purple text-white shrink-0">
                               You
                             </span>
                           )}
@@ -570,7 +570,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                           {p.streak}
                         </span>
                       )}
-                      <span className="text-sm sm:text-base font-black font-mono text-[#7045D8] dark:text-[#A78BFA]">
+                      <span className="text-sm sm:text-base font-black font-mono text-disha-purple dark:text-disha-purple-light">
                         {p.score} pts
                       </span>
                     </div>

@@ -752,7 +752,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>
@@ -782,7 +782,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-[#7045D8]/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>

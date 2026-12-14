@@ -31,6 +31,7 @@ import {
   X,
   Edit2,
   AlertCircle,
+  AlertTriangle,
   LogOut,
   Trash2,
   Star,
@@ -408,13 +409,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-[#130E26] pb-28 md:pb-12 selection:bg-[#7045D8] selection:text-white"
+      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-ink-900 pb-28 md:pb-12 selection:bg-disha-purple selection:text-white"
       id="profile-tab"
     >
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="min-h-[56px] sm:min-h-[60px] px-3 sm:px-6 lg:px-8 py-2.5 max-w-4xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -429,7 +430,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   window.history.back();
                 }
               }}
-              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1B1536] hover:bg-slate-200 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
               aria-label="Back to Home"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
@@ -449,7 +450,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowSettingsModal(true);
               }}
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1B1536] hover:bg-slate-200 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
               aria-label="App & Practice Settings"
               title="Settings"
             >
@@ -466,7 +467,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs relative overflow-hidden"
+          className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs relative overflow-hidden"
         >
           <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
@@ -475,10 +476,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 className={`w-12 h-12 rounded-full transition-ui ${
                   isVipActive
                     ? "p-[2px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 ring-2 ring-amber-400/40 shadow-md shadow-amber-500/20"
-                    : "p-0.5 bg-gradient-to-tr from-[#7045D8] via-[#5B32BF] to-[#A78BFA] shadow-xs"
+                    : "p-0.5 bg-gradient-to-tr from-disha-purple via-disha-purple-deep to-disha-purple-light shadow-xs"
                 }`}
               >
-                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-[#130E26] flex items-center justify-center">
+                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-ink-900 flex items-center justify-center">
                   <UserAvatar
                     name={userName}
                     photoURL={activeProfile?.photoURL}
@@ -489,7 +490,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               {isVipActive && (
                 <span
                   title="VIP Member"
-                  className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-[#1B1536]"
+                  className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-ink-800"
                 >
                   <Crown size={9} />
                 </span>
@@ -504,16 +505,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     {userName}
                   </h2>
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase tracking-wider border border-[#7045D8]/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider border border-disha-purple/20">
                       <Crown size={9} className="text-amber-500" />
                       Admin
                     </span>
                   ) : !isAuthenticated ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider border border-amber-500/20">
                       Guest
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black uppercase tracking-wider border border-[#7045D8]/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider border border-disha-purple/20">
                       Aspirant
                     </span>
                   )}
@@ -528,7 +529,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       setEditProfileError(null);
                       setShowEditProfileModal(true);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#241D48] hover:bg-[#7045D8]/10 text-slate-700 dark:text-slate-200 hover:text-[#7045D8] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                   >
                     <Edit2 size={11} />
                     <span>Edit</span>
@@ -555,8 +556,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               )}
 
               {/* Target Exam Chip */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E] text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] max-w-full">
-                <Target size={12} className="text-[#7045D8] shrink-0" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full">
+                <Target size={12} className="text-disha-purple shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
               </div>
             </div>
@@ -582,42 +583,42 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   पासवर्ड रीसेट के लिए अपना ईमेल जोड़ें
                 </span>
               </div>
-              <span className="text-[10px] font-black text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+              <span className="text-[11px] font-black text-disha-purple dark:text-disha-purple-light shrink-0">
                 Add Email →
               </span>
             </button>
           )}
 
           {/* 3-Pill Study Stats Summary Strip */}
-          <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#31275E]/60 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
               <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 Solved
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
+            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
               <div className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 Accuracy
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/60 dark:border-[#31275E]/70 px-2 py-1.5 text-center">
-              <div className="text-xs sm:text-sm font-black text-[#7045D8] dark:text-[#A78BFA] tabular-nums">
+            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
+              <div className="text-xs sm:text-sm font-black text-disha-purple dark:text-disha-purple-light tabular-nums">
                 {dailyGoal} Qs
               </div>
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 Daily Goal
               </div>
             </div>
           </div>
 
           {/* Level & XP Progress Bar */}
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[#31275E]/60">
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">
               <span className="flex items-center gap-1.5">
                 <Zap size={13} className="text-amber-500" />
@@ -627,9 +628,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 {remainingForNextLevel} Qs to next level
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-[#130E26] overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] transition-ui duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-disha-purple to-disha-purple-light transition-ui duration-500"
                 style={{ width: `${levelProgressPercent}%` }}
               />
             </div>
@@ -637,7 +638,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           {/* Guest Mode Sign-In Banner */}
           {!isAuthenticated && (
-            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#31275E]/60 flex items-center justify-between gap-3">
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                 Sign in to sync your progress, bookmarks, and live rank.
               </p>
@@ -647,7 +648,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("medium");
                   onOpenLogin?.();
                 }}
-                className="px-3.5 py-2 min-h-[40px] bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="px-3.5 py-2 min-h-[40px] bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <LogIn size={14} />
                 <span>Sign In</span>
@@ -663,7 +664,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             className={`relative overflow-hidden p-4 rounded-[20px] border shadow-xs flex items-center justify-between gap-3 ${
               isVipActive
                 ? "bg-emerald-700 border-emerald-500/40 text-white"
-                : "bg-[#1B1536] border-[#7045D8]/40 text-white"
+                : "bg-ink-800 border-disha-purple/40 text-white"
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -700,7 +701,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
         {/* 3. ADMIN PORTAL QUICK ACCESS (IF ADMIN) */}
         {isAdmin && (
-          <section className="bg-slate-900 dark:bg-[#1B1536] text-white p-4 rounded-[20px] border border-slate-800 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
+          <section className="bg-slate-900 dark:bg-ink-800 text-white p-4 rounded-[20px] border border-slate-800 dark:border-ink-600 shadow-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                 <Shield size={18} className="text-amber-400" />
@@ -733,7 +734,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
             Community & Sharing
           </h3>
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
             {/* Rate on Google Play */}
             <button
               type="button"
@@ -760,10 +761,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={handleShareInvite}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <Share2 size={17} />
                 </div>
                 <div className="min-w-0">
@@ -772,7 +773,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
             </button>
 
             {/* Telegram Channel */}
@@ -782,7 +783,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
               }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
@@ -794,7 +795,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
             </button>
           </div>
         </section>
@@ -806,7 +807,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
             Legal & Support
           </h3>
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
             <button
               type="button"
               onClick={() => {
@@ -814,7 +815,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsLegalExpanded((prev) => !prev);
               }}
               aria-expanded={isLegalExpanded}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -826,11 +827,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-[#7045D8] transition-colors ml-2">
+              <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-disha-purple transition-colors ml-2">
                 <ChevronDown
                   size={18}
                   className={`transition-transform duration-200 ${
-                    isLegalExpanded ? "rotate-180 text-[#7045D8]" : ""
+                    isLegalExpanded ? "rotate-180 text-disha-purple" : ""
                   }`}
                 />
               </div>
@@ -843,7 +844,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
-                  className="overflow-hidden border-t border-slate-100 dark:border-[#31275E]/60 bg-slate-50/50 dark:bg-[#150F2E]/60 divide-y divide-slate-100 dark:divide-[#31275E]/40"
+                  className="overflow-hidden border-t border-slate-100 dark:border-ink-600/60 bg-slate-50/50 dark:bg-ink-900/60 divide-y divide-slate-100 dark:divide-ink-600/40"
                 >
                   <button
                     type="button"
@@ -851,17 +852,17 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       setShowAboutModal(true);
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-[#241D48]/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <Info size={15} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         About Us
                       </span>
                     </div>
-                    <ChevronRight size={15} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+                    <ChevronRight size={15} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
                   </button>
 
                   <button
@@ -870,7 +871,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("privacy-policy");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-[#241D48]/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -889,10 +890,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("terms-of-service");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-[#241D48]/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
                         <FileText size={15} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
@@ -908,7 +909,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("disclaimer");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-[#241D48]/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -927,17 +928,17 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("contact");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-[#241D48]/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <Mail size={15} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         Contact &amp; Support
                       </span>
                     </div>
-                    <ChevronRight size={15} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+                    <ChevronRight size={15} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
                   </button>
                 </motion.div>
               )}
@@ -954,17 +955,17 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </h3>
 
           {/* Safe Account Actions */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-[#31275E]/60">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
             <button
               type="button"
               onClick={() => {
                 triggerHaptic("light");
                 setShowCacheResetConfirm(true);
               }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
                   <RefreshCw size={17} />
                 </div>
                 <div className="min-w-0">
@@ -973,7 +974,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
             </button>
 
             {isAuthenticated && (
@@ -983,10 +984,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("light");
                   onLogout?.();
                 }}
-                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-[#241D48]/50 transition-colors cursor-pointer text-left group"
+                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <LogOut size={17} />
                   </div>
                   <div className="min-w-0">
@@ -995,13 +996,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-slate-400 group-hover:text-[#7045D8] transition-colors shrink-0" />
+                <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
               </button>
             )}
           </div>
 
           {/* Collapsible Danger Zone */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
             <button
               type="button"
               onClick={() => {
@@ -1036,7 +1037,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
-                  className="overflow-hidden border-t border-rose-100 dark:border-rose-900/40 bg-rose-50/20 dark:bg-[#150F2E]/60 divide-y divide-rose-100 dark:divide-rose-900/30"
+                  className="overflow-hidden border-t border-rose-100 dark:border-rose-900/40 bg-rose-50/20 dark:bg-ink-900/60 divide-y divide-rose-100 dark:divide-rose-900/30"
                 >
                   <button
                     type="button"
@@ -1086,10 +1087,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
         {/* Minimal Footer */}
         <div className="text-center pt-2 pb-6 space-y-1 select-none">
-          <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] tracking-wide">
+          <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light tracking-wide">
             Disha PYQ • Rajasthan Exam Specialist
           </p>
-          <p className="text-[10px] text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
             RPSC • RSMSSB • REET • CET • Patwar • SI
           </p>
         </div>
@@ -1112,11 +1113,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Edit Profile"
-            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-4"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 text-[#7045D8] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple flex items-center justify-center">
                   <User size={16} />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-slate-50">
@@ -1127,7 +1128,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowEditProfileModal(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -1144,7 +1145,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Your Name"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple"
                 />
               </div>
 
@@ -1158,7 +1159,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={editTargetExam}
                   onChange={(e) => setEditTargetExam(e.target.value)}
                   placeholder="e.g. RPSC RAS Pre"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple"
                 />
 
                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -1167,10 +1168,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       key={exam}
                       type="button"
                       onClick={() => setEditTargetExam(exam)}
-                      className={`text-[10px] font-semibold px-2 py-1 rounded-lg border transition-ui cursor-pointer ${
+                      className={`text-[11px] font-semibold px-2 py-1 rounded-lg border transition-ui cursor-pointer ${
                         editTargetExam === exam
-                          ? "bg-[#7045D8] text-white border-[#7045D8]"
-                          : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8]"
+                          ? "bg-disha-purple text-white border-disha-purple"
+                          : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple"
                       }`}
                     >
                       {exam.split(" ")[1] || exam}
@@ -1191,9 +1192,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   step="5"
                   value={editDailyGoal}
                   onChange={(e) => setEditDailyGoal(Number(e.target.value))}
-                  className="w-full accent-[#7045D8]"
+                  className="w-full accent-disha-purple"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <div className="flex justify-between text-[11px] text-slate-400 mt-0.5">
                   <span>10 Qs</span>
                   <span>50 Qs</span>
                   <span>100 Qs</span>
@@ -1201,7 +1202,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
 
               {isAuthenticated && (
-                <div className="grid grid-cols-1 gap-3 pt-1 border-t border-slate-100 dark:border-[#31275E]">
+                <div className="grid grid-cols-1 gap-3 pt-1 border-t border-slate-100 dark:border-ink-600">
                   <div>
                     <label htmlFor="profile-edit-phone" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                       Mobile Number (Dual Login)
@@ -1214,7 +1215,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       onChange={(e) => setEditPhone(e.target.value)}
                       placeholder="10-digit mobile number"
                       disabled={isSavingProfile}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8] disabled:opacity-60"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple disabled:opacity-60"
                     />
                   </div>
                   <div>
@@ -1229,7 +1230,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       onChange={(e) => setEditEmail(e.target.value)}
                       placeholder="student@example.com"
                       disabled={isSavingProfile}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8] disabled:opacity-60"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -1249,14 +1250,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   type="button"
                   disabled={isSavingProfile}
                   onClick={() => setShowEditProfileModal(false)}
-                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors disabled:opacity-60"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingProfile}
-                  className="flex-1 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs active:scale-95 transition-ui disabled:opacity-60"
+                  className="flex-1 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-xs active:scale-95 transition-ui disabled:opacity-60"
                 >
                   {isSavingProfile ? "Saving..." : "Save Profile"}
                 </button>
@@ -1279,7 +1280,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Reset Study Progress"
-            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
               <AlertCircle size={24} />
@@ -1303,7 +1304,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 value={resetConfirmText}
                 onChange={(e) => setResetConfirmText(e.target.value.toUpperCase())}
                 placeholder="RESET"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-rose-300 dark:border-rose-800 text-center text-xs font-black text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-rose-300 dark:border-rose-800 text-center text-xs font-black text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
             </div>
 
@@ -1314,7 +1315,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setShowResetConfirm(false);
                   setResetConfirmText("");
                 }}
-                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors"
+                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
               >
                 Cancel
               </button>
@@ -1351,9 +1352,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Clear Offline Cache"
-            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-3.5 text-center"
           >
-            <div className="w-12 h-12 rounded-xl bg-[#7045D8]/10 text-[#7045D8] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-disha-purple/10 text-disha-purple flex items-center justify-center mx-auto">
               <RefreshCw size={24} />
             </div>
             <div>
@@ -1368,7 +1369,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCacheResetConfirm(false)}
-                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors"
+                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
               >
                 Cancel
               </button>
@@ -1383,7 +1384,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   showToast("Cache purged. Refreshing...");
                   setTimeout(() => window.location.reload(), 1000);
                 }}
-                className="flex-1 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-xs active:scale-95 transition-ui"
+                className="flex-1 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-xs active:scale-95 transition-ui"
               >
                 Purge &amp; Refresh
               </button>
@@ -1405,15 +1406,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="About Disha PYQ"
-            className="relative bg-white dark:bg-[#1B1536] rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-[#31275E] shadow-2xl space-y-3.5"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-3.5"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-ink-600">
               <AppLogo size="sm" variant="horizontal" showTagline={true} />
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowAboutModal(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -1425,8 +1426,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </p>
 
               {/* Mandatory Non-Government Disclaimer */}
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-400 font-medium">
-                ⚠️ <strong>Disclaimer:</strong> Disha PYQ is an independent educational app and is not affiliated with or endorsed by RPSC, RSMSSB, or any Rajasthan government agency.
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-400 font-medium flex items-start gap-1.5">
+                <AlertTriangle size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <span><strong>Disclaimer:</strong> Disha PYQ is an independent educational app and is not affiliated with or endorsed by RPSC, RSMSSB, or any Rajasthan government agency.</span>
               </div>
 
               <div className="space-y-1.5 pt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
@@ -1448,7 +1450,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={() => setShowAboutModal(false)}
-              className="w-full py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold active:scale-95 transition-ui"
+              className="w-full py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold active:scale-95 transition-ui"
             >
               Close
             </button>
@@ -1474,7 +1476,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label="Delete Account and Data"
-              className="relative w-full max-w-sm bg-white dark:bg-[#1B1536] rounded-[20px] p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
+              className="relative w-full max-w-sm bg-white dark:bg-ink-800 rounded-[20px] p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
             >
               <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
                 <Trash2 size={24} />
@@ -1499,7 +1501,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
                   placeholder="DELETE"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-white text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-white text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-rose-500"
                 />
               </div>
 
@@ -1507,7 +1509,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowDeleteAccountModal(false)}
-                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
                 >
                   Cancel
                 </button>

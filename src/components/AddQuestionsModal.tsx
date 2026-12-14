@@ -1844,7 +1844,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
         className="w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"
       >
         {/* Heritage accent strip */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#A78BFA] shrink-0" />
+        <div className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0" />
         {/* Mobile Pull Handle Indicator */}
         <div className="pt-2 pb-1 sm:hidden flex justify-center bg-white dark:bg-[#1F2330] shrink-0">
           <div className="w-10 h-1 bg-[#E8D9C0] dark:bg-[#31374A] rounded-full" />
@@ -1853,7 +1853,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
         {/* Modal Top Header */}
         <div className="px-4 py-3 sm:py-3.5 bg-white dark:bg-[#1F2330] border-b border-slate-200 dark:border-[#31374A] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#5B32BF]/10 dark:bg-[#7045D8]/15 text-[#5B32BF] dark:text-[#7045D8] flex items-center justify-center shrink-0 border border-[#5B32BF]/20 dark:border-[#7045D8]/30">
+            <div className="w-9 h-9 rounded-xl bg-disha-purple-deep/10 dark:bg-disha-purple/15 text-disha-purple-deep dark:text-disha-purple flex items-center justify-center shrink-0 border border-disha-purple-deep/20 dark:border-disha-purple/30">
               <PlusCircle className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
@@ -1907,7 +1907,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
               draftQuestions 
                 ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/30" 
-                : "bg-[#7045D8] text-white"
+                : "bg-disha-purple text-white"
             }`}>
               {draftQuestions ? "✓" : "1"}
             </span>
@@ -1919,7 +1919,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
           <div className="flex items-center gap-1.5 font-bold">
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
               draftQuestions 
-                ? "bg-[#7045D8] text-white" 
+                ? "bg-disha-purple text-white"
                 : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600"
             }`}>
               2
@@ -1937,7 +1937,7 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
             <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#7045D8]" />
+                  <span className="w-2 h-2 rounded-full bg-disha-purple" />
                   <span>Target Syllabus Location</span>
                   {isLoadingSyllabus && <Loader2 className="w-3 h-3 animate-spin text-blue-600 ml-1" />}
                 </span>
@@ -2996,7 +2996,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
 
                   <button
                     onClick={handleProcessManual}
-                    className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black transition-ui cursor-pointer active:scale-95 shadow-sm"
+                    className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs sm:text-sm font-black transition-ui cursor-pointer active:scale-95 shadow-sm"
                   >
                     Preview Question
                   </button>
@@ -3072,7 +3072,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                     setDraftQuestions(null);
                     onClose();
                   }}
-                  className="w-full py-3 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-ui shadow-sm cursor-pointer min-h-[44px]"
+                  className="w-full py-3 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition-ui shadow-sm cursor-pointer min-h-[44px]"
                 >
                   <Check className="w-4 h-4" />
                   <span>Done & Close</span>
@@ -3424,7 +3424,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                           !draft.isValid
                             ? "bg-rose-50/20 dark:bg-rose-950/20 border-rose-300 dark:border-rose-900/60 ring-1 ring-rose-500/20"
                             : isSelected
-                            ? "bg-white dark:bg-[#111A2E] border-blue-400 dark:border-[#7045D8] shadow-xs"
+                            ? "bg-white dark:bg-[#111A2E] border-blue-400 dark:border-disha-purple shadow-xs"
                             : "bg-white dark:bg-[#111A2E] border-slate-200/80 dark:border-slate-800"
                         }`}
                       >
@@ -3752,7 +3752,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                 setDraftQuestions(null);
                 onClose();
               }}
-              className="w-full py-3.5 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui shadow-sm flex items-center justify-center gap-2 min-h-[48px]"
+              className="w-full py-3.5 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs sm:text-sm font-black cursor-pointer active:scale-95 transition-ui shadow-sm flex items-center justify-center gap-2 min-h-[48px]"
             >
               <Check className="w-4 h-4" />
               <span>Done & Return to Question Bank</span>
@@ -4079,7 +4079,7 @@ export const SyllabusSelectionModal: React.FC<SyllabusSelectionModalProps> = ({
                         {/* Radio Button */}
                         <div className={`w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 transition-ui ${
                           isSelected 
-                            ? "border-[#7045D8] dark:border-blue-500 bg-[#7045D8] dark:bg-blue-500 shadow-sm" 
+                            ? "border-disha-purple dark:border-blue-500 bg-disha-purple dark:bg-blue-500 shadow-sm"
                             : "border-slate-300 dark:border-slate-700 group-hover:border-slate-400"
                         }`}>
                           {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />}
@@ -4337,7 +4337,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
         <button
           type="button"
           onClick={handleSave}
-          className="flex-1 py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs sm:text-sm font-black shadow-xs cursor-pointer active:scale-95 transition-ui"
+          className="flex-1 py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs sm:text-sm font-black shadow-xs cursor-pointer active:scale-95 transition-ui"
         >
           Save & Apply Changes
         </button>

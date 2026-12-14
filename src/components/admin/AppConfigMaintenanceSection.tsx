@@ -91,9 +91,9 @@ export const AppConfigMaintenanceSection: React.FC = () => {
       className="space-y-4"
     >
       {/* Minimalist Header */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <Rocket className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -116,9 +116,9 @@ export const AppConfigMaintenanceSection: React.FC = () => {
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setShowPreview(true)}
-            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+            <Eye className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
             <span>Preview</span>
           </motion.button>
           <motion.button
@@ -126,7 +126,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
             whileTap={{ scale: 0.96 }}
             onClick={handleSave}
             disabled={saving}
-            className="h-9 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-[#7045D8]/25 transition-colors cursor-pointer disabled:opacity-50"
+            className="h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-disha-purple/25 transition-colors cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{saving ? 'Saving...' : 'Save'}</span>
@@ -160,7 +160,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
 
       {/* 3-Column Version & Mode Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-1.5">
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
             Latest Version
           </label>
@@ -174,7 +174,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
           <p className="text-[11px] text-slate-400">Newest release on Store</p>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-1.5">
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
             Minimum Supported
           </label>
@@ -188,7 +188,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
           <p className="text-[11px] text-slate-400">Older versions are blocked</p>
         </div>
 
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-col justify-between gap-2">
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
               Update Mode
@@ -214,13 +214,13 @@ export const AppConfigMaintenanceSection: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26]">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-900">
             <button
               type="button"
               onClick={() => updateVersionControl({ forceUpdate: false })}
               className={`py-1.5 rounded-lg text-[11px] font-bold transition-ui cursor-pointer ${
                 !vc.forceUpdate
-                  ? 'bg-white dark:bg-[#241D48] text-slate-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-ink-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
@@ -242,11 +242,11 @@ export const AppConfigMaintenanceSection: React.FC = () => {
       </div>
 
       {/* Update Details Card */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <LinkIcon className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <LinkIcon className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
               <span>Play Store / APK URL</span>
             </label>
             <input
@@ -260,7 +260,7 @@ export const AppConfigMaintenanceSection: React.FC = () => {
 
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
               <span>Update Modal Title</span>
             </label>
             <input

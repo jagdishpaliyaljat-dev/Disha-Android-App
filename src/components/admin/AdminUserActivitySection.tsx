@@ -219,8 +219,8 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
       {error && <AnalyticsErrorBanner message={error} onRetry={() => void fetchActivityData()} />}
 
       {loading && !funnel ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-[20px] border border-slate-200 bg-white py-12 dark:border-[#31275E] dark:bg-[#1B1536]">
-          <Loader2 className="h-6 w-6 animate-spin text-[#7045D8]" />
+        <div className="flex flex-col items-center justify-center gap-2 rounded-[20px] border border-slate-200 bg-white py-12 dark:border-ink-600 dark:bg-ink-800">
+          <Loader2 className="h-6 w-6 animate-spin text-disha-purple" />
           <span className="text-xs font-semibold text-slate-500">Loading growth analytics…</span>
         </div>
       ) : (
@@ -251,11 +251,11 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                   return (
                     <div
                       key={step.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-[#31275E] dark:bg-[#130E26]"
+                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-ink-600 dark:bg-ink-900"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
                             <Icon className="h-3 w-3" />
                           </span>
                           <p className="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -297,7 +297,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             subtitle={`Unique students using each feature · last ${days} days`}
             action={
               topFeature ? (
-                <span className="rounded-full bg-[#7045D8]/10 px-2 py-0.5 text-[10px] font-black text-[#7045D8] dark:text-[#A78BFA]">
+                <span className="rounded-full bg-disha-purple/10 px-2 py-0.5 text-[10px] font-black text-disha-purple dark:text-disha-purple-light">
                   Top: {topFeature.feature_label}
                 </span>
               ) : null
@@ -339,7 +339,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             subtitle="Tap a student to open their full profile and activity drawer"
             action={
               topUsers.length > 0 ? (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500 dark:bg-[#130E26] dark:text-slate-400">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500 dark:bg-ink-900 dark:text-slate-400">
                   {formatCount(topUsers.length)} students
                 </span>
               ) : null
@@ -353,14 +353,14 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search by name, email or district…"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#7045D8] dark:border-[#31275E] dark:bg-[#130E26] dark:text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-disha-purple dark:border-ink-600 dark:bg-ink-900 dark:text-white"
                 />
               </label>
               {!searchQuery && filteredUsers.length > 10 ? (
                 <button
                   type="button"
                   onClick={() => setShowAllUsers((value) => !value)}
-                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-[#241D48] dark:text-slate-300 dark:hover:bg-[#31275E] sm:self-auto"
+                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-ink-700 dark:text-slate-300 dark:hover:bg-ink-600 sm:self-auto"
                 >
                   {showAllUsers ? "Show top 10" : `Show all ${filteredUsers.length}`}
                 </button>
@@ -378,18 +378,18 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                 }
               />
             ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-[#31275E]/60">
+              <div className="mt-3 divide-y divide-slate-100 dark:divide-ink-600/60">
                 {visibleUsers.map((user, index) => (
                   <button
                     key={user.user_id}
                     type="button"
                     onClick={() => setSelectedUser(user)}
-                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-[#241D48]/40"
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-ink-700/40"
                   >
                     <span className="w-6 shrink-0 text-center text-[10px] font-mono font-bold text-slate-400">
                       #{index + 1}
                     </span>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7045D8]/10 text-[10px] font-black text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-disha-purple/10 text-[10px] font-black text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
                       {initials(user.user_name)}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -397,7 +397,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                         <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
                           {user.user_name || "Student"}
                         </p>
-                        <span className="hidden shrink-0 items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-[#130E26] dark:text-slate-400 sm:inline-flex">
+                        <span className="hidden shrink-0 items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-ink-900 dark:text-slate-400 sm:inline-flex">
                           {user.platform === "android" ? (
                             <Smartphone className="h-2.5 w-2.5" />
                           ) : (
@@ -428,7 +428,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                         avg score
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#7045D8]" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-disha-purple" />
                   </button>
                 ))}
               </div>

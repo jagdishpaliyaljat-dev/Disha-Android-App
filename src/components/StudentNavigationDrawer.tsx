@@ -90,10 +90,10 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", damping: 26, stiffness: 220 }}
-            className="relative w-[85vw] max-w-[340px] bg-[#F8FAFC] dark:bg-[#130E26] h-full flex flex-col shadow-2xl z-10 overflow-hidden border-r border-slate-200 dark:border-[#31275E]"
+            className="relative w-[85vw] max-w-[340px] bg-[#F8FAFC] dark:bg-ink-900 h-full flex flex-col shadow-2xl z-10 overflow-hidden border-r border-slate-200 dark:border-ink-600"
           >
             {/* Drawer Header */}
-            <div className="relative pt-[calc(20px+env(safe-area-inset-top,0px))] pb-7 px-5 bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#3B1D8C] text-white overflow-hidden">
+            <div className="relative pt-[calc(20px+env(safe-area-inset-top,0px))] pb-7 px-5 bg-gradient-to-br from-disha-purple via-disha-purple-deep to-[#3B1D8C] text-white overflow-hidden">
               <div className="relative z-10">
                 <button
                   type="button"
@@ -133,7 +133,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             </div>
 
             {/* Quick Stats Card */}
-            <div className="mx-4 -mt-4 relative z-20 bg-white dark:bg-[#1B1536] rounded-2xl p-3 shadow-md border border-slate-200 dark:border-[#31275E] flex items-center justify-around">
+            <div className="mx-4 -mt-4 relative z-20 bg-white dark:bg-ink-800 rounded-2xl p-3 shadow-md border border-slate-200 dark:border-ink-600 flex items-center justify-around">
               <div className="text-center">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
                   Solved
@@ -142,16 +142,16 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   {attemptedCount}
                 </span>
               </div>
-              <div className="w-px h-6 bg-slate-200 dark:bg-[#31275E]" />
+              <div className="w-px h-6 bg-slate-200 dark:bg-ink-600" />
               <div className="text-center">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
                   Accuracy
                 </span>
-                <span className="text-xs font-extrabold text-[#7045D8] dark:text-[#A78BFA] font-mono tabular-nums">
+                <span className="text-xs font-extrabold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums">
                   {accuracy}%
                 </span>
               </div>
-              <div className="w-px h-6 bg-slate-200 dark:bg-[#31275E]" />
+              <div className="w-px h-6 bg-slate-200 dark:bg-ink-600" />
               <div className="text-center">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
                   Correct
@@ -173,7 +173,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       await install();
                       onClose();
                     }}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#9065E0] text-white shadow-xs hover:brightness-105 active:scale-98 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-disha-purple to-[#9065E0] text-white shadow-xs hover:brightness-105 active:scale-98 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     aria-label="Install Disha PYQ Web App"
                   >
                     <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -209,27 +209,27 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       type="button"
                       onClick={() => navigateAndClose(() => onNavigateTab(item.tab))}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl border transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                      className={`group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl border transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                         isCurrent
-                          ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/30"
-                          : "border-transparent hover:bg-white dark:hover:bg-[#1B1536] hover:border-slate-200 dark:hover:border-[#31275E]"
+                          ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/30"
+                          : "border-transparent hover:bg-white dark:hover:bg-ink-800 hover:border-slate-200 dark:hover:border-ink-600"
                       }`}
                     >
-                      <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <item.icon size={16} strokeWidth={1.9} />
                       </div>
                       <span
                         className={`text-xs sm:text-[13px] font-semibold tracking-tight transition-colors ${
                           isCurrent
-                            ? "text-[#7045D8] dark:text-[#A78BFA] font-bold"
-                            : "text-slate-900 dark:text-slate-100 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA]"
+                            ? "text-disha-purple dark:text-disha-purple-light font-bold"
+                            : "text-slate-900 dark:text-slate-100 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light"
                         }`}
                       >
                         {item.label}
                       </span>
                       <ChevronRight
                         size={14}
-                        className="ml-auto text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui"
+                        className="ml-auto text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui"
                       />
                     </button>
                   );
@@ -249,7 +249,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     key={item.label}
                     type="button"
                     onClick={() => navigateAndClose(item.action)}
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-ink-800 border border-transparent hover:border-slate-200 dark:hover:border-ink-600 transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <div className="w-9 h-9 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
@@ -278,17 +278,17 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     key={item.label}
                     type="button"
                     onClick={() => navigateAndClose(() => onNavigateTab(item.tab))}
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-ink-800 border border-transparent hover:border-slate-200 dark:hover:border-ink-600 transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
                     </div>
-                    <span className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                    <span className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                       {item.label}
                     </span>
                     <ChevronRight
                       size={14}
-                      className="ml-auto text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui"
+                      className="ml-auto text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui"
                     />
                   </button>
                 ))}
@@ -317,7 +317,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         }
                       })
                     }
-                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-[#1B1536] border border-transparent hover:border-slate-200 dark:hover:border-[#31275E] transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="group w-full min-h-[44px] flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-white dark:hover:bg-ink-800 border border-transparent hover:border-slate-200 dark:hover:border-ink-600 transition-ui duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <div className="w-9 h-9 rounded-xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/20 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
                       <item.icon size={16} strokeWidth={1.9} />
@@ -355,12 +355,12 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] space-y-3">
+            <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 space-y-3">
               {!isAuthenticated ? (
                 <button
                   type="button"
                   onClick={() => navigateAndClose(onOpenLogin)}
-                  className="w-full min-h-[44px] py-3 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] py-3 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogIn size={15} />
                   <span>Sign in to Disha PYQ</span>
@@ -369,7 +369,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 <button
                   type="button"
                   onClick={() => navigateAndClose(onLogout)}
-                  className="w-full min-h-[44px] py-3 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full min-h-[44px] py-3 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogOut size={15} />
                   <span>Sign Out</span>

@@ -45,13 +45,13 @@ export const PlanChangeHistoryTab: React.FC = () => {
       case "PLAN_CREATE":
         return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
       case "PLAN_UPDATE":
-        return "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20";
+        return "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20";
       case "PLAN_ARCHIVE":
         return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
       case "FEATURE_MATRIX_UPDATE":
         return "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20";
       case "FREE_PLAN_UPDATE":
-        return "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20";
+        return "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20";
       case "PRICING_CHANGE":
         return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
       default:
@@ -61,7 +61,7 @@ export const PlanChangeHistoryTab: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex items-center justify-between p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <History className="w-5 h-5 text-violet-500" />
@@ -82,7 +82,7 @@ export const PlanChangeHistoryTab: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
         {logs.length === 0 ? (
           <div className="p-8 text-center text-slate-400 text-xs">
             {isLoading ? "ऑडिट लॉग्स लोड हो रहे हैं..." : "कोई हालिया ऑडिट रिकॉर्ड नहीं मिला।"}

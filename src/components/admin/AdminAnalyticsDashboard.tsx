@@ -661,10 +661,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   return (
     <div className="space-y-4 pb-16">
       {/* Header + tab switcher */}
-      <div className="rounded-[20px] border border-slate-200 bg-white p-4 dark:border-[#31275E] dark:bg-[#1B1536]">
+      <div className="rounded-[20px] border border-slate-200 bg-white p-4 dark:border-ink-600 dark:bg-ink-800">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
               <BarChart3 className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -689,12 +689,12 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             type="button"
             onClick={handleRefresh}
             disabled={telemetryLoading || trafficLoading || subjectsLoading}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:border-[#7045D8]/50 disabled:opacity-50 dark:border-[#31275E] dark:bg-[#130E26] dark:text-slate-200"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:border-disha-purple/50 disabled:opacity-50 dark:border-ink-600 dark:bg-ink-900 dark:text-slate-200"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${
                 telemetryLoading || trafficLoading || subjectsLoading
-                  ? "animate-spin text-[#7045D8]"
+                  ? "animate-spin text-disha-purple"
                   : ""
               }`}
             />
@@ -702,7 +702,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-[#130E26]">
+        <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-ink-900">
           {ANALYTICS_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -713,7 +713,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-bold transition-ui sm:flex-row sm:text-xs ${
                   isActive
-                    ? "bg-[#7045D8] text-white shadow-xs"
+                    ? "bg-disha-purple text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 }`}
               >
@@ -849,9 +849,9 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     key={action.label}
                     type="button"
                     onClick={() => onNavigateSection?.(action.section)}
-                    className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-left transition-ui hover:border-[#7045D8]/50 hover:bg-white active:scale-[0.99] dark:border-[#31275E] dark:bg-[#130E26] dark:hover:bg-[#241D48]"
+                    className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-left transition-ui hover:border-disha-purple/50 hover:bg-white active:scale-[0.99] dark:border-ink-600 dark:bg-ink-900 dark:hover:bg-ink-700"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -862,7 +862,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                         {action.description}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#7045D8]" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-disha-purple" />
                   </button>
                 );
               })}
@@ -933,7 +933,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               range === 90 ? "weekly totals" : "daily totals"
             }`}
             action={
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-500 dark:bg-[#130E26] dark:text-slate-400">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-500 dark:bg-ink-900 dark:text-slate-400">
                 Peak {formatCount(maxDailyVisits)}
               </span>
             }
@@ -959,12 +959,12 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                       className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
                       title={`${bucket.label}: ${bucket.visits} visits`}
                     >
-                      <span className="text-[8px] font-black text-[#7045D8] opacity-0 transition-opacity group-hover:opacity-100 dark:text-[#A78BFA]">
+                      <span className="text-[8px] font-black text-disha-purple opacity-0 transition-opacity group-hover:opacity-100 dark:text-disha-purple-light">
                         {bucket.visits}
                       </span>
                       <div
                         style={{ height: `${height}%` }}
-                        className="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t from-[#7045D8] to-[#A78BFA] transition-ui duration-500 group-hover:brightness-110"
+                        className="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t from-disha-purple to-disha-purple-light transition-ui duration-500 group-hover:brightness-110"
                       />
                       <span
                         className={`h-3 truncate text-[8px] font-bold text-slate-400 ${
@@ -989,13 +989,13 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               {hourlyData.slots.map((slot) => (
                 <div
                   key={slot.key}
-                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-[#31275E] dark:bg-[#130E26]"
+                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-ink-600 dark:bg-ink-900"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[11px] font-black text-slate-800 dark:text-slate-200">
                       {slot.label}
                     </p>
-                    <span className="text-[10px] font-black tabular-nums text-[#7045D8] dark:text-[#A78BFA]">
+                    <span className="text-[10px] font-black tabular-nums text-disha-purple dark:text-disha-purple-light">
                       {slot.percent}%
                     </span>
                   </div>
@@ -1008,7 +1008,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               ))}
             </div>
 
-            <div className="mt-5 flex h-28 items-end gap-1 border-b border-slate-100 pb-1 dark:border-[#31275E] sm:gap-1.5">
+            <div className="mt-5 flex h-28 items-end gap-1 border-b border-slate-100 pb-1 dark:border-ink-600 sm:gap-1.5">
               {hourlyData.hours.map((hour) => {
                 const isPeak = hourlyData.totalHits > 0 && hour.hour === hourlyData.peak.hour;
                 const isCurrent = hour.hour === hourlyData.currentHourIST;
@@ -1030,8 +1030,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                           : isCurrent
                             ? "bg-gradient-to-t from-emerald-600 to-emerald-400"
                             : hour.hits > 0
-                              ? "bg-gradient-to-t from-[#7045D8] to-[#A78BFA] opacity-80 group-hover:opacity-100"
-                              : "bg-slate-200 dark:bg-[#241D48]"
+                              ? "bg-gradient-to-t from-disha-purple to-disha-purple-light opacity-80 group-hover:opacity-100"
+                              : "bg-slate-200 dark:bg-ink-700"
                       }`}
                     />
                     <span className="text-[7px] font-mono font-bold text-slate-400">
@@ -1044,7 +1044,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-bold text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-sm bg-gradient-to-t from-[#7045D8] to-[#A78BFA]" />
+                <span className="h-2 w-2 rounded-sm bg-gradient-to-t from-disha-purple to-disha-purple-light" />
                 Normal
               </span>
               <span className="flex items-center gap-1">
@@ -1086,7 +1086,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 return (
                   <div
                     key={hub.label}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-[#31275E] dark:bg-[#130E26]"
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-ink-600 dark:bg-ink-900"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[11px] font-black text-slate-800 dark:text-slate-200">
@@ -1111,14 +1111,14 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   value={districtQuery}
                   onChange={(event) => setDistrictQuery(event.target.value)}
                   placeholder="Search districts..."
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#7045D8] dark:border-[#31275E] dark:bg-[#130E26] dark:text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-disha-purple dark:border-ink-600 dark:bg-ink-900 dark:text-white"
                 />
               </label>
               {!districtQuery && districtData.filtered.length > 10 ? (
                 <button
                   type="button"
                   onClick={() => setShowAllDistricts((value) => !value)}
-                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-[#241D48] dark:text-slate-300 dark:hover:bg-[#31275E] sm:self-auto"
+                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-ink-700 dark:text-slate-300 dark:hover:bg-ink-600 sm:self-auto"
                 >
                   {showAllDistricts
                     ? "Show top 10"
@@ -1145,7 +1145,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   return (
                     <div
                       key={district}
-                      className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-[#31275E] dark:bg-[#130E26]"
+                      className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-ink-600 dark:bg-ink-900"
                     >
                       <span className="w-6 shrink-0 text-center text-[10px] font-black text-slate-400">
                         #{rank}
@@ -1218,7 +1218,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   {aggregatedPages.map(([page, hits]) => (
                     <div
                       key={page}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 dark:border-[#31275E] dark:bg-[#130E26]"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 dark:border-ink-600 dark:bg-ink-900"
                     >
                       <p className="truncate font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200">
                         {page === "/" ? "Home" : page}
@@ -1383,7 +1383,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 hint="Attempts in this period will appear here with average score and weak percentage."
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#31275E]/60">
+              <div className="divide-y divide-slate-100 dark:divide-ink-600/60">
                 {subjectPerformance.map((row) => (
                   <div
                     key={row.subject}

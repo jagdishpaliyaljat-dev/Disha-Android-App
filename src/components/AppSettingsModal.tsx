@@ -144,16 +144,16 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="App Settings"
-      className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col overflow-hidden animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-ink-900 flex flex-col overflow-hidden animate-in fade-in duration-150"
     >
       {/* Top Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#7045D8] via-[#8B5CF6] to-[#A78BFA] shrink-0" />
+      <div className="h-1 w-full bg-gradient-to-r from-disha-purple via-[#8B5CF6] to-disha-purple-light shrink-0" />
 
       {/* Header */}
-      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] shrink-0">
+      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 shrink-0">
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <SlidersHorizontal size={19} />
             </div>
             <div className="min-w-0">
@@ -169,7 +169,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer shrink-0 active:scale-95"
+            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer shrink-0 active:scale-95"
           >
             <X size={17} />
           </button>
@@ -177,8 +177,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       </header>
 
       {/* Segmented Filter Bar */}
-      <div className="px-4 sm:px-6 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-[#31275E] shrink-0">
-        <div className="max-w-2xl mx-auto w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E]">
+      <div className="px-4 sm:px-6 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-ink-600 shrink-0">
+        <div className="max-w-2xl mx-auto w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200/70 dark:border-ink-600">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -191,7 +191,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 }}
                 className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   isActive
-                    ? "bg-[#7045D8] text-white shadow-xs"
+                    ? "bg-disha-purple text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -212,11 +212,11 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 Practice &amp; Reading
               </h4>
 
-              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs divide-y divide-slate-100 dark:divide-[#31275E]/70 overflow-hidden">
+              <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs divide-y divide-slate-100 dark:divide-ink-600/70 overflow-hidden">
                 {/* Question Font Size */}
                 <div className="p-4 space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Type size={18} />
                     </div>
                     <div>
@@ -244,8 +244,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                           onClick={() => updateSetting({ textSize: size.id })}
                           className={`py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer border ${
                             active
-                              ? "bg-[#7045D8] text-white border-[#7045D8] shadow-xs"
-                              : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60"
+                              ? "bg-disha-purple text-white border-disha-purple shadow-xs"
+                              : "bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600 hover:border-disha-purple/60"
                           }`}
                         >
                           {size.label}
@@ -262,7 +262,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                     className="p-4 flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         {item.icon}
                       </div>
                       <div className="min-w-0">
@@ -282,8 +282,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                       onClick={item.onToggle}
                       className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer shrink-0 ${
                         item.checked
-                          ? "bg-[#7045D8]"
-                          : "bg-slate-200 dark:bg-[#31275E]"
+                          ? "bg-disha-purple"
+                          : "bg-slate-200 dark:bg-ink-600"
                       }`}
                     >
                       <div
@@ -305,7 +305,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 Data Backup &amp; Restore
               </h4>
 
-              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs p-4 space-y-3.5">
+              <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs p-4 space-y-3.5">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Database size={18} />
@@ -331,13 +331,13 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                         ok: true,
                       });
                     }}
-                    className="py-2.5 px-3 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer shadow-xs active:scale-98"
+                    className="py-2.5 px-3 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer shadow-xs active:scale-98"
                   >
                     <Download size={15} />
                     <span>Export Backup</span>
                   </button>
 
-                  <label className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#241D48] dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-98">
+                  <label className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-98">
                     <Upload size={15} />
                     <span>Restore Backup</span>
                     <input
@@ -386,12 +386,12 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       </div>
 
       {/* Footer */}
-      <footer className="px-4 sm:px-6 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] shrink-0">
+      <footer className="px-4 sm:px-6 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0">
         <div className="max-w-2xl mx-auto w-full">
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-98 transition-ui"
+            className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-98 transition-ui"
           >
             Done
           </button>

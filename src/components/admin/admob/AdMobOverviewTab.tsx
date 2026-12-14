@@ -147,7 +147,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
       {/* EMERGENCY KILL SWITCH CONFIRMATION MODAL */}
       {showKillConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-rose-500/30 shadow-2xl space-y-4">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-ink-800 border border-rose-500/30 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <div className="p-3 rounded-[20px] bg-rose-500/10">
                 <AlertTriangle className="w-6 h-6" />
@@ -187,7 +187,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
       {/* 2. CORE TOGGLES GRID */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Master Enabled */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2.5">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider">ग्लोबल मास्टर स्विच</span>
             <span
@@ -214,7 +214,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         </div>
 
         {/* Test Mode Toggle */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2.5">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider">डेवलपमेंट मोड</span>
             <span
@@ -241,7 +241,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         </div>
 
         {/* Target Audience */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2.5">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider">लक्षित छात्र वर्ग</span>
             <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
@@ -258,7 +258,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
               }}
               className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'free_only'
-                  ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
+                  ? 'bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-xs'
                   : 'text-slate-500'
               }`}
             >
@@ -271,7 +271,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
               }}
               className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-ui cursor-pointer ${
                 config.targetAudience === 'all'
-                  ? 'bg-white dark:bg-[#241D48] text-rose-600 shadow-xs'
+                  ? 'bg-white dark:bg-ink-700 text-rose-600 shadow-xs'
                   : 'text-slate-500'
               }`}
             >
@@ -282,11 +282,11 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
       </div>
 
       {/* 3. AD FORMAT SUMMARY CARDS */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#7045D8]" />
+              <Sliders className="w-4 h-4 text-disha-purple" />
               समर्थित विज्ञापन प्रारूप (Active Ad Formats)
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -301,7 +301,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             onClick={() => handleFormatToggle('banner')}
             className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.banner?.enabled
-                ? 'bg-[#7045D8]/5 border-[#7045D8]/30 dark:border-[#7045D8]/40'
+                ? 'bg-disha-purple/5 border-disha-purple/30 dark:border-disha-purple/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
             }`}
           >
@@ -315,7 +315,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             </div>
             <p className="text-xs font-black text-slate-900 dark:text-white">बैनर एड</p>
             <p className="text-[10px] text-slate-500">स्क्रीन के बॉटम में अडेप्टिव पट्टी</p>
-            <div className="mt-2 text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
+            <div className="mt-2 text-[10px] font-bold text-disha-purple dark:text-disha-purple-light">
               {config.formats?.banner?.enabled ? 'सक्रिय (ON)' : 'निष्क्रिय (OFF)'}
             </div>
           </div>
@@ -325,7 +325,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             onClick={() => handleFormatToggle('interstitial')}
             className={`p-3.5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none ${
               config.formats?.interstitial?.enabled
-                ? 'bg-[#7045D8]/5 border-[#7045D8]/30 dark:border-[#7045D8]/40'
+                ? 'bg-disha-purple/5 border-disha-purple/30 dark:border-disha-purple/40'
                 : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-60'
             }`}
           >
@@ -339,7 +339,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
             </div>
             <p className="text-xs font-black text-slate-900 dark:text-white">इंटरस्टीशियल</p>
             <p className="text-[10px] text-slate-500">क्विज़ रिजल्ट पर फुल-स्क्रीन</p>
-            <div className="mt-2 text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
+            <div className="mt-2 text-[10px] font-bold text-disha-purple dark:text-disha-purple-light">
               {config.formats?.interstitial?.enabled ? 'सक्रिय (ON)' : 'निष्क्रिय (OFF)'}
             </div>
           </div>
@@ -421,13 +421,13 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
       {/* 4. PERFORMANCE & TIMEOUT SETTINGS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Ad Loading Timeout */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#7045D8]" />
+              <Clock className="w-3.5 h-3.5 text-disha-purple" />
               Ad Loading Timeout
             </span>
-            <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA]">
+            <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light">
               {config.adLoadingTimeoutSeconds || 8} सेकंड
             </span>
           </div>
@@ -446,7 +446,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
                 adLoadingTimeoutSeconds: Number(e.target.value),
               });
             }}
-            className="w-full accent-[#7045D8] cursor-pointer"
+            className="w-full accent-disha-purple cursor-pointer"
           />
           <div className="flex justify-between text-[10px] text-slate-400 font-bold">
             <span>3s (फास्ट)</span>
@@ -456,7 +456,7 @@ export const AdMobOverviewTab: React.FC<AdMobOverviewTabProps> = ({
         </div>
 
         {/* Ad Fallback */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-purple-500" />

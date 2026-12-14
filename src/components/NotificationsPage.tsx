@@ -286,7 +286,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       case "study":
         return {
           icon: Brain,
-          bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20 dark:border-[#A78BFA]/30",
+          bg: "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light border-disha-purple/20 dark:border-disha-purple-light/30",
           tag: "Study",
         };
       case "exam":
@@ -305,7 +305,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       default:
         return {
           icon: Sparkles,
-          bg: "bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-[#31275E]",
+          bg: "bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-ink-600",
           tag: "System",
         };
     }
@@ -314,11 +314,11 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   return (
     <div
       id="notifications-page"
-      className="min-h-[100dvh] bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col transition-colors selection:bg-[#7045D8] selection:text-white"
+      className="min-h-[100dvh] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col transition-colors selection:bg-disha-purple selection:text-white"
     >
       {/* Toast Notification Popup */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900/95 dark:bg-[#1B1536]/95 text-white text-xs font-semibold px-4 py-3 rounded-[20px] shadow-xl backdrop-blur-md border border-slate-700/50 dark:border-[#31275E] animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900/95 dark:bg-ink-800/95 text-white text-xs font-semibold px-4 py-3 rounded-[20px] shadow-xl backdrop-blur-md border border-slate-700/50 dark:border-ink-600 animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 truncate">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">{toastMessage}</span>
@@ -335,7 +335,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       )}
 
       {/* MOBILE-OPTIMIZED TOP APP BAR */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)] transition-colors shadow-xs">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] transition-colors shadow-xs">
         <div className="px-3.5 sm:px-5 py-2.5">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           {/* Back button with 44px touch target */}
@@ -345,7 +345,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               onClick={onBack}
               id="notif-back-btn"
               aria-label="Back to previous screen"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-50 flex items-center justify-center transition-transform active:scale-95 shrink-0 border border-slate-200 dark:border-[#31275E] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 text-slate-900 dark:text-slate-50 flex items-center justify-center transition-transform active:scale-95 shrink-0 border border-slate-200 dark:border-ink-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
             </button>
@@ -356,7 +356,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   Notifications
                 </h1>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-[11px] font-black rounded-full bg-[#7045D8] text-white leading-tight shadow-sm shrink-0">
+                  <span className="px-2 py-0.5 text-[11px] font-black rounded-full bg-disha-purple text-white leading-tight shadow-sm shrink-0">
                     {unreadCount}
                   </span>
                 )}
@@ -376,7 +376,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 id="notif-mark-all-read-btn"
                 title="Mark all as read"
                 aria-label="Mark all as read"
-                className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center transition-colors relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-colors relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <CheckCheck className="w-5 h-5" />
               </button>
@@ -389,9 +389,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               id="notif-refresh-btn"
               title="Refresh Notifications"
               aria-label="Refresh notifications from cloud"
-              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] disabled:opacity-50"
+              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple disabled:opacity-50"
             >
-              <RefreshCw className={`w-5 h-5 ${isRefreshing ? "animate-spin text-[#7045D8]" : ""}`} />
+              <RefreshCw className={`w-5 h-5 ${isRefreshing ? "animate-spin text-disha-purple" : ""}`} />
             </button>
 
             <button
@@ -400,7 +400,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               id="notif-settings-btn"
               title="Notification Settings"
               aria-label="Open notification settings"
-              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <Settings className="w-5 h-5" />
             </button>
@@ -414,10 +414,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("all")}
               id="notif-filter-all"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeFilter === "all"
-                  ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
-                  : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
+                  ? "bg-disha-purple text-white shadow-xs ring-2 ring-disha-purple/25"
+                  : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
               <span>All</span>
@@ -430,10 +430,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("unread")}
               id="notif-filter-unread"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeFilter === "unread"
-                  ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
-                  : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
+                  ? "bg-disha-purple text-white shadow-xs ring-2 ring-disha-purple/25"
+                  : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
               <span>Unread</span>
@@ -446,10 +446,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("study")}
               id="notif-filter-study"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeFilter === "study"
-                  ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
-                  : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
+                  ? "bg-disha-purple text-white shadow-xs ring-2 ring-disha-purple/25"
+                  : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
               <Brain className="w-3.5 h-3.5 shrink-0" />
@@ -460,10 +460,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               type="button"
               onClick={() => setActiveFilter("exam")}
               id="notif-filter-exam"
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeFilter === "exam"
-                  ? "bg-[#7045D8] text-white shadow-xs ring-2 ring-[#7045D8]/25"
-                  : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]"
+                  ? "bg-disha-purple text-white shadow-xs ring-2 ring-disha-purple/25"
+                  : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -499,8 +499,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
         {/* NOTIFICATIONS LIST */}
         {filteredNotifications.length === 0 ? (
-          <div className="text-center py-14 px-4 bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-xs mt-2">
-            <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center mx-auto mb-3.5 border border-slate-200 dark:border-[#31275E]">
+          <div className="text-center py-14 px-4 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs mt-2">
+            <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto mb-3.5 border border-slate-200 dark:border-ink-600">
               <Bell className="w-8 h-8 stroke-[1.8]" />
             </div>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50">
@@ -516,7 +516,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveFilter("all")}
-                  className="min-h-[44px] px-4 py-2 bg-slate-100 dark:bg-[#241D48] text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-[#31275E] text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 bg-slate-100 dark:bg-ink-700 text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   View All
                 </button>
@@ -544,13 +544,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 onClick={() => handleMarkAsRead(item.id)}
                 className={`relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
-                    ? "bg-white dark:bg-[#1B1536] border-[#7045D8]/35 dark:border-[#A78BFA]/40 shadow-[0_4px_16px_-4px_rgba(112,69,216,0.12)] ring-1 ring-[#7045D8]/15"
-                    : "bg-white/85 dark:bg-[#1B1536]/75 border-slate-200 dark:border-[#31275E] hover:bg-white dark:hover:bg-[#1B1536]"
+                    ? "bg-white dark:bg-ink-800 border-disha-purple/35 dark:border-disha-purple-light/40 shadow-[0_4px_16px_-4px_rgba(112,69,216,0.12)] ring-1 ring-disha-purple/15"
+                    : "bg-white/85 dark:bg-ink-800/75 border-slate-200 dark:border-ink-600 hover:bg-white dark:hover:bg-ink-800"
                 }`}
               >
                 {/* Mobile Unread Indicator */}
                 {!item.read && (
-                  <span className="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-[#7045D8] ring-4 ring-[#7045D8]/20" />
+                  <span className="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-disha-purple ring-4 ring-disha-purple/20" />
                 )}
 
                 <div className="flex items-start gap-3">
@@ -565,7 +565,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <div className="flex-1 min-w-0 pr-2">
                     {/* Category tag & relative timestamp */}
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#31275E]">
+                      <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
                         {meta.tag}
                       </span>
                       <span className="text-[11px] text-slate-400 flex items-center gap-1 font-medium">
@@ -599,7 +599,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                             e.stopPropagation();
                             handleAction(item);
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer group focus-visible:outline-none"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer group focus-visible:outline-none"
                         >
                           <span>
                             {item.actionType === "open_session"
@@ -641,14 +641,14 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#F8FAFC] dark:bg-[#130E26] rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-[#31275E] w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 pb-8 sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
+            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 pb-8 sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
           >
             {/* Mobile Sheet Drag Indicator Pill */}
-            <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-[#31275E] rounded-full mx-auto mb-3" />
+            <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-ink-600 rounded-full mx-auto mb-3" />
 
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#31275E] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-ink-600 pb-3 mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
                   <BellRing className="w-5 h-5" />
                 </div>
                 <div>
@@ -663,7 +663,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-[#31275E] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-ink-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Close settings"
               >
                 <X className="w-4 h-4" />
@@ -672,9 +672,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
             <div className="space-y-3">
               {/* Daily Study Reminders with 44px min row */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div>
@@ -690,13 +690,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.studyReminders}
                   onChange={() => handleToggleSetting("studyReminders")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Time Picker Sub-row */}
               {settings.studyReminders && (
-                <div className="flex items-center justify-between px-3.5 py-3 rounded-[20px] bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E]">
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-[20px] bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-50">
                     Reminder Time:
                   </span>
@@ -704,13 +704,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     type="time"
                     value={settings.reminderTime}
                     onChange={(e) => handleTimeChange(e.target.value)}
-                    className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] text-xs font-extrabold text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-2 focus:ring-[#7045D8]"
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-extrabold text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-2 focus:ring-disha-purple"
                   />
                 </div>
               )}
 
               {/* Exam Updates */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <BookOpen className="w-4 h-4" />
@@ -728,12 +728,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.examUpdates}
                   onChange={() => handleToggleSetting("examUpdates")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Revision Reminders */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Revision Reminders (रिवीज़न अलर्ट)
@@ -746,12 +746,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.revisionReminders}
                   onChange={() => handleToggleSetting("revisionReminders")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Test Notifications */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Mock Test &amp; Live Challenge Alerts
@@ -764,12 +764,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.testNotifications}
                   onChange={() => handleToggleSetting("testNotifications")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Promotional Offers Opt-Out */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Promotional Offers &amp; Discounts
@@ -782,12 +782,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.promotionalOffers}
                   onChange={() => handleToggleSetting("promotionalOffers")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Sound Enabled */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] cursor-pointer active:bg-slate-50 dark:active:bg-[#241D48] transition-colors">
+              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-9 h-9 rounded-xl bg-emerald-100/70 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Volume2 className="w-4 h-4" />
@@ -805,15 +805,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   type="checkbox"
                   checked={settings.soundEnabled}
                   onChange={() => handleToggleSetting("soundEnabled")}
-                  className="w-5 h-5 accent-[#7045D8] rounded-md cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
               </label>
 
               {/* Web Push Notifications (Service Worker / Device Alert) */}
-              <div className="p-3.5 rounded-[20px] bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/25">
+              <div className="p-3.5 rounded-[20px] bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/25">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 pr-2">
-                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Smartphone className="w-4 h-4" />
                     </div>
                     <div>
@@ -838,7 +838,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <button
                       type="button"
                       onClick={handleEnablePush}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-semibold shrink-0 transition-transform active:scale-95 cursor-pointer"
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shrink-0 transition-transform active:scale-95 cursor-pointer"
                     >
                       Enable
                     </button>
@@ -848,12 +848,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 </div>
 
                 {pushPermission === "granted" && (
-                  <div className="mt-3 pt-2.5 border-t border-[#7045D8]/20 flex justify-end">
+                  <div className="mt-3 pt-2.5 border-t border-disha-purple/20 flex justify-end">
                     <button
                       type="button"
                       onClick={handleTestPush}
                       disabled={isTestingPush}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-50"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                       {isTestingPush ? "Sending Test..." : "Send Test Notification"}
@@ -864,14 +864,14 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
             </div>
 
             {/* Sticky Save Button for Mobile Thumb Reach */}
-            <div className="mt-5 pt-3 border-t border-slate-200 dark:border-[#31275E]">
+            <div className="mt-5 pt-3 border-t border-slate-200 dark:border-ink-600">
               <button
                 type="button"
                 onClick={() => {
                   setShowSettingsModal(false);
                   showToast("Settings saved successfully");
                 }}
-                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-semibold rounded-xl transition-ui duration-180 shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold rounded-xl transition-ui duration-180 shadow-sm active:scale-[0.99] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Save &amp; Done
               </button>

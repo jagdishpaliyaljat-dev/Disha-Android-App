@@ -120,12 +120,12 @@ const ShareModal: React.FC<ShareModalProps> = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative z-10 w-full max-w-md bg-white dark:bg-[#1B1536] rounded-t-[32px] sm:rounded-[32px] shadow-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative z-10 w-full max-w-md bg-white dark:bg-ink-800 rounded-t-[32px] sm:rounded-[32px] shadow-2xl border border-slate-200 dark:border-ink-600 overflow-hidden flex flex-col max-h-[90vh]"
         >
           {/* Header */}
-          <div className="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-200 dark:border-[#31275E]">
+          <div className="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-200 dark:border-ink-600">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shadow-2xs">
                 <Share2 className="w-5 h-5" />
               </div>
               <div>
@@ -139,7 +139,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -148,8 +148,8 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
           <div className="p-5 overflow-y-auto space-y-4">
             {/* Content Preview Box */}
-            <div className="p-3.5 rounded-[20px] bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E]">
-              <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] mb-1">
+            <div className="p-3.5 rounded-[20px] bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600">
+              <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light mb-1">
                 <Sparkles className="w-3 h-3" />
                 <span>{data.category || "Disha PYQ Practice"}</span>
               </div>
@@ -267,14 +267,14 @@ const ShareModal: React.FC<ShareModalProps> = ({
                   readOnly
                   value={shareUrl}
                   aria-label="Direct share URL"
-                  className="flex-1 px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-lg select-all truncate"
+                  className="flex-1 px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg select-all truncate"
                 />
                 <button
                   onClick={handleCopyLink}
                   className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-ui shadow-xs active:scale-95 cursor-pointer shrink-0 ${
                     copied
                       ? "bg-emerald-600 text-white"
-                      : "bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white"
+                      : "bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white"
                   }`}
                 >
                   {copied ? (
@@ -296,9 +296,9 @@ const ShareModal: React.FC<ShareModalProps> = ({
             <div className="pt-2">
               <button
                 onClick={handleNativeShare}
-                className="w-full py-3 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:border-[#7045D8] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 text-xs font-extrabold flex items-center justify-center gap-2 transition-ui active:scale-95 cursor-pointer"
+                className="w-full py-3 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:border-disha-purple border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 text-xs font-extrabold flex items-center justify-center gap-2 transition-ui active:scale-95 cursor-pointer"
               >
-                <Share2 className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                <Share2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
                 <span>More Sharing Options (Device Apps)</span>
               </button>
             </div>

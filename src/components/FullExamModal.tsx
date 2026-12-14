@@ -654,11 +654,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         id="full-exam-modal-container"
         className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
       >
-        <div className="w-full max-w-xl bg-white dark:bg-[#1B1536] rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="w-full max-w-xl bg-white dark:bg-ink-800 rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
           {/* Header - Sleek */}
-          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-[#1B1536] sticky top-0 z-10">
+          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-ink-800 sticky top-0 z-10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center shadow-lg shadow-[#7045D8]/20">
+              <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center shadow-lg shadow-disha-purple/20">
                 <Award className="w-5 h-5" />
               </div>
               <div>
@@ -688,7 +688,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 onClick={() => setIsCustomMode(false)}
                 className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-ui cursor-pointer ${
                   !isCustomMode
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-md"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-disha-purple-light shadow-md"
                     : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
                 }`}
               >
@@ -699,7 +699,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 onClick={() => setIsCustomMode(true)}
                 className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-ui cursor-pointer ${
                   isCustomMode
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-[#A78BFA] shadow-md"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-disha-purple-light shadow-md"
                     : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
                 }`}
               >
@@ -718,12 +718,12 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                       onClick={() => setSelectedPresetId(preset.id)}
                       className={`w-full p-4 rounded-[24px] border-2 text-left transition-ui cursor-pointer flex items-center gap-4 relative overflow-hidden ${
                         isSelected
-                          ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] shadow-lg shadow-[#7045D8]/10"
+                          ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple shadow-lg shadow-disha-purple/10"
                           : "bg-white dark:bg-slate-800/40 border-slate-100 dark:border-slate-800"
                       }`}
                     >
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${
-                        isSelected ? "bg-[#7045D8] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                        isSelected ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"
                       }`}>
                         {preset.questionCount}
                       </div>
@@ -738,7 +738,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-6 h-6 rounded-full bg-[#7045D8] text-white flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-full bg-disha-purple text-white flex items-center justify-center">
                           <Check className="w-3.5 h-3.5 stroke-[4]" />
                         </div>
                       )}
@@ -757,7 +757,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                         key={cnt}
                         onClick={() => setCustomQuestionCount(cnt)}
                         className={`py-3 rounded-xl text-xs font-black border-2 transition-ui ${
-                          customQuestionCount === cnt ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md" : "bg-white dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-400"
+                          customQuestionCount === cnt ? "bg-disha-purple border-disha-purple text-white shadow-md" : "bg-white dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-400"
                         }`}
                       >
                         {cnt}
@@ -787,11 +787,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
           </div>
 
           {/* Footer - Sticky */}
-          <div className="p-5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#1B1536] flex flex-col gap-3">
+          <div className="p-5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-ink-800 flex flex-col gap-3">
             <button
               id="btn-start-full-exam"
               onClick={handleStartExam}
-              className="w-full py-4 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 text-white rounded-[20px] font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#7045D8]/25 active:scale-95 transition-ui cursor-pointer"
+              className="w-full py-4 bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-110 text-white rounded-[20px] font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-disha-purple/25 active:scale-95 transition-ui cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>START EXAMINATION</span>
@@ -815,17 +815,17 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     return (
       <div
         id="full-exam-active-viewport"
-        className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-[100dvh] overflow-hidden select-none font-sans"
+        className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden select-none font-sans"
       >
-        <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 shadow-sm sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+        <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 shrink-0 shadow-sm sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="min-h-[3.5rem] sm:min-h-[4rem] px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
           {/* Left: Progress Info */}
           <div className="flex items-center gap-2 min-w-0">
-            <div className="hidden sm:flex w-9 h-9 rounded-xl bg-[#7045D8] text-white items-center justify-center shrink-0 font-bold text-xs shadow-xs">
+            <div className="hidden sm:flex w-9 h-9 rounded-xl bg-disha-purple text-white items-center justify-center shrink-0 font-bold text-xs shadow-xs">
               CBT
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest leading-none mb-1">
+              <p className="text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-widest leading-none mb-1">
                 Question
               </p>
               <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono leading-none">
@@ -840,7 +840,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               className={`px-3 sm:px-5 py-1.5 rounded-2xl border flex items-center gap-1.5 font-mono font-black text-sm sm:text-lg tracking-tighter shadow-xs transition-ui duration-300 ${
                 isTimeUrgent
                   ? "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 animate-pulse scale-105"
-                  : "bg-slate-100 dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100"
+                  : "bg-slate-100 dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100"
               }`}
             >
               <Clock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isTimeUrgent ? "text-rose-600 dark:text-rose-400" : "text-amber-500"}`} />
@@ -855,9 +855,9 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               type="button"
               onClick={() => setShowPaletteDrawer(true)}
               aria-label="Open Question Palette"
-              className="min-h-[44px] px-3 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="min-h-[44px] px-3 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <Grid className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Grid className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <span className="hidden sm:inline">OMR</span>
             </button>
 
@@ -876,23 +876,23 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         </header>
 
         {/* Dynamic Progress Indicator */}
-        <div className="w-full h-1 bg-slate-100 dark:bg-[#241D48] shrink-0">
+        <div className="w-full h-1 bg-slate-100 dark:bg-ink-700 shrink-0">
           <div
-            className="h-full bg-gradient-to-r from-[#7045D8] to-[#A78BFA] transition-ui duration-300 ease-out"
+            className="h-full bg-gradient-to-r from-disha-purple to-disha-purple-light transition-ui duration-300 ease-out"
             style={{ width: `${((currentIdx + 1) / activeQuestionIds.length) * 100}%` }}
           />
         </div>
 
         {/* SWIPEABLE QUESTION NAVIGATION BAR */}
-        <div className="w-full bg-white dark:bg-[#1B1536] border-b border-slate-200/80 dark:border-[#31275E] py-2 px-3 shrink-0 z-20 shadow-2xs">
+        <div className="w-full bg-white dark:bg-ink-800 border-b border-slate-200/80 dark:border-ink-600 py-2 px-3 shrink-0 z-20 shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-1 px-1">
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1">
               <span>OMR Navigation</span>
-              <span className="text-[#7045D8] dark:text-[#A78BFA] font-bold">({currentIdx + 1}/{activeQuestionIds.length})</span>
+              <span className="text-disha-purple dark:text-disha-purple-light font-bold">({currentIdx + 1}/{activeQuestionIds.length})</span>
             </span>
             <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 font-mono">
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#7045D8] inline-block" /> Active
+                <span className="w-2 h-2 rounded-full bg-disha-purple inline-block" /> Active
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Done
@@ -913,7 +913,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
               let bgClass = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700/80";
               if (isCurrent) {
-                bgClass = "bg-[#7045D8] border-[#7045D8] text-white font-black ring-2 ring-[#7045D8]/30 scale-105 shadow-md shadow-[#7045D8]/20";
+                bgClass = "bg-disha-purple border-disha-purple text-white font-black ring-2 ring-disha-purple/30 scale-105 shadow-md shadow-disha-purple/20";
               } else if (st?.selectedIndex !== null && st?.isMarkedForReview) {
                 bgClass = "bg-purple-600 border-purple-600 text-white font-bold ring-2 ring-emerald-400";
               } else if (st?.selectedIndex !== null) {
@@ -952,7 +952,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 {/* Meta row: Subject, Chapter & Marking Scheme */}
                 <div className="flex items-center justify-between flex-wrap gap-2.5 pb-3 border-b border-slate-200/50 dark:border-slate-800/80">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs tracking-wide font-black text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 px-3 py-1 rounded-xl">
+                    <span className="text-xs tracking-wide font-black text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/30 px-3 py-1 rounded-xl">
                       {currentChapter?.title || "Syllabus Question"}
                     </span>
                     {qState?.isMarkedForReview && (
@@ -974,11 +974,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 </div>
 
                 {/* Question Statement Card - Compact Refinement */}
-                <div className="bg-white dark:bg-[#1B1536]/50 border border-slate-200/50 dark:border-slate-800/50 shadow-sm rounded-[24px] p-[0.96rem] sm:p-[1.34rem] relative overflow-hidden">
-                  <div className="absolute top-0 left-0 w-1 h-full bg-[#7045D8]" />
+                <div className="bg-white dark:bg-ink-800/50 border border-slate-200/50 dark:border-slate-800/50 shadow-sm rounded-[24px] p-[0.96rem] sm:p-[1.34rem] relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-1 h-full bg-disha-purple" />
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#7045D8] text-white font-mono font-black text-[11px] uppercase tracking-tighter">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-mono font-black text-[11px] uppercase tracking-tighter">
                         Question {currentIdx + 1}
                       </span>
                     </div>
@@ -1000,15 +1000,15 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                         onClick={() => handleSelectOption(optIdx)}
                         className={`group w-full p-[0.77rem] sm:p-[0.96rem] rounded-[20px] border-2 text-left transition-ui duration-200 flex items-center gap-3 select-none relative overflow-hidden active:scale-[0.98] ${
                           isSelected
-                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA] shadow-md shadow-[#7045D8]/10"
-                            : "bg-white dark:bg-[#1B1536] border-slate-100 dark:border-slate-800 hover:border-[#7045D8]/30 dark:hover:border-[#A78BFA]/30"
+                            ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple dark:border-disha-purple-light shadow-md shadow-disha-purple/10"
+                            : "bg-white dark:bg-ink-800 border-slate-100 dark:border-slate-800 hover:border-disha-purple/30 dark:hover:border-disha-purple-light/30"
                         }`}
                       >
                         <div
                           className={`w-[1.91rem] h-[1.91rem] sm:w-[2.1rem] sm:h-[2.1rem] rounded-xl font-black font-mono text-xs sm:text-sm flex items-center justify-center shrink-0 transition-ui duration-300 ${
                             isSelected
-                              ? "bg-[#7045D8] text-white shadow-lg shadow-[#7045D8]/30"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-[#7045D8]/10 dark:group-hover:bg-[#7045D8]/20 group-hover:text-[#7045D8] transition-colors"
+                              ? "bg-disha-purple text-white shadow-lg shadow-disha-purple/30"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-disha-purple/10 dark:group-hover:bg-disha-purple/20 group-hover:text-disha-purple transition-colors"
                           }`}
                         >
                           {optionLetter}
@@ -1016,12 +1016,12 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
                         <RichText text={optionText} enablePronunciation={true} className={`text-[0.86rem] sm:text-[0.96rem] leading-snug flex-1 min-w-0 break-words [overflow-wrap:anywhere] transition-ui ${
                           isSelected
-                            ? "font-black text-[#7045D8] dark:text-[#A78BFA]"
+                            ? "font-black text-disha-purple dark:text-disha-purple-light"
                             : "font-bold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"
                         }`} />
 
                         {isSelected && (
-                          <div className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0 shadow-sm animate-in zoom-in duration-200">
+                          <div className="w-5 h-5 rounded-full bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-sm animate-in zoom-in duration-200">
                             <Check className="w-3 h-3 stroke-[4]" />
                           </div>
                         )}
@@ -1037,13 +1037,13 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             )}
 
             {/* Bottom Navigation - Fixed/Sticky on Mobile */}
-            <div className="sticky bottom-0 left-0 right-0 py-4 bg-[#F8FAFC]/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-t border-slate-200/50 dark:border-slate-800/50 mt-auto flex items-center justify-between gap-3 shrink-0 z-20">
+            <div className="sticky bottom-0 left-0 right-0 py-4 bg-[#F8FAFC]/95 dark:bg-ink-900/95 backdrop-blur-sm border-t border-slate-200/50 dark:border-slate-800/50 mt-auto flex items-center justify-between gap-3 shrink-0 z-20">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handlePrevious}
                   disabled={currentIdx === 0}
-                  className="h-12 w-12 sm:w-auto sm:px-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl disabled:opacity-30 flex items-center justify-center gap-2 font-black transition-ui active:scale-95 disabled:cursor-not-allowed shadow-sm"
+                  className="h-12 w-12 sm:w-auto sm:px-5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl disabled:opacity-30 flex items-center justify-center gap-2 font-black transition-ui active:scale-95 disabled:cursor-not-allowed shadow-sm"
                 >
                   <ArrowLeft className="w-5 h-5" />
                   <span className="hidden sm:inline text-xs">Prev</span>
@@ -1055,7 +1055,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                   className={`h-12 w-12 sm:w-auto sm:px-5 rounded-2xl flex items-center justify-center gap-2 border-2 transition-ui active:scale-95 shadow-sm ${
                     qState?.isMarkedForReview
                       ? "bg-purple-600 border-purple-600 text-white"
-                      : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                      : "bg-white dark:bg-ink-800 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   <Flag className={`w-5 h-5 ${qState?.isMarkedForReview ? "fill-current" : ""}`} />
@@ -1066,7 +1066,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                   type="button"
                   onClick={handleClearSelection}
                   disabled={qState?.selectedIndex === null}
-                  className="h-12 w-12 sm:w-auto sm:px-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-800 text-rose-500 rounded-2xl disabled:opacity-30 flex items-center justify-center gap-2 transition-ui active:scale-95 shadow-sm"
+                  className="h-12 w-12 sm:w-auto sm:px-5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-800 text-rose-500 rounded-2xl disabled:opacity-30 flex items-center justify-center gap-2 transition-ui active:scale-95 shadow-sm"
                 >
                   <RotateCcw className="w-5 h-5" />
                   <span className="hidden sm:inline text-xs font-black">Clear</span>
@@ -1076,7 +1076,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               <button
                 type="button"
                 onClick={handleSaveAndNext}
-                className="h-12 flex-1 sm:flex-none sm:px-8 bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-110 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#7045D8]/25 active:scale-95 transition-ui"
+                className="h-12 flex-1 sm:flex-none sm:px-8 bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-110 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-disha-purple/25 active:scale-95 transition-ui"
               >
                 <span>{currentIdx === activeQuestionIds.length - 1 ? "Submit Exam" : "Next Question"}</span>
                 <ArrowRight className="w-5 h-5" />
@@ -1088,11 +1088,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         {/* ── QUESTION PALETTE SLIDE-OVER DRAWER (OMR SHEET) ── */}
         {showPaletteDrawer && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex justify-end animate-in fade-in duration-150">
-            <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-[#1B1536] h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 border-l border-slate-200 dark:border-slate-800">
+            <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-ink-800 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 border-l border-slate-200 dark:border-slate-800">
               {/* Drawer Header */}
               <div className="p-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Grid className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
+                  <Grid className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
                   <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
                     Question Palette
                   </h3>
@@ -1151,7 +1151,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                           setShowPaletteDrawer(false);
                         }}
                         className={`h-10 rounded-xl font-mono text-xs font-bold flex items-center justify-center transition-ui cursor-pointer ${bgClass} ${
-                          isCurrent ? "ring-3 ring-[#7045D8] ring-offset-2 scale-105" : ""
+                          isCurrent ? "ring-3 ring-disha-purple ring-offset-2 scale-105" : ""
                         }`}
                       >
                         {idx + 1}
@@ -1181,7 +1181,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         {/* ── SUBMISSION CONFIRMATION MODAL ── */}
         {showSubmitConfirm && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-            <div className="w-full max-w-md bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div className="w-full max-w-md bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center">
                   <ShieldAlert className="w-5 h-5" />
@@ -1246,7 +1246,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         {/* ── TIME UP AUTO-SUBMIT ALERT ── */}
         {showTimeUpAlert && (
           <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-sm bg-white dark:bg-[#1B1536] rounded-3xl p-6 text-center space-y-3 shadow-2xl">
+            <div className="w-full max-w-sm bg-white dark:bg-ink-800 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
               <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto animate-bounce">
                 <Clock className="w-8 h-8" />
               </div>
@@ -1315,7 +1315,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       exit={{ opacity: 0, scale: 0.98, y: -12 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       id="full-exam-result-viewport"
-      className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col w-full h-[100dvh] overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-y-auto"
     >
       {/* Framer-Motion Confetti Animation for 100% Accuracy Perfect Score */}
       {showPerfectCelebration && (
@@ -1330,10 +1330,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         />
       )}
 
-      <header className="bg-white dark:bg-[#130E26] border-b border-slate-200 dark:border-[#31275E] shrink-0 sticky top-0 z-20 shadow-xs pt-[env(safe-area-inset-top,0px)]">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 shrink-0 sticky top-0 z-20 shadow-xs pt-[env(safe-area-inset-top,0px)]">
         <div className="min-h-[3.5rem] sm:min-h-[4rem] px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple text-white flex items-center justify-center font-bold text-xs shadow-xs">
             <Award className="w-4 h-4" />
           </div>
           <div>
@@ -1351,7 +1351,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close scorecard"
-            className="w-11 h-11 rounded-full bg-slate-100 dark:bg-[#241D48] text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            className="w-11 h-11 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1366,10 +1366,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-3.5 sm:p-4 rounded-2xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-slate-900 dark:text-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
+            className="p-3.5 sm:p-4 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 dark:border-disha-purple-light/30 text-slate-900 dark:text-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
           >
             <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-              <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-sm">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="min-w-0 text-left">
@@ -1384,7 +1384,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             <button
               type="button"
               onClick={() => onOpenLogin?.()}
-              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Sign In</span>
@@ -1393,11 +1393,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         )}
 
         {/* Top Hero Score Card - Optimized */}
-        <div className="relative overflow-hidden rounded-[32px] bg-[#130E26] text-white p-6 sm:p-8 shadow-2xl border border-[#31275E]">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#7045D8]/35 via-transparent to-[#A78BFA]/20" />
+        <div className="relative overflow-hidden rounded-[32px] bg-ink-900 text-white p-6 sm:p-8 shadow-2xl border border-ink-600">
+          <div className="absolute inset-0 bg-gradient-to-br from-disha-purple/35 via-transparent to-disha-purple-light/20" />
           <div className="relative z-10 flex flex-col items-center text-center gap-6">
             <div className="space-y-1">
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] bg-[#7045D8] text-white px-3 py-1.5 rounded-full shadow-lg">
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] bg-disha-purple text-white px-3 py-1.5 rounded-full shadow-lg">
                 Scorecard
               </span>
               <h1 className="text-5xl sm:text-6xl font-black font-mono tracking-tighter mt-4 text-white">
@@ -1415,7 +1415,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 <p className="text-[11px] font-black text-slate-500 uppercase tracking-tighter">Score</p>
               </div>
               <div className="space-y-1">
-                <p className="text-xl font-black font-mono text-[#A78BFA]">{accuracy}%</p>
+                <p className="text-xl font-black font-mono text-disha-purple-light">{accuracy}%</p>
                 <p className="text-[11px] font-black text-slate-500 uppercase tracking-tighter">Accuracy</p>
               </div>
               <div className="space-y-1">
@@ -1467,7 +1467,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
         {/* 4 Score Metrics Bento Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Correct Answers</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -1482,7 +1482,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Incorrect</span>
               <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -1497,7 +1497,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Skipped</span>
               <HelpCircle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -1512,10 +1512,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between gap-1">
               <span className="text-xs font-bold text-slate-500 truncate">Total Questions</span>
-              <Award className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+              <Award className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
             </div>
             <div className="mt-2.5">
               <div className="text-xl sm:text-2xl font-black font-mono text-slate-800 dark:text-slate-200">
@@ -1530,7 +1530,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
         {/* Chapter-wise Breakdown */}
         {Object.keys(breakdownByChapter).length > 1 && (
-          <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-800 rounded-[20px] p-4 space-y-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-800 rounded-[20px] p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Subject-wise Analysis
             </h3>
@@ -1546,7 +1546,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                     </span>
                   </div>
                   <div className="text-right shrink-0 font-mono font-bold">
-                    <span className="text-[#7045D8] dark:text-[#A78BFA]">
+                    <span className="text-disha-purple dark:text-disha-purple-light">
                       {Math.max(0, item.correct - item.wrong * negativeMarkValue).toFixed(2)} Marks
                     </span>
                   </div>
@@ -1569,7 +1569,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 type="button"
                 onClick={() => setResultFilter("all")}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  resultFilter === "all" ? "bg-white dark:bg-slate-700 text-[#7045D8] dark:text-[#A78BFA] shadow-2xs" : "text-slate-500"
+                  resultFilter === "all" ? "bg-white dark:bg-slate-700 text-disha-purple dark:text-disha-purple-light shadow-2xs" : "text-slate-500"
                 }`}
               >
                 All ({totalQuestions})
@@ -1708,8 +1708,8 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
                   {/* Explanation */}
                   {q.explanation && (
-                    <div className="bg-[#7045D8]/10 dark:bg-[#7045D8]/20 p-3 rounded-xl border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      <span className="font-bold text-[#7045D8] dark:text-[#A78BFA] block mb-1">
+                    <div className="bg-disha-purple/10 dark:bg-disha-purple/20 p-3 rounded-xl border border-disha-purple/20 dark:border-disha-purple-light/30 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <span className="font-bold text-disha-purple dark:text-disha-purple-light block mb-1">
                         💡 Detailed Explanation:
                       </span>
                       <RichText text={q.explanation} enablePronunciation={true} />
@@ -1737,7 +1737,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-3 rounded-2xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-[#7045D8]/25 cursor-pointer active:scale-95"
+            className="px-6 py-3 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-disha-purple/25 cursor-pointer active:scale-95"
           >
             <span>Back to Home</span>
             <ArrowRight className="w-4 h-4" />

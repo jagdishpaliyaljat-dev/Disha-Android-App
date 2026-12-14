@@ -98,7 +98,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
     <div className="space-y-6">
       {/* KPI Overview Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Layers className="w-4 h-4 text-violet-500" />
             <span>कुल प्लान्स (Total)</span>
@@ -108,7 +108,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-1">
             <CheckCircle2 className="w-4 h-4" />
             <span>सक्रिय प्लान्स (Active)</span>
@@ -118,7 +118,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-amber-500 text-xs font-semibold mb-1">
             <Crown className="w-4 h-4" />
             <span>VIP टियर्स (Tiers)</span>
@@ -128,7 +128,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold mb-1">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>सबसे लोकप्रिय (Top)</span>
@@ -140,7 +140,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
       </div>
 
       {/* Control Bar: Filters & Create Button */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {[
             { id: "all", label: "सभी (All)" },
@@ -197,7 +197,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                   ? "bg-slate-50/70 dark:bg-white/[0.01] border-dashed border-slate-300 dark:border-white/10 opacity-70"
                   : plan.isPopular
                   ? "bg-gradient-to-b from-violet-500/[0.04] to-transparent dark:from-violet-500/10 border-violet-500/40 shadow-lg shadow-violet-500/5"
-                  : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"
+                  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 shadow-xs"
               }`}
             >
               {/* Header Badges */}
@@ -227,7 +227,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                     )}
 
                     {plan.isAutoPay && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                         ⚡ AUTOPAY
                       </span>
                     )}
@@ -362,7 +362,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
 
       {/* Live Monetization Diagnostics & Safe Reconciliation */}
       {diag && (
-        <div className="p-4 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-violet-500" />

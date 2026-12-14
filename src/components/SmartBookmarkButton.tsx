@@ -134,10 +134,10 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
         aria-expanded={isOpen}
         className={
           className ||
-          `${btnSizeClass} border flex items-center justify-center transition-ui active:scale-90 cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+          `${btnSizeClass} border flex items-center justify-center transition-ui active:scale-90 cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
             isBookmarked
-              ? "bg-[#7045D8] border-[#7045D8] text-white shadow-md shadow-[#7045D8]/25"
-              : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300"
+              ? "bg-disha-purple border-disha-purple text-white shadow-md shadow-disha-purple/25"
+              : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
           }`
         }
       >
@@ -150,7 +150,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
         </motion.span>
         {activeMeta && (
           <span
-            className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-[11px] leading-none flex items-center justify-center shadow-xs pointer-events-none"
+            className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] leading-none flex items-center justify-center shadow-xs pointer-events-none"
             aria-hidden="true"
           >
             {activeMeta.emoji}
@@ -161,12 +161,12 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
       {isOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`absolute top-full mt-2 z-50 w-64 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xl p-2.5 space-y-2 animate-in fade-in zoom-in-95 duration-150 ${
+          className={`absolute top-full mt-2 z-50 w-64 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xl p-2.5 space-y-2 animate-in fade-in zoom-in-95 duration-150 ${
             align === "left" ? "left-0" : "right-0"
           }`}
         >
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA]">
+            <span className="text-[11px] font-black text-disha-purple dark:text-disha-purple-light">
               Bookmark Reason Tag
             </span>
             <button
@@ -187,10 +187,10 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
                   key={tag.id}
                   type="button"
                   onClick={(e) => handleSelectTag(tag.id, e)}
-                  className={`w-full min-h-[42px] text-left px-2.5 py-2 rounded-xl border text-xs transition-ui flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`w-full min-h-[42px] text-left px-2.5 py-2 rounded-xl border text-xs transition-ui flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     isSelected
                       ? tag.activeButtonClass
-                      : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100 hover:border-[#7045D8]/50"
+                      : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100 hover:border-disha-purple/50"
                   }`}
                 >
                   <div className="min-w-0">

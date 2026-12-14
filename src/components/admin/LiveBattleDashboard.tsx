@@ -25,6 +25,7 @@ import {
   ArrowUpRight,
   ChevronRight,
   ShieldAlert,
+  Crown,
 } from "lucide-react";
 import {
   LiveBattleRoomRecord,
@@ -235,7 +236,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
   return (
     <div className="space-y-6 select-none">
       {/* 1. Header Banner & Live Monitoring Status */}
-      <div className="bg-gradient-to-r from-amber-950 via-[#7045D8] to-rose-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden border border-amber-500/20">
+      <div className="bg-gradient-to-r from-amber-950 via-disha-purple to-rose-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden border border-amber-500/20">
         <div className="absolute right-0 top-0 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -266,10 +267,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 onChange={(e) => setAutoRefreshIntervalSec(Number(e.target.value))}
                 className="bg-transparent text-white font-extrabold focus:outline-none cursor-pointer"
               >
-                <option value={5} className="text-stone-900">5s Fast</option>
-                <option value={10} className="text-stone-900">10s Normal</option>
-                <option value={30} className="text-stone-900">30s Slow</option>
-                <option value={0} className="text-stone-900">Off</option>
+                <option value={5} className="text-slate-900">5s Fast</option>
+                <option value={10} className="text-slate-900">10s Normal</option>
+                <option value={30} className="text-slate-900">30s Slow</option>
+                <option value={0} className="text-slate-900">Off</option>
               </select>
             </div>
 
@@ -287,7 +288,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             {/* Export CSV */}
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs transition-ui shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-ui shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>CSV Export</span>
@@ -305,10 +306,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
       {/* 2. Top Metric Cards (Core KPIs) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* KPI 1: Live Now Players */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 border-2 border-emerald-500/40 dark:border-emerald-500/30 shadow-sm relative overflow-hidden">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border-2 border-emerald-500/40 dark:border-emerald-500/30 shadow-sm relative overflow-hidden">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] sm:text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Active Players Now
               </span>
               <div className="flex items-baseline gap-2 mt-1">
@@ -325,23 +326,23 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <Users className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-2 font-medium">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-medium">
             Currently participating in active battle rooms
           </p>
         </div>
 
         {/* KPI 2: Live Active Rooms */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 border border-stone-200 dark:border-stone-800 shadow-sm">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] sm:text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Active Live Rooms
               </span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-rose-600 dark:text-rose-400">
                   {summary.liveNowRoomsCount}
                 </span>
-                <span className="text-xs font-bold text-stone-400">
+                <span className="text-xs font-bold text-slate-400">
                   Rooms
                 </span>
               </div>
@@ -350,16 +351,16 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <Flame className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-2 font-medium">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-medium">
             Contests currently in lobby or in-progress
           </p>
         </div>
 
         {/* KPI 3: Total Battles Played */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 border border-stone-200 dark:border-stone-800 shadow-sm">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] sm:text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Total Battles Played
               </span>
               <div className="flex items-baseline gap-2 mt-1">
@@ -375,23 +376,23 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-2 font-medium">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-medium">
             Total successfully completed battles
           </p>
         </div>
 
         {/* KPI 4: Total Battle Participants */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-4 sm:p-5 border border-stone-200 dark:border-stone-800 shadow-sm">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] sm:text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Total Student Participants
               </span>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#7045D8] dark:text-[#A78BFA]">
+                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-disha-purple dark:text-disha-purple-light">
                   {summary.totalParticipantsCount}
                 </span>
-                <span className="text-[10px] font-bold text-stone-400">
+                <span className="text-[10px] font-bold text-slate-400">
                   ({summary.avgPlayersPerBattle} / match)
                 </span>
               </div>
@@ -400,21 +401,21 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <Award className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-2 font-medium">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-medium">
             Average Winner Accuracy: {summary.avgAccuracyPercent}%
           </p>
         </div>
       </div>
 
       {/* 3. Sub-Navigation Tabs */}
-      <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-ink-600 pb-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveSubTab("live")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "live"
-                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
-                : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
+                ? "bg-disha-purple text-white shadow-md shadow-amber-950/20"
+                : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -425,8 +426,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("schedule")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "schedule"
-                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
-                : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
+                ? "bg-disha-purple text-white shadow-md shadow-amber-950/20"
+                : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
             }`}
           >
             <Clock className="w-4 h-4" />
@@ -437,8 +438,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("history")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "history"
-                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
-                : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
+                ? "bg-disha-purple text-white shadow-md shadow-amber-950/20"
+                : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -449,8 +450,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             onClick={() => setActiveSubTab("analytics")}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
               activeSubTab === "analytics"
-                ? "bg-[#7045D8] text-white shadow-md shadow-amber-950/20"
-                : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200"
+                ? "bg-disha-purple text-white shadow-md shadow-amber-950/20"
+                : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
             }`}
           >
             <TrendingUp className="w-4 h-4" />
@@ -464,10 +465,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <form
             onSubmit={handleScheduleBattle}
-            className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3.5"
+            className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-sm space-y-3.5"
           >
-            <h3 className="text-sm font-black text-stone-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#7045D8] dark:text-amber-400" />
+            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-disha-purple dark:text-amber-400" />
               <span>Schedule Auto-Start Live Battle</span>
             </h3>
 
@@ -476,14 +477,14 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               value={schedTitle}
               onChange={(e) => setSchedTitle(e.target.value)}
               placeholder="Battle Title (e.g. RPSC RAS Mega Live Battle)"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold text-stone-900 dark:text-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 text-xs font-bold text-slate-900 dark:text-white"
             />
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <select
                 value={schedCategory}
                 onChange={(e) => setSchedCategory(e.target.value as BattleCategory)}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 text-xs font-bold"
               >
                 <option value="all">All Subjects</option>
                 <option value="history">History</option>
@@ -496,7 +497,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <select
                 value={schedQCount}
                 onChange={(e) => setSchedQCount(Number(e.target.value))}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 text-xs font-bold"
               >
                 <option value={10}>10 Questions</option>
                 <option value={20}>20 Questions</option>
@@ -507,7 +508,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <select
                 value={schedTimePerQ}
                 onChange={(e) => setSchedTimePerQ(Number(e.target.value))}
-                className="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+                className="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 text-xs font-bold"
               >
                 <option value={10}>10s / Q</option>
                 <option value={15}>15s / Q</option>
@@ -521,9 +522,9 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 type="datetime-local"
                 value={schedDateTime}
                 onChange={(e) => setSchedDateTime(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 text-xs font-bold"
               />
-              <label className="flex items-center gap-2 text-xs font-bold text-stone-700 dark:text-stone-300 px-2 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 px-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={schedAllowLateJoin}
@@ -537,21 +538,21 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
             <button
               type="submit"
               disabled={schedBusy}
-              className="w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#B91C1C] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-disha-purple hover:bg-[#B91C1C] text-white text-xs font-black cursor-pointer disabled:opacity-50"
             >
               {schedBusy ? "Scheduling..." : "Schedule Battle (Auto-Starts at Time)"}
             </button>
           </form>
 
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-stone-900 dark:text-white">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white">
                 Scheduled &amp; Live Battles ({scheduledBattles.length})
               </h3>
               <button
                 type="button"
                 onClick={loadScheduled}
-                className="text-xs font-bold text-[#7045D8] dark:text-amber-400 cursor-pointer"
+                className="text-xs font-bold text-disha-purple dark:text-amber-400 cursor-pointer"
               >
                 Refresh
               </button>
@@ -559,19 +560,19 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
             <div className="space-y-2 max-h-80 overflow-y-auto">
               {scheduledBattles.length === 0 ? (
-                <p className="text-xs text-stone-400 py-6 text-center">No scheduled battles yet.</p>
+                <p className="text-xs text-slate-400 py-6 text-center">No scheduled battles yet.</p>
               ) : (
                 scheduledBattles.map((sb) => {
                   const pos = computeScheduledBattlePosition(sb, nowTick);
                   return (
                     <div
                       key={sb.id}
-                      className="p-3 rounded-[20px] bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-2"
+                      className="p-3 rounded-[20px] bg-slate-50 dark:bg-ink-800/70 border border-slate-200 dark:border-ink-600 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-black text-stone-900 dark:text-white truncate">{sb.title}</p>
-                          <p className="text-[10px] text-stone-500">
+                          <p className="text-xs font-black text-slate-900 dark:text-white truncate">{sb.title}</p>
+                          <p className="text-[10px] text-slate-500">
                             #{sb.roomCode} • {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q •{" "}
                             {new Date(sb.scheduledAt).toLocaleString()}
                           </p>
@@ -582,7 +583,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                               ? "bg-emerald-500/15 text-emerald-600"
                               : pos.phase === "upcoming"
                                 ? "bg-amber-500/15 text-amber-600"
-                                : "bg-stone-200 dark:bg-stone-800 text-stone-500"
+                                : "bg-slate-200 dark:bg-ink-700 text-slate-500"
                           }`}
                         >
                           {pos.phase === "live"
@@ -596,7 +597,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                         <button
                           type="button"
                           onClick={() => handleCopyCode(sb.roomCode)}
-                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-[10px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[10px] font-bold cursor-pointer"
                         >
                           {copiedCode === sb.roomCode ? "Copied!" : "Copy Code"}
                         </button>
@@ -663,27 +664,27 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
       {activeSubTab === "live" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-black text-stone-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
               <span>Currently Active Rooms</span>
               <span className="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
                 {summary.activeLiveRooms.length} Active
               </span>
             </h2>
 
-            <span className="text-xs text-stone-500 font-medium">
+            <span className="text-xs text-slate-500 font-medium">
               {autoRefreshIntervalSec > 0 ? `Auto-refreshes every ${autoRefreshIntervalSec}s` : "Auto-refresh paused"}
             </span>
           </div>
 
           {summary.activeLiveRooms.length === 0 ? (
-            <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-8 sm:p-12 text-center border border-dashed border-stone-300 dark:border-stone-800 space-y-3">
-              <div className="w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-950/40 text-[#7045D8] dark:text-amber-300 mx-auto flex items-center justify-center">
+            <div className="bg-white dark:bg-ink-800 rounded-3xl p-8 sm:p-12 text-center border border-dashed border-slate-300 dark:border-ink-600 space-y-3">
+              <div className="w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-950/40 text-disha-purple dark:text-amber-300 mx-auto flex items-center justify-center">
                 <Swords className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-bold text-stone-800 dark:text-stone-200">
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 No live battles currently active
               </h3>
-              <p className="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                 As soon as students start a 1v1 or multiplayer live battle, the room and player status will appear here immediately.
               </p>
             </div>
@@ -696,7 +697,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 return (
                   <div
                     key={room.id}
-                    className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border-2 border-emerald-400/50 dark:border-emerald-500/40 shadow-sm relative overflow-hidden flex flex-col justify-between"
+                    className="bg-white dark:bg-ink-800 rounded-3xl p-5 border-2 border-emerald-400/50 dark:border-emerald-500/40 shadow-sm relative overflow-hidden flex flex-col justify-between"
                   >
                     <div className="space-y-3">
                       {/* Room Header */}
@@ -704,13 +705,13 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleCopyCode(room.roomCode)}
-                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-[#7045D8] dark:text-amber-300 text-xs font-black border border-amber-300/50 hover:bg-amber-200 transition-colors"
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-disha-purple dark:text-amber-300 text-xs font-black border border-amber-300/50 hover:bg-amber-200 transition-colors"
                             title="Click to copy room code"
                           >
                             <span>{room.roomCode}</span>
-                            {isCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-stone-500" />}
+                            {isCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-500" />}
                           </button>
-                          <span className="text-[10px] font-bold text-stone-500 capitalize">
+                          <span className="text-[10px] font-bold text-slate-500 capitalize">
                             {room.category}
                           </span>
                         </div>
@@ -728,13 +729,13 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       </div>
 
                       {/* Host & Config */}
-                      <div className="flex items-center gap-3 p-2.5 rounded-[20px] bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800">
+                      <div className="flex items-center gap-3 p-2.5 rounded-[20px] bg-slate-50 dark:bg-ink-700/50 border border-slate-200 dark:border-ink-600">
                         <BattleAvatar avatar={room.hostAvatar} name={room.hostName} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                             {room.hostName} (Host)
                           </p>
-                          <p className="text-[10px] text-stone-500 flex items-center gap-2 mt-0.5 font-medium">
+                          <p className="text-[10px] text-slate-500 flex items-center gap-2 mt-0.5 font-medium">
                             <span>{room.questionCount} Questions</span>
                             <span>•</span>
                             <span>{room.timePerQuestionSec}s per question</span>
@@ -744,7 +745,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
 
                       {/* Players Strip */}
                       <div>
-                        <div className="flex items-center justify-between text-[11px] font-bold text-stone-500 mb-1.5">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1.5">
                           <span>Active Players ({room.players?.length || room.activePlayerCount})</span>
                           <span className="text-emerald-600 font-extrabold">Online</span>
                         </div>
@@ -752,14 +753,14 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                           {room.players?.map((p) => (
                             <div
                               key={p.id}
-                              className="flex items-center gap-1 px-2 py-0.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs shrink-0"
+                              className="flex items-center gap-1 px-2 py-0.5 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs shrink-0"
                             >
                               <BattleAvatar avatar={p.avatar} name={p.name} size="sm" />
                               <span className="max-w-[60px] truncate text-[11px] font-semibold">
                                 {p.name}
                               </span>
                               {p.isBot && (
-                                <span className="text-[9px] font-extrabold text-[#7045D8] bg-[#EDE9FE] px-1 rounded">
+                                <span className="text-[9px] font-extrabold text-disha-purple bg-[#EDE9FE] px-1 rounded">
                                   AI
                                 </span>
                               )}
@@ -769,9 +770,9 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[11px] text-stone-500">
+                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-500">
                       <span>Started: {new Date(room.createdAt).toLocaleTimeString()}</span>
-                      <span className="text-emerald-600 font-bold">🟢 Live Telemetry</span>
+                      <span className="text-emerald-600 font-bold inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />Live Telemetry</span>
                     </div>
                   </div>
                 );
@@ -785,24 +786,24 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
       {activeSubTab === "history" && (
         <div className="space-y-4">
           {/* Search & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#1B1536] p-3.5 rounded-[20px] border border-stone-200 dark:border-stone-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-ink-800 p-3.5 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
             <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search room code, host, or winner..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-stone-100 dark:bg-stone-800 border-none focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-amber-400 text-stone-900 dark:text-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-ink-700 border-none focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-amber-400 text-slate-900 dark:text-white"
               />
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
-              <span className="text-xs font-bold text-stone-500 whitespace-nowrap">Filter:</span>
+              <span className="text-xs font-bold text-slate-500 whitespace-nowrap">Filter:</span>
               <button
                 onClick={() => setStatusFilter("all")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "all" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "all" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-700 text-slate-600"
                 }`}
               >
                 All
@@ -810,7 +811,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 onClick={() => setStatusFilter("completed")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "completed" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "completed" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-700 text-slate-600"
                 }`}
               >
                 Completed
@@ -818,7 +819,7 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
               <button
                 onClick={() => setStatusFilter("in_progress")}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  statusFilter === "in_progress" ? "bg-[#7045D8] text-white" : "bg-stone-100 dark:bg-stone-800 text-stone-600"
+                  statusFilter === "in_progress" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-700 text-slate-600"
                 }`}
               >
                 In Progress
@@ -827,10 +828,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           </div>
 
           {/* History Records Table / Cards */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-stone-50 dark:bg-stone-900/60 border-b border-stone-200 dark:border-stone-800 text-stone-500 font-extrabold uppercase tracking-wider text-[10px]">
+                <thead className="bg-slate-50 dark:bg-ink-800/60 border-b border-slate-200 dark:border-ink-600 text-slate-500 font-extrabold uppercase tracking-wider text-[10px]">
                   <tr>
                     <th className="py-3 px-4">Room Code</th>
                     <th className="py-3 px-4">Host</th>
@@ -842,10 +843,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                     <th className="py-3 px-4">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 dark:divide-stone-800/80">
+                <tbody className="divide-y divide-slate-100 dark:divide-ink-600/80">
                   {filteredBattles.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-10 text-center text-xs font-bold text-stone-400">
+                      <td colSpan={8} className="py-10 text-center text-xs font-bold text-slate-400">
                         No battle records found.
                       </td>
                     </tr>
@@ -853,43 +854,43 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                     filteredBattles.map((battle) => {
                       const isCompleted = battle.status === "completed";
                       return (
-                        <tr key={battle.id} className="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition">
-                          <td className="py-3 px-4 font-mono font-bold text-[#7045D8] dark:text-amber-400">
+                        <tr key={battle.id} className="hover:bg-slate-50/80 dark:hover:bg-ink-700/40 transition">
+                          <td className="py-3 px-4 font-mono font-bold text-disha-purple dark:text-amber-400">
                             {battle.roomCode}
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-1.5">
                               <BattleAvatar avatar={battle.hostAvatar} name={battle.hostName} size="sm" />
-                              <span className="font-semibold text-stone-900 dark:text-white truncate max-w-[100px]">
+                              <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[100px]">
                                 {battle.hostName}
                               </span>
                             </div>
                           </td>
-                          <td className="py-3 px-4 capitalize font-medium text-stone-600 dark:text-stone-300">
+                          <td className="py-3 px-4 capitalize font-medium text-slate-600 dark:text-slate-300">
                             {battle.category}
                           </td>
-                          <td className="py-3 px-4 font-medium text-stone-500">
+                          <td className="py-3 px-4 font-medium text-slate-500">
                             {battle.questionCount}Q • {battle.timePerQuestionSec}s
                           </td>
-                          <td className="py-3 px-4 font-bold text-stone-700 dark:text-stone-200">
+                          <td className="py-3 px-4 font-bold text-slate-700 dark:text-slate-200">
                             {battle.totalPlayerCount} Players
                           </td>
                           <td className="py-3 px-4">
                             {battle.winnerName ? (
                               <div className="flex items-center gap-1.5">
-                                <span className="text-amber-500 font-bold">👑</span>
+                                <Crown size={14} className="text-amber-500 shrink-0" aria-hidden="true" />
                                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
                                   {battle.winnerName}
                                 </span>
-                                <span className="text-[10px] text-stone-400">
+                                <span className="text-[10px] text-slate-400">
                                   ({battle.winnerScore} pts)
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-stone-400">-</span>
+                              <span className="text-slate-400">-</span>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-stone-500 whitespace-nowrap">
+                          <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                             {new Date(battle.createdAt).toLocaleDateString("en-US", {
                               day: "numeric",
                               month: "short",
@@ -925,8 +926,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
       {activeSubTab === "analytics" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Question Count Preference */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-xs">
-            <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-xs">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
               <span>Question Count Preference</span>
               <Layers className="w-4 h-4 text-amber-500" />
             </h3>
@@ -936,10 +937,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 return (
                   <div key={key} className="space-y-1">
                     <div className="flex justify-between text-xs font-bold">
-                      <span className="text-stone-700 dark:text-stone-200">{key}</span>
-                      <span className="text-stone-500">{count} matches ({pct}%)</span>
+                      <span className="text-slate-700 dark:text-slate-200">{key}</span>
+                      <span className="text-slate-500">{count} matches ({pct}%)</span>
                     </div>
-                    <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100 dark:bg-ink-700 h-2 rounded-full overflow-hidden">
                       <div className="bg-amber-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -949,8 +950,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           </div>
 
           {/* Time Per Question Preference */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-xs">
-            <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-xs">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
               <span>Speed Timer Preference</span>
               <Zap className="w-4 h-4 text-rose-500" />
             </h3>
@@ -960,10 +961,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 return (
                   <div key={key} className="space-y-1">
                     <div className="flex justify-between text-xs font-bold">
-                      <span className="text-stone-700 dark:text-stone-200">{key} per question</span>
-                      <span className="text-stone-500">{count} matches ({pct}%)</span>
+                      <span className="text-slate-700 dark:text-slate-200">{key} per question</span>
+                      <span className="text-slate-500">{count} matches ({pct}%)</span>
                     </div>
-                    <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100 dark:bg-ink-700 h-2 rounded-full overflow-hidden">
                       <div className="bg-rose-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -973,8 +974,8 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
           </div>
 
           {/* Category Popularity */}
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-xs">
-            <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-xs">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
               <span>Popular GK Categories</span>
               <Trophy className="w-4 h-4 text-emerald-500" />
             </h3>
@@ -984,10 +985,10 @@ export const LiveBattleDashboard: React.FC<LiveBattleDashboardProps> = () => {
                 return (
                   <div key={key} className="space-y-1">
                     <div className="flex justify-between text-xs font-bold capitalize">
-                      <span className="text-stone-700 dark:text-stone-200">{key}</span>
-                      <span className="text-stone-500">{count} ({pct}%)</span>
+                      <span className="text-slate-700 dark:text-slate-200">{key}</span>
+                      <span className="text-slate-500">{count} ({pct}%)</span>
                     </div>
-                    <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100 dark:bg-ink-700 h-2 rounded-full overflow-hidden">
                       <div className="bg-emerald-500 h-full rounded-full transition-ui" style={{ width: `${pct}%` }} />
                     </div>
                   </div>

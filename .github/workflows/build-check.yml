@@ -49,6 +49,7 @@ jobs:
           tests/monetization-system.test.ts
           tests/current-affairs.test.ts
           tests/webapp-improvements.test.tsx
+          tests/ui-design-tokens.test.ts
           tests/e2e-comprehensive-audit-fixes.test.ts
           tests/user-panel-e2e-journeys.test.ts
           tests/admob-pause-sync.test.ts

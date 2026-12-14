@@ -120,7 +120,9 @@ Chrome: `BottomNav` (mobile), `StudentNavigationDrawer`, desktop header in `App.
   lavender on dark, with offset), real `:disabled` treatment. Modal: focus-in, trap,
   restore, scroll-lock, `aria-labelledby`.
 
-## 5. This pass (implemented 2026-12-13)
+## 5. Passes implemented
+
+### 5.1 System pass (2026-12-13)
 
 Central fixes in `src/index.css` + `index.html` (font weights, `font-black`→800,
 slate/purple/violet brand bend, AMOLED completion, `.disha-btn-*`/input contract fixes,
@@ -132,25 +134,50 @@ dead prop, medal emoji → Lucide (`WeeklyLeaderboard`, `SessionLeaderboard`,
 stale Mukta test corrected to Hind. All edited files re-sealed in
 `code-lock.manifest.json`. Frozen groups (`loginSystem`, `dishaAiSystem`) untouched.
 
-## 6. Phase 2 roadmap (per-file migration, codemod order by frequency)
+### 5.2 Phase 2 migration (2026-12-14)
 
-1. Replace `dark:bg-[#1B1536]`/`[#130E26]`/`[#241D48]` repetitions with token utilities
-   (`bg-disha-*` now real) — highest-frequency first: `MCQSessionModal`, `NewsPage`,
-   `TopicsTab`, `LiveTestsTab`, `HomeTab`, `ProfileTab`.
-2. Adopt `AppButton`/`AppCard`/`AppHeader` in Home/Topics/Profile headers; extract one
-   shared legal-page shell for About/Contact/Privacy/Terms/Disclaimer (~3,800 ln dup).
-3. Icon codemod: `size={n}` → token sizes, `stroke-[x]` → `strokeWidth`, arbitrary
-   `w-[18px]` → tokens; emoji-chrome swaps in `DishaAITutorModal` chips, toasts,
-   `FullExamModal` celebration (keep battle reactions/bookmarks/share text).
-4. Gradient/glow pass: 268 `bg-gradient-to-*` + 146 arbitrary coloured shadows →
-   flat brand surfaces; keep gradients only inside content moments (results, podium).
-5. Type pass: `text-[10px|11px]` microtype floor → `text-xs` minimum for body copy;
-   sentence-case tracked labels in page-owned styles.
+- **Token codemod, repo-wide:** 8,725 arbitrary raw-hex values across 210 component
+  files now use tokens. Brand `#7045D8 / #5B32BF / #A78BFA` became
+  `disha-purple / disha-purple-deep / disha-purple-light`; the dark ramp
+  `#130E26 / #1B1536 / #241D48 / #31275E` became the new `ink-900 / ink-800 /
+  ink-700 / ink-600` `@theme` colours. Values are identical, so no pixel moves; the
+  AMOLED black mapping follows the token classes via attribute selectors. Only the
+  frozen `loginSystem` / `dishaAiSystem` files still carry raw hex (108 values).
+- **Warm `stone` scale retired:** 16 files moved from `stone-*` to the cool
+  `slate-*` text/border ramp and `ink-*` dark chrome. Home, Topics, Live Tests and
+  Profile headers now share the same cool-violet dark bar instead of warm black.
+- **Legal pages:** new `legal/LegalPageHeader` replaces five hand-rolled sticky bars
+  (About, Contact, Privacy, Terms, Disclaimer) with one 44px back target, one focus
+  treatment, and one dark chrome colour.
+- **Microtype floor:** every `text-[10px]` in the six heaviest pages is now 11px;
+  10px body/meta text no longer exists outside frozen files.
+- **Gradient/glow pass:** MCQ + Profile primary actions are flat brand purple with
+  neutral `shadow-sm` (12 coloured button glows removed), the results-page 450px
+  blurred glow blob and top gradient strips are gone, and legacy maroon stops
+  (`#520014`, `#2A000B`) in MCQ/News heroes were replaced with brand/ink. Gradients
+  that remain are content moments: progress fills, result headers, article heroes.
+- **Emoji chrome:** Profile disclaimer warning glyph → Lucide `AlertTriangle`, admin
+  live-battle dot/crown → shape + `Crown`, VIP success toasts no longer prefix 🎉.
+  User content (share text, bookmarks, battle reactions, parsers) keeps its emoji.
+- **Off-ramp darks:** one-off `#110C22 / #16102B / #221A40 / #171130 / #1A2234`
+  surfaces in News/MCQ/Profile collapsed onto `ink-*`, and legacy cream
+  `#F2ECE1 / #F6F8FC` onto `slate-100/50`.
+
+## 6. Remaining after Phase 2
+
+1. Frozen `loginSystem` / `dishaAiSystem` files still own raw hex and the old
+   close-button hit area; they need an explicit group unlock to migrate.
+2. Icon optical normalisation (`size={15/17/13}` → 4px token scale) is not codemodded;
+   arbitrary `w-[18px]`-style sizes are rare and were left where they are load-bearing.
+3. Article/editor HTML (`.rx` prose, RawHtmlArticleViewer) intentionally keeps its own
+   content colours; those are document styling, not app chrome.
+4. Rendered visual QA at 390px + desktop remains the launch gate. Run it after the
+   next APK install: Home, Topics, Live Tests, MCQ session, News article, Profile,
+   and the five legal documents.
 
 ## 7. Verification
 
 `pnpm lint` (tsc), core CI test subset (`.github/workflows/build-check.yml`), targeted
 suites (`typography-and-a11y`, `admin-premium-theme`, `code-lock`,
 `motion-performance`, `webapp-improvements`), `pnpm run build` on GitHub Actions,
-code-lock verify after reseal. Rendered visual QA at 390px + desktop is the launch gate
-item together with Phase 2 page adoption.
+code-lock verify after reseal.

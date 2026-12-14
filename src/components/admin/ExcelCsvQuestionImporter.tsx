@@ -561,9 +561,9 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#130E26] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-ink-900 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-[#1B1536]/50">
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-ink-800/50">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -587,7 +587,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         </div>
 
         {/* Target Destination: Subject -> Chapter -> Topic -> Sub-Topic Selector */}
-        <div className="p-4 sm:p-6 space-y-4 shrink-0 border-b border-slate-100 dark:border-[#31275E]">
+        <div className="p-4 sm:p-6 space-y-4 shrink-0 border-b border-slate-100 dark:border-ink-600">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Column 1: Subject */}
             <div>
@@ -767,7 +767,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         {/* Input Area */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {importMode === "file" ? (
-            <div className="border-2 border-dashed border-slate-200 dark:border-[#31275E] hover:border-emerald-500 dark:hover:border-emerald-500 rounded-[20px] p-6 text-center transition-[border-color,background-color,box-shadow,transform] bg-slate-50/50 dark:bg-[#1B1536]/20">
+            <div className="border-2 border-dashed border-slate-200 dark:border-ink-600 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-[20px] p-6 text-center transition-[border-color,background-color,box-shadow,transform] bg-slate-50/50 dark:bg-ink-800/20">
               <input
                 type="file"
                 id="excel-csv-file-input"
@@ -841,7 +841,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 </div>
               </div>
 
-              <div className="border border-slate-200 dark:border-[#31275E] rounded-[20px] overflow-hidden max-h-72 overflow-y-auto">
+              <div className="border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden max-h-72 overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold sticky top-0 z-10">
                     <tr>
@@ -888,7 +888,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                               </span>
                             ))}
                             {r.rowTopic && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#7045D8] dark:text-[#A78BFA] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple dark:text-disha-purple-light font-bold">
                                 📌 {r.rowTopic}
                               </span>
                             )}
@@ -938,7 +938,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-[#31275E] flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-[#1B1536]/50">
+        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-ink-600 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-ink-800/50">
           <div className="text-xs text-slate-500">
             Selected: <strong className="text-slate-800 dark:text-slate-200">{selectedCount}</strong> questions
           </div>

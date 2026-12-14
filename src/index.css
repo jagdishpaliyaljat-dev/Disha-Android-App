@@ -36,6 +36,13 @@
   --color-disha-purple-deep: #5B32BF;
   --color-disha-purple-light: #A78BFA;
 
+  /* Neutral ink ramp for dark chrome and surfaces (same values as the
+     legacy raw hexes, now semantic so pages stop carrying literals). */
+  --color-ink-900: #130E26;
+  --color-ink-800: #1B1536;
+  --color-ink-700: #241D48;
+  --color-ink-600: #31275E;
+
   /* 60% Canvas & Surface */
   --color-disha-bg-dark: #130E26;
   --color-disha-bg-light: #F8FAFC;
@@ -230,6 +237,20 @@
   html.dark.amoled-black .dark\:bg-slate-900,
   html.dark.amoled-black .dark\:bg-slate-800 {
     background-color: #070709 !important;
+  }
+
+  /* Token classes carry the same deep-black mapping for migrated surfaces. */
+  html.dark.amoled-black [class*="dark:bg-ink-900"] {
+    background-color: #000000 !important;
+  }
+
+  html.dark.amoled-black [class*="dark:bg-ink-800"],
+  html.dark.amoled-black [class*="dark:bg-ink-700"] {
+    background-color: #070709 !important;
+  }
+
+  html.dark.amoled-black [class*="dark:border-ink-600"] {
+    border-color: #171720 !important;
   }
 
   html.dark.amoled-black .dark\:border-\[\#2D264E\],

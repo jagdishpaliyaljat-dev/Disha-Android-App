@@ -74,7 +74,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Gift className="w-5 h-5 text-amber-500" />
@@ -87,28 +87,28 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
           Refresh
         </button>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Total Referrals</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalReferrals}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Converted (Paid)</div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{converted}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Conversion Rate</div>
-          <div className="text-2xl font-black text-[#7045D8] mt-1">{conversionRate}%</div>
+          <div className="text-2xl font-black text-disha-purple mt-1">{conversionRate}%</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">VIP Days Granted</div>
           <div className="text-2xl font-black text-amber-500 mt-1">{totalRewardedDays}d</div>
         </div>
@@ -116,7 +116,7 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
 
       {/* Top Advocates Leaderboard */}
       {topReferrers.length > 0 && (
-        <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
             <Trophy className="w-4 h-4 text-amber-500" />
             Top Student Advocates (Leaderboard)
@@ -125,13 +125,13 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
             {topReferrers.map(([user, data], rank) => (
               <div
                 key={user}
-                className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60 flex items-center justify-between text-xs"
+                className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60 flex items-center justify-between text-xs"
               >
                 <div>
                   <div className="font-bold text-slate-900 dark:text-white">
                     #{rank + 1} {user.slice(0, 18)}
                   </div>
-                  <div className="text-[10px] text-[#7045D8] font-mono mt-0.5">Code: {data.code}</div>
+                  <div className="text-[10px] text-disha-purple font-mono mt-0.5">Code: {data.code}</div>
                 </div>
                 <div className="text-right">
                   <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
@@ -146,8 +146,8 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
       )}
 
       {/* Referrals List */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 dark:border-[#31275E]">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200 dark:border-ink-600">
           <div className="relative max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
@@ -155,14 +155,14 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by code, referrer, referee..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-[#130E26] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#31275E] uppercase font-semibold">
+            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase font-semibold">
               <tr>
                 <th className="py-3 px-4">Code</th>
                 <th className="py-3 px-4">Referrer</th>
@@ -172,11 +172,11 @@ export const ReferralManagementTab: React.FC<ReferralManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
               {filteredReferrals.length > 0 ? (
                 filteredReferrals.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536]">
-                    <td className="py-3 px-4 font-mono font-bold text-[#7045D8]">{r.referral_code}</td>
+                  <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800">
+                    <td className="py-3 px-4 font-mono font-bold text-disha-purple">{r.referral_code}</td>
                     <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
                       {r.referrer_email || r.referrer_id.slice(0, 12)}
                     </td>

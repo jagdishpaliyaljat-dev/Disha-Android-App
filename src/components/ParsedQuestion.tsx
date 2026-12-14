@@ -131,9 +131,9 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                     {structured.items.map((item, sIdx) => (
                       <div
                         key={sIdx}
-                        className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-[#241D48]/70 border border-slate-200/80 dark:border-[#31275E]"
+                        className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-ink-700/70 border border-slate-200/80 dark:border-ink-600"
                       >
-                        <span className="text-xs font-black text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/25 px-2 py-0.5 rounded-md shrink-0 mt-0.5">
+                        <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-md shrink-0 mt-0.5">
                           {item.label}
                         </span>
                         <RichText
@@ -148,7 +148,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                     <RichText
                       text={structured.outro}
                       enablePronunciation={true}
-                      className="text-sm sm:text-base font-extrabold text-[#7045D8] dark:text-[#A78BFA] pt-0.5 select-none"
+                      className="text-sm sm:text-base font-extrabold text-disha-purple dark:text-disha-purple-light pt-0.5 select-none"
                     />
                   )}
                 </div>
@@ -165,19 +165,19 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
           {/* Highlighted Disha-Themed PYQ Exam & Year Provenance */}
           {verifiedHistory.length > 0 ? (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8]/12 via-[#A78BFA]/15 to-[#7045D8]/10 dark:from-[#241D48] dark:via-[#2D235C] dark:to-[#241D48] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 shadow-2xs">
+              <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-disha-purple/12 via-disha-purple-light/15 to-disha-purple/10 dark:from-ink-700 dark:via-[#2D235C] dark:to-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/35 shadow-2xs">
                 <span className="text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E9D5FF] leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-1">
                   <span>(</span>
                   {visibleExams.map((entry: any, idx: number) => (
                     <span key={`${entry.examName}-${entry.year || idx}`} className="inline-flex items-center gap-1">
                       <span>{entry.examName}</span>
                       {entry.year && (
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-[#7045D8] dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[11px] font-black tracking-tight shadow-2xs">
+                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-disha-purple dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[11px] font-black tracking-tight shadow-2xs">
                           {entry.year}
                         </span>
                       )}
                       {entry.shift && (
-                        <span className="text-[11px] font-semibold text-[#7045D8] dark:text-[#C4B5FD]">
+                        <span className="text-[11px] font-semibold text-disha-purple dark:text-[#C4B5FD]">
                           ({entry.shift})
                         </span>
                       )}
@@ -193,7 +193,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                   <button
                     type="button"
                     onClick={() => setIsExpandedExams(!isExpandedExams)}
-                    className="ml-0.5 px-2 py-0.5 rounded-full bg-[#7045D8]/15 hover:bg-[#7045D8]/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[11px] font-black text-[#7045D8] dark:text-[#E5B869] cursor-pointer transition-colors"
+                    className="ml-0.5 px-2 py-0.5 rounded-full bg-disha-purple/15 hover:bg-disha-purple/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[11px] font-black text-disha-purple dark:text-[#E5B869] cursor-pointer transition-colors"
                   >
                     {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
                   </button>
@@ -202,7 +202,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
             </div>
           ) : isPYQ ? (
             <div className="mt-2.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#7045D8]/12 to-[#A78BFA]/15 dark:from-[#241D48] dark:to-[#2D235C] border border-[#7045D8]/30 dark:border-[#A78BFA]/35 text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E5B869]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 to-disha-purple-light/15 dark:from-ink-700 dark:to-[#2D235C] border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E5B869]">
                 <span>(Official PYQ)</span>
               </span>
             </div>

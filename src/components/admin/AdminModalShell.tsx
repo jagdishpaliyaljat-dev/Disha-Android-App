@@ -139,7 +139,7 @@ export const AdminModalShell: React.FC<AdminModalShellProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="w-9 h-9 -mr-1 rounded-xl flex items-center justify-center admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-[#7045D8]/10 dark:hover:bg-[#A78BFA]/10 cursor-pointer admin-focus shrink-0"
+                  className="w-9 h-9 -mr-1 rounded-xl flex items-center justify-center admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10 cursor-pointer admin-focus shrink-0"
                 >
                   <X className="w-4.5 h-4.5" />
                 </button>

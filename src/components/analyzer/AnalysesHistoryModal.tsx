@@ -41,12 +41,12 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="bg-[#F8FAFC] dark:bg-[#1B1536] rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden"
+          className="bg-[#F8FAFC] dark:bg-ink-800 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-ink-600 overflow-hidden"
         >
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between shrink-0 bg-white dark:bg-[#241D48]">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between shrink-0 bg-white dark:bg-ink-700">
             <div className="flex items-center gap-2">
-              <History className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <History className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-slate-50">
                   Past Exam Paper Analyses
@@ -59,7 +59,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-xl hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] text-slate-500 hover:text-[#7045D8] dark:hover:text-white transition-colors"
+              className="p-1.5 rounded-xl hover:bg-[#F8FAFC] dark:hover:bg-ink-700 text-slate-500 hover:text-disha-purple dark:hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -88,7 +88,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
           <div className="p-4 overflow-y-auto space-y-3">
             {analyses.length === 0 ? (
               <div className="py-12 text-center text-slate-500 dark:text-slate-400 space-y-2">
-                <History className="w-8 h-8 mx-auto text-[#7045D8] dark:text-[#A78BFA]" />
+                <History className="w-8 h-8 mx-auto text-disha-purple dark:text-disha-purple-light" />
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-50">
                   No previous analyses found
                 </p>
@@ -109,7 +109,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                 return (
                   <div
                     key={a.analysisId}
-                    className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-ui space-y-3"
+                    className="p-4 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-ui space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div
@@ -124,7 +124,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                         </h4>
                         <div className="flex items-center gap-2 mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-[#7045D8]" />
+                            <Calendar className="w-3 h-3 text-disha-purple" />
                             {new Date(a.createdAt).toLocaleDateString()}
                           </span>
                           <span>•</span>
@@ -143,7 +143,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                             }
                             generateExamAnalysisPDF(a);
                           }}
-                          className="p-2 rounded-xl text-slate-500 hover:text-[#7045D8] dark:hover:text-[#A78BFA] hover:bg-[#F8FAFC] dark:hover:bg-[#241D48] transition-colors"
+                          className="p-2 rounded-xl text-slate-500 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-[#F8FAFC] dark:hover:bg-ink-700 transition-colors"
                           title="Download PDF"
                         >
                           <Download className="w-4 h-4" />
@@ -168,13 +168,13 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                         onSelectAnalysis(a);
                         onClose();
                       }}
-                      className="cursor-pointer grid grid-cols-2 gap-2 pt-1 border-t border-slate-200 dark:border-[#31275E] tabular-nums"
+                      className="cursor-pointer grid grid-cols-2 gap-2 pt-1 border-t border-slate-200 dark:border-ink-600 tabular-nums"
                     >
                       <div className="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">
                         Exact Matches: {a.exactMatchCount}
                       </div>
 
-                      <div className="px-2.5 py-1.5 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-bold">
+                      <div className="px-2.5 py-1.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold">
                         Related Coverage: {relatedPct}%
                       </div>
                     </div>

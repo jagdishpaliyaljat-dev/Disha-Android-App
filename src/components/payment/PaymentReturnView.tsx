@@ -145,7 +145,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={openAppDirectly}
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7045D8] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
+                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-disha-purple to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Disha PYQ ऐप खोलें</span>

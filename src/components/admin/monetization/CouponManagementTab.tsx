@@ -153,7 +153,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Tag className="w-5 h-5 text-amber-500" />
@@ -166,7 +166,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-3.5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Create Promo Code
@@ -174,9 +174,9 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
           </button>
         </div>
       </div>
@@ -188,12 +188,12 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
             key={c.id}
             className={`p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
               c.is_active
-                ? "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] shadow-xs"
-                : "bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E] opacity-60"
+                ? "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 shadow-xs"
+                : "bg-slate-50 dark:bg-ink-800/40 border-slate-200 dark:border-ink-600 opacity-60"
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="font-mono text-base font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-[#130E26] px-3 py-1 rounded-xl border border-dashed border-slate-300 dark:border-[#31275E]">
+              <span className="font-mono text-base font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-ink-900 px-3 py-1 rounded-xl border border-dashed border-slate-300 dark:border-ink-600">
                 {c.code}
               </span>
               <button
@@ -211,7 +211,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
             <p className="text-xs text-slate-600 dark:text-slate-300 mb-3">{c.description || "No description"}</p>
 
             <div className="flex items-baseline gap-2 mb-2">
-              <span className="text-2xl font-black text-[#7045D8]">
+              <span className="text-2xl font-black text-disha-purple">
                 {c.discount_type === "PERCENTAGE" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
               </span>
               {c.max_discount_amount && (
@@ -219,12 +219,12 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
               )}
             </div>
 
-            <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 dark:border-[#31275E] pt-2.5 mb-4">
+            <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 dark:border-ink-600 pt-2.5 mb-4">
               <div>Min Order: ₹{c.min_order_amount}</div>
               <div>Redeemed: <strong>{c.times_used}</strong> {c.usage_limit ? `/ ${c.usage_limit}` : "(unlimited)"} times</div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-ink-600">
               <button
                 onClick={() => openEdit(c)}
                 className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg cursor-pointer"
@@ -247,7 +247,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
       {/* Create / Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Tag className="w-5 h-5 text-amber-500" />
               {editingCoupon ? `Edit Coupon: ${editingCoupon.code}` : "Create New Promo Coupon"}
@@ -263,7 +263,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. SELECTION20"
                 disabled={Boolean(editingCoupon)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-mono uppercase"
               />
             </div>
 
@@ -276,7 +276,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Flat 20% discount on all passes"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
               />
             </div>
 
@@ -288,7 +288,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                 <select
                   value={discountType}
                   onChange={(e) => setDiscountType(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 >
                   <option value="PERCENTAGE">Percentage (%)</option>
                   <option value="FLAT">Flat (₹)</option>
@@ -302,7 +302,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   type="number"
                   value={discountValue}
                   onChange={(e) => setDiscountValue(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -316,7 +316,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   type="number"
                   value={minOrderAmount}
                   onChange={(e) => setMinOrderAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -327,7 +327,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   type="number"
                   value={maxDiscountAmount || ""}
                   onChange={(e) => setMaxDiscountAmount(e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -342,7 +342,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   value={usageLimit || ""}
                   onChange={(e) => setUsageLimit(e.target.value ? Number(e.target.value) : undefined)}
                   placeholder="Unlimited if blank"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -353,7 +353,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   type="number"
                   value={userLimit}
                   onChange={(e) => setUserLimit(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -368,7 +368,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
               <button
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? "Saving..." : "Save Coupon"}
               </button>

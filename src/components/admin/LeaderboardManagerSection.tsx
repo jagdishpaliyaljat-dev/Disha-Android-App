@@ -81,7 +81,7 @@ export const LeaderboardManagerSection: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-[20px] flex flex-col">
           <span className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
-            <Users className="w-3.5 h-3.5 text-[#A78BFA]" /> Total Students
+            <Users className="w-3.5 h-3.5 text-disha-purple-light" /> Total Students
           </span>
           <span className="text-xl font-bold text-white">{stats.totalParticipants}</span>
           <span className="text-[11px] text-slate-500 mt-0.5">{stats.activeThisWeek} active</span>

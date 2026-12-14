@@ -47,7 +47,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
     if (isHigh) {
       return <Award className="w-[18px] h-[18px] text-amber-500 dark:text-amber-400" />;
     }
-    return <Sparkles className="w-[18px] h-[18px] text-[#7045D8] dark:text-[#A78BFA]" />;
+    return <Sparkles className="w-[18px] h-[18px] text-disha-purple dark:text-disha-purple-light" />;
   };
 
   const badgeLabel = isUrgent
@@ -66,19 +66,19 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         aria-modal="true"
         aria-labelledby="direct-notif-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[376px] bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-xl rounded-[20px] shadow-[0_20px_50px_-12px_rgba(112,69,216,0.3)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] border border-[#7045D8]/20 dark:border-[#31275E] animate-in zoom-in-95 duration-200 relative overflow-hidden"
+        className="w-full max-w-[376px] bg-white/95 dark:bg-ink-800/95 backdrop-blur-xl rounded-[20px] shadow-[0_20px_50px_-12px_rgba(112,69,216,0.3)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] border border-disha-purple/20 dark:border-ink-600 animate-in zoom-in-95 duration-200 relative overflow-hidden"
       >
         {/* Top Brand Gradient Accent Bar */}
         <div
           className={`h-1 w-full ${
             isUrgent
-              ? 'bg-gradient-to-r from-rose-500 via-[#7045D8] to-amber-500'
-              : 'bg-gradient-to-r from-[#7045D8] via-[#A78BFA] to-[#F59E0B]'
+              ? 'bg-gradient-to-r from-rose-500 via-disha-purple to-amber-500'
+              : 'bg-gradient-to-r from-disha-purple via-disha-purple-light to-[#F59E0B]'
           }`}
         />
 
         {/* Subtle Brand Ambient Glow */}
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-[#7045D8]/12 dark:bg-[#7045D8]/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-6 -right-6 w-24 h-24 bg-disha-purple/12 dark:bg-disha-purple/20 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute -bottom-6 -left-6 w-20 h-20 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="p-4 sm:p-[18px] space-y-3 relative">
@@ -91,13 +91,13 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
                     ? 'bg-rose-500/10 border-rose-500/20'
                     : isHigh
                       ? 'bg-amber-500/10 border-amber-500/25'
-                      : 'bg-gradient-to-br from-[#7045D8]/15 to-[#A78BFA]/15 border-[#7045D8]/20 dark:border-[#A78BFA]/25'
+                      : 'bg-gradient-to-br from-disha-purple/15 to-disha-purple-light/15 border-disha-purple/20 dark:border-disha-purple-light/25'
                 }`}
               >
                 {renderIcon()}
               </div>
               <div className="min-w-0">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] border border-[#7045D8]/15 dark:border-[#A78BFA]/20">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/15 dark:border-disha-purple-light/20">
                   {badgeLabel}
                 </span>
                 <h3
@@ -112,14 +112,14 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               type="button"
               onClick={onDismiss}
               aria-label="Close"
-              className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Message Body */}
-          <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-[#130E26]/90 border border-slate-200/70 dark:border-[#31275E]/80 text-slate-700 dark:text-slate-200 text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
+          <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-ink-900/90 border border-slate-200/70 dark:border-ink-600/80 text-slate-700 dark:text-slate-200 text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
             {notification.message || notification.hindiMessage}
           </div>
 
@@ -131,7 +131,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
                 await openExternalNotificationLink(notification.actionData?.url);
                 await handleAcknowledge();
               }}
-              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
+              className="w-full py-2 px-3.5 rounded-xl bg-disha-purple-deep hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Link</span>
@@ -145,7 +145,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
                 await handleAcknowledge();
                 onNavigateTab(targetTab);
               }}
-              className="w-full py-2 px-3.5 rounded-xl bg-[#5B32BF] hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
+              className="w-full py-2 px-3.5 rounded-xl bg-disha-purple-deep hover:bg-[#4C28A6] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-ui active:scale-[0.98] cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Open Section</span>
@@ -157,14 +157,14 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             <button
               type="button"
               onClick={onDismiss}
-              className="flex-1 py-2 px-3 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#241D48] transition-colors cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer"
             >
               Dismiss
             </button>
             <button
               type="button"
               onClick={handleAcknowledge}
-              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:from-[#5B32BF] hover:to-[#4C28A6] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 flex items-center justify-center gap-1.5 transition-ui active:scale-[0.98] cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:from-disha-purple-deep hover:to-[#4C28A6] text-white text-xs font-black shadow-md shadow-disha-purple/25 flex items-center justify-center gap-1.5 transition-ui active:scale-[0.98] cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>Acknowledge</span>

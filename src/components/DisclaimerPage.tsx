@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -19,7 +18,7 @@ import {
   AlertCircle,
   ChevronRight,
 } from "lucide-react";
-import { AppLogo } from "./AppLogo";
+import { LegalPageHeader } from "./legal/LegalPageHeader";
 
 interface DisclaimerPageProps {
   onNavigateHome: () => void;
@@ -62,49 +61,20 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
       {/* Sticky Header Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={onNavigateHome}
-            aria-label="Back to Homepage"
-            className="p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-bold"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Home</span>
-          </button>
-          <div className="h-4 w-px bg-slate-200 dark:bg-[#31275E]" />
-          <div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={onNavigateHome}
-            role="button"
-            tabIndex={0}
-          >
-            <AppLogo size="sm" />
-            <div className="flex flex-col">
-              <span className="text-sm font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight">
-                DISHA <span className="text-[#7045D8] dark:text-[#A78BFA]">PYQ</span>
-              </span>
-              <span className="text-[11px] text-[#7045D8] dark:text-[#A78BFA] font-semibold leading-none">Disclaimer</span>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={onNavigateHome}
-          className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] transition-ui active:scale-90 cursor-pointer"
-          aria-label="Close"
-        >
-          <ChevronRight className="w-5 h-5 rotate-90" />
-        </button>
-      </header>
+            <LegalPageHeader
+        title="Disclaimer"
+        onNavigateHome={onNavigateHome}
+        variant="stacked"
+        showClose={true}
+      />
 
       {/* Main Content Article */}
       <main className="max-w-4xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
         {/* Page Hero Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black uppercase tracking-wider border border-[#7045D8]/20 dark:border-[#A78BFA]/30">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider border border-disha-purple/20 dark:border-disha-purple-light/30">
             <AlertCircle className="w-3.5 h-3.5" />
             <span>Educational &amp; Legal Disclaimer</span>
           </div>
@@ -118,8 +88,8 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           </p>
 
           <div className="max-w-2xl mx-auto space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium pt-2">
-            <div className="p-4 rounded-[28px] bg-white dark:bg-[#1B1536] border-2 border-dashed border-slate-200 dark:border-[#31275E] text-left space-y-2">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#7045D8] block">Quick Summary</span>
+            <div className="p-4 rounded-[28px] bg-white dark:bg-ink-800 border-2 border-dashed border-slate-200 dark:border-ink-600 text-left space-y-2">
+              <span className="text-[11px] font-black uppercase tracking-widest text-disha-purple block">Quick Summary</span>
               <p className="text-xs font-bold leading-normal">
                 Disha PYQ is an independent platform for educational practice and MCQ revision. We are NOT a government entity. All content is for self-study purposes only.
               </p>
@@ -130,7 +100,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                 href="https://dishapyq.online"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#7045D8] hover:underline font-bold"
+                className="text-disha-purple hover:underline font-bold"
               >
                 https://dishapyq.online
               </a>{" "}
@@ -140,10 +110,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
         </div>
 
         {/* Quick Table of Contents Jump Nav */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
+        <div className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-5 shadow-sm space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-3">
             <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-[#7045D8]" />
+              <BookOpen className="w-4 h-4 text-disha-purple" />
               <span>Table of Contents</span>
             </span>
             <span className="text-[11px] font-bold text-slate-400">13 Sections</span>
@@ -161,8 +131,8 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                   <span className="text-[11px] font-black text-slate-400 dark:text-slate-500 w-5 shrink-0">
                     {sec.num}
                   </span>
-                  <Icon className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-[#7045D8] transition-colors line-clamp-1">
+                  <Icon className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-disha-purple transition-colors line-clamp-1">
                     {sec.title}
                   </span>
                 </button>
@@ -176,10 +146,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 1. Educational Purpose Only */}
           <section
             id="educational-purpose"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
-              <div className="w-9 h-9 rounded-2xl bg-violet-100/80 dark:bg-violet-950/60 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
+              <div className="w-9 h-9 rounded-2xl bg-violet-100/80 dark:bg-violet-950/60 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
                 01
               </div>
               <div>
@@ -211,9 +181,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 2. Accuracy of Information */}
           <section
             id="accuracy-information"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-sm shrink-0">
                 02
               </div>
@@ -238,7 +208,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                 We do not guarantee that all information available on the platform is complete, accurate, current, or suitable for every user's needs.
               </p>
 
-              <div className="pt-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="pt-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <span className="text-xs font-black text-slate-800 dark:text-slate-100 block">
                     Found an incorrect question or explanation?
@@ -249,7 +219,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                 </div>
                 <button
                   onClick={onOpenContact}
-                  className="px-4 py-2 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-95 text-white text-xs font-bold rounded-xl transition-ui shrink-0 cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-bold rounded-xl transition-ui shrink-0 cursor-pointer flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Report Error on Contact Us</span>
@@ -261,9 +231,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 3. No Guarantee of Examination Results */}
           <section
             id="no-results-guarantee"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-amber-100/80 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-sm shrink-0">
                 03
               </div>
@@ -307,10 +277,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 4. No Government Affiliation */}
           <section
             id="no-government-affiliation"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
-              <div className="w-9 h-9 rounded-2xl bg-purple-100/80 dark:bg-purple-950/60 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
+              <div className="w-9 h-9 rounded-2xl bg-purple-100/80 dark:bg-purple-950/60 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
                 04
               </div>
               <div>
@@ -342,9 +312,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 5. Practice Questions and Answer Explanations */}
           <section
             id="questions-explanations"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-purple-100/80 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-black text-sm shrink-0">
                 05
               </div>
@@ -377,9 +347,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 6. Current Affairs and Time-Sensitive Information */}
           <section
             id="time-sensitive-info"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-cyan-100/80 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-black text-sm shrink-0">
                 06
               </div>
@@ -400,7 +370,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
               <p>
                 Although we may update relevant content when appropriate, we cannot guarantee that every item reflects the latest official position at all times.
               </p>
-              <p className="text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA]">
+              <p className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                 Always verify time-sensitive information through authoritative and up-to-date sources before relying on it for an examination or other important decision.
               </p>
             </div>
@@ -409,9 +379,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 7. External Links and Third-Party Content */}
           <section
             id="external-links"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-sky-100/80 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center font-black text-sm shrink-0">
                 07
               </div>
@@ -444,9 +414,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 8. Intellectual Property and Content Ownership */}
           <section
             id="intellectual-property"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-teal-100/80 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-black text-sm shrink-0">
                 08
               </div>
@@ -479,10 +449,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 9. Website Availability and Technical Issues */}
           <section
             id="website-availability"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
-              <div className="w-9 h-9 rounded-2xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
+              <div className="w-9 h-9 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
                 09
               </div>
               <div>
@@ -514,9 +484,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 10. Limitation of Responsibility */}
           <section
             id="limitation-responsibility"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-orange-100/80 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center font-black text-sm shrink-0">
                 10
               </div>
@@ -549,9 +519,9 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 11. Personal Information and Privacy */}
           <section
             id="privacy-data"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
               <div className="w-9 h-9 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-sm shrink-0">
                 11
               </div>
@@ -589,10 +559,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 12. Changes to This Disclaimer */}
           <section
             id="changes-disclaimer"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
-              <div className="w-9 h-9 rounded-2xl bg-violet-100/80 dark:bg-violet-950/60 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
+              <div className="w-9 h-9 rounded-2xl bg-violet-100/80 dark:bg-violet-950/60 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
                 12
               </div>
               <div>
@@ -621,10 +591,10 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
           {/* 13. Contact Us */}
           <section
             id="contact-us"
-            className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/90 dark:border-[#31275E] p-6 shadow-sm space-y-4"
+            className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/90 dark:border-ink-600 p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
-              <div className="w-9 h-9 rounded-2xl bg-purple-100/80 dark:bg-purple-950/60 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center font-black text-sm shrink-0">
+            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
+              <div className="w-9 h-9 rounded-2xl bg-purple-100/80 dark:bg-purple-950/60 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
                 13
               </div>
               <div>
@@ -647,16 +617,16 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
                   href="https://dishapyq.online"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] transition-colors flex items-center gap-3 group"
+                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple transition-colors flex items-center gap-3 group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <Globe className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                       Website
                     </span>
-                    <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] transition-colors">
+                    <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-disha-purple transition-colors">
                       https://dishapyq.online
                     </span>
                   </div>
@@ -664,16 +634,16 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
 
                 <button
                   onClick={onOpenContact}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] transition-colors flex items-center gap-3 group text-left cursor-pointer"
+                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple transition-colors flex items-center gap-3 group text-left cursor-pointer"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                       Official Contact Page
                     </span>
-                    <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] transition-colors">
+                    <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-disha-purple transition-colors">
                       https://dishapyq.online/contact
                     </span>
                   </div>
@@ -688,7 +658,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
         </div>
 
         {/* Practice Callout Banner */}
-        <section className="bg-gradient-to-br from-[#1B1536] via-[#2A1E5C] to-[#5B32BF] text-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-lg">
+        <section className="bg-gradient-to-br from-ink-800 via-[#2A1E5C] to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-lg">
           <div className="space-y-1">
             <h3 className="text-xl sm:text-2xl font-black text-white">
               Ready to Practice MCQs?
@@ -708,39 +678,39 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
         </section>
 
         {/* Navigation Footer */}
-        <footer className="pt-4 border-t border-slate-200/80 dark:border-[#31275E]/80 text-center space-y-3">
+        <footer className="pt-4 border-t border-slate-200/80 dark:border-ink-600/80 text-center space-y-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
             <button
               onClick={onNavigateHome}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Home
             </button>
             <span>•</span>
             <button
               onClick={onOpenAbout}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               About Us
             </button>
             <span>•</span>
             <button
               onClick={onOpenPrivacyPolicy}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Privacy Policy
             </button>
             <span>•</span>
             <button
               onClick={onOpenTerms}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Terms of Service
             </button>
             <span>•</span>
             <button
               onClick={onOpenContact}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Contact Us
             </button>

@@ -90,7 +90,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
       </div>
 
       {/* Persona Selector Tabs */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
           छात्र पर्सोना चुनें (Select Student Persona):
         </label>
@@ -123,7 +123,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
       {/* Simulator Playground Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left: Feature Selector List */}
-        <div className="md:col-span-1 p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2 max-h-[500px] overflow-y-auto no-scrollbar">
+        <div className="md:col-span-1 p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2 max-h-[500px] overflow-y-auto no-scrollbar">
           <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
             टेस्ट करने हेतु फ़ीचर चुनें:
           </h3>
@@ -163,7 +163,7 @@ export const PreviewStudentExperienceTab: React.FC = () => {
         </div>
 
         {/* Right: Live Simulated Student View */}
-        <div className="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-6">
+        <div className="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-6">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
               <span>लाइव सिमुलेशन परिणाम:</span>

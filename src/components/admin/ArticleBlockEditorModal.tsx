@@ -233,7 +233,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
         <header className="px-4 py-3 sm:px-6 sm:py-3.5 border-b admin-border admin-subtle backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
           {/* Post Title Input */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-[#F8FAFC] flex items-center justify-center font-black shrink-0 shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-disha-purple text-[#F8FAFC] flex items-center justify-center font-black shrink-0 shadow-sm">
               <Code className="w-5 h-5" />
             </div>
             <input
@@ -248,13 +248,13 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
           {/* Mode Switchers & Actions */}
           <div className="flex items-center gap-2 flex-wrap justify-between md:justify-end">
             {/* View Mode Toggle: </> HTML | 👁️ Preview | 🗂️ Split */}
-            <div className="inline-flex rounded-xl bg-[#F1F5F9] dark:bg-[#241D48] p-1 border border-[#E2E8F0] dark:border-[#31275E]">
+            <div className="inline-flex rounded-xl bg-[#F1F5F9] dark:bg-ink-700 p-1 border border-[#E2E8F0] dark:border-ink-600">
               <button
                 type="button"
                 onClick={() => setViewMode("html")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   viewMode === "html"
-                    ? "bg-[#7045D8] text-white shadow-xs"
+                    ? "bg-disha-purple text-white shadow-xs"
                     : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                 }`}
                 title="Blogger-Style Raw HTML Code Editor"
@@ -268,7 +268,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 onClick={() => setViewMode("preview")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   viewMode === "preview"
-                    ? "bg-[#7045D8] text-white shadow-xs"
+                    ? "bg-disha-purple text-white shadow-xs"
                     : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                 }`}
                 title="Live Rendered Preview"
@@ -282,7 +282,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 onClick={() => setViewMode("split")}
                 className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   viewMode === "split"
-                    ? "bg-[#7045D8] text-white shadow-xs"
+                    ? "bg-disha-purple text-white shadow-xs"
                     : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                 }`}
                 title="Side-by-Side Code and Live Preview"
@@ -298,8 +298,8 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               onClick={() => setIsSettingsOpen(!isSettingsOpen)}
               className={`p-2 rounded-xl border transition-colors ${
                 isSettingsOpen
-                  ? "bg-[#7045D8]/10 border-[#7045D8] text-[#7045D8] dark:text-[#A78BFA]"
-                  : "border-[#E2E8F0] dark:border-[#31275E] text-[#475569] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#241D48]"
+                  ? "bg-disha-purple/10 border-disha-purple text-disha-purple dark:text-disha-purple-light"
+                  : "border-[#E2E8F0] dark:border-ink-600 text-[#475569] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-ink-700"
               }`}
               title="Post Settings (Slug, Category, Featured Image, SEO)"
             >
@@ -310,7 +310,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             <button
               type="button"
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 rounded-xl border border-[#E2E8F0] dark:border-[#31275E] text-[#475569] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#241D48] transition-colors hidden sm:block"
+              className="p-2 rounded-xl border border-[#E2E8F0] dark:border-ink-600 text-[#475569] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-ink-700 transition-colors hidden sm:block"
               title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -321,7 +321,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               type="button"
               disabled={!!actionLoading}
               onClick={() => handleSubmit(false)}
-              className="px-3.5 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#31275E] text-xs font-extrabold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-[#241D48] transition-colors flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-ink-600 text-xs font-extrabold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-ink-700 transition-colors flex items-center gap-1.5 disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Draft</span>
@@ -332,7 +332,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               type="button"
               disabled={!!actionLoading}
               onClick={() => handleSubmit(true)}
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#B91C1C] text-white text-xs font-black shadow-md shadow-[#7045D8]/25 hover:brightness-110 active:scale-95 transition-ui flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-disha-purple to-[#B91C1C] text-white text-xs font-black shadow-md shadow-disha-purple/25 hover:brightness-110 active:scale-95 transition-ui flex items-center gap-1.5 disabled:opacity-50"
             >
               {actionLoading ? (
                 <>
@@ -360,7 +360,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
 
         {/* Progress Bar during saves */}
         {saveProgress && (
-          <div className="bg-[#7045D8]/10 px-4 py-1.5 text-xs text-[#7045D8] dark:text-[#A78BFA] font-bold flex items-center justify-between border-b border-[#7045D8]/20">
+          <div className="bg-disha-purple/10 px-4 py-1.5 text-xs text-disha-purple dark:text-disha-purple-light font-bold flex items-center justify-between border-b border-disha-purple/20">
             <span>Saving article ({saveProgress.stage})...</span>
             <span>{Math.round(saveProgress.percent)}%</span>
           </div>
@@ -370,7 +370,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
         {/* QUICK HTML SNIPPETS TOOLBAR (When in HTML or Split Mode)   */}
         {/* ========================================================= */}
         {viewMode !== "preview" && (
-          <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#1B1536] flex items-center gap-1.5 overflow-x-auto text-xs shrink-0 select-none">
+          <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-800 flex items-center gap-1.5 overflow-x-auto text-xs shrink-0 select-none">
             <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider mr-1">
               Insert:
             </span>
@@ -378,7 +378,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             <button
               type="button"
               onClick={() => insertHtmlSnippet("<h2>", "</h2>", "Section Heading")}
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] font-mono text-[11px] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 font-mono text-[11px] font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Add <h2> Section Heading"
             >
               &lt;h2&gt;
@@ -387,7 +387,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             <button
               type="button"
               onClick={() => insertHtmlSnippet("<h3>", "</h3>", "Sub-heading")}
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] font-mono text-[11px] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 font-mono text-[11px] font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Add <h3> Sub-heading"
             >
               &lt;h3&gt;
@@ -396,7 +396,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             <button
               type="button"
               onClick={() => insertHtmlSnippet("<strong>", "</strong>", "bold text")}
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Bold Text"
             >
               B
@@ -409,7 +409,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<table class="table-auto w-full border-collapse border border-gray-300 my-4">\n  <thead>\n    <tr class="bg-gray-100 dark:bg-gray-800">\n      <th class="border border-gray-300 p-2">Header 1</th>\n      <th class="border border-gray-300 p-2">Header 2</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td class="border border-gray-300 p-2">Data 1</td>\n      <td class="border border-gray-300 p-2">Data 2</td>\n    </tr>\n  </tbody>\n</table>\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Insert Clean HTML Table"
             >
               <TableIcon className="w-3 h-3" />
@@ -423,7 +423,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<style>\n  /* Custom Styles */\n  .custom-highlight {\n    background-color: #F8FAFC;\n    border-left: 4px solid #7045D8;\n    padding: 12px 16px;\n    border-radius: 8px;\n  }\n</style>\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 font-mono text-[11px] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 font-mono text-[11px] font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Insert <style> block"
             >
               &lt;style&gt;
@@ -436,7 +436,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<div style="background: rgba(128, 0, 32, 0.06); border-left: 4px solid #7045D8; padding: 14px 18px; border-radius: 8px; margin: 16px 0;">\n  <strong>Important Note:</strong> Enter your key announcement or note here.\n</div>\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Callout Box"
             >
               <span>Callout</span>
@@ -449,7 +449,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<iframe width="100%" height="400" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen style="border-radius: 12px; margin: 16px 0;"></iframe>\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] font-mono text-[11px] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 font-mono text-[11px] font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Embed <iframe> Video"
             >
               &lt;iframe&gt;
@@ -460,7 +460,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               onClick={() =>
                 insertHtmlSnippet('<a href="https://example.com" target="_blank" rel="noopener noreferrer">', "</a>", "Link Text")
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Insert Hyperlink"
             >
               <LinkIcon className="w-3 h-3" />
@@ -474,7 +474,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<img src="https://example.com/image.jpg" alt="Description" style="max-width: 100%; height: auto; border-radius: 12px; margin: 16px 0;" />\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="Insert Image Tag"
             >
               <ImageIcon className="w-3 h-3" />
@@ -488,7 +488,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   `<a href="/topics" style="display: inline-block; background-color: #7045D8; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 16px 0;">Start Practice Test →</a>\n`
                 )
               }
-              className="px-2 py-1 rounded-md bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] font-bold hover:bg-[#7045D8] hover:text-white transition-colors"
+              className="px-2 py-1 rounded-md bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 font-bold hover:bg-disha-purple hover:text-white transition-colors"
               title="CTA Practice Button"
             >
               CTA Button
@@ -498,7 +498,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
               <button
                 type="button"
                 onClick={handleCopyRaw}
-                className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[#F1F5F9] dark:hover:bg-[#241D48] text-[#475569] dark:text-[#94A3B8] transition-colors"
+                className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[#F1F5F9] dark:hover:bg-ink-700 text-[#475569] dark:text-[#94A3B8] transition-colors"
                 title="Copy Raw HTML"
               >
                 {copyFeedback ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
@@ -516,15 +516,15 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
         {/* ========================================================= */}
         <div className="flex-1 flex overflow-hidden relative">
           {/* Main Work Area */}
-          <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#1B1536] overflow-hidden">
+          <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-ink-800 overflow-hidden">
             {/* 1. HTML VIEW (RAW CODE EDITOR) */}
             {viewMode === "html" && (
-              <div className="flex-1 flex flex-col p-4 overflow-hidden bg-[#F8FAFC] dark:bg-[#130E26]">
+              <div className="flex-1 flex flex-col p-4 overflow-hidden bg-[#F8FAFC] dark:bg-ink-900">
                 <div className="text-[11px] text-[#94A3B8] mb-1.5 flex items-center justify-between font-sans">
                   <span>
                     Paste your raw HTML/CSS code directly below. All &lt;style&gt;, &lt;table&gt;, &lt;iframe&gt;, and inline styles are preserved 100% as-is:
                   </span>
-                  <span className="text-[10px] bg-[#F1F5F9] dark:bg-[#241D48] px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] bg-[#F1F5F9] dark:bg-ink-700 px-2 py-0.5 rounded font-mono">
                     Tab key inserts 2 spaces
                   </span>
                 </div>
@@ -535,25 +535,25 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   onKeyDown={handleKeyDown}
                   placeholder="<h2>Article Headline</h2>&#10;<p>Paste your raw HTML or CSS code here...</p>&#10;<style>&#10;  .custom-box { background: #fdf; }&#10;</style>"
                   spellCheck={false}
-                  className="flex-1 w-full p-4 font-mono text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
+                  className="flex-1 w-full p-4 font-mono text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600 rounded-xl focus:outline-hidden focus:border-disha-purple dark:focus:border-disha-purple-light resize-none shadow-inner"
                 />
               </div>
             )}
 
             {/* 2. LIVE PREVIEW VIEW */}
             {viewMode === "preview" && (
-              <div className="flex-1 flex flex-col overflow-hidden bg-[#F1F5F9] dark:bg-[#130E26]">
+              <div className="flex-1 flex flex-col overflow-hidden bg-[#F1F5F9] dark:bg-ink-900">
                 {/* Viewport Width Toolbar */}
-                <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-[#31275E] bg-white dark:bg-[#1B1536] flex items-center justify-between shrink-0">
+                <div className="px-4 py-2 border-b border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-800 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Device Preview:</span>
-                    <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-[#241D48] p-0.5 border border-[#E2E8F0] dark:border-[#31275E]">
+                    <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-ink-700 p-0.5 border border-[#E2E8F0] dark:border-ink-600">
                       <button
                         type="button"
                         onClick={() => setPreviewDevice("desktop")}
                         className={`p-1.5 rounded-md text-xs transition-colors ${
                           previewDevice === "desktop"
-                            ? "bg-[#7045D8] text-white"
+                            ? "bg-disha-purple text-white"
                             : "text-[#475569] dark:text-[#94A3B8]"
                         }`}
                         title="Desktop View (100%)"
@@ -565,7 +565,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                         onClick={() => setPreviewDevice("tablet")}
                         className={`p-1.5 rounded-md text-xs transition-colors ${
                           previewDevice === "tablet"
-                            ? "bg-[#7045D8] text-white"
+                            ? "bg-disha-purple text-white"
                             : "text-[#475569] dark:text-[#94A3B8]"
                         }`}
                         title="Tablet View (768px)"
@@ -577,7 +577,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                         onClick={() => setPreviewDevice("mobile")}
                         className={`p-1.5 rounded-md text-xs transition-colors ${
                           previewDevice === "mobile"
-                            ? "bg-[#7045D8] text-white"
+                            ? "bg-disha-purple text-white"
                             : "text-[#475569] dark:text-[#94A3B8]"
                         }`}
                         title="Mobile View (375px)"
@@ -595,7 +595,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 {/* Preview Frame Container */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
                   <div
-                    className={`bg-white dark:bg-[#1B1536] p-6 sm:p-8 rounded-[20px] shadow-md border border-[#E2E8F0] dark:border-[#31275E] transition-[border-color,background-color,box-shadow,transform] duration-200 ${
+                    className={`bg-white dark:bg-ink-800 p-6 sm:p-8 rounded-[20px] shadow-md border border-[#E2E8F0] dark:border-ink-600 transition-[border-color,background-color,box-shadow,transform] duration-200 ${
                       previewDevice === "desktop"
                         ? "w-full max-w-4xl"
                         : previewDevice === "tablet"
@@ -604,7 +604,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                     }`}
                   >
                     {/* Render Title */}
-                    <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-[#F8FAFC] mb-4 pb-3 border-b border-[#E2E8F0] dark:border-[#31275E]">
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-[#F8FAFC] mb-4 pb-3 border-b border-[#E2E8F0] dark:border-ink-600">
                       {getEditorPreviewTitle(article)}
                     </h1>
 
@@ -627,7 +627,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
             {viewMode === "split" && (
               <div className="flex-1 flex overflow-hidden">
                 {/* Code Left */}
-                <div className="w-1/2 flex flex-col p-4 border-r border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#130E26]">
+                <div className="w-1/2 flex flex-col p-4 border-r border-[#E2E8F0] dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-900">
                   <div className="text-[11px] font-bold text-[#94A3B8] mb-1.5 flex items-center justify-between">
                     <span>RAW HTML/CSS CODE:</span>
                     <span className="font-mono text-[10px]">{charCount} chars</span>
@@ -639,16 +639,16 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                     onKeyDown={handleKeyDown}
                     placeholder="Paste raw HTML/CSS here..."
                     spellCheck={false}
-                    className="flex-1 w-full p-4 font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-[#1B1536] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA] resize-none shadow-inner"
+                    className="flex-1 w-full p-4 font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#E2E8F0] bg-white dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600 rounded-xl focus:outline-hidden focus:border-disha-purple dark:focus:border-disha-purple-light resize-none shadow-inner"
                   />
                 </div>
 
                 {/* Preview Right */}
-                <div className="w-1/2 flex flex-col overflow-y-auto p-6 bg-white dark:bg-[#1B1536]">
-                  <div className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider mb-3 pb-2 border-b border-[#E2E8F0] dark:border-[#31275E]">
+                <div className="w-1/2 flex flex-col overflow-y-auto p-6 bg-white dark:bg-ink-800">
+                  <div className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider mb-3 pb-2 border-b border-[#E2E8F0] dark:border-ink-600">
                     Live Output:
                   </div>
-                  <h1 className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC] mb-4 pb-2 border-b border-[#E2E8F0] dark:border-[#31275E]">
+                  <h1 className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC] mb-4 pb-2 border-b border-[#E2E8F0] dark:border-ink-600">
                     {getEditorPreviewTitle(article)}
                   </h1>
                   {article.content && article.content.trim() ? (
@@ -673,11 +673,11 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                 animate={{ width: 340, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="border-l border-[#E2E8F0] dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#1B1536] flex flex-col shrink-0 overflow-y-auto"
+                className="border-l border-[#E2E8F0] dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-800 flex flex-col shrink-0 overflow-y-auto"
               >
-                <div className="p-4 border-b border-[#E2E8F0] dark:border-[#31275E] flex items-center justify-between">
+                <div className="p-4 border-b border-[#E2E8F0] dark:border-ink-600 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                    <Settings className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                    <Settings className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
                     <span>Post Settings</span>
                   </div>
                   <button
@@ -694,32 +694,32 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] mb-1.5 flex items-center justify-between">
                       <span className="flex items-center gap-1">
-                        <Tag className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />
+                        <Tag className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                         <span>Category / Labels</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setIsAddingCategory(!isAddingCategory)}
-                        className="text-[#7045D8] dark:text-[#A78BFA] hover:underline normal-case font-bold"
+                        className="text-disha-purple dark:text-disha-purple-light hover:underline normal-case font-bold"
                       >
                         + New
                       </button>
                     </label>
 
                     {isAddingCategory && (
-                      <div className="mb-2 p-2 bg-[#F8FAFC] dark:bg-[#241D48] rounded-xl border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1.5">
+                      <div className="mb-2 p-2 bg-[#F8FAFC] dark:bg-ink-700 rounded-xl border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1.5">
                         <input
                           type="text"
                           value={newCategoryName}
                           onChange={(e) => setNewCategoryName(e.target.value)}
                           placeholder="Category name..."
-                          className="flex-1 bg-white dark:bg-[#1B1536] px-2 py-1 rounded-lg border border-[#E2E8F0] dark:border-[#31275E] text-xs focus:outline-hidden"
+                          className="flex-1 bg-white dark:bg-ink-800 px-2 py-1 rounded-lg border border-[#E2E8F0] dark:border-ink-600 text-xs focus:outline-hidden"
                         />
                         <button
                           type="button"
                           disabled={isSubmittingCat || !newCategoryName.trim()}
                           onClick={handleAddCategorySubmit}
-                          className="px-2.5 py-1 bg-[#7045D8] text-white rounded-lg font-bold text-xs hover:brightness-110 disabled:opacity-50"
+                          className="px-2.5 py-1 bg-disha-purple text-white rounded-lg font-bold text-xs hover:brightness-110 disabled:opacity-50"
                         >
                           Add
                         </button>
@@ -729,7 +729,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                     <select
                       value={article.category || ""}
                       onChange={(e) => setArticle((prev) => ({ ...prev, category: e.target.value }))}
-                      className="w-full bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#7045D8]"
+                      className="w-full bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-disha-purple"
                     >
                       {categories.map((cat) => (
                         <option key={cat} value={cat}>
@@ -743,13 +743,13 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] mb-1.5 flex items-center justify-between">
                       <span className="flex items-center gap-1">
-                        <Globe className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />
+                        <Globe className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                         <span>Permalink / Slug</span>
                       </span>
                       <button
                         type="button"
                         onClick={handleGenerateSlug}
-                        className="text-[#7045D8] dark:text-[#A78BFA] hover:underline normal-case font-bold"
+                        className="text-disha-purple dark:text-disha-purple-light hover:underline normal-case font-bold"
                       >
                         Auto-generate
                       </button>
@@ -759,7 +759,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                       value={article.slug || ""}
                       onChange={(e) => setArticle((prev) => ({ ...prev, slug: e.target.value }))}
                       placeholder="e.g. rajasthan-cet-2026-syllabus"
-                      className="w-full bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl px-3 py-2 text-xs font-mono text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#7045D8]"
+                      className="w-full bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 rounded-xl px-3 py-2 text-xs font-mono text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-disha-purple"
                     />
                     <p className="text-[10px] text-[#94A3B8] mt-1">
                       URL: /news/{article.slug || "your-slug-here"}
@@ -769,7 +769,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   {/* 3. Featured Image URL */}
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] mb-1.5 flex items-center gap-1">
-                      <ImageIcon className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <ImageIcon className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                       <span>Featured Image URL</span>
                     </label>
                     <input
@@ -777,10 +777,10 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                       value={article.coverImageUrl || ""}
                       onChange={(e) => setArticle((prev) => ({ ...prev, coverImageUrl: e.target.value }))}
                       placeholder="https://images.unsplash.com/..."
-                      className="w-full bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#7045D8]"
+                      className="w-full bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 rounded-xl px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-disha-purple"
                     />
                     {article.coverImageUrl && (
-                      <div className="mt-2 rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-[#31275E] max-h-32">
+                      <div className="mt-2 rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-ink-600 max-h-32">
                         <img
                           src={article.coverImageUrl}
                           alt={article.title ? `${article.title} thumbnail preview` : "Article thumbnail preview"}
@@ -799,7 +799,7 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                   {/* 4. Search Description / SEO Excerpt */}
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] mb-1.5 flex items-center gap-1">
-                      <FileText className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <FileText className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                       <span>Search Description / Excerpt</span>
                     </label>
                     <textarea
@@ -807,14 +807,14 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                       value={article.excerpt || ""}
                       onChange={(e) => setArticle((prev) => ({ ...prev, excerpt: e.target.value }))}
                       placeholder="Short summary for Google search and social cards..."
-                      className="w-full bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl p-2.5 text-xs text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#7045D8] resize-none"
+                      className="w-full bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 rounded-xl p-2.5 text-xs text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-disha-purple resize-none"
                     />
                   </div>
 
                   {/* 5. Author Name */}
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] mb-1.5 flex items-center gap-1">
-                      <User className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <User className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                       <span>Author</span>
                     </label>
                     <input
@@ -822,12 +822,12 @@ export const ArticleBlockEditorModal: React.FC<ArticleBlockEditorModalProps> = (
                       value={article.authorName || ""}
                       onChange={(e) => setArticle((prev) => ({ ...prev, authorName: e.target.value }))}
                       placeholder="Disha PYQ Editorial"
-                      className="w-full bg-white dark:bg-[#241D48] border border-[#E2E8F0] dark:border-[#31275E] rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#7045D8]"
+                      className="w-full bg-white dark:bg-ink-700 border border-[#E2E8F0] dark:border-ink-600 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:outline-hidden focus:border-disha-purple"
                     />
                   </div>
 
                   {/* 6. Publication Status */}
-                  <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#31275E]">
+                  <div className="pt-2 border-t border-[#E2E8F0] dark:border-ink-600">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Publish Status:

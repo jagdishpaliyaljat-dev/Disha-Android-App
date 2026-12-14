@@ -30,7 +30,7 @@ export const StatementBlock: React.FC<{ statements: string[] | Statement[] }> = 
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-[0.7875rem] sm:p-[0.9rem] rounded-xl sm:rounded-2xl shadow-sm transition-colors flex flex-col gap-2.5"
             >
               <div className="flex items-center gap-2.5">
-                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-[#7045D8] text-white font-black text-[11px] sm:text-[11px] uppercase tracking-wider shadow-sm">
+                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-black text-[11px] sm:text-[11px] uppercase tracking-wider shadow-sm">
                   {label}
                 </span>
                 <div className="h-[1px] flex-grow bg-slate-100 dark:bg-slate-800/80" />
@@ -85,8 +85,8 @@ export const MatchFollowingBlock: React.FC<{
     <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
       <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800/60">
         <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
-          <span className="text-[11px] sm:text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest flex items-center gap-1.5 sm:gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#7045D8] shrink-0" />
+          <span className="text-[11px] sm:text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-widest flex items-center gap-1.5 sm:gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-disha-purple shrink-0" />
             <span className="whitespace-normal leading-tight font-black">{lTitle}</span>
           </span>
         </div>
@@ -103,7 +103,7 @@ export const MatchFollowingBlock: React.FC<{
           return (
             <React.Fragment key={idx}>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center text-[11px] sm:text-[11px] font-black font-mono border border-[#7045D8]/20 dark:border-[#A78BFA]/30 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[11px] sm:text-[11px] font-black font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
                 <div className="text-[1.07rem] sm:text-[1.2rem] font-black text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
@@ -137,7 +137,7 @@ export const AssertionReasonBlock: React.FC<{ assertion: string; reason: string 
     <div className="space-y-2.5 sm:space-y-3.5 my-2.5 sm:my-3 w-full">
       {cleanA && (
         <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-black leading-[1.4] sm:leading-relaxed break-words">
-          <span className="text-[#7045D8] dark:text-[#A78BFA] font-extrabold mr-2">Assertion (A):</span>
+          <span className="text-disha-purple dark:text-disha-purple-light font-extrabold mr-2">Assertion (A):</span>
           <RichText text={cleanA} inline enablePronunciation={true} />
         </div>
       )}
@@ -161,7 +161,7 @@ export const PassageBlock: React.FC<{ passage: string; title?: string }> = ({ pa
         <FileText className="w-4 h-4 text-slate-400" />
         <h3 className="text-[11px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">{title}</h3>
       </div>
-      <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-[#7045D8] dark:border-[#A78BFA] pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-black">
+      <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-black">
         <RichText text={passage} enablePronunciation={true} />
       </div>
     </div>
@@ -176,8 +176,8 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
 
   return (
     <div className="space-y-2 sm:space-y-2.5 my-2.5 sm:my-3.5 w-full">
-      <div className="text-[11px] sm:text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest pb-0.5 flex items-center gap-1.5">
-        <Layers className="w-3.5 h-3.5 text-[#7045D8]" />
+      <div className="text-[11px] sm:text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-widest pb-0.5 flex items-center gap-1.5">
+        <Layers className="w-3.5 h-3.5 text-disha-purple" />
         <span>Arrange in Sequence:</span>
       </div>
       <div className="flex flex-col gap-1.5 sm:gap-2">
@@ -193,7 +193,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
               key={idx}
               className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-[0.5625rem] sm:p-[0.7875rem] rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3"
             >
-              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-[11px] sm:text-xs font-black text-[#7045D8] dark:text-[#A78BFA] font-mono shrink-0 mt-0.5">
+              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-[11px] sm:text-xs font-black text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
                 {displayNumber}.
               </span>
               <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-850 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
@@ -283,7 +283,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
       <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 group transition-ui min-h-[120px] flex items-center justify-center">
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900 animate-pulse z-20">
-            <Loader2 className="w-8 h-8 text-[#7045D8]/40 animate-spin" />
+            <Loader2 className="w-8 h-8 text-disha-purple/40 animate-spin" />
           </div>
         )}
 

@@ -120,7 +120,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
   return (
     <div className="space-y-3">
       {/* Search + Quick Controls */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3 space-y-2.5">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 space-y-2.5">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -129,7 +129,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               value={query.search}
               onChange={(e) => setQuery((p) => ({ ...p, search: e.target.value, page: 1 }))}
               placeholder="Search name, email, phone..."
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-disha-purple"
             />
             {query.search && (
               <button
@@ -149,14 +149,14 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             aria-label="Toggle filters"
             className={`relative h-10 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
               showFilters || activeFilterCount > 0
-                ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
-                : 'border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300'
+                ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
+                : 'border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Filters</span>
             {activeFilterCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#7045D8] text-white text-[10px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-disha-purple text-white text-[10px] font-black flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
@@ -168,7 +168,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               setQuery((p) => ({ ...p, sortDir: p.sortDir === 'desc' ? 'asc' : 'desc', page: 1 }))
             }
             aria-label="Toggle sort order"
-            className="h-10 px-3 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 cursor-pointer"
+            className="h-10 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <ArrowUpDown className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{query.sortDir === 'desc' ? 'Newest' : 'Oldest'}</span>
@@ -193,8 +193,8 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 }
                 className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
                   active
-                    ? 'bg-[#7045D8] text-white'
-                    : 'bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#241D48]'
+                    ? 'bg-disha-purple text-white'
+                    : 'bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-700'
                 }`}
               >
                 {f.label}
@@ -205,11 +205,11 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
         {/* Expandable Detailed Filters */}
         {showFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-ink-600">
             <select
               value={query.status}
               onChange={(e) => setQuery((p) => ({ ...p, status: e.target.value as any, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -222,7 +222,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             <select
               value={query.membership}
               onChange={(e) => setQuery((p) => ({ ...p, membership: e.target.value as any, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
             >
               <option value="all">All Plans</option>
               <option value="premium">Active VIP</option>
@@ -234,7 +234,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             <select
               value={query.exam}
               onChange={(e) => setQuery((p) => ({ ...p, exam: e.target.value, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
             >
               <option value="all">All Exams</option>
               <option value="RPSC RAS">RPSC RAS</option>
@@ -291,12 +291,12 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
       {/* Mobile-First Student Card List */}
       {loading ? (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] py-12 text-center text-xs text-slate-400">
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
           <RefreshCw className="w-4 h-4 animate-spin inline mr-2" />
           Loading students...
         </div>
       ) : rows.length === 0 ? (
-        <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] py-12 text-center text-xs text-slate-400">
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
           No students match your filters.
         </div>
       ) : (
@@ -310,14 +310,14 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 key={st.id}
                 type="button"
                 onClick={() => onSelectStudent(st.id)}
-                className="w-full text-left bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 flex items-center gap-3 transition-[border-color,background-color,box-shadow,transform] active:scale-[0.99] cursor-pointer group"
+                className="w-full text-left bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700/60 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 flex items-center gap-3 transition-[border-color,background-color,box-shadow,transform] active:scale-[0.99] cursor-pointer group"
               >
                 {/* Avatar */}
                 <div
                   className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
                     st.isPremium
                       ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30'
-                      : 'bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]'
+                      : 'bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light'
                   }`}
                 >
                   {initial}
@@ -362,7 +362,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                   </p>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#130E26] text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate max-w-[60%]">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-900 text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate max-w-[60%]">
                       {st.targetExam}
                     </span>
                     <span className="text-[10px] text-slate-400 shrink-0">
@@ -379,7 +379,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                   </div>
                 </div>
 
-                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#7045D8] shrink-0 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0 transition-colors" />
               </button>
             );
           })}
@@ -393,7 +393,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             type="button"
             disabled={query.page <= 1}
             onClick={() => setQuery((p) => ({ ...p, page: Math.max(1, p.page - 1) }))}
-            className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> Prev
           </button>
@@ -404,7 +404,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             type="button"
             disabled={query.page >= totalPages}
             onClick={() => setQuery((p) => ({ ...p, page: Math.min(totalPages, p.page + 1) }))}
-            className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             Next <ChevronRight className="w-3.5 h-3.5" />
           </button>

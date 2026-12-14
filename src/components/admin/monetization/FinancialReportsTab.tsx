@@ -142,7 +142,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
           Enterprise Revenue & Conversion Financial Reports
@@ -152,12 +152,12 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         </p>
 
         {/* Timeframe Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-[#31275E]">
+        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-ink-600">
           <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" />
             Reporting Window:
           </span>
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
             {[
               { id: "daily", label: "Today (Daily)" },
               { id: "weekly", label: "Last 7 Days" },
@@ -171,7 +171,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                 onClick={() => setTimeframe(t.id as any)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                   timeframe === t.id
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -189,14 +189,14 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="px-2.5 py-1 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+              className="px-2.5 py-1 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
             />
             <span className="font-semibold text-slate-500">To:</span>
             <input
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="px-2.5 py-1 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+              className="px-2.5 py-1 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
             />
           </div>
         )}
@@ -204,26 +204,26 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
       {/* Scope Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Orders in Report Scope</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
             {filteredOrders.length}{" "}
             <span className="text-xs text-emerald-600 font-bold">({paidCount} paid)</span>
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Gross Revenue in Scope</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
             ₹{grossSum.toLocaleString("en-IN")}
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Total Refunds Deducted</div>
           <div className="text-2xl font-black text-rose-500 mt-1">
             ₹{refundSum.toLocaleString("en-IN")}
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Net Verified Revenue</div>
           <div className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">
             ₹{netSum.toLocaleString("en-IN")}
@@ -234,7 +234,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       {/* Report Types Selection Grid */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <Filter className="w-4 h-4 text-[#7045D8]" />
+          <Filter className="w-4 h-4 text-disha-purple" />
           Select Report Dimension
         </h3>
 
@@ -248,15 +248,15 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                 onClick={() => setReportType(card.id as any)}
                 className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
                   isSelected
-                    ? "bg-purple-50/70 dark:bg-purple-950/30 border-[#7045D8] shadow-sm"
-                    : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-slate-300"
+                    ? "bg-purple-50/70 dark:bg-purple-950/30 border-disha-purple shadow-sm"
+                    : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`p-2 rounded-xl ${isSelected ? "bg-[#7045D8] text-white" : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300"}`}>
+                  <span className={`p-2 rounded-xl ${isSelected ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300"}`}>
                     <Icon className="w-4 h-4" />
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300">
                     {card.badge}
                   </span>
                 </div>
@@ -284,7 +284,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleDownload("csv")}
-            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold transition-ui cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>

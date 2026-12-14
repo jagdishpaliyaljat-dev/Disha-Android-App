@@ -349,19 +349,19 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         vipEnabled && Boolean(activeTopic.isPremium) && !isPremiumUser && !isAdmin;
 
       return (
-        <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-stone-950" id="subtopics-explorer">
-          <header className="bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-b border-slate-200 dark:border-stone-800 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subtopics-explorer">
+          <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
             <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
               <button
                 type="button"
                 onClick={() => handleSelectTopic(null)}
                 aria-label="Back to topics"
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <ArrowLeft className="w-4.5 h-4.5" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-[#7045D8] dark:text-[#A78BFA] tracking-wider truncate">
+                <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
                   {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
                 </p>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -426,18 +426,18 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       handleSelectSubTopic(UNASSIGNED_SUBTOPIC_KEY);
                     }
                   }}
-                  className={`w-full bg-white dark:bg-stone-900 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+                  className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
                     isParentLocked
                       ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                      : "border-slate-200 dark:border-stone-800 cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
+                      : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
                       <Layers className="w-4 h-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors truncate flex items-center gap-1.5">
+                      <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors truncate flex items-center gap-1.5">
                         {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                         <span>General / Unassigned MCQs</span>
                         {isParentLocked && (
@@ -453,7 +453,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
                   </div>
                 </motion.div>
               )}
@@ -487,8 +487,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (activeChapter) {
     return (
-      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-stone-950" id="topics-explorer">
-        <header className="bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-b border-slate-200 dark:border-stone-800 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="topics-explorer">
+        <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -497,12 +497,12 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 onSelectChapter(null);
               }}
               aria-label="Back to chapters"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium text-[#7045D8] dark:text-[#A78BFA] tracking-wider truncate">
+              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
                 {activeSubject?.name || "Subject"} · Chapter {activeChapter.number || 1}
               </p>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -545,8 +545,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (activeSubject) {
     return (
-      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-stone-950" id="subject-chapters">
-        <header className="bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-b border-slate-200 dark:border-stone-800 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subject-chapters">
+        <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -555,12 +555,12 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 onSelectSubject(null);
               }}
               aria-label="Back to subjects"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium text-[#7045D8] dark:text-[#A78BFA] tracking-wider truncate">
+              <p className="text-[11px] font-medium text-disha-purple dark:text-disha-purple-light tracking-wider truncate">
                 Disha PYQ Syllabus
               </p>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -599,17 +599,17 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectChapter(chapter.id);
                     }}
-                    className={`w-full min-h-[64px] bg-white dark:bg-stone-900 border rounded-[14px] p-3.5 flex items-center gap-3.5 group transition-[border-color,box-shadow] text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`w-full min-h-[64px] bg-white dark:bg-ink-800 border rounded-[14px] p-3.5 flex items-center gap-3.5 group transition-[border-color,box-shadow] text-left shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                       vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                        : "border-slate-200 dark:border-stone-800 cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
+                        : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
+                    <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
                       {chNum}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors font-hindi truncate flex items-center gap-1.5">
+                      <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors font-hindi truncate flex items-center gap-1.5">
                         {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                         {getChapterDisplayName(chapter)}
                         {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && (
@@ -627,7 +627,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           : (<>{(chapter.topics || []).length} Topics · <AnimatedCount value={chQuestionCount} /> {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
                   {(idx + 1) % 6 === 0 && vipEnabled && (
                     <div className="col-span-full">
@@ -647,8 +647,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 1: ALL SUBJECTS
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-stone-950" id="all-subjects">
-      <header className="bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-b border-slate-200 dark:border-stone-800 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
+    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="all-subjects">
+      <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="max-w-6xl mx-auto w-full px-3.5 sm:px-4 lg:px-8 py-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <button
@@ -661,7 +661,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   window.history.back();
                 }
               }}
-              className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
@@ -670,14 +670,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <h1 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-none truncate">
                 Curriculum &amp; Subjects
               </h1>
-              <p className="text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] mt-1 truncate">
+              <p className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light mt-1 truncate">
                 Subject &amp; Chapter-wise Practice
               </p>
             </div>
             <button
               type="button"
               onClick={() => onOpenPDFExport?.()}
-              className="w-11 h-11 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               title="Download PDF"
               aria-label="Export PDF"
             >
@@ -701,14 +701,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 playClickSound();
                 onOpenPYQVault();
               }}
-              className="bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 hover:border-[#7045D8] dark:hover:border-[#A78BFA] rounded-[20px] py-3 px-4 flex items-center justify-between gap-3 group transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light rounded-[20px] py-3 px-4 flex items-center justify-between gap-3 group transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="text-left min-w-0">
-                  <h4 className="text-[14.5px] font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug">
+                  <h4 className="text-[14.5px] font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors leading-snug">
                     PYQ (Exam Wise)
                   </h4>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider truncate mt-0.5">
@@ -716,7 +716,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui shrink-0" />
+              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.button>
           )}
           {(() => {
@@ -731,8 +731,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
             if (filteredSubjects.length === 0) {
               return (
-                <div className="md:col-span-2 py-12 px-4 text-center space-y-3 bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 rounded-3xl shadow-xs">
-                  <div className="w-12 h-12 rounded-2xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center mx-auto shadow-xs">
+                <div className="md:col-span-2 py-12 px-4 text-center space-y-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto shadow-xs">
                     <BookOpen className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
@@ -762,19 +762,19 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectSubject(subject.id);
                     }}
-                    className={`bg-white dark:bg-stone-900 border rounded-[20px] py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-[border-color,box-shadow] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`bg-white dark:bg-ink-800 border rounded-[20px] py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-[border-color,box-shadow] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                       vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
                         ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-                        : "border-slate-200 dark:border-stone-800 cursor-pointer hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60"
+                        : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
                     }`}
                   >
                     <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] font-mono font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
+                      <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light font-mono font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
                         {idx + 1}
                       </div>
                       <div className="text-left min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="text-[14.5px] sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors leading-snug flex items-center gap-1.5">
+                          <h4 className="text-[14.5px] sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors leading-snug flex items-center gap-1.5">
                             {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-500 shrink-0" />}
                             {getSubjectDisplayName(subject)}
                             {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
@@ -785,7 +785,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                             
                           </h4>
                           {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
-                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#A78BFA]/20 dark:text-[#A78BFA] text-xs font-semibold tracking-wider">
+                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold tracking-wider">
                               Target
                             </span>
                           )}
@@ -795,7 +795,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
                 </React.Fragment>
               );
@@ -855,18 +855,18 @@ function TopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickTopic}
-      className={`w-full bg-white dark:bg-stone-900 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+      className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
         isLocked
           ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-          : "border-slate-200 dark:border-stone-800 cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
+          : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
       }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
+        <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
           {topicNum}
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] transition-colors font-hindi truncate flex items-center gap-1.5">
+          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors font-hindi truncate flex items-center gap-1.5">
             {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
             {getTopicDisplayName(topic)}
             {isLocked && (
@@ -888,7 +888,7 @@ function TopicListItem({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#7045D8] group-hover:translate-x-0.5 transition-ui" />
+        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui" />
       </div>
     </motion.div>
   );
@@ -933,18 +933,18 @@ function SubTopicListItem({
         }
       }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickSubTopic}
-      className={`w-full bg-white dark:bg-stone-900 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
+      className={`w-full bg-white dark:bg-ink-800 border rounded-[14px] p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-[border-color,box-shadow] shadow-xs ${
         isLocked
           ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
-          : "border-slate-200 dark:border-stone-800 cursor-pointer hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/60"
+          : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
       }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/20 dark:border-[#A78BFA]/30 flex items-center justify-center text-xs font-semibold text-[#7045D8] dark:text-[#A78BFA] shrink-0 font-mono tabular-nums">
+        <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
           {subNum}
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors font-hindi truncate flex items-center gap-1.5">
+          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors font-hindi truncate flex items-center gap-1.5">
             {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
             <span className="truncate">{getSubTopicDisplayName(subTopic)}</span>
             {isLocked && (
@@ -965,7 +965,7 @@ function SubTopicListItem({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-ui" />
+        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
       </div>
     </motion.div>
   );
@@ -1411,21 +1411,21 @@ function TopicDetailView({
   return (
     <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#0F0A1E]" id="topic-detail-view">
       {/* Institutional Academic Header */}
-      <header className="bg-white/95 dark:bg-stone-950/95 backdrop-blur-xl border-b border-slate-200 dark:border-stone-800 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onBack}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-stone-900 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800 flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-ink-800 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               title="Go Back"
               aria-label="Go Back"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
             </button>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-[#7045D8] dark:text-[#A78BFA] min-w-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-disha-purple dark:text-disha-purple-light min-w-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
                 <span className="truncate">{getSubjectDisplayName(activeSubject)}</span>
                 <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
                 <span className="truncate text-slate-500 dark:text-slate-400">{getChapterDisplayName(activeChapter)}</span>
@@ -1451,7 +1451,7 @@ function TopicDetailView({
             className={`offlineDownload shrink-0 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-ui active:scale-95 border ${
               isDownloaded
                 ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
-                : "bg-[#7045D8]/10 hover:bg-[#7045D8]/15 dark:bg-[#7045D8]/20 dark:hover:bg-[#7045D8]/30 text-[#5B32BF] dark:text-[#A78BFA] border-[#7045D8]/25 cursor-pointer"
+                : "bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 dark:hover:bg-disha-purple/30 text-disha-purple-deep dark:text-disha-purple-light border-disha-purple/25 cursor-pointer"
             }`}
           >
             {isDownloaded ? (
@@ -1461,7 +1461,7 @@ function TopicDetailView({
               </>
             ) : isDownloading ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-[#7045D8] border-t-transparent rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-disha-purple border-t-transparent rounded-full animate-spin" />
                 <span>Saving...</span>
               </>
             ) : (
@@ -1477,9 +1477,9 @@ function TopicDetailView({
       {/* Main Institutional Exam Module Canvas */}
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 space-y-4 max-w-6xl mx-auto w-full pb-36 md:pb-16">
         {/* 1. INSTITUTIONAL COURSE / TEST SERIES HEADER CARD */}
-        <section className="rounded-[20px] overflow-hidden bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 shadow-sm">
+        <section className="rounded-[20px] overflow-hidden bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-sm">
           {/* Top Institutional Header */}
-          <div className="relative p-3.5 sm:p-4 bg-slate-900 dark:bg-stone-950 border-b border-slate-800 dark:border-stone-800 text-white">
+          <div className="relative p-3.5 sm:p-4 bg-slate-900 dark:bg-ink-900 border-b border-slate-800 dark:border-ink-600 text-white">
             <div className="absolute top-0 right-0 w-44 h-44 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl pointer-events-none" />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold tracking-wider bg-white/15 border border-white/20 text-white">
@@ -1505,10 +1505,10 @@ function TopicDetailView({
           </div>
 
           {/* Structured 3-Column Academic Metadata Strip (Zero Truncation) */}
-          <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-stone-800 bg-slate-50/80 dark:bg-stone-950/70 border-t border-slate-200 dark:border-stone-800">
+          <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-ink-600 bg-slate-50/80 dark:bg-ink-900/70 border-t border-slate-200 dark:border-ink-600">
             <div className="p-2.5 sm:p-3 text-center min-w-0">
               <div className="flex items-center justify-center gap-1 text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
-                <HelpCircle className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                <HelpCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">Questions</span>
               </div>
               <p className={`text-sm sm:text-base font-semibold mt-0.5 tabular-nums ${questionCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"}`}>
@@ -1556,10 +1556,10 @@ function TopicDetailView({
 
         {/* 2. STUDENT READINESS & PROGRESS STRIP (Real Stored Progress) */}
         {topicStats.attempted > 0 && (
-          <section className="rounded-[20px] bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 p-4 shadow-xs">
+          <section className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-4 shadow-xs">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+                <TrendingUp className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
                 <span className="text-xs font-semibold tracking-wider text-slate-700 dark:text-slate-200">
                   {subTopic ? "Your Sub-Topic Readiness" : "Your Topic Readiness"}
                 </span>
@@ -1568,9 +1568,9 @@ function TopicDetailView({
                 {topicStats.accuracyPct}% Accuracy
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-stone-950 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#7045D8] transition-ui duration-500"
+                className="h-full rounded-full bg-disha-purple transition-ui duration-500"
                 style={{ width: `${Math.min(100, topicStats.masteryPct)}%` }}
               />
             </div>
@@ -1584,11 +1584,11 @@ function TopicDetailView({
         {/* 3. INSTITUTIONAL DIRECT-ACTION ASSESSMENT BUTTONS (Compact Textbook Style) */}
         <section
           aria-label="Direct Start Actions"
-          className="rounded-xl bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 p-3.5 shadow-xs space-y-2.5"
+          className="rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-3.5 shadow-xs space-y-2.5"
         >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-stone-800">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-ink-600">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/20 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
                 <Target className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -1612,7 +1612,7 @@ function TopicDetailView({
               data-testid="topic-practice-mode-btn"
               onClick={() => handleStartTopicMCQ(false)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-stone-950 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-stone-800 border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-ink-600 border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -1647,10 +1647,10 @@ function TopicDetailView({
               data-testid="topic-test-mode-btn"
               onClick={() => handleStartTopicMCQ(true)}
               disabled={isFetching}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-stone-950 hover:bg-purple-50/50 dark:hover:bg-stone-800/60 border border-slate-200 dark:border-stone-800 border-l-4 border-l-[#7045D8] dark:border-l-[#A78BFA] shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-50/70 dark:bg-ink-900 hover:bg-purple-50/50 dark:hover:bg-ink-700/60 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple dark:border-l-disha-purple-light shadow-2xs hover:shadow-sm active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border border-[#7045D8]/25 flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
                   {fetchingMode === "test" ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
                   ) : (
@@ -1670,7 +1670,7 @@ function TopicDetailView({
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-medium shadow-2xs transition-colors shrink-0">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-disha-purple group-hover:bg-disha-purple-deep text-white text-[11px] font-medium shadow-2xs transition-colors shrink-0">
                 <span>{fetchingMode === "test" ? "..." : "Take Test"}</span>
                 <ChevronRight className="w-3 h-3" />
               </span>
@@ -1679,9 +1679,9 @@ function TopicDetailView({
         </section>
 
         {/* 4. INSTITUTIONAL EXAM GUIDELINES */}
-        <section className="rounded-[20px] bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 p-4 shadow-xs">
+        <section className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-4 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">
-            <Shield className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />
+            <Shield className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             <span>Exam Instructions &amp; Marking Scheme</span>
           </div>
           <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
@@ -1694,7 +1694,7 @@ function TopicDetailView({
               <span><strong>-0.33 (1/3) Penalty</strong> applies per wrong answer in Live Test Mode, with 5th OMR option support.</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7045D8] mt-1.5 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-disha-purple mt-1.5 shrink-0" />
               <span>All questions sync automatically with IndexedDB &amp; Supabase for instant resume and analytics.</span>
             </li>
           </ul>
@@ -1702,8 +1702,8 @@ function TopicDetailView({
 
         {/* 5. KEY CONCEPTS & SYLLABUS BRIEF */}
         {(topic.introText || topic.seoDescription) && (
-          <section className="bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 border-l-4 border-l-[#7045D8] rounded-[20px] p-4 sm:p-5 shadow-xs space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+          <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple rounded-[20px] p-4 sm:p-5 shadow-xs space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-disha-purple dark:text-disha-purple-light">
               <Sparkles className="w-4 h-4" />
               <span>Key Concepts &amp; Exam Pointers</span>
             </div>

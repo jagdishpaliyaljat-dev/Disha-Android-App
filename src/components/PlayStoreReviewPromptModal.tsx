@@ -85,7 +85,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="relative w-full max-w-sm bg-white dark:bg-[#1A1435] rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-[#31275E] z-10 text-center select-none"
+          className="relative w-full max-w-sm bg-white dark:bg-[#1A1435] rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-ink-600 z-10 text-center select-none"
         >
           {/* Close / Snooze Button */}
           <button
@@ -158,11 +158,11 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                 onChange={(e) => setFeedbackText(e.target.value)}
                 placeholder="Share a question correction, bug report, or feature idea..."
                 rows={3}
-                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#7045D8]"
+                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-disha-purple"
               />
               <button
                 onClick={handleSendFeedback}
-                className="w-full py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-98"
+                className="w-full py-3 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-98"
               >
                 <Send size={14} />
                 <span>Submit Feedback</span>
@@ -178,7 +178,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
             <div className="space-y-2.5">
               <button
                 onClick={handleOpenPlayStore}
-                className="w-full py-4 px-4 bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#7045D8] hover:brightness-110 text-white rounded-[14px] font-black text-xs uppercase tracking-wider shadow-xl shadow-[#7045D8]/25 flex items-center justify-center gap-2 cursor-pointer transition-[filter,transform] active:scale-98"
+                className="w-full py-4 px-4 bg-gradient-to-r from-disha-purple via-disha-purple-deep to-disha-purple hover:brightness-110 text-white rounded-[14px] font-black text-xs uppercase tracking-wider shadow-xl shadow-disha-purple/25 flex items-center justify-center gap-2 cursor-pointer transition-[filter,transform] active:scale-98"
               >
                 <span>Rate on Google Play</span>
                 <ExternalLink size={16} />
@@ -189,7 +189,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                   triggerHaptic();
                   setShowFeedbackForm(true);
                 }}
-                className="w-full py-2 text-xs text-[#7045D8] dark:text-[#A78BFA] hover:underline font-bold transition-colors cursor-pointer"
+                className="w-full py-2 text-xs text-disha-purple dark:text-disha-purple-light hover:underline font-bold transition-colors cursor-pointer"
               >
                 Send Feedback to Team
               </button>

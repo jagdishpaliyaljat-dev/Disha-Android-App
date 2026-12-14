@@ -174,7 +174,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-disha-purple text-white text-xs font-bold rounded-xl hover:bg-disha-purple transition-ui cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create New Campaign</span>
@@ -184,7 +184,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
 
       {/* Campaign KPI Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Total Campaign Revenue</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
             ₹{totalCampaignRevenue.toLocaleString("en-IN")}
@@ -194,9 +194,9 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Campaign Conversions</div>
-          <div className="text-2xl font-black text-[#7045D8] mt-1">
+          <div className="text-2xl font-black text-disha-purple mt-1">
             {totalConversions}
           </div>
           <div className="text-[11px] text-purple-600 font-semibold mt-1">
@@ -204,17 +204,17 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Average Promo CTR</div>
-          <div className="text-2xl font-black text-[#7045D8] mt-1">
+          <div className="text-2xl font-black text-disha-purple mt-1">
             {avgCtr}%
           </div>
-          <div className="text-[11px] text-[#7045D8] font-semibold mt-1">
+          <div className="text-[11px] text-disha-purple font-semibold mt-1">
             Aspirant engagement rate
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs font-semibold text-slate-400">Marketing ROI</div>
           <div className="text-2xl font-black text-amber-500 mt-1">
             {avgRoi}%
@@ -226,7 +226,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 p-1 bg-white dark:bg-[#1B1536] rounded-xl border border-slate-200 dark:border-[#31275E] shadow-xs overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 p-1 bg-white dark:bg-ink-800 rounded-xl border border-slate-200 dark:border-ink-600 shadow-xs overflow-x-auto no-scrollbar">
         {[
           { id: "all", label: "All Campaigns" },
           { id: "active", label: "Active Live" },
@@ -238,8 +238,8 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
-                ? "bg-[#7045D8] text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                ? "bg-disha-purple text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
             }`}
           >
             {tab.label}
@@ -252,10 +252,10 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
         {filteredCampaigns.map((camp) => (
           <div
             key={camp.id}
-            className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4"
+            className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-4"
           >
             <div className="flex items-center justify-between">
-              <span className="px-2 py-0.5 bg-purple-100 dark:bg-purple-950/60 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-bold rounded-md">
+              <span className="px-2 py-0.5 bg-purple-100 dark:bg-purple-950/60 text-disha-purple dark:text-disha-purple-light text-[10px] font-bold rounded-md">
                 {camp.badgeText || "SPECIAL OFFER"}
               </span>
               <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
@@ -274,7 +274,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
             </div>
 
             {/* Campaign Metrics Strip */}
-            <div className="grid grid-cols-4 gap-2 text-center p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+            <div className="grid grid-cols-4 gap-2 text-center p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
               <div>
                 <div className="text-[10px] text-slate-400">Views</div>
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">
@@ -295,13 +295,13 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
               </div>
               <div>
                 <div className="text-[10px] text-slate-400">Revenue</div>
-                <div className="text-xs font-bold text-[#7045D8] mt-0.5">
+                <div className="text-xs font-bold text-disha-purple mt-0.5">
                   ₹{camp.revenueGenerated}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5 text-purple-600" />
                 <span className="font-mono font-bold text-purple-600">
@@ -312,7 +312,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleToggleCampaign(camp)}
-                  className="px-2.5 py-1 bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
                 >
                   {camp.isActive ? "Pause" : "Activate"}
                 </button>
@@ -325,9 +325,9 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
       {/* Create Campaign Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-[#7045D8]" />
+              <Megaphone className="w-4 h-4 text-disha-purple" />
               Create Exam-Specific Monetization Campaign
             </h3>
 
@@ -341,7 +341,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
                   placeholder="e.g. Rajasthan CET 2026 Selection Offer"
                   value={newCampaign.name}
                   onChange={(e) => setNewCampaign({ ...newCampaign, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white outline-none"
                 />
               </div>
 
@@ -353,7 +353,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
                   <select
                     value={newCampaign.examTarget}
                     onChange={(e) => setNewCampaign({ ...newCampaign, examTarget: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white outline-none"
                   >
                     <option value="CET">Rajasthan CET (10+2 / Graduation)</option>
                     <option value="RPSC">RPSC 1st & 2nd Grade Teacher</option>
@@ -372,7 +372,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
                     type="text"
                     value={newCampaign.couponCode}
                     onChange={(e) => setNewCampaign({ ...newCampaign, couponCode: e.target.value.toUpperCase() })}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl font-mono text-purple-600 font-bold outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl font-mono text-purple-600 font-bold outline-none"
                   />
                 </div>
               </div>
@@ -385,12 +385,12 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
                   type="text"
                   value={newCampaign.bannerTitle}
                   onChange={(e) => setNewCampaign({ ...newCampaign, bannerTitle: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-ink-600">
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
@@ -399,7 +399,7 @@ export const OfferCampaignIntelligenceTab: React.FC<OfferCampaignIntelligenceTab
               </button>
               <button
                 onClick={handleCreateCampaign}
-                className="px-4 py-2 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui cursor-pointer shadow-xs"
               >
                 Launch Campaign
               </button>

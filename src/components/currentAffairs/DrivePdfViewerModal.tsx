@@ -31,9 +31,9 @@ export const DrivePdfViewerModal: React.FC<DrivePdfViewerModalProps> = ({
       aria-label={title}
     >
       {/* Top Bar */}
-      <header className="flex items-center justify-between px-4 py-3 bg-[#130E26] text-white border-b border-white/10 pt-[calc(12px+env(safe-area-inset-top,0px))] shrink-0">
+      <header className="flex items-center justify-between px-4 py-3 bg-ink-900 text-white border-b border-white/10 pt-[calc(12px+env(safe-area-inset-top,0px))] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/25 text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/25 text-disha-purple-light flex items-center justify-center shrink-0">
             <FileText size={18} />
           </div>
           <div className="min-w-0">

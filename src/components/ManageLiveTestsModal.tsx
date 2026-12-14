@@ -307,19 +307,19 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       case "upcoming":
         return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
       case "ended":
-        return "bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300";
+        return "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300";
       default:
-        return "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400";
+        return "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400";
     }
   };
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
         {/* Minimalist Header */}
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <Radio className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
@@ -346,14 +346,14 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   type="button"
                   onClick={loadTests}
                   aria-label="Refresh live tests"
-                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple flex items-center justify-center cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
                 </button>
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
+                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>New Test</span>
@@ -364,7 +364,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -404,11 +404,11 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
           {isCreating ? (
             /* CREATE / EDIT FORM */
             <div className="space-y-4">
-              <div className="flex items-center justify-between bg-white dark:bg-[#1B1536] p-3.5 rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="flex items-center justify-between bg-white dark:bg-ink-800 p-3.5 rounded-2xl border border-slate-200 dark:border-ink-600">
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#7045D8] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-disha-purple cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Tests</span>
@@ -418,7 +418,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                 </span>
               </div>
 
-              <div className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+              <div className="bg-white dark:bg-ink-800 p-4 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
                     <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
@@ -429,7 +429,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. RAS Pre Official Live Mock Test 2026"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -440,7 +440,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     <select
                       value={examCategory}
                       onChange={(e) => setExamCategory(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       {categories.length > 0 ? (
                         categories.map((cat) => (
@@ -467,7 +467,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as any)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       <option value="live">Live Now (Active)</option>
                       <option value="upcoming">Upcoming (Scheduled)</option>
@@ -486,7 +486,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       type="number"
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -498,7 +498,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       type="number"
                       value={totalMarks}
                       onChange={(e) => setTotalMarks(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -511,7 +511,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       step="0.1"
                       value={marksPerQuestion}
                       onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -524,7 +524,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       step="0.01"
                       value={negativeMarking}
                       onChange={(e) => setNegativeMarking(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                 </div>
@@ -537,13 +537,13 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     rows={2}
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8] resize-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple resize-none"
                   />
                 </div>
               </div>
 
               {/* Questions Card */}
-              <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+              <div className="p-4 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-black text-slate-900 dark:text-white">
                     Questions ({selectedQuestions.length})
@@ -553,7 +553,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowQuestionPicker(true)}
-                      className="h-8 px-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Database className="w-3.5 h-3.5" />
                       <span>From Bank</span>
@@ -561,7 +561,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowHTMLImportModal(true)}
-                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <FileCode className="w-3.5 h-3.5 text-amber-500" />
                       <span>HTML</span>
@@ -569,9 +569,9 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAIImportModal(true)}
-                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                       <span>AI Import</span>
                     </button>
                     <button
@@ -580,7 +580,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                         setImportMethod("manual");
                         setShowBulkImport(true);
                       }}
-                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Single</span>
@@ -591,7 +591,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                         setImportMethod("paste");
                         setShowBulkImport(true);
                       }}
-                      className="col-span-2 sm:col-span-1 h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="col-span-2 sm:col-span-1 h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Zap className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Bulk Paste</span>
@@ -604,10 +604,10 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     {selectedQuestions.map((q, idx) => (
                       <div
                         key={`${q.id}-${idx}`}
-                        className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200/80 dark:border-[#31275E] text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2"
+                        className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2"
                       >
                         <span className="truncate">
-                          <strong className="text-[#7045D8] dark:text-[#A78BFA] mr-1.5">
+                          <strong className="text-disha-purple dark:text-disha-purple-light mr-1.5">
                             Q{idx + 1}.
                           </strong>
                           {q.text}
@@ -636,7 +636,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="flex-1 h-10 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+                  className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -644,7 +644,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   type="button"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition-ui"
+                  className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition-ui"
                 >
                   {isSaving ? "Saving..." : "Save Live Test"}
                 </button>
@@ -654,7 +654,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
             /* LIST VIEW */
             <div className="space-y-3">
               {/* Search & Segmented Status Filter */}
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 space-y-2.5">
+              <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1 min-w-0">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -663,20 +663,20 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search live tests or exam category..."
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowHTMLImportModal(true)}
-                    className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                    className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <FileCode className="w-3.5 h-3.5 text-amber-500" />
                     <span>HTML Import</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+                <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
                   {(
                     [
                       { id: "all", label: "All" },
@@ -692,7 +692,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                       onClick={() => setStatusFilter(st.id)}
                       className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                         statusFilter === st.id
-                          ? "bg-[#7045D8] text-white shadow-xs"
+                          ? "bg-disha-purple text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       }`}
                     >
@@ -703,8 +703,8 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
               </div>
 
               {isLoading ? (
-                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
+                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+                  <RefreshCw className="w-5 h-5 text-disha-purple animate-spin" />
                   <span>Loading live tests...</span>
                 </div>
               ) : loadError ? (
@@ -720,7 +720,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   </button>
                 </div>
               ) : filteredTests.length === 0 ? (
-                <div className="py-12 px-4 text-center bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] rounded-2xl space-y-2">
+                <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl space-y-2">
                   <Radio className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                   <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
                     {tests.length === 0 ? "No live tests created yet." : "No tests match your filter."}
@@ -731,7 +731,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                   {filteredTests.map((test) => (
                     <div
                       key={test.id}
-                      className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -742,7 +742,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                           >
                             {test.status}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                             {test.examCategory}
                           </span>
                         </div>
@@ -768,7 +768,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleViewSubmissions(test)}
-                          className="h-8 px-2.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                          className="h-8 px-2.5 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <Trophy className="w-3.5 h-3.5" />
                           <span>Results</span>
@@ -777,7 +777,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                           type="button"
                           aria-label="Edit live test"
                           onClick={() => handleOpenEdit(test)}
-                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer transition-colors"
+                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -807,15 +807,15 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       {/* QUESTION PICKER MODAL */}
       {showQuestionPicker && (
         <div className="fixed inset-0 z-[220] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-[#1B1536] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
+          <div className="bg-white dark:bg-ink-800 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
                 Pick Questions ({selectedQuestions.length} selected)
               </h3>
               <button
                 type="button"
                 onClick={() => setShowQuestionPicker(false)}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -828,7 +828,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 placeholder="Search question bank..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
               />
             </div>
 
@@ -842,15 +842,15 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                     onClick={() => toggleSelectQuestionInPicker(q)}
                     className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-ui ${
                       isSelected
-                        ? "bg-[#7045D8]/10 border-[#7045D8] text-slate-900 dark:text-white font-semibold"
-                        : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
+                        ? "bg-disha-purple/10 border-disha-purple text-slate-900 dark:text-white font-semibold"
+                        : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       readOnly
-                      className="mt-0.5 rounded text-[#7045D8] focus:ring-[#7045D8]"
+                      className="mt-0.5 rounded text-disha-purple focus:ring-disha-purple"
                     />
                     <span className="flex-1 leading-snug">{q.text}</span>
                   </button>
@@ -861,7 +861,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
             <button
               type="button"
               onClick={() => setShowQuestionPicker(false)}
-              className="w-full h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold cursor-pointer"
+              className="w-full h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer"
             >
               Confirm Selection ({selectedQuestions.length})
             </button>
@@ -872,8 +872,8 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
       {/* SUBMISSIONS MODAL */}
       {viewingSubmissionsTest && (
         <div className="fixed inset-0 z-[220] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-[#1B1536] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-[#31275E]">
+          <div className="bg-white dark:bg-ink-800 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[85dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
               <div className="min-w-0">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white">
                   Leaderboard &amp; Results
@@ -885,7 +885,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setViewingSubmissionsTest(null)}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -894,7 +894,7 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
             <div className="flex-1 overflow-y-auto space-y-2">
               {loadingSubmissions ? (
                 <div className="py-8 flex justify-center">
-                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
+                  <RefreshCw className="w-5 h-5 text-disha-purple animate-spin" />
                 </div>
               ) : testSubmissions.length === 0 ? (
                 <p className="text-xs text-slate-400 text-center py-8 font-semibold">
@@ -904,10 +904,10 @@ export const ManageLiveTestsModal: React.FC<ManageLiveTestsModalProps> = ({
                 testSubmissions.map((sub, idx) => (
                   <div
                     key={sub.submissionId}
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs flex items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs flex items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-6 text-center font-mono font-black text-[#7045D8] dark:text-[#A78BFA]">
+                      <span className="w-6 text-center font-mono font-black text-disha-purple dark:text-disha-purple-light">
                         #{idx + 1}
                       </span>
                       <span className="font-bold text-slate-900 dark:text-white truncate">

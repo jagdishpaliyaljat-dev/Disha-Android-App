@@ -56,9 +56,9 @@ export const NotificationDashboardTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. FILTER & REFRESH HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
-          <BarChart3 className="w-4 h-4 text-[#7045D8]" />
+          <BarChart3 className="w-4 h-4 text-disha-purple" />
           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">श्रेणी फ़िल्टर:</span>
           {['all', 'study', 'revision', 'test', 'exam', 'membership', 'offer'].map((cat) => (
             <button
@@ -69,7 +69,7 @@ export const NotificationDashboardTab: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize transition-ui cursor-pointer ${
                 category === cat
-                  ? 'bg-[#7045D8] text-white'
+                  ? 'bg-disha-purple text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -90,10 +90,10 @@ export const NotificationDashboardTab: React.FC = () => {
 
       {/* 2. KPI SUMMARY GRID */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-1">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>कुल भेजे गए (Sent)</span>
-            <Send className="w-4 h-4 text-[#7045D8]" />
+            <Send className="w-4 h-4 text-disha-purple" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             {summary?.totalSent.toLocaleString('en-IN') || 0}
@@ -103,7 +103,7 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-1">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>सफल डिलीवरी (Delivered)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -116,10 +116,10 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-1">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>पढ़े गए (Read vs Unread)</span>
-            <Eye className="w-4 h-4 text-[#7045D8]" />
+            <Eye className="w-4 h-4 text-disha-purple" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             {summary?.totalRead.toLocaleString('en-IN') || 0}
@@ -129,7 +129,7 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-1">
+        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Click-Through Rate (CTR)</span>
             <MousePointer className="w-4 h-4 text-amber-500" />
@@ -145,7 +145,7 @@ export const NotificationDashboardTab: React.FC = () => {
 
       {/* 3. VERIFIED CHANNEL CAPABILITIES STATUS */}
       {capabilities && (
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
             चैनल क्षमता व कॉन्फ़िगरेशन स्थिति (Honest Channel Delivery Status)
           </h4>
@@ -165,12 +165,12 @@ export const NotificationDashboardTab: React.FC = () => {
                   className={`p-3.5 rounded-[20px] border space-y-1.5 ${
                     cap.configured
                       ? 'bg-emerald-500/5 border-emerald-500/20'
-                      : 'bg-slate-50 dark:bg-[#1B1536]/40 border-slate-200 dark:border-[#31275E]'
+                      : 'bg-slate-50 dark:bg-ink-800/40 border-slate-200 dark:border-ink-600'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-[#7045D8]" />
+                      <Icon className="w-3.5 h-3.5 text-disha-purple" />
                       {ch.name}
                     </span>
                     <span
@@ -195,7 +195,7 @@ export const NotificationDashboardTab: React.FC = () => {
       )}
 
       {/* 4. RECENT CAMPAIGNS PERFORMANCE TABLE */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
           अभियान-वार डिलीवरी रिपोर्ट (Campaign Analytics)
         </h4>
@@ -228,13 +228,13 @@ export const NotificationDashboardTab: React.FC = () => {
                         <div className="text-[10px] text-slate-400">{c.hindiTitle}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                        <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                           {c.status}
                         </span>
                       </td>
                       <td className="py-3 px-3 text-right font-mono">{c.sentCount}</td>
                       <td className="py-3 px-3 text-right font-mono text-emerald-600">{c.deliveredCount}</td>
-                      <td className="py-3 px-3 text-right font-mono text-[#7045D8]">{c.readCount}</td>
+                      <td className="py-3 px-3 text-right font-mono text-disha-purple">{c.readCount}</td>
                       <td className="py-3 px-3 text-right font-mono text-amber-600">{c.clickCount}</td>
                       <td className="py-3 px-3 text-right font-mono font-bold">{ctr}%</td>
                     </tr>

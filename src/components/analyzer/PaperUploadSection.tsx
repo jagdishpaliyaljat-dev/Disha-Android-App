@@ -328,14 +328,14 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
   return (
     <div className="space-y-4 max-w-2xl mx-auto pb-8">
       {/* 1. Compact Brand Header Card (Replaces Oversized Hero Banner) */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-[#31275E] shadow-xs flex items-center justify-between gap-3">
+      <div className="bg-white dark:bg-ink-800 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-ink-600 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#4527A0] flex items-center justify-center text-white shadow-xs shrink-0 ring-1 ring-[#7045D8]/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-disha-purple via-disha-purple-deep to-[#4527A0] flex items-center justify-center text-white shadow-xs shrink-0 ring-1 ring-disha-purple/30">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/20 px-2 py-0.5 rounded-md border border-[#7045D8]/20">
+              <span className="text-[10px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/20 px-2 py-0.5 rounded-md border border-disha-purple/20">
                 DISHA PYQ AI VISION
               </span>
               <span className="hidden sm:inline-block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
@@ -353,10 +353,10 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
         <button
           onClick={onOpenHistory}
-          className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#7045D8] bg-[#F8FAFC] dark:bg-[#241D48] text-[#7045D8] dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-ui shadow-2xs cursor-pointer shrink-0"
+          className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple bg-[#F8FAFC] dark:bg-ink-700 text-disha-purple dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-ui shadow-2xs cursor-pointer shrink-0"
           title="Past Analyses History"
         >
-          <History className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+          <History className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
           <span className="hidden sm:inline">Past Analyses</span>
         </button>
       </div>
@@ -376,7 +376,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       </div>
 
       {/* 3. Modern Segmented Tab Controller */}
-      <div className="bg-[#F1F5F9]/80 dark:bg-[#130E26] p-1 rounded-2xl border border-[#E2E8F0] dark:border-[#31275E] flex items-center gap-1 shadow-inner overflow-x-auto no-scrollbar">
+      <div className="bg-[#F1F5F9]/80 dark:bg-ink-900 p-1 rounded-2xl border border-[#E2E8F0] dark:border-ink-600 flex items-center gap-1 shadow-inner overflow-x-auto no-scrollbar">
         {tabsConfig.map((tab) => {
           const Icon = tab.icon;
           const isActive = uploadMode === tab.id;
@@ -386,8 +386,8 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               onClick={() => setUploadMode(tab.id)}
               className={`flex-1 min-w-[76px] sm:min-w-0 py-2 px-2 sm:px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? "bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#4527A0] text-white shadow-sm ring-1 ring-[#7045D8]/40"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#7045D8] dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
+                  ? "bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#4527A0] text-white shadow-sm ring-1 ring-disha-purple/40"
+                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-disha-purple dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
               }`}
             >
               <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-white" : ""}`} />
@@ -434,16 +434,16 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`bg-white dark:bg-[#1B1536] rounded-2xl p-4 sm:p-5 border transition-ui duration-200 shadow-xs space-y-3.5 ${
+        className={`bg-white dark:bg-ink-800 rounded-2xl p-4 sm:p-5 border transition-ui duration-200 shadow-xs space-y-3.5 ${
           isDragging
-            ? "border-[#7045D8] dark:border-[#7045D8] ring-2 ring-[#7045D8]/20 bg-[#F8FAFC] dark:bg-[#241D48]"
-            : "border-slate-200 dark:border-[#31275E]"
+            ? "border-disha-purple dark:border-disha-purple ring-2 ring-disha-purple/20 bg-[#F8FAFC] dark:bg-ink-700"
+            : "border-slate-200 dark:border-ink-600"
         }`}
       >
         {/* Mode A: Scan Camera */}
         {uploadMode === "camera" && (
-          <div className="border-2 border-dashed border-[#7045D8]/25 dark:border-[#7045D8]/30 hover:border-[#7045D8] dark:hover:border-[#7045D8] rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-[#1B1536] dark:via-[#130E26] dark:to-[#130E26] p-5 sm:p-6 text-center transition-ui duration-200 group">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7045D8]/10 to-[#A78BFA]/20 dark:from-[#7045D8]/30 dark:to-[#7045D8]/30 text-[#7045D8] dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-[#7045D8]/20">
+          <div className="border-2 border-dashed border-disha-purple/25 dark:border-disha-purple/30 hover:border-disha-purple dark:hover:border-disha-purple rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-ink-800 dark:via-ink-900 dark:to-ink-900 p-5 sm:p-6 text-center transition-ui duration-200 group">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-disha-purple/10 to-disha-purple-light/20 dark:from-disha-purple/30 dark:to-disha-purple/30 text-disha-purple dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-disha-purple/20">
               <Camera className="w-6 h-6 stroke-[2]" />
             </div>
             <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
@@ -454,7 +454,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             </p>
             <button
               onClick={() => cameraInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-[#7045D8]/30"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-disha-purple/30"
             >
               <Camera className="w-4 h-4 text-white" />
               <span>Capture Page {uploadedFiles.length + 1}</span>
@@ -464,8 +464,8 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
         {/* Mode B: Images Gallery */}
         {uploadMode === "images" && (
-          <div className="border-2 border-dashed border-[#7045D8]/25 dark:border-[#7045D8]/30 hover:border-[#7045D8] dark:hover:border-[#7045D8] rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-[#1B1536] dark:via-[#130E26] dark:to-[#130E26] p-5 sm:p-6 text-center transition-ui duration-200 group">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7045D8]/10 to-[#A78BFA]/20 dark:from-[#7045D8]/30 dark:to-[#7045D8]/30 text-[#7045D8] dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-[#7045D8]/20">
+          <div className="border-2 border-dashed border-disha-purple/25 dark:border-disha-purple/30 hover:border-disha-purple dark:hover:border-disha-purple rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-ink-800 dark:via-ink-900 dark:to-ink-900 p-5 sm:p-6 text-center transition-ui duration-200 group">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-disha-purple/10 to-disha-purple-light/20 dark:from-disha-purple/30 dark:to-disha-purple/30 text-disha-purple dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-disha-purple/20">
               <Upload className="w-6 h-6 stroke-[2]" />
             </div>
             <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
@@ -476,7 +476,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             </p>
             <button
               onClick={() => imageInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-[#7045D8]/30"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-disha-purple/30"
             >
               <FileUp className="w-4 h-4 text-white" />
               <span>Browse Photos from Storage</span>
@@ -486,8 +486,8 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
         {/* Mode C: PDF Document */}
         {uploadMode === "pdf" && (
-          <div className="border-2 border-dashed border-[#7045D8]/25 dark:border-[#7045D8]/30 hover:border-[#7045D8] dark:hover:border-[#7045D8] rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-[#1B1536] dark:via-[#130E26] dark:to-[#130E26] p-5 sm:p-6 text-center transition-ui duration-200 group">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7045D8]/10 to-[#A78BFA]/20 dark:from-[#7045D8]/30 dark:to-[#7045D8]/30 text-[#7045D8] dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-[#7045D8]/20">
+          <div className="border-2 border-dashed border-disha-purple/25 dark:border-disha-purple/30 hover:border-disha-purple dark:hover:border-disha-purple rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-ink-800 dark:via-ink-900 dark:to-ink-900 p-5 sm:p-6 text-center transition-ui duration-200 group">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-disha-purple/10 to-disha-purple-light/20 dark:from-disha-purple/30 dark:to-disha-purple/30 text-disha-purple dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-disha-purple/20">
               <FileText className="w-6 h-6 stroke-[2]" />
             </div>
             <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
@@ -498,7 +498,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             </p>
             <button
               onClick={() => pdfInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-[#7045D8]/30"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-disha-purple/30"
             >
               <FileText className="w-4 h-4 text-white" />
               <span>Select Exam PDF File</span>
@@ -508,8 +508,8 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
         {/* Mode D: JSON File */}
         {uploadMode === "json" && (
-          <div className="border-2 border-dashed border-[#7045D8]/25 dark:border-[#7045D8]/30 hover:border-[#7045D8] dark:hover:border-[#7045D8] rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-[#1B1536] dark:via-[#130E26] dark:to-[#130E26] p-5 sm:p-6 text-center transition-ui duration-200 group">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7045D8]/10 to-[#A78BFA]/20 dark:from-[#7045D8]/30 dark:to-[#7045D8]/30 text-[#7045D8] dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-[#7045D8]/20">
+          <div className="border-2 border-dashed border-disha-purple/25 dark:border-disha-purple/30 hover:border-disha-purple dark:hover:border-disha-purple rounded-xl bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC]/70 to-[#FFFFFF] dark:from-ink-800 dark:via-ink-900 dark:to-ink-900 p-5 sm:p-6 text-center transition-ui duration-200 group">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-disha-purple/10 to-disha-purple-light/20 dark:from-disha-purple/30 dark:to-disha-purple/30 text-disha-purple dark:text-slate-300 flex items-center justify-center mx-auto shadow-2xs mb-2.5 group-hover:scale-105 transition-transform ring-1 ring-disha-purple/20">
               <Layers className="w-6 h-6 stroke-[2]" />
             </div>
             <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-50">
@@ -520,7 +520,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             </p>
             <button
               onClick={() => jsonInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-[#7045D8]/30"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#4527A0] hover:brightness-105 text-white font-bold text-xs flex items-center gap-2 mx-auto shadow-sm active:scale-[0.98] transition-ui cursor-pointer ring-1 ring-disha-purple/30"
             >
               <Upload className="w-4 h-4 text-white" />
               <span>Choose JSON File</span>
@@ -533,14 +533,14 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                <ClipboardPaste className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
+                <ClipboardPaste className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                 <span>Paste Exam Questions (Hindi / English)</span>
               </label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleInsertSampleText}
-                  className="text-[10px] font-bold text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer"
+                  className="text-[10px] font-bold text-disha-purple dark:text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
                 >
                   Insert Sample
                 </button>
@@ -560,7 +560,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
               placeholder="Paste exam questions text or JSON here...&#10;&#10;Example:&#10;Q1. When was the Rajasthan Solar Energy Policy declared?&#10;(A) 2018 (B) 2019 (C) 2021 (D) 2022"
-              className="w-full p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-1 focus:ring-[#7045D8] dark:focus:ring-[#7045D8] leading-relaxed font-sans placeholder:text-[#94A3B8]"
+              className="w-full p-3 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple leading-relaxed font-sans placeholder:text-[#94A3B8]"
             />
             <div className="flex justify-between text-[10px] text-[#64748B] dark:text-[#94A3B8] px-1">
               <span>Supports both bilingual text & JSON</span>
@@ -571,10 +571,10 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
 
         {/* 4. Uploaded Pages Shelf Preview (When files exist) */}
         {uploadedFiles.length > 0 && uploadMode !== "paste" && (
-          <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-[#31275E]">
+          <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-ink-600">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
+                <Layers className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                 <span>Uploaded Exam Pages ({uploadedFiles.length})</span>
               </span>
               <button
@@ -583,7 +583,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   else if (uploadMode === "images") imageInputRef.current?.click();
                   else pdfInputRef.current?.click();
                 }}
-                className="text-[11px] font-bold text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA] flex items-center gap-1 hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-disha-purple dark:text-disha-purple dark:text-disha-purple-light flex items-center gap-1 hover:underline cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 <span>Add Next Page</span>
@@ -594,10 +594,10 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               {uploadedFiles.map((file, idx) => (
                 <div
                   key={file.id}
-                  className="group relative rounded-xl border border-slate-200 dark:border-[#31275E] overflow-hidden bg-[#F8FAFC] dark:bg-[#241D48] p-2 flex flex-col justify-between shadow-2xs transition-ui hover:border-[#7045D8]/40"
+                  className="group relative rounded-xl border border-slate-200 dark:border-ink-600 overflow-hidden bg-[#F8FAFC] dark:bg-ink-700 p-2 flex flex-col justify-between shadow-2xs transition-ui hover:border-disha-purple/40"
                 >
                   {file.type === "image" ? (
-                    <div className="w-full h-24 rounded-lg overflow-hidden bg-slate-100 dark:bg-[#130E26] relative">
+                    <div className="w-full h-24 rounded-lg overflow-hidden bg-slate-100 dark:bg-ink-900 relative">
                       <img
                         src={file.previewUrl}
                         alt={`Uploaded question paper page ${file.pageNumber}`}
@@ -607,13 +607,13 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                         decoding="async"
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-1 left-1 bg-[#7045D8]/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md tabular-nums shadow-xs">
+                      <span className="absolute bottom-1 left-1 bg-disha-purple/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md tabular-nums shadow-xs">
                         Page {file.pageNumber}
                       </span>
                     </div>
                   ) : file.type === "json" ? (
-                    <div className="w-full h-24 rounded-lg bg-[#7045D8]/5 dark:bg-[#7045D8]/15 flex flex-col items-center justify-center p-2 text-center">
-                      <Layers className="w-7 h-7 text-[#7045D8] dark:text-[#A78BFA] mb-1" />
+                    <div className="w-full h-24 rounded-lg bg-disha-purple/5 dark:bg-disha-purple/15 flex flex-col items-center justify-center p-2 text-center">
+                      <Layers className="w-7 h-7 text-disha-purple dark:text-disha-purple-light mb-1" />
                       <span className="text-[10px] font-bold text-slate-900 dark:text-slate-50 truncate w-full">
                         {file.name}
                       </span>
@@ -636,7 +636,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                       {idx > 0 && (
                         <button
                           onClick={() => handleMoveFile(idx, "up")}
-                          className="p-1 rounded-md text-slate-500 hover:text-[#7045D8] dark:hover:text-white hover:bg-white dark:hover:bg-[#31275E] transition-colors cursor-pointer"
+                          className="p-1 rounded-md text-slate-500 hover:text-disha-purple dark:hover:text-white hover:bg-white dark:hover:bg-ink-600 transition-colors cursor-pointer"
                           title="Move earlier"
                         >
                           <ArrowUp className="w-3 h-3" />
@@ -645,7 +645,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                       {idx < uploadedFiles.length - 1 && (
                         <button
                           onClick={() => handleMoveFile(idx, "down")}
-                          className="p-1 rounded-md text-slate-500 hover:text-[#7045D8] dark:hover:text-white hover:bg-white dark:hover:bg-[#31275E] transition-colors cursor-pointer"
+                          className="p-1 rounded-md text-slate-500 hover:text-disha-purple dark:hover:text-white hover:bg-white dark:hover:bg-ink-600 transition-colors cursor-pointer"
                           title="Move later"
                         >
                           <ArrowDown className="w-3 h-3" />
@@ -654,7 +654,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                       {file.type === "image" && (
                         <button
                           onClick={() => handleRotateFile(file.id)}
-                          className="p-1 rounded-md text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8]/10 transition-colors cursor-pointer"
+                          className="p-1 rounded-md text-disha-purple dark:text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple/10 transition-colors cursor-pointer"
                           title="Rotate 90 degrees"
                         >
                           <RotateCw className="w-3 h-3" />
@@ -679,10 +679,10 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       {/* 5. Clean, Compact Form Sections: Exam Details & Target Syllabus */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {/* Section A: Examination Identification */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
-          <div className="flex items-center gap-1.5 pb-1 border-b border-slate-200/50 dark:border-[#31275E]">
-            <GraduationCap className="w-4 h-4 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
-            <h3 className="text-xs font-black uppercase text-[#7045D8] dark:text-slate-50 tracking-wider">
+        <div className="bg-white dark:bg-ink-800 rounded-2xl p-4 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
+          <div className="flex items-center gap-1.5 pb-1 border-b border-slate-200/50 dark:border-ink-600">
+            <GraduationCap className="w-4 h-4 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
+            <h3 className="text-xs font-black uppercase text-disha-purple dark:text-slate-50 tracking-wider">
               Exam Details
             </h3>
           </div>
@@ -698,7 +698,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => handlePresetSelect(preset)}
-                  className="px-2 py-0.5 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:border-[#7045D8] hover:text-[#7045D8] transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:border-disha-purple hover:text-disha-purple transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -716,14 +716,14 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                 value={metadata.examName}
                 onChange={(e) => setMetadata({ ...metadata, examName: e.target.value })}
                 placeholder="e.g. RAS Pre, CET 12th, Patwar"
-                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-[#7045D8] dark:focus:ring-[#7045D8]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
+                  <Calendar className="w-3 h-3 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                   <span>Exam Year</span>
                 </label>
                 <input
@@ -731,13 +731,13 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   value={metadata.paperYear}
                   onChange={(e) => setMetadata({ ...metadata, paperYear: e.target.value })}
                   placeholder="2025"
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-medium tabular-nums text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-[#7045D8] dark:focus:ring-[#7045D8]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-medium tabular-nums text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
                 />
               </div>
 
               <div>
                 <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
+                  <Clock className="w-3 h-3 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
                   <span>Shift / Series</span>
                 </label>
                 <input
@@ -745,7 +745,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   value={metadata.shiftCode}
                   onChange={(e) => setMetadata({ ...metadata, shiftCode: e.target.value })}
                   placeholder="Series A, Shift 1"
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-[#7045D8] dark:focus:ring-[#7045D8]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple"
                 />
               </div>
             </div>
@@ -753,11 +753,11 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
         </div>
 
         {/* Section B: Target Syllabus Scope */}
-        <div className="bg-white dark:bg-[#1B1536] rounded-2xl p-4 border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3 flex flex-col justify-between">
+        <div className="bg-white dark:bg-ink-800 rounded-2xl p-4 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center gap-1.5 pb-1 border-b border-slate-200/50 dark:border-[#31275E]">
-              <BookOpen className="w-4 h-4 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA]" />
-              <h3 className="text-xs font-black uppercase text-[#7045D8] dark:text-slate-50 tracking-wider">
+            <div className="flex items-center gap-1.5 pb-1 border-b border-slate-200/50 dark:border-ink-600">
+              <BookOpen className="w-4 h-4 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light" />
+              <h3 className="text-xs font-black uppercase text-disha-purple dark:text-slate-50 tracking-wider">
                 Target Syllabus Scope
               </h3>
             </div>
@@ -769,7 +769,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               <select
                 value={metadata.selectedSubjectId || "all"}
                 onChange={(e) => setMetadata({ ...metadata, selectedSubjectId: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-[#7045D8] dark:focus:ring-[#7045D8] cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-disha-purple dark:focus:ring-disha-purple cursor-pointer"
               >
                 <option value="all">Entire Question Bank (All Subjects)</option>
                 {subjects.map((s) => (
@@ -780,8 +780,8 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               </select>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200/60 dark:border-[#31275E] space-y-1">
-              <div className="flex items-center gap-1.5 text-[#7045D8] dark:text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-bold">
+            <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200/60 dark:border-ink-600 space-y-1">
+              <div className="flex items-center gap-1.5 text-disha-purple dark:text-disha-purple dark:text-disha-purple-light text-[11px] font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>Intelligent Question Matching</span>
               </div>
@@ -797,7 +797,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
               type="date"
               value={metadata.paperDate}
               onChange={(e) => setMetadata({ ...metadata, paperDate: e.target.value })}
-              className="px-2 py-1 rounded-lg bg-[#F8FAFC] dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-[10px] text-slate-900 dark:text-white"
+              className="px-2 py-1 rounded-lg bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-[10px] text-slate-900 dark:text-white"
             />
           </div>
         </div>
@@ -823,7 +823,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       <button
         onClick={handleSubmit}
         disabled={isLoading}
-        className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#5B32BF] hover:brightness-105 active:scale-[0.99] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-ui cursor-pointer disabled:opacity-50 ring-1 ring-[#7045D8]/40"
+        className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-deep hover:brightness-105 active:scale-[0.99] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-ui cursor-pointer disabled:opacity-50 ring-1 ring-disha-purple/40"
       >
         {isLoading ? (
           <div className="flex items-center gap-2">

@@ -30,7 +30,7 @@ const SIZE_CLASSES: Record<IconSize, string> = {
 
 const TONE_CLASSES: Record<IconTone, string> = {
   inherit: "",
-  brand: "text-[#7045D8] dark:text-[#A78BFA]",
+  brand: "text-disha-purple dark:text-disha-purple-light",
   success: "text-emerald-600 dark:text-emerald-400",
   warning: "text-amber-600 dark:text-amber-400",
   danger: "text-rose-600 dark:text-rose-400",

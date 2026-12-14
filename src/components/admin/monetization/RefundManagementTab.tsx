@@ -87,7 +87,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <ArrowDownLeft className="w-5 h-5 text-rose-500" />
@@ -113,19 +113,19 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl border border-slate-200 dark:border-[#31275E] transition-ui cursor-pointer"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer"
             title="Refresh refunds"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* Refunds Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-[#130E26] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#31275E] uppercase tracking-wider font-semibold">
+            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-3 px-4">Refund ID</th>
                 <th className="py-3 px-4">Order ID</th>
@@ -136,7 +136,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
@@ -146,7 +146,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 </tr>
               ) : refunds.length > 0 ? (
                 refunds.map((rfd) => (
-                  <tr key={rfd.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536] transition-colors">
+                  <tr key={rfd.id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white text-[11px]">
                       {rfd.refund_id}
                     </td>
@@ -183,7 +183,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                         <button
                           onClick={() => handleSyncStatus(rfd)}
                           disabled={syncingId === rfd.refund_id}
-                          className="px-2 py-1 text-[11px] font-bold text-[#7045D8] bg-[#7045D8]/10 hover:bg-[#7045D8]/20 rounded-lg cursor-pointer disabled:opacity-50"
+                          className="px-2 py-1 text-[11px] font-bold text-disha-purple bg-disha-purple/10 hover:bg-disha-purple/20 rounded-lg cursor-pointer disabled:opacity-50"
                         >
                           {syncingId === rfd.refund_id ? "Syncing..." : "Sync Gateway"}
                         </button>
@@ -206,7 +206,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
       {/* Initiate Refund Modal */}
       {showInitiateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-md rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <RotateCcw className="w-5 h-5 text-rose-500" />
               Initiate Customer Refund
@@ -222,7 +222,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
               <select
                 value={selectedOrderId}
                 onChange={(e) => handleOrderSelect(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
               >
                 <option value="">-- Choose Paid Order --</option>
                 {paidOrders.map((o) => (
@@ -242,14 +242,14 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                   type="number"
                   value={refundAmount}
                   onChange={(e) => setRefundAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Speed
                 </label>
-                <div className="px-3 py-2 text-xs bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-600 dark:text-slate-400">
+                <div className="px-3 py-2 text-xs bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-600 dark:text-slate-400">
                   STANDARD (1-3 days)
                 </div>
               </div>
@@ -264,7 +264,7 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
                 value={refundReason}
                 onChange={(e) => setRefundReason(e.target.value)}
                 placeholder="e.g. Duplicate transaction, student withdrawal"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
               />
             </div>
 

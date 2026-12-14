@@ -382,7 +382,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             {pendingCount} Pending
           </span>
           {underReviewCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light">
               {underReviewCount} Review
             </span>
           )}
@@ -392,15 +392,15 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
           type="button"
           onClick={fetchReports}
           aria-label="Refresh reports"
-          className="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+          className="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-disha-purple" : ""}`} />
           <span className="hidden sm:inline">Refresh</span>
         </button>
       </div>
 
       {/* Arranged Filter & Search Toolbar */}
-      <div className="bg-white dark:bg-[#1B1536] p-3 rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2.5">
+      <div className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-2.5">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -409,7 +409,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search question, ID, student..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
             />
           </div>
 
@@ -417,7 +417,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             value={filterIssueType}
             onChange={(e) => setFilterIssueType(e.target.value)}
             aria-label="Filter by issue type"
-            className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+            className="px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
           >
             <option value="all">All Issues</option>
             {Object.entries(ISSUE_TYPE_LABELS).map(([key, val]) => (
@@ -429,7 +429,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         </div>
 
         {/* 5-Column Segmented Status Filter */}
-        <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+        <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
           {(
             [
               { id: "all", label: "All" },
@@ -445,7 +445,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               onClick={() => setFilterStatus(st.id)}
               className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                 filterStatus === st.id
-                  ? "bg-[#7045D8] text-white shadow-xs"
+                  ? "bg-disha-purple text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
@@ -457,7 +457,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
       {/* Reports List */}
       {filteredReports.length === 0 ? (
-        <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-10 text-center text-slate-400">
+        <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-10 text-center text-slate-400">
           <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-500 mb-2 opacity-70" />
           <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">
             No objections found
@@ -479,20 +479,20 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             return (
               <div
                 key={report.id}
-                className={`bg-white dark:bg-[#1B1536] rounded-[20px] border p-4 transition-[border-color,background-color,box-shadow,transform] space-y-3 ${
+                className={`bg-white dark:bg-ink-800 rounded-[20px] border p-4 transition-[border-color,background-color,box-shadow,transform] space-y-3 ${
                   isPending
                     ? "border-amber-300 dark:border-amber-800/70"
-                    : "border-slate-200 dark:border-[#31275E]"
+                    : "border-slate-200 dark:border-ink-600"
                 }`}
               >
                 {/* Card Top Meta */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-[#31275E]/60">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-ink-600/60">
                   <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300">
+                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300">
                       #{report.questionId.slice(0, 8)}
                     </span>
 
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                       {ISSUE_TYPE_LABELS[report.issueType]?.en || report.issueType.replace("_", " ")}
                     </span>
 
@@ -501,7 +501,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                         isPending
                           ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                           : isUnderReview
-                          ? "bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]"
+                          ? "bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light"
                           : isResolved
                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                           : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
@@ -529,7 +529,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                 </p>
 
                 {/* Student Comment */}
-                <div className="bg-slate-50 dark:bg-[#130E26] border border-slate-200/70 dark:border-[#31275E] rounded-xl p-3 text-xs space-y-1">
+                <div className="bg-slate-50 dark:bg-ink-900 border border-slate-200/70 dark:border-ink-600 rounded-xl p-3 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-slate-700 dark:text-slate-200 truncate">
                       {report.studentName || "Student"}
@@ -544,7 +544,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                     "{report.studentComment}"
                   </p>
                   {report.adminNotes && (
-                    <p className="pt-1.5 border-t border-slate-200/70 dark:border-[#31275E] text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <p className="pt-1.5 border-t border-slate-200/70 dark:border-ink-600 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
                       Note: {report.adminNotes}
                     </p>
                   )}
@@ -555,7 +555,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenEditor(report)}
-                    className="h-8 px-3 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
+                    className="h-8 px-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit &amp; Fix</span>
@@ -571,7 +571,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                             action: "under_review",
                           })
                         }
-                        className="h-8 px-2.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] rounded-xl text-[11px] font-bold cursor-pointer"
+                        className="h-8 px-2.5 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light rounded-xl text-[11px] font-bold cursor-pointer"
                       >
                         Review
                       </button>
@@ -614,9 +614,9 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       {/* Full Question Editor Modal */}
       {editingReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white dark:bg-[#130E26] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-white dark:bg-ink-900 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between bg-slate-50/50 dark:bg-[#1B1536]/50">
+            <div className="px-6 py-4 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between bg-slate-50/50 dark:bg-ink-800/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
                   <Edit3 className="w-5 h-5" />
@@ -677,7 +677,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                       value={qText}
                       onChange={(e) => setQText(e.target.value)}
                       rows={3}
-                      className="w-full p-3 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                      className="w-full p-3 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                       placeholder="प्रश्न का पाठ दर्ज करें..."
                     />
                   </div>
@@ -709,7 +709,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                             className={`flex items-center gap-2 p-2 rounded-xl border transition-ui ${
                               isCorrect
                                 ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20"
-                                : "border-slate-200 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/40"
+                                : "border-slate-200 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-800/40"
                             }`}
                           >
                             <label className="flex items-center gap-2 cursor-pointer pl-1">
@@ -765,7 +765,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                         value={qExplanation}
                         onChange={(e) => setQExplanation(e.target.value)}
                         rows={3}
-                        className="w-full p-3 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                        className="w-full p-3 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                         placeholder="विस्तृत समाधान व व्याख्या दर्ज करें..."
                       />
                     </div>
@@ -778,7 +778,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                         value={qImportantFacts}
                         onChange={(e) => setQImportantFacts(e.target.value)}
                         rows={3}
-                        className="w-full p-3 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                        className="w-full p-3 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                         placeholder="परीक्षा उपयोगी स्मरणीय तथ्य..."
                       />
                     </div>
@@ -793,7 +793,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                       <select
                         value={qSubjectId}
                         onChange={(e) => setQSubjectId(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
+                        className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
                       >
                         <option value="">(अपरिवर्तित रखें)</option>
                         {subjects.map((sub) => (
@@ -811,7 +811,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                       <select
                         value={qChapterId}
                         onChange={(e) => setQChapterId(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
+                        className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
                       >
                         <option value="">(अपरिवर्तित रखें)</option>
                         {chapters.map((ch) => (
@@ -829,7 +829,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                       <select
                         value={qDifficulty}
                         onChange={(e) => setQDifficulty(e.target.value as any)}
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
+                        className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200"
                       >
                         <option value="easy">सरल (Easy)</option>
                         <option value="medium">मध्यम (Medium)</option>
@@ -839,7 +839,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                   </div>
 
                   {/* Resolution & Notification Controls */}
-                  <div className="bg-slate-50 dark:bg-[#1B1536]/70 p-4 rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3">
+                  <div className="bg-slate-50 dark:bg-ink-800/70 p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -861,7 +861,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                                 ? st === "resolved"
                                   ? "bg-emerald-600 text-white shadow-xs"
                                   : st === "under_review"
-                                  ? "bg-[#7045D8] text-white shadow-xs"
+                                  ? "bg-disha-purple text-white shadow-xs"
                                   : "bg-rose-600 text-white shadow-xs"
                                 : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
                             }`}
@@ -905,7 +905,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-slate-100 dark:border-[#31275E] bg-slate-50/50 dark:bg-[#1B1536]/50 flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-slate-100 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-800/50 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
@@ -938,12 +938,12 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       {/* Quick Action Note Dialog (e.g. Reject / Mark Under Review) */}
       {quickActionReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white dark:bg-[#130E26] max-w-md w-full rounded-[20px] border border-slate-200 dark:border-[#31275E] p-5 space-y-4 shadow-2xl">
+          <div className="bg-white dark:bg-ink-900 max-w-md w-full rounded-[20px] border border-slate-200 dark:border-ink-600 p-5 space-y-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <div
                 className={`p-2.5 rounded-xl ${
                   quickActionReport.action === "under_review"
-                    ? "bg-[#7045D8]/10 text-[#7045D8]"
+                    ? "bg-disha-purple/10 text-disha-purple"
                     : "bg-rose-500/10 text-rose-500"
                 }`}
               >
@@ -972,7 +972,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                 onChange={(e) => setQuickActionNote(e.target.value)}
                 rows={2}
                 placeholder="उदा. NCERT पुस्तक के अनुसार प्रश्न व उत्तर कुंजी पूरी तरह सही है।"
-                className="w-full p-2.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                className="w-full p-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-amber-500"
               />
             </div>
 
@@ -990,7 +990,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                 disabled={isQuickActionProcessing}
                 className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer ${
                   quickActionReport.action === "under_review"
-                    ? "bg-[#7045D8] hover:bg-[#5B32BF]"
+                    ? "bg-disha-purple hover:bg-disha-purple-deep"
                     : "bg-rose-600 hover:bg-rose-700"
                 }`}
               >

@@ -132,7 +132,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
       {/* Settings Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Anti-Scraping Daily Question Limit */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
               <Zap className="w-4 h-4" />
@@ -163,7 +163,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         </div>
 
         {/* Burst Test Attempts Limit */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
               <Activity className="w-4 h-4" />
@@ -202,9 +202,9 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         </div>
 
         {/* Daily Quota Reset Cycle */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+            <div className="p-2 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
               <Clock className="w-4 h-4" />
             </div>
             <div>
@@ -221,7 +221,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
             <select
               value={resetTimeHour}
               onChange={(e) => setResetTimeHour(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
             >
               <option value="0">12:00 AM Midnight (मध्यरात्रि IST - डिफ़ॉल्ट)</option>
               <option value="4">04:00 AM Early Morning (प्रातः 4 बजे IST)</option>

@@ -499,10 +499,10 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             <button
               onClick={handleExportReport}
               disabled={!summary}
-              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#7045D8] dark:hover:border-[#7045D8] text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-disha-purple dark:hover:border-disha-purple text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Export Full Health Audit Report as JSON"
             >
-              <Download className="w-3.5 h-3.5 text-[#7045D8]" />
+              <Download className="w-3.5 h-3.5 text-disha-purple" />
               <span>Export Report</span>
             </button>
 
@@ -514,7 +514,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             ) : (
               <button
                 onClick={() => runFullAudit()}
-                className="px-4 py-2 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-disha-purple to-disha-purple-light hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-orange-500/20"
                 title="Run complete automated health and error audit across question bank"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -533,7 +533,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#7045D8] to-[#A78BFA] h-2 rounded-full transition-ui duration-300"
+                className="bg-gradient-to-r from-disha-purple to-disha-purple-light h-2 rounded-full transition-ui duration-300"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -543,7 +543,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         {/* Metric Badges Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
           {/* Main Bank Health Score */}
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E] flex items-center gap-3">
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 flex items-center gap-3">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-md ${overallColor.bg}`}>
               {summary ? summary.averageHealthScore : "--"}
             </div>
@@ -564,7 +564,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
           </div>
 
           {/* Total Questions Scanned */}
-          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/60 border border-slate-200 dark:border-[#31275E]">
+          <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total MCQs</p>
               <Layers className="w-4 h-4 text-slate-400" />
@@ -650,7 +650,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       </AdminCard>
 
       {/* 2. Controls Toolbar & Category Filters */}
-      <div className="bg-white dark:bg-[#1B1536] p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-ink-800 p-4 rounded-[20px] sm:rounded-3xl border border-[#E2E8F0] dark:border-ink-600 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Sub-tab view buttons */}
           <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
@@ -705,7 +705,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search question text, formula, or ID..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8] dark:focus:border-[#A78BFA]"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-disha-purple dark:focus:border-disha-purple-light"
             />
             {searchQuery && (
               <button
@@ -719,14 +719,14 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         </div>
 
         {/* Filter dropdowns row */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-[#31275E] text-xs">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-ink-600 text-xs">
           {/* Specific Issue Type Filter */}
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] font-bold text-slate-400">Issue:</span>
             <select
               value={selectedIssueFilter}
               onChange={(e) => setSelectedIssueFilter(e.target.value as any)}
-              className="px-2.5 py-1.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
+              className="px-2.5 py-1.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
             >
               <option value="all">All Issues</option>
               <option value="answer_key_contradiction">Answer Key Contradiction</option>
@@ -748,7 +748,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             <select
               value={selectedRatingFilter}
               onChange={(e) => setSelectedRatingFilter(e.target.value as any)}
-              className="px-2.5 py-1.5 bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
+              className="px-2.5 py-1.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
             >
               <option value="all">All Ratings (0-100)</option>
               <option value="critical">Critical (&lt;50)</option>
@@ -764,7 +764,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             <select
               value={selectedChapterFilter}
               onChange={(e) => setSelectedChapterFilter(e.target.value)}
-              className="px-2.5 py-1.5 max-w-[200px] truncate bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
+              className="px-2.5 py-1.5 max-w-[200px] truncate bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-700 dark:text-slate-200 text-xs focus:outline-hidden"
             >
               <option value="all">All Chapters</option>
               {chapters.map((ch) => (
@@ -784,7 +784,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                 setSelectedChapterFilter("all");
                 setSearchQuery("");
               }}
-              className="ml-auto text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] hover:underline cursor-pointer"
+              className="ml-auto text-[11px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
             >
               Reset Filters
             </button>
@@ -806,7 +806,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         </div>
 
         {filteredQuestions.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-[#1B1536] rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
+          <div className="p-12 text-center bg-white dark:bg-ink-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
             <ShieldCheck className="w-10 h-10 text-emerald-500 mx-auto" />
             <h4 className="text-base font-black text-slate-900 dark:text-white">No Issues Found for Selected Filter</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -834,12 +834,12 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               return (
                 <div
                   key={item.questionId}
-                  className={`p-4 sm:p-5 bg-white dark:bg-[#1B1536] border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
+                  className={`p-4 sm:p-5 bg-white dark:bg-ink-800 border rounded-[20px] sm:rounded-3xl shadow-xs transition-[border-color,background-color,box-shadow,transform] ${
                     item.rating === "critical"
                       ? "border-rose-300 dark:border-rose-900/60"
                       : item.rating === "needs_review"
                       ? "border-amber-300 dark:border-amber-900/60"
-                      : "border-slate-200 dark:border-[#31275E]"
+                      : "border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -873,7 +873,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                           )}
                           {/* Performance Telemetry Badge */}
                           {item.performanceMetrics && (
-                            <span className="px-2 py-0.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#5B32BF] dark:text-[#C4B5FD] rounded-md font-bold flex items-center gap-1">
+                            <span className="px-2 py-0.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple-deep dark:text-[#C4B5FD] rounded-md font-bold flex items-center gap-1">
                               <BarChart3 className="w-3 h-3" />
                               <span>
                                 {item.performanceMetrics.attemptCount} tries • {item.performanceMetrics.accuracy}% acc • {item.performanceMetrics.averageTimeSeconds}s
@@ -903,7 +903,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                                     ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold"
                                     : isDuplicate
                                     ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200"
-                                    : "bg-slate-50/50 dark:bg-[#1B1536]/50 border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
+                                    : "bg-slate-50/50 dark:bg-ink-800/50 border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300"
                                 }`}
                               >
                                 <span className={`w-5 h-5 rounded-md flex items-center justify-center font-black text-[10px] shrink-0 ${
@@ -927,7 +927,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
 
                         {/* Explanation snippet if present */}
                         {q.explanation && (
-                          <div className="p-2 bg-slate-50 dark:bg-[#1B1536]/40 rounded-xl border border-slate-100 dark:border-[#31275E]/60 text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
+                          <div className="p-2 bg-slate-50 dark:bg-ink-800/40 rounded-xl border border-slate-100 dark:border-ink-600/60 text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
                             <span className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400 block">Current Explanation:</span>
                             <div className="line-clamp-2">
                               <RichText text={q.explanation} />
@@ -946,7 +946,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                                     ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-300"
                                     : issue.severity === "warning"
                                     ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
-                                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 border-[#C4B5FD] dark:border-[#4C1D95]/60 text-[#5B32BF] dark:text-[#C4B5FD]"
+                                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 border-[#C4B5FD] dark:border-[#4C1D95]/60 text-disha-purple-deep dark:text-[#C4B5FD]"
                                 }`}
                               >
                                 {issue.severity === "critical" ? (
@@ -954,7 +954,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                                 ) : issue.severity === "warning" ? (
                                   <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
                                 ) : (
-                                  <HelpCircle className="w-3 h-3 text-[#7045D8] shrink-0" />
+                                  <HelpCircle className="w-3 h-3 text-disha-purple shrink-0" />
                                 )}
                                 <span>{issue.message}</span>
                               </div>
@@ -968,7 +968,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                     <div className="flex sm:flex-col items-center gap-2 shrink-0 self-end sm:self-start pt-2 sm:pt-0">
                       <button
                         onClick={() => handleOpenReview(item)}
-                        className="px-3.5 py-2 bg-gradient-to-r from-[#7045D8] to-purple-600 hover:from-[#5B32BF] hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
+                        className="px-3.5 py-2 bg-gradient-to-r from-disha-purple to-purple-600 hover:from-disha-purple-deep hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         <span>AI Review & Fix</span>
@@ -990,7 +990,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               <div className="pt-2 text-center">
                 <button
                   onClick={() => setVisibleCount((prev) => prev + 25)}
-                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#7045D8] dark:hover:border-[#A78BFA] text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-ui active:scale-95 cursor-pointer"
+                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-disha-purple dark:hover:border-disha-purple-light text-slate-800 dark:text-slate-200 text-xs font-bold rounded-2xl shadow-xs transition-ui active:scale-95 cursor-pointer"
                 >
                   Load More Questions (Showing {visibleCount} of {filteredQuestions.length})
                 </button>
@@ -1003,9 +1003,9 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       {/* 4. Side-by-Side AI Review & Approval Modal / Drawer */}
       {activeReviewItem && editForm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-[#31275E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-4xl rounded-3xl border border-[#E2E8F0] dark:border-ink-600 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="px-5 py-4 bg-gradient-to-r from-[#7045D8] to-[#A78BFA] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-gradient-to-r from-disha-purple to-disha-purple-light text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Brain className="w-5 h-5 text-amber-300" />
                 <div>
@@ -1030,9 +1030,9 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             {/* Modal Body */}
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
               {isAILoading && (
-                <div className="p-3.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 rounded-[20px] border border-[#DDD6FE] dark:border-[#5B32BF] flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-[#7045D8] animate-spin" />
-                  <span className="text-xs font-bold text-[#5B32BF] dark:text-[#C4B5FD]">
+                <div className="p-3.5 bg-[#F5F0FF] dark:bg-[#2E1065]/40 rounded-[20px] border border-[#DDD6FE] dark:border-disha-purple-deep flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-disha-purple animate-spin" />
+                  <span className="text-xs font-bold text-disha-purple-deep dark:text-[#C4B5FD]">
                     AI Auditor analyzing question against academic reference sources & KaTeX grammar...
                   </span>
                 </div>
@@ -1041,8 +1041,8 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               {/* Side-by-Side Comparison Container */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left Column: Current Question */}
-                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#31275E]">
+                <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-ink-600">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                       Current Repository Question
                     </span>
@@ -1118,13 +1118,13 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                 <div className="p-4 rounded-[20px] bg-[#F5F0FF]/40 dark:bg-[#2E1065]/20 border border-[#DDD6FE] dark:border-[#4C1D95]/60 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-[#DDD6FE] dark:border-[#4C1D95]/60">
                     <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8]" />
-                      <span className="text-xs font-black uppercase tracking-wider text-[#5B32BF] dark:text-[#C4B5FD]">
+                      <Sparkles className="w-3.5 h-3.5 text-disha-purple" />
+                      <span className="text-xs font-black uppercase tracking-wider text-disha-purple-deep dark:text-[#C4B5FD]">
                         AI Recommended Correction
                       </span>
                     </div>
                     {aiCorrection && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-[#4C1D95]/60 text-[#5B32BF] dark:text-[#C4B5FD]">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-[#4C1D95]/60 text-disha-purple-deep dark:text-[#C4B5FD]">
                         {Math.round(aiCorrection.confidence * 100)}% Confidence ({aiCorrection.source === "ai" ? "Gemini / AI" : "Heuristic Rule"})
                       </span>
                     )}
@@ -1133,7 +1133,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                   {/* AI Reasoning Notice */}
                   {aiCorrection && (
                     <div className="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-[#EDE9FE] dark:border-[#4C1D95] text-xs space-y-1">
-                      <span className="text-[10px] font-extrabold uppercase text-[#7045D8] dark:text-[#A78BFA] block">
+                      <span className="text-[10px] font-extrabold uppercase text-disha-purple dark:text-disha-purple-light block">
                         Auditor Rationale:
                       </span>
                       <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
@@ -1192,7 +1192,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                               return { ...prev, options: nextOpts };
                             });
                           }}
-                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8]"
+                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-disha-purple"
                         />
                       </div>
                     ))}
@@ -1208,7 +1208,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                       value={editForm.explanation}
                       onChange={(e) => setEditForm((prev) => prev ? { ...prev, explanation: e.target.value } : null)}
                       placeholder="Comprehensive explanation with LaTeX formulas..."
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-[#7045D8] font-sans leading-relaxed"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:border-disha-purple font-sans leading-relaxed"
                     />
                   </div>
                 </div>
@@ -1216,7 +1216,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             </div>
 
             {/* Modal Footer Controls */}
-            <div className="px-5 py-3.5 bg-slate-50 dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 flex flex-wrap items-center justify-between gap-3">
               <button
                 onClick={() => {
                   setActiveReviewItem(null);

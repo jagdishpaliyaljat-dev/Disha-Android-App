@@ -126,10 +126,10 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-5 bg-gradient-to-r from-[#4C1D95]/10 via-purple-900/10 to-transparent rounded-[20px] border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-gradient-to-r from-[#4C1D95]/10 via-purple-900/10 to-transparent rounded-[20px] border border-disha-purple/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1 bg-[#7045D8] text-white rounded-lg">
+            <span className="p-1 bg-disha-purple text-white rounded-lg">
               <Users className="w-4 h-4" />
             </span>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -143,7 +143,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: "all", label: "All Aspirants" },
@@ -157,8 +157,8 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
               onClick={() => setFilterTier(tab.id as any)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
                 filterTier === tab.id
-                  ? "bg-[#7045D8] text-white shadow-xs"
-                  : "bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:bg-slate-200"
+                  ? "bg-disha-purple text-white shadow-xs"
+                  : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
               }`}
             >
               {tab.label}
@@ -173,13 +173,13 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
             placeholder="Search by student name, email, or user ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs text-slate-900 dark:text-white outline-none w-72"
+            className="pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs text-slate-900 dark:text-white outline-none w-72"
           />
         </div>
       </div>
 
       {/* Student Roster Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         {filteredRoster.length === 0 ? (
           <div className="py-12 text-center text-xs text-slate-400">
             No student monetization records matching your search or filter.
@@ -188,7 +188,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
+                <tr className="border-b border-slate-100 dark:border-ink-600 text-slate-400 font-semibold">
                   <th className="pb-3">Student Aspirant</th>
                   <th className="pb-3 text-center">Membership Status</th>
                   <th className="pb-3 text-center">Active Pass</th>
@@ -198,9 +198,9 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                   <th className="pb-3 text-right">Admin Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
+              <tbody className="divide-y divide-slate-100 dark:divide-ink-600">
                 {filteredRoster.slice(0, 50).map((stu) => (
-                  <tr key={stu.userId} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
+                  <tr key={stu.userId} className="hover:bg-slate-50/50 dark:hover:bg-ink-700/50">
                     <td className="py-3">
                       <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                         {stu.userName || "Student Aspirant"}
@@ -219,7 +219,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                             ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600"
                             : stu.status === "EXPIRING_SOON"
                             ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 animate-pulse"
-                            : "bg-slate-100 dark:bg-[#241D48] text-slate-500"
+                            : "bg-slate-100 dark:bg-ink-700 text-slate-500"
                         }`}
                       >
                         {stu.status}
@@ -243,7 +243,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                     </td>
                     <td className="py-3 text-center">
                       {stu.usedCoupons.length > 0 ? (
-                        <span className="font-mono text-[10px] bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] px-1.5 py-0.5 rounded font-bold">
+                        <span className="font-mono text-[10px] bg-purple-50 dark:bg-purple-950/40 text-disha-purple px-1.5 py-0.5 rounded font-bold">
                           {stu.usedCoupons.join(", ")}
                         </span>
                       ) : (
@@ -254,7 +254,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setSelectedStudent(stu)}
-                          className="px-2.5 py-1 bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
+                          className="px-2.5 py-1 bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px] hover:bg-slate-200 cursor-pointer"
                         >
                           View Drawer
                         </button>
@@ -278,34 +278,34 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
       {/* Student Profile & Monetization Drawer Modal */}
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-xl rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-xl rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {selectedStudent.userName || "Student Aspirant"}
                 </h3>
                 <p className="text-xs text-slate-400 font-mono">{selectedStudent.userEmail || selectedStudent.userId}</p>
               </div>
-              <span className="px-2.5 py-1 bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] font-bold text-xs rounded-xl">
+              <span className="px-2.5 py-1 bg-purple-50 dark:bg-purple-950/40 text-disha-purple font-bold text-xs rounded-xl">
                 {selectedStudent.status}
               </span>
             </div>
 
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+              <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
                 <div className="text-[10px] text-slate-400">Total Lifetime Paid</div>
                 <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                   ₹{selectedStudent.totalPaid}
                 </div>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+              <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
                 <div className="text-[10px] text-slate-400">Total Orders</div>
-                <div className="text-lg font-black text-[#7045D8] mt-0.5">
+                <div className="text-lg font-black text-disha-purple mt-0.5">
                   {selectedStudent.totalOrders}
                 </div>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E]">
+              <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600">
                 <div className="text-[10px] text-slate-400">Days Remaining</div>
                 <div className="text-lg font-black text-emerald-600 mt-0.5">
                   {selectedStudent.daysRemaining || 0}d
@@ -325,10 +325,10 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                   {selectedStudent.orders.map((o) => (
                     <div
                       key={o.order_id}
-                      className="p-2.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-100 dark:border-[#31275E] flex items-center justify-between text-xs"
+                      className="p-2.5 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-100 dark:border-ink-600 flex items-center justify-between text-xs"
                     >
                       <div>
-                        <div className="font-mono font-bold text-[#7045D8]">{o.order_id}</div>
+                        <div className="font-mono font-bold text-disha-purple">{o.order_id}</div>
                         <div className="text-[10px] text-slate-400">
                           {o.plan_id} • ₹{o.amount} • {o.status}
                         </div>
@@ -351,7 +351,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
             </div>
 
             {/* Action Bar */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#31275E]">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-ink-600">
               <button
                 onClick={() => handleRevokeStudent(selectedStudent.userId)}
                 className="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl font-bold text-xs"
@@ -370,7 +370,7 @@ export const StudentMonetizationTab: React.FC<StudentMonetizationTabProps> = ({
                     handleQuickExtend(selectedStudent.userId, selectedStudent.userName);
                     setSelectedStudent(null);
                   }}
-                  className="px-4 py-1.5 bg-[#7045D8] hover:bg-[#7045D8] text-white text-xs font-bold rounded-xl"
+                  className="px-4 py-1.5 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl"
                 >
                   +30 Days Extension
                 </button>

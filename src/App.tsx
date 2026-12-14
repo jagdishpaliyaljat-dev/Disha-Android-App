@@ -1537,7 +1537,7 @@ function AppContent({
               clearPendingOrder();
               await premium.refresh().catch(() => {});
               await syncEntitlementSnapshotFromServer().catch(() => {});
-              addToast('success', 'VIP पास सक्रिय!', '🎉 बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
+              addToast('success', 'VIP पास सक्रिय!', 'बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
             }
             const deepLinkParams: string[] = [];
             if (returnedOrderId) deepLinkParams.push(`order_id=${encodeURIComponent(returnedOrderId)}`);
@@ -1568,7 +1568,7 @@ function AppContent({
           if (recovered.success) {
             await premium.refresh().catch(() => {});
             await syncEntitlementSnapshotFromServer().catch(() => {});
-            addToast('success', 'VIP पास सक्रिय!', '🎉 आपका पिछला भुगतान सत्यापित हो गया और VIP पास सक्रिय कर दिया गया!');
+            addToast('success', 'VIP पास सक्रिय!', 'आपका पिछला भुगतान सत्यापित हो गया और VIP पास सक्रिय कर दिया गया!');
           }
         }).catch(() => {});
       }
@@ -1592,7 +1592,7 @@ function AppContent({
           if (recovered.success) {
             await premium.refresh().catch(() => {});
             await syncEntitlementSnapshotFromServer().catch(() => {});
-            addToast('success', 'VIP पास सक्रिय!', '🎉 बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
+            addToast('success', 'VIP पास सक्रिय!', 'बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
           }
         }
       }).then((h) => { stateSub = h; }).catch(() => {});
@@ -1620,7 +1620,7 @@ function AppContent({
               clearPendingOrder();
               await premium.refresh().catch(() => {});
               await syncEntitlementSnapshotFromServer().catch(() => {});
-              addToast('success', 'VIP पास सक्रिय!', '🎉 बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
+              addToast('success', 'VIP पास सक्रिय!', 'बधाई हो! आपका Disha VIP पास आधिकारिक रूप से सक्रिय हो गया है!');
             }
           }
         } catch (err) {
@@ -3931,7 +3931,7 @@ function AppContent({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#130E26] text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-[#7045D8] selection:text-white w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-hidden">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* P2: first-run onboarding auto-shows on native app only. */}
@@ -3944,13 +3944,13 @@ function AppContent({
 
       {/* Desktop Top Navigation Header */}
       <OverlayErrorBoundary viewName="Desktop Navigation Header" fallbackComponent={null}>
-        <header className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-[#130E26]/90 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none shadow-xs">
+        <header className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-ink-900/90 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 select-none shadow-xs">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
             {/* Brand Logo */}
             <button
               type="button"
               onClick={() => handleDesktopNavigateTab('home')}
-              className="flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.02] shrink-0 min-h-[44px] px-1 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.02] shrink-0 min-h-[44px] px-1 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Disha PYQ Home"
             >
               <AppLogo size="sm" variant="horizontal" showTagline={false} />
@@ -3978,9 +3978,9 @@ function AppContent({
                       handleDesktopNavigateTab(item.id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-[14px] text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-[background-color,border-color,box-shadow] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                    className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-[14px] text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-[background-color,border-color,box-shadow] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                       isActive
-                        ? 'bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
+                        ? 'bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#221B3E]'
                     }`}
                   >
@@ -3996,10 +3996,10 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('wrong')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   activeTab === 'wrong'
-                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
-                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                    ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
+                    : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
                 }`}
                 aria-label="Mistake Bank"
                 title="Mistake Bank"
@@ -4010,10 +4010,10 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analyzer')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   isExamAnalyzerOpen || activeTab === 'analyzer'
-                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
-                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                    ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
+                    : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
                 }`}
                 aria-label="Paper & OMR Scanner"
                 title="Paper & OMR Scanner"
@@ -4024,10 +4024,10 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analytics')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   activeTab === 'analytics'
-                    ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
-                    : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                    ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
+                    : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
                 }`}
                 aria-label="Analytics"
                 title="Performance Analytics"
@@ -4039,10 +4039,10 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => handleDesktopNavigateTab('admin')}
-                  className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     activeTab === 'admin'
-                      ? 'bg-[#7045D8]/10 border-[#7045D8]/40 text-[#7045D8] dark:text-[#A78BFA]'
-                      : 'bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border-slate-200 dark:border-[#31275E] text-slate-800 dark:text-slate-100'
+                      ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
+                      : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
                   }`}
                   aria-label="Admin Dashboard"
                   title="Admin Dashboard"
@@ -4054,7 +4054,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => setIsGlobalSearchOpen(true)}
-                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Search"
                 title="Global Search (Ctrl+K)"
               >
@@ -4064,25 +4064,25 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('notifications')}
-                className="relative w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="relative w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Notifications"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] ring-2 ring-white dark:ring-[#171329]" />
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-[#171329]" />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={handleCycleTheme}
-                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-800 dark:text-[#A78BFA] active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label={!settings.darkMode ? 'Light Mode' : !settings.amoledBlack ? 'Charcoal Dark' : 'AMOLED Black'}
                 title={!settings.darkMode ? 'Light Mode (Tap for Charcoal Dark)' : !settings.amoledBlack ? 'Charcoal Dark (Tap for AMOLED Black)' : 'AMOLED Black (Tap for Light)'}
               >
                 {!settings.darkMode ? (
-                  <Moon className="w-4 h-4 text-[#7045D8]" />
+                  <Moon className="w-4 h-4 text-disha-purple" />
                 ) : settings.amoledBlack ? (
                   <Sparkles className="w-4 h-4 text-amber-400" />
                 ) : (
@@ -4094,7 +4094,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => setIsLoginOpen(true)}
-                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-[14px] bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-extrabold shadow-xs transition-[background-color,transform,box-shadow] active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-[14px] bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-extrabold shadow-xs transition-[background-color,transform,box-shadow] active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -4103,7 +4103,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => handleDesktopNavigateTab('profile')}
-                  className="w-11 h-11 rounded-full ring-2 ring-[#7045D8]/50 hover:ring-[#7045D8] flex items-center justify-center overflow-hidden active:scale-95 transition-[transform,box-shadow] cursor-pointer bg-slate-100 dark:bg-[#241D48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-11 h-11 rounded-full ring-2 ring-disha-purple/50 hover:ring-disha-purple flex items-center justify-center overflow-hidden active:scale-95 transition-[transform,box-shadow] cursor-pointer bg-slate-100 dark:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Profile"
                   title={userProfile?.name || 'User Profile'}
                 >
@@ -4123,7 +4123,7 @@ function AppContent({
       <main className="flex-1 pb-28 md:pb-10">
         {isUserBlocked ? (
           <div className="max-w-xl mx-auto my-12 px-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 sm:p-8 bg-white dark:bg-[#1B1536] rounded-3xl border-2 border-rose-500/30 shadow-2xl text-center space-y-6">
+            <div className="p-6 sm:p-8 bg-white dark:bg-ink-800 rounded-3xl border-2 border-rose-500/30 shadow-2xl text-center space-y-6">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm">
                 <Ban className="w-8 h-8" />
               </div>
@@ -4149,7 +4149,7 @@ function AppContent({
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 text-left">
                 <p className="font-semibold text-slate-700 dark:text-slate-300">Contact for Support & Appeals:</p>
-                <p className="font-mono text-[#7045D8] dark:text-[#A78BFA] select-all">disha2020prep@gmail.com</p>
+                <p className="font-mono text-disha-purple dark:text-disha-purple-light select-all">disha2020prep@gmail.com</p>
               </div>
               <button
                 type="button"
@@ -5088,7 +5088,7 @@ function AppContent({
         appConfigService.isMaintenanceActive(userProfile?.email) &&
         !isAdmin && (
           <div className="fixed inset-0 z-[150] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-5">
-            <div className="max-w-md w-full rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 text-center shadow-2xl space-y-4">
+            <div className="max-w-md w-full rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-6 sm:p-8 text-center shadow-2xl space-y-4">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
                 <AlertCircle className="w-7 h-7" />
               </div>
@@ -5099,7 +5099,7 @@ function AppContent({
                 {appConfig.maintenance.message}
               </p>
               {appConfig.maintenance.estimatedEndTime && (
-                <p className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
+                <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                   Estimated Resume: {appConfig.maintenance.estimatedEndTime}
                 </p>
               )}
@@ -5108,7 +5108,7 @@ function AppContent({
                   href={appConfig.maintenance.contactSupportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-bold"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold"
                 >
                   Contact Support
                 </a>
@@ -5175,8 +5175,8 @@ function AppContent({
             className="hidden sm:block fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
             onClick={() => setIsLeaderboardOpen(false)}
           />
-          <div className="relative w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[88vh] bg-[#FAFAFC] dark:bg-[#130E26] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col sm:border border-slate-200 dark:border-[#31275E] z-10">
-            <div className="px-5 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 border-b border-slate-200/80 dark:border-[#31275E] flex items-center justify-between bg-white dark:bg-[#1B1536] shrink-0">
+          <div className="relative w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[88vh] bg-[#FAFAFC] dark:bg-ink-900 sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col sm:border border-slate-200 dark:border-ink-600 z-10">
+            <div className="px-5 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 border-b border-slate-200/80 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Trophy size={18} />
@@ -5193,7 +5193,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => setIsLeaderboardOpen(false)}
-                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Close leaderboard"
               >
                 <span className="text-lg leading-none font-medium">×</span>
@@ -5202,11 +5202,11 @@ function AppContent({
             <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
               <WeeklyLeaderboard userProfile={userProfile || undefined} />
             </div>
-            <div className="px-5 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-slate-200/80 dark:border-[#31275E] bg-white dark:bg-[#1B1536] shrink-0">
+            <div className="px-5 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-slate-200/80 dark:border-ink-600 bg-white dark:bg-ink-800 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsLeaderboardOpen(false)}
-                className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-2xl text-xs font-bold tracking-wide active:scale-[0.98] transition-ui cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-2xl text-xs font-bold tracking-wide active:scale-[0.98] transition-ui cursor-pointer"
               >
                 Back to Dashboard
               </button>

@@ -28,7 +28,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   return (
     <header
-      className={`bg-white/95 dark:bg-[#1B1536]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] select-none pt-[env(safe-area-inset-top,0px)] md:pt-0 ${
+      className={`bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0 ${
         sticky ? "sticky top-0 md:top-14 z-30" : ""
       } ${className}`}
     >
@@ -42,7 +42,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 triggerHaptic("light");
                 onOpenMenu();
               }}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -56,7 +56,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 triggerHaptic("light");
                 onBack();
               }}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200/80 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer border border-slate-200 dark:border-[#31275E] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-ui cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Go back"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -73,7 +73,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           {(title || eyebrow || subtitle) && (
             <div className="min-w-0">
               {eyebrow && (
-                <p className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA] leading-none mb-0.5 truncate">
+                <p className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light leading-none mb-0.5 truncate">
                   {eyebrow}
                 </p>
               )}

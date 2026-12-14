@@ -271,10 +271,10 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
   return (
     <div className="space-y-6">
       {/* HEADER BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <Send className="w-4 h-4 text-[#7045D8]" />
+            <Send className="w-4 h-4 text-disha-purple" />
             अभियान प्रबंधक (Notification Campaign Manager)
           </h3>
           <p className="text-xs text-slate-500">
@@ -288,7 +288,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
               resetBuilder();
               setShowBuilder(!showBuilder);
             }}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-disha-purple hover:bg-disha-purple text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             {showBuilder ? 'बिल्डर बंद करें' : 'नया अभियान बनाएं'}
@@ -299,7 +299,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
       {/* CAMPAIGN BUILDER + LIVE PREVIEW */}
       {showBuilder && !readOnly && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-[#7045D8]/30 shadow-md space-y-4">
+          <div className="lg:col-span-2 p-5 rounded-3xl bg-white dark:bg-ink-800 border border-disha-purple/30 shadow-md space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[11px] font-bold text-slate-500 block mb-1">Campaign Name</label>
@@ -308,7 +308,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="उदा. CET 2026 Mega Test Alert"
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -318,7 +318,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value="study">Study Reminder</option>
                     <option value="revision">Revision</option>
@@ -330,7 +330,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as NotificationPriority)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value="low">Low</option>
                     <option value="normal">Normal</option>
@@ -349,7 +349,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={hindiTitle}
                   onChange={(e) => setHindiTitle(e.target.value)}
                   placeholder="उदा. 📚 {{student_name}}, आज का लाइव टेस्ट शुरू हो गया है!"
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -360,7 +360,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   value={hindiMessage}
                   onChange={(e) => setHindiMessage(e.target.value)}
                   placeholder="विस्तृत संदेश दर्ज करें..."
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                 <select
                   value={segmentType}
                   onChange={(e) => setSegmentType(e.target.value as StudentSegmentType)}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                 >
                   <option value="all">सभी छात्र (All Students)</option>
                   <option value="new_users">नए पंजीकृत (New &lt;7d)</option>
@@ -390,7 +390,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   <select
                     value={deepLinkScreen}
                     onChange={(e) => setDeepLinkScreen(e.target.value as DeepLinkScreen)}
-                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value="home">Home Dashboard</option>
                     <option value="revision">Today's Revision</option>
@@ -405,7 +405,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     value={actionButtonLabel}
                     onChange={(e) => setActionButtonLabel(e.target.value)}
                     placeholder="बटन टेक्स्ट"
-                    className="px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -416,7 +416,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   type="datetime-local"
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -430,7 +430,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                       onClick={() => toggleChannel(ch)}
                       className={`px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer ${
                         channels.includes(ch)
-                          ? 'bg-[#7045D8] text-white'
+                          ? 'bg-disha-purple text-white'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                       }`}
                     >
@@ -442,7 +442,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
             </div>
 
             {/* A/B TEST VARIANT B TOGGLE */}
-            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-[#31275E] space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-ink-600 space-y-2">
               <label className="flex items-center justify-between cursor-pointer">
                 <span className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <FlaskConical className="w-4 h-4 text-purple-500" />
@@ -452,7 +452,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   type="checkbox"
                   checked={abEnabled}
                   onChange={(e) => setAbEnabled(e.target.checked)}
-                  className="w-4 h-4 accent-[#7045D8]"
+                  className="w-4 h-4 accent-disha-purple"
                 />
               </label>
 
@@ -505,7 +505,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave('schedule')}
-                    className="px-3 py-2 rounded-xl text-xs font-bold bg-[#7045D8] text-white cursor-pointer"
+                    className="px-3 py-2 rounded-xl text-xs font-bold bg-disha-purple text-white cursor-pointer"
                   >
                     Schedule
                   </button>
@@ -515,7 +515,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave('send_now')}
-                    className="px-4 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl text-xs font-black bg-disha-purple hover:bg-disha-purple text-white cursor-pointer flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send Campaign Now
@@ -543,7 +543,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
               <h5 className="text-xs font-black text-white leading-snug">{previewTitle}</h5>
               <p className="text-[11px] text-slate-300 leading-relaxed">{previewBody}</p>
               <div className="pt-1">
-                <span className="inline-block px-3 py-1 rounded-lg bg-[#7045D8] text-[10px] font-black text-white">
+                <span className="inline-block px-3 py-1 rounded-lg bg-disha-purple text-[10px] font-black text-white">
                   {actionButtonLabel || 'अभी देखें'}
                 </span>
               </div>
@@ -560,19 +560,19 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
         {loading ? (
           <div className="p-6 text-center text-xs text-slate-500">अभियान लोड हो रहे हैं...</div>
         ) : campaigns.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-center text-xs text-slate-500">
+          <div className="p-8 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-center text-xs text-slate-500">
             कोई अभियान मौजूद नहीं है। ऊपर "नया अभियान बनाएं" बटन दबाएं।
           </div>
         ) : (
           campaigns.map((c) => (
             <div
               key={c.id}
-              className="p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="space-y-1">
                 <div className="flex items-center flex-wrap gap-2">
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">{c.name}</h4>
-                  <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                  <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                     {c.status}
                   </span>
                   {c.abTestEnabled && (
@@ -608,7 +608,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                   )}
                   <button
                     onClick={() => handleDuplicate(c.id)}
-                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#7045D8] cursor-pointer"
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-disha-purple cursor-pointer"
                     title="Duplicate Campaign"
                   >
                     <Copy className="w-3.5 h-3.5" />

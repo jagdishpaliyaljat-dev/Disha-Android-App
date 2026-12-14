@@ -115,7 +115,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-black text-slate-900 dark:text-white">App Configuration Center</h2>
@@ -124,7 +124,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#7045D8]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-disha-purple" />
             <span>Role: <strong className="uppercase">{role}</strong> • Cache Key: <span className="font-mono">{live.cacheVersion}</span></span>
           </p>
         </div>
@@ -137,7 +137,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
               loadAll();
               triggerAdminToast('Configuration cache invalidated & synced from cloud', 'info');
             }}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#241D48]"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-700"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Sync &amp; Bust Cache</span>
@@ -146,7 +146,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
       </div>
 
       {/* Sub-Navigation */}
-      <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 overflow-x-auto no-scrollbar">
         {[
           { id: 'global', label: 'Global Settings', icon: Settings },
           { id: 'features', label: 'Feature Control Matrix', icon: Sliders },
@@ -161,8 +161,8 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-ui ${
                 activeTab === tab.id
-                  ? 'bg-[#7045D8] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]'
+                  ? 'bg-disha-purple text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />

@@ -1906,10 +1906,10 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         return (
           <React.Fragment key={step.id}>
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-ui ${isActive ? "bg-[#5B32BF] dark:bg-[#7045D8] text-white shadow-md shadow-[#5B32BF]/20" : isPast ? "bg-emerald-600 text-white" : "bg-slate-100 dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-slate-200 dark:border-[#31374A]"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-ui ${isActive ? "bg-disha-purple-deep dark:bg-disha-purple text-white shadow-md shadow-disha-purple-deep/20" : isPast ? "bg-emerald-600 text-white" : "bg-slate-100 dark:bg-[#252A3A] text-[#52576A] dark:text-[#CBD2E1] border border-slate-200 dark:border-[#31374A]"}`}>
                 {isPast ? <Check className="w-4 h-4" /> : step.num}
               </div>
-              <span className={`text-xs font-black uppercase tracking-wider ${isActive ? "text-[#5B32BF] dark:text-[#7045D8]" : isPast ? "text-emerald-600" : "text-[#52576A] dark:text-[#CBD2E1]"}`}>{step.label}</span>
+              <span className={`text-xs font-black uppercase tracking-wider ${isActive ? "text-disha-purple-deep dark:text-disha-purple" : isPast ? "text-emerald-600" : "text-[#52576A] dark:text-[#CBD2E1]"}`}>{step.label}</span>
             </div>
             {i === 0 && <div className="flex-1 h-0.5 mx-4 bg-[#E8D9C0] dark:bg-[#31374A] rounded-full" />}
           </React.Fragment>
@@ -1923,7 +1923,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       <button 
         onClick={onClick} 
         disabled={disabled || loading}
-        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-ui active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(112,69,216,0.35)] bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 border border-[#A78BFA]/40 text-white cursor-pointer"
+        className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-black text-sm transition-ui active:scale-[0.98] disabled:opacity-50 shadow-[0_4px_16px_rgba(112,69,216,0.35)] bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 border border-disha-purple-light/40 text-white cursor-pointer"
       >
         {loading ? <InlineSpinner size="sm" /> : <Icon className="w-5 h-5" />}
         <span>{loading ? "Processing..." : label}</span>
@@ -1934,7 +1934,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#FFF9EF] dark:bg-[#171923] font-hindi overflow-hidden">
       {/* Top Accent Strip */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#A78BFA] shrink-0" />
+      <div className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0" />
       {/* Header */}
       <div className="safe-top bg-white dark:bg-[#1F2330] border-b border-slate-200 dark:border-[#31374A] shrink-0">
         <div className="flex items-center justify-between px-5 h-16">
@@ -1944,7 +1944,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
             )}
             <div>
               <h1 className="text-base font-black text-[#171923] dark:text-[#FFF9EF] leading-none">Bulk MCQ Text Import</h1>
-              <p className="text-[10px] font-black uppercase text-[#5B32BF] dark:text-[#7045D8] tracking-widest mt-1">Disha PYQ Question Bank</p>
+              <p className="text-[10px] font-black uppercase text-disha-purple-deep dark:text-disha-purple tracking-widest mt-1">Disha PYQ Question Bank</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl bg-slate-100 dark:bg-[#252A3A] border border-slate-200 dark:border-[#31374A] text-[#52576A] dark:text-[#CBD2E1] hover:text-rose-500 transition-colors"><X className="w-5 h-5" /></button>
@@ -1965,7 +1965,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               <div className="bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[#7045D8] dark:text-[#A78BFA]">
+                    <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-disha-purple dark:text-disha-purple-light">
                       <Layers className="w-4.5 h-4.5" />
                     </div>
                     <div>
@@ -1992,8 +1992,8 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                         onClick={() => setImportDestination(dest.id)}
                         className={`py-2.5 px-2.5 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                           active
-                            ? "bg-[#7045D8] text-white border-[#7045D8] shadow-sm"
-                            : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#7045D8]/40"
+                            ? "bg-disha-purple text-white border-disha-purple shadow-sm"
+                            : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40"
                         }`}
                       >
                         <DestIcon className="w-3.5 h-3.5 shrink-0" />
@@ -2840,7 +2840,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               <button
                 onClick={handleAnalyzeWithAI}
                 disabled={isAiProcessing || (activeInputTab === "text" ? !pasteText.trim() : !jsonText.trim())}
-                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 border border-[#A78BFA]/40 transition-ui shadow-[0_4px_16px_rgba(112,69,216,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 border border-disha-purple-light/40 transition-ui shadow-[0_4px_16px_rgba(112,69,216,0.35)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isAiProcessing ? <InlineSpinner size="sm" /> : <Sparkles className="w-5 h-5 text-[#FFF9EF]" />}
                 <span>{isAiProcessing ? (processingStatus || "Analyzing questions with AI...") : "Preview & Analyze Questions →"}</span>
@@ -3299,7 +3299,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                                     type="button"
                                     onClick={handleAddExamToEdit}
                                     disabled={!newExamName.trim()}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white text-[10px] font-black disabled:opacity-50 cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white text-[10px] font-black disabled:opacity-50 cursor-pointer"
                                   >
                                     + Add Exam
                                   </button>
@@ -3314,7 +3314,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                                 </button>
                                 <button
                                   onClick={() => handleSaveEdit(r.tempId)}
-                                  className="px-4 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-lg text-xs font-bold cursor-pointer"
+                                  className="px-4 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-xs font-bold cursor-pointer"
                                 >
                                   Save & Re-Validate
                                 </button>
@@ -3498,7 +3498,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                         <span>{processingStatus || "Saving questions to database..."}</span>
                       </div>
                       {commitProgressText && (
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#7045D8] text-white font-mono text-[11px] font-black tracking-wider shrink-0">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-mono text-[11px] font-black tracking-wider shrink-0">
                           {commitProgressText}
                         </span>
                       )}
@@ -3544,7 +3544,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
               </div>
               <button
                 onClick={onClose}
-                className="w-full py-4 rounded-2xl font-black text-sm text-white bg-[#7045D8] hover:bg-[#5B32BF] shadow-xl shadow-[#7045D8]/20 cursor-pointer"
+                className="w-full py-4 rounded-2xl font-black text-sm text-white bg-disha-purple hover:bg-disha-purple-deep shadow-xl shadow-disha-purple/20 cursor-pointer"
               >
                 Done & Close
               </button>
@@ -3690,7 +3690,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                 type="button"
                 onClick={handleBulkAssignExams}
                 disabled={!bulkExamName.trim()}
-                className="px-5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-black disabled:opacity-50 shadow-lg shadow-[#7045D8]/20 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black disabled:opacity-50 shadow-lg shadow-disha-purple/20 cursor-pointer"
               >
                 Apply Exam Info
               </button>

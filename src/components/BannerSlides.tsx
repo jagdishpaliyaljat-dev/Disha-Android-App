@@ -13,7 +13,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Disha PYQ Live Test Series",
     subtitle: "Right Direction, Accurate Preparation · Real-time All-India ranking",
     badge: "Live Arena",
-    color: "from-[#7045D8] to-[#7045D8]",
+    color: "from-disha-purple to-disha-purple",
     iconName: "Image",
     actionLabel: "Attempt Live Test",
     actionTab: "live_tests",
@@ -26,7 +26,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
     title: "Official PYQ Vault (2013–2025)",
     subtitle: "RAS, 1st Grade, Patwar, REET & CET solved papers",
     badge: "PYQ Archive",
-    color: "from-[#7045D8] to-[#7045D8]",
+    color: "from-disha-purple to-disha-purple",
     iconName: "Image",
     actionLabel: "Explore PYQ Papers",
     actionTab: "pyq_vault",
@@ -71,7 +71,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
     <section
       className={`relative w-full overflow-hidden rounded-2xl min-h-[172px] sm:min-h-[192px] ${
         activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
-      } touch-pan-y border border-slate-200 dark:border-stone-800 shadow-xs select-none`}
+      } touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -102,7 +102,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                 }}
                 className={`relative w-full ${
                   banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
-                } ${banner.color ? `bg-gradient-to-br ${banner.color}` : "bg-[#7045D8]"} cursor-pointer overflow-hidden`}
+                } ${banner.color ? `bg-gradient-to-br ${banner.color}` : "bg-disha-purple"} cursor-pointer overflow-hidden`}
               >
                 {banner.imageUrl ? (
                   <img
@@ -149,7 +149,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                       </p>
                     )}
                     {banner.actionLabel && (
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-[#5B32BF] px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform">
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-disha-purple-deep px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform">
                         {banner.actionLabel}
                       </div>
                     )}

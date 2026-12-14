@@ -120,24 +120,24 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       case "topic":
         return <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
       case "paper":
-        return <FileText className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA]" />;
+        return <FileText className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />;
       default:
         return <HelpCircle className="w-4 h-4 text-slate-500" />;
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white dark:bg-[#1B1536] flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-white dark:bg-ink-800 flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Global Question & Topic Search"
-        className="bg-white dark:bg-[#1B1536] w-full h-full flex flex-col overflow-hidden"
+        className="bg-white dark:bg-ink-800 w-full h-full flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#241D48]">
-          <Search className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-700">
+          <Search className="w-5 h-5 text-disha-purple dark:text-disha-purple-light shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -145,14 +145,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search: Questions, Topics, History, Geography, PYQs..."
             aria-label="Search questions, topics, exams, and PYQs"
-            className="flex-1 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-lg px-1.5 py-1 text-sm sm:text-base font-semibold text-slate-900 dark:text-white placeholder-slate-400"
+            className="flex-1 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg px-1.5 py-1 text-sm sm:text-base font-semibold text-slate-900 dark:text-white placeholder-slate-400"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search query"
-              className="w-10 h-10 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] cursor-pointer"
+              className="w-10 h-10 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -161,14 +161,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close search modal"
-            className="min-h-[40px] px-3 py-1 text-xs font-bold rounded-lg bg-slate-200/80 dark:bg-[#31275E] text-slate-900 dark:text-slate-50 hover:opacity-80 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] cursor-pointer"
+            className="min-h-[40px] px-3 py-1 text-xs font-bold rounded-lg bg-slate-200/80 dark:bg-ink-600 text-slate-900 dark:text-slate-50 hover:opacity-80 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple cursor-pointer"
           >
             Esc
           </button>
         </div>
 
         {/* Filter Pills & Metric Info */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200/70 dark:border-[#31275E]/70 bg-white/50 dark:bg-[#1B1536]/50 text-xs">
+        <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200/70 dark:border-ink-600/70 bg-white/50 dark:bg-ink-800/50 text-xs">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
             {[
               { id: "all", label: "All" },
@@ -180,10 +180,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 key={f.id}
                 type="button"
                 onClick={() => setActiveFilter(f.id as any)}
-                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   activeFilter === f.id
-                    ? "bg-[#7045D8] text-white shadow-sm"
-                    : "bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-[#31275E]"
+                    ? "bg-disha-purple text-white shadow-sm"
+                    : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-ink-600"
                 }`}
               >
                 {f.label}
@@ -211,7 +211,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             </div>
           ) : !query.trim() ? (
             <div className="py-8 px-4 text-center">
-              <Sparkles className="w-8 h-8 text-[#7045D8] dark:text-[#A78BFA] mx-auto mb-2 opacity-70" />
+              <Sparkles className="w-8 h-8 text-disha-purple dark:text-disha-purple-light mx-auto mb-2 opacity-70" />
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 Ultra-Fast Search Engine (10,000+ MCQs & Topics)
               </p>
@@ -227,11 +227,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={`p-3 rounded-[14px] cursor-pointer transition-[background-color,box-shadow] flex items-start gap-3 select-none ${
                   selectedIndex === idx
-                    ? "bg-[#F8FAFC] dark:bg-[#241D48] border border-[#7045D8]/30 dark:border-[#A78BFA]/30"
-                    : "hover:bg-slate-50 dark:hover:bg-[#241D48]/60"
+                    ? "bg-[#F8FAFC] dark:bg-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/30"
+                    : "hover:bg-slate-50 dark:hover:bg-ink-700/60"
                 }`}
               >
-                <div className="p-2 rounded-xl bg-white dark:bg-[#130E26] shadow-sm border border-slate-200/50 dark:border-[#31275E] shrink-0 mt-0.5">
+                <div className="p-2 rounded-xl bg-white dark:bg-ink-900 shadow-sm border border-slate-200/50 dark:border-ink-600 shrink-0 mt-0.5">
                   {getItemIcon(item.type)}
                 </div>
 
@@ -265,13 +265,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts hint */}
-        <div className="px-4 py-2 border-t border-slate-200/70 dark:border-[#31275E] bg-[#F8FAFC] dark:bg-[#241D48] text-[11px] text-slate-400 flex items-center justify-between">
+        <div className="px-4 py-2 border-t border-slate-200/70 dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-700 text-[11px] text-slate-400 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>
             <span>Esc Close</span>
           </div>
-          <span className="font-semibold text-[#7045D8] dark:text-[#A78BFA]">Disha PYQ FastSearch</span>
+          <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ FastSearch</span>
         </div>
       </div>
     </div>

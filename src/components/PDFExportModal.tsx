@@ -406,9 +406,9 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   ].filter((f) => enabledFormats.includes(f.id));
 
   return (
-    <div className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-[#130E26] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-ink-900 flex flex-col overflow-hidden">
       {/* Full-Width Sticky Header (Mobile-First Clean Arrangement) */}
-      <header className="bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 shrink-0">
+      <header className="bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 shrink-0">
         <div className="max-w-3xl mx-auto w-full space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
@@ -421,13 +421,13 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:grid grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
+              <div className="hidden sm:grid grid-cols-2 bg-slate-100 dark:bg-ink-900 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setActiveTab("config")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                     activeTab === "config"
-                      ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                      ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
                       : "text-slate-500"
                   }`}
                 >
@@ -438,7 +438,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                   onClick={() => setActiveTab("preview")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                     activeTab === "preview"
-                      ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                      ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
                       : "text-slate-500"
                   }`}
                 >
@@ -450,7 +450,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close PDF Export"
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -458,13 +458,13 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
           </div>
 
           {/* Mobile Segmented Switcher (Prevents Title Cramping) */}
-          <div className="grid sm:hidden grid-cols-2 bg-slate-100 dark:bg-[#130E26] p-1 rounded-xl">
+          <div className="grid sm:hidden grid-cols-2 bg-slate-100 dark:bg-ink-900 p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setActiveTab("config")}
               className={`py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 activeTab === "config"
-                  ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                  ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
                   : "text-slate-500"
               }`}
             >
@@ -475,7 +475,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               onClick={() => setActiveTab("preview")}
               className={`py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 activeTab === "preview"
-                  ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs"
+                  ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs"
                   : "text-slate-500"
               }`}
             >
@@ -508,7 +508,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
           {activeTab === "config" ? (
             <>
               {/* 1. Source Picker */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
+              <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   1. Content Source
                 </p>
@@ -523,8 +523,8 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         onClick={() => setContentType(sc.id as ContentSourceType)}
                         className={`py-2 px-1 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 cursor-pointer transition-colors ${
                           active
-                            ? "bg-[#7045D8] text-white"
-                            : "bg-slate-50 dark:bg-[#130E26] text-slate-600 dark:text-slate-300"
+                            ? "bg-disha-purple text-white"
+                            : "bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-300"
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -544,7 +544,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         setSelectedTopicId("all");
                         setContentType(e.target.value === "all" ? "subject" : "subject");
                       }}
-                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                     >
                       <option value="all">All Subjects</option>
                       {subjects.map((s) => (
@@ -562,7 +562,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         setSelectedTopicId("all");
                         setContentType(val === "all" ? "subject" : "chapter");
                       }}
-                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                     >
                       <option value="all">All Chapters</option>
                       {availableChapters.map((c) => (
@@ -580,7 +580,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         setSelectedTopicId(val);
                         setContentType(val === "all" ? "chapter" : "topic");
                       }}
-                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold disabled:opacity-40"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold disabled:opacity-40"
                     >
                       <option value="all">All Topics</option>
                       {availableTopics.map((t) => (
@@ -596,7 +596,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                   <select
                     value={selectedPYQId}
                     onChange={(e) => setSelectedPYQId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                   >
                     {pyqPapers.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -610,7 +610,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                   <select
                     value={selectedTestId}
                     onChange={(e) => setSelectedTestId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
                   >
                     {liveTests.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -622,7 +622,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               </section>
 
               {/* 2. Format */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-2.5">
+              <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-2.5">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   2. PDF Format
                 </p>
@@ -637,8 +637,8 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                         onClick={() => setFormatCard(fc.id)}
                         className={`p-3 rounded-xl border text-left transition-ui cursor-pointer ${
                           active
-                            ? "bg-[#7045D8]/10 border-[#7045D8] text-[#7045D8] dark:text-white"
-                            : "bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-300"
+                            ? "bg-disha-purple/10 border-disha-purple text-disha-purple dark:text-white"
+                            : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         <div className="flex items-center gap-1.5 font-black text-xs">
@@ -653,12 +653,12 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               </section>
 
               {/* 3. Simple Layout & Limit */}
-              <section className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 space-y-3">
+              <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
                 <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   3. Layout &amp; Limit
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-ink-900">
                     <span className="font-bold text-slate-500">Limit</span>
                     <select
                       value={String(questionLimit)}
@@ -674,14 +674,14 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-ink-900">
                     {(["compact", "single"] as const).map((l) => (
                       <button
                         key={l}
                         type="button"
                         onClick={() => setLayout(l)}
                         className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          layout === l ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs" : "text-slate-500"
+                          layout === l ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs" : "text-slate-500"
                         }`}
                       >
                         {l === "compact" ? "2-Col Book" : "1-Col"}
@@ -689,14 +689,14 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-[#130E26]">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-ink-900">
                     {(["color", "bw"] as const).map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setColorMode(c)}
                         className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          colorMode === c ? "bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-white shadow-xs" : "text-slate-500"
+                          colorMode === c ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-xs" : "text-slate-500"
                         }`}
                       >
                         {c === "color" ? "Color" : "B&W Print"}
@@ -709,7 +709,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
           ) : (
             <div
               ref={previewContainerRef}
-              className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-2 overflow-hidden min-h-[360px]"
+              className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-2 overflow-hidden min-h-[360px]"
             >
               {!generatedHTML ? (
                 <div className="py-16 text-center text-xs text-slate-400">
@@ -722,7 +722,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                     <span>~{estimatedPages} {estimatedPages === 1 ? "Page" : "Pages"}</span>
                   </div>
                   <div
-                    className="rounded-xl border border-slate-200 dark:border-[#31275E] bg-white shadow-xs"
+                    className="rounded-xl border border-slate-200 dark:border-ink-600 bg-white shadow-xs"
                     style={{
                       width: `${Math.round(794 * fitScale)}px`,
                       height: `${Math.round(previewDocHeight * fitScale)}px`,
@@ -766,7 +766,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       </div>
 
       {/* Full-Width Sticky Footer */}
-      <footer className="bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] p-3.5 shrink-0">
+      <footer className="bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 p-3.5 shrink-0">
         <div className="max-w-3xl mx-auto w-full space-y-2">
           {accessBlockReason && (
             <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-bold flex items-center gap-2">
@@ -781,10 +781,10 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
                 <span>{pdfProgress.stage}</span>
                 <span>{pdfProgress.percent}%</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 dark:bg-[#130E26] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-ink-900 rounded-full overflow-hidden">
                 <div
                   style={{ width: `${pdfProgress.percent}%` }}
-                  className="h-full bg-[#7045D8] transition-ui"
+                  className="h-full bg-disha-purple transition-ui"
                 />
               </div>
             </div>
@@ -794,7 +794,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
             type="button"
             disabled={isGeneratingPDF || filteredResult.count === 0}
             onClick={handleExport}
-            className="w-full py-3 rounded-xl bg-[#7045D8] hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="w-full py-3 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
             {isGeneratingPDF ? (
               <>

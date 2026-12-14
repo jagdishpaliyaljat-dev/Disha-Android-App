@@ -1,6 +1,5 @@
 import React, { useState, useRef } from "react";
 import {
-  ArrowLeft,
   Mail,
   Send,
   CheckCircle2,
@@ -17,7 +16,7 @@ import {
   RefreshCw,
   Globe,
 } from "lucide-react";
-import { AppLogo } from "./AppLogo";
+import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { submitContactMessage } from "../utils/contactStorage";
 
 interface ContactUsPageProps {
@@ -59,8 +58,8 @@ const HELP_CATEGORIES: {
     subject: "General Inquiry",
     desc: "Have questions about DishaPYQ or its available features? Send us your message.",
     icon: HelpCircle,
-    iconColor: "text-[#7045D8] dark:text-[#A78BFA]",
-    bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/15",
+    iconColor: "text-disha-purple dark:text-disha-purple-light",
+    bg: "bg-disha-purple/10 dark:bg-disha-purple/15",
   },
   {
     title: "Technical Support",
@@ -75,8 +74,8 @@ const HELP_CATEGORIES: {
     subject: "Incorrect Question Report",
     desc: "Found an incorrect answer, explanation, or question? Please share the relevant subject, question details, and correct information if available.",
     icon: FileQuestion,
-    iconColor: "text-[#7045D8] dark:text-[#A78BFA]",
-    bg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/20",
+    iconColor: "text-disha-purple dark:text-disha-purple-light",
+    bg: "bg-disha-purple/10 dark:bg-disha-purple/20",
   },
   {
     title: "Suggestions and Feedback",
@@ -228,53 +227,20 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
       {/* Top Header / Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
-        <div className="px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onNavigateHome}
-            aria-label="Back to Homepage"
-            className="min-h-[44px] px-3 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48] transition-colors active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Home</span>
-          </button>
-          <div className="h-4 w-px bg-slate-200 dark:bg-[#31275E]" />
-          <div
-            className="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] rounded-xl px-1"
-            onClick={onNavigateHome}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onNavigateHome();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="DishaPYQ Home"
-          >
-            <AppLogo size="sm" />
-            <div className="flex flex-col">
-              <span className="text-sm font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight">
-                DISHA <span className="text-[#7045D8] dark:text-[#A78BFA]">PYQ</span>
-              </span>
-              <span className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] uppercase tracking-widest">
-                Support
-              </span>
-            </div>
-          </div>
-        </div>
-        </div>
-      </header>
+            <LegalPageHeader
+        title="Support"
+        onNavigateHome={onNavigateHome}
+        variant="stacked"
+        showClose={false}
+      />
 
       {/* Main Content Article */}
       <main className="max-w-3xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
         {/* Hero Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black uppercase tracking-wider border border-[#7045D8]/20 dark:border-[#A78BFA]/25">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider border border-disha-purple/20 dark:border-disha-purple-light/25">
             <Mail className="w-3.5 h-3.5" />
             <span>Support &amp; Assistance</span>
           </div>
@@ -283,7 +249,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             Contact Us
           </h1>
 
-          <p className="text-lg font-black text-[#7045D8] dark:text-[#A78BFA]">
+          <p className="text-lg font-black text-disha-purple dark:text-disha-purple-light">
             We're Here to Help!
           </p>
 
@@ -327,10 +293,10 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   key={cat.title}
                   type="button"
                   onClick={() => handleSelectCategory(cat.subject)}
-                  className={`text-left p-4 rounded-2xl border transition-ui active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`text-left p-4 rounded-2xl border transition-ui active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     isSelected
-                      ? "ring-2 ring-[#7045D8] dark:ring-[#A78BFA] border-[#7045D8] dark:border-[#A78BFA] bg-[#7045D8]/10 dark:bg-[#7045D8]/15 shadow-sm"
-                      : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50 dark:hover:border-[#A78BFA]/50 shadow-xs"
+                      ? "ring-2 ring-disha-purple dark:ring-disha-purple-light border-disha-purple dark:border-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/15 shadow-sm"
+                      : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-xs"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -344,7 +310,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                     {cat.desc}
                   </p>
-                  <div className="pt-1 flex items-center gap-1 text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA]">
+                  <div className="pt-1 flex items-center gap-1 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
                     <span>{isSelected ? "Selected for Form" : "Select Topic"}</span>
                     <span>→</span>
                   </div>
@@ -358,14 +324,14 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         <section
           ref={formContainerRef}
           aria-labelledby="contact-form-heading"
-          className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-8 shadow-xs space-y-6"
+          className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 shadow-xs space-y-6"
         >
           <div>
             <h2
               id="contact-form-heading"
               className="text-xl font-black text-slate-900 dark:text-slate-50 flex items-center gap-2 font-hindi"
             >
-              <Send className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA]" />
+              <Send className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
               <span>Send Us a Message</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
@@ -469,10 +435,10 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.fullName && errors.fullName)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
                       touched.fullName && errors.fullName
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
+                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
                     }`}
                   />
                   <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
@@ -512,10 +478,10 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.email && errors.email)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
                       touched.email && errors.email
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
+                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
                     }`}
                   />
                   <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
@@ -553,10 +519,10 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                     aria-required="true"
                     aria-invalid={Boolean(touched.subject && errors.subject)}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 focus:outline-hidden transition-ui appearance-none cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 focus:outline-hidden transition-ui appearance-none cursor-pointer ${
                       touched.subject && errors.subject
                         ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
+                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
                     }`}
                   >
                     <option value="" disabled>
@@ -608,10 +574,10 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   aria-required="true"
                   aria-invalid={Boolean(touched.message && errors.message)}
                   disabled={isSubmitting}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#241D48] border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui resize-y font-hindi ${
+                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui resize-y font-hindi ${
                     touched.message && errors.message
                       ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                      : "border-slate-200 dark:border-[#31275E] focus:border-[#7045D8] dark:focus:border-[#A78BFA] focus:ring-2 focus:ring-[#7045D8]/20"
+                      : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
                   }`}
                 />
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 block text-right font-medium">
@@ -623,7 +589,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[46px] py-3.5 px-6 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-black text-sm shadow-sm transition-ui flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                className="w-full min-h-[46px] py-3.5 px-6 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-black text-sm shadow-sm transition-ui flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {isSubmitting ? (
                   <>
@@ -644,7 +610,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         {/* Contact Information Section */}
         <section
           aria-labelledby="contact-info-heading"
-          className="bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] p-6 sm:p-7 shadow-xs space-y-4"
+          className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-6 sm:p-7 shadow-xs space-y-4"
         >
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -666,7 +632,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               href="https://t.me/disha2020_official"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors flex items-center gap-3 group"
+              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
             >
               <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
                 <Send className="w-4 h-4" />
@@ -675,11 +641,11 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                   Telegram Channel
                 </span>
-                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                   t.me/disha2020_official
                 </span>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
             </a>
 
             {/* Website Link */}
@@ -687,39 +653,39 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               href="https://dishapyq.online"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors flex items-center gap-3 group"
+              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                 <Globe className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                   Official Website
                 </span>
-                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                   https://dishapyq.online
                 </span>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
             </a>
 
             {/* Verified Support Email */}
             <a
               href="mailto:contact@dishapyq.online"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] transition-colors flex items-center gap-3 group"
+              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/20 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                 <Mail className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                   Support Email
                 </span>
-                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors">
+                <span className="text-xs font-black text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                   contact@dishapyq.online
                 </span>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7045D8] dark:group-hover:text-[#A78BFA] transition-colors" />
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
             </a>
           </div>
 
@@ -731,7 +697,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         </section>
 
         {/* Practice Callout Banner */}
-        <section className="bg-gradient-to-br from-[#7045D8] to-[#5B32BF] text-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-lg">
+        <section className="bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-lg">
           <div className="space-y-1">
             <h3 className="text-xl sm:text-2xl font-black text-white">
               Ready to Practice MCQs?
@@ -744,7 +710,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
           <button
             type="button"
             onClick={onStartPracticing}
-            className="min-h-[44px] px-6 py-2.5 bg-white hover:bg-slate-100 active:scale-95 text-[#7045D8] font-black text-xs rounded-xl shadow-md transition-ui cursor-pointer inline-flex items-center gap-2"
+            className="min-h-[44px] px-6 py-2.5 bg-white hover:bg-slate-100 active:scale-95 text-disha-purple font-black text-xs rounded-xl shadow-md transition-ui cursor-pointer inline-flex items-center gap-2"
           >
             <span>Start Practicing Now</span>
             <span>→</span>
@@ -752,12 +718,12 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         </section>
 
         {/* Trust & Legal Navigation Footer */}
-        <footer className="pt-4 border-t border-slate-200/80 dark:border-[#31275E] text-center space-y-3">
+        <footer className="pt-4 border-t border-slate-200/80 dark:border-ink-600 text-center space-y-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
             <button
               type="button"
               onClick={onNavigateHome}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Home
             </button>
@@ -765,7 +731,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             <button
               type="button"
               onClick={onOpenAbout}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               About Us
             </button>
@@ -773,7 +739,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             <button
               type="button"
               onClick={onOpenPrivacyPolicy}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Privacy Policy
             </button>
@@ -781,7 +747,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             <button
               type="button"
               onClick={onOpenTerms}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Terms of Service
             </button>
@@ -791,7 +757,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             <button
               type="button"
               onClick={onOpenDisclaimer}
-              className="hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
               Disclaimer
             </button>

@@ -40,7 +40,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
     <div className="space-y-6">
       {/* HUMAN-IN-THE-LOOP GUARANTEE BANNER */}
       <div className="p-4 rounded-3xl bg-purple-500/10 border border-purple-500/20 text-purple-900 dark:text-purple-200 flex items-start gap-3">
-        <div className="p-2.5 rounded-[20px] bg-[#7045D8] text-white shrink-0">
+        <div className="p-2.5 rounded-[20px] bg-disha-purple text-white shrink-0">
           <Brain className="w-5 h-5" />
         </div>
         <div>
@@ -69,7 +69,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
                   ? 'bg-amber-500/5 border-amber-500/30'
                   : rec.severity === 'opportunity'
                   ? 'bg-emerald-500/5 border-emerald-500/30'
-                  : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]'
+                  : 'bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -78,9 +78,9 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
                     {rec.severity === 'warning' ? (
                       <AlertTriangle className="w-4 h-4 text-amber-500" />
                     ) : rec.type === 'timing' ? (
-                      <Clock className="w-4 h-4 text-[#7045D8]" />
+                      <Clock className="w-4 h-4 text-disha-purple" />
                     ) : (
-                      <Sparkles className="w-4 h-4 text-[#7045D8]" />
+                      <Sparkles className="w-4 h-4 text-disha-purple" />
                     )}
                   </div>
                   <div>
@@ -103,7 +103,7 @@ export const NotificationAITab: React.FC<NotificationAITabProps> = ({
                         },
                       });
                     }}
-                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-disha-purple hover:bg-disha-purple text-white flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
                   >
                     <span>Draft into Campaign</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -112,9 +112,9 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-5 select-none">
-      <div className="bg-[#F8FAFC] dark:bg-[#130E26] w-full max-w-2xl h-[90vh] max-h-[720px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-300/80 dark:border-amber-500/50">
+      <div className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-2xl h-[90vh] max-h-[720px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-300/80 dark:border-amber-500/50">
         {/* Royal Header */}
-        <div className="bg-gradient-to-r from-[#5B32BF] via-[#7045D8] to-[#5B32BF] text-white p-4 sm:p-5 flex items-center justify-between shadow-md border-b border-amber-400/20">
+        <div className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-deep text-white p-4 sm:p-5 flex items-center justify-between shadow-md border-b border-amber-400/20">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-[14px] bg-amber-400/20 text-amber-300 border border-amber-300/30">
               <BookOpen className="w-5 h-5" />
@@ -139,7 +139,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="p-3.5 bg-white dark:bg-[#1B1536] border-b border-slate-200/90 dark:border-[#31275E] space-y-2.5">
+        <div className="p-3.5 bg-white dark:bg-ink-800 border-b border-slate-200/90 dark:border-ink-600 space-y-2.5">
           {/* Search box */}
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -148,12 +148,12 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search questions, options or topics..."
-              className="w-full pl-10 pr-9 py-2 text-sm bg-slate-50 dark:bg-[#241D48] border border-slate-300 dark:border-[#31275E] rounded-xl text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8] dark:focus:ring-amber-400"
+              className="w-full pl-10 pr-9 py-2 text-sm bg-slate-50 dark:bg-ink-700 border border-slate-300 dark:border-ink-600 rounded-xl text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-amber-400"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-stone-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -162,13 +162,13 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
 
           {/* Quick Filter tabs & Selection helpers */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 bg-slate-100 dark:bg-[#241D48] p-1 rounded-xl text-xs font-semibold">
+            <div className="flex gap-1 bg-slate-100 dark:bg-ink-700 p-1 rounded-xl text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setFilterSource("all")}
                 className={`px-3 py-1 rounded-lg transition ${
                   filterSource === "all"
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-amber-300 shadow-xs font-bold"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-amber-300 shadow-xs font-bold"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -179,7 +179,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                 onClick={() => setFilterSource("custom")}
                 className={`px-3 py-1 rounded-lg transition ${
                   filterSource === "custom"
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-amber-300 shadow-xs font-bold"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-amber-300 shadow-xs font-bold"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -190,7 +190,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                 onClick={() => setFilterSource("curated")}
                 className={`px-3 py-1 rounded-lg transition ${
                   filterSource === "curated"
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] dark:text-amber-300 shadow-xs font-bold"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-amber-300 shadow-xs font-bold"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -204,20 +204,20 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                 onClick={() => handleSelectRandom(targetCount)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-amber-950 dark:text-amber-300 font-bold active:scale-95 transition border border-amber-300 dark:border-amber-700/60"
               >
-                <Shuffle className="w-3.5 h-3.5 text-[#7045D8] dark:text-amber-400" />
+                <Shuffle className="w-3.5 h-3.5 text-disha-purple dark:text-amber-400" />
                 <span>Random {targetCount}</span>
               </button>
               <button
                 type="button"
                 onClick={handleSelectAllFiltered}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-300 active:scale-95 transition"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-300 active:scale-95 transition"
               >
                 All
               </button>
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-700 dark:text-slate-300 active:scale-95 transition"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-300 active:scale-95 transition"
               >
                 Clear
               </button>
@@ -244,13 +244,13 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                   onClick={() => toggleSelect(q.id)}
                   className={`p-3.5 rounded-[20px] border-2 transition cursor-pointer flex items-start gap-3 active:scale-99 ${
                     isSelected
-                      ? "bg-amber-50/90 dark:bg-amber-950/40 border-[#7045D8] dark:border-amber-400 ring-1 ring-amber-400/50 dark:ring-amber-400/30 shadow-xs"
-                      : "bg-white dark:bg-[#1B1536] border-slate-200/90 dark:border-[#31275E] hover:border-amber-300 dark:hover:border-amber-500/50"
+                      ? "bg-amber-50/90 dark:bg-amber-950/40 border-disha-purple dark:border-amber-400 ring-1 ring-amber-400/50 dark:ring-amber-400/30 shadow-xs"
+                      : "bg-white dark:bg-ink-800 border-slate-200/90 dark:border-ink-600 hover:border-amber-300 dark:hover:border-amber-500/50"
                   }`}
                 >
                   <div className="mt-0.5">
                     {isSelected ? (
-                      <CheckSquare className="w-5 h-5 text-[#7045D8] dark:text-amber-400" />
+                      <CheckSquare className="w-5 h-5 text-disha-purple dark:text-amber-400" />
                     ) : (
                       <Square className="w-5 h-5 text-slate-300 dark:text-slate-600" />
                     )}
@@ -288,7 +288,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                           className={`truncate px-2 py-0.5 rounded-lg ${
                             oIdx === q.correctIndex
                               ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800/60"
-                              : "bg-slate-50 dark:bg-[#241D48]"
+                              : "bg-slate-50 dark:bg-ink-700"
                           }`}
                         >
                           {String.fromCharCode(65 + oIdx)}. {opt}
@@ -303,23 +303,23 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 bg-white dark:bg-[#1B1536] border-t border-slate-200 dark:border-[#31275E] flex items-center justify-between shadow-lg">
+        <div className="p-3.5 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between shadow-lg">
           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Selected: <span className="text-[#7045D8] dark:text-amber-400 font-black text-sm">{selectedIds.length}</span> / {targetCount} Questions
+            Selected: <span className="text-disha-purple dark:text-amber-400 font-black text-sm">{selectedIds.length}</span> / {targetCount} Questions
           </div>
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] active:scale-95 transition cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 active:scale-95 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="min-h-12 flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white shadow-md shadow-[#7045D8]/30 active:scale-95 transition border border-[#A78BFA]/50 hover:brightness-110 cursor-pointer"
+              className="min-h-12 flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/30 active:scale-95 transition border border-disha-purple-light/50 hover:brightness-110 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save Selection ({selectedIds.length})</span>

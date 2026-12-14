@@ -53,9 +53,9 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. LIVE AUDIENCE ESTIMATE BANNER */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#7045D8]/10 to-emerald-500/10 border border-[#7045D8]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-disha-purple/10 to-emerald-500/10 border border-disha-purple/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3.5 rounded-[20px] bg-[#7045D8] text-white shadow-md">
+          <div className="p-3.5 rounded-[20px] bg-disha-purple text-white shadow-md">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -91,7 +91,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
                 estimatedAudience: result?.estimatedCount || 0,
               });
             }}
-            className="px-4 py-2.5 rounded-xl text-xs font-black bg-[#7045D8] hover:bg-[#7045D8] text-white flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-black bg-disha-purple hover:bg-disha-purple text-white flex items-center gap-1.5 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             इस सेगमेंट पर अभियान बनाएं
@@ -110,8 +110,8 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
             }}
             className={`p-4 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
               segmentType === seg.id
-                ? 'bg-[#7045D8]/10 border-[#7045D8] shadow-xs'
-                : 'bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E] hover:border-slate-300'
+                ? 'bg-disha-purple/10 border-disha-purple shadow-xs'
+                : 'bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-slate-300'
             }`}
           >
             <div className="text-xs font-black text-slate-900 dark:text-white">{seg.label}</div>
@@ -121,16 +121,16 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
       </div>
 
       {/* 3. ADDITIONAL COMBINATION FILTERS */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-xs font-black text-slate-700 dark:text-slate-200 block mb-1.5 flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-[#7045D8]" />
+            <Filter className="w-3.5 h-3.5 text-disha-purple" />
             लक्ष्य परीक्षा फ़िल्टर (Target Exam)
           </label>
           <select
             value={targetExam}
             onChange={(e) => setTargetExam(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700"
           >
             <option value="all">सभी परीक्षाएं (All Rajasthan Exams)</option>
             <option value="RAS">RPSC RAS</option>
@@ -152,7 +152,7 @@ export const StudentSegmentationTab: React.FC<StudentSegmentationTabProps> = ({
             value={inactiveDays}
             onChange={(e) => setInactiveDays(Number(e.target.value))}
             disabled={segmentType !== 'inactive_users'}
-            className="w-full accent-[#7045D8] disabled:opacity-40"
+            className="w-full accent-disha-purple disabled:opacity-40"
           />
         </div>
       </div>

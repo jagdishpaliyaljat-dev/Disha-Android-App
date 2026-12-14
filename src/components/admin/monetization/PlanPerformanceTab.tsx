@@ -50,7 +50,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigateTab("plans")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#7045D8] text-white text-xs font-bold rounded-xl hover:bg-[#7045D8] transition-ui cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-disha-purple text-white text-xs font-bold rounded-xl hover:bg-disha-purple transition-ui cursor-pointer shadow-xs"
           >
             <Crown className="w-3.5 h-3.5" />
             <span>Manage Plans & Pricing</span>
@@ -59,11 +59,11 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
       </div>
 
       {/* Multi-Plan Comparison Matrix Table */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#7045D8]" />
+              <Layers className="w-4 h-4 text-disha-purple" />
               Plan-by-Plan Performance Matrix
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -75,7 +75,7 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-100 dark:border-ink-600 text-slate-400 font-semibold">
                 <th className="pb-3">Rank & Plan</th>
                 <th className="pb-3 text-center">Price (INR)</th>
                 <th className="pb-3 text-center">Cycle</th>
@@ -89,11 +89,11 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
                 <th className="pb-3 text-right">Avg Duration</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-600">
               {plans.map((p) => (
-                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-[#241D48]/50">
+                <tr key={p.planId} className="hover:bg-slate-50/50 dark:hover:bg-ink-700/50">
                   <td className="py-3 font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#241D48] text-[#7045D8] flex items-center justify-center text-[10px] font-black">
+                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-ink-700 text-disha-purple flex items-center justify-center text-[10px] font-black">
                       #{p.popularityRank}
                     </span>
                     <span>{p.planName}</span>
@@ -144,19 +144,19 @@ export const PlanPerformanceTab: React.FC<PlanPerformanceTabProps> = ({
           return (
             <div
               key={p.planId}
-              className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-2"
+              className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-800 dark:text-slate-200">{p.planName}</span>
-                <span className="text-[11px] font-bold text-[#7045D8]">{sharePct}% share</span>
+                <span className="text-[11px] font-bold text-disha-purple">{sharePct}% share</span>
               </div>
               <div className="text-xl font-black text-slate-900 dark:text-white">
                 ₹{p.grossRevenue.toLocaleString("en-IN")}
               </div>
-              <div className="w-full bg-slate-100 dark:bg-[#130E26] h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-slate-100 dark:bg-ink-900 h-2 rounded-full overflow-hidden">
                 <div
                   style={{ width: `${Math.min(100, sharePct)}%` }}
-                  className="h-full bg-gradient-to-r from-[#7045D8] to-purple-400 rounded-full"
+                  className="h-full bg-gradient-to-r from-disha-purple to-purple-400 rounded-full"
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">

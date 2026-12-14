@@ -163,7 +163,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl overflow-hidden my-8">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden my-8">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
           <div className="flex items-center gap-3">
@@ -220,7 +220,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as PlanType)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
               >
                 <option value="free">Free Tier (₹0)</option>
                 <option value="monthly">Monthly (1 Month)</option>
@@ -244,7 +244,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. 3 Months Booster Pass"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
                 required
               />
             </div>
@@ -258,7 +258,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={hindiName}
                 onChange={(e) => setHindiName(e.target.value)}
                 placeholder="e.g. 3 माह बूस्टर पास"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
                 required
               />
             </div>
@@ -276,7 +276,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-sm font-bold text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-sm font-bold text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
                 required
               />
             </div>
@@ -291,7 +291,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 step="0.01"
                 value={originalAmount}
                 onChange={(e) => setOriginalAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-sm text-slate-500 dark:text-slate-400 line-through focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-sm text-slate-500 dark:text-slate-400 line-through focus:outline-hidden focus:border-violet-500"
               />
             </div>
 
@@ -315,7 +315,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
               <select
                 value={durationType}
                 onChange={(e) => setDurationType(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
               >
                 <option value="days">Specific Days (दिन)</option>
                 <option value="lifetime">Lifetime (आजीवन)</option>
@@ -333,7 +333,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                   max="3650"
                   value={durationDays}
                   onChange={(e) => setDurationDays(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
                   required
                 />
               </div>
@@ -348,7 +348,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
                 placeholder="e.g. 🔥 बेस्ट वैल्यू"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
               />
             </div>
           </div>
@@ -397,7 +397,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs font-bold text-center"
+                className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
               />
             </div>
           </div>
@@ -440,7 +440,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                   }
                 }}
                 placeholder="नया लाभ लिखें (e.g. 100% विज्ञापन-मुक्त)..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#241D48] text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
               />
               <button
                 type="button"

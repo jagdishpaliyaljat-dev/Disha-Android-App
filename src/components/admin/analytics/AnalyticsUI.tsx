@@ -5,11 +5,11 @@ import { AdminAnimatedNumber } from "../AdminAnimatedNumber";
 export type AnalyticsTone = "purple" | "emerald" | "amber" | "rose" | "blue" | "slate";
 
 const TONE_CHIP: Record<AnalyticsTone, string> = {
-  purple: "bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]",
+  purple: "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light",
   emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-  blue: "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]",
+  blue: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light",
   slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
 };
 
@@ -18,16 +18,16 @@ const TONE_VALUE: Record<AnalyticsTone, string> = {
   emerald: "text-emerald-600 dark:text-emerald-400",
   amber: "text-amber-600 dark:text-amber-400",
   rose: "text-rose-600 dark:text-rose-400",
-  blue: "text-[#7045D8] dark:text-[#A78BFA]",
+  blue: "text-disha-purple dark:text-disha-purple-light",
   slate: "text-slate-900 dark:text-white",
 };
 
 const TONE_BAR: Record<AnalyticsTone, string> = {
-  purple: "bg-gradient-to-r from-[#7045D8] to-[#A78BFA]",
+  purple: "bg-gradient-to-r from-disha-purple to-disha-purple-light",
   emerald: "bg-emerald-500",
   amber: "bg-amber-500",
   rose: "bg-rose-500",
-  blue: "bg-[#7045D8]",
+  blue: "bg-disha-purple",
   slate: "bg-slate-400",
 };
 
@@ -49,12 +49,12 @@ export const AnalyticsCard: React.FC<{
   bodyClassName?: string;
 }> = ({ icon: Icon, title, subtitle, action, children, className = "", bodyClassName = "" }) => (
   <section
-    className={`overflow-hidden rounded-[20px] border border-slate-200 bg-white dark:border-[#31275E] dark:bg-[#1B1536] ${className}`}
+    className={`overflow-hidden rounded-[20px] border border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800 ${className}`}
   >
-    <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-[#31275E] sm:px-5">
+    <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-ink-600 sm:px-5">
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon ? (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/25 dark:text-[#A78BFA]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
             <Icon className="h-4 w-4" />
           </div>
         ) : null}
@@ -113,7 +113,7 @@ export const AnalyticsKpiCard: React.FC<{
       <button
         type="button"
         onClick={onClick}
-        className="rounded-[20px] border border-slate-200 bg-white p-3.5 text-left transition-[border-color,background-color,box-shadow,transform] hover:border-[#7045D8]/50 active:scale-[0.99] dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4"
+        className="rounded-[20px] border border-slate-200 bg-white p-3.5 text-left transition-[border-color,background-color,box-shadow,transform] hover:border-disha-purple/50 active:scale-[0.99] dark:border-ink-600 dark:bg-ink-800 sm:p-4"
       >
         {content}
       </button>
@@ -121,7 +121,7 @@ export const AnalyticsKpiCard: React.FC<{
   }
 
   return (
-    <div className="rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-[#31275E] dark:bg-[#1B1536] sm:p-4">
+    <div className="rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-ink-600 dark:bg-ink-800 sm:p-4">
       {content}
     </div>
   );
@@ -134,7 +134,7 @@ export const AnalyticsProgressBar: React.FC<{
   colorClass?: string;
 }> = ({ value, tone = "purple", className = "", colorClass }) => (
   <div
-    className={`h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#241D48] ${className}`}
+    className={`h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700 ${className}`}
   >
     <div
       className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${colorClass || TONE_BAR[tone]}`}
@@ -148,7 +148,7 @@ export const AnalyticsRangePills: React.FC<{
   options?: readonly number[];
   onChange: (value: number) => void;
 }> = ({ value, options = [7, 30, 90], onChange }) => (
-  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 dark:border-[#31275E] dark:bg-[#130E26]">
+  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 dark:border-ink-600 dark:bg-ink-900">
     {options.map((option) => (
       <button
         key={option}
@@ -156,7 +156,7 @@ export const AnalyticsRangePills: React.FC<{
         onClick={() => onChange(option)}
         className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wide transition-ui ${
           value === option
-            ? "bg-[#7045D8] text-white shadow-xs"
+            ? "bg-disha-purple text-white shadow-xs"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
         }`}
       >
@@ -172,7 +172,7 @@ export const AnalyticsEmptyState: React.FC<{
   icon?: React.ElementType;
 }> = ({ title, hint, icon: Icon = Inbox }) => (
   <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
-    <div className="flex h-10 w-10 items-center justify-center rounded-[20px] bg-slate-100 text-slate-400 dark:bg-[#241D48] dark:text-slate-500">
+    <div className="flex h-10 w-10 items-center justify-center rounded-[20px] bg-slate-100 text-slate-400 dark:bg-ink-700 dark:text-slate-500">
       <Icon className="h-5 w-5" />
     </div>
     <p className="text-xs font-bold text-slate-600 dark:text-slate-300">{title}</p>

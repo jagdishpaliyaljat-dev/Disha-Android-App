@@ -237,10 +237,10 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Status & Publish Control Header */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#7045D8]/10 via-[#7045D8]/5 to-transparent border border-[#7045D8]/20 space-y-4">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-disha-purple/10 via-disha-purple/5 to-transparent border border-disha-purple/20 space-y-4">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-[20px] bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+            <div className="p-3 rounded-[20px] bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
               <Shield className="w-6 h-6" />
             </div>
             <div>
@@ -251,7 +251,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-600">
                   {formData.status || syncMeta.status} • v{formData.configVersion || syncMeta.version}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7045D8]/15 text-[#7045D8]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/15 text-disha-purple">
                   Sync: {formData.syncSource === "cloud" ? "Supabase Live" : "Synced Local + Cloud"}
                 </span>
               </div>
@@ -271,7 +271,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               type="button"
               onClick={() => handleSaveAction(false)}
               disabled={isSaving}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-[#31275E] bg-white dark:bg-[#1B1536] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Draft</span>
@@ -280,7 +280,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               type="button"
               onClick={() => handleSaveAction(true)}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold shadow-md shadow-[#7045D8]/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-md shadow-disha-purple/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
             >
               <Rocket className="w-4 h-4" />
               <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
@@ -293,7 +293,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
           value={releaseNotes}
           onChange={(e) => setReleaseNotes(e.target.value)}
           placeholder="Optional change note for audit & rollback history (e.g. Restricted mock tests to 1/day)..."
-          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-white/80 dark:bg-[#130E26] text-xs"
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-white/80 dark:bg-ink-900 text-xs"
         />
       </div>
 
@@ -313,7 +313,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       {/* Grid of Limits */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Daily & Monthly Question Limits */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
               <BookOpen className="w-4 h-4" />
@@ -402,7 +402,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
         </div>
 
         {/* Mock Test Limits */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Zap className="w-4 h-4" />
@@ -491,7 +491,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
         </div>
 
         {/* Bookmarks & Test History Retention */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
               <Bookmark className="w-4 h-4" />
@@ -581,7 +581,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       </div>
 
       {/* Accessible Features Checklist */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-white">
@@ -631,7 +631,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                     type="checkbox"
                     checked={isAccessible}
                     onChange={() => handleToggleAccessibleFeature(f.key)}
-                    className="w-5 h-5 rounded border-slate-300 text-[#7045D8] focus:ring-[#7045D8] shrink-0 cursor-pointer"
+                    className="w-5 h-5 rounded border-slate-300 text-disha-purple focus:ring-disha-purple shrink-0 cursor-pointer"
                   />
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
                     {f.label}
@@ -660,16 +660,16 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
       {/* Preview as Free Student & Test Access Permission + Version History / Rollback */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-black uppercase text-slate-700 dark:text-white flex items-center gap-1.5">
-              <Eye className="w-4 h-4 text-[#7045D8]" /> Preview as Free Student (Live Test Access)
+              <Eye className="w-4 h-4 text-disha-purple" /> Preview as Free Student (Live Test Access)
             </h4>
           </div>
           <select
             value={previewFeatureKey}
             onChange={(e) => setPreviewFeatureKey(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
           >
             {ALL_DISHA_FEATURE_OPTIONS.map((f) => (
               <option key={f.key} value={f.key}>
@@ -698,12 +698,12 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-black uppercase text-slate-700 dark:text-white flex items-center gap-1.5">
-              <History className="w-4 h-4 text-[#7045D8]" /> Free Plan Change History &amp; Rollback
+              <History className="w-4 h-4 text-disha-purple" /> Free Plan Change History &amp; Rollback
             </h4>
-            <button type="button" onClick={loadVersions} className="p-1.5 rounded-lg border border-slate-200 dark:border-[#31275E] cursor-pointer">
+            <button type="button" onClick={loadVersions} className="p-1.5 rounded-lg border border-slate-200 dark:border-ink-600 cursor-pointer">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -714,11 +714,11 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               {versions.map((v) => (
                 <div
                   key={v.id}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 text-xs"
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-bold">
-                      v{v.versionNumber} <span className="text-[10px] uppercase text-[#7045D8]">({v.status})</span>
+                      v{v.versionNumber} <span className="text-[10px] uppercase text-disha-purple">({v.status})</span>
                     </p>
                     <p className="text-[10px] text-slate-500 truncate">{v.releaseNotes}</p>
                   </div>
@@ -727,7 +727,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                       type="button"
                       disabled={rollingBackId === v.id}
                       onClick={() => handleRollback(v)}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <RotateCcw className="w-3 h-3" /> Rollback
                     </button>

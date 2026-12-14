@@ -51,15 +51,15 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
   return (
     <div className="space-y-6">
       {/* Granular RBAC Matrix */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-4 overflow-x-auto">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-4 overflow-x-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#7045D8]" /> Granular RBAC Matrix (Active Role: {activeRole})
+            <ShieldCheck className="w-4 h-4 text-disha-purple" /> Granular RBAC Matrix (Active Role: {activeRole})
           </h3>
         </div>
         <table className="w-full text-left border-collapse text-[11px]">
           <thead>
-            <tr className="border-b border-slate-100 dark:border-[#31275E] text-slate-500">
+            <tr className="border-b border-slate-100 dark:border-ink-600 text-slate-500">
               <th className="py-2 pr-4 font-black">Capability</th>
               {DISPLAY_ROLES.map((r) => (
                 <th key={r.id} className="py-2 px-2 text-center font-black whitespace-nowrap">
@@ -68,7 +68,7 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-[#31275E]">
+          <tbody className="divide-y divide-slate-100 dark:divide-ink-600">
             {DISPLAY_PERMISSIONS.map((perm) => (
               <tr key={perm.key}>
                 <td className="py-2 pr-4 font-bold text-slate-700 dark:text-slate-200">{perm.label}</td>
@@ -78,7 +78,7 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
                     <td key={r.id} className="py-2 px-2 text-center">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-black ${
-                          ok ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-100 dark:bg-[#130E26] text-slate-400'
+                          ok ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-100 dark:bg-ink-900 text-slate-400'
                         }`}
                       >
                         {ok ? 'ALLOW' : 'DENY'}
@@ -93,15 +93,15 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
       </div>
 
       {/* Unified Immutable Audit Log */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 space-y-3">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-black uppercase text-slate-500 flex items-center gap-1.5">
-            <History className="w-3.5 h-3.5 text-[#7045D8]" /> Recent Unified Admin Audit Trail
+            <History className="w-3.5 h-3.5 text-disha-purple" /> Recent Unified Admin Audit Trail
           </h4>
           <button
             type="button"
             onClick={loadLogs}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-[#31275E] cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-ink-600 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -112,7 +112,7 @@ export const CrmGovernanceTab: React.FC<{ activeRole: CrmAdminRole }> = ({ activ
         ) : (
           <div className="space-y-2 max-h-72 overflow-y-auto">
             {logs.map((l) => (
-              <div key={l.id} className="p-3 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs">
+              <div key={l.id} className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs">
                 <div className="flex justify-between font-bold">
                   <span>[{l.module}] {l.action}</span>
                   <span className="text-[10px] text-slate-400">{new Date(l.createdAt).toLocaleString()}</span>

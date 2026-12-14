@@ -44,7 +44,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     >
       <div className="px-5 sm:px-6 py-5 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#A78BFA]/10 text-[#7045D8] dark:text-[#A78BFA] ring-1 ring-inset ring-[#7045D8]/20 dark:ring-[#A78BFA]/20 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/10 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 dark:ring-disha-purple-light/20 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
           <p className="text-xs admin-text-2 font-medium leading-relaxed">{message}</p>
@@ -65,7 +65,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           onClick={onConfirm}
           disabled={isDeleting}
           aria-busy={isDeleting}
-          className="flex-1 min-h-[40px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)] transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
+          className="flex-1 min-h-[40px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)] transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
         >
           {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
           <span>{confirmText}</span>

@@ -285,26 +285,26 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[260] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="fixed inset-0 bg-[#130E26]/80 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 bg-ink-900/80 backdrop-blur-sm" onClick={onClose} />
       
       <div 
         role="dialog"
         aria-modal="true"
         aria-label="Study Assistant Setup"
-        className="relative w-full max-w-xl bg-[#F8FAFC] dark:bg-[#130E26] rounded-t-[32px] sm:rounded-[32px] shadow-2xl border border-slate-200 dark:border-[#31275E] overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom duration-300"
+        className="relative w-full max-w-xl bg-[#F8FAFC] dark:bg-ink-900 rounded-t-[32px] sm:rounded-[32px] shadow-2xl border border-slate-200 dark:border-ink-600 overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom duration-300"
       >
-        <div className="h-1 w-full bg-gradient-to-r from-[#7045D8] via-[#7045D8] to-[#A78BFA] shrink-0" />
+        <div className="h-1 w-full bg-gradient-to-r from-disha-purple via-disha-purple to-disha-purple-light shrink-0" />
 
         {/* Header */}
-        <header className="px-6 pt-5 pb-4 bg-white dark:bg-[#1B1536] flex items-center justify-between border-b border-slate-200 dark:border-[#31275E]">
+        <header className="px-6 pt-5 pb-4 bg-white dark:bg-ink-800 flex items-center justify-between border-b border-slate-200 dark:border-ink-600">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#7045D8] dark:bg-[#7045D8] text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-disha-purple dark:bg-disha-purple text-white flex items-center justify-center shadow-sm">
               <Key size={18} />
             </div>
             <div>
               <h3 className="text-base font-black text-slate-900 dark:text-slate-50 flex items-center gap-2">
                 <span>Study Assistant Setup</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] border border-slate-200 dark:border-[#31275E]">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-ink-600">
                   Disha PYQ
                 </span>
               </h3>
@@ -317,7 +317,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>
@@ -336,7 +336,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
           {/* Two-Way Mode Selector: Platform Default vs Personal Keys */}
           <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+            <label className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
               Select Engine Source
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -347,16 +347,16 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                 onClick={() => handleModeChange("platform_default")}
                 className={`p-4 rounded-2xl border text-left transition-ui relative cursor-pointer ${
                   aiMode === "platform_default"
-                    ? "bg-white dark:bg-[#1B1536] border-[#7045D8] dark:border-[#A78BFA] shadow-xs ring-2 ring-[#7045D8]/15 dark:ring-[#A78BFA]/20"
-                    : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                    ? "bg-white dark:bg-ink-800 border-disha-purple dark:border-disha-purple-light shadow-xs ring-2 ring-disha-purple/15 dark:ring-disha-purple-light/20"
+                    : "bg-white/70 dark:bg-ink-800/60 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
                     <ShieldCheck size={18} />
                   </div>
                   {aiMode === "platform_default" && (
-                    <span className="w-5 h-5 rounded-full bg-[#7045D8] dark:bg-[#7045D8] text-white flex items-center justify-center text-[11px]">
+                    <span className="w-5 h-5 rounded-full bg-disha-purple dark:bg-disha-purple text-white flex items-center justify-center text-[11px]">
                       <Check size={12} />
                     </span>
                   )}
@@ -367,7 +367,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                   Zero setup required. Powered by the high-speed shared key managed by Admin.
                 </p>
-                <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA]">
+                <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light">
                   Recommended for Aspirants
                 </span>
               </button>
@@ -378,16 +378,16 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                 onClick={() => handleModeChange("personal_keys")}
                 className={`p-4 rounded-2xl border text-left transition-ui relative cursor-pointer ${
                   aiMode === "personal_keys"
-                    ? "bg-white dark:bg-[#1B1536] border-[#7045D8] shadow-xs ring-2 ring-[#7045D8]/20"
-                    : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                    ? "bg-white dark:bg-ink-800 border-disha-purple shadow-xs ring-2 ring-disha-purple/20"
+                    : "bg-white/70 dark:bg-ink-800/60 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#7045D8]/15 text-[#7045D8] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center">
                     <Layers size={18} />
                   </div>
                   {aiMode === "personal_keys" && (
-                    <span className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center text-[11px]">
+                    <span className="w-5 h-5 rounded-full bg-disha-purple text-white flex items-center justify-center text-[11px]">
                       <Check size={12} />
                     </span>
                   )}
@@ -398,7 +398,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                   Upload multiple keys (Gemini, Groq, OpenAI). Stored strictly on your device.
                 </p>
-                <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#7045D8]/15 text-[#7045D8] font-mono tabular-nums">
+                <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-disha-purple/15 text-disha-purple font-mono tabular-nums">
                   {personalKeys.length} Personal Key{personalKeys.length === 1 ? "" : "s"}
                 </span>
               </button>
@@ -407,10 +407,10 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
           {/* Section A: Platform Default Details */}
           {aiMode === "platform_default" && (
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-2.5 animate-in fade-in">
+            <div className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2.5 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                  <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                   <span>Disha PYQ Status: Active</span>
                 </span>
                 <span className="text-[11px] font-extrabold text-[#15803D] dark:text-emerald-400 flex items-center gap-1.5">
@@ -421,8 +421,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 You are currently using the default study engine provided by Disha PYQ Admin. MCQ explanations, hints, and smart practice run seamlessly without needing any personal API key.
               </p>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-[#31275E] pt-2">
-                <Lock className="w-3 h-3 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-ink-600 pt-2">
+                <Lock className="w-3 h-3 text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span>Admin server keys are managed centrally and are never exposed to client browsers.</span>
               </div>
             </div>
@@ -450,7 +450,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                       setNewProvider("gemini");
                       setNewModel(PROVIDER_META.gemini.defaultModel);
                     }}
-                    className="px-3 py-1.5 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-ui active:scale-95 cursor-pointer"
+                    className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-ui active:scale-95 cursor-pointer"
                   >
                     <Plus size={14} />
                     <span>Add Key</span>
@@ -460,15 +460,15 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
               {/* Add Key Inline Form */}
               {showAddForm && (
-                <form onSubmit={handleAddKeySubmit} className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-3 animate-in fade-in">
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-200 dark:border-[#31275E]">
+                <form onSubmit={handleAddKeySubmit} className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3 animate-in fade-in">
+                  <div className="flex items-center justify-between pb-1 border-b border-slate-200 dark:border-ink-600">
                     <span className="text-xs font-black text-slate-900 dark:text-slate-50">
                       Add New Personal API Key
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="text-slate-600 dark:text-slate-300 hover:text-[#7045D8] text-xs font-bold cursor-pointer"
+                      className="text-slate-600 dark:text-slate-300 hover:text-disha-purple text-xs font-bold cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -492,8 +492,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                             }}
                             className={`p-2 rounded-xl border text-center transition-ui cursor-pointer ${
                               isSel 
-                                ? "bg-[#F8FAFC] dark:bg-[#130E26] border-[#7045D8] dark:border-[#A78BFA] text-[#7045D8] dark:text-[#A78BFA] shadow-xs font-black"
-                                : "bg-slate-100 dark:bg-[#241D48] border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                                ? "bg-[#F8FAFC] dark:bg-ink-900 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light shadow-xs font-black"
+                                : "bg-slate-100 dark:bg-ink-700 border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                             }`}
                           >
                             <Icon className="w-3.5 h-3.5 mx-auto mb-0.5" />
@@ -512,7 +512,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                       placeholder={`e.g. My Personal ${PROVIDER_META[newProvider].name}`}
                       value={newName}
                       onChange={e => setNewName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#7045D8]/20 dark:focus:ring-[#A78BFA]/20"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-disha-purple/20 dark:focus:ring-disha-purple-light/20"
                     />
                   </div>
 
@@ -526,7 +526,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                         href={PROVIDER_META[newProvider].docsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-[#7045D8] dark:text-[#A78BFA] font-bold hover:underline flex items-center gap-0.5"
+                        className="text-[11px] text-disha-purple dark:text-disha-purple-light font-bold hover:underline flex items-center gap-0.5"
                       >
                         <span>Get key</span>
                         <ExternalLink size={10} />
@@ -539,7 +539,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                         placeholder={PROVIDER_META[newProvider].keyPlaceholder}
                         value={newKey}
                         onChange={e => setNewKey(e.target.value)}
-                        className="w-full px-3 py-2 pr-9 rounded-xl bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-mono font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/20 dark:focus:ring-[#A78BFA]/20"
+                        className="w-full px-3 py-2 pr-9 rounded-xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-mono font-medium text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/20 dark:focus:ring-disha-purple-light/20"
                       />
                       <button
                         type="button"
@@ -557,7 +557,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                     <select
                       value={newModel}
                       onChange={e => setNewModel(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-900 dark:text-slate-50 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-slate-50 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       {(DEFAULT_PROVIDER_MODELS[newProvider] || []).map(m => (
                         <option key={m.id} value={m.id}>
@@ -569,7 +569,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
                   <button
                     type="submit"
-                    className="w-full min-h-[44px] py-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-full min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     Save &amp; Activate This Key
                   </button>
@@ -578,7 +578,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
               {/* Personal Keys Table / Cards */}
               {personalKeys.length === 0 ? (
-                <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#1B1536] border border-dashed border-slate-200 dark:border-[#31275E] space-y-2">
+                <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 space-y-2">
                   <Key className="w-8 h-8 mx-auto text-amber-500" />
                   <p className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     No personal keys added yet
@@ -589,7 +589,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAddForm(true)}
-                    className="px-4 py-1.5 bg-[#7045D8] dark:bg-[#7045D8] text-white rounded-xl text-xs font-black shadow-xs inline-flex items-center gap-1.5 mt-2 cursor-pointer"
+                    className="px-4 py-1.5 bg-disha-purple dark:bg-disha-purple text-white rounded-xl text-xs font-black shadow-xs inline-flex items-center gap-1.5 mt-2 cursor-pointer"
                   >
                     <Plus size={14} />
                     <span>Add Your First Key</span>
@@ -609,8 +609,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                         key={k.id}
                         className={`p-3.5 rounded-2xl border transition-ui ${
                           isActive
-                            ? "bg-white dark:bg-[#1B1536] border-[#7045D8] dark:border-[#A78BFA] shadow-xs"
-                            : "bg-white/70 dark:bg-[#1B1536]/60 border-slate-200 dark:border-[#31275E]"
+                            ? "bg-white dark:bg-ink-800 border-disha-purple dark:border-disha-purple-light shadow-xs"
+                            : "bg-white/70 dark:bg-ink-800/60 border-slate-200 dark:border-ink-600"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3">
@@ -625,10 +625,10 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                               name="activePersonalKey"
                               checked={isActive}
                               onChange={() => handleSetActiveKey(k.id)}
-                              className="w-4 h-4 text-[#7045D8] dark:text-[#A78BFA] focus:ring-[#7045D8] cursor-pointer"
+                              className="w-4 h-4 text-disha-purple dark:text-disha-purple-light focus:ring-disha-purple cursor-pointer"
                             />
-                            <div className="w-7 h-7 rounded-lg bg-[#F8FAFC] dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0">
-                              <Icon size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                            <div className="w-7 h-7 rounded-lg bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center shrink-0">
+                              <Icon size={14} className="text-disha-purple dark:text-disha-purple-light" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5">
@@ -636,7 +636,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                                   {k.name}
                                 </span>
                                 {isActive && (
-                                  <span className="text-[11px] font-black px-1.5 py-0.2 rounded bg-[#7045D8] dark:bg-[#7045D8] text-white uppercase">
+                                  <span className="text-[11px] font-black px-1.5 py-0.2 rounded bg-disha-purple dark:bg-disha-purple text-white uppercase">
                                     Active
                                   </span>
                                 )}
@@ -655,9 +655,9 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                               type="button"
                               disabled={isTesting}
                               onClick={() => handleTestKey(k)}
-                              className="px-2.5 py-1 bg-[#F8FAFC] dark:bg-[#130E26] hover:border-[#7045D8] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 rounded-lg text-[11px] font-bold flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
+                              className="px-2.5 py-1 bg-[#F8FAFC] dark:bg-ink-900 hover:border-disha-purple border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-lg text-[11px] font-bold flex items-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
                             >
-                              <Activity className={`w-3 h-3 ${isTesting ? "animate-spin text-[#7045D8]" : "text-[#15803D] dark:text-emerald-400"}`} />
+                              <Activity className={`w-3 h-3 ${isTesting ? "animate-spin text-disha-purple" : "text-[#15803D] dark:text-emerald-400"}`} />
                               <span>{isTesting ? "Testing..." : "Test"}</span>
                             </button>
 
@@ -734,15 +734,15 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <footer className="px-6 py-4 border-t border-slate-200 dark:border-[#31275E] flex items-center justify-between bg-white dark:bg-[#1B1536]">
+        <footer className="px-6 py-4 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800">
           <p className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
-            <Lock size={12} className="text-[#7045D8] dark:text-[#A78BFA]" />
+            <Lock size={12} className="text-disha-purple dark:text-disha-purple-light" />
             <span>Personal keys stay private on this device.</span>
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black active:scale-95 transition-ui cursor-pointer"
+            className="px-5 py-2 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black active:scale-95 transition-ui cursor-pointer"
           >
             Done
           </button>

@@ -167,7 +167,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="mt-3 text-sm font-semibold text-[#7045D8] dark:text-[#A78BFA] cursor-pointer"
+            className="mt-3 text-sm font-semibold text-disha-purple dark:text-disha-purple-light cursor-pointer"
           >
             Clear search
           </button>
@@ -197,7 +197,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                     <div key={pillar.id}>
                       <div
                         className={`flex items-center rounded-[20px] transition-colors ${
-                          isActive ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/16" : "hover:bg-slate-100 dark:hover:bg-[#1B1536]"
+                          isActive ? "bg-disha-purple/10 dark:bg-disha-purple/16" : "hover:bg-slate-100 dark:hover:bg-ink-800"
                         }`}
                       >
                         <button
@@ -205,13 +205,13 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                           onClick={() => handleSelect({ pillar: pillar.id }, mobileMode)}
                           title={compactMode ? pillar.title : undefined}
                           aria-current={isActive ? "page" : undefined}
-                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                             compactMode ? "justify-center h-11 px-0" : "px-3 min-h-[48px] py-2.5"
                           }`}
                         >
                           <Icon
                             className={`w-5 h-5 shrink-0 ${
-                              isActive ? "text-[#7045D8] dark:text-[#A78BFA]" : "text-slate-500 dark:text-slate-400"
+                              isActive ? "text-disha-purple dark:text-disha-purple-light" : "text-slate-500 dark:text-slate-400"
                             }`}
                             strokeWidth={1.8}
                           />
@@ -248,19 +248,19 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-white dark:bg-[#130E26] border-r border-slate-200 dark:border-[#31275E] transition-[width] duration-200 ease-out z-30 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-white dark:bg-ink-900 border-r border-slate-200 dark:border-ink-600 transition-[width] duration-200 ease-out z-30 ${
           isDesktopCollapsed ? "w-[76px]" : "w-[280px]"
         }`}
         aria-label="Admin Desktop Sidebar"
       >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-[#31275E] shrink-0">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-ink-600 shrink-0">
           {!isDesktopCollapsed ? (
             <div className="min-w-0">
               <p className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white truncate">Disha Admin</p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate capitalize">{roleLabel}</p>
             </div>
           ) : (
-            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1B1536] text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm mx-auto">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-800 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm mx-auto">
               D
             </div>
           )}
@@ -269,7 +269,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
             <button
               type="button"
               onClick={onToggleDesktopCollapse}
-              className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-800 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               title="Collapse Menu"
               aria-label="Collapse Menu"
             >
@@ -283,7 +283,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
             <button
               type="button"
               onClick={onToggleDesktopCollapse}
-              className="w-full h-10 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1B1536] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-full h-10 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-800 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               title="Expand Menu"
               aria-label="Expand Menu"
             >
@@ -302,7 +302,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search menu..."
                 aria-label="Filter admin menu sections"
-                className="w-full h-10 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/25 focus:border-[#7045D8]"
+                className="w-full h-10 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
               />
               {isSearching && (
                 <button
@@ -322,7 +322,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
           {renderNav(isDesktopCollapsed, false)}
         </nav>
 
-        <div className="p-3 border-t border-slate-200 dark:border-[#31275E] space-y-1 shrink-0">
+        <div className="p-3 border-t border-slate-200 dark:border-ink-600 space-y-1 shrink-0">
           {isDesktopCollapsed ? (
             <div className="flex justify-center pb-1">
               <AdminThemeToggle mode={navThemeMode} onCycle={onToggleTheme} variant="icon" />
@@ -341,7 +341,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
               type="button"
               onClick={onExitAdmin}
               title="Return to Student App"
-              className={`w-full flex items-center gap-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1536] hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`w-full flex items-center gap-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800 hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 isDesktopCollapsed ? "justify-center px-0" : "px-3"
               }`}
             >
@@ -353,7 +353,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
             type="button"
             onClick={onSignOut}
             title="Sign Out"
-            className={`w-full flex items-center gap-3 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-sm font-medium transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+            className={`w-full flex items-center gap-3 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-sm font-medium transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
               isDesktopCollapsed ? "justify-center px-0" : "px-3"
             }`}
           >
@@ -384,12 +384,12 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 320 }}
-              className="relative w-[86vw] max-w-[340px] h-full bg-white dark:bg-[#130E26] border-r border-slate-200 dark:border-[#31275E] shadow-xl flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+              className="relative w-[86vw] max-w-[340px] h-full bg-white dark:bg-ink-900 border-r border-slate-200 dark:border-ink-600 shadow-xl flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
             >
-              <div className="px-4 pt-4 pb-3 border-b border-slate-200 dark:border-[#31275E] shrink-0">
+              <div className="px-4 pt-4 pb-3 border-b border-slate-200 dark:border-ink-600 shrink-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-[#7045D8] text-white flex items-center justify-center font-semibold text-base shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center font-semibold text-base shrink-0">
                       {adminInitial}
                     </div>
                     <div className="min-w-0">
@@ -400,7 +400,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                   <button
                     type="button"
                     onClick={onCloseMobile}
-                    className="w-10 h-10 -mr-1 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1B1536] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-10 h-10 -mr-1 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     aria-label="Close navigation menu"
                   >
                     <X className="w-5 h-5" />
@@ -418,7 +418,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search menu..."
                     aria-label="Jump to any admin section"
-                    className="w-full h-11 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7045D8]/25 focus:border-[#7045D8]"
+                    className="w-full h-11 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
                   />
                   {isSearching && (
                     <button
@@ -437,7 +437,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 {renderNav(false, true)}
               </nav>
 
-              <div className="p-3 border-t border-slate-200 dark:border-[#31275E] space-y-2 shrink-0 bg-white dark:bg-[#130E26]">
+              <div className="p-3 border-t border-slate-200 dark:border-ink-600 space-y-2 shrink-0 bg-white dark:bg-ink-900">
                 <AdminThemeToggle
                   mode={navThemeMode}
                   onCycle={onToggleTheme}
@@ -451,7 +451,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                       onCloseMobile();
                       onExitAdmin();
                     }}
-                    className="w-full flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-[#1B1536] text-slate-800 dark:text-slate-100 text-sm font-medium cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                    className="w-full flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-ink-800 text-slate-800 dark:text-slate-100 text-sm font-medium cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <Home className="w-4 h-4" />
                     <span>Student App</span>
@@ -463,7 +463,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                     onCloseMobile();
                     onSignOut();
                   }}
-                  className="w-full flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl text-rose-600 dark:text-rose-400 text-sm font-medium hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="w-full flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl text-rose-600 dark:text-rose-400 text-sm font-medium hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>

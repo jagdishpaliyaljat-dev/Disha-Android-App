@@ -91,7 +91,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
             <div
               className={`absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl pointer-events-none ${
-                isHardLock ? 'bg-amber-500/20' : 'bg-[#7045D8]/30'
+                isHardLock ? 'bg-amber-500/20' : 'bg-disha-purple/30'
               }`}
             />
             <div className="absolute -bottom-24 -right-12 w-48 h-48 rounded-full bg-fuchsia-600/15 blur-3xl pointer-events-none" />
@@ -115,7 +115,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] border ${
                     isHardLock
                       ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                      : 'bg-[#7045D8]/20 text-purple-200 border-[#7045D8]/40'
+                      : 'bg-disha-purple/20 text-purple-200 border-disha-purple/40'
                   }`}
                 >
                   <span
@@ -128,7 +128,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               </div>
 
               {/* Hero Squircle Emblem */}
-              <div className="relative mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8B5CF6] via-[#7045D8] to-amber-400 p-[1.5px] shadow-lg shadow-[#7045D8]/30">
+              <div className="relative mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8B5CF6] via-disha-purple to-amber-400 p-[1.5px] shadow-lg shadow-disha-purple/30">
                 <div className="w-full h-full rounded-[14.5px] bg-[#161026] flex items-center justify-center">
                   {isHardLock ? (
                     <ShieldAlert className="w-8 h-8 text-amber-400" />
@@ -192,7 +192,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   className={`w-full py-3.5 px-5 rounded-[14px] font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition-[background-color,filter,transform] cursor-pointer shadow-lg ${
                     isHardLock
                       ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-amber-500/25'
-                      : 'bg-gradient-to-r from-[#8B5CF6] via-[#7045D8] to-[#5B32BF] hover:from-[#9D74F7] hover:to-[#6D41D8] text-white shadow-[#7045D8]/35'
+                      : 'bg-gradient-to-r from-[#8B5CF6] via-disha-purple to-disha-purple-deep hover:from-[#9D74F7] hover:to-[#6D41D8] text-white shadow-disha-purple/35'
                   }`}
                 >
                   <Download className="w-4 h-4 stroke-[2.5]" />

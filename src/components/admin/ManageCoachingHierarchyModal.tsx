@@ -317,7 +317,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
         className={`h-8 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
           isActive
             ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-            : "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400"
+            : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400"
         }`}
       >
         {isActive ? "Live" : "Paused"}
@@ -326,7 +326,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
         type="button"
         onClick={onEdit}
         aria-label="Edit item"
-        className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-600 dark:text-slate-300 hover:text-[#7045D8] flex items-center justify-center cursor-pointer transition-colors"
+        className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer transition-colors"
       >
         <Edit2 className="w-3.5 h-3.5" />
       </button>
@@ -348,12 +348,12 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 16 }}
         transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="admin-shadow-pop bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border admin-border rounded-t-3xl sm:rounded-3xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
+        className="admin-shadow-pop bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border admin-border rounded-t-3xl sm:rounded-3xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
       >
         {/* Minimal Header */}
         <div className="px-4 py-3.5 sm:px-5 sm:py-4 admin-subtle border-b admin-border flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <Building2 className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
@@ -371,15 +371,15 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
               type="button"
               onClick={loadData}
               aria-label="Refresh hierarchy"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple flex items-center justify-center cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#7045D8]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-disha-purple" : ""}`} />
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -416,7 +416,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
         {/* Segmented Step Bar + Search */}
         <div className="px-4 pt-3 space-y-2.5 shrink-0">
-          <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
             {[
               { id: "coaching", label: "Coachings", icon: Building2, count: coachings.length },
               { id: "exam", label: "Exams", icon: BookOpen, count: exams.length },
@@ -434,8 +434,8 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                   }}
                   className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer ${
                     isActive
-                      ? "bg-[#7045D8] text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#241D48]"
+                      ? "bg-disha-purple text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -454,7 +454,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${activeTab === "coaching" ? "institutes" : activeTab === "exam" ? "exams" : "test series"}...`}
-              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
             />
           </div>
         </div>
@@ -466,7 +466,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveCoaching}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -493,20 +493,20 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     value={coachingName}
                     onChange={(e) => setCoachingName(e.target.value)}
                     required
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                   <input
                     type="text"
                     placeholder="Tagline / description (optional)"
                     value={coachingDesc}
                     onChange={(e) => setCoachingDesc(e.target.value)}
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{editingCoachingId ? "Update Coaching" : "Add Coaching"}</span>
@@ -516,14 +516,14 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredCoachings.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-400">
                     No coaching institutes found.
                   </div>
                 ) : (
                   filteredCoachings.map((c) => (
                     <div
                       key={c.id}
-                      className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                      className="p-3.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                     >
                       <div className="min-w-0">
                         <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
@@ -554,7 +554,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveExam}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -583,7 +583,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     value={selectedCoachingId}
                     onChange={(e) => setSelectedCoachingId(e.target.value)}
                     required
-                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   >
                     <option value="">-- Choose Coaching Institute --</option>
                     {coachings.map((c) => (
@@ -601,21 +601,21 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
                     required
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                   <input
                     type="text"
                     placeholder="Description (optional)"
                     value={examDesc}
                     onChange={(e) => setExamDesc(e.target.value)}
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                 </div>
 
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{editingExamId ? "Update Exam" : "Add Exam"}</span>
@@ -625,7 +625,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredExams.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-400">
                     No exams found for this selection.
                   </div>
                 ) : (
@@ -634,14 +634,14 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     return (
                       <div
                         key={eItem.id}
-                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        className="p-3.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                               {eItem.examName}
                             </h4>
-                            <span className="text-[10px] font-bold text-[#7045D8] dark:text-[#A78BFA] bg-[#7045D8]/10 px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 px-2 py-0.5 rounded-full">
                               {parentCoaching?.name || eItem.coachingId}
                             </span>
                           </div>
@@ -671,7 +671,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
             <div className="space-y-4">
               <form
                 onSubmit={handleSaveSeries}
-                className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-3"
+                className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black text-slate-900 dark:text-white">
@@ -702,7 +702,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                       value={selectedCoachingId}
                       onChange={(e) => setSelectedCoachingId(e.target.value)}
                       required
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       <option value="">-- Choose Coaching --</option>
                       {coachings.map((c) => (
@@ -721,7 +721,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                       value={selectedExamId}
                       onChange={(e) => setSelectedExamId(e.target.value)}
                       required
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       <option value="">-- Choose Exam --</option>
                       {exams
@@ -742,14 +742,14 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     value={seriesName}
                     onChange={(e) => setSeriesName(e.target.value)}
                     required
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                   <input
                     type="text"
                     placeholder="Badge / tag (e.g. Bestseller)"
                     value={seriesBadge}
                     onChange={(e) => setSeriesBadge(e.target.value)}
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                   />
                 </div>
 
@@ -758,13 +758,13 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                   placeholder="Series description (optional)"
                   value={seriesDesc}
                   onChange={(e) => setSeriesDesc(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                  className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                 />
 
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="h-9 px-4 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{editingSeriesId ? "Update Series" : "Create Test Series"}</span>
@@ -774,7 +774,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
 
               <div className="space-y-2">
                 {filteredSeries.length === 0 ? (
-                  <div className="py-10 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-dashed border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-400">
+                  <div className="py-10 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-400">
                     No test series found for this selection.
                   </div>
                 ) : (
@@ -784,7 +784,7 @@ export const ManageCoachingHierarchyModal: React.FC<ManageCoachingHierarchyModal
                     return (
                       <div
                         key={sItem.id}
-                        className="p-3.5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        className="p-3.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">

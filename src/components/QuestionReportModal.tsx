@@ -142,7 +142,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto flex flex-col max-h-[92vh]"
+          className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto flex flex-col max-h-[92vh]"
         >
           {/* Header */}
           <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500/10 via-rose-500/5 to-transparent shrink-0">
@@ -205,7 +205,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 {/* Question Preview Box */}
                 <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-[20px] p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/15 dark:text-[#A78BFA]">
+                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
                       QID: {question.id.slice(0, 8)}
                     </span>
                     {(question.exam || question.year) && (

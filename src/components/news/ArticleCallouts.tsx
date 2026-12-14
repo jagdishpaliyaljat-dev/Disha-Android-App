@@ -27,20 +27,20 @@ export const CALLOUT_CONFIGS: Record<CalloutVariant, CalloutStyleConfig> = {
   warning: {
     variant: "warning",
     containerClass:
-      "bg-[#7045D8]/10 dark:bg-[#7045D8]/15 border border-[#7045D8]/30 dark:border-[#A78BFA]/35 text-slate-900 dark:text-slate-50",
-    badgeClass: "text-[#D4620E] dark:text-[#A78BFA]",
-    iconClass: "text-[#7045D8] dark:text-[#A78BFA]",
-    icon: <Lightbulb className="w-5 h-5 text-[#7045D8] shrink-0 mt-0.5" />,
+      "bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/30 dark:border-disha-purple-light/35 text-slate-900 dark:text-slate-50",
+    badgeClass: "text-[#D4620E] dark:text-disha-purple-light",
+    iconClass: "text-disha-purple dark:text-disha-purple-light",
+    icon: <Lightbulb className="w-5 h-5 text-disha-purple shrink-0 mt-0.5" />,
     defaultTitle: "EXAM TIP",
     hindiTitle: "Exam Tip",
   },
   info: {
     variant: "info",
     containerClass:
-      "bg-[#7045D8]/[0.06] dark:bg-[#7045D8]/20 border border-[#7045D8]/25 dark:border-[#A78BFA]/30 text-slate-900 dark:text-slate-50",
-    badgeClass: "text-[#7045D8] dark:text-[#A78BFA]",
-    iconClass: "text-[#7045D8] dark:text-[#A78BFA]",
-    icon: <Info className="w-5 h-5 text-[#7045D8] dark:text-[#A78BFA] shrink-0 mt-0.5" />,
+      "bg-disha-purple/[0.06] dark:bg-disha-purple/20 border border-disha-purple/25 dark:border-disha-purple-light/30 text-slate-900 dark:text-slate-50",
+    badgeClass: "text-disha-purple dark:text-disha-purple-light",
+    iconClass: "text-disha-purple dark:text-disha-purple-light",
+    icon: <Info className="w-5 h-5 text-disha-purple dark:text-disha-purple-light shrink-0 mt-0.5" />,
     defaultTitle: "IMPORTANT NOTE",
     hindiTitle: "Important Note",
   },

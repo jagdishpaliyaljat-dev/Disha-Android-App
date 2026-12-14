@@ -52,7 +52,7 @@ export class RouteErrorBoundary extends React.Component<
           aria-live="assertive"
           className="min-h-[60vh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto"
         >
-          <div className="w-16 h-16 rounded-2xl bg-[#A78BFA]/15 border border-[#A78BFA]/30 text-amber-500 flex items-center justify-center mb-5 shadow-lg shadow-[#A78BFA]/5">
+          <div className="w-16 h-16 rounded-2xl bg-disha-purple-light/15 border border-disha-purple-light/30 text-amber-500 flex items-center justify-center mb-5 shadow-lg shadow-disha-purple-light/5">
             <AlertTriangle className="w-8 h-8 stroke-[2]" />
           </div>
 
@@ -67,7 +67,7 @@ export class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] hover:brightness-105 text-white font-black text-xs uppercase tracking-wider shadow-[0_4px_14px_rgba(244,123,32,0.35)] border border-[#A78BFA]/40 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-black text-xs uppercase tracking-wider shadow-[0_4px_14px_rgba(244,123,32,0.35)] border border-disha-purple-light/40 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Retry</span>
@@ -76,7 +76,7 @@ export class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleGoHome}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] border border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-50 font-bold text-xs uppercase tracking-wider active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 font-bold text-xs uppercase tracking-wider active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
             >
               <Home className="w-4 h-4" />
               <span>Home</span>

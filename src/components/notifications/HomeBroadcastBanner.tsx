@@ -109,7 +109,7 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
       className={`relative w-full rounded-xl px-3 py-2.5 transition-ui cursor-pointer shadow-sm overflow-hidden ${
         isUrgent
           ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/10 to-amber-500/10 border border-rose-500/30 dark:border-rose-500/20'
-          : 'bg-gradient-to-r from-[#7045D8]/15 via-purple-500/10 to-indigo-500/10 border border-[#7045D8]/30 dark:border-[#7045D8]/20'
+          : 'bg-gradient-to-r from-disha-purple/15 via-purple-500/10 to-indigo-500/10 border border-disha-purple/30 dark:border-disha-purple/20'
       }`}
     >
       <div className="flex items-start gap-2">
@@ -117,7 +117,7 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
           className={`p-1.5 rounded-lg shrink-0 mt-0.5 ${
             isUrgent
               ? 'bg-rose-500 text-white shadow-xs shadow-rose-500/20'
-              : 'bg-[#7045D8] text-white shadow-xs shadow-[#7045D8]/20'
+              : 'bg-disha-purple text-white shadow-xs shadow-disha-purple/20'
           }`}
         >
           {isUrgent ? <AlertCircle className="w-3.5 h-3.5" /> : <Megaphone className="w-3.5 h-3.5" />}
@@ -129,7 +129,7 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
               className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0 rounded-full leading-snug ${
                 isUrgent
                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
-                  : 'bg-[#7045D8]/10 text-[#7045D8] dark:bg-[#7045D8]/20 dark:text-[#A78BFA]'
+                  : 'bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light'
               }`}
             >
               {isUrgent ? 'ज़रूरी सूचना • Urgent' : 'घोषणा • Broadcast'}

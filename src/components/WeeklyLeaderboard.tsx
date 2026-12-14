@@ -109,7 +109,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   const access = canAccess("leaderboard", userProfile);
   if (!access.allowed) {
     return (
-      <div className={`bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] rounded-3xl p-6 text-center space-y-3 ${className}`}>
+      <div className={`bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-3xl p-6 text-center space-y-3 ${className}`}>
         <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
           <Lock size={20} />
         </div>
@@ -135,8 +135,8 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
     <div className={`space-y-4 ${className}`}>
       {/* Minimal Meta Bar */}
       <div className="flex items-center justify-between px-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-          <Calendar size={12} className="text-[#7045D8] dark:text-[#A78BFA]" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+          <Calendar size={12} className="text-disha-purple dark:text-disha-purple-light" />
           <span>Week: {currentWeekId}</span>
         </div>
         <button
@@ -145,7 +145,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("light");
             fetchLeaderboard();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1536] border border-slate-200/80 dark:border-[#31275E] text-[11px] font-semibold text-[#7045D8] dark:text-[#A78BFA] hover:bg-slate-50 dark:hover:bg-[#241D48] active:scale-95 transition-ui cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>
@@ -154,7 +154,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
       {/* User's Current Standing */}
       {userRank && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white shadow-md shadow-[#7045D8]/15 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex flex-col items-center justify-center shrink-0">
               <span className="text-[10px] font-semibold uppercase opacity-80 leading-none">Rank</span>
@@ -181,8 +181,8 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
           size="sm"
         />
       ) : entries.length === 0 ? (
-        <div className="py-12 px-6 text-center bg-white dark:bg-[#1B1536] rounded-3xl border border-slate-200/80 dark:border-[#31275E]">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#241D48] text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
+        <div className="py-12 px-6 text-center bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/80 dark:border-ink-600">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
             <Trophy size={22} />
           </div>
           <p className="text-sm font-bold text-slate-800 dark:text-slate-100">No rankings yet this week</p>
@@ -204,8 +204,8 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                 key={entry.userId}
                 className={`px-3.5 py-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
                   isUser
-                    ? "bg-[#7045D8]/8 dark:bg-[#7045D8]/20 border-[#7045D8]/60"
-                    : "bg-white dark:bg-[#1B1536] border-slate-200/80 dark:border-[#31275E]"
+                    ? "bg-disha-purple/8 dark:bg-disha-purple/20 border-disha-purple/60"
+                    : "bg-white dark:bg-ink-800 border-slate-200/80 dark:border-ink-600"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -221,7 +221,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                     )}
                   </div>
 
-                  <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-[#31275E]">
+                  <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-ink-600">
                     <UserAvatar
                       name={entry.userName}
                       photoURL={entry.userPhoto}
@@ -233,7 +233,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`text-xs font-bold truncate ${
-                          isUser ? "text-[#7045D8] dark:text-[#A78BFA]" : "text-slate-900 dark:text-white"
+                          isUser ? "text-disha-purple dark:text-disha-purple-light" : "text-slate-900 dark:text-white"
                         }`}
                       >
                         {entry.userName}
@@ -255,7 +255,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                       entry.averageAccuracy >= 80
                         ? "text-emerald-600 dark:text-emerald-400"
                         : entry.averageAccuracy >= 60
-                          ? "text-[#7045D8] dark:text-[#A78BFA]"
+                          ? "text-disha-purple dark:text-disha-purple-light"
                           : "text-amber-600 dark:text-amber-400"
                     }`}
                   >

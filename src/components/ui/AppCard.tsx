@@ -24,15 +24,15 @@ export const AppCard: React.FC<AppCardProps> = ({
 }) => {
   const variantClasses = {
     default:
-      "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs",
+      "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs",
     elevated:
-      "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-md shadow-slate-900/5 dark:shadow-black/25",
+      "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-md shadow-slate-900/5 dark:shadow-black/25",
     subtle:
-      "bg-slate-100/80 dark:bg-[#241D48]/70 border border-slate-200/80 dark:border-[#31275E]/80",
+      "bg-slate-100/80 dark:bg-ink-700/70 border border-slate-200/80 dark:border-ink-600/80",
     interactive:
-      "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/60 dark:hover:border-[#A78BFA]/60 shadow-xs hover:shadow-md transition-ui active:scale-[0.99] cursor-pointer",
+      "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 shadow-xs hover:shadow-md transition-ui active:scale-[0.99] cursor-pointer",
     heritage:
-      "bg-gradient-to-br from-[#7045D8] via-[#5B32BF] to-[#130E26] text-white border border-[#A78BFA]/40 shadow-lg shadow-[#7045D8]/20",
+      "bg-gradient-to-br from-disha-purple via-disha-purple-deep to-ink-900 text-white border border-disha-purple-light/40 shadow-lg shadow-disha-purple/20",
   }[variant];
 
   const hasHeader = Boolean(header || title || Icon || headerAction);
@@ -55,16 +55,16 @@ export const AppCard: React.FC<AppCardProps> = ({
     <div
       {...props}
       {...interactiveProps}
-      className={`rounded-2xl sm:rounded-3xl overflow-hidden ${variantClasses} ${variant === "interactive" ? "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] dark:focus-visible:ring-[#A78BFA]" : ""} ${className}`}
+      className={`rounded-2xl sm:rounded-3xl overflow-hidden ${variantClasses} ${variant === "interactive" ? "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light" : ""} ${className}`}
     >
       {hasHeader && (
-        <div className={`px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b ${variant === "heritage" ? "border-white/25" : "border-slate-200/80 dark:border-[#31275E]"}`}>
+        <div className={`px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b ${variant === "heritage" ? "border-white/25" : "border-slate-200/80 dark:border-ink-600"}`}>
           {header ? (
             header
           ) : (
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {Icon && (
-                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${variant === "heritage" ? "bg-white/15 text-white" : "bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA]"}`}>
+                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${variant === "heritage" ? "bg-white/15 text-white" : "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light"}`}>
                   <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
               )}
@@ -113,8 +113,8 @@ export const AppStatCard: React.FC<AppStatCardProps> = ({
 }) => {
   const accentStyles = {
     brand: {
-      iconBg: "bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA]",
-      borderHover: "hover:border-[#7045D8]/50",
+      iconBg: "bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light",
+      borderHover: "hover:border-disha-purple/50",
     },
     saffron: {
       iconBg: "bg-amber-500/12 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400",
@@ -149,8 +149,8 @@ export const AppStatCard: React.FC<AppStatCardProps> = ({
       }
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className={`p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between transition-ui ${
-        onClick ? `cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${accentStyles.borderHover}` : ""
+      className={`p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between transition-ui ${
+        onClick ? `cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${accentStyles.borderHover}` : ""
       } ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
@@ -170,7 +170,7 @@ export const AppStatCard: React.FC<AppStatCardProps> = ({
             {value}
           </span>
           {badge && (
-            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#7045D8]/10 dark:bg-[#A78BFA]/15 text-[#7045D8] dark:text-[#A78BFA]">
+            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light">
               {badge}
             </span>
           )}

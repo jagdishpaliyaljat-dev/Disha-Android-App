@@ -133,7 +133,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
   return (
     <div className="space-y-4">
       {/* Top Toolbar */}
-      <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
@@ -141,12 +141,12 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadTickets()}
             placeholder="Search ticket # or email..."
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
           />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
           >
             <option value="all">All Status</option>
             <option value="open">Open</option>
@@ -158,7 +158,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
           >
             <option value="all">All Priority</option>
             <option value="urgent">Urgent</option>
@@ -169,7 +169,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
           <button
             type="button"
             onClick={loadTickets}
-            className="p-2 rounded-xl border border-slate-200 dark:border-[#31275E] cursor-pointer"
+            className="p-2 rounded-xl border border-slate-200 dark:border-ink-600 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -179,7 +179,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
           <button
             type="button"
             onClick={() => setShowCreate((s) => !s)}
-            className="px-3.5 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> New Support Ticket
           </button>
@@ -190,21 +190,21 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
       {showCreate && canManage && (
         <form
           onSubmit={handleCreate}
-          className="bg-white dark:bg-[#1B1536] border border-[#7045D8]/40 rounded-[20px] p-5 space-y-3"
+          className="bg-white dark:bg-ink-800 border border-disha-purple/40 rounded-[20px] p-5 space-y-3"
         >
-          <h4 className="text-xs font-black uppercase text-[#7045D8]">Create Student Support Ticket</h4>
+          <h4 className="text-xs font-black uppercase text-disha-purple">Create Student Support Ticket</h4>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="Student email (optional)"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
             />
             <select
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value as any)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
             >
               <option value="general">General</option>
               <option value="payment">Payment / VIP</option>
@@ -216,7 +216,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
             <select
               value={newPriority}
               onChange={(e) => setNewPriority(e.target.value as any)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
             >
               <option value="low">Low Priority</option>
               <option value="medium">Medium Priority</option>
@@ -230,7 +230,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
             value={newSubject}
             onChange={(e) => setNewSubject(e.target.value)}
             placeholder="Ticket subject..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold"
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
           />
           <textarea
             rows={2}
@@ -238,13 +238,13 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
             placeholder="Issue details..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
           />
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setShowCreate(false)} className="px-3 py-1.5 text-xs font-bold text-slate-500 cursor-pointer">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-bold cursor-pointer">
+            <button type="submit" className="px-4 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer">
               Create Ticket
             </button>
           </div>
@@ -254,9 +254,9 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
       {/* Split Ticket Queue & Conversation Thread */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Queue */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 space-y-2 max-h-[580px] overflow-y-auto">
-          <h4 className="text-xs font-black uppercase text-slate-500 pb-2 border-b border-slate-100 dark:border-[#31275E] flex items-center gap-1.5">
-            <LifeBuoy className="w-3.5 h-3.5 text-[#7045D8]" /> Ticket Queue ({tickets.length})
+        <div className="lg:col-span-5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-2 max-h-[580px] overflow-y-auto">
+          <h4 className="text-xs font-black uppercase text-slate-500 pb-2 border-b border-slate-100 dark:border-ink-600 flex items-center gap-1.5">
+            <LifeBuoy className="w-3.5 h-3.5 text-disha-purple" /> Ticket Queue ({tickets.length})
           </h4>
           {tickets.length === 0 ? (
             <p className="text-xs text-slate-400 py-10 text-center">No support tickets found.</p>
@@ -270,12 +270,12 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                   onClick={() => setSelected(t)}
                   className={`w-full text-left p-3 rounded-xl border transition-ui space-y-1 cursor-pointer ${
                     selected?.id === t.id
-                      ? 'bg-[#7045D8]/10 border-[#7045D8]'
-                      : 'bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E]'
+                      ? 'bg-disha-purple/10 border-disha-purple'
+                      : 'bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-black">
-                    <span className="font-mono text-[#7045D8]">{t.ticketNumber}</span>
+                    <span className="font-mono text-disha-purple">{t.ticketNumber}</span>
                     <span className={`uppercase ${
                       t.priority === 'urgent' ? 'text-rose-600' : t.priority === 'high' ? 'text-amber-600' : 'text-slate-500'
                     }`}>
@@ -293,7 +293,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
         </div>
 
         {/* Conversation Detail */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-5 flex flex-col justify-between min-h-[460px]">
+        <div className="lg:col-span-7 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 flex flex-col justify-between min-h-[460px]">
           {!selected ? (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-400 text-xs">
               <MessageSquare className="w-8 h-8 mb-2 opacity-40" />
@@ -302,9 +302,9 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
           ) : (
             <>
               <div className="space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-[#31275E] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-ink-600 pb-3">
                   <div>
-                    <span className="text-[10px] font-mono font-bold text-[#7045D8]">{selected.ticketNumber}</span>
+                    <span className="text-[10px] font-mono font-bold text-disha-purple">{selected.ticketNumber}</span>
                     <h4 className="text-sm font-black text-slate-900 dark:text-white">{selected.subject}</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">{selected.description}</p>
                   </div>
@@ -313,7 +313,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                       <select
                         value={selected.status}
                         onChange={(e) => handleMetaUpdate({ status: e.target.value as any })}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-[11px] font-bold"
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-[11px] font-bold"
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In Progress</option>
@@ -324,7 +324,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                       <select
                         value={selected.priority}
                         onChange={(e) => handleMetaUpdate({ priority: e.target.value as any })}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-[11px] font-bold"
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-[11px] font-bold"
                       >
                         <option value="low">Low</option>
                         <option value="medium">Medium</option>
@@ -349,7 +349,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                         }
                       }}
                       placeholder="staff@dishapyq.in"
-                      className="px-2 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-[11px]"
+                      className="px-2 py-1 rounded-lg border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-[11px]"
                     />
                   </div>
                   <div className="flex items-center gap-1">
@@ -374,8 +374,8 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                           m.isInternalNote
                             ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/40'
                             : m.senderType === 'staff'
-                              ? 'bg-[#7045D8]/10 border-[#7045D8]/25'
-                              : 'bg-slate-50 dark:bg-[#130E26] border-slate-200 dark:border-[#31275E]'
+                              ? 'bg-disha-purple/10 border-disha-purple/25'
+                              : 'bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600'
                         }`}
                       >
                         <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-1">
@@ -394,7 +394,7 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
 
               {/* Reply Input */}
               {canManage && (
-                <div className="pt-4 border-t border-slate-100 dark:border-[#31275E] space-y-2.5 mt-4">
+                <div className="pt-4 border-t border-slate-100 dark:border-ink-600 space-y-2.5 mt-4">
                   <div className="flex items-center justify-between">
                     <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
                       <input
@@ -413,14 +413,14 @@ export const SupportDeskTab: React.FC<Props> = ({ role }) => {
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={isInternalNote ? 'Write internal staff note...' : 'Reply to student via In-App Inbox...'}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       disabled={sending}
                       onClick={() => handleReply()}
-                      className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-[#7045D8] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-disha-purple text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" /> {isInternalNote ? 'Save Note' : 'Send Reply'}
                     </button>

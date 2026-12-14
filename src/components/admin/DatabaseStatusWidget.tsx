@@ -135,16 +135,16 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
   }, [fetchCounts, refreshTrigger]);
 
   const stats = [
-    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
-    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-[#7045D8] dark:text-[#A78BFA]", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
+    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
+    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
     { label: "Topics", value: counts.topics, icon: Target, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/50" },
     { label: "All MCQs", value: counts.mcqs, icon: HelpCircle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/50" },
     { label: "PYQs", value: counts.pyqs, icon: FileText, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/50", colSpan: "col-span-2 sm:col-span-1" },
   ];
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-slate-200/80 dark:border-stone-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-stone-800 pb-3">
+    <div className="bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-3">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-emerald-500" />
           <h3 className="text-xs font-semibold tracking-wider text-slate-400">Database Inventory Counts</h3>
@@ -194,7 +194,7 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
           return (
             <div
               key={stat.label}
-              className={`min-w-0 p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-stone-800 bg-slate-50/50 dark:bg-stone-900/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
+              className={`min-w-0 p-3.5 sm:p-4 rounded-[20px] border border-slate-100 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-800/50 group hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors ${
                 stat.colSpan || ""
               }`}
             >

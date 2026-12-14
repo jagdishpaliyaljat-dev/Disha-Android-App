@@ -32,9 +32,9 @@ import { triggerHaptic } from "../../utils/audioFeedback";
  */
 
 const inputCls =
-  "w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] text-xs font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400";
+  "w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400";
 const labelCls = "block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1";
-const cardCls = "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-4 shadow-xs";
+const cardCls = "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 shadow-xs";
 
 function PublishedBadge({ published }: { published: boolean }) {
   return published ? (
@@ -66,8 +66,8 @@ const EntityRow: React.FC<RowProps> = ({ title, subtitle, published, selected, c
   <div
     className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-colors ${
       selected
-        ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8]/50"
-        : "bg-white dark:bg-[#1B1536] border-slate-200 dark:border-[#31275E]"
+        ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/50"
+        : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600"
     }`}
   >
     <button type="button" onClick={onSelect} className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer">
@@ -322,7 +322,7 @@ export const AdminCurrentAffairsSection: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <BookOpen size={16} className="text-[#7045D8]" /> Current Affairs Content
+          <BookOpen size={16} className="text-disha-purple" /> Current Affairs Content
         </h3>
         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
           {chapters.length} chapters · {selectedChapter ? `${topics.length} topics` : ""}
@@ -362,12 +362,12 @@ export const AdminCurrentAffairsSection: React.FC = () => {
             </label>
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
               Order
-              <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] bg-transparent" value={chapterForm.display_order} onChange={(e) => setChapterForm({ ...chapterForm, display_order: Number(e.target.value) || 0 })} />
+              <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-ink-600 bg-transparent" value={chapterForm.display_order} onChange={(e) => setChapterForm({ ...chapterForm, display_order: Number(e.target.value) || 0 })} />
             </label>
           </div>
         </div>
         <div className="flex gap-2 mt-3">
-          <button type="button" disabled={saving} onClick={saveChapter} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-black disabled:opacity-50 cursor-pointer">
+          <button type="button" disabled={saving} onClick={saveChapter} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-disha-purple text-white text-xs font-black disabled:opacity-50 cursor-pointer">
             <Plus size={14} /> {editingChapterId ? "Update chapter" : "Add chapter"}
           </button>
           {editingChapterId ? (
@@ -409,12 +409,12 @@ export const AdminCurrentAffairsSection: React.FC = () => {
               </label>
               <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
                 Order
-                <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] bg-transparent" value={topicForm.display_order} onChange={(e) => setTopicForm({ ...topicForm, display_order: Number(e.target.value) || 0 })} />
+                <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-ink-600 bg-transparent" value={topicForm.display_order} onChange={(e) => setTopicForm({ ...topicForm, display_order: Number(e.target.value) || 0 })} />
               </label>
             </div>
           </div>
           <div className="flex gap-2 mt-3">
-            <button type="button" disabled={saving} onClick={saveTopic} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-black disabled:opacity-50 cursor-pointer">
+            <button type="button" disabled={saving} onClick={saveTopic} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-disha-purple text-white text-xs font-black disabled:opacity-50 cursor-pointer">
               <Plus size={14} /> {editingTopicId ? "Update topic" : "Add topic"}
             </button>
             {editingTopicId ? (
@@ -459,12 +459,12 @@ export const AdminCurrentAffairsSection: React.FC = () => {
               </label>
               <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
                 Order
-                <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-[#31275E] bg-transparent" value={subTopicForm.display_order} onChange={(e) => setSubTopicForm({ ...subTopicForm, display_order: Number(e.target.value) || 0 })} />
+                <input type="number" className="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-ink-600 bg-transparent" value={subTopicForm.display_order} onChange={(e) => setSubTopicForm({ ...subTopicForm, display_order: Number(e.target.value) || 0 })} />
               </label>
             </div>
           </div>
           <div className="flex gap-2 mt-3">
-            <button type="button" disabled={saving} onClick={saveSubTopic} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-black disabled:opacity-50 cursor-pointer">
+            <button type="button" disabled={saving} onClick={saveSubTopic} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-disha-purple text-white text-xs font-black disabled:opacity-50 cursor-pointer">
               <Plus size={14} /> {editingSubTopicId ? "Update sub-topic" : "Add sub-topic"}
             </button>
             {editingSubTopicId ? (
@@ -517,7 +517,7 @@ export const AdminCurrentAffairsSection: React.FC = () => {
               <div><label className={labelCls}>Exam tag</label><input className={inputCls} value={mcqForm.exam_tag} onChange={(e) => setMcqForm({ ...mcqForm, exam_tag: e.target.value })} /></div>
             </div>
           </div>
-          <button type="button" disabled={saving} onClick={saveMcq} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7045D8] text-white text-xs font-black disabled:opacity-50 cursor-pointer mt-3">
+          <button type="button" disabled={saving} onClick={saveMcq} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-disha-purple text-white text-xs font-black disabled:opacity-50 cursor-pointer mt-3">
             <Plus size={14} /> Add MCQ
           </button>
         </div>

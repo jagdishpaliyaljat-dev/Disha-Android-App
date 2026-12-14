@@ -127,8 +127,8 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
         return {
           title: "Introduction & Hook",
           sub: "Opening lead paragraph and user hook",
-          badge: "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20",
-          icon: <BookOpen className="w-4 h-4 text-[#7045D8]" />,
+          badge: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20",
+          icon: <BookOpen className="w-4 h-4 text-disha-purple" />,
           border: "border-l-4 border-l-blue-600",
           cardBg: "bg-[#F5F0FF]/20 dark:bg-[#2E1065]/10",
         };
@@ -145,8 +145,8 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
         return {
           title: `H${block.level || 2} Section Heading`,
           sub: block.text || "Heading Title",
-          badge: "bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] border-[#7045D8]/20",
-          icon: <Layers className="w-4 h-4 text-[#7045D8]" />,
+          badge: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20",
+          icon: <Layers className="w-4 h-4 text-disha-purple" />,
           border: "border-l-4 border-l-indigo-600",
           cardBg: "bg-[#F5F0FF]/20 dark:bg-[#2E1065]/10",
         };
@@ -202,7 +202,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200",
           icon: <FileText className="w-4 h-4 text-slate-500" />,
           border: "border-l-4 border-l-slate-400",
-          cardBg: "bg-white dark:bg-[#1B1536]",
+          cardBg: "bg-white dark:bg-ink-800",
         };
       default:
         return {
@@ -211,7 +211,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200",
           icon: <Sliders className="w-4 h-4 text-slate-500" />,
           border: "border-l-4 border-l-slate-400",
-          cardBg: "bg-white dark:bg-[#1B1536]",
+          cardBg: "bg-white dark:bg-ink-800",
         };
     }
   };
@@ -219,15 +219,15 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
   return (
     <div className="space-y-4">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-slate-100/70 dark:bg-[#1B1536]/40 border border-slate-200/80 dark:border-[#31275E]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-slate-100/70 dark:bg-ink-800/40 border border-slate-200/80 dark:border-ink-600">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple text-white flex items-center justify-center shadow-sm">
             <GripVertical className="w-5 h-5" />
           </div>
           <div>
             <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
               <span>Section Drag-and-Drop Sequencing</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black">
+              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black">
                 {blocks.length} Sections
               </span>
             </h4>
@@ -240,7 +240,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
         <button
           type="button"
           onClick={handleApplySeoPreset}
-          className="px-3.5 py-2 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-black shadow-sm transition-ui active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black shadow-sm transition-ui active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Apply Standard SEO Order</span>
@@ -265,10 +265,10 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
               onDrop={e => handleDrop(e, index)}
               className={`rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${cfg.cardBg} ${cfg.border} ${
                 isDragging
-                  ? "opacity-30 border-dashed border-[#7045D8] scale-98"
+                  ? "opacity-30 border-dashed border-disha-purple scale-98"
                   : isOver
-                  ? "border-[#7045D8] ring-2 ring-[#7045D8]/20 bg-[#F5F0FF]/40 dark:bg-[#2E1065]/30"
-                  : "border-slate-200 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
+                  ? "border-disha-purple ring-2 ring-disha-purple/20 bg-[#F5F0FF]/40 dark:bg-[#2E1065]/30"
+                  : "border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
               }`}
             >
               {/* Section Header Row */}
@@ -276,7 +276,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                 {/* Drag Handle & Info */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className="cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-[#7045D8] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                    className="cursor-grab active:cursor-grabbing p-1.5 rounded-lg text-slate-400 hover:text-disha-purple hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                     title="Drag to reorder section"
                   >
                     <GripVertical className="w-4 h-4" />
@@ -348,7 +348,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-[#31275E] overflow-hidden"
+                    className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-ink-600 overflow-hidden"
                   >
                     {block.type === "heading" && (
                       <div className="space-y-2 pt-2">
@@ -357,7 +357,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           <select
                             value={block.level || 2}
                             onChange={e => onUpdateHeadingLevel?.(index, Number(e.target.value) as 1 | 2 | 3 | 4)}
-                            className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-[#7045D8] dark:text-[#A78BFA] border border-slate-200 dark:border-slate-700"
+                            className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-slate-700"
                           >
                             <option value={1}>H1 Main Title</option>
                             <option value={2}>H2 Major Section</option>
@@ -369,19 +369,19 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           type="text"
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white"
                         />
                       </div>
                     )}
 
                     {block.type === "intro" && (
                       <div className="space-y-1.5 pt-2">
-                        <label className="text-[10px] font-black uppercase text-[#7045D8]">Introduction Hook Text:</label>
+                        <label className="text-[10px] font-black uppercase text-disha-purple">Introduction Hook Text:</label>
                         <textarea
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -393,7 +393,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -405,7 +405,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           rows={3}
                           value={block.text || ""}
                           onChange={e => onUpdateBlockText(index, e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
+                          className="w-full p-2.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white resize-y"
                         />
                       </div>
                     )}
@@ -436,7 +436,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                           )}
                           <tbody>
                             {block.tableRows?.slice(0, 4).map((r, ri) => (
-                              <tr key={ri} className="border-b border-slate-100 dark:border-[#31275E]">
+                              <tr key={ri} className="border-b border-slate-100 dark:border-ink-600">
                                 {r.cells.map((c, ci) => (
                                   <td key={ci} className="p-2 text-slate-700 dark:text-slate-300">{c}</td>
                                 ))}
@@ -452,7 +452,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                         <label className="text-[10px] font-black uppercase text-emerald-600">FAQ Question Items:</label>
                         <div className="space-y-1.5">
                           {block.faqs?.map((f, fi) => (
-                            <div key={fi} className="p-2 rounded-lg bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs">
+                            <div key={fi} className="p-2 rounded-lg bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs">
                               <p className="font-bold text-slate-900 dark:text-white">Q: {f.question}</p>
                               <p className="text-slate-600 dark:text-slate-400 mt-0.5">A: {f.answer}</p>
                             </div>
@@ -470,13 +470,13 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
                             value={block.ctaText || ""}
                             onChange={e => onUpdateBlockText(index, e.target.value)}
                             placeholder="CTA Button Text"
-                            className="flex-1 p-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                            className="flex-1 p-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
                           />
                           <input
                             type="text"
                             value={block.ctaUrl || ""}
                             placeholder="/live-tests"
-                            className="w-full sm:w-48 p-2 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-slate-700 text-xs font-mono"
+                            className="w-full sm:w-48 p-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"
                           />
                         </div>
                       </div>

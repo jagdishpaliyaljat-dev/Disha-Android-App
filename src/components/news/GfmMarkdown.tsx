@@ -91,8 +91,8 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
         remarkPlugins={[remarkGfm]}
         components={{
           table: ({ children, ...props }) => (
-            <div className="article-table-wrapper my-6 sm:my-8 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-[#31275E] bg-white dark:bg-[#1B1536] shadow-xs">
-              <div className="overflow-x-auto w-full scrollbar-thin scrollbar-thumb-[#A78BFA]/40 dark:scrollbar-thumb-[#31275E]">
+            <div className="article-table-wrapper my-6 sm:my-8 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-xs">
+              <div className="overflow-x-auto w-full scrollbar-thin scrollbar-thumb-disha-purple-light/40 dark:scrollbar-thumb-ink-600">
                 <table
                   className="w-full text-left text-xs sm:text-sm border-collapse min-w-[480px] tabular-nums"
                   {...props}
@@ -100,15 +100,15 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                   {children}
                 </table>
               </div>
-              <div className="px-3.5 py-1.5 bg-[#F8FAFC] dark:bg-[#130E26] border-t border-slate-200 dark:border-[#31275E] flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
-                <span className="font-semibold text-[#7045D8] dark:text-[#A78BFA]">Disha PYQ Exam Research Table</span>
+              <div className="px-3.5 py-1.5 bg-[#F8FAFC] dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+                <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
                 <span className="hidden sm:inline">Swipe horizontally on mobile ↔</span>
               </div>
             </div>
           ),
           thead: ({ children, ...props }) => (
             <thead
-              className="bg-gradient-to-r from-[#7045D8] to-[#5B32BF] text-white border-b border-[#A78BFA]/30"
+              className="bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white border-b border-disha-purple-light/30"
               {...props}
             >
               {children}
@@ -116,7 +116,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           tbody: ({ children, ...props }) => (
             <tbody
-              className="divide-y divide-slate-200/70 dark:divide-[#31275E] font-hindi text-slate-900 dark:text-slate-50"
+              className="divide-y divide-slate-200/70 dark:divide-ink-600 font-hindi text-slate-900 dark:text-slate-50"
               {...props}
             >
               {children}
@@ -124,7 +124,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           tr: ({ children, ...props }) => (
             <tr
-              className="hover:bg-slate-100/70 dark:hover:bg-[#241D48]/70 even:bg-[#F8FAFC]/70 dark:even:bg-[#241D48]/35 transition-colors"
+              className="hover:bg-slate-100/70 dark:hover:bg-ink-700/70 even:bg-[#F8FAFC]/70 dark:even:bg-ink-700/35 transition-colors"
               {...props}
             >
               {children}
@@ -141,7 +141,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           td: ({ children, ...props }) => (
             <td
-              className="p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed whitespace-normal break-words font-medium first:font-bold first:text-[#7045D8] dark:first:text-[#A78BFA] font-hindi"
+              className="p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed whitespace-normal break-words font-medium first:font-bold first:text-disha-purple dark:first:text-disha-purple-light font-hindi"
               {...props}
             >
               {children}
@@ -152,7 +152,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
               className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5"
               {...props}
             >
-              <span className="w-1.5 h-6 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
+              <span className="w-1.5 h-6 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
               <span>{children}</span>
             </h2>
           ),
@@ -161,7 +161,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
               className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5 scroll-mt-24"
               {...props}
             >
-              <span className="w-1.5 h-5 rounded-full bg-[#7045D8] dark:bg-[#A78BFA] shrink-0" />
+              <span className="w-1.5 h-5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
               <span>{children}</span>
             </h2>
           ),
@@ -175,7 +175,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           ul: ({ children, ...props }) => (
             <ul
-              className="my-4 pl-6 space-y-2 list-disc marker:text-[#7045D8] dark:marker:text-[#A78BFA] text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              className="my-4 pl-6 space-y-2 list-disc marker:text-disha-purple dark:marker:text-disha-purple-light text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
               {...props}
             >
               {children}
@@ -183,7 +183,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           ol: ({ children, ...props }) => (
             <ol
-              className="my-4 pl-6 space-y-2 list-decimal marker:font-bold marker:text-[#7045D8] dark:marker:text-[#A78BFA] text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              className="my-4 pl-6 space-y-2 list-decimal marker:font-bold marker:text-disha-purple dark:marker:text-disha-purple-light text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
               {...props}
             >
               {children}
@@ -196,7 +196,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           blockquote: ({ children, ...props }) => (
             <blockquote
-              className="my-5 px-5 py-4 rounded-2xl bg-[#7045D8]/[0.06] dark:bg-[#7045D8]/15 border-l-4 border-[#7045D8] dark:border-[#A78BFA] text-slate-800 dark:text-slate-100 font-hindi"
+              className="my-5 px-5 py-4 rounded-2xl bg-disha-purple/[0.06] dark:bg-disha-purple/15 border-l-4 border-disha-purple dark:border-disha-purple-light text-slate-800 dark:text-slate-100 font-hindi"
               {...props}
             >
               {children}
@@ -222,7 +222,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           code: ({ children, ...props }) => (
             <code
-              className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] font-mono text-[13px] break-all"
+              className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-mono text-[13px] break-all"
               {...props}
             >
               {children}
@@ -251,7 +251,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                 onClick={handleClick}
                 target={!isInternal ? "_blank" : "_self"}
                 rel={!isInternal ? "noopener noreferrer" : undefined}
-                className="text-[#7045D8] dark:text-[#A78BFA] font-extrabold underline underline-offset-4 hover:text-[#5B32BF] dark:hover:text-[#5B32BF] transition-colors cursor-pointer"
+                className="text-disha-purple dark:text-disha-purple-light font-extrabold underline underline-offset-4 hover:text-disha-purple-deep dark:hover:text-disha-purple-deep transition-colors cursor-pointer"
                 {...props}
               >
                 {children}

@@ -319,9 +319,9 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
         {/* Minimal Header */}
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Archive className="w-4.5 h-4.5" />
@@ -331,7 +331,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                 <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
                   PYQ Paper Vault
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black shrink-0">
                   {papers.length} Papers
                 </span>
               </div>
@@ -348,14 +348,14 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   type="button"
                   onClick={loadPapers}
                   aria-label="Refresh papers"
-                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple flex items-center justify-center cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
                 </button>
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-ui cursor-pointer"
+                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-ui cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>New Paper</span>
@@ -366,7 +366,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -407,7 +407,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
             /* LIST VIEW */
             <div className="space-y-3">
               {/* Search & Segmented Status Bar */}
-              <div className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl p-3 space-y-2.5">
+              <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1 min-w-0">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -416,20 +416,20 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search paper title, board, year..."
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowHTMLImportModal(true)}
-                    className="h-9 px-3 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                    className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <FileCode className="w-3.5 h-3.5 text-amber-500" />
                     <span>HTML Import</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
                   {(
                     [
                       { id: "all", label: "All" },
@@ -443,7 +443,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       onClick={() => setStatusFilter(st.id)}
                       className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
                         statusFilter === st.id
-                          ? "bg-[#7045D8] text-white shadow-xs"
+                          ? "bg-disha-purple text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       }`}
                     >
@@ -454,8 +454,8 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
               </div>
 
               {isLoading ? (
-                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E]">
-                  <RefreshCw className="w-5 h-5 text-[#7045D8] animate-spin" />
+                <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+                  <RefreshCw className="w-5 h-5 text-disha-purple animate-spin" />
                   <span>Loading papers...</span>
                 </div>
               ) : loadError ? (
@@ -471,7 +471,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   </button>
                 </div>
               ) : filteredPapers.length === 0 ? (
-                <div className="py-12 px-4 text-center bg-white dark:bg-[#1B1536] rounded-2xl border border-dashed border-slate-200 dark:border-[#31275E] space-y-2">
+                <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 rounded-2xl border border-dashed border-slate-200 dark:border-ink-600 space-y-2">
                   <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                   <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
                     {papers.length === 0 ? "No PYQ papers in vault yet." : "No papers match your filter."}
@@ -482,11 +482,11 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   {filteredPapers.map((p) => (
                     <div
                       key={p.id}
-                      className="p-3.5 sm:p-4 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3.5 sm:p-4 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA]">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                             {p.examBoard} {p.paperYear}
                           </span>
                           <span
@@ -517,7 +517,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(p)}
-                          className="h-8 px-3 bg-slate-100 dark:bg-[#130E26] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+                          className="h-8 px-3 bg-slate-100 dark:bg-ink-900 text-slate-700 dark:text-slate-200 hover:text-disha-purple rounded-xl text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
                           title="Edit Paper"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -548,11 +548,11 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
           ) : (
             /* CREATE / EDIT FORM VIEW */
             <div className="space-y-4">
-              <div className="flex items-center justify-between bg-white dark:bg-[#1B1536] p-3.5 rounded-2xl border border-slate-200 dark:border-[#31275E]">
+              <div className="flex items-center justify-between bg-white dark:bg-ink-800 p-3.5 rounded-2xl border border-slate-200 dark:border-ink-600">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#7045D8] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-disha-purple cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Papers</span>
@@ -563,7 +563,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
               </div>
 
               {/* Paper Metadata Card */}
-              <div className="bg-white dark:bg-[#1B1536] p-4 rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+              <div className="bg-white dark:bg-ink-800 p-4 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-semibold">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
@@ -574,7 +574,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. RAS Pre Examination 2023"
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -587,7 +587,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       value={hindiTitle}
                       onChange={(e) => setHindiTitle(e.target.value)}
                       placeholder="e.g. RAS प्रारंभिक परीक्षा 2023"
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
 
@@ -598,7 +598,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                     <select
                       value={examBoard}
                       onChange={(e) => setExamBoard(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       <option value="RPSC">RPSC (Rajasthan Public Service Commission)</option>
                       <option value="RSMSSB">RSMSSB / RSSB (Subordinate Board)</option>
@@ -614,7 +614,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     >
                       {categories.length > 0 ? (
                         categories.map((cat) => (
@@ -645,7 +645,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       value={paperYear}
                       onChange={(e) => setPaperYear(e.target.value)}
                       placeholder="2024"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -656,7 +656,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       type="number"
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -667,7 +667,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       type="number"
                       value={totalMarks}
                       onChange={(e) => setTotalMarks(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -679,7 +679,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       step="0.01"
                       value={marksPerQuestion}
                       onChange={(e) => setMarksPerQuestion(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
@@ -691,13 +691,13 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       step="0.01"
                       value={negativeMarking}
                       onChange={(e) => setNegativeMarking(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 {/* Publish Switch */}
-                <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
+                <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600">
                   <div>
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       Publish to Student PYQ Vault
@@ -724,7 +724,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
               </div>
 
               {/* Questions Card */}
-              <div className="p-4 bg-white dark:bg-[#1B1536] rounded-2xl border border-slate-200 dark:border-[#31275E] space-y-3">
+              <div className="p-4 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-black text-slate-900 dark:text-white">
                     Questions ({questions.length})
@@ -733,7 +733,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowHTMLImportModal(true)}
-                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <FileCode className="w-3.5 h-3.5 text-amber-500" />
                       <span>HTML</span>
@@ -741,15 +741,15 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAIImportModal(true)}
-                      className="h-8 px-2.5 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 hover:border-[#7045D8] rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                      <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                       <span>AI Import</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowQuestionForm((v) => !v)}
-                      className="h-8 px-2.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                      className="h-8 px-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Q</span>
@@ -759,8 +759,8 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
 
                 {/* Sub Question Creation Form */}
                 {showQuestionForm && (
-                  <div className="p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-[#7045D8]/30 space-y-2.5 text-xs">
-                    <span className="font-black text-[#7045D8] dark:text-[#A78BFA] block">
+                  <div className="p-3.5 bg-slate-50 dark:bg-ink-900 rounded-xl border border-disha-purple/30 space-y-2.5 text-xs">
+                    <span className="font-black text-disha-purple dark:text-disha-purple-light block">
                       Add Question to Paper
                     </span>
                     <textarea
@@ -768,7 +768,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       value={qText}
                       onChange={(e) => setQText(e.target.value)}
                       placeholder="Question Text in Hindi or English..."
-                      className="w-full p-2.5 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white font-hindi focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full p-2.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-hindi focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -777,28 +777,28 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                         placeholder="Option A *"
                         value={qOptA}
                         onChange={(e) => setQOptA(e.target.value)}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Option B *"
                         value={qOptB}
                         onChange={(e) => setQOptB(e.target.value)}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Option C"
                         value={qOptC}
                         onChange={(e) => setQOptC(e.target.value)}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Option D"
                         value={qOptD}
                         onChange={(e) => setQOptD(e.target.value)}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                       />
                     </div>
 
@@ -806,7 +806,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       <select
                         value={qCorrect}
                         onChange={(e) => setQCorrect(Number(e.target.value))}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl font-bold text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl font-bold text-slate-900 dark:text-white"
                       >
                         <option value={0}>Correct: Option A</option>
                         <option value={1}>Correct: Option B</option>
@@ -819,7 +819,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                         placeholder="Explanation & Key Notes (optional)"
                         value={qExplanation}
                         onChange={(e) => setQExplanation(e.target.value)}
-                        className="p-2 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+                        className="p-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
                       />
                     </div>
 
@@ -827,14 +827,14 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowQuestionForm(false)}
-                        className="h-8 px-3 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 font-bold rounded-lg cursor-pointer"
+                        className="h-8 px-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 font-bold rounded-lg cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={handleAddQuestionToPaper}
-                        className="h-8 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold rounded-lg cursor-pointer"
+                        className="h-8 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white font-bold rounded-lg cursor-pointer"
                       >
                         Add to Paper
                       </button>
@@ -848,10 +848,10 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                     {questions.map((q, idx) => (
                       <div
                         key={q.id || idx}
-                        className="px-3 py-2 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200/80 dark:border-[#31275E] flex items-center justify-between text-xs gap-2"
+                        className="px-3 py-2 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/80 dark:border-ink-600 flex items-center justify-between text-xs gap-2"
                       >
                         <div className="min-w-0 truncate">
-                          <span className="font-black text-[#7045D8] dark:text-[#A78BFA] mr-1.5">
+                          <span className="font-black text-disha-purple dark:text-disha-purple-light mr-1.5">
                             Q{idx + 1}.
                           </span>
                           <span className="font-semibold text-slate-800 dark:text-slate-200 font-hindi">
@@ -881,7 +881,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="flex-1 h-10 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs cursor-pointer"
+                  className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -889,7 +889,7 @@ export const ManagePYQVaultModal: React.FC<ManagePYQVaultModalProps> = ({
                   type="button"
                   onClick={handleSavePaper}
                   disabled={isSaving}
-                  className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isSaving ? "Saving..." : "Save PYQ Paper"}</span>

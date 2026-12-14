@@ -39,7 +39,7 @@ export const SyncProgressModal: React.FC<{
           <div className="flex justify-between items-center text-xs font-bold admin-text-2">
             <span className="truncate pr-2 flex items-center gap-2 min-w-0">
               <RefreshCw
-                className={`w-3.5 h-3.5 shrink-0 text-[#7045D8] dark:text-[#A78BFA] ${
+                className={`w-3.5 h-3.5 shrink-0 text-disha-purple dark:text-disha-purple-light ${
                   !isFinished ? "animate-spin" : ""
                 }`}
                 aria-hidden="true"
@@ -65,7 +65,7 @@ export const SyncProgressModal: React.FC<{
                   ? "bg-rose-500"
                   : progress.status === "success"
                     ? "bg-emerald-500"
-                    : "bg-gradient-to-r from-[#7045D8] to-[#A78BFA]"
+                    : "bg-gradient-to-r from-disha-purple to-disha-purple-light"
               }`}
               style={{ transform: `scaleX(${pct / 100})` }}
             />
@@ -122,7 +122,7 @@ export const SyncProgressModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[44px] py-3 bg-[#7045D8] hover:bg-[#5B32BF] active:scale-[0.98] text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-ui cursor-pointer admin-focus shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)]"
+            className="w-full min-h-[44px] py-3 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-ui cursor-pointer admin-focus shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)]"
           >
             Done
           </button>

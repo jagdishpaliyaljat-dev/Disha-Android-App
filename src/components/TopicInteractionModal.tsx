@@ -240,15 +240,15 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#130E26]/70 backdrop-blur-sm animate-in fade-in">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/70 backdrop-blur-sm animate-in fade-in">
         <motion.div
           initial={{ scale: 0.95, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
-          className="w-full max-w-lg bg-[#F8FAFC] dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="w-full max-w-lg bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         >
           {/* Header */}
-          <div className="relative p-6 sm:p-7 bg-[#7045D8] text-white">
+          <div className="relative p-6 sm:p-7 bg-disha-purple text-white">
             <div className="flex items-center justify-between mb-3.5 relative z-10">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-500">
                 {activeChapter?.title || "Topic Interaction"}
@@ -277,8 +277,8 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
           <div className="p-6 sm:p-7 space-y-5 overflow-y-auto flex-1">
             {/* Stats Overview */}
             <div className="grid grid-cols-2 gap-3.5">
-              <div className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0">
                   <HelpCircle className="w-5 h-5" />
                 </div>
                 <div>
@@ -287,8 +287,8 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-[20px] bg-white dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-[20px] bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -302,7 +302,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
             {hasSubTopics && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
                     Select Sub-Topic ({sortedSubTopics.length})
                   </span>
                   {isParentLocked && (
@@ -340,10 +340,10 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                         }}
                         className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-ui cursor-pointer ${
                           isSubLocked
-                            ? "bg-white dark:bg-[#241D48] border-amber-300 dark:border-amber-700/60 opacity-80"
+                            ? "bg-white dark:bg-ink-700 border-amber-300 dark:border-amber-700/60 opacity-80"
                             : isSelected
-                            ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA]"
-                            : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                            ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple dark:border-disha-purple-light"
+                            : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -363,7 +363,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                           </span>
                         </div>
                         {isSelected && (
-                          <span className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-disha-purple text-white flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3" />
                           </span>
                         )}
@@ -383,16 +383,16 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       }}
                       className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-ui cursor-pointer ${
                         isParentLocked
-                          ? "bg-white dark:bg-[#241D48] border-amber-300 dark:border-amber-700/60 opacity-80"
+                          ? "bg-white dark:bg-ink-700 border-amber-300 dark:border-amber-700/60 opacity-80"
                           : selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY
-                          ? "bg-[#7045D8]/10 dark:bg-[#7045D8]/20 border-[#7045D8] dark:border-[#A78BFA]"
-                          : "bg-white dark:bg-[#241D48] border-slate-200 dark:border-[#31275E] hover:border-[#7045D8]/50"
+                          ? "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple dark:border-disha-purple-light"
+                          : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           {isParentLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                          <Layers className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA] shrink-0" />
+                          <Layers className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
                           <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
                             General / Unassigned MCQs
                           </span>
@@ -402,7 +402,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                         </span>
                       </div>
                       {selectedSubTopicId === UNASSIGNED_SUBTOPIC_KEY && !isParentLocked && (
-                        <span className="w-5 h-5 rounded-full bg-[#7045D8] text-white flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-disha-purple text-white flex items-center justify-center shrink-0">
                           <Check className="w-3 h-3" />
                         </span>
                       )}
@@ -413,9 +413,9 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
             )}
 
             {/* Quick Notes / Summary Section */}
-            <div className="p-5 rounded-[20px] bg-slate-100/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
-                <Sparkles className="w-4 h-4 text-[#7045D8]" />
+            <div className="p-5 rounded-[20px] bg-slate-100/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                <Sparkles className="w-4 h-4 text-disha-purple" />
                 <span>Topic Overview & Key Objectives</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">
@@ -431,7 +431,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   type="button"
                   data-testid="modal-practice-mode-btn"
                   onClick={() => handleStart(false)}
-                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-emerald-600 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
+                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-ink-600 border-l-4 border-l-emerald-600 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -457,10 +457,10 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   type="button"
                   data-testid="modal-test-mode-btn"
                   onClick={() => handleStart(true)}
-                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-[#241D48]/60 border border-slate-200 dark:border-[#31275E] border-l-4 border-l-[#7045D8] shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
+                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-ink-700/60 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#7045D8]/10 border border-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-disha-purple/10 border border-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Timer className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -472,7 +472,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       </span>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8] group-hover:bg-[#5B32BF] text-white text-[11px] font-bold shrink-0 transition-colors">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-disha-purple group-hover:bg-disha-purple-deep text-white text-[11px] font-bold shrink-0 transition-colors">
                     <span>Take Test</span>
                     <ArrowRight className="w-3 h-3" />
                   </span>
@@ -481,7 +481,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
 
               <button
                 onClick={onClose}
-                className="w-full py-2 px-4 rounded-xl bg-slate-100/80 dark:bg-[#241D48]/60 hover:bg-slate-200/60 dark:hover:bg-[#31275E] text-slate-600 dark:text-slate-400 font-semibold text-xs border border-slate-200 dark:border-[#31275E] transition-ui duration-150 active:scale-95 cursor-pointer text-center"
+                className="w-full py-2 px-4 rounded-xl bg-slate-100/80 dark:bg-ink-700/60 hover:bg-slate-200/60 dark:hover:bg-ink-600 text-slate-600 dark:text-slate-400 font-semibold text-xs border border-slate-200 dark:border-ink-600 transition-ui duration-150 active:scale-95 cursor-pointer text-center"
               >
                 Back to Chapters
               </button>

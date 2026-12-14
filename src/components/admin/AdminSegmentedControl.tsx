@@ -64,14 +64,14 @@ export const AdminSegmentedControl = <T extends string = string>({
             } ${
               active
                 ? "text-white"
-                : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-[#7045D8]/10 dark:hover:bg-[#A78BFA]/10"
+                : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={pillId}
                 transition={springs.snappy}
-                className="absolute inset-0 rounded-xl bg-[#7045D8] shadow-[0_2px_10px_-2px_rgba(112,69,216,0.55)]"
+                className="absolute inset-0 rounded-xl bg-disha-purple shadow-[0_2px_10px_-2px_rgba(112,69,216,0.55)]"
                 aria-hidden="true"
               />
             )}

@@ -479,16 +479,16 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return (
       <div
         key={`${badgeType}_${q.id}`}
-        className="bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-4 shadow-xs space-y-3 transition-[border-color,box-shadow]"
+        className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 shadow-xs space-y-3 transition-[border-color,box-shadow]"
       >
         {/* Top Row: Badges & Bookmark Toggle */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-black tabular-nums">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-black tabular-nums">
               Q.{index + 1}
             </span>
             {isBookmarked && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A78BFA]/15 text-[#946B1E] dark:text-[#E5BC6B] border border-[#A78BFA]/30 text-[11px] font-extrabold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-[#946B1E] dark:text-[#E5BC6B] border border-disha-purple-light/30 text-[11px] font-extrabold uppercase tracking-wider">
                 <Bookmark size={10} className="fill-current" />
                 Bookmarked
               </span>
@@ -523,7 +523,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setShowReportModal(true);
               }}
               title="Report Question / Raise Objection"
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-ui cursor-pointer active:scale-90 bg-slate-100 dark:bg-[#241D48] text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-[#31275E] hover:bg-amber-50 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-ui cursor-pointer active:scale-90 bg-slate-100 dark:bg-ink-700 text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-ink-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Report Question"
             >
               <Flag size={15} />
@@ -553,7 +553,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               const optionLetter = String.fromCharCode(65 + optIdx);
 
               let optStyle =
-                "bg-[#F8FAFC]/70 dark:bg-[#130E26]/60 border-slate-200 dark:border-[#31275E] text-slate-900 dark:text-slate-300";
+                "bg-[#F8FAFC]/70 dark:bg-ink-900/60 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300";
               if (isRevealed) {
                 if (isCorrectOpt) {
                   optStyle =
@@ -572,13 +572,13 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     if (!isRevealed) toggleRevealAnswer(q.id);
                   }}
                   aria-label={`Option ${optionLetter}: ${opt}`}
-                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl border text-xs flex items-start gap-2 transition-ui cursor-pointer font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${optStyle}`}
+                  className={`w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl border text-xs flex items-start gap-2 transition-ui cursor-pointer font-hindi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${optStyle}`}
                 >
                   <span
                     className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 mt-0.5 ${
                       isRevealed && isCorrectOpt
                         ? "bg-emerald-600 text-white"
-                        : "bg-slate-200/80 dark:bg-[#241D48] text-slate-700 dark:text-slate-300"
+                        : "bg-slate-200/80 dark:bg-ink-700 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     {optionLetter}
@@ -595,8 +595,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
 
         {/* Explanation Box when Revealed */}
         {isRevealed && q.explanation && (
-          <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs text-slate-600 dark:text-slate-300 space-y-1 font-hindi">
-            <div className="text-[11px] font-black uppercase tracking-wider text-[#7045D8] dark:text-[#A78BFA]">
+          <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-600 dark:text-slate-300 space-y-1 font-hindi">
+            <div className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
               Explanation
             </div>
             <p className="leading-relaxed whitespace-pre-line">{q.explanation}</p>
@@ -604,11 +604,11 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         )}
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-[#31275E]/60">
+        <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-ink-600/60">
           <button
             type="button"
             onClick={() => toggleRevealAnswer(q.id)}
-            className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:text-[#7045D8] dark:hover:text-[#A78BFA] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
           >
             {isRevealed ? <EyeOff size={13} /> : <Eye size={13} />}
             <span>{isRevealed ? "Hide Answer" : "Show Answer"}</span>
@@ -629,7 +629,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 });
               }
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7045D8]/10 dark:bg-[#7045D8]/15 text-[#7045D8] dark:text-[#A78BFA] text-[11px] font-extrabold hover:bg-[#7045D8] hover:text-white dark:hover:bg-[#7045D8] dark:hover:text-white transition-ui cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-extrabold hover:bg-disha-purple hover:text-white dark:hover:bg-disha-purple dark:hover:text-white transition-ui cursor-pointer"
           >
             <Play size={11} className="fill-current" />
             <span>Practice</span>
@@ -640,13 +640,13 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   };
 
   return (
-    <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-[#130E26] overflow-y-auto pb-28 md:pb-8 select-none">
+    <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto pb-28 md:pb-8 select-none">
       {/* Header */}
-      <header className="bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-xs pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#7045D8] dark:bg-[#A78BFA]" />
+              <span className="w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light" />
               <h1 className="text-lg font-black text-slate-900 dark:text-slate-50">Mistake Bank &amp; Bookmarks</h1>
             </div>
             <p className="text-slate-600 dark:text-slate-300 text-xs mt-0.5 font-medium">
@@ -669,7 +669,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               triggerHaptic("light");
               setShowScheduleModal(true);
             }}
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center text-[#7045D8] dark:text-[#A78BFA] active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             title="Revision Algorithm"
             aria-label="Revision Logic"
           >
@@ -691,15 +691,15 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("bookmarked");
               }
             }}
-            className="w-full bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#130E26] px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-[#7045D8]/15 border border-[#A78BFA]/40 active:scale-[0.98] transition-ui group text-left cursor-pointer"
+            className="w-full bg-gradient-to-r from-disha-purple via-disha-purple-deep to-ink-900 px-3 py-2.5 rounded-xl text-white flex items-center justify-between shadow-sm shadow-disha-purple/15 border border-disha-purple-light/40 active:scale-[0.98] transition-ui group text-left cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 bg-[#A78BFA] rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-8 h-8 bg-disha-purple-light rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
                 <Bookmark size={15} fill="white" className="text-white" />
               </div>
               <div className="text-left min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="px-1.5 py-0 rounded bg-[#A78BFA]/25 text-white border border-[#A78BFA]/40 text-[9.5px] font-black uppercase tracking-wider leading-snug">
+                  <span className="px-1.5 py-0 rounded bg-disha-purple-light/25 text-white border border-disha-purple-light/40 text-[9.5px] font-black uppercase tracking-wider leading-snug">
                     SAVED MCQS
                   </span>
                 </div>
@@ -726,7 +726,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setActiveFilter("mistakes");
               }
             }}
-            className="w-full bg-white dark:bg-[#1B1536] px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] active:scale-[0.98] transition-ui group text-left cursor-pointer"
+            className="w-full bg-white dark:bg-ink-800 px-3 py-2.5 rounded-xl text-slate-900 dark:text-slate-50 flex items-center justify-between shadow-2xs border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light active:scale-[0.98] transition-ui group text-left cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 bg-rose-500/12 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center shrink-0">
@@ -753,8 +753,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 </p>
               </div>
             </div>
-            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-[#241D48] flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <ChevronRight size={14} className="text-[#7045D8] dark:text-[#A78BFA]" />
+            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-ink-700 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+              <ChevronRight size={14} className="text-disha-purple dark:text-disha-purple-light" />
             </div>
           </motion.button>
         </div>
@@ -776,8 +776,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-ui shrink-0 active:scale-95 cursor-pointer tabular-nums flex items-center gap-1.5 ${
                   isActive
-                    ? "bg-[#7045D8] dark:bg-[#7045D8] text-white shadow-xs"
-                    : "bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-disha-purple dark:bg-disha-purple text-white shadow-xs"
+                    : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 {tab.id === "bookmarked" && (
@@ -803,7 +803,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <button
                   type="button"
                   onClick={() => handleStartAllBookmarksPractice()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7045D8] dark:bg-[#7045D8] text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-disha-purple dark:bg-disha-purple text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-ui cursor-pointer"
                 >
                   <Play size={12} className="fill-white" />
                   <span>
@@ -828,8 +828,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   }}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                     bookmarkTagFilter === "all"
-                      ? "bg-[#7045D8] dark:bg-[#7045D8] text-white border-transparent shadow-2xs"
-                      : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                      ? "bg-disha-purple dark:bg-disha-purple text-white border-transparent shadow-2xs"
+                      : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
                   }`}
                 >
                   All ({bookmarkTagCounts.all})
@@ -848,7 +848,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                         isActive
                           ? tag.activeButtonClass
-                          : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                          : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
                       }`}
                     >
                       {tag.shortLabel} ({count})
@@ -865,7 +865,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black border whitespace-nowrap transition-ui cursor-pointer ${
                       bookmarkTagFilter === "untagged"
                         ? "bg-slate-700 text-white border-slate-700"
-                        : "bg-white dark:bg-[#1B1536] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#31275E]"
+                        : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
                     }`}
                   >
                     Untagged ({bookmarkTagCounts.untagged})
@@ -875,8 +875,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             )}
 
             {bookmarkedQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
-                <div className="w-12 h-12 bg-[#A78BFA]/15 rounded-2xl flex items-center justify-center mb-2.5 text-[#946B1E] dark:text-[#E5BC6B]">
+              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-disha-purple-light/15 rounded-2xl flex items-center justify-center mb-2.5 text-[#946B1E] dark:text-[#E5BC6B]">
                   <Bookmark size={22} />
                 </div>
                 <p className="font-extrabold text-sm text-slate-900 dark:text-slate-50 mb-1">
@@ -887,7 +887,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 </p>
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
-              <div className="p-5 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] space-y-2">
+              <div className="p-5 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-2">
                 <p className="font-extrabold text-xs text-slate-900 dark:text-slate-50">
                   No bookmarked questions in this tag
                 </p>
@@ -936,7 +936,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 featureKey="mistake_bank"
               />
             ) : wrongQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
+              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
                 <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-2.5 text-emerald-600 dark:text-emerald-400">
                   <Sparkles size={22} />
                 </div>
@@ -959,7 +959,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {activeFilter === "by-chapter" && (
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <BookOpen size={16} className="text-[#7045D8] dark:text-[#A78BFA]" />
+              <BookOpen size={16} className="text-disha-purple dark:text-disha-purple-light" />
               <h2 className="text-sm font-black text-slate-900 dark:text-slate-50">
                 Chapter-wise Mistakes &amp; Bookmarks
               </h2>
@@ -967,9 +967,9 @@ export const WrongTab: React.FC<WrongTabProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {chaptersBreakdown.length === 0 ? (
-                <div className="md:col-span-2 p-8 text-center bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] flex flex-col items-center">
-                  <div className="w-12 h-12 bg-[#7045D8]/10 dark:bg-[#7045D8]/15 rounded-2xl flex items-center justify-center mb-2.5">
-                    <Sparkles size={22} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                <div className="md:col-span-2 p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center">
+                  <div className="w-12 h-12 bg-disha-purple/10 dark:bg-disha-purple/15 rounded-2xl flex items-center justify-center mb-2.5">
+                    <Sparkles size={22} className="text-disha-purple dark:text-disha-purple-light" />
                   </div>
                   <p className="font-extrabold text-sm text-slate-900 dark:text-slate-50 mb-1">No Chapters Found</p>
                   <p className="text-slate-600 dark:text-slate-300 text-xs max-w-xs">
@@ -980,7 +980,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 chaptersBreakdown.map(({ chapter, wrongQs, bookmarkedQs, wrongCount, bookmarkedCount }) => (
                   <div
                     key={chapter.id}
-                    className="w-full bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-[20px] p-3.5 shadow-xs space-y-3 transition-[border-color,box-shadow]"
+                    className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 shadow-xs space-y-3 transition-[border-color,box-shadow]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
@@ -993,7 +993,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         <button
                           type="button"
                           onClick={() => handleStartChapterRevision(chapter, wrongQs, bookmarkedQs, "bookmarked")}
-                          className="flex-1 py-2 px-3 rounded-xl bg-[#A78BFA]/15 hover:bg-[#A78BFA]/25 text-[#946B1E] dark:text-[#E5BC6B] border border-[#A78BFA]/30 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
+                          className="flex-1 py-2 px-3 rounded-xl bg-disha-purple-light/15 hover:bg-disha-purple-light/25 text-[#946B1E] dark:text-[#E5BC6B] border border-disha-purple-light/30 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-ui cursor-pointer"
                         >
                           <Bookmark size={13} className="fill-current" />
                           <span>{bookmarkedCount} Bookmarked</span>
@@ -1031,16 +1031,16 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-3xl p-5 shadow-2xl space-y-4"
+              className="w-full max-w-sm bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl p-5 shadow-2xl space-y-4"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#31275E]">
-                <div className="flex items-center gap-2.5 text-[#7045D8] dark:text-[#A78BFA]">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-ink-600">
+                <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
                   <Calendar size={18} />
                   <h3 className="font-extrabold uppercase tracking-wider text-xs">Spaced Repetition</h3>
                 </div>
                 <button
                   onClick={() => setShowScheduleModal(false)}
-                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#241D48] flex items-center justify-center text-slate-600 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -1051,8 +1051,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   Every incorrect question is automatically logged and scheduled for review using an algorithmic spaced repetition schedule:
                 </p>
 
-                <div className="bg-[#F8FAFC] dark:bg-[#130E26] p-3 rounded-2xl border border-slate-200 dark:border-[#31275E] text-center">
-                  <p className="text-[#7045D8] dark:text-[#A78BFA] font-black text-xs tracking-widest tabular-nums">
+                <div className="bg-[#F8FAFC] dark:bg-ink-900 p-3 rounded-2xl border border-slate-200 dark:border-ink-600 text-center">
+                  <p className="text-disha-purple dark:text-disha-purple-light font-black text-xs tracking-widest tabular-nums">
                     DAY 3 → 7 → 21 → 45 → 75
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase mt-0.5">
@@ -1067,7 +1067,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     "Mistakes reset the interval for complete mastery",
                   ].map((text, i) => (
                     <div key={i} className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#7045D8] dark:bg-[#7045D8] mt-1.5 shrink-0" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple mt-1.5 shrink-0" />
                       <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">{text}</p>
                     </div>
                   ))}
@@ -1079,7 +1079,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   triggerHaptic("light");
                   setShowScheduleModal(false);
                 }}
-                className="w-full bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-ui shadow-md cursor-pointer"
+                className="w-full bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-ui shadow-md cursor-pointer"
               >
                 Got It
               </button>

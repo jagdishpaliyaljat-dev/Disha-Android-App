@@ -36,9 +36,9 @@ export const DeliveryMonitorTab: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
-          <Activity className="w-4 h-4 text-[#7045D8]" />
+          <Activity className="w-4 h-4 text-disha-purple" />
           <span className="text-xs font-black text-slate-900 dark:text-white mr-2">
             डिलीवरी क्यू एवं विफलता लॉग्स
           </span>
@@ -51,7 +51,7 @@ export const DeliveryMonitorTab: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#7045D8] text-white'
+                  ? 'bg-disha-purple text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
               }`}
             >
@@ -70,7 +70,7 @@ export const DeliveryMonitorTab: React.FC = () => {
         </button>
       </div>
 
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         {loading ? (
           <div className="py-8 text-center text-xs text-slate-500">डिलीवरी लॉग्स लोड हो रहे हैं...</div>
         ) : filtered.length === 0 ? (

@@ -101,10 +101,10 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. HEADER BAR & RESET ACTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div>
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-[#7045D8]" />
+            <KeyRound className="w-4 h-4 text-disha-purple" />
             AdMob App ID व Ad Unit ID प्रबंधन (Credentials)
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -130,7 +130,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
           }}
           className={`flex-1 py-2 text-xs font-black rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-2 ${
             activePlatform === 'android'
-              ? 'bg-white dark:bg-[#241D48] text-emerald-600 dark:text-emerald-400 shadow-xs'
+              ? 'bg-white dark:bg-ink-700 text-emerald-600 dark:text-emerald-400 shadow-xs'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -145,7 +145,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
           }}
           className={`flex-1 py-2 text-xs font-black rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-2 ${
             activePlatform === 'ios'
-              ? 'bg-white dark:bg-[#241D48] text-[#7045D8] dark:text-[#A78BFA] shadow-xs'
+              ? 'bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-xs'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -155,7 +155,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
       </div>
 
       {/* 3. APP ID CONFIGURATION */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-2">
             <span>AdMob Application ID ({activePlatform === 'android' ? 'Android' : 'iOS'})</span>
@@ -186,7 +186,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 ? GOOGLE_TEST_AD_UNITS.appId
                 : GOOGLE_TEST_AD_UNITS.iosAppId
             }
-            className="flex-1 px-4 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+            className="flex-1 px-4 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
           />
           <button
             onClick={() =>
@@ -204,7 +204,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
       </div>
 
       {/* 4. AD UNITS INPUT LIST */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
           {activePlatform.toUpperCase()} Ad Unit IDs
         </h4>
@@ -222,7 +222,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 value={currentPlatformUnits.banner}
                 onChange={(e) => handleUnitChange('banner', e.target.value)}
                 placeholder={GOOGLE_TEST_AD_UNITS[activePlatform].banner}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-disha-purple"
               />
               <button
                 onClick={() => handleCopy(currentPlatformUnits.banner, 'banner')}
@@ -245,7 +245,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 value={currentPlatformUnits.interstitial}
                 onChange={(e) => handleUnitChange('interstitial', e.target.value)}
                 placeholder={GOOGLE_TEST_AD_UNITS[activePlatform].interstitial}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-disha-purple"
               />
               <button
                 onClick={() => handleCopy(currentPlatformUnits.interstitial, 'interstitial')}
@@ -268,7 +268,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 value={currentPlatformUnits.rewarded}
                 onChange={(e) => handleUnitChange('rewarded', e.target.value)}
                 placeholder={GOOGLE_TEST_AD_UNITS[activePlatform].rewarded}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-disha-purple"
               />
               <button
                 onClick={() => handleCopy(currentPlatformUnits.rewarded, 'rewarded')}
@@ -291,7 +291,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 value={currentPlatformUnits.appOpen}
                 onChange={(e) => handleUnitChange('appOpen', e.target.value)}
                 placeholder={GOOGLE_TEST_AD_UNITS[activePlatform].appOpen}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-disha-purple"
               />
               <button
                 onClick={() => handleCopy(currentPlatformUnits.appOpen, 'appOpen')}
@@ -314,7 +314,7 @@ export const AdMobUnitIdsTab: React.FC<AdMobUnitIdsTabProps> = ({
                 value={currentPlatformUnits.native}
                 onChange={(e) => handleUnitChange('native', e.target.value)}
                 placeholder={GOOGLE_TEST_AD_UNITS[activePlatform].native}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#1B1536]/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7045D8]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-ink-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-disha-purple"
               />
               <button
                 onClick={() => handleCopy(currentPlatformUnits.native, 'native')}

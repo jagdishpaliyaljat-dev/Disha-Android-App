@@ -1111,7 +1111,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   }, [currentPillarMeta, activeSubItemId]);
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 font-sans selection:bg-[#7045D8] selection:text-white transition-colors duration-200">
+    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 font-sans selection:bg-disha-purple selection:text-white transition-colors duration-200">
       <AdminNavigationMenu
         pillars={visiblePillars}
         activePillar={activePillar}
@@ -1142,7 +1142,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
         <header
-          className={`sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-sm border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)] transition-shadow duration-200 ${
+          className={`sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] transition-shadow duration-200 ${
             isHeaderScrolled ? "admin-shadow-card" : ""
           }`}
         >
@@ -1155,7 +1155,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 aria-label="Open admin menu"
                 aria-expanded={isSidebarOpen}
                 aria-controls="admin-mobile-menu"
-                className="lg:hidden group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-slate-200/90 dark:border-[#3A2F66] bg-white/90 dark:bg-[#1B1536]/90 text-slate-700 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_16px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.25),0_8px_18px_rgba(0,0,0,0.18)] transition-ui duration-150 cursor-pointer hover:-translate-y-[1px] hover:border-slate-300 dark:hover:border-[#5B4A93] hover:bg-white dark:hover:bg-[#211A40] active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#130E26]"
+                className="lg:hidden group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-slate-200/90 dark:border-[#3A2F66] bg-white/90 dark:bg-ink-800/90 text-slate-700 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_16px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.25),0_8px_18px_rgba(0,0,0,0.18)] transition-ui duration-150 cursor-pointer hover:-translate-y-[1px] hover:border-slate-300 dark:hover:border-[#5B4A93] hover:bg-white dark:hover:bg-[#211A40] active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
               >
                 <span className="absolute inset-0 rounded-[14px] bg-gradient-to-b from-white/70 to-transparent dark:from-white/[0.06] pointer-events-none" aria-hidden="true" />
                 <span className="relative flex flex-col items-start justify-center gap-[3px]" aria-hidden="true">
@@ -1190,7 +1190,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   className={`relative flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-medium transition-colors active:scale-95 cursor-pointer ${
                     pendingSyncCount > 0
                       ? "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1536]"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800"
                   }`}
                   title={pendingSyncCount > 0 ? `Push ${pendingSyncCount} pending local item(s) to Supabase` : "Sync to Supabase Cloud"}
                   aria-label="Cloud Sync"
@@ -1211,11 +1211,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
-                  className="flex items-center gap-1 h-10 pl-1 pr-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#1B1536] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8]"
+                  className="flex items-center gap-1 h-10 pl-1 pr-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Admin Account Menu"
                   aria-expanded={isAdminMenuOpen}
                 >
-                  <div className="w-7 h-7 rounded-full bg-[#7045D8] text-white flex items-center justify-center font-semibold text-xs">
+                  <div className="w-7 h-7 rounded-full bg-disha-purple text-white flex items-center justify-center font-semibold text-xs">
                     {(props.userProfile?.name?.charAt(0) || "A").toUpperCase()}
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
@@ -1231,7 +1231,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       style={{ transformOrigin: "top right" }}
                       className="absolute right-0 mt-2 w-56 admin-elevated rounded-[20px] p-1.5 z-50"
                     >
-                    <div className="px-3 py-2 border-b border-slate-100 dark:border-[#31275E] mb-1">
+                    <div className="px-3 py-2 border-b border-slate-100 dark:border-ink-600 mb-1">
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {props.userProfile?.name || "Administrator"}
                       </p>
@@ -1247,9 +1247,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           setIsAdminMenuOpen(false);
                           props.onExitAdmin?.();
                         }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#241D48] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl flex items-center gap-2 cursor-pointer"
                       >
-                        <Home className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                        <Home className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                         <span>Student App</span>
                       </button>
                     )}
@@ -1302,7 +1302,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* RBAC ACCESS GUARD FOR DIRECT URL / RESTRICTED PILLARS          */}
             {/* ============================================================== */}
             {!isActivePillarAllowed && (
-              <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-6 sm:p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
+              <div className="bg-white dark:bg-ink-800 rounded-[20px] p-6 sm:p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
@@ -1317,7 +1317,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => handleSelectPillar("dashboard", "overview")}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold cursor-pointer transition-colors"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Return to Overview</span>
@@ -1468,9 +1468,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 2. Question Bank */}
                 {subTabAcademic === "questions" && (
                   <div className="space-y-4">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                           <Database className="w-4.5 h-4.5" />
                         </div>
                         <div className="min-w-0">
@@ -1478,7 +1478,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
                               Question Bank
                             </h2>
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] shrink-0">
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light shrink-0">
                               {totalQuestionsCount.toLocaleString()} MCQs
                             </span>
                           </div>
@@ -1492,7 +1492,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         <button
                           type="button"
                           onClick={props.onShowManageQuestions}
-                          className="h-9 px-3.5 bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                          className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <Search className="w-3.5 h-3.5" />
                           <span>Browse &amp; Edit</span>
@@ -1502,9 +1502,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           <button
                             type="button"
                             onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                            className="h-9 px-3.5 bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-900 dark:text-white border border-slate-200 dark:border-[#31275E] text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                            className="h-9 px-3.5 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-white border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                           >
-                            <PlusCircle className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+                            <PlusCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                             <span>Add MCQ</span>
                           </button>
                         )}
@@ -1518,7 +1518,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         return (
                           <div
                             key={subj.id}
-                            className="p-3.5 rounded-[20px] bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2"
+                            className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-slate-900 dark:text-white truncate font-hindi">
@@ -1532,7 +1532,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                               <button
                                 type="button"
                                 onClick={() => props.onShowAddQuestions(undefined, undefined, subj.id, "paste")}
-                                className="h-8 px-2.5 rounded-lg bg-[#7045D8]/10 hover:bg-[#7045D8] text-[#7045D8] hover:text-white dark:text-[#A78BFA] text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
+                                className="h-8 px-2.5 rounded-lg bg-disha-purple/10 hover:bg-disha-purple text-disha-purple hover:text-white dark:text-disha-purple-light text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
                               >
                                 + Add
                               </button>
@@ -1547,7 +1547,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 3. Unified Import Hub */}
                 {subTabAcademic === "import" && rbacPermissions.canCreateQ && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                           <FileSpreadsheet className="w-5 h-5" />
@@ -1568,9 +1568,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                           <Sparkles className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1583,13 +1583,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={props.onShowAIImport}
-                        className="w-full h-9 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full h-9 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Launch AI Parser
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                           <FileCode className="w-5 h-5" />
@@ -1610,9 +1610,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-4 border border-slate-200 dark:border-[#31275E] flex flex-col justify-between gap-3">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
                           <PlusCircle className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1625,7 +1625,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                        className="w-full h-9 rounded-xl bg-slate-800 dark:bg-[#241D48] hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full h-9 rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Quick Add MCQ
                       </button>
@@ -1636,15 +1636,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 4. Content QA & Health Station */}
                 {subTabAcademic === "qa" && (
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#1B1536] p-2.5 rounded-[20px] border border-slate-200 dark:border-[#31275E]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-ink-800 p-2.5 rounded-[20px] border border-slate-200 dark:border-ink-600">
                       {/* View Switcher */}
-                      <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl">
+                      <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
                         <button
                           type="button"
                           onClick={() => setActiveQATool("health")}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
                             activeQATool === "health"
-                              ? "bg-[#7045D8] text-white shadow-xs"
+                              ? "bg-disha-purple text-white shadow-xs"
                               : "text-slate-600 dark:text-slate-300"
                           }`}
                         >
@@ -1657,7 +1657,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           onClick={() => setActiveQATool("outdated")}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
                             activeQATool === "outdated"
-                              ? "bg-[#7045D8] text-white shadow-xs"
+                              ? "bg-disha-purple text-white shadow-xs"
                               : "text-slate-600 dark:text-slate-300"
                           }`}
                         >
@@ -1755,7 +1755,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   </React.Suspense>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -1771,20 +1771,20 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             Timed full-length exams with state ranking &amp; RPSC negative marking.
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] text-xs flex justify-between">
+                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
                           <span className="text-slate-500 dark:text-slate-400">Total Series:</span>
                           <span className="font-bold text-slate-900 dark:text-white">{testsStats.liveTestsTotal} Tests</span>
                         </div>
                       </div>
                       <button
                         onClick={props.onShowManageLiveTests}
-                        className="mt-5 w-full py-2.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
+                        className="mt-5 w-full py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
                       >
                         Manage Live Tests
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -1800,7 +1800,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             Official RPSC RAS, REET, Patwar &amp; Grade papers with answer keys.
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] text-xs flex justify-between">
+                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
                           <span className="text-slate-500 dark:text-slate-400">Total MCQs:</span>
                           <span className="font-bold text-slate-900 dark:text-white">{testsStats.pyqQuestionsTotal} MCQs</span>
                         </div>
@@ -1813,10 +1813,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] p-5 border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col justify-between">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
-                          <div className="w-11 h-11 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center">
+                          <div className="w-11 h-11 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
                             <Building2 className="w-5.5 h-5.5" />
                           </div>
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -1829,14 +1829,14 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             Manage coaching institutes, student batches &amp; private test series.
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-[#31275E] text-xs flex justify-between">
+                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
                           <span className="text-slate-500 dark:text-slate-400">Status:</span>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400">Active</span>
                         </div>
                       </div>
                       <button
                         onClick={() => setShowCoachingHierarchyModal(true)}
-                        className="mt-5 w-full py-2.5 rounded-xl bg-slate-800 dark:bg-[#241D48] hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
+                        className="mt-5 w-full py-2.5 rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
                       >
                         Manage Institutes
                       </button>
@@ -1904,13 +1904,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   )}
                   {subTabEditorial === "notifications" && rbacPermissions.canSendBroadcasts && (
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E]">
+                      <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
                         <button
                           type="button"
                           onClick={() => setNotifWorkspaceMode("smart")}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                             notifWorkspaceMode === "smart"
-                              ? "bg-[#7045D8] text-white shadow-xs"
+                              ? "bg-disha-purple text-white shadow-xs"
                               : "text-slate-600 dark:text-slate-300"
                           }`}
                         >
@@ -1921,7 +1921,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           onClick={() => setNotifWorkspaceMode("broadcast")}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
                             notifWorkspaceMode === "broadcast"
-                              ? "bg-[#7045D8] text-white shadow-xs"
+                              ? "bg-disha-purple text-white shadow-xs"
                               : "text-slate-600 dark:text-slate-300"
                           }`}
                         >
@@ -2305,7 +2305,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 pointer-events-none"
         aria-label="Admin Mobile Navigation"
       >
-        <div className="pointer-events-auto mx-auto max-w-md rounded-[20px] border border-slate-200/90 dark:border-[#31275E] bg-white/96 dark:bg-[#15102B]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
+        <div className="pointer-events-auto mx-auto max-w-md rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white/96 dark:bg-[#15102B]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
           <div className="grid grid-cols-5 gap-1 px-1.5 py-1.5">
             {visiblePillars.slice(0, 4).map((pillar) => {
               const Icon = pillar.icon;
@@ -2317,23 +2317,23 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   onClick={() => handleSelectPillar(pillar.id)}
                   aria-label={pillar.title}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+                  className={`group relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     isActive
-                      ? "text-[#7045D8] dark:text-[#C4B5FD]"
-                      : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
+                      ? "text-disha-purple dark:text-[#C4B5FD]"
+                      : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-ink-800 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="admin-mobile-nav-pill"
                       transition={springs.snappy}
-                      className="absolute inset-0 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/16"
+                      className="absolute inset-0 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/16"
                       aria-hidden="true"
                     />
                   )}
                   <span
                     className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
-                      isActive ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]" : "opacity-0"
+                      isActive ? "opacity-100 bg-disha-purple dark:bg-disha-purple-light" : "opacity-0"
                     }`}
                     aria-hidden="true"
                   />
@@ -2350,24 +2350,24 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open full admin menu"
               aria-expanded={isSidebarOpen}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7045D8] ${
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
-                  ? "text-[#7045D8] dark:text-[#C4B5FD]"
-                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1B1536] hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "text-disha-purple dark:text-[#C4B5FD]"
+                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-ink-800 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
             >
               {(isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)) && (
                 <motion.span
                   layoutId="admin-mobile-nav-pill"
                   transition={springs.snappy}
-                  className="absolute inset-0 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/16"
+                  className="absolute inset-0 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/16"
                   aria-hidden="true"
                 />
               )}
               <span
                 className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
                   isSidebarOpen || ["ai", "system", "revenue"].includes(activePillar)
-                    ? "opacity-100 bg-[#7045D8] dark:bg-[#A78BFA]"
+                    ? "opacity-100 bg-disha-purple dark:bg-disha-purple-light"
                     : "opacity-0"
                 }`}
                 aria-hidden="true"

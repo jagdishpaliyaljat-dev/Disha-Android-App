@@ -163,18 +163,18 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
       );
     }
     return (
-      <div className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 font-mono font-black text-[11px] flex items-center justify-center shrink-0">
+      <div className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 font-mono font-black text-[11px] flex items-center justify-center shrink-0">
         #{rank}
       </div>
     );
   };
 
   return (
-    <div className={`bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-4 ${className}`}>
+    <div className={`bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-4 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-200/60 dark:border-[#31275E]">
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-200/60 dark:border-ink-600">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#A78BFA]/15 text-amber-500 border border-[#A78BFA]/30 flex items-center justify-center shadow-xs">
+          <div className="w-8 h-8 rounded-xl bg-disha-purple-light/15 text-amber-500 border border-disha-purple-light/30 flex items-center justify-center shadow-xs">
             <Trophy className="w-4 h-4 fill-amber-500/20" />
           </div>
           <div>
@@ -196,13 +196,13 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
         </div>
 
         {/* Tab Toggle */}
-        <div className="flex items-center bg-slate-100 dark:bg-[#241D48] p-0.5 rounded-xl border border-slate-200 dark:border-[#31275E]">
+        <div className="flex items-center bg-slate-100 dark:bg-ink-700 p-0.5 rounded-xl border border-slate-200 dark:border-ink-600">
           <button
             type="button"
             onClick={() => setActiveTab("top")}
             className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-ui cursor-pointer ${
               activeTab === "top"
-                ? "bg-[#7045D8] text-white shadow-xs"
+                ? "bg-disha-purple text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
@@ -213,7 +213,7 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
             onClick={() => setActiveTab("standing")}
             className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-ui cursor-pointer ${
               activeTab === "standing"
-                ? "bg-[#7045D8] text-white shadow-xs"
+                ? "bg-disha-purple text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
@@ -223,19 +223,19 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
       </div>
 
       {/* User's Mobile Summary Standing Card (Strict Burgundy + Gold Royal Palette) */}
-      <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#7045D8] via-[#5B32BF] to-[#520014] text-white shadow-sm border border-[#A78BFA]/35 flex items-center justify-between gap-3 relative overflow-hidden">
+      <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-[#520014] text-white shadow-sm border border-disha-purple-light/35 flex items-center justify-between gap-3 relative overflow-hidden">
         {/* Subtle decorative gold shimmer background */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-[#A78BFA]/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-32 h-32 bg-disha-purple-light/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
 
         <div className="flex items-center gap-3 relative z-10 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-[#A78BFA]/40 flex flex-col items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-disha-purple-light/40 flex flex-col items-center justify-center shrink-0">
             <span className="text-[11px] font-mono uppercase tracking-widest text-slate-200 leading-none mb-0.5">Rank</span>
             <span className="text-sm font-black font-mono leading-none text-white">#{userRank}</span>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black truncate max-w-[130px] sm:max-w-[180px] text-white">{currentUserName}</span>
-              <span className="px-1.5 py-0.2 rounded bg-[#A78BFA] text-slate-900 text-[11px] font-black uppercase tracking-wider">You</span>
+              <span className="px-1.5 py-0.2 rounded bg-disha-purple-light text-slate-900 text-[11px] font-black uppercase tracking-wider">You</span>
             </div>
             <p className="text-[11px] text-slate-100 font-medium truncate mt-0.5">
               Better than <span className="font-black text-[#F4C542]">{percentile}%</span> of candidates
@@ -268,8 +268,8 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
                 key={entry.id}
                 className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between gap-2.5 transition-ui ${
                   isUser
-                    ? "bg-[#7045D8]/6 dark:bg-[#7045D8]/20 border-2 border-[#7045D8] dark:border-[#A78BFA]/80 shadow-xs ring-1 ring-[#7045D8]/20"
-                    : "bg-[#FAF5ED]/50 dark:bg-[#241D48]/40 border-slate-200/70 dark:border-[#31275E]/70 hover:bg-[#FAF5ED] dark:hover:bg-[#241D48]"
+                    ? "bg-disha-purple/6 dark:bg-disha-purple/20 border-2 border-disha-purple dark:border-disha-purple-light/80 shadow-xs ring-1 ring-disha-purple/20"
+                    : "bg-[#FAF5ED]/50 dark:bg-ink-700/40 border-slate-200/70 dark:border-ink-600/70 hover:bg-[#FAF5ED] dark:hover:bg-ink-700"
                 }`}
               >
                 {/* Rank & User Details */}
@@ -277,11 +277,11 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
                   {getRankBadge(rank)}
 
                   {/* Avatar */}
-                  <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#241D48] border border-slate-200 dark:border-[#31275E] flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center shrink-0 overflow-hidden">
                     {entry.userPhoto ? (
                       <img src={entry.userPhoto} alt={`${entry.userName} profile avatar`} width={32} height={32} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-[11px] font-black text-[#7045D8] dark:text-[#A78BFA] uppercase">
+                      <span className="text-[11px] font-black text-disha-purple dark:text-disha-purple-light uppercase">
                         {entry.userName.charAt(0)}
                       </span>
                     )}
@@ -290,11 +290,11 @@ export const SessionLeaderboard: React.FC<SessionLeaderboardProps> = ({
                   {/* Name & Time */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className={`text-xs font-black truncate ${isUser ? "text-[#7045D8] dark:text-slate-50" : "text-slate-900 dark:text-slate-50"}`}>
+                      <span className={`text-xs font-black truncate ${isUser ? "text-disha-purple dark:text-slate-50" : "text-slate-900 dark:text-slate-50"}`}>
                         {entry.userName}
                       </span>
                       {isUser && (
-                        <span className="px-1.5 py-0.2 rounded bg-[#7045D8] text-white text-[11px] font-black uppercase tracking-wider shrink-0">
+                        <span className="px-1.5 py-0.2 rounded bg-disha-purple text-white text-[11px] font-black uppercase tracking-wider shrink-0">
                           YOU
                         </span>
                       )}

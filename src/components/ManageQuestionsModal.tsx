@@ -635,15 +635,15 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     <div className="fixed inset-0 z-50 bg-[#171923]/75 backdrop-blur-xs flex flex-col items-center justify-end sm:justify-center p-0 sm:p-4 overflow-y-auto">
       <div
         id="manage-questions-modal-card"
-        className="w-full sm:max-w-2xl bg-[#F8FAFC] dark:bg-[#130E26] border-t sm:border border-slate-200 dark:border-[#31275E] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[94vh] sm:h-auto sm:max-h-[90vh] relative animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+        className="w-full sm:max-w-2xl bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[94vh] sm:h-auto sm:max-h-[90vh] relative animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
       >
         {/* Top Header */}
-        <div className="px-3.5 sm:px-6 pt-3.5 pb-3 bg-white dark:bg-[#1B1536] border-b border-slate-200 dark:border-[#31275E] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-3.5 sm:px-6 pt-3.5 pb-3 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             {selectedTopic && (
               <button
                 onClick={handleBackToTopics}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-700 dark:text-slate-200 hover:text-[#7045D8] flex items-center justify-center active:scale-95 transition-ui shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 hover:text-disha-purple flex items-center justify-center active:scale-95 transition-ui shrink-0 cursor-pointer"
                 title="Back to Topics"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -664,7 +664,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={handleRunDuplicateAudit}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] font-bold text-[11px] transition-ui hover:bg-[#7045D8]/20 active:scale-95 shrink-0 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-bold text-[11px] transition-ui hover:bg-disha-purple/20 active:scale-95 shrink-0 cursor-pointer"
               title="Audit Duplicates"
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -674,7 +674,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
             <button
               id="btn-close-manage-questions"
               onClick={onClose}
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#241D48] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -756,7 +756,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectCustomQuantity()}
-                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span>Select Questions</span>
@@ -945,7 +945,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     onClick={() => setFilterType("all")}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "all"
-                        ? "bg-[#7045D8] text-white shadow-xs"
+                        ? "bg-disha-purple text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
                     }`}
                   >
@@ -955,7 +955,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     onClick={() => setFilterType("custom")}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "custom"
-                        ? "bg-[#7045D8] text-white shadow-xs"
+                        ? "bg-disha-purple text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
                     }`}
                   >
@@ -969,7 +969,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     onClick={() => setFilterType("base")}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
                       filterType === "base"
-                        ? "bg-[#7045D8] text-white shadow-xs"
+                        ? "bg-disha-purple text-white shadow-xs"
                         : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
                     }`}
                   >
@@ -1073,7 +1073,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectCustomQuantity()}
-                    className="px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-ui shadow-xs cursor-pointer active:scale-95 shrink-0"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span>Select Questions</span>
@@ -1112,7 +1112,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => setShowBulkMoveModal(true)}
-                        className="px-2.5 py-1 rounded-lg bg-[#7045D8] hover:bg-[#5B32BF] text-white font-bold text-xs flex items-center gap-1 cursor-pointer active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs flex items-center gap-1 cursor-pointer active:scale-95"
                         title="Move selected questions to another topic"
                       >
                         <FolderInput className="w-3.5 h-3.5" />
@@ -1237,7 +1237,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
               <button
                 id="btn-bulk-move-questions"
                 onClick={() => setShowBulkMoveModal(true)}
-                className="px-3.5 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer active:scale-95"
+                className="px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer active:scale-95"
                 title="Move selected questions to another topic"
               >
                 <FolderInput className="w-4 h-4" />
@@ -1348,7 +1348,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
               <button 
                 onClick={handleConfirmMergeDuplicates}
                 disabled={isMergingDuplicates}
-                className="flex-1 py-3 bg-[#7045D8] text-white rounded-xl font-bold text-xs cursor-pointer"
+                className="flex-1 py-3 bg-disha-purple text-white rounded-xl font-bold text-xs cursor-pointer"
               >
                 {isMergingDuplicates ? auditMergeProgress : "Merge Duplicates"}
               </button>

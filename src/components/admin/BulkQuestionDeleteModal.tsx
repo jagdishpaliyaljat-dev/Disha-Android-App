@@ -490,7 +490,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="p-3 sm:p-4 bg-white/90 dark:bg-[#1B1536]/90 border-b border-slate-200/80 dark:border-[#31275E] shrink-0 space-y-3">
+        <div className="p-3 sm:p-4 bg-white/90 dark:bg-ink-800/90 border-b border-slate-200/80 dark:border-ink-600 shrink-0 space-y-3">
           {/* Hierarchy Dropdowns: Subject -> Chapter -> Topic */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
             {/* Subject Selector */}
@@ -504,7 +504,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
               <select
                 value={selectedSubjectId}
                 onChange={(e) => handleSubjectChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
               >
                 <option value="ALL">All Subjects ({allMCQs.length} MCQs)</option>
                 {subjects.map((sub) => {
@@ -529,7 +529,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
               <select
                 value={selectedChapterId}
                 onChange={(e) => handleChapterChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
               >
                 <option value="ALL">All Chapters ({availableChapters.length})</option>
                 {availableChapters.map((ch) => {
@@ -554,7 +554,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
               <select
                 value={selectedTopicId}
                 onChange={(e) => handleTopicChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
               >
                 <option value="ALL">All Topics ({availableTopics.length})</option>
                 {availableTopics.map((top, idx) => {
@@ -579,7 +579,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search MCQs by question text, keyword, or ID..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
               {searchQuery && (
                 <button
@@ -620,8 +620,8 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                 onClick={() => setTypeFilter("base")}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer whitespace-nowrap ${
                   typeFilter === "base"
-                    ? "bg-[#7045D8] text-white shadow-xs"
-                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-[#5B32BF] dark:text-[#C4B5FD] hover:bg-[#EDE9FE]"
+                    ? "bg-disha-purple text-white shadow-xs"
+                    : "bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple-deep dark:text-[#C4B5FD] hover:bg-[#EDE9FE]"
                 }`}
               >
                 Default ({allMCQs.filter((q) => !q.isUserAdded).length})
@@ -641,7 +641,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
           </div>
 
           {/* Row 3: Selection Quick Actions & Batch Tools */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#31275E]/60">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-ink-600/60">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
@@ -688,7 +688,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSelectCustomQty();
                 }}
-                className="w-20 px-2 py-1 rounded-md bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                className="w-20 px-2 py-1 rounded-md bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-rose-500"
               />
               <button
                 type="button"
@@ -702,7 +702,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         </div>
 
         {/* Selected Count Indicator Banner */}
-        <div className="px-4 py-2 bg-slate-100/90 dark:bg-[#1B1536]/90 border-b border-slate-200/80 dark:border-[#31275E] flex items-center justify-between text-xs shrink-0">
+        <div className="px-4 py-2 bg-slate-100/90 dark:bg-ink-800/90 border-b border-slate-200/80 dark:border-ink-600 flex items-center justify-between text-xs shrink-0">
           <div className="flex items-center gap-2">
             <button
               onClick={handleSelectCurrentPage}
@@ -737,7 +737,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         {/* Scrollable Questions List */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-2.5">
           {filteredMCQs.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200/80 dark:border-[#31275E] p-6">
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/80 dark:border-ink-600 p-6">
               <BookOpen className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
@@ -772,7 +772,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                   className={`p-3.5 sm:p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer select-none group ${
                     isSelected
                       ? "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-900/60 shadow-xs ring-1 ring-rose-400/30"
-                      : "bg-white dark:bg-[#1B1536] border-slate-200/80 dark:border-[#31275E] hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
+                      : "bg-white dark:bg-ink-800 border-slate-200/80 dark:border-ink-600 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -832,7 +832,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
                                 className={`px-2.5 py-1 rounded-lg truncate flex items-center gap-1.5 ${
                                   isCorrect
                                     ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 font-bold"
-                                    : "bg-slate-50 dark:bg-[#1B1536] text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-[#31275E]"
+                                    : "bg-slate-50 dark:bg-ink-800 text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-ink-600"
                                 }`}
                               >
                                 <span className="font-mono text-[10px] font-bold shrink-0">
@@ -868,7 +868,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         </div>
 
         {/* Bottom Pagination & Sticky Bulk Action Toolbar */}
-        <div className="p-3 sm:p-4 bg-white dark:bg-[#1B1536] border-t border-slate-200/80 dark:border-[#31275E] shrink-0 space-y-2">
+        <div className="p-3 sm:p-4 bg-white dark:bg-ink-800 border-t border-slate-200/80 dark:border-ink-600 shrink-0 space-y-2">
           {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between text-xs">
@@ -935,7 +935,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
       {/* MODAL: SINGLE QUESTION DELETE CONFIRMATION */}
       {singleDeleteId && (
         <div className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1B1536] rounded-3xl p-5 sm:p-6 w-full max-w-sm shadow-2xl border border-slate-200 dark:border-[#31275E] text-center space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 w-full max-w-sm shadow-2xl border border-slate-200 dark:border-ink-600 text-center space-y-4 animate-in zoom-in-95 duration-150">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -971,7 +971,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
       {/* MODAL: SAFE DOUBLE CONFIRMATION FOR BULK DELETE */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-60 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-[#1B1536] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-[#31275E] space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-ink-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-ink-600 space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-inner">
@@ -988,7 +988,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
             </div>
 
             {/* Audit Breakdown Box */}
-            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] text-xs space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs space-y-2">
               <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                 <span>Total Questions to Delete:</span>
                 <span className="font-mono font-black text-rose-600 dark:text-rose-400 text-sm">

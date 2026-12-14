@@ -167,16 +167,16 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
       : "Current Affairs";
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#130E26] text-slate-900 dark:text-slate-50 pb-28">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 pb-28">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#130E26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#31275E] pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleBack}
               aria-label="Back"
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] flex items-center justify-center text-slate-800 dark:text-slate-100 cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-800 dark:text-slate-100 cursor-pointer shrink-0"
             >
               <ArrowLeft size={18} />
             </button>
@@ -194,7 +194,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
             <button
               type="button"
               onClick={onOpenAdminManage}
-              className="px-3 py-1.5 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-xs font-bold hover:bg-[#7045D8]/20 cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold hover:bg-disha-purple/20 cursor-pointer shrink-0"
             >
               Manage
             </button>
@@ -208,14 +208,14 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-20 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] animate-pulse"
+                className="h-20 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 animate-pulse"
               />
             ))}
           </div>
         ) : !selectedChapter ? (
           chapters.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-2">
-              <Newspaper className="w-10 h-10 text-[#7045D8] dark:text-[#A78BFA] mx-auto opacity-80" />
+            <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
+              <Newspaper className="w-10 h-10 text-disha-purple dark:text-disha-purple-light mx-auto opacity-80" />
               <h2 className="text-sm font-extrabold">No Current Affairs Chapters Yet</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Chapters, topics, MCQs and study PDFs added from Admin Panel will appear here.
@@ -228,10 +228,10 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   key={chap.id}
                   type="button"
                   onClick={() => handleSelectChapter(chap)}
-                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
+                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#7045D8]/10 dark:bg-[#7045D8]/25 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Newspaper size={18} />
                     </div>
                     <div className="min-w-0">
@@ -250,14 +250,14 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0" />
                 </button>
               ))}
             </div>
           )
         ) : !selectedTopic ? (
           topics.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-2">
+            <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
               <FolderOpen className="w-9 h-9 text-slate-400 mx-auto" />
               <p className="text-sm font-bold">No topics in this chapter yet.</p>
             </div>
@@ -268,7 +268,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => handleSelectTopic(topic)}
-                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] hover:border-[#7045D8] dark:hover:border-[#A78BFA] shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
+                  className="w-full text-left p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light shadow-xs flex items-center justify-between gap-3 active:scale-[0.99] transition-ui cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -283,13 +283,13 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#7045D8] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0" />
                 </button>
               ))}
             </div>
           )
         ) : subTopics.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] space-y-2">
+          <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
             <Sparkles className="w-9 h-9 text-slate-400 mx-auto" />
             <p className="text-sm font-bold">No sub-topics in this topic yet.</p>
           </div>
@@ -302,7 +302,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
               return (
                 <div
                   key={sub.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-3"
+                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3"
                 >
                   <div>
                     <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
@@ -320,7 +320,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       type="button"
                       disabled={startingSubId === sub.id || (count === 0 && !countFailed)}
                       onClick={() => handleStartSubTopicMCQs(sub)}
-                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
+                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
                     >
                       <Play size={15} className="fill-current" />
                       <span>
@@ -344,9 +344,9 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                             title: sub.pdf_title || sub.title,
                           })
                         }
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#241D48] hover:bg-slate-200 dark:hover:bg-[#31275E] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-[#31275E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-ink-600 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-ui active:scale-95"
                       >
-                        <FileText size={15} className="text-[#7045D8] dark:text-[#A78BFA]" />
+                        <FileText size={15} className="text-disha-purple dark:text-disha-purple-light" />
                         <span>View PDF</span>
                         <ShieldCheck size={13} className="text-emerald-500" />
                       </button>

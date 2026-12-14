@@ -73,7 +73,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       subtitle: "Join our exclusive learning program today",
       badge: "FEATURED",
       imageUrl: "",
-      color: "from-[#7045D8] to-[#5B32BF]",
+      color: "from-disha-purple to-disha-purple-deep",
       actionLabel: "GET STARTED",
       actionTab: "home",
       isActive: true,
@@ -234,18 +234,18 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   );
 
   const renderPreviewCard = () => (
-    <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 space-y-3">
+    <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Smartphone className="w-3.5 h-3.5 text-[#7045D8] dark:text-[#A78BFA]" />
+          <Smartphone className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
           <span className="text-xs font-black text-slate-900 dark:text-white">Live App Preview</span>
         </div>
-        <span className="px-2 py-0.5 rounded-full bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] text-[10px] font-black">
+        <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black">
           {activeBanners.length} Live
         </span>
       </div>
 
-      <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-[#31275E] group">
+      <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-ink-600 group">
         {activeBanners.length > 0 ? (
           (() => {
             const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
@@ -316,9 +316,9 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   return (
     <div className="space-y-4 pb-12">
       {/* Minimal Header */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <ImageIcon className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -340,7 +340,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
           <button
             type="button"
             onClick={() => setShowMobilePreview((v) => !v)}
-            className="lg:hidden h-9 px-3 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            className="lg:hidden h-9 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
           >
             {showMobilePreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             <span>Preview</span>
@@ -351,16 +351,16 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
             onClick={() => loadBanners(true)}
             disabled={refreshing}
             aria-label="Refresh banners"
-            className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-600 dark:text-slate-300 hover:border-[#7045D8] flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple flex items-center justify-center cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-disha-purple" : ""}`} />
           </button>
 
           {!isEditing && (
             <button
               type="button"
               onClick={handleAddNew}
-              className="h-9 px-3.5 rounded-xl bg-[#7045D8] hover:bg-[#5B32BF] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
+              className="h-9 px-3.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Slide</span>
@@ -404,8 +404,8 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8">
           {isEditing ? (
-            <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#31275E] pb-3">
+            <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-3">
                 <div>
                   <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
                     {currentBanner?.id ? "Edit Slide" : "Create Slide"}
@@ -418,7 +418,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   type="button"
                   onClick={() => setIsEditing(false)}
                   aria-label="Close slide editor"
-                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#130E26] text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -432,13 +432,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       Banner Image
                     </label>
                     {compressing && (
-                      <span className="text-[11px] font-bold text-[#7045D8] dark:text-[#A78BFA] animate-pulse">
+                      <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light animate-pulse">
                         Optimizing...
                       </span>
                     )}
                   </div>
 
-                  <div className="relative aspect-[2.4/1] rounded-xl border-2 border-dashed border-slate-200 dark:border-[#31275E] bg-slate-50 dark:bg-[#130E26] flex flex-col items-center justify-center overflow-hidden group">
+                  <div className="relative aspect-[2.4/1] rounded-xl border-2 border-dashed border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 flex flex-col items-center justify-center overflow-hidden group">
                     {currentBanner?.imageUrl ? (
                       <>
                         <img
@@ -491,7 +491,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="h-10 px-4 bg-slate-900 dark:bg-[#241D48] text-white rounded-xl font-bold text-xs cursor-pointer shrink-0"
+                      className="h-10 px-4 bg-slate-900 dark:bg-ink-700 text-white rounded-xl font-bold text-xs cursor-pointer shrink-0"
                     >
                       Upload File
                     </button>
@@ -501,12 +501,12 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                         value={urlInput}
                         onChange={(e) => setUrlInput(e.target.value)}
                         placeholder="Or paste image URL (https://...)"
-                        className="flex-1 min-w-0 px-3 h-10 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                        className="flex-1 min-w-0 px-3 h-10 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                       />
                       <button
                         type="button"
                         onClick={handleApplyUrl}
-                        className="h-10 px-3.5 bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white rounded-xl font-bold text-xs transition-colors cursor-pointer shrink-0"
+                        className="h-10 px-3.5 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-xl font-bold text-xs transition-colors cursor-pointer shrink-0"
                       >
                         Apply
                       </button>
@@ -524,7 +524,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       type="text"
                       value={currentBanner?.title || ""}
                       onChange={(e) => setCurrentBanner((p) => ({ ...p, title: e.target.value }))}
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                   <div className="space-y-1">
@@ -535,7 +535,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       type="text"
                       value={currentBanner?.subtitle || ""}
                       onChange={(e) => setCurrentBanner((p) => ({ ...p, subtitle: e.target.value }))}
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                   <div className="space-y-1">
@@ -546,7 +546,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       type="text"
                       value={currentBanner?.badge || ""}
                       onChange={(e) => setCurrentBanner((p) => ({ ...p, badge: e.target.value }))}
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                   <div className="space-y-1">
@@ -559,13 +559,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       onChange={(e) =>
                         setCurrentBanner((p) => ({ ...p, actionLabel: e.target.value }))
                       }
-                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7045D8]"
+                      className="w-full px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
                     />
                   </div>
                 </div>
 
                 {/* Active Toggle */}
-                <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E]">
+                <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600">
                   <div>
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       Visible in Student App
@@ -594,14 +594,14 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="flex-1 h-10 bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs cursor-pointer"
+                    className="flex-1 h-10 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving || compressing}
-                    className="flex-[2] h-10 bg-[#7045D8] hover:bg-[#5B32BF] text-white rounded-xl font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer"
+                    className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer"
                   >
                     {saving ? "Publishing..." : "Publish Slide"}
                   </button>
@@ -609,8 +609,8 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
               </form>
             </div>
           ) : (
-            <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-[#31275E] flex items-center justify-between">
+            <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between">
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Slides ({banners.length})
                 </h3>
@@ -619,7 +619,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                 </span>
               </div>
 
-              <div className="divide-y divide-slate-100 dark:divide-[#31275E]/60">
+              <div className="divide-y divide-slate-100 dark:divide-ink-600/60">
                 {loading ? (
                   <div className="p-4">
                     <ListRowSkeleton count={4} />
@@ -633,7 +633,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                     <button
                       type="button"
                       onClick={handleAddNew}
-                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-[#7045D8] text-white text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Create First Slide</span>
@@ -645,12 +645,12 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       key={banner.id}
                       className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                         banner.isActive
-                          ? "hover:bg-slate-50/70 dark:hover:bg-[#241D48]/35"
-                          : "opacity-65 bg-slate-50/50 dark:bg-[#130E26]/40"
+                          ? "hover:bg-slate-50/70 dark:hover:bg-ink-700/35"
+                          : "opacity-65 bg-slate-50/50 dark:bg-ink-900/40"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-20 sm:w-24 aspect-[2/1] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#130E26] shrink-0 border border-slate-200 dark:border-[#31275E]">
+                        <div className="w-20 sm:w-24 aspect-[2/1] rounded-xl overflow-hidden bg-slate-100 dark:bg-ink-900 shrink-0 border border-slate-200 dark:border-ink-600">
                           <img
                             src={banner.imageUrl}
                             alt={banner.title || "Campaign banner thumbnail"}
@@ -679,13 +679,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
-                        <div className="flex items-center bg-slate-100 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl overflow-hidden">
+                        <div className="flex items-center bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl overflow-hidden">
                           <button
                             type="button"
                             aria-label="Move banner up"
                             onClick={() => handleMoveOrder(banner, "up")}
                             disabled={i === 0 || isOperating}
-                            className="p-2 text-slate-500 dark:text-slate-400 hover:text-[#7045D8] disabled:opacity-35 cursor-pointer"
+                            className="p-2 text-slate-500 dark:text-slate-400 hover:text-disha-purple disabled:opacity-35 cursor-pointer"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
                           </button>
@@ -694,7 +694,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                             aria-label="Move banner down"
                             onClick={() => handleMoveOrder(banner, "down")}
                             disabled={i === sortedBanners.length - 1 || isOperating}
-                            className="p-2 border-l border-slate-200 dark:border-[#31275E] text-slate-500 dark:text-slate-400 hover:text-[#7045D8] disabled:opacity-35 cursor-pointer"
+                            className="p-2 border-l border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400 hover:text-disha-purple disabled:opacity-35 cursor-pointer"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>
@@ -708,7 +708,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                             className={`h-8 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
                               banner.isActive
                                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                                : "bg-slate-100 dark:bg-[#130E26] text-slate-500 dark:text-slate-400"
+                                : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400"
                             }`}
                           >
                             {banner.isActive ? "Live" : "Paused"}
@@ -717,7 +717,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                             type="button"
                             aria-label="Edit banner"
                             onClick={() => handleEdit(banner)}
-                            className="h-8 w-8 rounded-xl bg-[#7045D8]/10 text-[#7045D8] dark:text-[#A78BFA] hover:bg-[#7045D8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                            className="h-8 w-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>

@@ -58,7 +58,7 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <TrendingDown className="w-5 h-5 text-rose-500" />
@@ -71,38 +71,38 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
           Refresh
         </button>
       </div>
 
       {/* Funnel Stages Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-slate-400 font-semibold">Total Drop-Offs</div>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{total}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-amber-500 font-semibold">Awaiting Recovery</div>
           <div className="text-2xl font-black text-amber-500 mt-1">{unrecovered}</div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
-          <div className="text-xs text-[#7045D8] font-semibold">Reminded</div>
-          <div className="text-2xl font-black text-[#7045D8] mt-1">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
+          <div className="text-xs text-disha-purple font-semibold">Reminded</div>
+          <div className="text-2xl font-black text-disha-purple mt-1">
             {checkouts.filter((c) => c.recovery_status === "NOTIFICATION_SENT").length}
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs">
+        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
           <div className="text-xs text-emerald-500 font-semibold">Recovered (Converted)</div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{recovered}</div>
         </div>
       </div>
 
       {/* Abandoned Checkouts Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 dark:border-[#31275E]">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200 dark:border-ink-600">
           <div className="relative max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
@@ -110,14 +110,14 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by student name or email..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-[#130E26] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#31275E] uppercase font-semibold">
+            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase font-semibold">
               <tr>
                 <th className="py-3 px-4">Student</th>
                 <th className="py-3 px-4">Plan & Amount</th>
@@ -127,14 +127,14 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
               {filtered.length > 0 ? (
                 filtered.map((c) => {
                   const created = new Date(c.created_at).getTime();
                   const hoursAgo = Math.round((Date.now() - created) / (1000 * 60 * 60));
 
                   return (
-                    <tr key={c.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536]">
+                    <tr key={c.id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900 dark:text-white">{c.user_name || "Aspirant"}</div>
                         <div className="text-[11px] text-slate-400">{c.user_email || c.user_id}</div>
@@ -154,7 +154,7 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
                             c.recovery_status === "CONVERTED"
                               ? "bg-emerald-100 text-emerald-700"
                               : c.recovery_status === "NOTIFICATION_SENT"
-                              ? "bg-[#EDE9FE] text-[#5B32BF]"
+                              ? "bg-[#EDE9FE] text-disha-purple-deep"
                               : "bg-amber-100 text-amber-700"
                           }`}
                         >
@@ -169,7 +169,7 @@ export const AbandonedCheckoutTab: React.FC<AbandonedCheckoutTabProps> = ({
                           <button
                             onClick={() => handleSendAlert(c)}
                             disabled={sendingId === c.id}
-                            className="flex items-center gap-1.5 ml-auto px-2.5 py-1 text-[11px] font-bold text-white bg-[#7045D8] hover:bg-[#7045D8] rounded-lg shadow-xs cursor-pointer"
+                            className="flex items-center gap-1.5 ml-auto px-2.5 py-1 text-[11px] font-bold text-white bg-disha-purple hover:bg-disha-purple rounded-lg shadow-xs cursor-pointer"
                           >
                             <Bell className="w-3 h-3" />
                             {sendingId === c.id ? "Sending..." : "Send Reminder"}

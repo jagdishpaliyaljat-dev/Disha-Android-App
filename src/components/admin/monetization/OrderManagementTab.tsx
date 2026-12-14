@@ -103,11 +103,11 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Controls */}
-      <div className="p-5 bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs space-y-4">
+      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#7045D8]" />
+              <CreditCard className="w-5 h-5 text-disha-purple" />
               Payment Orders & Transaction Ledger
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -117,23 +117,23 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1536] hover:bg-slate-50 dark:hover:bg-[#241D48] border border-slate-200 dark:border-[#31275E] rounded-xl transition-ui cursor-pointer shadow-xs disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl transition-ui cursor-pointer shadow-xs disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#7045D8]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
             Refresh Orders
           </button>
         </div>
 
         {/* Filter and search bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#130E26] rounded-xl border border-slate-200 dark:border-[#31275E] self-start overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600 self-start overflow-x-auto no-scrollbar">
             {(["all", "paid", "pending", "failed", "refunded"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-ui cursor-pointer whitespace-nowrap ${
                   filter === tab
-                    ? "bg-white dark:bg-[#1B1536] text-[#7045D8] shadow-xs"
+                    ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -149,17 +149,17 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by Order ID, UTR, email..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#130E26] border border-slate-200 dark:border-[#31275E] rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400"
             />
           </div>
         </div>
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white dark:bg-[#1B1536] rounded-[20px] border border-slate-200 dark:border-[#31275E] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-[#130E26] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#31275E] uppercase tracking-wider font-semibold">
+            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-3 px-4">Order Details</th>
                 <th className="py-3 px-4">Student</th>
@@ -170,11 +170,11 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#241D48]">
+            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#7045D8] mb-2" />
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-disha-purple mb-2" />
                     Loading orders...
                   </td>
                 </tr>
@@ -185,7 +185,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                   const isManualUpi = ord.payment_method === "UPI_QR";
 
                   return (
-                    <tr key={ord.order_id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B1536] transition-colors">
+                    <tr key={ord.order_id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900 dark:text-white font-mono text-[11px]">
                           {ord.order_id}
@@ -284,7 +284,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                             <button
                               onClick={() => handleReconcile(ord.order_id)}
                               disabled={actionInProgress === ord.order_id}
-                              className="px-2 py-1 text-[11px] font-bold text-[#7045D8] bg-[#7045D8]/10 hover:bg-[#7045D8]/20 rounded-lg cursor-pointer disabled:opacity-50"
+                              className="px-2 py-1 text-[11px] font-bold text-disha-purple bg-disha-purple/10 hover:bg-disha-purple/20 rounded-lg cursor-pointer disabled:opacity-50"
                             >
                               Reconcile
                             </button>
@@ -329,8 +329,8 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
       {/* Order Detail & Invoice Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#1B1536] w-full max-w-lg rounded-3xl border border-slate-200 dark:border-[#31275E] shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#31275E] pb-3">
+          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-ink-600 pb-3">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
                   Order Inspector
@@ -346,7 +346,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase">Status</span>
                   <span className="font-bold text-slate-900 dark:text-white">{selectedOrder.status}</span>
@@ -367,7 +367,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
 
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase mb-1">Customer Info</span>
-                <div className="p-3 bg-slate-50 dark:bg-[#130E26] rounded-xl border border-slate-200/60 dark:border-[#31275E]/60">
+                <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
                   <div className="font-bold text-slate-900 dark:text-white">{selectedOrder.user_name || "Aspirant"}</div>
                   <div className="text-slate-500">{selectedOrder.user_email || "No email"}</div>
                   <div className="text-[10px] text-slate-400 font-mono mt-1">User ID: {selectedOrder.user_id}</div>
@@ -381,7 +381,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
               )}
 
               {selectedOrder.cf_payment_id && (
-                <div className="p-2.5 bg-[#F5F0FF] dark:bg-[#2E1065]/30 rounded-xl border border-[#DDD6FE] dark:border-[#5B32BF] text-[#5B32BF] dark:text-[#C4B5FD]">
+                <div className="p-2.5 bg-[#F5F0FF] dark:bg-[#2E1065]/30 rounded-xl border border-[#DDD6FE] dark:border-disha-purple-deep text-disha-purple-deep dark:text-[#C4B5FD]">
                   <strong>Cashfree Payment ID:</strong> {selectedOrder.cf_payment_id}
                 </div>
               )}
@@ -389,7 +389,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
 
             {/* Invoice Print & Download Bar */}
             {selectedOrder.status === "PAID" && (
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-[#31275E]">
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-ink-600">
                 <button
                   onClick={() =>
                     printInvoice({
@@ -408,7 +408,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#7045D8] hover:bg-[#7045D8] text-white rounded-xl shadow-xs cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-disha-purple hover:bg-disha-purple text-white rounded-xl shadow-xs cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Print Tax Invoice
@@ -431,7 +431,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="p-2 border border-slate-200 dark:border-[#31275E] rounded-xl hover:bg-slate-50 dark:hover:bg-[#241D48] cursor-pointer"
+                  className="p-2 border border-slate-200 dark:border-ink-600 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700 cursor-pointer"
                   title="Download HTML Invoice"
                 >
                   <Download className="w-4 h-4 text-slate-600 dark:text-slate-300" />

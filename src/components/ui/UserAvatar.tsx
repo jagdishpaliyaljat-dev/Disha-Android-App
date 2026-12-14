@@ -38,11 +38,11 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   // Deterministic vibrant gradient based on name
   const getGradient = (str: string) => {
     const gradients = [
-      "from-[#7045D8] to-[#A78BFA]",
-      "from-[#5B32BF] to-[#7045D8]",
+      "from-disha-purple to-disha-purple-light",
+      "from-disha-purple-deep to-disha-purple",
       "from-[#047857] to-[#10B981]",
       "from-[#B45309] to-[#F59E0B]",
-      "from-[#31275E] to-[#130E26]",
+      "from-ink-600 to-ink-900",
       "from-[#BE123C] to-[#E11D48]",
     ];
     let hash = 0;
@@ -58,7 +58,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   return (
     <div
       className={`relative inline-flex items-center justify-center overflow-hidden rounded-full select-none shrink-0 ${sizeClassName} ${className} ${
-        showBorder ? "ring-2 ring-[#7045D8]/40" : ""
+        showBorder ? "ring-2 ring-disha-purple/40" : ""
       }`}
     >
       {imageSource && !imgError ? (

@@ -59,7 +59,7 @@ export class OverlayErrorBoundary extends React.Component<
           aria-live="assertive"
           className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 select-none"
         >
-          <div className="bg-[#F8FAFC] dark:bg-[#1A202C] border border-slate-200 dark:border-[#31275E] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
+          <div className="bg-[#F8FAFC] dark:bg-[#1A202C] border border-slate-200 dark:border-ink-600 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center">
               <AlertCircle className="w-7 h-7" />
             </div>
@@ -77,7 +77,7 @@ export class OverlayErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleClose}
-                className="w-full sm:flex-1 py-3 px-4 bg-[#7045D8] hover:bg-[#5B32BF] dark:bg-[#7045D8] dark:hover:bg-[#5B32BF] text-white rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full sm:flex-1 py-3 px-4 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <X className="w-4 h-4" />
                 <span>Return to Study</span>
