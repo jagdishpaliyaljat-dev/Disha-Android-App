@@ -216,5 +216,22 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(util).toContain("#F8FAFC");
       expect(util).toContain("@capacitor/status-bar");
     });
+
+    it("drawer is flat and minimal with no overlapping stats card or rainbow tiles", () => {
+      const drawer = read("src/components/StudentNavigationDrawer.tsx");
+      expect(drawer).not.toContain("-mt-4");
+      expect(drawer).not.toContain("bg-teal");
+      expect(drawer).not.toContain("Core Learning");
+      expect(drawer).toContain("Compete & Progress");
+      expect(drawer).toContain("min-h-0");
+      expect(drawer).toContain("Progress save karne ke liye sign in karo");
+    });
+
+    it("drawer traps focus, closes on Escape, and respects reduced motion", () => {
+      const drawer = read("src/components/StudentNavigationDrawer.tsx");
+      expect(drawer).toContain("closeBtnRef");
+      expect(drawer).toContain('"Escape"');
+      expect(drawer).toContain("useReducedMotion");
+    });
   });
 });
