@@ -2,23 +2,17 @@ import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   X,
-  BookOpen,
-  Zap,
   FileText,
   RotateCcw,
   Target,
   Trophy,
   BarChart3,
-  User,
   Scan,
   Newspaper,
   Info,
   HelpCircle,
   ShieldCheck,
-  LogIn,
-  LogOut,
   Flame,
-  LayoutDashboard,
   Download,
   Moon,
   Sun,
@@ -76,7 +70,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenExamAnalyzer,
   onOpenLogin,
   onSetThemeMode,
-  onLogout,
 }) => {
   const userName = !isAuthenticated ? "Guest Aspirant" : userProfile?.name || "Aspirant";
   const themeMode: "light" | "dark" | "amoled" = settings?.amoledBlack ? "amoled" : settings?.darkMode ? "dark" : "light";
@@ -132,9 +125,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     {
       label: "Practice",
       items: [
-        { label: "Dashboard", icon: LayoutDashboard, tab: "home" },
-        { label: "Subjects & Syllabus", icon: BookOpen, tab: "topics" },
-        { label: "Live Tests", icon: Zap, tab: "live_tests" },
         { label: "PYQ Vault", icon: FileText, tab: "pyq_vault" },
         { label: "Mistake Bank", icon: RotateCcw, tab: "wrong" },
       ],
@@ -145,7 +135,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
         { label: "Live Quiz Battle", icon: Target, action: onOpenLiveBattle },
         { label: "Weekly Leaderboard", icon: Trophy, action: onOpenLeaderboard },
         { label: "Performance Reports", icon: BarChart3, tab: "analytics" },
-        { label: "My Profile", icon: User, tab: "profile" },
       ],
     },
     {
@@ -397,25 +386,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       </button>
                     ))}
                   </div>
-                )}
-                {!isAuthenticated ? (
-                  <button
-                    type="button"
-                    onClick={() => navigateAndClose(onOpenLogin)}
-                    className="w-full min-h-[48px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  >
-                    <LogIn className="w-4 h-4" />
-                    <span>Sign in to Disha PYQ</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => navigateAndClose(onLogout)}
-                    className="w-full min-h-[48px] rounded-xl bg-transparent border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.99] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
-                  </button>
                 )}
               </div>
             </div>

@@ -22,7 +22,6 @@ import {
   User,
   Settings,
   RotateCcw,
-  Info,
   ChevronRight,
   Mail,
   Phone,
@@ -53,8 +52,6 @@ import {
   ChevronDown,
   ShieldCheck,
   Flame,
-  Bookmark,
-  BarChart3,
   MessageCircle,
   TrendingUp,
 } from "lucide-react";
@@ -744,52 +741,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </section>
         )}
 
-        {/* 3. ADMIN PORTAL QUICK ACCESS (IF ADMIN) */}
-        {isAdmin && (
-          <section className="bg-slate-900 dark:bg-ink-800 text-white p-4 rounded-[20px] border border-slate-800 dark:border-ink-600 shadow-xs flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                <Shield size={18} className="text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold tracking-tight text-white">Administrator Portal</h3>
-                <p className="text-[11px] text-indigo-200 truncate">
-                  Dashboard, PYQ management & monetization controls
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("medium");
-                onNavigateTab?.("admin");
-              }}
-              className="px-3.5 py-2 min-h-[40px] bg-white text-[#1E1B4B] hover:bg-slate-100 rounded-xl text-xs font-bold active:scale-95 transition-ui shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
-            >
-              <span>Admin Panel</span>
-              <ChevronRight size={14} />
-            </button>
-          </section>
-        )}
-
-        {/* Quick access */}
-        <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold text-slate-500 dark:text-slate-400 px-1">Quick access</h3>
-          <div className="grid grid-cols-3 gap-2.5">
-            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("wrong"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-2"><Bookmark size={16} /></div>
-              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Saved & mistakes</p>
-            </button>
-            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("analytics"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-2"><BarChart3 size={16} /></div>
-              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Analytics</p>
-            </button>
-            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("home"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
-              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple flex items-center justify-center mb-2"><Zap size={16} /></div>
-              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Practice now</p>
-            </button>
-          </div>
-        </section>
+        {/* Navigation shortcuts live in the drawer + BottomNav — not repeated in Profile. */}
 
         {/* ─────────────────────────────────────────────────────────────
             4. GROUP 1: COMMUNITY & FEEDBACK
@@ -931,25 +883,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     type="button"
                     onClick={() => {
                       triggerHaptic("light");
-                      setShowAboutModal(true);
-                    }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                        <Info size={16} />
-                      </div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                        About Us
-                      </span>
-                    </div>
-                    <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
                       onNavigateTab?.("privacy-policy");
                     }}
                     className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
@@ -1003,24 +936,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     <ChevronRight size={16} className="text-slate-400 group-hover:text-amber-500 transition-colors shrink-0" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      onNavigateTab?.("contact");
-                    }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                        <Mail size={16} />
-                      </div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                        Contact &amp; Support
-                      </span>
-                    </div>
-                    <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
-                  </button>
                 </motion.div>
               )}
             </AnimatePresence>

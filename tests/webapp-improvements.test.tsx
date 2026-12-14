@@ -233,5 +233,21 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(drawer).toContain('"Escape"');
       expect(drawer).toContain("useReducedMotion");
     });
+
+    it("profile and drawer do not repeat each other's navigation", () => {
+      const drawer = read("src/components/StudentNavigationDrawer.tsx");
+      const profile = read("src/components/ProfileTab.tsx");
+      // BottomNav owns Home/Subjects/Tests/Profile — drawer keeps secondary destinations only.
+      expect(drawer).not.toContain('"Dashboard"');
+      expect(drawer).not.toContain("My Profile");
+      expect(drawer).not.toContain("Subjects & Syllabus");
+      expect(drawer).not.toContain("Sign Out");
+      // Profile keeps account actions and core legal pages, not menu shortcuts.
+      expect(profile).not.toContain("Quick access");
+      expect(profile).not.toContain("Administrator Portal");
+      expect(profile).not.toMatch(/>\s*About Us\s*</);
+      expect(profile).toContain("Sign Out");
+      expect(profile).toContain("Privacy Policy");
+    });
   });
 });
