@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion } from "motion/react";
-import { staggerContainer, staggerItem, staggerItemCapped, pressSpring } from "../utils/motionPresets";
 import {
   Coaching,
   CoachingExam,
@@ -27,13 +25,9 @@ import {
   ArrowLeft,
   Play,
   RefreshCw,
-  Building2,
   Layers,
   ChevronRight,
-  ShieldCheck,
   Award,
-  BookOpen,
-  FileText,
 } from "lucide-react";
 
 interface TestSeriesPageProps {
@@ -295,6 +289,52 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
     onNavigate(coachingId, examId, null);
   };
 
+  const rowClassName =
+    "w-full min-h-[56px] px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+  const iconClassName =
+    "w-10 h-10 rounded-[10px] bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
+
+  const renderHeader = (opts: {
+    onBack: () => void;
+    backLabel: string;
+    eyebrow?: string | null;
+    title: string;
+    countLabel?: string | null;
+  }) => (
+    <header className="flex items-center gap-2.5 px-0.5 py-1">
+      <button
+        type="button"
+        onClick={opts.onBack}
+        aria-label={opts.backLabel}
+        className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+      >
+        <ArrowLeft size={18} />
+      </button>
+      <div className="flex-1 min-w-0">
+        {opts.eyebrow && (
+          <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
+            {opts.eyebrow}
+          </span>
+        )}
+        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight truncate">
+          {opts.title}
+        </h1>
+      </div>
+      {opts.countLabel && (
+        <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold shrink-0">
+          {opts.countLabel}
+        </span>
+      )}
+    </header>
+  );
+
+  const renderEmpty = (title: string, children?: React.ReactNode) => (
+    <div className="py-10 px-4 text-center">
+      <p className="text-sm font-bold text-slate-900 dark:text-slate-50">{title}</p>
+      {children}
+    </div>
+  );
+
   return (
     <div
       className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none pb-28"
@@ -302,39 +342,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
     >
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
       {coachingId && examId && seriesId ? (
-        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                onClick={handleGoPage3}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label="Back to Test Series list"
-              >
-                <ArrowLeft size={16} />
-              </button>
-              <div className="min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-                  {activeCoaching?.name} • {activeExam?.examName}
-                </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
-                  {activeSeries?.seriesName || "Tests"}
-                </h1>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30">
-              {seriesTests.length} Tests
-            </span>
-          </header>
+        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+          {renderHeader({
+            onBack: handleGoPage3,
+            backLabel: "Back to Test Series list",
+            eyebrow: `${activeCoaching?.name || ""} • ${activeExam?.examName || ""}`,
+            title: activeSeries?.seriesName || "Tests",
+            countLabel: seriesTests.length > 0 ? `${seriesTests.length} Tests` : null,
+          })}
 
-          <motion.main className="space-y-3" initial="hidden" animate="show">
+          <main className="space-y-2.5">
             {seriesTests.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
-                  <BookOpen size={22} />
-                </div>
-                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No tests are available in this test series yet.</p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Please check back soon for upcoming mock tests.</p>
-              </div>
+              renderEmpty("No tests in this series yet")
             ) : (
               seriesTests.map((test, index) => {
                 const sub = getTestSubmission(test.id);
@@ -346,99 +365,71 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 return (
                   <div
                     key={test.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card"
+                    className="px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center gap-3"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="w-5 h-5 rounded-md bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light font-semibold text-xs flex items-center justify-center shrink-0">
-                          {index + 1}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold flex items-center gap-1 border border-disha-purple-light/30">
-                          <ShieldCheck size={12} className="text-disha-gold-deep dark:text-disha-gold" />
-                          Option E Rule
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
+                        <span className="text-slate-400 font-mono text-xs mr-1.5">{index + 1}.</span>
+                        {test.title}
+                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 font-mono tabular-nums">
+                        <span>
+                          {qCount} Q • {duration} Mins • {marks} Marks • Neg {negMark}
                         </span>
                         {sub && (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold border border-emerald-300 dark:border-emerald-800">
-                            Completed: {sub.score}/{sub.totalMarks} ({sub.accuracy.toFixed(0)}%)
+                          <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                            {sub.score}/{sub.totalMarks} ({sub.accuracy.toFixed(0)}%)
                           </span>
                         )}
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
-                        {test.title}
-                      </h3>
-                      <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                        <span>{qCount} Questions</span>
-                        <span>•</span>
-                        <span>{duration} Mins</span>
-                        <span>•</span>
-                        <span>{marks} Marks</span>
-                        <span>•</span>
-                        <span className="text-red-700 dark:text-red-400">Neg: {negMark}</span>
-                      </div>
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => handleStartLiveTest(test)}
-                        className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-extrabold flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-md shadow-disha-purple/25 transition-ui cursor-pointer"
-                      >
-                        {fetchingTestId === test.id ? (
-                          <RefreshCw size={14} className="animate-spin text-amber-300" />
-                        ) : (
-                          <Play size={14} fill="currentColor" className="text-amber-300" />
-                        )}
-                        <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => handleStartLiveTest(test)}
+                      className="h-11 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    >
+                      {fetchingTestId === test.id ? (
+                        <RefreshCw size={14} className="animate-spin" />
+                      ) : (
+                        <Play size={14} fill="currentColor" />
+                      )}
+                      <span>{sub ? "Re-attempt" : "Start Test"}</span>
+                    </button>
                   </div>
                 );
               })
             )}
-          </motion.main>
+          </main>
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
-        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                onClick={handleGoPage2}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label="Back to Exam list"
-              >
-                <ArrowLeft size={16} />
-              </button>
-              <div className="min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-                  {activeCoaching?.name}
-                </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
-                  {activeExam?.examName || "Test Series"}
-                </h1>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30">
-              {orderedSeriesList.length} Series
-            </span>
-          </header>
+        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+          {renderHeader({
+            onBack: handleGoPage2,
+            backLabel: "Back to Exam list",
+            eyebrow: activeCoaching?.name || null,
+            title: activeExam?.examName || "Test Series",
+            countLabel: orderedSeriesList.length > 0 ? `${orderedSeriesList.length} Series` : null,
+          })}
 
-          <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <main className="space-y-2.5">
             {orderedSeriesList.length === 0 ? (
-              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
-                  <Layers size={22} />
-                </div>
-                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No test series is currently available for this exam.</p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Abhi ke liye PYQ Vault practice se taiyari shuru karein.</p>
-                {onNavigateTab && (
-                  <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab("pyq_vault"); }} className="disha-btn-primary mt-4 cursor-pointer">
-                    <FileText size={15} className="text-amber-300" />
-                    <span>Open PYQ Vault</span>
+              renderEmpty(
+                "No test series for this exam yet",
+                onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic("light");
+                      onNavigateTab("pyq_vault");
+                    }}
+                    className="h-11 px-5 mt-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    Open PYQ Vault
                   </button>
-                )}
-              </div>
+                )
+              )
             ) : (
-              orderedSeriesList.map((series, index) => (
+              orderedSeriesList.map((series) => (
                 <button
                   key={series.id}
                   onClick={() => {
@@ -446,27 +437,22 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, examId, series.id);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
+                  className={rowClassName}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30 group-hover:scale-105 transition-transform">
-                      <Layers size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
-                        Series Package #{index + 1}
-                      </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                        {series.seriesName}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {series.description || "Comprehensive syllabus and topic-wise mock tests"}
+                  <div className={iconClassName}>
+                    <Layers size={18} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                      {series.seriesName}
+                    </h3>
+                    {series.description && (
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                        {series.description}
                       </p>
-                    </div>
+                    )}
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-disha-purple group-hover:text-white transition-ui shrink-0">
-                    <ChevronRight size={16} />
-                  </div>
+                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
                 </button>
               ))
             )}
@@ -474,41 +460,20 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
-        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                onClick={handleGoPage1}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label="Back to Coaching list"
-              >
-                <ArrowLeft size={16} />
-              </button>
-              <div className="min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-                  Coaching Institutes
-                </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate">
-                  {activeCoaching?.name || "Exams"}
-                </h1>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30">
-              {orderedExams.length} Exams
-            </span>
-          </header>
+        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+          {renderHeader({
+            onBack: handleGoPage1,
+            backLabel: "Back to Coaching list",
+            eyebrow: null,
+            title: activeCoaching?.name || "Exams",
+            countLabel: orderedExams.length > 0 ? `${orderedExams.length} Exams` : null,
+          })}
 
-          <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <main className="space-y-2.5">
             {orderedExams.length === 0 ? (
-              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
-                  <Award size={22} />
-                </div>
-                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No exams are currently available for this institute.</p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">New exam series yahan jald aayengi.</p>
-              </div>
+              renderEmpty("No exams for this institute yet")
             ) : (
-              orderedExams.map((exam, index) => (
+              orderedExams.map((exam) => (
                 <button
                   key={exam.id}
                   onClick={() => {
@@ -516,27 +481,15 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, exam.id, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
+                  className={rowClassName}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center shrink-0 border border-disha-purple/30 group-hover:scale-105 transition-transform">
-                      <Award size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
-                        Exam #{index + 1}
-                      </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                        {exam.examName}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Official Exam Pattern
-                      </p>
-                    </div>
+                  <div className={iconClassName}>
+                    <Award size={18} />
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-disha-purple group-hover:text-white transition-ui shrink-0">
-                    <ChevronRight size={16} />
-                  </div>
+                  <h3 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                    {exam.examName}
+                  </h3>
+                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
                 </button>
               ))
             )}
@@ -544,82 +497,50 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
-        <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {(onBack || onNavigateTab) && (
-                <button
-                  onClick={() => {
-                    triggerHaptic("light");
-                    if (onBack) onBack();
-                    else onNavigateTab?.("home");
-                  }}
-                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  aria-label="Back to Home"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-              )}
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 leading-tight">
-                  Premier Coaching Test Series
-                </h1>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                  Verified mock tests crafted by leading educational institutions
-                </p>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30">
-              {orderedCoachings.length} Institutes
-            </span>
-          </header>
+        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+          {renderHeader({
+            onBack: () => {
+              triggerHaptic("light");
+              if (onBack) onBack();
+              else onNavigateTab?.("home");
+            },
+            backLabel: "Back to Home",
+            eyebrow: null,
+            title: "Premier Coaching Test Series",
+            countLabel: orderedCoachings.length > 0 ? `${orderedCoachings.length} Institutes` : null,
+          })}
 
-          <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {onNavigateTab && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  playClickSound();
-                  onNavigateTab("pyq_vault");
-                }}
-                className="sm:col-span-2 p-4 rounded-2xl bg-white dark:bg-ink-800 border border-disha-purple/35 dark:border-disha-purple-light/35 border-l-4 border-l-disha-purple hover:border-disha-purple dark:hover:border-disha-purple-light transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-card group-hover:scale-105 transition-transform">
-                    <FileText size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-bold text-disha-gold-deep dark:text-disha-gold block">
-                      Official PYQ Subject
-                    </span>
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                      PYQ (Exam Wise)
-                    </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                      Complete Previous Year Exam Papers • Practice &amp; Timed Exam Mode
-                    </p>
-                  </div>
-                </div>
-                <div className="w-8 h-8 rounded-lg bg-disha-purple/10 dark:bg-ink-700 flex items-center justify-center text-disha-purple dark:text-disha-purple-light group-hover:bg-disha-purple group-hover:text-white transition-ui shrink-0">
-                  <ChevronRight size={16} />
-                </div>
-              </button>
-            )}
+          <main className="space-y-2.5">
             {orderedCoachings.length === 0 ? (
-              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
-                  <Building2 size={22} />
-                </div>
-                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No coaching institutes available currently.</p>
-                <p className="mt-1 text-xs leading-relaxed">Coaching test series yahan jald aayengi. Abhi ke liye subject-wise practice ya PYQ Vault se taiyari shuru karein.</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <button type="button" onClick={() => onNavigateTab?.("topics")} className="px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-medium transition-ui cursor-pointer">Subject Practice</button>
-                  <button type="button" onClick={() => onNavigateTab?.("pyq_vault")} className="px-3.5 py-2 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-medium transition-ui cursor-pointer">PYQ Vault</button>
-                </div>
-              </div>
+              renderEmpty(
+                "No coaching institutes yet",
+                onNavigateTab && (
+                  <div className="mt-4 flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("light");
+                        onNavigateTab("topics");
+                      }}
+                      className="h-11 px-5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    >
+                      Subject Practice
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("light");
+                        onNavigateTab("pyq_vault");
+                      }}
+                      className="h-11 px-5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    >
+                      PYQ Vault
+                    </button>
+                  </div>
+                )
+              )
             ) : (
-              orderedCoachings.map((coaching, index) => (
+              orderedCoachings.map((coaching) => (
                 <button
                   key={coaching.id}
                   onClick={() => {
@@ -627,29 +548,24 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coaching.id, null, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
+                  className={rowClassName}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-card group-hover:scale-105 transition-transform">
-                      <span className="text-base font-extrabold text-white">
-                        {coaching.name.charAt(0)}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-bold text-disha-gold-deep dark:text-disha-gold block">
-                        Institute #{index + 1}
-                      </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                        {coaching.name}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {coaching.description || "Verified examination test series and mock papers"}
+                  <div className={iconClassName}>
+                    <span className="text-base font-bold text-disha-purple dark:text-disha-purple-light">
+                      {coaching.name.charAt(0)}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                      {coaching.name}
+                    </h3>
+                    {coaching.description && (
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                        {coaching.description}
                       </p>
-                    </div>
+                    )}
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-disha-purple group-hover:text-white transition-ui shrink-0">
-                    <ChevronRight size={16} />
-                  </div>
+                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
                 </button>
               ))
             )}
