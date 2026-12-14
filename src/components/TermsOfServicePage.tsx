@@ -133,9 +133,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
                   <button
                     key={sec.id}
                     onClick={() => scrollToSection(sec.id)}
-                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs font-medium transition-ui cursor-pointer ${
+                    className={`flex items-center min-h-[44px] gap-2.5 p-2.5 rounded-xl border text-left text-xs font-medium transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                       isSelected
-                        ? "bg-violet-50 dark:bg-violet-950/40 border-violet-300 dark:border-violet-700 text-disha-purple dark:text-disha-purple-light shadow-xs"
+                        ? "bg-violet-50 dark:bg-violet-950/40 border-violet-300 dark:border-violet-700 text-disha-purple dark:text-disha-purple-light shadow-card"
                         : "bg-white dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                     }`}
                   >
@@ -645,7 +645,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
               For privacy-related matters, please review our{" "}
               <button
                 onClick={onOpenPrivacyPolicy}
-                className="text-disha-purple dark:text-disha-purple-light underline font-semibold cursor-pointer"
+                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light underline font-semibold cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
               >
                 Privacy Policy
               </button>
