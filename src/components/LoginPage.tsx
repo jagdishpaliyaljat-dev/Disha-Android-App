@@ -575,7 +575,7 @@ export function LoginPage({
         {/* Main — signature hero panel + overlapping form sheet */}
         <main className="w-full max-w-[420px] mx-auto my-auto py-2 sm:py-4">
           <motion.div
-            className="relative overflow-hidden rounded-[24px] bg-ink-900 dark:bg-ink-800 border border-ink-900 dark:border-ink-600 px-5 sm:px-6 pt-5 pb-14 text-white"
+            className="relative overflow-hidden rounded-[24px] bg-ink-900 dark:bg-ink-800 border border-ink-900 dark:border-ink-600 px-5 sm:px-6 pt-4 pb-12 text-white"
             variants={staggerContainer}
             initial="hidden"
             animate="show"
@@ -584,7 +584,7 @@ export function LoginPage({
             <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 w-24 h-24 rounded-full border border-white/10" />
             <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-1 w-16 bg-disha-purple" />
             <motion.div variants={staggerItem} className="relative flex items-center gap-3">
-              <div className="shrink-0 w-12 h-12 rounded-2xl bg-white flex items-center justify-center overflow-hidden">
+              <div className="shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center overflow-hidden">
                 <AppLogo size="md" variant="icon" showText={false} />
               </div>
               <div className="min-w-0 flex-1">
@@ -616,7 +616,7 @@ export function LoginPage({
 
             <motion.p
               variants={staggerItem}
-              className="relative text-[11px] font-bold tracking-[0.14em] uppercase text-disha-purple-light mt-6 mb-2"
+              className="relative text-[11px] font-bold tracking-[0.14em] uppercase text-disha-purple-light mt-4 mb-2"
             >
               Your account
             </motion.p>
@@ -628,7 +628,7 @@ export function LoginPage({
             </motion.h1>
             <motion.p
               variants={staggerItem}
-              className="relative text-[13px] text-white/70 font-medium mt-1.5 leading-relaxed"
+              className="relative text-[13px] text-white/70 font-medium mt-1.5 leading-snug"
             >
               {subtitleText}
             </motion.p>
@@ -638,13 +638,13 @@ export function LoginPage({
                 className="relative mt-4 flex flex-wrap gap-1.5"
                 aria-label="DishaPYQ highlights"
               >
-                <span className="inline-flex items-center min-h-[28px] px-2.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/85">
-                  Official PYQs 2013–2025
+                <span className="inline-flex items-center min-h-[24px] px-2 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold text-white/85">
+                  PYQs 2013–2025
                 </span>
-                <span className="inline-flex items-center min-h-[28px] px-2.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/85">
+                <span className="inline-flex items-center min-h-[24px] px-2 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold text-white/85">
                   Live Tests
                 </span>
-                <span className="inline-flex items-center min-h-[28px] px-2.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/85">
+                <span className="inline-flex items-center min-h-[24px] px-2 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold text-white/85">
                   Mistake Bank
                 </span>
               </motion.div>
@@ -738,7 +738,7 @@ export function LoginPage({
                 <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-fullname"
-                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2"
+                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
                   >
                     Full Name
                   </label>
@@ -764,7 +764,7 @@ export function LoginPage({
                 <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-email"
-                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2"
+                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
                   >
                     {authMode === "reset" ? "Email address" : "Email or Mobile Number"}
                   </label>
@@ -800,7 +800,7 @@ export function LoginPage({
                   <motion.div variants={staggerItem}>
                     <label
                       htmlFor={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
-                      className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2"
+                      className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
                     >
                       {isPhonePrimary
                         ? "Email Address (Optional — link for dual login & reset)"
@@ -889,7 +889,7 @@ export function LoginPage({
                 <motion.div variants={staggerItem}>
                   <label
                     htmlFor="login-confirm-password"
-                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2"
+                    className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
                   >
                     Confirm New Password
                   </label>
@@ -975,7 +975,7 @@ export function LoginPage({
             {/* Secondary action + trust — inside the sheet so the primary flow fits one screen */}
             <div className="mt-5 space-y-3.5">
               {authMode !== "update-password" && (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-3" aria-hidden="true">
                     <span className="h-px flex-1 bg-slate-200/80 dark:bg-ink-600" />
                     <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.12em]">or</span>
