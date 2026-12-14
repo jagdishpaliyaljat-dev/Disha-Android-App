@@ -143,21 +143,22 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
       if (selectedSeries.testIds && selectedSeries.testIds.length > 0) {
         return selectedSeries.testIds.includes(t.id);
       }
+      const examName = selectedExam.examName?.trim().toLowerCase();
+      if (!examName) return false;
       return (
-        t.examCategory?.toLowerCase() === selectedExam.examName.toLowerCase() ||
-        t.title?.toLowerCase().includes(selectedExam.examName.toLowerCase()) ||
-        true
+        t.examCategory?.toLowerCase() === examName ||
+        t.title?.toLowerCase().includes(examName)
       );
     });
 
     return (
-      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-sm">
+      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-card">
         {/* Breadcrumb Header */}
         <header className="px-4 py-3 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 sticky top-0 bg-white/95 dark:bg-ink-800/95 backdrop-blur-xs z-10">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToSeries}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to Test Series list"
             >
               <ArrowLeft size={16} />
@@ -195,7 +196,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
               return (
                 <div
                   key={test.id}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -203,7 +204,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                         {index + 1}
                       </span>
                       <span className="px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black flex items-center gap-1 border border-disha-purple-light/30">
-                        <ShieldCheck size={11} className="text-amber-500" />
+                        <ShieldCheck size={11} className="text-disha-gold-deep dark:text-disha-gold" />
                         Option E Rule
                       </span>
                       {sub && (
@@ -222,16 +223,16 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                       <span>•</span>
                       <span>{marks} Marks</span>
                       <span>•</span>
-                      <span className="text-[#991B1B] dark:text-disha-purple-light">Neg: {negMark}</span>
+                      <span className="text-red-700 dark:text-red-400">Neg: {negMark}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onStartLiveTest(test)}
-                      className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-disha-purple via-disha-purple-deep to-disha-purple hover:brightness-110 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-sm transition-ui cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-extrabold flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-md shadow-disha-purple/25 transition-ui cursor-pointer"
                     >
-                      <Play size={13} fill="currentColor" className="text-amber-500" />
+                      <Play size={13} fill="currentColor" className="text-amber-300" />
                       <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
                     </button>
                   </div>
@@ -249,12 +250,12 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   // ──────────────────────────────────────────
   if (selectedCoaching && selectedExam) {
     return (
-      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-sm">
+      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-card">
         <header className="px-4 py-3 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 sticky top-0 bg-white/95 dark:bg-ink-800/95 backdrop-blur-xs z-10">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToExams}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to Exam list"
             >
               <ArrowLeft size={16} />
@@ -288,7 +289,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   playClickSound();
                   setSelectedSeries(series);
                 }}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30 group-hover:scale-105 transition-transform">
@@ -298,7 +299,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
                       Package #{index + 1}
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                       {series.seriesName}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -322,12 +323,12 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   // ──────────────────────────────────────────
   if (selectedCoaching) {
     return (
-      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-sm">
+      <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-card">
         <header className="px-4 py-3 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 sticky top-0 bg-white/95 dark:bg-ink-800/95 backdrop-blur-xs z-10">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleBackToCoachings}
-              className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to Coaching list"
             >
               <ArrowLeft size={16} />
@@ -361,7 +362,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   playClickSound();
                   setSelectedExam(exam);
                 }}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center shrink-0 border border-disha-purple/30 group-hover:scale-105 transition-transform">
@@ -371,7 +372,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
                       Exam #{index + 1}
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                       {exam.examName}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -394,11 +395,11 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   // LEVEL 1: COACHINGS DIRECTORY
   // ──────────────────────────────────────────
   return (
-    <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-sm">
+    <div className="w-full bg-white dark:bg-ink-800 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 overflow-hidden shadow-card">
       <header className="px-4 py-3.5 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 bg-[#F8FAFC] dark:bg-ink-800">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/30 shadow-xs">
-            <Building2 size={16} className="text-amber-500" />
+          <div className="w-8 h-8 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/30 shadow-card">
+            <Building2 size={16} className="text-amber-300" />
           </div>
           <div>
             <h2 className="text-sm font-black text-slate-900 dark:text-slate-50 leading-tight">
@@ -429,19 +430,19 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                 playClickSound();
                 setSelectedCoaching(coaching);
               }}
-              className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+              className="p-3.5 sm:p-4 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-xs group-hover:scale-105 transition-transform">
-                  <span className="text-base font-black text-amber-500">
+                <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-card group-hover:scale-105 transition-transform">
+                  <span className="text-base font-extrabold text-white">
                     {coaching.name.charAt(0)}
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-black text-amber-500 uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-disha-gold-deep dark:text-disha-gold uppercase tracking-wider block">
                     Institute #{index + 1}
                   </span>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                     {coaching.name}
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">

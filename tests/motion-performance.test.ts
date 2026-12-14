@@ -48,8 +48,9 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     };
     walk(path.join(ROOT, "src"));
     expect(hits).toEqual([]);
-    // Frozen login files were intentionally left untouched.
-    expect(read("src/components/LoginPage.tsx")).toContain("transition-all");
+    // Login screen was intentionally redesigned (loginSystem scoped unlock) to use transition-ui.
+    expect(read("src/components/LoginPage.tsx")).not.toContain("transition-all");
+    expect(read("src/components/LoginPage.tsx")).toContain("transition-ui");
   });
 
   it("transition-ui utility animates specific properties, not all", () => {
