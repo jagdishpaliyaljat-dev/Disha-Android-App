@@ -330,6 +330,21 @@ describe("Live Quiz Battle — Premium UI Redesign", () => {
       expect(src).toContain("#7045D8");
     });
 
+    it("battle views are flat minimal — no gradient utilities in any battle surface", () => {
+      for (const f of [
+        "src/components/battle/BattleArenaView.tsx",
+        "src/components/battle/BattleLobbyView.tsx",
+        "src/components/battle/BattlePodiumView.tsx",
+        "src/components/battle/LiveBattleModal.tsx",
+        "src/components/battle/CustomQuestionPickerModal.tsx",
+        "src/components/battle/BattleAvatar.tsx",
+      ]) {
+        const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+        expect(src, f).not.toContain("bg-gradient");
+        expect(src, f).not.toContain("blur-3xl");
+      }
+    });
+
     it("battle CTAs keep >=44px touch targets via min-h utilities", () => {
       const arena = fs.readFileSync(
         path.join(ROOT, "src/components/battle/BattleArenaView.tsx"),

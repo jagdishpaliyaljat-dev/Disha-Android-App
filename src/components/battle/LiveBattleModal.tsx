@@ -1398,50 +1398,48 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       `}</style>
 
       {/* Main Container */}
-      <div className="relative w-full max-w-lg h-full sm:h-[90vh] sm:max-h-[760px] bg-[#F8FAFC] dark:bg-ink-900 sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600">
+      <div className="relative w-full max-w-lg h-full sm:h-[90vh] sm:max-h-[760px] bg-white dark:bg-ink-900 sm:rounded-[24px] shadow-xl flex flex-col overflow-hidden border border-slate-200/70 dark:border-ink-600">
         {/* Phase: Initial Screen (Create or Join) */}
         {phase === "initial" && (
           <div className="flex flex-col h-full overflow-y-auto">
             {/* Minimal Premium Dark Header */}
-            <div className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-[#8B5CF6] dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-ink-800 text-white p-5 sm:p-6 pt-6 text-center relative border-b border-white/15 rounded-b-[28px] shadow-lg shadow-disha-purple/25 overflow-hidden">
-              <div className="absolute -top-12 -right-8 w-40 h-40 rounded-full bg-white/10 blur-3xl pointer-events-none" aria-hidden="true" />
-              <div className="absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-amber-300/15 blur-3xl pointer-events-none" aria-hidden="true" />
+            <div className="bg-white dark:bg-ink-800 p-5 sm:p-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-center relative border-b border-slate-200/70 dark:border-ink-600">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 transition={pressSpring}
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
                 title="Close"
                 aria-label="Close live battle"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </motion.button>
 
               <motion.div
                 variants={popIn}
                 initial="hidden"
                 animate="show"
-                className="relative inline-flex items-center justify-center p-3.5 rounded-2xl bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 ring-2 ring-amber-200/60 mb-2.5"
+                className="inline-flex items-center justify-center p-3 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light mb-3"
               >
                 <Swords className="w-6 h-6" />
               </motion.div>
 
-              <div className="relative flex flex-wrap items-center justify-center gap-1.5 mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-black uppercase tracking-wider shadow-md shadow-red-500/40">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-bold uppercase tracking-widest">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                   Live
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-slate-100 text-[11px] font-semibold border border-white/20">
-                  <Sparkles className="w-3 h-3 text-amber-300" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
+                  <Sparkles className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
                   <span>Live Multiplayer Arena</span>
                 </span>
               </div>
 
-              <h2 className="relative text-[22px] sm:text-2xl font-black tracking-tight drop-shadow-sm">
+              <h2 className="text-[22px] sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mt-3">
                 Live Quiz Battle
               </h2>
-              <p className="relative text-xs text-white/80 max-w-xs mx-auto mt-1 leading-relaxed">
+              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
                 Fast-paced real-time competition • Direct link joining supported
               </p>
             </div>
@@ -1607,7 +1605,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   }}
                   className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "create"
-                      ? "bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/30"
+                      ? "bg-disha-purple text-white"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -1626,7 +1624,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                   }}
                   className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "join"
-                      ? "bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/30"
+                      ? "bg-disha-purple text-white"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -1975,7 +1973,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     whileTap={{ scale: 0.97 }}
                     transition={pressSpring}
                     onClick={handleCreateRoom}
-                    className="w-full min-h-[56px] mt-2 flex items-center justify-center gap-2 px-6 rounded-[20px] bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-110 text-white font-extrabold text-base shadow-lg shadow-disha-purple/35 border border-disha-purple-light/50 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40"
+                    className="w-full min-h-[56px] mt-2 flex items-center justify-center gap-2 px-6 rounded-[20px] bg-disha-purple hover:brightness-110 text-white font-extrabold text-base cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40"
                   >
                     <span>Create Room & Get Code</span>
                     <ArrowRight className="w-4 h-4" />
@@ -2034,7 +2032,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     disabled={!inputRoomCode || inputRoomCode.length < 4}
                     className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-[20px] font-extrabold text-base focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 ${
                       inputRoomCode && inputRoomCode.length >= 4
-                        ? "bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-110 text-white shadow-lg shadow-disha-purple/35 cursor-pointer"
+                        ? "bg-disha-purple hover:brightness-110 text-white cursor-pointer"
                         : "bg-slate-200 dark:bg-ink-700 text-slate-400 dark:text-slate-500 cursor-not-allowed"
                     }`}
                   >
@@ -2065,45 +2063,36 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
         {/* Phase: 3-2-1 Countdown (Minimal Royal Violet Brand Theme) */}
         {phase === "countdown" && (
-          <div className="flex-1 flex flex-col items-center justify-center bg-gradient-to-b from-disha-purple-deep via-disha-purple to-ink-900 dark:from-[#2D1B54] dark:via-[#3B2A72] dark:to-ink-900 text-white p-6 text-center select-none relative overflow-hidden">
-            {/* Subtle Radial Glow */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(167,139,250,0.22),transparent_65%)] pointer-events-none" />
-
+          <div className="flex-1 flex flex-col items-center justify-center bg-ink-900 text-white p-6 text-center select-none">
             {/* Top Pill */}
-            <div className="relative z-10 mb-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md text-[#E9D5FF] text-xs font-extrabold uppercase tracking-wider border border-white/20 shadow-xs">
-              <Zap className="w-3.5 h-3.5 text-amber-300 fill-current animate-pulse" />
+            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white/80 text-[11px] font-bold uppercase tracking-widest">
+              <Zap className="w-3.5 h-3.5 text-amber-300 fill-current" />
               <span>Preparing Arena</span>
             </div>
 
-            {/* Clean Countdown Ring */}
-            <motion.div
-              animate={{ scale: [1, 1.045, 1] }}
-              transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-              className="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-tr from-disha-purple-light via-white/80 to-amber-300 shadow-[0_0_45px_rgba(112,69,216,0.55)] my-4"
-            >
-              <div className="w-full h-full rounded-full bg-ink-800/90 backdrop-blur-md flex items-center justify-center border border-white/15">
-                <motion.span
-                  key={countdownNum}
-                  initial={{ scale: 0.4, opacity: 0, rotate: -8 }}
-                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                  className="text-7xl sm:text-8xl font-black font-mono tabular-nums text-white drop-shadow-[0_4px_16px_rgba(167,139,250,0.6)]"
-                  aria-label={`Starting in ${countdownNum}`}
-                >
-                  {countdownNum}
-                </motion.span>
-              </div>
-            </motion.div>
+            {/* Flat countdown circle */}
+            <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-white/5 border border-white/15 flex items-center justify-center my-2">
+              <motion.span
+                key={countdownNum}
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                className="text-7xl sm:text-8xl font-bold font-mono tabular-nums text-white"
+                aria-label={`Starting in ${countdownNum}`}
+              >
+                {countdownNum}
+              </motion.span>
+            </div>
 
-            <h3 className="relative z-10 text-xl sm:text-2xl font-black tracking-tight text-white mt-3">
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-5">
               Get Ready!
             </h3>
-            <p className="relative z-10 text-xs sm:text-sm font-medium text-white/80 mt-1.5 max-w-xs leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/60 mt-1.5 max-w-xs leading-relaxed">
               {roomConfig.timePerQuestionSec}s per question • Faster &amp; accurate answers earn bonus points
             </p>
 
             {/* Match Info Pill */}
-            <div className="relative z-10 mt-5 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] font-bold text-white/85">
+            <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-[11px] font-semibold text-white/75 tabular-nums">
               <span>{roomConfig.questionCount} Questions</span>
               <span className="opacity-40">•</span>
               <span>{players.length} Players</span>
