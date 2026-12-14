@@ -653,7 +653,7 @@ export async function callProviderChatStream(params: {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 8192,
         ...(includeZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
@@ -775,7 +775,7 @@ export async function callProviderChatStream(params: {
       },
       body: JSON.stringify({
         model: activeModel,
-        max_tokens: 2048,
+        max_tokens: 8192,
         temperature,
         stream: true,
         ...(systemPrompt ? { system: systemPrompt } : {}),
@@ -861,7 +861,7 @@ export async function callProviderChatStream(params: {
       model: activeModel,
       messages,
       temperature,
-      max_tokens: 2048,
+      max_tokens: 8192,
       stream: true,
       ...(provider === "openai" || provider === "groq" ? { stream_options: { include_usage: true } } : {}),
     }),
