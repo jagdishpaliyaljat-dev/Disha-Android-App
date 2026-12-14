@@ -66,7 +66,7 @@ import { ratingReviewService } from "../utils/ratingReviewService";
 import { isProfileAuthenticated } from "../utils/userProfileStorage";
 import ShareModal, { ShareData } from "./ShareModal";
 import { getShareUrl, buildPYQShareData, buildLiveTestShareData, buildTopicShareData } from "../utils/shareService";
-import { SessionLeaderboard } from "./SessionLeaderboard";
+import { TestResultView, type ResultQuestionItem } from "./TestResultView";
 import {
   recordQuestionAttempt,
   loadPerformanceStore,
@@ -1998,24 +1998,186 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       const totalCorrectLive = Object.values(sessionResults).filter((r) => r.isCorrect).length;
       const liveAccuracy = totalAttemptedLive > 0 ? Math.round((totalCorrectLive / totalAttemptedLive) * 100) : 0;
 
+      // Live/PYQ result calculations — unchanged from the previous result view.
+      const isLive = session.testType === "live" || session.isLiveTest;
+      const totalQuestionsLive = questions.length;
+      let lcCorrect = 0;
+      let lcWrong = 0;
+      let lcUnattemptedE = 0;
+      let lcCompletelyBlank = 0;
+      questions.forEach((q) => {
+        const res = sessionResults[q.id];
+        if (!res || res.selectedIndex === undefined || res.selectedIndex === null || res.selectedIndex === -1) {
+          lcCompletelyBlank++;
+        } else if (res.selectedIndex === 4) {
+          lcUnattemptedE++;
+        } else if (res.isCorrect) {
+          lcCorrect++;
+        } else {
+          lcWrong++;
+        }
+      });
+      const liveCorrect = serverLiveSubmission ? Number(serverLiveSubmission.correctCount ?? lcCorrect) : lcCorrect;
+      const liveWrong = serverLiveSubmission ? Number(serverLiveSubmission.wrongCount ?? lcWrong) : lcWrong;
+      const liveUnattemptedE = serverLiveSubmission ? Number(serverLiveSubmission.unattemptedECount ?? lcUnattemptedE) : lcUnattemptedE;
+      const liveBlank = serverLiveSubmission ? Number(serverLiveSubmission.completelyBlankCount ?? lcCompletelyBlank) : lcCompletelyBlank;
+      const liveSkipped = liveUnattemptedE + liveBlank;
+      const liveAttempted = liveCorrect + liveWrong;
+      const liveMarksPerQ = session.marksPerQuestion || (isLive ? 2 : 1);
+      const liveNegPerQ = session.negativeMarking ?? (isLive ? 0.66 : Number((liveMarksPerQ / 3).toFixed(2)));
+      const liveBlankPenaltyPerQ = Number((liveMarksPerQ / 3).toFixed(2));
+      const liveBlankPenalty = Number((liveBlank * liveBlankPenaltyPerQ).toFixed(2));
+      const liveRawScore = liveCorrect * liveMarksPerQ - liveWrong * liveNegPerQ - liveBlankPenalty;
+      const liveObtainedMarks = serverLiveSubmission ? Number(serverLiveSubmission.score ?? Number(liveRawScore.toFixed(2))) : Number(liveRawScore.toFixed(2));
+      const liveMaxMarks = serverLiveSubmission ? Number(serverLiveSubmission.totalMarks ?? totalQuestionsLive * liveMarksPerQ) : totalQuestionsLive * liveMarksPerQ;
+      const liveScorePercent = liveMaxMarks > 0 ? Math.round((liveObtainedMarks / liveMaxMarks) * 100) : 0;
+      const liveAccuracyPct = serverLiveSubmission ? Number(serverLiveSubmission.accuracy ?? (liveAttempted > 0 ? Math.round((liveCorrect / liveAttempted) * 100) : 0)) : (liveAttempted > 0 ? Math.round((liveCorrect / liveAttempted) * 100) : 0);
+      const liveRpscDisqualified = serverLiveSubmission ? Boolean(serverLiveSubmission.isRpscDisqualified) : (totalQuestionsLive > 0 && liveBlank > totalQuestionsLive * 0.10);
+      const liveAvgPerQ = liveAttempted > 0 ? (elapsedSeconds / liveAttempted).toFixed(1) : "0";
+      const liveWrongIds = questions.filter((q) => {
+        const r = sessionResults[q.id];
+        return r && !r.isCorrect && r.selectedIndex !== 4;
+      }).map((q) => q.id);
+      const dedupedLiveQuestions = Array.from(new Map(questions.map((q) => [q.id, q])).values());
+      const liveResultItems: ResultQuestionItem[] = dedupedLiveQuestions.map((q) => {
+        const res = sessionResults[q.id];
+        const isSkippedItem = !res || res.selectedIndex === undefined || res.selectedIndex === null || res.selectedIndex === -1 || res.selectedIndex === 4;
+        return {
+          id: q.id,
+          number: questions.findIndex((item) => item.id === q.id) + 1,
+          text: q.text,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          importantFact: q.importantFact,
+          questionType: q.questionType,
+          status: isSkippedItem ? ("skipped" as const) : res.isCorrect ? ("correct" as const) : ("wrong" as const),
+          selectedIndex: res?.selectedIndex ?? null,
+          displayOrder: shuffledOptionsOrder[q.id],
+          timeSeconds: questionTimes[q.id],
+          isBookmarked: Boolean(progressStore[q.id]?.bookmarked),
+          bookmarkTag: progressStore[q.id]?.bookmarkTag,
+        };
+      });
+
       return (
         <>
-          <RedesignedTestResultView
-            session={session}
-            questions={questions}
-            sessionResults={sessionResults}
-            elapsedSeconds={elapsedSeconds}
-            questionTimes={questionTimes}
-            shuffledOptionsOrder={shuffledOptionsOrder}
-            progressStore={progressStore}
-            userProfile={userProfile}
-            onToggleBookmark={onToggleBookmark}
+          <TestResultView
+            id="test-result-screen"
+            headerTitle={session.title}
+            headerSubtitle="Scorecard & Analysis"
+            statusLabel="Examination Complete"
+            title={session.title}
+            subtitle={isLive ? "Official Live Examination Results" : "Official Past Paper Results"}
+            scoreValue={liveObtainedMarks}
+            scoreMax={liveMaxMarks}
+            scoreLabel="Marks"
+            scorePercentLabel={`${liveScorePercent}%`}
+            accuracyPercent={liveAccuracyPct}
+            correct={liveCorrect}
+            wrong={liveWrong}
+            skipped={liveSkipped}
+            total={totalQuestionsLive}
+            elapsedLabel={formatTime(elapsedSeconds)}
+            avgPerQuestionLabel={liveAvgPerQ}
+            gainedLabel={`${Number((liveCorrect * liveMarksPerQ).toFixed(2))}`}
+            lostLabel={`${Number((liveWrong * liveNegPerQ).toFixed(2))}`}
+            blankPenaltyLabel={liveBlankPenalty > 0 ? `${liveBlankPenalty}` : null}
+            insight={
+              liveScorePercent >= 70
+                ? "Merit Level Performance! You have scored comfortably above competitive exam cutoffs. Focus on speed drills."
+                : liveScorePercent >= 40
+                  ? `Qualified! You secured ${liveObtainedMarks} marks. Reducing negative marking (-${Number((liveWrong * liveNegPerQ).toFixed(2))}) will elevate your rank significantly.`
+                  : liveRpscDisqualified
+                    ? "Attention: High blank question count triggered RPSC disqualification threshold. Always bubble Option E for unattempted questions."
+                    : "Score below 40% threshold. Analyze question-by-question explanations in the solutions below to bridge subject gaps."
+            }
+            alerts={
+              <>
+                {isLive && (isSubmittingLiveTest || liveSubmitError) && (
+                  <div
+                    className={`rounded-2xl p-3.5 border text-xs font-bold flex items-center gap-2.5 ${
+                      liveSubmitError
+                        ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300"
+                        : "bg-slate-100 dark:bg-ink-700 border-disha-purple-light/40 text-disha-purple dark:text-disha-purple-light"
+                    }`}
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>
+                      {liveSubmitError
+                        ? liveSubmitError
+                        : "Evaluating live test answers securely on server..."}
+                    </span>
+                  </div>
+                )}
+                {liveRpscDisqualified && (
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-200 space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>RPSC Rule Notice: Disqualified!</span>
+                    </div>
+                    <p className="text-[11px] sm:text-xs leading-relaxed text-rose-700 dark:text-rose-300">
+                      You left <strong>{liveBlank} question(s)</strong> completely blank without filling Option E ({((liveBlank / Math.max(1, totalQuestionsLive)) * 100).toFixed(1)}%). Under official RPSC guidelines, leaving over 10% questions blank leads to disqualification.
+                    </p>
+                  </div>
+                )}
+              </>
+            }
+            guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+            questions={liveResultItems}
             onClose={onClose}
-            onRestart={handleStartSession}
-            serverSubmission={serverLiveSubmission}
-            isGradingLiveTest={isSubmittingLiveTest}
-            liveSubmitError={liveSubmitError}
-            onOpenLogin={onOpenLogin}
+            onShare={() => {
+              const title = `I scored ${liveScorePercent}% (${liveObtainedMarks}/${liveMaxMarks}) in "${session.title}" on Disha PYQ!`;
+              const text = `Accuracy: ${liveAccuracyPct}% | Correct: ${liveCorrect}/${totalQuestionsLive} | Option E: ${liveUnattemptedE} | Time: ${formatTime(elapsedSeconds)}.\nPractice this quiz and official PYQs with explanations on Disha PYQ:`;
+              setShareData({
+                title,
+                text,
+                url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
+                category: "Quiz Scorecard",
+              });
+            }}
+            primaryAction={
+              liveWrongIds.length > 0
+                ? {
+                    label: `Review Wrong (${liveWrongIds.length})`,
+                    onClick: () =>
+                      onStartNewSession({
+                        title: `Review Mistakes (${liveWrongIds.length})`,
+                        subtitle: session.title,
+                        questionIds: liveWrongIds,
+                        source: "all-wrong",
+                        shuffleQuestions: true,
+                      }),
+                  }
+                : { label: "Retake Test", onClick: handleStartSession }
+            }
+            onToggleBookmark={onToggleBookmark}
+            onReportQuestion={(item) => {
+              const q = questions.find((qq) => qq.id === item.id);
+              if (q) {
+                setReportingQuestion(q);
+                setShowReportModal(true);
+              }
+            }}
+          />
+          {shareData && (
+            <ShareModal
+              isOpen={!!shareData}
+              onClose={() => setShareData(null)}
+              data={shareData}
+            />
+          )}
+          <QuestionReportModal
+            isOpen={showReportModal}
+            onClose={() => {
+              setShowReportModal(false);
+              setReportingQuestion(null);
+            }}
+            question={reportingQuestion}
+            userProfile={userProfile}
+            subjectName={session.subjectName || session.title}
+            chapterName={session.chapterName || session.subtitle}
+            topicName={session.topicName}
           />
           <GuestLoginPromptModal
             isOpen={showGuestLoginPrompt}
@@ -2087,662 +2249,92 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       totalAttempted === questions.length &&
       totalCorrect === questions.length;
 
+    const practiceResultItems: ResultQuestionItem[] = questions.map((q, idx) => {
+      const res = sessionResults[q.id];
+      return {
+        id: q.id,
+        number: idx + 1,
+        text: q.text,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        importantFact: q.importantFact,
+        questionType: q.questionType,
+        status: !res ? ("skipped" as const) : res.isCorrect ? ("correct" as const) : ("wrong" as const),
+        selectedIndex: res?.selectedIndex ?? null,
+        displayOrder: shuffledOptionsOrder[q.id],
+        timeSeconds: questionTimes[q.id],
+        isBookmarked: Boolean(progressStore[q.id]?.bookmarked),
+        bookmarkTag: progressStore[q.id]?.bookmarkTag,
+      };
+    });
+
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.98, y: -12 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        id="session-summary-screen"
-        className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full overflow-hidden"
-      >
-        {/* Minimal Solid Header (avoids Android WebView  scroll flicker) */}
-        <header className="relative z-[110] bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600 shrink-0 pt-[env(safe-area-inset-top,0px)]">
-          <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Exit analysis report"
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:text-disha-purple dark:hover:text-disha-purple-light flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <ArrowLeft className="w-4.5 h-4.5" />
-            </button>
-            <div className="flex-1 text-center min-w-0">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate">
-                Analysis Report
-              </h2>
-              <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light leading-none mt-0.5">
-                Performance Summary
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const title = `I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
-                const text = `Score: ${totalCorrect}/${questions.length} | Accuracy: ${sessionAccuracy}% | Time: ${formatTime(elapsedSeconds)}.\nPractice with me on Disha PYQ:`;
-                setShareData({
-                  title,
-                  text,
-                  url: window.location.origin,
-                  category: "Quiz Scorecard",
-                });
-              }}
-              aria-label="Share analysis report"
-              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-ink-700 border border-disha-purple/20 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-          </div>
-        </header>
-
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain flex flex-col items-center justify-start px-3.5 py-4 sm:p-6 w-full [touch-action:pan-y]">
-        {/* Confetti Animation for 100% Accuracy Perfect Score */}
-        {showPerfectCelebration && (
-          <MotionConfettiCelebration
-            isOpen={showPerfectCelebration}
-            onClose={() => setShowPerfectCelebration(false)}
-            totalQuestions={questions.length}
-            sessionTitle={session.title}
-            accuracy={100}
-            soundEnabled={settings.soundEffects !== false}
-            hapticEnabled={settings.hapticFeedback !== false}
-          />
-        )}
-
-        <div className="w-full max-w-2xl space-y-4 pb-[calc(env(safe-area-inset-bottom,20px)+56px)]">
-          {/* Guest User Login CTA Banner (English-only UI) */}
-          {!isProfileAuthenticated(userProfile) && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-3.5 rounded-2xl bg-disha-purple/8 dark:bg-ink-800 border border-disha-purple/25 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 text-left">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-tight">
-                    Guest Mode: Save your score & rank
-                  </h4>
-                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
-                    Sign in to keep your All-Rajasthan rank and mistake bank synced.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenLogin?.()}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shrink-0 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
-              </button>
-            </motion.div>
-          )}
-
-          {/* Hero Performance Summary Card (Minimal Textbook Style) */}
-          <motion.section
-            initial={{ y: 14, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-6 shadow-xs relative overflow-hidden space-y-4"
-          >
-            <div className="absolute top-0 left-0 right-0 h-1 bg-disha-purple" />
-
-            {/* Top Header Row: Status + Title + Circular Accuracy Ring */}
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-[11px] font-extrabold text-disha-purple dark:text-disha-purple-light">
-                  <Trophy className="w-3 h-3" />
-                  <span>{session.isSmartTest ? "Mastery Achieved" : isTestMode ? "Exam Finalized" : "Practice Completed"}</span>
-                </div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-tight tracking-tight">
-                  {sessionAccuracy >= 80 ? "Outstanding Mastery!" : sessionAccuracy >= 50 ? "Solid Progress!" : "Keep Pushing Forward!"}
-                </h2>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
-                  {session.title}{session.subtitle ? ` • ${session.subtitle}` : ""}
-                </p>
-              </div>
-
-              {/* Clean Circular Accuracy Ring */}
-              <div className="relative w-20 h-20 sm:w-22 sm:h-22 shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke="currentColor"
-                    className="text-slate-100 dark:text-ink-700"
-                    strokeWidth="8"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke="currentColor"
-                    className={
-                      sessionAccuracy >= 75
-                        ? "text-emerald-700 dark:text-emerald-400"
-                        : sessionAccuracy >= 50
-                        ? "text-disha-purple dark:text-disha-purple-light"
-                        : "text-rose-600 dark:text-rose-400"
-                    }
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    strokeDasharray={2 * Math.PI * 42}
-                    strokeDashoffset={2 * Math.PI * 42 * (1 - Math.min(100, Math.max(0, sessionAccuracy)) / 100)}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-lg sm:text-xl font-bold font-mono text-slate-900 dark:text-white leading-none">
-                    {sessionAccuracy}%
-                  </span>
-                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
-                    Accuracy
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Score & Time Summary Strip */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-700 border border-slate-200/80 dark:border-ink-600 flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block">
-                    Score
-                  </span>
-                  <span className="text-base sm:text-lg font-bold font-mono text-slate-900 dark:text-slate-50">
-                    {totalCorrect}
-                    <span className="text-xs font-bold text-slate-400 dark:text-slate-400"> / {questions.length}</span>
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold font-mono">
-                  {Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%
-                </span>
-              </div>
-
-              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-700 border border-slate-200/80 dark:border-ink-600 flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block">
-                    Total Time
-                  </span>
-                  <span className="text-base sm:text-lg font-bold font-mono text-slate-900 dark:text-slate-50">
-                    {formatTime(elapsedSeconds)}
-                  </span>
-                </div>
-                <Clock className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-              </div>
-            </div>
-
-            {/* 4-Column Compact Metrics */}
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { label: "Correct", val: totalCorrect, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-900/40" },
-                { label: "Wrong", val: totalWrong, color: "text-rose-700 dark:text-rose-400", bg: "bg-rose-50/70 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-900/40" },
-                { label: "Skipped", val: totalSkipped, color: "text-slate-700 dark:text-slate-300", bg: "bg-slate-50 dark:bg-ink-700 border-slate-200 dark:border-ink-600" },
-                { label: "Avg / Q", val: `${avgTimePerQuestion}s`, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-disha-purple/5 dark:bg-ink-700 border-disha-purple/20 dark:border-ink-600" },
-              ].map((m) => (
-                <div
-                  key={m.label}
-                  className={`${m.bg} border rounded-xl py-2 px-1.5 text-center`}
-                >
-                  <span className={`text-base sm:text-lg font-bold font-mono block leading-tight ${m.color}`}>
-                    {m.val}
-                  </span>
-                  <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block mt-0.5">
-                    {m.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* 100% Accuracy Highlight (only when earned) */}
-            {is100Accuracy && (
-              <div className="p-3 rounded-xl bg-disha-purple/8 dark:bg-ink-700 border border-disha-purple/25 dark:border-ink-600 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-disha-purple text-white flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">100% Perfect Score!</p>
-                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">All questions answered correctly</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPerfectCelebration(true)}
-                  className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                >
-                  Replay
-                </button>
-              </div>
-            )}
-
-            {/* Best Streak Pill (only when maxStreak >= 3) */}
-            {maxStreak >= 3 && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                    Best Streak
-                  </span>
-                </div>
-                <span className="text-xs font-bold font-mono text-amber-700 dark:text-amber-300">
-                  {maxStreak} in a row
-                </span>
-              </div>
-            )}
-
-            {/* Primary Action Buttons */}
-            <div className="space-y-2 pt-1">
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full h-11 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer"
-              >
-                <Home className="w-4 h-4" />
-                <span>Return to Dashboard</span>
-              </button>
-
-              <div className={`grid ${wrongQuestionIds.length > 0 ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const title = `I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
-                    const text = `Score: ${totalCorrect}/${questions.length} | Accuracy: ${sessionAccuracy}% | Time: ${formatTime(elapsedSeconds)}.\nPractice with me on Disha PYQ:`;
-                    setShareData({
-                      title,
-                      text,
-                      url: window.location.origin,
-                      category: "Quiz Scorecard",
-                    });
-                  }}
-                  className="h-10 px-3 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 text-disha-purple dark:text-disha-purple-light rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-ui cursor-pointer border border-slate-200 dark:border-ink-600"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Share Result</span>
-                </button>
-
-                {wrongQuestionIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onStartNewSession({
-                        title: `Review Mistakes (${wrongQuestionIds.length})`,
-                        subtitle: session.title,
-                        questionIds: wrongQuestionIds,
-                        source: "all-wrong",
-                        shuffleQuestions: true,
-                      });
-                    }}
-                    className="h-10 px-3 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-ui cursor-pointer border border-rose-200 dark:border-rose-800/60"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Review Errors ({wrongQuestionIds.length})</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.section>
-
-          {/* Compact Performance Breakdown Card */}
-          <motion.section
-            initial={{ y: 14, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.08 }}
-            className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 shadow-xs space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 ">
-                  Performance Breakdown
-                </h3>
-              </div>
-              <span className="text-[11px] font-bold font-mono text-slate-500 dark:text-slate-400">
-                {totalAttempted}/{questions.length} Attempted
-              </span>
-            </div>
-
-            {/* Proportional Attempt Bar */}
-            <div className="space-y-2">
-              <div className="h-2.5 w-full bg-slate-100 dark:bg-ink-700 rounded-full overflow-hidden flex">
-                {totalCorrect > 0 && (
-                  <div
-                    style={{ width: `${(totalCorrect / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-emerald-600 transition-ui duration-500"
-                  />
-                )}
-                {totalWrong > 0 && (
-                  <div
-                    style={{ width: `${(totalWrong / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-rose-600 transition-ui duration-500"
-                  />
-                )}
-                {totalSkipped > 0 && (
-                  <div
-                    style={{ width: `${(totalSkipped / Math.max(1, questions.length)) * 100}%` }}
-                    className="h-full bg-slate-300 dark:bg-ink-600 transition-ui duration-500"
-                  />
-                )}
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] font-bold flex-wrap gap-2">
-                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                  Correct {Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%
-                </span>
-                <span className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
-                  <span className="w-2 h-2 rounded-full bg-rose-600" />
-                  Wrong {Math.round((totalWrong / Math.max(1, questions.length)) * 100)}%
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-ink-600" />
-                  Skipped {Math.round((totalSkipped / Math.max(1, questions.length)) * 100)}%
-                </span>
-              </div>
-            </div>
-
-            {/* Target Benchmark (75%) */}
-            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-ink-600">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
-                  <Award className="w-3.5 h-3.5 text-amber-700" />
-                  Target Benchmark (75%)
-                </span>
-                <span className={`font-mono ${sessionAccuracy >= 75 ? "text-emerald-700 dark:text-emerald-400" : "text-disha-purple dark:text-disha-purple-light"}`}>
-                  {sessionAccuracy >= 75 ? `+${sessionAccuracy - 75}% Above` : `${75 - sessionAccuracy}% to Target`}
-                </span>
-              </div>
-              <div className="relative h-2 w-full bg-slate-100 dark:bg-ink-700 rounded-full overflow-hidden">
-                <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-disha-purple z-10" />
-                <div
-                  style={{ width: `${Math.min(100, sessionAccuracy)}%` }}
-                  className={`h-full transition-ui duration-500 ${
- sessionAccuracy >= 75
- ? "bg-emerald-600"
- : sessionAccuracy >= 50
- ? "bg-disha-purple"
- : "bg-rose-600"
- }`}
-                />
-              </div>
-            </div>
-
-            {/* Concise Insight */}
-            <div className="p-3 rounded-xl bg-disha-purple/6 dark:bg-ink-700 border-l-3 border-disha-purple flex items-start gap-2.5">
-              <TrendingUp className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0 mt-0.5" />
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
-                {sessionAccuracy >= 85
-                  ? "Excellent accuracy and strong conceptual clarity. Keep this precision across full-length tests."
-                  : sessionAccuracy >= 65
-                  ? `Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
-                  : totalSkipped > questions.length * 0.35
+      <>
+        <TestResultView
+          id="session-summary-screen"
+          headerTitle="Analysis Report"
+          headerSubtitle="Performance Summary"
+          statusLabel={session.isSmartTest ? "Mastery Achieved" : isTestMode ? "Exam Finalized" : "Practice Completed"}
+          title={sessionAccuracy >= 80 ? "Outstanding Mastery!" : sessionAccuracy >= 50 ? "Solid Progress!" : "Keep Pushing Forward!"}
+          subtitle={`${session.title}${session.subtitle ? ` \u2022 ${session.subtitle}` : ""}`}
+          scoreValue={totalCorrect}
+          scoreMax={questions.length}
+          scoreLabel="Score"
+          scorePercentLabel={`${Math.round((totalCorrect / Math.max(1, questions.length)) * 100)}%`}
+          accuracyPercent={sessionAccuracy}
+          correct={totalCorrect}
+          wrong={totalWrong}
+          skipped={totalSkipped}
+          total={questions.length}
+          elapsedLabel={formatTime(elapsedSeconds)}
+          avgPerQuestionLabel={avgTimePerQuestion}
+          insight={
+            sessionAccuracy >= 85
+              ? "Excellent accuracy and strong conceptual clarity. Keep this precision across full-length tests."
+              : sessionAccuracy >= 65
+                ? `Strong baseline (${sessionAccuracy}%). Reviewing the ${totalWrong} incorrect questions will help eliminate negative marks.`
+                : totalSkipped > questions.length * 0.35
                   ? `High unattempted rate (${totalSkipped} skipped). Revisit syllabus topics to increase attempt volume.`
-                  : `Prioritize targeted revision: ${totalWrong} questions need review. Check Mastery Keys in the solution audit below.`}
-              </p>
-            </div>
-          </motion.section>
-
-          {/* Live Aspirants Leaderboard */}
-          <div id="session-leaderboard-section">
-            <SessionLeaderboard
-              testId={session.testId || (session as any).id || session.title}
-              testTitle={session.title}
-              currentScore={totalCorrect}
-              maxScore={questions.length}
-              accuracy={sessionAccuracy}
-              timeSpentSeconds={elapsedSeconds}
-              userProfile={userProfile}
-              allowCloudWrite={false}
-            />
-          </div>
-
-          {/* Question Navigator Grid */}
-          <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 shadow-xs space-y-3.5">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 ">
-                Question Grid
-              </h3>
-              <div className="flex items-center gap-3 text-[11px] font-bold">
-                <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                  Correct
-                </span>
-                <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
-                  <span className="w-2 h-2 rounded-full bg-rose-600" />
-                  Wrong
-                </span>
-                <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-ink-600" />
-                  Skipped
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
-              {questions.map((q, idx) => {
-                const res = sessionResults[q.id];
-                let btnClass = "bg-slate-100 dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-400";
-                if (res) {
-                  btnClass = res.isCorrect
-                    ? "bg-emerald-600 border-emerald-600 text-white"
-                    : "bg-rose-600 border-rose-600 text-white";
+                  : `Prioritize targeted revision: ${totalWrong} questions need review.`
+          }
+          guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+          questions={practiceResultItems}
+          onClose={onClose}
+          onShare={() => {
+            const title = `I scored ${sessionAccuracy}% in "${session.title}" on Disha PYQ!`;
+            const text = `Score: ${totalCorrect}/${questions.length} | Accuracy: ${sessionAccuracy}% | Time: ${formatTime(elapsedSeconds)}.\nPractice with me on Disha PYQ:`;
+            setShareData({
+              title,
+              text,
+              url: window.location.origin,
+              category: "Quiz Scorecard",
+            });
+          }}
+          primaryAction={
+            wrongQuestionIds.length > 0
+              ? {
+                  label: `Review Wrong (${wrongQuestionIds.length})`,
+                  onClick: () =>
+                    onStartNewSession({
+                      title: `Review Mistakes (${wrongQuestionIds.length})`,
+                      subtitle: session.title,
+                      questionIds: wrongQuestionIds,
+                      source: "all-wrong",
+                      shuffleQuestions: true,
+                    }),
                 }
-
-                return (
-                  <button
-                    key={`${q.id}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      const el = document.getElementById(`analytics-q-${q.id}`);
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }}
-                    className={`aspect-square rounded-xl text-xs font-bold font-mono border flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${btnClass}`}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Solution Audit (Textbook Review) */}
-          <section className="space-y-3.5" id="each-question-analytics-section">
-            <div className="flex items-center justify-between gap-3 px-1">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-                Solution Audit
-              </h3>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-ink-600" />
-            </div>
-
-            {/* Segmented Filter Control */}
-            <div className="p-1 bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl grid grid-cols-4 gap-1">
-              {[
-                { id: "all", label: "All", count: questions.length },
-                { id: "wrong", label: "Wrong", count: totalWrong },
-                { id: "correct", label: "Correct", count: totalCorrect },
-                { id: "skipped", label: "Skipped", count: totalSkipped },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setAnalyticsFilter(tab.id as any)}
-                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer ${
- analyticsFilter === tab.id
- ? "bg-disha-purple text-white shadow-xs"
- : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
- }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className={`px-1.5 rounded text-[11px] font-mono ${
- analyticsFilter === tab.id
- ? "bg-white/20 text-white"
- : "bg-slate-200/80 dark:bg-ink-800 text-slate-600 dark:text-slate-400"
- }`}>
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Question Audit Cards */}
-            <div className="space-y-3.5">
-              {filteredAnalyticsQuestions.map((q, idx) => {
-                const questionNumber = questions.findIndex((item) => item.id === q.id) + 1;
-                const result = sessionResults[q.id];
-                const wasAttempted = Boolean(result);
-                const isCorrect = result?.isCorrect === true;
-                const selectedOptIdx = result?.selectedIndex;
-                const correctOptIdx = q.correctIndex;
-                const isQBookmarked = Boolean(progressStore[q.id]?.bookmarked);
-
-                return (
-                  <div
-                    key={`${q.id}-${idx}`}
-                    id={`analytics-q-${q.id}`}
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "340px" }}
-                    className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden shadow-xs flex flex-col"
-                  >
-                    {/* Card Header */}
-                    <div className="px-4 py-2.5 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-ink-700/60">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-lg bg-disha-purple text-white font-mono font-bold text-xs flex items-center justify-center">
-                          #{questionNumber}
-                        </span>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {wasAttempted ? (
-                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 ${
- isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
- }`}>
-                              {isCorrect ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-                              {isCorrect ? "Correct" : "Incorrect"}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-500 text-white">
-                              Skipped
-                            </span>
-                          )}
-                          {questionTimes[q.id] !== undefined && (
-                            <span className="text-[11px] font-bold font-mono bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                              <Clock size={12} /> {questionTimes[q.id]}s
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <SmartBookmarkButton
-                        questionId={q.id}
-                        isBookmarked={isQBookmarked}
-                        currentTag={progressStore[q.id]?.bookmarkTag}
-                        onToggleBookmark={onToggleBookmark}
-                        size="md"
-                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer relative ${
- isQBookmarked
- ? "bg-disha-purple border-disha-purple text-white"
- : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400"
- }`}
-                      />
-                    </div>
-
-                    <div className="p-4 sm:p-5 space-y-4">
-                      {/* Question Text */}
-                      <div className="font-hindi text-slate-900 dark:text-slate-50 text-sm sm:text-base font-bold leading-relaxed">
-                        <ParsedQuestion text={q.text} fontSizeClass="text-sm sm:text-base" question={q} />
-                      </div>
-
-                      {/* Options Breakdown */}
-                      <div className="space-y-2">
-                        {(() => {
-                          const order = shuffledOptionsOrder[q.id];
-                          const optList = Array.isArray(q.options) ? q.options : [];
-                          const displayIndices = order && order.length === optList.length ? order : optList.map((_, i) => i);
-
-                          return displayIndices.map((originalIdx, displayIdx) => {
-                            const optText = optList[originalIdx] || "";
-                            const isThisCorrect = originalIdx === correctOptIdx;
-                            const isUserSelection = selectedOptIdx === originalIdx;
-
-                            const qType = q.questionType?.toLowerCase() || "";
-                            const isMatch = qType === "match_following" || qType === "match" || qType === "pair_based" || qType === "pairs";
-
-                            if (isMatch && optList.length > 4) {
-                              const looksLikePairing = /[-–—]/.test(optText) || /\([a-z]\)/i.test(optText) || /,\s*\d+/.test(optText);
-                              if (!looksLikePairing) return null;
-                            }
-
-                            let cardClass = "bg-slate-50 dark:bg-ink-700/50 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-200";
-                            let badgeClass = "bg-slate-200/80 dark:bg-ink-700 text-slate-600 dark:text-slate-400";
-
-                            if (isThisCorrect) {
-                              cardClass = "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 text-emerald-950 dark:text-emerald-50";
-                              badgeClass = "bg-emerald-600 text-white font-bold";
-                            } else if (isUserSelection && !isThisCorrect) {
-                              cardClass = "bg-rose-50 dark:bg-rose-950/25 border-rose-500 text-rose-950 dark:text-rose-50";
-                              badgeClass = "bg-rose-600 text-white font-bold";
-                            }
-
-                            return (
-                              <div
-                                key={originalIdx}
-                                className={`p-3 rounded-xl border flex items-start gap-2.5 ${cardClass}`}
-                              >
-                                <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 ${badgeClass}`}>
-                                  {optionLabels[displayIdx]}
-                                </span>
-                                <div className="font-hindi flex-1 leading-snug pt-0.5 min-w-0 font-semibold text-xs sm:text-sm">
-                                  <RichText text={optText} enablePronunciation={true} />
-                                </div>
-                                {isThisCorrect && <Check size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-1" strokeWidth={3} />}
-                                {isUserSelection && !isThisCorrect && <X size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-1" strokeWidth={3} />}
-                              </div>
-                            );
-                          });
-                        })()}
-                      </div>
-
-                      {/* Explanation Block (Textbook Callout) */}
-                      {q.explanation && (
-                        <div className="bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple rounded-xl p-3.5 sm:p-4">
-                          <div className="flex items-center gap-2 mb-2">
-                            <FileText size={14} className="text-disha-purple dark:text-disha-purple-light" />
-                            <h4 className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light ">
-                              Mastery Keys
-                            </h4>
-                          </div>
-                          <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-hindi leading-relaxed font-medium">
-                            <RichText text={q.explanation} enablePronunciation={true} />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Expert Tip / Fact */}
-                      {q.importantFact && (
-                        <div className="bg-disha-purple/6 dark:bg-ink-700/80 border border-disha-purple/20 dark:border-ink-600 rounded-xl p-3.5 flex gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-disha-purple text-white flex items-center justify-center shrink-0 mt-0.5">
-                            <Lightbulb size={16} fill="currentColor" />
-                          </div>
-                          <div className="space-y-0.5 min-w-0">
-                            <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light block">
-                              Expert Tip
-                            </span>
-                            <p className="font-hindi text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-semibold">
-                              {q.importantFact}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-
+              : { label: "Retake Test", onClick: handleStartSession }
+          }
+          onToggleBookmark={onToggleBookmark}
+          onReportQuestion={(item) => {
+            const q = questions.find((qq) => qq.id === item.id);
+            if (q) {
+              setReportingQuestion(q);
+              setShowReportModal(true);
+            }
+          }}
+        />
         {shareData && (
           <ShareModal
             isOpen={!!shareData}
@@ -2750,8 +2342,18 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             data={shareData}
           />
         )}
-
-        {/* Guest Login Prompt Popup Modal */}
+        <QuestionReportModal
+          isOpen={showReportModal}
+          onClose={() => {
+            setShowReportModal(false);
+            setReportingQuestion(null);
+          }}
+          question={reportingQuestion}
+          userProfile={userProfile}
+          subjectName={session.subjectName || session.title}
+          chapterName={session.chapterName || session.subtitle}
+          topicName={session.topicName}
+        />
         <GuestLoginPromptModal
           isOpen={showGuestLoginPrompt}
           onClose={() => setShowGuestLoginPrompt(false)}
@@ -2766,8 +2368,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             accuracy: sessionAccuracy,
           }}
         />
-        </div>
-      </motion.div>
+      </>
     );
   }
 
@@ -4781,885 +4382,6 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
           </button>
         </div>
       </footer>
-    </motion.div>
-  );
-};
-
-interface RedesignedTestResultViewProps {
-  session: MCQSession;
-  questions: Question[];
-  sessionResults: Record<string, { selectedIndex: number; isCorrect: boolean; isSubmitted: boolean }>;
-  elapsedSeconds: number;
-  questionTimes: Record<string, number>;
-  shuffledOptionsOrder: Record<string, number[]>;
-  progressStore?: ProgressStore;
-  userProfile?: UserProfile | null;
-  onToggleBookmark?: (questionId: string, tag?: BookmarkReasonTag | null) => void;
-  onClose: () => void;
-  onRestart: () => void;
-  serverSubmission?: any | null;
-  isGradingLiveTest?: boolean;
-  liveSubmitError?: string | null;
-  onOpenLogin?: () => void;
-}
-
-const RedesignedTestResultView: React.FC<RedesignedTestResultViewProps> = ({
-  session,
-  questions,
-  sessionResults,
-  elapsedSeconds,
-  shuffledOptionsOrder,
-  progressStore = {},
-  userProfile = null,
-  onToggleBookmark = () => {},
-  onClose,
-  onRestart,
-  serverSubmission = null,
-  isGradingLiveTest = false,
-  liveSubmitError = null,
-  onOpenLogin,
-}) => {
-  const optionLabels = ["A", "B", "C", "D", "E", "F"];
-  const [filter, setFilter] = useState<"all" | "correct" | "wrong" | "skipped">("all");
-  const [showReportModal, setShowReportModal] = useState(false);
-  const [reportingQuestion, setReportingQuestion] = useState<any>(null);
-  const [showReviewPrompt, setShowReviewPrompt] = useState(false);
-
-  const isLive = session.testType === "live" || session.isLiveTest;
-
-  const totalQuestions = questions.length;
-
-  let localCorrect = 0;
-  let localWrong = 0;
-  let localUnattemptedE = 0;
-  let localCompletelyBlank = 0;
-
-  questions.forEach((q) => {
-    const res = sessionResults[q.id];
-    if (!res || res.selectedIndex === undefined || res.selectedIndex === null || res.selectedIndex === -1) {
-      localCompletelyBlank++;
-    } else if (res.selectedIndex === 4) {
-      localUnattemptedE++;
-    } else if (res.isCorrect) {
-      localCorrect++;
-    } else {
-      localWrong++;
-    }
-  });
-
-  const totalCorrect = serverSubmission ? Number(serverSubmission.correctCount ?? localCorrect) : localCorrect;
-  const totalWrong = serverSubmission ? Number(serverSubmission.wrongCount ?? localWrong) : localWrong;
-  const totalUnattemptedE = serverSubmission ? Number(serverSubmission.unattemptedECount ?? localUnattemptedE) : localUnattemptedE;
-  const totalCompletelyBlank = serverSubmission ? Number(serverSubmission.completelyBlankCount ?? localCompletelyBlank) : localCompletelyBlank;
-  const totalSkipped = totalUnattemptedE + totalCompletelyBlank;
-  const totalAttempted = totalCorrect + totalWrong;
-
-  const isPerfectScore =
-    totalQuestions > 0 &&
-    totalAttempted === totalQuestions &&
-    totalCorrect === totalQuestions;
-  const [showPerfectCelebration, setShowPerfectCelebration] = useState(isPerfectScore);
-  const [shareData, setShareData] = useState<ShareData | null>(null);
-
-  const marksPerQ = session.marksPerQuestion || (isLive ? 2 : 1);
-  const negMarksPerQ = session.negativeMarking ?? (isLive ? 0.66 : Number((marksPerQ / 3).toFixed(2)));
-  const blankPenaltyPerQ = Number((marksPerQ / 3).toFixed(2));
-  const blankPenalty = Number((totalCompletelyBlank * blankPenaltyPerQ).toFixed(2));
-
-  const rawScore = (totalCorrect * marksPerQ) - (totalWrong * negMarksPerQ) - blankPenalty;
-  const rawFinal = Number(rawScore.toFixed(2));
-  const obtainedMarks = serverSubmission ? Number(serverSubmission.score ?? rawFinal) : rawFinal;
-  const maxMarks = serverSubmission ? Number(serverSubmission.totalMarks ?? totalQuestions * marksPerQ) : totalQuestions * marksPerQ;
-  const scorePercent = maxMarks > 0 ? Math.round((obtainedMarks / maxMarks) * 100) : 0;
-  const accuracy = serverSubmission ? Number(serverSubmission.accuracy ?? (totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0)) : (totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0);
-  const isRpscDisqualified = serverSubmission ? Boolean(serverSubmission.isRpscDisqualified) : (totalQuestions > 0 && totalCompletelyBlank > totalQuestions * 0.10);
-
-  const avgTimePerQuestion = totalAttempted > 0 ? (elapsedSeconds / totalAttempted).toFixed(1) : "0";
-
-  const formatTime = (totalSecs: number) => {
-    const safeSecs = Math.max(0, Math.floor(Number(totalSecs) || 0));
-    const hrs = Math.floor(safeSecs / 3600);
-    const mins = Math.floor((safeSecs % 3600) / 60);
-    const secs = safeSecs % 60;
-    if (hrs > 0) {
-      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  };
-
-  const handleShareResult = () => {
-    const title = ` I scored ${scorePercent}% (${obtainedMarks}/${maxMarks}) in "${session.title}" on Disha PYQ!`;
-    const text = `Accuracy: ${accuracy}% | Correct: ${totalCorrect}/${totalQuestions} | Option E: ${totalUnattemptedE} | Time: ${formatTime(elapsedSeconds)}.\nPractice this quiz and official PYQs with explanations on Disha PYQ:`;
-    setShareData({
-      title,
-      text,
-      url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
-      category: "Quiz Scorecard",
-    });
-  };
-
-  const filteredQuestions = useMemo(() => {
-    const list = questions.filter((q) => {
-      const res = sessionResults[q.id];
-      if (filter === "correct") return res?.isCorrect === true;
-      if (filter === "wrong") return res && !res.isCorrect && res.selectedIndex !== 4;
-      if (filter === "skipped") return !res || res.selectedIndex === 4;
-      return true;
-    });
-    const deduped = new Map<string, Question>();
-    list.forEach(q => deduped.set(q.id, q));
-    return Array.from(deduped.values());
-  }, [questions, sessionResults, filter]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      id="test-result-screen"
-      className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full"
-    >
-      <header className="sticky top-0 z-[110] bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 shrink-0 pt-[env(safe-area-inset-top,0px)]">
-        <div className="px-4 py-2.5 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Exit results"
-          className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-ui active:scale-90 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div className="flex-1 px-4 text-center min-w-0">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
-            {session.title}
-          </h2>
-          <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light ">
-            Scorecard &amp; Analysis
-          </p>
-        </div>
-        <div className="w-11" />
-        </div>
-      </header>
-
-      <div className="flex-1 overflow-y-auto overscroll-y-contain flex flex-col items-center justify-start p-3 sm:p-6 w-full">
-      {/* Framer-Motion Confetti Animation for 100% Accuracy Perfect Score */}
-      {showPerfectCelebration && (
-        <MotionConfettiCelebration
-          isOpen={showPerfectCelebration}
-          onClose={() => setShowPerfectCelebration(false)}
-          totalQuestions={totalQuestions}
-          sessionTitle={session.title}
-          accuracy={100}
-        />
-      )}
-
-      <motion.div 
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          show: { 
-            opacity: 1, 
-            y: 0,
-            transition: {
-              staggerChildren: 0.08,
-              delayChildren: 0.1,
-              duration: 0.5,
-              ease: [0.16, 1, 0.3, 1]
-            }
-          }
-        }}
-        initial="hidden"
-        animate="show"
-        className="w-full max-w-2xl space-y-4 sm:space-y-6 pb-[calc(env(safe-area-inset-bottom,20px)+64px)] relative z-10"
-      >
-        {isLive && (isGradingLiveTest || liveSubmitError) && (
-          <div
-            className={`rounded-2xl p-3.5 border text-xs font-bold flex items-center gap-2.5 ${
- liveSubmitError
- ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300"
- : "bg-slate-100 dark:bg-ink-700 border-disha-purple-light/40 text-disha-purple dark:text-disha-purple-light"
- }`}
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 text-disha-purple dark:text-disha-purple-light" />
-            <span>
-              {liveSubmitError
-                ? liveSubmitError
-                : "Evaluating live test answers securely on server..."}
-            </span>
-          </div>
-        )}
-        {/* RPSC 10% Blank Rule Disqualification Alert */}
-        {isRpscDisqualified && (
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-rose-500/10 border-2 border-rose-500/30 text-rose-800 dark:text-rose-200 text-left space-y-1.5 shadow-sm">
-            <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              <span>RPSC Rule Notice: Disqualified!</span>
-            </div>
-            <p className="text-[11px] sm:text-xs leading-relaxed text-rose-700 dark:text-rose-300">
-              You left <strong>{totalCompletelyBlank} question(s)</strong> completely blank without filling Option E ({((totalCompletelyBlank / Math.max(1, totalQuestions)) * 100).toFixed(1)}%). Under official RPSC guidelines, leaving over 10% questions blank leads to disqualification.
-            </p>
-          </div>
-        )}
-
-        {/* Guest User Sign-In Reminder Banner */}
-        {!isProfileAuthenticated(userProfile) && (
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-disha-purple/10 border border-disha-purple/40 text-slate-900 dark:text-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-disha-purple text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 text-left">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-tight">
-                  अतिथि मोड (Guest): अपना स्कोर व ऑल-राजस्थान रैंक सेव करें!
-                </h4>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
-                  लॉगिन करने से आपका टेस्ट परिणाम हमेशा के लिए सुरक्षित रहेगा और गलत प्रश्न रिवीज़न में जुड़ेंगे।
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenLogin?.()}
-              className="px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shrink-0 shadow-sm flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>लॉगिन करें</span>
-            </button>
-          </div>
-        )}
-
-        {/* Header & Score Card: High-Fidelity Performance Summary */}
-        <motion.div 
-          variants={{
-            hidden: { opacity: 0, y: 20, scale: 0.95 },
-            show: { opacity: 1, y: 0, scale: 1 }
-          }}
-          className="bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_12px_32px_rgba(128,0,32,0.06)] dark:shadow-none text-center space-y-3.5 sm:space-y-4 relative overflow-hidden"
-        >
-          {/* DISHA Top Accent Gradient Line */}
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-disha-purple" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-disha-purple-light/10 rounded-full blur-[60px] pointer-events-none" />
-
-          <motion.div 
-            variants={{
-              hidden: { opacity: 0, scale: 0.8 },
-              show: { opacity: 1, scale: 1 }
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-ink-600 font-mono shadow-sm"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-            <span>Examination Complete</span>
-          </motion.div>
-
-          <div className="relative z-10 space-y-0.5">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
-              {session.title}
-            </h1>
-            <p className="text-[11px] font-bold text-slate-500 dark:text-[#9E8E95] ">
-              {isLive ? "Official Live Examination Results" : "Official Past Paper Results"}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:gap-2.5 pt-0.5 relative z-10">
-            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 shadow-sm">
-              <span className="text-[11px] sm:text-[11px] font-bold text-disha-purple dark:text-disha-purple-light block mb-0.5">Marks</span>
-              <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 font-mono block">
-                {obtainedMarks}
-              </span>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5 block">/ {maxMarks}</span>
-            </div>
-
-            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 shadow-sm">
-              <span className="text-[11px] sm:text-[11px] font-bold text-amber-700 block mb-0.5">Score</span>
-              <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 font-mono block">
-                {scorePercent}%
-              </span>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5 block">Percentile</span>
-            </div>
-
-            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 shadow-sm">
-              <span className="text-[11px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block mb-0.5">Accuracy</span>
-              <span className="text-lg sm:text-xl font-bold text-emerald-800 dark:text-emerald-300 font-mono block">
-                {accuracy}%
-              </span>
-              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 block">Precision</span>
-            </div>
-          </div>
-
-          {/* Positive vs Negative Marking Breakdown */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-[11px] font-bold font-mono pt-1 pb-0.5 relative z-10">
-            <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60">
-              +{Number((totalCorrect * marksPerQ).toFixed(2))} Gained
-            </span>
-            <span className="text-slate-200 dark:text-ink-600">•</span>
-            <span className="px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60">
-              -{Number((totalWrong * negMarksPerQ).toFixed(2))} Wrong (-1/3)
-            </span>
-            {blankPenalty > 0 && (
-              <>
-                <span className="text-slate-200 dark:text-ink-600">•</span>
-                <span className="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
-                  -{blankPenalty} Blank Penalty
-                </span>
-              </>
-            )}
-          </div>
-
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2 border-t border-slate-200/80 dark:border-ink-600 relative z-10">
-            {[
-              { label: "Correct", value: totalCorrect, color: "text-emerald-700 dark:text-emerald-400" },
-              { label: "Incorrect", value: totalWrong, color: "text-rose-700 dark:text-rose-400" },
-              { label: "Option E", value: totalUnattemptedE, color: "text-disha-purple dark:text-disha-purple-light" },
-              { label: "Duration", value: formatTime(elapsedSeconds), color: "text-slate-900 dark:text-slate-50" }
-            ].map((item, i) => (
-              <motion.div 
-                key={i} 
-                variants={{
-                  hidden: { opacity: 0 },
-                  show: { opacity: 1 }
-                }}
-                className="text-center"
-              >
-                <span className="text-[11px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-0.5">{item.label}</span>
-                <span className={`text-xs sm:text-sm font-bold ${item.color} font-mono`}>{item.value}</span>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* 100% Accuracy Highlight */}
-          {isPerfectScore && (
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.25 }}
-              className="mt-2 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-disha-purple/10 border border-disha-purple-light/40 flex items-center justify-between gap-3 text-left shadow-sm relative z-10"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-disha-purple border border-disha-purple-light text-[#E5B869] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 fill-current" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light font-mono block mb-0.5">
-                    100% Perfect Score
-                  </span>
-                  <p className="text-[11px] text-slate-900 dark:text-slate-100 font-bold leading-tight truncate">
-                    Outstanding performance! You answered all questions correctly.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPerfectCelebration(true)}
-                className="min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs active:scale-95 transition-ui shadow-card cursor-pointer shrink-0 border border-disha-purple-light/40 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Replay</span>
-              </button>
-            </motion.div>
-          )}
-
-          {/* Quick Review Mistakes Action */}
-          {totalWrong > 0 && (
-            <div className="pt-1.5 relative z-10">
-              <button
-                type="button"
-                onClick={() => {
-                  setFilter("wrong");
-                  const el = document.getElementById("solutions-audit-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 font-bold text-xs flex items-center justify-center gap-2 transition-ui active:scale-95 cursor-pointer"
-              >
-                <XCircle className="w-4 h-4" />
-                <span>REVIEW {totalWrong} MISTAKES</span>
-              </button>
-            </div>
-          )}
-
-          {/* Social Share Call to Action */}
-          <div className="pt-1.5 relative z-10">
-            <button
-              type="button"
-              onClick={handleShareResult}
-              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-disha-purple dark:text-disha-purple-light border border-disha-purple-light/40 font-bold text-xs sm:text-sm active:scale-95 transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-            >
-              <Share2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-              <span>Share scorecard</span>
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Performance Visualization Dashboard (Test View) */}
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 }
-          }}
-          className="bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
-        >
-          {/* Analytics Header */}
-          <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-ink-600 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light border border-disha-purple-light/40 flex items-center justify-center">
-                <Target className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 ">
-                  Test Performance Analytics
-                </h3>
-                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  Sectional metrics & negative marking impact
-                </p>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-ink-700 border border-disha-purple-light/30 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light font-mono">
-              {scorePercent}% MARKS
-            </span>
-          </div>
-
-          {/* 1. Proportional Attempt Distribution Bar */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-bold">
-              <span className="text-slate-900 dark:text-slate-100">Attempt Breakdown</span>
-              <span className="text-slate-500 dark:text-slate-400 font-mono">
-                {totalAttempted}/{totalQuestions} Attempted ({Math.round((totalAttempted / Math.max(1, totalQuestions)) * 100)}%)
-              </span>
-            </div>
-            
-            <div className="h-3.5 w-full bg-slate-100 dark:bg-ink-700 rounded-full overflow-hidden flex border border-slate-200/80 dark:border-ink-600">
-              {totalCorrect > 0 && (
-                <div 
-                  style={{ width: `${(totalCorrect / totalQuestions) * 100}%` }} 
-                  className="h-full bg-emerald-600 transition-ui duration-500" 
-                  title={`Correct: ${totalCorrect}`}
-                />
-              )}
-              {totalWrong > 0 && (
-                <div 
-                  style={{ width: `${(totalWrong / totalQuestions) * 100}%` }} 
-                  className="h-full bg-rose-600 transition-ui duration-500" 
-                  title={`Incorrect: ${totalWrong}`}
-                />
-              )}
-              {totalUnattemptedE > 0 && (
-                <div 
-                  style={{ width: `${(totalUnattemptedE / totalQuestions) * 100}%` }} 
-                  className="h-full bg-disha-purple-light transition-ui duration-500"
-                  title={`Option E: ${totalUnattemptedE}`}
-                />
-              )}
-              {totalCompletelyBlank > 0 && (
-                <div 
-                  style={{ width: `${(totalCompletelyBlank / totalQuestions) * 100}%` }} 
-                  className="h-full bg-slate-400 transition-ui duration-500"
-                  title={`Completely Blank: ${totalCompletelyBlank}`}
-                />
-              )}
-            </div>
-
-            {/* Distribution Legend */}
-            <div className="flex items-center justify-between text-[11px] font-bold pt-0.5 flex-wrap gap-1">
-              <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                <span>Correct: {totalCorrect}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
-                <span className="w-2 h-2 rounded-full bg-rose-600" />
-                <span>Wrong: {totalWrong}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-disha-purple dark:text-disha-purple-light">
-                <span className="w-2 h-2 rounded-full bg-disha-purple-light" />
-                <span>Option E: {totalUnattemptedE}</span>
-              </div>
-              {totalCompletelyBlank > 0 && (
-                <div className="flex items-center gap-1.5 text-slate-500">
-                  <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  <span>Blank: {totalCompletelyBlank}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* 2. Qualifying Cutoff Benchmark */}
-          <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-[11px] font-bold">
-              <div className="flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
-                <Award className="w-3.5 h-3.5 text-amber-700" />
-                <span>Qualifying Cutoff Benchmark (40%)</span>
-              </div>
-              <span className={`font-mono ${scorePercent >= 40 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                {scorePercent >= 40 ? `+${scorePercent - 40}% Above Cutoff` : `${40 - scorePercent}% Below Cutoff`}
-              </span>
-            </div>
-            <div className="relative h-2 w-full bg-slate-100 dark:bg-ink-700 rounded-full overflow-hidden border border-slate-200/80 dark:border-ink-600">
-              <div className="absolute top-0 bottom-0 left-[40%] w-0.5 bg-disha-purple dark:bg-disha-purple z-10" />
-              <div
-                style={{ width: `${Math.min(100, scorePercent)}%` }}
-                className={`h-full transition-ui duration-500 ${
- scorePercent >= 60
- ? "bg-emerald-600"
- : scorePercent >= 40
- ? "bg-disha-purple-light"
- : "bg-rose-600"
- }`}
-              />
-            </div>
-          </div>
-
-          {/* 3. Time Management Summary */}
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
-            <div className="p-3 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
-                <Clock className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block leading-none mb-1">
-                  Duration
-                </span>
-                <span className="text-sm font-bold font-mono text-slate-900 dark:text-slate-50 block leading-none">
-                  {formatTime(elapsedSeconds)}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
-                <Zap className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block leading-none mb-1">
-                  Avg Pace / Q
-                </span>
-                <span className="text-sm font-bold font-mono text-slate-900 dark:text-slate-50 block leading-none">
-                  {avgTimePerQuestion}s
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Strategic Performance Insights */}
-          <div className="p-3 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple-light/30 flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-disha-purple text-[#E5B869] flex items-center justify-center shrink-0 mt-0.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-            <div className="space-y-0.5 min-w-0">
-              <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
-                Examination Strategy Insight
-              </span>
-              <p className="text-[11px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                {scorePercent >= 70
-                  ? " Merit Level Performance! You have scored comfortably above competitive exam cutoffs. Focus on speed drills."
-                  : scorePercent >= 40
-                  ? ` Qualified! You secured ${obtainedMarks} marks. Reducing negative marking (-${Number((totalWrong * negMarksPerQ).toFixed(2))}) will elevate your rank significantly.`
-                  : isRpscDisqualified
-                  ? ` Attention: High blank question count triggered RPSC disqualification threshold. Always bubble Option E for unattempted questions.`
-                  : ` Score below 40% threshold. Analyze question-by-question explanations in the audit below to bridge subject gaps.`}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Live Aspirants Leaderboard */}
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 }
-          }}
-          id="session-leaderboard-section"
-        >
-          <SessionLeaderboard
-            testId={session.testId || (session as any).id || session.title}
-            testTitle={session.title}
-            currentScore={totalCorrect}
-            maxScore={totalQuestions}
-            accuracy={accuracy}
-            timeSpentSeconds={elapsedSeconds}
-            userProfile={userProfile}
-            allowCloudWrite={Boolean(
-              !isLive && (
-                session.isPYQ ||
-                session.testType === "pyq" ||
-                session.pyqDetails ||
-                (session.source as any) === "pyq"
-              )
-            )}
-          />
-        </motion.div>
-
-        {/* Detailed Solutions */}
-        <motion.div 
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 }
-          }}
-          id="solutions-audit-section"
-          className="bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-4 shadow-sm"
-        >
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-              Solutions & Answer Key
-            </h3>
-            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold">Showing {filteredQuestions.length} Qs</span>
-          </div>
-
-          {/* Segmented Filter Control */}
-          <div className="p-1 bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-2xl flex items-center gap-1">
-            {[
-              { id: "all", label: "All", count: totalQuestions },
-              { id: "correct", label: "Correct", count: totalCorrect },
-              { id: "wrong", label: "Wrong", count: totalWrong },
-              { id: "skipped", label: "Skipped", count: totalSkipped },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setFilter(tab.id as any)}
-                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- filter === tab.id
- ? "bg-disha-purple text-white shadow-sm"
- : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
- }`}
-              >
-                <span>{tab.label}</span>
-                <span className={`px-1.5 rounded-md text-[11px] font-mono ${
- filter === tab.id 
- ? "bg-disha-purple-light/30 text-white"
- : "bg-slate-200/50 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
- }`}>
-                  {tab.count}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <motion.div 
-            variants={{
-              hidden: { opacity: 0 },
-              show: { 
-                opacity: 1,
-                transition: { staggerChildren: 0.05 }
-              }
-            }}
-            className="space-y-4 pt-1"
-          >
-            {filteredQuestions.map((q, idx) => {
-              const res = sessionResults[q.id];
-              const isUserCorrect = res?.isCorrect;
-              const userPick = res?.selectedIndex;
-              const hasAttempted = res !== undefined;
-              const isQBookmarked = Boolean(progressStore[q.id]?.bookmarked);
-
-              return (
-                <motion.div
-                  key={`${q.id}-${idx}`}
-                  variants={{
-                    hidden: { opacity: 0, x: -10 },
-                    show: { opacity: 1, x: 0 }
-                  }}
-                  className="bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col"
-                >
-                  {/* Audit Card Header */}
-                  <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200/80 dark:border-ink-600 flex items-center justify-between gap-3 bg-slate-100/50 dark:bg-ink-700/50">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-11 h-11 rounded-xl bg-disha-purple text-white font-mono font-bold text-xs flex items-center justify-center border border-disha-purple-light/30">
-                        #{questions.findIndex(item => item.id === q.id) + 1}
-                      </span>
-                      
-                      <div className="flex flex-col">
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-none mb-1">Status</span>
-                        {hasAttempted ? (
-                          <div className="flex items-center gap-2">
-                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1.5 ${
- isUserCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
- }`}>
-                              {isUserCorrect ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-                              {isUserCorrect ? "Correct" : "Incorrect"}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-500 text-white">Skipped</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => {
-                          playClickSound();
-                          setReportingQuestion(q);
-                          setShowReportModal(true);
-                        }}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-ui cursor-pointer bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
-                        title="Report Question / Raise Objection"
-                        aria-label="Report Question"
-                      >
-                        <Flag className="w-5 h-5" />
-                      </motion.button>
-
-                      <SmartBookmarkButton
-                        questionId={q.id}
-                        isBookmarked={isQBookmarked}
-                        currentTag={progressStore[q.id]?.bookmarkTag}
-                        onToggleBookmark={onToggleBookmark}
-                        size="md"
-                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-ui cursor-pointer relative ${
- isQBookmarked
- ? "bg-disha-purple border-disha-purple text-white shadow-sm"
- : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-500"
- }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-4 sm:p-6 space-y-5">
-                    {/* Question Content */}
-                    <div className="font-hindi text-slate-900 dark:text-slate-50 text-sm sm:text-base font-bold leading-relaxed">
-                      <ParsedQuestion text={q.text} fontSizeClass="text-sm sm:text-base" question={q} />
-                    </div>
-
-                    {/* Options Breakdown */}
-                    <div className="space-y-2">
-                      {(() => {
-                        const order = shuffledOptionsOrder[q.id];
-                        const optList = Array.isArray(q.options) ? q.options : [];
-                        const displayIndices = order && order.length === optList.length ? order : optList.map((_, i) => i);
-                        
-                        return displayIndices.map((originalIdx, displayIdx) => {
-                          const optText = optList[originalIdx] || "";
-                          const isThisCorrect = originalIdx === q.correctIndex;
-                          const isUserSelection = userPick === originalIdx;
-                          
-                          const qType = q.questionType?.toLowerCase() || "";
-                          const isMatch = qType === "match_following" || qType === "match" || qType === "pair_based" || qType === "pairs";
-                          
-                          if (isMatch && optList.length > 4) {
-                            const looksLikePairing = /[-–—]/.test(optText) || /\([a-z]\)/i.test(optText) || /,\s*\d+/.test(optText);
-                            if (!looksLikePairing) return null;
-                          }
-
-                          let cardClass = "bg-slate-100/50 dark:bg-ink-700/50 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-[#E2D9D2]";
-                          let badgeClass = "bg-slate-200/50 dark:bg-ink-700 text-slate-500 dark:text-slate-400";
-
-                          if (isThisCorrect) {
-                            cardClass = "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500 text-emerald-950 dark:text-emerald-50 ring-2 ring-emerald-500/20";
-                            badgeClass = "bg-emerald-600 text-white font-bold";
-                          } else if (isUserSelection && !isThisCorrect) {
-                            cardClass = "bg-rose-50 dark:bg-rose-950/20 border-rose-500 text-rose-950 dark:text-rose-50 ring-2 ring-rose-500/20";
-                            badgeClass = "bg-rose-600 text-white font-bold";
-                          }
-
-                          return (
-                            <div
-                              key={originalIdx}
-                              className={`p-3 sm:p-3.5 rounded-2xl sm:rounded-[20px] border flex items-start gap-3 transition-[border-color,background-color,box-shadow] duration-300 ${cardClass}`}
-                            >
-                              <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center font-mono text-xs shrink-0 mt-0.5 ${badgeClass}`}>
-                                {optionLabels[displayIdx]}
-                              </span>
-                              <div className="font-hindi flex-1 leading-snug pt-0.5 min-w-0 font-bold text-xs sm:text-sm">
-                                <RichText text={optText} enablePronunciation={true} />
-                              </div>
-                              {isThisCorrect && <Check size={16} className="text-emerald-700 shrink-0 mt-1" strokeWidth={3} />}
-                              {isUserSelection && !isThisCorrect && <X size={16} className="text-rose-600 shrink-0 mt-1" strokeWidth={3} />}
-                            </div>
-                          );
-                        });
-                      })()}
-                    </div>
-
-                    {/* Explanation Block */}
-                    <div className="bg-[#1C1518] dark:bg-[#150F12] border border-disha-purple-light/30 rounded-2xl p-4 sm:p-5 shadow-lg">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 rounded-xl bg-disha-purple-light/20 text-[#E5B869] border border-disha-purple-light/30 flex items-center justify-center">
-                          <FileText size={16} />
-                        </div>
-                        <h4 className="text-xs font-bold text-[#E5B869] ">Solution Insight</h4>
-                      </div>
-                      <div className="text-[13px] sm:text-[14px] text-slate-100 font-hindi leading-relaxed font-bold">
-                        {q.explanation ? (
-                          <RichText text={q.explanation} enablePronunciation={true} />
-                        ) : (
-                          <p className="text-xs text-slate-300 font-medium">
-                            Explanation not available for this question.
-                          </p>
-                        )}
-                      </div>
-                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-end flex-wrap gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playClickSound();
-                            setReportingQuestion(q);
-                            setShowReportModal(true);
-                          }}
-                          className="text-xs font-bold text-amber-300/90 hover:text-amber-200 flex items-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <Flag className="w-3.5 h-3.5 fill-current" />
-                          <span>Report Question / Solution</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </motion.div>
-
-        {/* Actions */}
-        <motion.div 
-          variants={{
-            hidden: { opacity: 0, y: 10 },
-            show: { opacity: 1, y: 0 }
-          }}
-          className="flex items-center gap-3 pt-2"
-        >
-          <button
-            id="btn-retake-test"
-            onClick={onRestart}
-            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-ink-700 border border-disha-purple-light/40 text-disha-purple dark:text-disha-purple-light font-bold text-xs sm:text-sm hover:bg-slate-200 dark:hover:bg-ink-600 transition-ui flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-sm"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Re-take Test</span>
-          </button>
-
-          <button
-            id="btn-back-to-hub"
-            onClick={onClose}
-            className="flex-1 h-12 px-4 rounded-xl sm:rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs sm:text-sm shadow-sm transition-ui flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-disha-purple-light/40"
-          >
-            <Home className="w-4 h-4 text-[#E5B869]" />
-            <span>Return to Dashboard</span>
-          </button>
-        </motion.div>
-      </motion.div>
-      {shareData && (
-        <ShareModal
-          isOpen={!!shareData}
-          onClose={() => setShareData(null)}
-          data={shareData}
-        />
-      )}
-      <QuestionReportModal
-        isOpen={showReportModal}
-        onClose={() => {
-          setShowReportModal(false);
-          setReportingQuestion(null);
-        }}
-        question={reportingQuestion}
-        userProfile={userProfile}
-        subjectName={session.subjectName || session.title}
-        chapterName={session.chapterName || session.subtitle}
-        topicName={session.topicName}
-      />
-      <PlayStoreReviewPromptModal
-        isOpen={showReviewPrompt}
-        onClose={() => setShowReviewPrompt(false)}
-        appPackageName="com.rajexam.prep"
-      />
-      </div>
     </motion.div>
   );
 };

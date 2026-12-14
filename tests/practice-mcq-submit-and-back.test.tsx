@@ -246,7 +246,7 @@ describe("Practice MCQ Submit Button & Back-Before-Submit Protection", () => {
     expect(onClose).not.toHaveBeenCalled();
 
     // 5. Once submitted, clicking Back / Return to Dashboard or Hardware Back closes cleanly
-    const exitReportBtn = container.querySelector('button[aria-label="Exit analysis report"]') as HTMLButtonElement;
+    const exitReportBtn = container.querySelector('button[aria-label="Exit results"]') as HTMLButtonElement;
     expect(exitReportBtn).toBeTruthy();
     await act(async () => {
       exitReportBtn.click();

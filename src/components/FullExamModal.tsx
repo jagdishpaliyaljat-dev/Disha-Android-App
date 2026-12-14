@@ -48,6 +48,7 @@ import { ParsedQuestion } from "./ParsedQuestion";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { RichText } from "./RichText";
 import { GuestLoginPromptModal } from "./GuestLoginPromptModal";
+import { TestResultView, type ResultQuestionItem } from "./TestResultView";
 import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
 import { ratingReviewService } from "../utils/ratingReviewService";
 import { isProfileAuthenticated } from "../utils/userProfileStorage";
@@ -1307,443 +1308,78 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     wrongCount === 0 &&
     skippedCount === 0;
 
+  const fullResultItems: ResultQuestionItem[] = activeQuestionIds
+    .map((qId, idx) => {
+      const q = questionsMap.get(qId);
+      const st = questionStates[qId];
+      if (!q) return null;
+      const isSkippedItem = !st || st.selectedIndex === null || st.selectedIndex === 4;
+      return {
+        id: q.id,
+        number: idx + 1,
+        text: q.text,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        importantFact: q.importantFact,
+        questionType: q.questionType,
+        status: isSkippedItem
+          ? ("skipped" as const)
+          : st.selectedIndex === q.correctIndex
+            ? ("correct" as const)
+            : ("wrong" as const),
+        selectedIndex: st?.selectedIndex ?? null,
+        timeSeconds: st?.timeSpentSeconds,
+        isBookmarked: Boolean(progressStore[qId]?.bookmarked),
+        bookmarkTag: progressStore[qId]?.bookmarkTag,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const fullSubjectRows =
+    Object.keys(breakdownByChapter).length > 1
+      ? Object.values(breakdownByChapter).map((item) => ({
+          name: item.name,
+          detail: `${item.total} Qs \u2022 Correct: ${item.correct} | Wrong: ${item.wrong}`,
+          marks: `${Math.max(0, item.correct - item.wrong * negativeMarkValue).toFixed(2)} Marks`,
+        }))
+      : undefined;
+
   return (
     <>
-      <motion.div
-      initial={{ opacity: 0, scale: 0.98, y: 16 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98, y: -12 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      id="full-exam-result-viewport"
-      className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-y-auto"
-    >
-      {/* Framer-Motion Confetti Animation for 100% Accuracy Perfect Score */}
-      {showPerfectCelebration && (
-        <MotionConfettiCelebration
-          isOpen={showPerfectCelebration}
-          onClose={() => setShowPerfectCelebration(false)}
-          totalQuestions={totalQuestions}
-          sessionTitle="Full Exam Simulation"
-          accuracy={100}
-          soundEnabled={settings.soundEffects !== false}
-          hapticEnabled={settings.hapticFeedback !== false}
-        />
-      )}
-
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 shrink-0 sticky top-0 z-20 shadow-xs pt-[env(safe-area-inset-top,0px)]">
-        <div className="min-h-[3.5rem] sm:min-h-[4rem] px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-disha-purple text-white flex items-center justify-center font-bold text-xs shadow-xs">
-            <Award className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-              Mock Test Scorecard
-            </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {totalQuestions} Questions · Real Negative Marking Analysis
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close scorecard"
-            className="w-11 h-11 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        </div>
-      </header>
-
-      {/* Result Body Content */}
-      <div className="flex-1 max-w-4xl mx-auto w-full p-4 sm:p-6 space-y-6">
-        {/* Guest User Login CTA Banner */}
-        {!isProfileAuthenticated(userProfile) && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-3.5 sm:p-4 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 dark:border-disha-purple-light/30 text-slate-900 dark:text-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
-          >
-            <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-              <div className="w-10 h-10 rounded-xl bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-sm">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 text-left">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50">
-                  Guest Mode: Save Your Score &amp; Rank
-                </h4>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                  Sign in to sync your marks to the All-Rajasthan leaderboard and save wrong questions to your Mistake Bank.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenLogin?.()}
-              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shrink-0 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Sign In</span>
-            </button>
-          </motion.div>
-        )}
-
-        {/* Top Hero Score Card - Optimized */}
-        <div className="relative overflow-hidden rounded-[32px] bg-ink-900 text-white p-6 sm:p-8 shadow-2xl border border-ink-600">
-          <div className="absolute inset-0 " />
-          <div className="relative z-10 flex flex-col items-center text-center gap-6">
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold bg-disha-purple text-white px-3 py-1.5 rounded-full shadow-lg">
-                Scorecard
-              </span>
-              <h1 className="text-5xl sm:text-6xl font-bold font-mono tracking-tighter mt-4 text-white">
-                {netMarks}
-              </h1>
-              <p className="text-xs text-slate-400 font-bold ">
-                Out of {totalMaxMarks} Marks
-              </p>
-            </div>
-
-            {/* Percentage & Accuracy circles or stats */}
-            <div className="grid grid-cols-3 gap-6 w-full max-w-sm pt-4 border-t border-white/10">
-              <div className="space-y-1">
-                <p className="text-xl font-bold font-mono text-emerald-400">{percentage}%</p>
-                <p className="text-[11px] font-bold text-slate-500 tracking-tighter">Score</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xl font-bold font-mono text-disha-purple-light">{accuracy}%</p>
-                <p className="text-[11px] font-bold text-slate-500 tracking-tighter">Accuracy</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xl font-bold font-mono text-amber-400">
-                  {Math.floor(totalSecondsSpent / 60)}m
-                </p>
-                <p className="text-[11px] font-bold text-slate-500 tracking-tighter">Time</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 100% Accuracy Celebratory Highlight Card */}
-        {isPerfectScore && (
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.25 }}
-            className="p-4 rounded-3xl border border-amber-400/50 flex items-center justify-between gap-3 text-left shadow-sm"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl text-white flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0 bg-disha-purple">
-                <Sparkles className="w-6 h-6 fill-white" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 font-mono">
-                    100% Accuracy • Perfect Exam Score!
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-400/30 text-[11px] font-bold text-amber-900 dark:text-amber-200 ">
-                    Flawless
-                  </span>
-                </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold truncate">
-                  Outstanding performance! You answered all questions with 100% accuracy.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowPerfectCelebration(true)}
-              className="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/25 active:scale-95 transition-ui cursor-pointer shrink-0"
-            >
-              <span>Replay</span>
-            </button>
-          </motion.div>
-        )}
-
-        {/* 4 Score Metrics Bento Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-bold text-slate-500 truncate">Correct Answers</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-            </div>
-            <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
-                +{correctCount}
-              </div>
-              <span className="text-[11px] text-slate-400 font-bold block mt-0.5">
-                +{marksGained} Marks
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-bold text-slate-500 truncate">Incorrect</span>
-              <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
-            </div>
-            <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
-                -{wrongCount}
-              </div>
-              <span className="text-[11px] text-rose-500 font-bold block mt-0.5">
-                -{marksDeducted.toFixed(2)} Marks
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-bold text-slate-500 truncate">Skipped</span>
-              <HelpCircle className="w-4 h-4 text-amber-700 shrink-0" />
-            </div>
-            <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-amber-700 dark:text-amber-400">
-                {skippedCount}
-              </div>
-              <span className="text-[11px] text-slate-400 font-bold block mt-0.5">
-                0 Penalty
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/60 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-bold text-slate-500 truncate">Total Questions</span>
-              <Award className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
-            </div>
-            <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-slate-800 dark:text-slate-200">
-                {totalQuestions}
-              </div>
-              <span className="text-[11px] text-slate-400 font-bold block mt-0.5">
-                100% Target
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Chapter-wise Breakdown */}
-        {Object.keys(breakdownByChapter).length > 1 && (
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-slate-800 rounded-[20px] p-4 space-y-3">
-            <h3 className="text-xs font-bold text-slate-500">
-              Subject-wise Analysis
-            </h3>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {Object.values(breakdownByChapter).map((item) => (
-                <div key={item.name} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div className="min-w-0">
-                    <span className="font-bold text-slate-900 dark:text-white truncate block">
-                      {item.name}
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      {item.total} Qs • Correct: {item.correct} | Wrong: {item.wrong}
-                    </span>
-                  </div>
-                  <div className="text-right shrink-0 font-mono font-bold">
-                    <span className="text-disha-purple dark:text-disha-purple-light">
-                      {Math.max(0, item.correct - item.wrong * negativeMarkValue).toFixed(2)} Marks
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Detailed Solutions & Review */}
-        <div className="space-y-4 pt-2">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              Detailed Solutions & Explanations
-            </h3>
-
-            {/* Filter Tabs */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setResultFilter("all")}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
- resultFilter === "all" ? "bg-white dark:bg-slate-700 text-disha-purple dark:text-disha-purple-light shadow-2xs" : "text-slate-500"
- }`}
-              >
-                All ({totalQuestions})
-              </button>
-              <button
-                type="button"
-                onClick={() => setResultFilter("wrong")}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
- resultFilter === "wrong" ? "bg-white dark:bg-slate-700 text-rose-600 shadow-2xs" : "text-slate-500"
- }`}
-              >
-                Wrong ({wrongCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setResultFilter("correct")}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
- resultFilter === "correct" ? "bg-white dark:bg-slate-700 text-emerald-700 shadow-2xs" : "text-slate-500"
- }`}
-              >
-                Correct ({correctCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setResultFilter("skipped")}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
- resultFilter === "skipped" ? "bg-white dark:bg-slate-700 text-amber-700 shadow-2xs" : "text-slate-500"
- }`}
-              >
-                Skipped ({skippedCount})
-              </button>
-            </div>
-          </div>
-
-          {/* Solutions List */}
-          <div className="space-y-3">
-            {filteredReviewQuestions.map((qId, idx) => {
-              const q = questionsMap.get(qId);
-              const st = questionStates[qId];
-              if (!q) return null;
-
-              const isAnswered = st && st.selectedIndex !== null;
-              const isCorrect = isAnswered && st.selectedIndex === q.correctIndex;
-              const isBookmarked = Boolean(progressStore[qId]?.bookmarked);
-
-              return (
-                <div
-                  key={qId}
-                  className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow] ${
- !isAnswered
- ? "bg-slate-50/70 dark:bg-slate-900/30 border-slate-200 dark:border-slate-800"
- : isCorrect
- ? "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50"
- : "bg-rose-50/30 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50"
- }`}
-                >
-                  {/* Top tags */}
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-xs text-slate-500">
-                        Q.{activeQuestionIds.indexOf(qId) + 1}
-                      </span>
-                      {!isAnswered ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">
-                          Not Attempted
-                        </span>
-                      ) : isCorrect ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" /> Correct (+1.0)
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 flex items-center gap-1">
-                          <XCircle className="w-3 h-3" /> Incorrect (-{negativeMarkValue})
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playClickSound();
-                          setReportingQuestion(q);
-                          setShowReportModal(true);
-                        }}
-                        className="p-1.5 rounded-lg text-amber-700 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
-                        title="Report Question / Raise Objection"
-                        aria-label="Report Question"
-                      >
-                        <Flag className="w-4 h-4" />
-                      </button>
-
-                      <SmartBookmarkButton
-                        questionId={qId}
-                        isBookmarked={isBookmarked}
-                        currentTag={progressStore[qId]?.bookmarkTag}
-                        onToggleBookmark={onToggleBookmark}
-                        size="sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Question Text */}
-                  <div className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed mb-3">
-                    <ParsedQuestion text={q.text} fontSizeClass="text-sm" question={q} />
-                  </div>
-
-                  {/* Options Display */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
-                    {q.options.map((optText, oIdx) => {
-                      const isCorrectOpt = oIdx === q.correctIndex;
-                      const isUserChoice = isAnswered && st.selectedIndex === oIdx;
-
-                      let optClass = "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300";
-                      if (isCorrectOpt) {
-                        optClass = "bg-emerald-100 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-200 font-bold";
-                      } else if (isUserChoice && !isCorrect) {
-                        optClass = "bg-rose-100 dark:bg-rose-950/60 border-rose-400 text-rose-800 dark:text-rose-200 font-bold";
-                      }
-
-                      return (
-                        <div
-                          key={oIdx}
-                          className={`p-2.5 rounded-xl border flex items-center gap-2 ${optClass}`}
-                        >
-                          <span className="font-mono font-bold shrink-0">
-                            {["A", "B", "C", "D", "E"][oIdx] || String.fromCharCode(65 + oIdx)}.
-                          </span>
-                          <RichText text={optText} enablePronunciation={true} className="flex-1 min-w-0 break-words [overflow-wrap:anywhere]" />
-                          {isCorrectOpt && <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />}
-                          {isUserChoice && !isCorrect && <X className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Explanation */}
-                  {q.explanation && (
-                    <div className="bg-disha-purple/10 dark:bg-disha-purple/20 p-3 rounded-xl border border-disha-purple/20 dark:border-disha-purple-light/30 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      <span className="font-bold text-disha-purple dark:text-disha-purple-light block mb-1">
-                         Detailed Explanation:
-                      </span>
-                      <RichText text={q.explanation} enablePronunciation={true} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Retake & Home buttons */}
-        <div className="pt-4 pb-12 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setScreen("config");
-            }}
-            className="px-5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-2 shadow-xs cursor-pointer hover:bg-slate-50"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Retake Test</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-6 py-3 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-disha-purple/25 cursor-pointer active:scale-95"
-          >
-            <span>Back to Home</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-    </motion.div>
+      <TestResultView
+        id="full-exam-result-viewport"
+        headerTitle="Mock Test Scorecard"
+        headerSubtitle={`${totalQuestions} Questions \u2022 Real Negative Marking Analysis`}
+        statusLabel="Scorecard"
+        title="Full Exam Simulation"
+        subtitle={null}
+        scoreValue={netMarks}
+        scoreMax={totalMaxMarks}
+        scoreLabel="Marks"
+        scorePercentLabel={`${percentage}%`}
+        accuracyPercent={accuracy}
+        correct={correctCount}
+        wrong={wrongCount}
+        skipped={skippedCount}
+        total={totalQuestions}
+        elapsedLabel={formatCountdown(totalSecondsSpent)}
+        gainedLabel={`${marksGained}`}
+        lostLabel={`${marksDeducted.toFixed(2)}`}
+        subjectRows={fullSubjectRows}
+        guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+        questions={fullResultItems}
+        onClose={onClose}
+        primaryAction={{ label: "Retake Test", onClick: () => setScreen("config") }}
+        onToggleBookmark={onToggleBookmark}
+        onReportQuestion={(item) => {
+          const q = questionsMap.get(item.id);
+          if (q) {
+            setReportingQuestion(q);
+            setShowReportModal(true);
+          }
+        }}
+      />
     <QuestionReportModal
       isOpen={showReportModal}
       onClose={() => {
