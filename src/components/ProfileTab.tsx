@@ -52,6 +52,11 @@ import {
   FileText,
   ChevronDown,
   ShieldCheck,
+  Flame,
+  Bookmark,
+  BarChart3,
+  MessageCircle,
+  TrendingUp,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ShareModal, { ShareData } from "./ShareModal";
@@ -218,6 +223,32 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   }, [progressValues]);
 
   const dailyGoal = activeProfile?.dailyGoalQuestions || settings.dailyGoal || 30;
+  const todayAttempted = useMemo(() => {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = today.getMonth();
+    const d = today.getDate();
+    return progressValues.filter((p) => {
+      if (!p || p.status === "unattempted") return false;
+      const raw = p.lastAnsweredAt || p.lastAttemptedAt || p.updatedAt;
+      if (!raw) return false;
+      const dt = new Date(raw);
+      if (Number.isNaN(dt.getTime())) return false;
+      return dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d;
+    }).length;
+  }, [progressValues]);
+  const todayGoalPercent = Math.min(100, Math.round((todayAttempted / Math.max(1, dailyGoal)) * 100));
+  const streakDays = Math.max(0, Number(activeProfile?.streakDays || (activeProfile as any)?.streak || 0) || 0);
+  const profileCompletion = useMemo(() => {
+    const items = [
+      Boolean(activeProfile?.name && activeProfile.name !== "Student" && activeProfile.name !== "Guest Aspirant"),
+      Boolean(activeProfile?.targetExam && activeProfile.targetExam !== "Competitive Exams & General Studies"),
+      Boolean(activeProfile?.phone || (activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email))),
+      Boolean((activeProfile?.dailyGoalQuestions || settings.dailyGoal || 30) > 0),
+    ];
+    const done = items.filter(Boolean).length;
+    return { done, total: items.length, percent: Math.round((done / items.length) * 100) };
+  }, [activeProfile, settings.dailyGoal]);
 
   // Level & XP System
   const currentLevel = Math.max(1, Math.floor(attemptedCount / 25) + 1);
@@ -270,6 +301,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
       category: "Study Group Invite",
     });
+  };
+
+  const handleWhatsAppShare = () => {
+    triggerHaptic("light");
+    const url = typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online";
+    const text = `Disha PYQ par ${activeProfile?.targetExam || "Rajasthan exams"} ki PYQ practice kar raha/rahi hoon. Free + authentic PYQs, mock tests aur analysis. Join karo: ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -416,7 +454,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
       <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="min-h-[56px] sm:min-h-[60px] px-3 sm:px-6 lg:px-8 py-2.5 max-w-4xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="min-h-[56px] sm:min-h-[60px] px-4 sm:px-6 lg:px-8 py-2.5 max-w-5xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -463,7 +501,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT CONTAINER (PRIORITIZED ARCHITECTURE)
       ───────────────────────────────────────────────────────────── */}
-      <main className="px-4 sm:px-6 lg:px-8 pt-4 space-y-5 max-w-4xl mx-auto w-full">
+      <main className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full">
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
@@ -520,21 +558,19 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   )}
                 </div>
 
-                {isAuthenticated && (
-                  <button
-                    type="button"
-                    aria-label="Edit Profile"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      setEditProfileError(null);
-                      setShowEditProfileModal(true);
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                  >
-                    <Edit2 size={12} />
-                    <span>Edit</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  aria-label="Edit Profile"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setEditProfileError(null);
+                    setShowEditProfileModal(true);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                >
+                  <Edit2 size={12} />
+                  <span>Edit</span>
+                </button>
               </div>
 
               {activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email) && (
@@ -609,10 +645,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
             <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
               <div className="text-xs sm:text-sm font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
-                {dailyGoal} Qs
+                {todayAttempted}/{dailyGoal}
               </div>
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                Daily Goal
+                Today Goal
               </div>
             </div>
           </div>
@@ -630,9 +666,18 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
               <div
-                className="h-full rounded-full transition-ui duration-500"
+                className="h-full rounded-full bg-disha-purple transition-all duration-500"
                 style={{ width: `${levelProgressPercent}%` }}
               />
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                <Flame size={13} className="text-amber-600" />
+                {streakDays} day streak
+              </span>
+              <span className="font-semibold text-slate-500 dark:text-slate-400">
+                Profile {profileCompletion.done}/{profileCompletion.total} complete
+              </span>
             </div>
           </div>
 
@@ -727,6 +772,25 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </section>
         )}
 
+        {/* Quick access */}
+        <section className="space-y-1.5">
+          <h3 className="text-xs font-extrabold text-slate-500 dark:text-slate-400 px-1">Quick access</h3>
+          <div className="grid grid-cols-3 gap-2.5">
+            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("wrong"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-2"><Bookmark size={16} /></div>
+              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Saved & mistakes</p>
+            </button>
+            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("analytics"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-2"><BarChart3 size={16} /></div>
+              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Analytics</p>
+            </button>
+            <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab?.("home"); }} className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs p-3 text-left hover:border-disha-purple/30 transition-ui cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple flex items-center justify-center mb-2"><Zap size={16} /></div>
+              <p className="text-[12px] font-bold text-slate-900 dark:text-slate-50 leading-tight">Practice now</p>
+            </button>
+          </div>
+        </section>
+
         {/* ─────────────────────────────────────────────────────────────
             4. GROUP 1: COMMUNITY & FEEDBACK
         ───────────────────────────────────────────────────────────── */}
@@ -735,6 +799,23 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             Community & Sharing
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
+            <button
+              type="button"
+              onClick={handleWhatsAppShare}
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                  <MessageCircle size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">Share on WhatsApp</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">Invite friends to practice together</span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
+            </button>
+
             {/* Rate on Google Play */}
             <button
               type="button"
@@ -1163,18 +1244,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 />
 
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  {POPULAR_TARGET_EXAMS.slice(0, 4).map((exam) => (
+                  {[
+                    { label: "RAS", value: "RPSC RAS (Prelims & Mains)" },
+                    { label: "SI", value: "RPSC Sub Inspector (SI)" },
+                    { label: "CET", value: "RSMSSB CET (Graduate / 12th)" },
+                    { label: "REET", value: "REET (Level 1 & 2)" },
+                    { label: "Patwar", value: "Rajasthan Patwar" },
+                    { label: "Police", value: "Rajasthan Police Constable" },
+                  ].map((exam) => (
                     <button
-                      key={exam}
+                      key={exam.value}
                       type="button"
-                      onClick={() => setEditTargetExam(exam)}
-                      className={`text-[11px] font-semibold px-2 py-1 rounded-lg border transition-ui cursor-pointer ${
- editTargetExam === exam
- ? "bg-disha-purple text-white border-disha-purple"
- : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple"
- }`}
+                      onClick={() => setEditTargetExam(exam.value)}
+                      className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition-ui cursor-pointer ${editTargetExam === exam.value ? "bg-disha-purple text-white border-disha-purple" : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple"}`}
                     >
-                      {exam.split(" ")[1] || exam}
+                      {exam.label}
                     </button>
                   ))}
                 </div>
