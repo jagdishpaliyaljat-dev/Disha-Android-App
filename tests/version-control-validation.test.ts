@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { validateVersionControl } from "../src/utils/versionUtils";
 
-const CURRENT = "1.0.172";
+const CURRENT = "1.0.173";
 
 describe("validateVersionControl", () => {
   it("returns null for a safe force-update config", () => {
