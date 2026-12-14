@@ -41,10 +41,6 @@ vi.mock("../src/services/payment/featureAccessService", () => ({
   isAdFreeEntitled: vi.fn(() => false),
 }));
 
-vi.mock("../src/components/SessionLeaderboard", () => ({
-  SessionLeaderboard: () => <div data-testid="mock-leaderboard" />,
-}));
-
 const sampleQuestions: Question[] = [
   {
     id: "q_prac_1",

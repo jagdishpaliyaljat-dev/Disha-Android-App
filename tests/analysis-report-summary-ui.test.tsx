@@ -41,10 +41,6 @@ vi.mock("../src/services/payment/featureAccessService", () => ({
   isAdFreeEntitled: vi.fn(() => false),
 }));
 
-vi.mock("../src/components/SessionLeaderboard", () => ({
-  SessionLeaderboard: () => <div data-testid="mock-leaderboard">Leaderboard</div>,
-}));
-
 vi.mock("../src/components/ShareModal", () => ({
   __esModule: true,
   default: ({ isOpen, data }: { isOpen: boolean; data: { title: string } }) =>

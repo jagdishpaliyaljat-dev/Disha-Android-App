@@ -678,7 +678,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
         "src/components/BannerSlides.tsx",
         "src/components/MCQQuestionBlocks.tsx",
         "src/components/RichText.tsx",
-        "src/components/SessionLeaderboard.tsx",
         "src/components/ui/LoadingScreen.tsx",
         "src/components/ui/UserAvatar.tsx",
         "src/components/battle/BattleAvatar.tsx",
