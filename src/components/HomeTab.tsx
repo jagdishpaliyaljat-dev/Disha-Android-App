@@ -63,6 +63,7 @@ import {
   Crown,
   Sparkles,
   Play,
+  type LucideIcon,
 } from "lucide-react";
 import { BannerSlides } from "./BannerSlides";
 import { AppLogo } from "./AppLogo";
@@ -129,6 +130,79 @@ const SEO_LINK_GROUPS = [
     ],
   },
 ] as const;
+
+type HomeActionCardProps = {
+  variant: "grid" | "list";
+  icon: LucideIcon;
+  iconClassName: string;
+  tag?: string;
+  tagClassName?: string;
+  title: string;
+  titleBadge?: React.ReactNode;
+  description: string;
+  onClick: () => void;
+};
+
+const HOME_CARD_BASE =
+  "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+
+const HomeActionCard: React.FC<HomeActionCardProps> = ({
+  variant,
+  icon: Icon,
+  iconClassName,
+  tag,
+  tagClassName,
+  title,
+  titleBadge,
+  description,
+  onClick,
+}) => {
+  if (variant === "grid") {
+    return (
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.98 }}
+        onClick={onClick}
+        className={`${HOME_CARD_BASE} p-3.5 sm:p-4 rounded-[20px] flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow]`}
+      >
+        <div className="flex items-center justify-between w-full">
+          <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
+            <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          </div>
+          {tag && <span className={`text-xs font-semibold ${tagClassName ?? ""}`}>{tag}</span>}
+        </div>
+        <div className="mt-2 sm:mt-3">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">{title}</h3>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
+            {description}
+          </p>
+        </div>
+      </motion.button>
+    );
+  }
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.98 }}
+      onClick={onClick}
+      className={`w-full min-h-[56px] ${HOME_CARD_BASE} rounded-[20px] p-3.5 flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] select-none`}
+    >
+      <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
+        <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
+          <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">{title}</h3>
+            {titleBadge}
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">{description}</p>
+        </div>
+      </div>
+      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+    </motion.button>
+  );
+};
 
 interface HomeTabProps {
   progressStore: ProgressStore;
@@ -364,7 +438,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
  ? "p-[2px] bg-amber-400 ring-2 ring-amber-400/40"
  : "ring-2 ring-disha-purple/40 hover:ring-disha-purple bg-slate-100 dark:bg-ink-700 overflow-hidden"
  }`}
-                aria-label="User Profile"
+                aria-label={`Profile — ${userName}`}
               >
                 <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-ink-700 flex items-center justify-center">
                   <UserAvatar
@@ -384,7 +458,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
         {!isNativePlatform() && (
           <div className="px-0.5">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug text-balance">
               DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
             </h1>
           </div>
@@ -406,11 +480,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <BarChart2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                       Preparation Overview
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Daily practice and accuracy score
+                      Daily practice aur accuracy score
                     </p>
                   </div>
                 </div>
@@ -493,36 +567,28 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           >
             {/* Live Mock Tests */}
             {isEnabled("live_tests") && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="grid"
+              icon={Flame}
+              iconClassName="bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
+              tag="Live"
+              tagClassName="text-emerald-700 dark:text-emerald-400"
+              title="Live Tests"
+              description="Real-time tests & rankings"
               onClick={() => onNavigateTab?.("live_tests")}
-              className="bg-white dark:bg-ink-800 p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-md bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                  <Flame className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Live
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                  Live Tests
-                </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
-                  Real-time tests &amp; rankings
-                </p>
-              </div>
-            </motion.button>
+            />
             )}
 
             {/* Current Affairs */}
             {isEnabled("news_articles") && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="grid"
+              icon={Newspaper}
+              iconClassName="bg-amber-500/12 text-amber-700 dark:text-amber-400"
+              tag="Daily"
+              tagClassName="text-amber-700 dark:text-amber-400"
+              title="Current Affairs"
+              description="Daily GK, MCQs & PDFs"
               onClick={() => {
                 const caSub = (propSubjects || []).find(
                   (s) =>
@@ -536,32 +602,19 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   onNavigateTab?.("current_affairs");
                 }
               }}
-              className="bg-white dark:bg-ink-800 p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Newspaper className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                  Daily
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                  Current Affairs
-                </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
-                  Daily GK, MCQs &amp; PDFs
-                </p>
-              </div>
-            </motion.button>
+            />
             )}
 
             {/* Custom 20-20 Test */}
             {isEnabled("custom_test") && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="grid"
+              icon={Compass}
+              iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light"
+              tag="20-20"
+              tagClassName="text-disha-purple dark:text-disha-purple-light"
+              title="Custom Test"
+              description="Select subjects & count"
               onClick={() => {
                 if (!isAdmin) {
                   const access = canAccess("custom_test", currentUserProfile);
@@ -572,51 +625,20 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 setShowCreateTestModal(true);
               }}
-              className="bg-white dark:bg-ink-800 p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                  <Compass className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
-                  20-20
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                  Custom Test
-                </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
-                  Select subjects &amp; count
-                </p>
-              </div>
-            </motion.button>
+            />
             )}
 
             {/* Weak Areas / Mistake Bank */}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="grid"
+              icon={FileX}
+              iconClassName="bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400"
+              tag="Revision"
+              tagClassName="text-emerald-700 dark:text-emerald-400"
+              title="Mistake Bank"
+              description="Bookmarks & wrong questions"
               onClick={() => onNavigateTab?.("wrong")}
-              className="bg-white dark:bg-ink-800 p-3.5 sm:p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] shadow-xs flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-md bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <FileX className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Revision
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                  Mistake Bank
-                </h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:truncate leading-snug">
-                  Bookmarks &amp; wrong questions
-                </p>
-              </div>
-            </motion.button>
+            />
           </section>
         </div>
 
@@ -693,76 +715,50 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3.5 SMART PRACTICE & EXAM TOOLS */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
               <Brain className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
               <span>Smart Practice &amp; Exam Tools</span>
             </h2>
-            <span className="text-xs font-medium text-disha-purple dark:text-disha-purple-light">
-              Smart Lab
-            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
             {/* 1v1 Live Battle */}
             {isEnabled("live_battle") && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="list"
+              icon={Swords}
+              iconClassName="border bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border-disha-purple/20"
+              title="1v1 Live Quiz Battle"
+              titleBadge={
+                vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold">
+                    VIP
+                  </span>
+                ) : undefined
+              }
+              description="Real-time match with peers"
               onClick={() => onOpenLiveBattle?.()}
-              className="w-full min-h-[56px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 border bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border-disha-purple/20">
-                  <Swords className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
-                      1v1 Live Quiz Battle
-                    </h3>
-                    {vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed && (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold">
-                        VIP
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    Real-time match with peers
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </motion.button>
+            />
             )}
 
             {/* AI Weakness Radar */}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="list"
+              icon={Target}
+              iconClassName="bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+              title="AI Diagnosis Radar"
+              description="Identify & strengthen weak topics"
               onClick={() => onNavigateTab?.("analytics")}
-              className="w-full min-h-[56px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-md bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
-                  <Target className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
-                    AI Diagnosis Radar
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    Identify &amp; strengthen weak topics
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </motion.button>
+            />
 
             {/* Paper Scanner & OMR Analyzer */}
             {isEnabled("omr_scanner") && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
+            <HomeActionCard
+              variant="list"
+              icon={Scan}
+              iconClassName="border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25"
+              title="Paper & OMR Scanner"
+              description="Scan question paper or OMR sheet"
               onClick={() => {
                 if (!isAdmin) {
                   const access = canAccess("omr_scanner", currentUserProfile);
@@ -773,25 +769,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 onOpenExamAnalyzer?.();
               }}
-              className="w-full min-h-[56px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-[0_10px_24px_-12px_rgba(28,25,23,0.22)] rounded-[20px] p-3.5 shadow-xs flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] cursor-pointer group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25">
-                  <Scan className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
-                      Paper &amp; OMR Scanner
-                    </h3>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                    Scan question paper or OMR sheet
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 sm:hidden shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </motion.button>
+            />
             )}
           </div>
         </section>

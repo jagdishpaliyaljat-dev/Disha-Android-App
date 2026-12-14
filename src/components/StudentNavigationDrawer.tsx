@@ -22,6 +22,9 @@ import {
   Flame,
   LayoutDashboard,
   Download,
+  Moon,
+  Sun,
+  Sparkles,
 } from "lucide-react";
 import { ActiveTab, AppSettings, UserProfile } from "../types";
 import { UserAvatar } from "./ui/UserAvatar";
@@ -44,6 +47,7 @@ interface StudentNavigationDrawerProps {
   onOpenExamAnalyzer: () => void;
   onOpenApiSettings?: () => void;
   onToggleDarkMode?: () => void;
+  onSetThemeMode?: (mode: "light" | "dark" | "amoled") => void;
   onOpenLogin: () => void;
   onLogout: () => void;
 }
@@ -55,6 +59,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   userProfile,
   isAuthenticated,
   isAdmin,
+  settings,
   attemptedCount,
   accuracy,
   correctCount,
@@ -63,9 +68,11 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenLeaderboard,
   onOpenExamAnalyzer,
   onOpenLogin,
+  onSetThemeMode,
   onLogout,
 }) => {
   const userName = !isAuthenticated ? "Guest Aspirant" : userProfile?.name || "Aspirant";
+  const themeMode: "light" | "dark" | "amoled" = settings?.amoledBlack ? "amoled" : settings?.darkMode ? "dark" : "light";
   const { isInstallable, install } = usePWAInstall();
 
   const navigateAndClose = (fn: () => void) => {
@@ -356,6 +363,33 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
             {/* Drawer Footer */}
             <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 space-y-3">
+              {onSetThemeMode && (
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-1 mb-1.5">Theme</p>
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600" role="group" aria-label="Theme mode">
+                    {([
+                      { mode: "light", label: "Light", Icon: Sun },
+                      { mode: "dark", label: "Dark", Icon: Moon },
+                      { mode: "amoled", label: "AMOLED", Icon: Sparkles },
+                    ] as const).map(({ mode, label, Icon }) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => onSetThemeMode(mode)}
+                        aria-pressed={themeMode === mode}
+                        className={`min-h-[44px] rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                          themeMode === mode
+                            ? "bg-disha-purple text-white shadow-xs"
+                            : "text-slate-600 dark:text-slate-300 active:scale-95"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {!isAuthenticated ? (
                 <button
                   type="button"
