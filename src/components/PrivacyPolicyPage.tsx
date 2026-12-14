@@ -112,7 +112,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
                 <button
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-left font-semibold text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-violet-50/50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                  className="flex items-center min-h-[44px] gap-2 px-3 py-2 rounded-xl text-left font-semibold text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-violet-50/50 dark:hover:bg-slate-800/60 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 w-5 shrink-0">
                     {sec.num}.
@@ -130,7 +130,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <Database className="w-5 h-5" />
             </div>
             <div>
@@ -211,7 +211,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -259,7 +259,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
@@ -289,7 +289,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
               <Eye className="w-5 h-5" />
             </div>
             <div>
@@ -323,7 +323,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" />
             </div>
             <div>
@@ -350,7 +350,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
               <Share2 className="w-5 h-5" />
             </div>
             <div>
@@ -404,7 +404,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <ExternalLink className="w-5 h-5" />
             </div>
             <div>
@@ -426,7 +426,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>
@@ -459,7 +459,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -531,7 +531,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
               <Baby className="w-5 h-5" />
             </div>
             <div>
@@ -558,7 +558,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
@@ -580,7 +580,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
               <RefreshCw className="w-5 h-5" />
             </div>
             <div>
@@ -607,7 +607,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5" />
             </div>
             <div>

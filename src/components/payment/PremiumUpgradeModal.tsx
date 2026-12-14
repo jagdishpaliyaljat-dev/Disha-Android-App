@@ -822,7 +822,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             <button
               onClick={handleDismiss}
               disabled={isBusy}
-              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-ink-700 dark:hover:bg-ink-600 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer disabled:opacity-40"
+              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 dark:bg-ink-700 dark:hover:bg-ink-600 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Close"
             >
               <X size={18} />
@@ -840,7 +840,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               data-testid="premium-restore-btn"
               onClick={handleRestore}
               disabled={isBusy}
-              className="min-h-[40px] text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40 px-2.5 py-1 rounded-lg"
+              className="min-h-[44px] text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-ui cursor-pointer disabled:opacity-40 px-3 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               Restore
             </button>
@@ -1173,7 +1173,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       <button
                         type="button"
                         onClick={handleVerifyPayment}
-                        className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                        className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Verify Payment Status</span>
@@ -1186,7 +1186,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                             await openCashfreeCheckoutUrl(lastCheckoutUrl);
                             window.setTimeout(() => setIsOpeningGateway(false), 80);
                           }}
-                          className="w-full py-2.5 px-3 rounded-xl bg-purple-100/70 hover:bg-purple-200/80 border border-purple-200 text-purple-900 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer"
+                          className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-purple-100/70 hover:bg-purple-200/80 border border-purple-200 text-purple-900 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Reopen Payment Gateway</span>
@@ -1272,13 +1272,13 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                   if (couponError) setCouponError("");
                                 }}
                                 placeholder="Enter promo code (e.g. DISHA20)"
-                                className="flex-1 px-3 py-2 text-xs font-mono font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
+                                className="flex-1 min-h-[44px] px-3 py-2 text-[16px] sm:text-xs font-mono font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
                               />
                               <button
                                 type="button"
                                 onClick={handleApplyCoupon}
                                 disabled={isCheckingCoupon || !couponInput.trim()}
-                                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer flex items-center gap-1.5 shrink-0"
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs disabled:opacity-50 transition-ui cursor-pointer flex items-center gap-1.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                               >
                                 {isCheckingCoupon ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
