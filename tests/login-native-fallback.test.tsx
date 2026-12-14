@@ -509,12 +509,11 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(mockSignInWithPassword).toHaveBeenCalledTimes(1);
 
-    // Controls including mode tabs, Forgot password?, Guest, and Skip must be disabled in flight
+    // Controls including mode tabs, Forgot password?, and Guest must be disabled in flight
     expect(findButton(container, 'Create Account')!.disabled).toBe(true);
     expect(findButton(container, 'Sign In')!.disabled).toBe(true);
     expect(findButton(container, 'Forgot password?')!.disabled).toBe(true);
     expect(findButton(container, 'Continue as Guest')!.disabled).toBe(true);
-    expect(findButton(container, 'Skip')!.disabled).toBe(true);
 
     // Attempting to click Create Account while email is in flight does nothing
     await act(async () => {
@@ -580,7 +579,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('Email not confirmed');
   });
 
-  test('blocks Create Account and Reset Password when Supabase is unconfigured and handles Skip button', async () => {
+  test('blocks Create Account and Reset Password when Supabase is unconfigured', async () => {
     supabaseConfigured = false;
     const onCloseMock = vi.fn();
 
@@ -615,11 +614,6 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Supabase credentials not configured in environment.');
 
-    // Skip calls onClose
-    await act(async () => {
-      findButton(container, 'Skip')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-    expect(onCloseMock).toHaveBeenCalledTimes(1);
   });
 
   test('continues as guest when clicking Continue as Guest', async () => {
@@ -723,7 +717,6 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={vi.fn()} isMandatory={false} />);
     });
 
-    expect(findButton(container, 'Skip')!.className).toContain('min-h-[44px]');
     expect(findButton(container, 'Sign In')!.className).toContain('min-h-[44px]');
     expect(findButton(container, 'Create Account')!.className).toContain('min-h-[44px]');
     expect(findButton(container, 'Forgot password?')!.className).toContain('min-h-[44px]');

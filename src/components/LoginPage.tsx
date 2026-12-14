@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
-  X,
   CheckCircle2,
   UserCheck,
   BookOpen,
@@ -587,22 +586,6 @@ export function LoginPage({
       </div>
 
       <div className="relative z-10 min-h-full flex flex-col px-5 sm:px-6 py-3 sm:py-6">
-        {/* Top bar */}
-        <div className="w-full max-w-[420px] mx-auto flex justify-end items-center min-h-[44px]">
-          {!isMandatory && onClose && (
-            <motion.button
-              type="button"
-              onClick={onClose}
-              disabled={isLoading}
-              whileTap={{ scale: 0.96 }}
-              className="min-h-[44px] px-3 py-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-white/60 dark:hover:bg-ink-800 transition-ui cursor-pointer text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <span>Skip</span>
-              <X className="w-4 h-4" aria-hidden="true" />
-            </motion.button>
-          )}
-        </div>
-
         <main className="w-full max-w-[420px] mx-auto my-auto py-3 sm:py-5">
           {/* Brand header — reference replica */}
           <motion.div

@@ -545,7 +545,7 @@
     "src/components/HomeTab.tsx": "4842a9aae756d15bcafe737a7945fec96558881bba31deb4d0eed1f74af0c795",
     "src/components/KeyboardShortcutsModal.tsx": "9bbbe16ec5a0827c7b86f41e9dfc4b08a8fe3b0b5787cefe0dc183fc5a9eddf3",
     "src/components/LiveTestsTab.tsx": "6c2f11c90e71700a5b3e075648717bc5ef970728950e247f04f1b2d8d26f322c",
-    "src/components/LoginPage.tsx": "e85d183f895c40152e94f4c23417e277580fc2c3993c33cbe432bae6fc49b651",
+    "src/components/LoginPage.tsx": "f9606d99e0f20d54d63d3da51973e3a007191fba696a8f8d0e7084e3d56b20a0",
     "src/components/MCQQuestionBlocks.tsx": "e8e3e8c201979cf82be7e1516b3e178c18731e472a0f844b41fd5dea2f4deba2",
     "src/components/MCQSessionModal.tsx": "73ea5515270fdf2b745e79b0d2ff61f30003733472dd52056ae2401906a9fcfd",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
@@ -1130,7 +1130,7 @@
     "tests/live-students-presence.test.ts": "5b7228f45414914afeac1ff0c5d7e1ee24e7b46d81635bdf7333e99a8b5c9bf4",
     "tests/live-tests-schedule-gate.test.tsx": "2f849760a400c425bf575e2cd379efce9399e0d5dd26067b4bdadcdeb548b026",
     "tests/live-velocity-metrics.test.tsx": "f50a8c237524aa06a82c67323a2c0f3389b42c4eb1681da5f63ecd3f7c7d64eb",
-    "tests/login-native-fallback.test.tsx": "5779250562bb584a4012f7d9dfc6ad74d611cfd0394724b6509b272f4a4c7016",
+    "tests/login-native-fallback.test.tsx": "a7306e70d11aae80aef0afa15f59c2e012b62ac2d46aa23cc5f69f3e2aedad46",
     "tests/login-system.test.ts": "30f993f39af3e1b98126428a6c3f61bd9c45742188c2f2534b35d1040ab5a98b",
     "tests/mandatory-login-gate.test.ts": "a3d8169e8421eb3cb9806e05af52297b0f7365626648964278d84dd72811438a",
     "tests/mcq-import-last-selection.test.ts": "19f0cb1481a5f335161265c52f92dd6422f217a253313e0bf1717ac2ec5bf80c",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T20:22:07.937Z",
+  "lastSealedAt": "2026-12-14T20:28:30.724Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
