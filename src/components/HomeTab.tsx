@@ -167,7 +167,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
       >
         <div className="flex items-center justify-between w-full">
           <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
-            <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            <Icon className="w-5 h-5" />
           </div>
           {tag && <span className={`text-xs font-semibold ${tagClassName ?? ""}`}>{tag}</span>}
         </div>
@@ -189,7 +189,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
     >
       <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
         <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${iconClassName}`}>
-          <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+          <Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -397,7 +397,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               className="relative w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
-              <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+              <Bell className="w-5 h-5" />
               {unreadNotificationsCount > 0 && (
                 <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
               )}
@@ -411,11 +411,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
               {!settings.darkMode ? (
-                <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-disha-purple" />
+                <Moon className="w-5 h-5 text-disha-purple" />
               ) : settings.amoledBlack ? (
-                <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400" />
+                <Sparkles className="w-5 h-5 text-amber-400" />
               ) : (
-                <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400" />
+                <Sun className="w-5 h-5 text-amber-400" />
               )}
             </button>
 
@@ -689,7 +689,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           >
             <div className="relative flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-md bg-disha-purple/12 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                <Crown size={16} />
+                <Crown className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -707,7 +707,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
             <span className="relative shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-disha-purple group-hover:bg-disha-purple-deep text-white text-xs font-medium shadow-xs transition-colors">
               Upgrade
-              <ChevronRight size={14} />
+              <ChevronRight className="w-3.5 h-3.5" />
             </span>
           </button>
         )}
