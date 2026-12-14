@@ -4087,9 +4087,9 @@ function AppContent({
               <button
                 type="button"
                 onClick={handleCycleTheme}
-                className="w-11 h-11 rounded-[14px] bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label={!settings.darkMode ? 'Light Mode' : !settings.amoledBlack ? 'Charcoal Dark' : 'AMOLED Black'}
-                title={!settings.darkMode ? 'Light Mode (Tap for Charcoal Dark)' : !settings.amoledBlack ? 'Charcoal Dark (Tap for AMOLED Black)' : 'AMOLED Black (Tap for Light)'}
+                className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                aria-label={!settings.darkMode ? 'Switch to Charcoal Dark mode' : !settings.amoledBlack ? 'Switch to AMOLED Black mode' : 'Switch to Light mode'}
+                title={!settings.darkMode ? 'Switch to Charcoal Dark' : !settings.amoledBlack ? 'Switch to AMOLED Black' : 'Switch to Light'}
               >
                 {!settings.darkMode ? (
                   <Moon className="w-4 h-4 text-disha-purple" />
