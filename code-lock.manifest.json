@@ -537,7 +537,7 @@
     "src/components/CustomSmartTestModal.tsx": "5cb08d6ec62815bc4e40e0979d25b8ae31b1f4ac40152107c8f1727a073fbfd4",
     "src/components/DisclaimerPage.tsx": "b300a95a5c7b835fd10f69333a794def71a188285ff2ec3cdb97a8e6c42fd081",
     "src/components/DishaAIIcon.tsx": "e7e37a22b7c068df80dc1112144b2c2cd9e10804b50a09fb2834c94f1a6e4c9f",
-    "src/components/DishaAITutorModal.tsx": "fea1bae4392536e22dd2fde24faa0d49afc5e504f673e0f1de88e390e41c236c",
+    "src/components/DishaAITutorModal.tsx": "f34988fccdf52bc6adeffb2bd9bdc6e7fddc019071ab6a8dec33e0b275ee1387",
     "src/components/FloatingAIAssistant.tsx": "a29b652271634b304402e248d89bb37f99e9af97fc889c6a417c7709a9c7416c",
     "src/components/FullExamModal.tsx": "4a2497f0385eabc059668d8e56ba5d8506647e1e87357d31d9cb371aa42fa77d",
     "src/components/GlobalSearchModal.tsx": "9d7d035321eb508e58887e8d3ba32777c123fe570eca86635c5474a1d592bc20",
@@ -1227,7 +1227,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T18:14:28.692Z",
+  "lastSealedAt": "2026-12-14T18:18:10.700Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
