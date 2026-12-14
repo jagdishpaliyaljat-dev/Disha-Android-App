@@ -65,17 +65,13 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
   const swipeConfidenceThreshold = 10000;
   const swipePower = (offset: number, velocity: number) => Math.abs(offset) * velocity;
 
-  const activeBanner = displayBanners[safeCurrentIndex];
-
   return (
     <section
-      className={`relative w-full overflow-hidden rounded-2xl min-h-[172px] sm:min-h-[192px] ${
- activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"
- } touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none`}
+      className="relative w-full overflow-hidden rounded-2xl h-[172px] sm:h-[192px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         {displayBanners.map((banner, index) => {
           return (
             index === safeCurrentIndex && (
@@ -100,9 +96,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   duration: 0.3,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className={`relative w-full ${
- banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"
- } bg-disha-purple cursor-pointer overflow-hidden`}
+                className="absolute inset-0 w-full h-full bg-disha-purple cursor-pointer overflow-hidden"
               >
                 {banner.imageUrl ? (
                   <img
@@ -119,7 +113,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     }}
                   />
                 ) : (
-                  <div className="w-full min-h-[172px] sm:min-h-[192px] flex flex-col justify-center px-4 sm:px-8 pt-4 pb-10 sm:py-5 text-white select-none relative z-10">
+                  <div className="w-full h-full flex flex-col justify-center px-4 sm:px-8 pt-3 pb-10 sm:py-5 text-white select-none relative z-10 overflow-hidden">
                     {/* Subtle geometric compass arch motif in corner */}
                     <svg
                       viewBox="0 0 120 120"
@@ -140,18 +134,25 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-base sm:text-xl font-semibold leading-snug max-w-[95%]">
+                    <h2 className="text-base sm:text-xl font-semibold leading-snug max-w-[95%] line-clamp-2">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
-                      <p className="text-xs sm:text-sm font-medium text-white/90 mt-1 max-w-[95%] leading-snug">
+                      <p className="text-xs sm:text-sm font-medium text-white/90 mt-1 max-w-[95%] leading-snug line-clamp-2">
                         {banner.subtitle}
                       </p>
                     )}
                     {banner.actionLabel && (
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-disha-purple-deep px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (banner.actionTab) onNavigateTab?.(banner.actionTab);
+                        }}
+                        className="mt-2.5 inline-flex items-center gap-1.5 self-start text-xs font-semibold bg-white text-disha-purple-deep px-3 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
                         {banner.actionLabel}
-                      </div>
+                      </button>
                     )}
                   </div>
                 )}

@@ -321,11 +321,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
               className="relative w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              aria-label="Notifications"
+              aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
               <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
+                <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
               )}
             </button>
 
@@ -415,36 +415,75 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
-                  {accuracy >= 70 ? "Strong" : accuracy >= 40 ? "On Track" : "Building"}
+                  {!isAuthenticated ? "Guest" : accuracy >= 70 ? "Strong" : accuracy >= 40 ? "On Track" : "Building"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
-                    Attempted
+              {!isAuthenticated ? (
+                <div className="rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Sign in karke apni progress save karo — attempted questions, accuracy aur streak har device par milega.
                   </p>
-                  <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
-                    {attemptedCount}
-                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onOpenLogin}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    >
+                      <LogIn className="w-4 h-4 shrink-0" />
+                      Sign In — free hai
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab?.("topics")}
+                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    >
+                      Pehle practice karo
+                    </button>
+                  </div>
                 </div>
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
-                    Accuracy
+              ) : attemptedCount === 0 ? (
+                <div className="rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Abhi tak koi question attempt nahi kiya. Pehla test aaj hi shuru karo — progress yahan dikhegi.
                   </p>
-                  <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums">
-                    {accuracy}%
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab?.("topics")}
+                    className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    Apna pehla test shuru karo
+                    <ChevronRight className="w-4 h-4 shrink-0" />
+                  </button>
                 </div>
-                <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
-                    Correct
-                  </p>
-                  <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
-                    {correctCount}
-                  </p>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                      Attempted
+                    </p>
+                    <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
+                      {attemptedCount}
+                    </p>
+                  </div>
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                      Accuracy
+                    </p>
+                    <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums">
+                      {accuracy}%
+                    </p>
+                  </div>
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-md bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
+                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                      Correct
+                    </p>
+                    <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
+                      {correctCount}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -504,7 +543,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   <Newspaper className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
                 <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                  DAILY
+                  Daily
                 </span>
               </div>
               <div className="mt-2 sm:mt-3">
@@ -604,7 +643,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab?.(centerConfig.announcement.actionTab as ActiveTab)}
-                className="shrink-0 px-2.5 py-1 rounded-lg bg-disha-purple text-white font-medium text-[11px] cursor-pointer"
+                className="shrink-0 inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg bg-disha-purple text-white font-medium text-[11px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {centerConfig.announcement.actionText}
               </button>
@@ -763,7 +802,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           aria-label="Exam Overview, Plans Table and FAQ"
           className="bg-white dark:bg-ink-800 rounded-[20px] p-4 sm:p-5 border border-slate-200 dark:border-ink-600 shadow-xs space-y-5 select-text"
         >
-          <div className="space-y-1.5">
+          <div className={`space-y-1.5 ${isAuthenticated ? "hidden" : ""}`}>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
               DishaPYQ क्या है? (Direct Answer &amp; Exam Overview)
             </h2>
@@ -772,7 +811,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className={`space-y-2 ${isAuthenticated ? "hidden" : ""}`}>
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
               Plans &amp; Pricing
             </h2>
@@ -813,7 +852,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className={`space-y-2.5 ${isAuthenticated ? "hidden" : ""}`}>
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
               अक्सर पूछे जाने वाले प्रश्न (FAQ)
             </h2>
@@ -847,7 +886,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                         key={link.href}
                         href={link.href}
                         onClick={(e) => navigateInApp(link.href, e)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-[border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        className="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-[border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                         {link.label}
                       </a>
@@ -870,7 +909,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 key={item.href}
                 href={item.href}
                 onClick={(e) => navigateInApp(item.href, e)}
-                className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors"
+                className="inline-flex items-center min-h-[36px] px-2 rounded-md hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {item.label}
               </a>
