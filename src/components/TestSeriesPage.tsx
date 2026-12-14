@@ -303,11 +303,11 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
       {coachingId && examId && seriesId ? (
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage3}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Back to Test Series list"
               >
                 <ArrowLeft size={16} />
@@ -328,9 +328,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
           <motion.main className="space-y-3" initial="hidden" animate="show">
             {seriesTests.length === 0 ? (
-              <div className="p-10 text-center bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400">
-                <BookOpen size={28} className="mx-auto mb-2 text-slate-400 opacity-70" />
-                <p className="font-medium">No tests are available in this test series yet.</p>
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
+                  <BookOpen size={22} />
+                </div>
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No tests are available in this test series yet.</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Please check back soon for upcoming mock tests.</p>
               </div>
             ) : (
               seriesTests.map((test, index) => {
@@ -343,7 +346,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 return (
                   <div
                     key={test.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -351,7 +354,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                           {index + 1}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold flex items-center gap-1 border border-disha-purple-light/30">
-                          <ShieldCheck size={12} className="text-amber-700" />
+                          <ShieldCheck size={12} className="text-disha-gold-deep dark:text-disha-gold" />
                           Option E Rule
                         </span>
                         {sub && (
@@ -370,19 +373,19 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                         <span>•</span>
                         <span>{marks} Marks</span>
                         <span>•</span>
-                        <span className="text-[#991B1B] dark:text-disha-purple-light">Neg: {negMark}</span>
+                        <span className="text-red-700 dark:text-red-400">Neg: {negMark}</span>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleStartLiveTest(test)}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-sm transition-ui cursor-pointer"
+                        className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-extrabold flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-md shadow-disha-purple/25 transition-ui cursor-pointer"
                       >
                         {fetchingTestId === test.id ? (
-                          <RefreshCw size={14} className="animate-spin text-amber-700" />
+                          <RefreshCw size={14} className="animate-spin text-amber-300" />
                         ) : (
-                          <Play size={14} fill="currentColor" className="text-amber-700" />
+                          <Play size={14} fill="currentColor" className="text-amber-300" />
                         )}
                         <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
                       </button>
@@ -396,11 +399,11 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage2}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Back to Exam list"
               >
                 <ArrowLeft size={16} />
@@ -421,9 +424,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
           <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {orderedSeriesList.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
-                <Layers size={28} className="mx-auto mb-2 text-slate-400 opacity-70" />
-                <p className="font-medium">No test series is currently available for this exam.</p>
+              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
+                  <Layers size={22} />
+                </div>
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No test series is currently available for this exam.</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Abhi ke liye PYQ Vault practice se taiyari shuru karein.</p>
+                {onNavigateTab && (
+                  <button type="button" onClick={() => { triggerHaptic("light"); onNavigateTab("pyq_vault"); }} className="disha-btn-primary mt-4 cursor-pointer">
+                    <FileText size={15} className="text-amber-300" />
+                    <span>Open PYQ Vault</span>
+                  </button>
+                )}
               </div>
             ) : (
               orderedSeriesList.map((series, index) => (
@@ -434,7 +446,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, examId, series.id);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 border border-disha-purple/20 dark:border-disha-purple-light/30 group-hover:scale-105 transition-transform">
@@ -444,7 +456,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
                         Series Package #{index + 1}
                       </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                         {series.seriesName}
                       </h3>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
@@ -463,11 +475,11 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={handleGoPage1}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Back to Coaching list"
               >
                 <ArrowLeft size={16} />
@@ -488,9 +500,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
           <main className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {orderedExams.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
-                <Award size={28} className="mx-auto mb-2 text-slate-400 opacity-70" />
-                <p className="font-medium">No exams are currently available for this institute.</p>
+              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
+                  <Award size={22} />
+                </div>
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No exams are currently available for this institute.</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">New exam series yahan jald aayengi.</p>
               </div>
             ) : (
               orderedExams.map((exam, index) => (
@@ -501,7 +516,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coachingId, exam.id, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center shrink-0 border border-disha-purple/30 group-hover:scale-105 transition-transform">
@@ -511,7 +526,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
                         Exam #{index + 1}
                       </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                         {exam.examName}
                       </h3>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -530,7 +545,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
         <div className="w-full max-w-6xl mx-auto p-3.5 sm:p-4 lg:px-8 space-y-4">
-          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-xs">
+          <header className="px-4 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center gap-2.5 min-w-0">
               {(onBack || onNavigateTab) && (
                 <button
@@ -539,7 +554,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     if (onBack) onBack();
                     else onNavigateTab?.("home");
                   }}
-                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Back to Home"
                 >
                   <ArrowLeft size={16} />
@@ -568,14 +583,14 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   playClickSound();
                   onNavigateTab("pyq_vault");
                 }}
-                className="sm:col-span-2 p-4 rounded-2xl bg-white dark:bg-ink-800 border border-disha-purple/35 dark:border-disha-purple-light/35 hover:border-disha-purple dark:hover:border-disha-purple-light transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                className="sm:col-span-2 p-4 rounded-2xl bg-white dark:bg-ink-800 border border-disha-purple/35 dark:border-disha-purple-light/35 border-l-4 border-l-disha-purple hover:border-disha-purple dark:hover:border-disha-purple-light transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 shadow-card group-hover:scale-105 transition-transform">
                     <FileText size={20} />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">
+                    <span className="text-[11px] font-bold text-disha-gold-deep dark:text-disha-gold block">
                       Official PYQ Subject
                     </span>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
@@ -592,9 +607,11 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
               </button>
             )}
             {orderedCoachings.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
-                <Building2 size={28} className="mx-auto mb-2 text-slate-400 opacity-70" />
-                <p className="font-medium">No coaching institutes available currently.</p>
+              <div className="col-span-full p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light">
+                  <Building2 size={22} />
+                </div>
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">No coaching institutes available currently.</p>
                 <p className="mt-1 text-xs leading-relaxed">Coaching test series yahan jald aayengi. Abhi ke liye subject-wise practice ya PYQ Vault se taiyari shuru karein.</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <button type="button" onClick={() => onNavigateTab?.("topics")} className="px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-medium transition-ui cursor-pointer">Subject Practice</button>
@@ -610,19 +627,19 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     playClickSound();
                     onNavigate(coaching.id, null, null);
                   }}
-                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-xs active:scale-[0.99]"
+                  className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui text-left flex items-center justify-between gap-3 cursor-pointer group shadow-card active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-xs group-hover:scale-105 transition-transform">
-                      <span className="text-base font-semibold text-amber-700">
+                    <div className="w-11 h-11 rounded-2xl bg-disha-purple text-white flex items-center justify-center shrink-0 border border-disha-purple-light/40 shadow-card group-hover:scale-105 transition-transform">
+                      <span className="text-base font-extrabold text-white">
                         {coaching.name.charAt(0)}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] font-semibold text-amber-700 block">
+                      <span className="text-[11px] font-bold text-disha-gold-deep dark:text-disha-gold block">
                         Institute #{index + 1}
                       </span>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
                         {coaching.name}
                       </h3>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
