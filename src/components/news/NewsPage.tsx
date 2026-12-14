@@ -1529,7 +1529,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={handleBackToList}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-ink-700 hover:bg-slate-200/70 dark:hover:bg-ink-600 transition-colors cursor-pointer group shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-ink-700 hover:bg-slate-200/70 dark:hover:bg-ink-600 transition-ui cursor-pointer group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light group-hover:-translate-x-0.5 transition-transform" />
                 <span>Knowledge Hub</span>
@@ -1563,7 +1563,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               {isAdmin && onNavigateAdminNews && (
                 <button
                   onClick={onNavigateAdminNews}
-                  className="px-2.5 py-1.5 bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="min-h-[44px] px-3 py-2 bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   title="Edit article in Admin panel"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1574,7 +1574,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyArticleLink(activeArticle)}
-                className="p-2 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer text-xs flex items-center gap-1 font-semibold whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-600 dark:text-slate-300 transition-ui cursor-pointer text-xs gap-1.5 font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:px-3.5"
                 title="Copy article link"
               >
                 {copiedLink ? <Check className="w-4 h-4 text-emerald-700" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
@@ -1592,7 +1592,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
               <button
                 onClick={() => handleNativeOrModalShare(activeArticle)}
-                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer text-xs flex items-center gap-1.5 font-bold whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 transition-ui cursor-pointer text-xs gap-1.5 font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 title="Share article"
                 aria-label="Share article"
               >
@@ -1603,7 +1603,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               {!isAuthenticated && (
                 <button
                   onClick={onOpenLogin}
-                  className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
+                  className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Login</span>
@@ -1675,7 +1675,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleShareWhatsApp(activeArticle)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-xs"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-ui cursor-pointer shrink-0 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 title="Share on WhatsApp"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -1873,7 +1873,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         e.preventDefault();
                         handleInternalLinkClick(item.href);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-colors"
+                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       {item.label}
                     </a>
@@ -2026,7 +2026,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     href={SITE_CONFIG.telegramChannelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-4 py-2 bg-[#0088cc] hover:bg-[#0077b5] text-white rounded-xl text-xs font-bold transition-colors text-center shrink-0 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-4 py-2 bg-[#0088cc] hover:bg-[#0077b5] text-white rounded-xl text-xs font-bold transition-ui text-center shrink-0 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0088cc]"
                   >
                     Join Telegram →
                   </a>
@@ -2176,7 +2176,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {isAdmin && onNavigateAdminNews && (
               <button
                 onClick={onNavigateAdminNews}
-                className="px-2.5 py-1.5 bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] px-3 py-2 bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light rounded-xl text-xs font-bold transition-ui cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 CMS
               </button>
@@ -2185,7 +2185,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {!isAuthenticated ? (
               <button
                 onClick={onOpenLogin}
-                className="px-3.5 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs"
+                className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Login</span>
@@ -2193,7 +2193,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             ) : (
               <button
                 onClick={onNavigateHome}
-                className="px-3.5 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                className="inline-flex items-center min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui cursor-pointer whitespace-nowrap shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Practice PYQs
               </button>
@@ -2247,7 +2247,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 ${
+                  className={`inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  selectedCategory === cat
  ? "bg-disha-purple text-white shadow-xs"
  : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
@@ -2468,7 +2468,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   e.preventDefault();
                   handleInternalLinkClick(item.href);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-colors"
+                className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 {item.label}
               </a>
