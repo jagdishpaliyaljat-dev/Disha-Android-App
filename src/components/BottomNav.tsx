@@ -116,12 +116,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
               className="flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <span className="relative flex items-center justify-center w-12 h-8">
+              <span className="relative flex items-center justify-center w-10 h-10">
                 {isActive && (
                   <motion.span
                     layoutId="bottom-nav-active-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20"
+                    className="absolute inset-0 rounded-xl bg-disha-purple/12 dark:bg-disha-purple-light/20"
                   />
                 )}
                 <span

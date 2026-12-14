@@ -175,7 +175,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     it("banner crossfades without a blank gap and pauses for reduced-motion users", () => {
       const banner = read("src/components/BannerSlides.tsx");
       expect(banner).not.toContain('mode="wait"');
-      expect(banner).toContain("h-[172px] sm:h-[192px] bg-disha-purple");
+      expect(banner).toContain("h-[188px] sm:h-[200px] bg-disha-purple");
       expect(banner).toContain("useReducedMotion");
       expect(banner).toContain("bannerPaused");
       expect(banner).toContain("stopPropagation");
@@ -193,7 +193,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     it("guest overview, tap targets and labels stay accessible", () => {
       const home = read("src/components/HomeTab.tsx");
       expect(home).toContain("Sign in karke apni progress save karo");
-      expect(home).toContain("min-h-[40px]");
+      expect(home).toContain("min-h-[44px]");
       expect(home).toContain("unread");
       expect(home).not.toMatch(/>\s*DAILY\s*</);
       expect(home).toContain("Daily practice aur accuracy score");

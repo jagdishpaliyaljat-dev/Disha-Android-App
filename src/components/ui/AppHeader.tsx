@@ -73,12 +73,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           {(title || eyebrow || subtitle) && (
             <div className="min-w-0">
               {eyebrow && (
-                <p className="text-[11px] font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light leading-none mb-0.5 truncate">
+                <p className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light leading-none mb-0.5 truncate">
                   {eyebrow}
                 </p>
               )}
               {title && (
-                <h1 className="text-sm sm:text-base md:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight leading-tight truncate font-hindi">
+                <h1 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight truncate font-hindi">
                   {title}
                 </h1>
               )}
