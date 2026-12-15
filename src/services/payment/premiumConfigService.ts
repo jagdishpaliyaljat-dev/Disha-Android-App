@@ -212,8 +212,11 @@ let inMemoryPlans: AdminPremiumPlan[] = [...DEFAULT_PREMIUM_PLANS];
 let inMemoryPaywallRules: PaywallRules = { ...DEFAULT_PAYWALL_RULES };
 
 /**
- * Master monetization switch. Default OFF: the app stays 100% free until an
- * admin explicitly enables the VIP program from the admin panel.
+ * Master monetization switch. Launched ON (2026-12-15): the VIP program is
+ * live by default. An admin can still switch it OFF from the admin panel —
+ * the cloud `monetization_config` row overrides this default whenever present.
+ * Default paywall rules stay free, so launch shows VIP upsells/plans without
+ * locking any feature.
  */
 export interface MonetizationConfig {
   vip_enabled: boolean;
@@ -224,14 +227,14 @@ export interface MonetizationConfig {
 }
 
 export const DEFAULT_MONETIZATION_CONFIG: MonetizationConfig = {
-  vip_enabled: false,
+  vip_enabled: true,
   announcement: "",
 };
 
 let inMemoryMonetization: MonetizationConfig = { ...DEFAULT_MONETIZATION_CONFIG };
-let vipProgramEnabled = false;
+let vipProgramEnabled = DEFAULT_MONETIZATION_CONFIG.vip_enabled;
 
-/** True only when an admin has switched the VIP program ON. */
+/** True when the VIP program is ON (launch default, unless admin/cloud turned it OFF). */
 export function isVipProgramEnabled(): boolean {
   return vipProgramEnabled;
 }

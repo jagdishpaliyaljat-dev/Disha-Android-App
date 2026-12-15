@@ -194,7 +194,7 @@ describe("ProfileTab UI & UX Flow", () => {
     expect((container.querySelector("#profile-edit-phone") as HTMLInputElement)?.value).toBe("9876543210");
   });
 
-  it("restores prod Level/Streak strip and Share/Telegram rows (P0 main-vs-branch reconcile)", async () => {
+  it("premium hierarchy: Level/Streak strip, deduped Invite/Telegram/Rate rows (P0 reconcile + P3)", async () => {
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null as any);
     await act(async () => {
       root.render(
@@ -227,15 +227,27 @@ describe("ProfileTab UI & UX Flow", () => {
     expect(text).toContain("5 day streak");
     expect(text).toContain("Profile 3/4 complete");
 
-    // Community rows present on prod — order WhatsApp -> Rate -> Share -> Telegram
-    const idxWhatsApp = text.indexOf("Share on WhatsApp");
-    const idxRate = text.indexOf("Rate the App");
-    const idxShare = text.indexOf("Share with Friends");
+    // Community deduped (P3): Invite Friends (ShareModal w/ WhatsApp+Telegram
+    // channels inside) -> Join Telegram Channel -> Rate the App. No separate
+    // duplicate "Share on WhatsApp" / "Share with Friends" rows.
+    expect(text).not.toContain("Share on WhatsApp");
+    expect(text).not.toContain("Share with Friends");
+    const idxInvite = text.indexOf("Invite Friends");
     const idxTelegram = text.indexOf("Join Telegram Channel");
-    expect(idxWhatsApp).toBeGreaterThan(-1);
-    expect(idxRate).toBeGreaterThan(idxWhatsApp);
-    expect(idxShare).toBeGreaterThan(idxRate);
-    expect(idxTelegram).toBeGreaterThan(idxShare);
+    const idxRate = text.indexOf("Rate the App");
+    expect(idxInvite).toBeGreaterThan(-1);
+    expect(idxTelegram).toBeGreaterThan(idxInvite);
+    expect(idxRate).toBeGreaterThan(idxTelegram);
+
+    // Invite Friends opens ShareModal (WhatsApp/Telegram channel buttons inside)
+    const inviteBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Invite Friends")
+    ) as HTMLButtonElement;
+    expect(inviteBtn).toBeTruthy();
+    await act(async () => {
+      inviteBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.querySelector('[aria-label="Direct share URL"]')).not.toBeNull();
 
     const telegramBtn = Array.from(container.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Join Telegram Channel")
