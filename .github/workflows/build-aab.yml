@@ -78,7 +78,7 @@ jobs:
           name: Disha-PYQ-PlayStore-Release-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
@@ -86,7 +86,7 @@ jobs:
           name: Disha-PYQ-Universal-Release-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
