@@ -4,12 +4,14 @@ import DOMPurify from "dompurify";
 interface RawHtmlArticleViewerProps {
   htmlContent: string;
   className?: string;
+  fontScale?: "sm" | "md" | "lg";
+  onPracticeClick?: (url: string) => void;
 }
 
 /**
  * RawHtmlArticleViewer
  * 100% Raw HTML/CSS Article Renderer with Editorial Quality Enhancements:
- * - Full fidelity `.rx` styles (Lead, Note, Golden Underline H2, Bullets, Cards, Responsive Tables, Tags)
+ * - Full fidelity `.rx` styles (Lead, Note, Purple Underline H2, Bullets, Cards, Responsive Tables, Tags)
  * - Seamless Light & Dark mode support
  * - Automatic Touch-Friendly Table Wrapper with horizontal scroll indicator on mobile
  * - Interactive Collapsible FAQ Accordions with Q badges and animated chevrons
@@ -27,7 +29,11 @@ function getPurifyInstance() {
 export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
   htmlContent,
   className = "",
+  fontScale = "md",
+  onPracticeClick,
 }) => {
+  const bodyFs = fontScale === "sm" ? 15 : fontScale === "lg" ? 17.5 : 16;
+  const rxFs = fontScale === "sm" ? 16 : fontScale === "lg" ? 18.5 : 17;
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Strictly sanitize untrusted HTML input to prevent Stored XSS
@@ -296,6 +302,24 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           if (expEl) {
             expEl.style.display = "block";
           }
+
+          // Conversion: after answering, offer one-tap practice continuation
+          if (!mcq.querySelector(".rx-quiz-practice-link")) {
+            const linkWrap = document.createElement("div");
+            linkWrap.className = "rx-quiz-practice-link";
+            const practiceLink = document.createElement("a");
+            practiceLink.href = "/pyq-vault";
+            practiceLink.textContent = "Practice more questions like this →";
+            practiceLink.setAttribute("data-cta", "article-inline-mcq-practice");
+            practiceLink.addEventListener("click", (e) => {
+              if (onPracticeClick) {
+                e.preventDefault();
+                onPracticeClick("/pyq-vault");
+              }
+            });
+            linkWrap.appendChild(practiceLink);
+            mcq.appendChild(linkWrap);
+          }
         };
 
         optEl.addEventListener("click", handleOptClick);
@@ -385,21 +409,21 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           font-weight: 600;
         }
         .blogger-raw-html-content a:hover {
-          color: #a00028;
+          color: #5b32bf;
         }
         .dark .blogger-raw-html-content a {
           color: #A78BFA;
         }
         /* Minimal, Premium Mobile & Website Typography for Standard HTML Articles */
         .blogger-raw-html-content {
-          font-family: "Noto Sans Devanagari", "Inter", system-ui, -apple-system, sans-serif;
-          font-size: 15.5px;
+          font-family: "Plus Jakarta Sans", "Hind", system-ui, -apple-system, sans-serif;
+          font-size: ${bodyFs}px;
           line-height: 1.82;
           color: #1e293b;
         }
         @media (min-width: 640px) {
           .blogger-raw-html-content {
-            font-size: 16.5px;
+            font-size: ${bodyFs + 0.5}px;
             line-height: 1.85;
           }
         }
@@ -492,15 +516,15 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           background: #fafbfc;
         }
         .dark .blogger-raw-html-content table {
-          background: #17122e;
+          background: #130e26;
         }
         .dark .blogger-raw-html-content th {
-          background: #1f183d;
+          background: #241d48;
           color: #f8fafc;
           border-bottom-color: #31275e;
         }
         .dark .blogger-raw-html-content td {
-          border-top-color: #261e47;
+          border-top-color: #241d48;
           color: #cbd5e1;
         }
         .dark .blogger-raw-html-content tr:nth-child(even) td {
@@ -509,10 +533,10 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
 
         /* ───────────── FULL-FIDELITY .rx ARTICLE SYSTEM ───────────── */
         .rx {
-          font-family: "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, sans-serif;
+          font-family: "Plus Jakarta Sans", "Hind", system-ui, -apple-system, sans-serif;
           color: #1e293b;
           line-height: 1.92;
-          font-size: 17px;
+          font-size: ${rxFs}px;
           letter-spacing: 0.005em;
           max-width: 860px;
           margin: 0 auto;
@@ -524,22 +548,22 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           line-height: 1.92;
         }
         .rx strong {
-          color: #0b2a63;
+          color: #0f172a;
           font-weight: 700;
         }
         .rx .lead {
           font-size: 1.08em;
           padding: 18px 22px;
-          background: linear-gradient(135deg, #f4f7ff 0%, #ffffff 100%);
-          border-left: 5px solid #0b2a63;
+          background: #f6f3ff;
+          border-left: 5px solid #7045d8;
           border-radius: 0 14px 14px 0;
           margin: 1.2em 0 1.6em;
-          box-shadow: 0 2px 10px rgba(11, 42, 99, 0.04);
+          box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
           line-height: 1.92;
         }
         .rx h2 {
           font-size: 1.35em;
-          color: #0b2a63;
+          color: #0f172a;
           margin: 2.2em 0 0.8em;
           padding-bottom: 0.4em;
           border-bottom: 2px solid #e2e8f0;
@@ -552,13 +576,13 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           position: absolute;
           left: 0;
           bottom: -2px;
-          width: 70px;
+          width: 44px;
           height: 2px;
-          background: #c8962e;
+          background: #7045d8;
         }
         .rx h3 {
           font-size: 1.15em;
-          color: #1e3a8a;
+          color: #5b32bf;
           margin: 1.6em 0 0.6em;
           font-weight: 700;
         }
@@ -580,7 +604,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           top: 18px;
           width: 8px;
           height: 8px;
-          background: #c8962e;
+          background: #7045d8;
           border-radius: 50%;
         }
         .rx .card {
@@ -589,7 +613,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           border-radius: 14px;
           padding: 18px 22px;
           margin: 1.2em 0;
-          box-shadow: 0 4px 16px rgba(11, 42, 99, 0.05);
+          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
         }
         .rx .note {
           background: #fffaf0;
@@ -668,9 +692,9 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx .quick-facts,
         .rx-quick-facts,
         .rx .summary-box {
-          background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+          background: #f8fafc;
           border: 1.5px solid #cbd5e1;
-          border-left: 5px solid #102f65;
+          border-left: 5px solid #5b32bf;
           border-radius: 14px;
           padding: 18px 22px;
           margin: 1.5em 0;
@@ -679,7 +703,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx .quick-facts-title {
           font-size: 1.05em;
           font-weight: 800;
-          color: #102f65;
+          color: #5b32bf;
           margin-bottom: 12px;
           display: flex;
           align-items: center;
@@ -705,7 +729,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx .quick-facts-value {
           font-size: 13.5px;
           font-weight: 800;
-          color: #102f65;
+          color: #5b32bf;
           margin-top: 2px;
         }
 
@@ -716,7 +740,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           display: flex;
           flex-direction: column;
           gap: 12px;
-          background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+          background: #f8fafc;
           border: 1.5px solid #e2e8f0;
           border-radius: 14px;
           padding: 16px 20px;
@@ -741,7 +765,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           width: 42px;
           height: 42px;
           border-radius: 12px;
-          background: rgba(128, 0, 32, 0.08);
+          background: rgba(112, 69, 216, 0.1);
           color: #7045D8;
           display: flex;
           align-items: center;
@@ -776,7 +800,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           cursor: pointer;
         }
         .rx-pdf-btn:hover {
-          background: #5e0017;
+          background: #5b32bf;
           transform: translateY(-1px);
         }
 
@@ -789,7 +813,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           border-radius: 14px;
           padding: 20px 22px;
           margin: 1.6em 0;
-          box-shadow: 0 4px 14px rgba(11, 42, 99, 0.05);
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
         }
         .rx-quiz-badge {
           display: inline-flex;
@@ -797,7 +821,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           gap: 5px;
           padding: 3px 10px;
           border-radius: 999px;
-          background: rgba(128, 0, 32, 0.08);
+          background: rgba(112, 69, 216, 0.1);
           color: #7045D8;
           font-size: 11px;
           font-weight: 800;
@@ -807,7 +831,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx-quiz-q {
           font-size: 15.5px;
           font-weight: 700;
-          color: #0b2a63;
+          color: #0f172a;
           margin-bottom: 14px;
           line-height: 1.6;
         }
@@ -866,6 +890,24 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           font-size: 13.5px;
           color: #14532d;
           line-height: 1.7;
+        }
+        .rx-quiz-practice-link {
+          margin-top: 14px;
+        }
+        .rx-quiz-practice-link a {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 10px 18px;
+          border-radius: 12px;
+          background: #7045d8;
+          color: #ffffff !important;
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none !important;
+        }
+        .rx-quiz-practice-link a:hover {
+          background: #5b32bf;
         }
 
         /* ───────────── RESPONSIVE TABLES & MOBILE TOUCH SCROLL ───────────── */
@@ -947,12 +989,12 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           display: table;
         }
         .rx th {
-          background: #102F65 !important;
+          background: #5b32bf !important;
           color: #ffffff !important;
           text-align: left;
           padding: 13px 16px;
           font-weight: 700;
-          border-bottom: 2px solid #c8962e;
+          border-bottom: 2px solid #7045d8;
           font-size: 0.92em;
           white-space: nowrap;
         }
@@ -986,9 +1028,9 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         .rx .tags span {
           display: inline-block;
-          background: #eef2ff;
-          color: #0b2a63;
-          border: 1px solid #d6defc;
+          background: #f3efff;
+          color: #5b32bf;
+          border: 1px solid #ddd0fc;
           border-radius: 999px;
           padding: 4px 14px;
           font-size: 0.82em;
@@ -1002,12 +1044,12 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           border-radius: 14px;
           margin: 12px 0;
           overflow: hidden;
-          box-shadow: 0 2px 8px rgba(11, 42, 99, 0.04);
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .rx-faq-accordion:hover {
           border-color: #cbd5e1;
-          box-shadow: 0 4px 14px rgba(11, 42, 99, 0.07);
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
         }
         .rx-faq-header {
           width: 100%;
@@ -1036,8 +1078,8 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           width: 28px;
           height: 28px;
           border-radius: 8px;
-          background: rgba(11, 42, 99, 0.08);
-          color: #0b2a63;
+          background: rgba(15, 23, 42, 0.08);
+          color: #0f172a;
           font-size: 11.5px;
           font-weight: 800;
           flex-shrink: 0;
@@ -1045,7 +1087,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx-faq-q-text {
           font-size: 15.5px;
           font-weight: 700;
-          color: #0b2a63;
+          color: #0f172a;
         }
         .rx-faq-chevron {
           width: 18px;
@@ -1056,7 +1098,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         .rx-faq-accordion.is-open .rx-faq-chevron {
           transform: rotate(180deg);
-          color: #c8962e;
+          color: #7045d8;
         }
         .rx-faq-body {
           display: none;
@@ -1077,34 +1119,34 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           color: #cbd5e1;
         }
         .dark .rx strong {
-          color: #93c5fd;
+          color: #a78bfa;
         }
         .dark .rx .lead {
-          background: linear-gradient(135deg, #172033 0%, #111723 100%);
-          border-left: 5px solid #3b82f6;
+          background: #1b1536;
+          border-left: 5px solid #a78bfa;
           color: #e2e8f0;
           box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }
         .dark .rx h2 {
           color: #f8fafc;
-          border-bottom: 2px solid #334155;
+          border-bottom: 2px solid #31275e;
         }
         .dark .rx h2::after {
-          background: #f59e0b;
+          background: #a78bfa;
         }
         .dark .rx h3 {
-          color: #93c5fd;
+          color: #a78bfa;
         }
         .dark .rx li {
-          border-bottom: 1px dashed #334155;
+          border-bottom: 1px dashed #31275e;
           color: #cbd5e1;
         }
         .dark .rx li::before {
-          background: #f59e0b;
+          background: #a78bfa;
         }
         .dark .rx .card {
-          background: #161e2e;
-          border-color: #27354f;
+          background: #1b1536;
+          border-color: #31275e;
           color: #e2e8f0;
           box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
         }
@@ -1115,35 +1157,35 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         .dark .rx .scroll,
         .dark .rx-table-scroll-container {
-          border-color: #27354f;
-          background: #121722;
+          border-color: #31275e;
+          background: #130e26;
         }
         .dark .rx-table-fade-indicator {
           background: linear-gradient(to right, rgba(18, 23, 34, 0), rgba(0, 0, 0, 0.45));
         }
         .dark .rx-table-inner-scroll::-webkit-scrollbar-track,
         .dark .rx .scroll::-webkit-scrollbar-track {
-          background: #161e2e;
+          background: #1b1536;
         }
         .dark .rx-table-inner-scroll::-webkit-scrollbar-thumb,
         .dark .rx .scroll::-webkit-scrollbar-thumb {
           background: #334155;
         }
         .dark .rx-table-scroll-hint {
-          background: #161e2e;
-          border-bottom-color: #27354f;
+          background: #1b1536;
+          border-bottom-color: #31275e;
           color: #94a3b8;
         }
         .dark .rx table {
-          background: #121722;
+          background: #130e26;
         }
         .dark .rx th {
-          background: #102F65 !important;
+          background: #5b32bf !important;
           color: #ffffff !important;
-          border-bottom: 2px solid #c8962e;
+          border-bottom: 2px solid #7045d8;
         }
         .dark .rx td {
-          border-top-color: #27354f;
+          border-top-color: #31275e;
           color: #cbd5e1;
         }
         .dark .rx tr:nth-child(even) td {
@@ -1154,12 +1196,12 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         .dark .rx .tags span {
           background: #1e293b;
-          color: #93c5fd;
+          color: #a78bfa;
           border-color: #334155;
         }
         .dark .rx-faq-accordion {
-          background: #161e2e;
-          border-color: #27354f;
+          background: #1b1536;
+          border-color: #31275e;
           box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
         }
         .dark .rx-faq-accordion:hover {
@@ -1170,7 +1212,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         .dark .rx-faq-badge {
           background: rgba(147, 197, 253, 0.12);
-          color: #93c5fd;
+          color: #a78bfa;
         }
         .dark .rx-faq-q-text {
           color: #f1f5f9;
@@ -1179,11 +1221,11 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           color: #94a3b8;
         }
         .dark .rx-faq-accordion.is-open .rx-faq-chevron {
-          color: #f59e0b;
+          color: #a78bfa;
         }
         .dark .rx-faq-body {
           color: #cbd5e1;
-          border-top-color: #27354f;
+          border-top-color: #31275e;
         }
         .dark .rx .warning,
         .dark .rx .alert,
@@ -1227,16 +1269,16 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .dark .rx .quick-facts,
         .dark .rx-quick-facts,
         .dark .rx .summary-box {
-          background: linear-gradient(135deg, #161e2e 0%, #121722 100%);
-          border-color: #27354f;
-          border-left-color: #3b82f6;
+          background: linear-gradient(135deg, #1b1536 0%, #130e26 100%);
+          border-color: #31275e;
+          border-left-color: #a78bfa;
         }
         .dark .rx .quick-facts-title {
-          color: #93c5fd;
+          color: #a78bfa;
         }
         .dark .rx .quick-facts-item {
-          background: #1a2234;
-          border-color: #27354f;
+          background: #241d48;
+          border-color: #31275e;
         }
         .dark .rx .quick-facts-value {
           color: #f1f5f9;
@@ -1244,8 +1286,8 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .dark .rx .pdf-box,
         .dark .rx .download-box,
         .dark .rx-pdf-download {
-          background: #161e2e;
-          border-color: #27354f;
+          background: #1b1536;
+          border-color: #31275e;
         }
         .dark .rx-pdf-title {
           color: #f8fafc;
@@ -1256,21 +1298,21 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .dark .rx-quiz,
         .dark .rx-mcq,
         .dark .mcq-card {
-          background: #161e2e;
-          border-color: #27354f;
+          background: #1b1536;
+          border-color: #31275e;
         }
         .dark .rx-quiz-q {
           color: #f1f5f9;
         }
         .dark .rx-quiz li,
         .dark .rx-mcq li {
-          background: #1a2234;
-          border-color: #27354f !important;
+          background: #241d48;
+          border-color: #31275e !important;
           color: #cbd5e1;
         }
         .dark .rx-quiz li:hover,
         .dark .rx-mcq li:hover {
-          background: #222c42;
+          background: #31275e;
         }
         .dark .rx-quiz li.mcq-option-correct,
         .dark .rx-mcq li.mcq-option-correct {

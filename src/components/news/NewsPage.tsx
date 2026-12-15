@@ -37,7 +37,6 @@ import {
   TrendingUp,
   Flame,
   Eye,
-  Compass,
   Rss,
   Newspaper,
   ShieldCheck,
@@ -122,6 +121,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const [zoomedImage, setZoomedImage] = useState<{ url: string; alt: string } | null>(null);
   const [fontScale, setFontScale] = useState<"sm" | "md" | "lg">("md");
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const [stickyBarDismissed, setStickyBarDismissed] = useState<boolean>(false);
+  const [endCtaVisible, setEndCtaVisible] = useState<boolean>(false);
 
   useBackHandler(Boolean(zoomedImage), () => setZoomedImage(null));
   useBackHandler(Boolean(shareData), () => setShareData(null));
@@ -220,6 +221,19 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [activeArticle]);
+
+  // Hide the mobile sticky practice bar while the final CTA is on screen
+  useEffect(() => {
+    if (!selectedSlug || !activeArticle) return;
+    const el = document.getElementById("article-end-cta");
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setEndCtaVisible(entry.isIntersecting),
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [selectedSlug, activeArticle]);
 
   useEffect(() => {
     if (!selectedSlug) {
@@ -375,6 +389,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   }, [selectedSlug]);
 
   const handleSelectArticle = (slug: string) => {
+    setStickyBarDismissed(false);
+    setEndCtaVisible(false);
     setSelectedSlug(slug);
     onSelectArticleSlug?.(slug);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -842,7 +858,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-6 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-slate-100/70 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5"
+            className="my-6 p-5 sm:p-6 rounded-2xl bg-slate-100/70 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-2.5"
           >
             <div className="flex items-center gap-2 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               <BookOpen className="w-4 h-4 shrink-0" />
@@ -858,7 +874,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-6 sm:p-7 rounded-2xl sm:rounded-3xl dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-800 border border-disha-purple-light/40 dark:border-disha-purple-light/30 shadow-xs space-y-3"
+            className="my-8 p-5 sm:p-6 rounded-2xl bg-disha-purple/[0.04] dark:bg-ink-800 dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-800 border border-disha-purple-light/40 dark:border-disha-purple-light/30 shadow-xs space-y-3"
           >
             <div className="flex items-center gap-2 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               <CheckCircle2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
@@ -905,7 +921,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-7 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/50 space-y-3.5 shadow-xs"
+            className="my-7 p-5 sm:p-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/50 space-y-3.5 shadow-xs"
           >
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
               <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
@@ -962,7 +978,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <blockquote
             key={blk.id || idx}
-            className="my-7 p-6 bg-slate-100/80 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl text-base sm:text-lg font-bold italic text-slate-900 dark:text-slate-50 font-hindi space-y-2 shadow-xs"
+            className="my-7 p-6 bg-slate-100/80 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl text-base sm:text-lg font-bold italic text-slate-900 dark:text-slate-50 font-hindi space-y-2 shadow-xs"
           >
             <Quote className="w-6 h-6 text-disha-purple/40 dark:text-disha-purple-light/40 rotate-180" />
             <p className="leading-relaxed">"{blk.text}"</p>
@@ -972,7 +988,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       case "image":
         return (
           <figure key={blk.id || idx} className="my-7 space-y-2">
-            <div className="relative group overflow-hidden rounded-3xl border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-ink-800 aspect-[16/9] max-h-96 shadow-sm">
+            <div className="relative group overflow-hidden rounded-2xl border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-ink-800 aspect-[16/9] max-h-96 shadow-sm">
                 <img
                   src={blk.imageUrl}
                   alt={blk.imageAlt || activeArticle?.title || "DishaPYQ Article Image"}
@@ -1026,7 +1042,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-6 rounded-3xl dark:from-ink-800 dark:to-ink-700 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
+            className="my-8 p-5 sm:p-6 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs"
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-disha-purple text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
@@ -1045,11 +1061,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </div>
             </div>
             <button
-              onClick={onNavigateHome}
-              className="w-full sm:w-auto px-5 py-2.5 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-xl text-xs font-semibold border border-disha-purple-light/30 transition-ui duration-180 shadow-sm active:scale-95 cursor-pointer shrink-0 text-center whitespace-nowrap flex items-center justify-center gap-1.5 group"
+              type="button"
+              data-cta="article-related-quiz-practice"
+              onClick={() => handleInternalLinkClick(getExamPracticeTarget(activeArticle).href)}
+              className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer shrink-0 text-center whitespace-nowrap flex items-center justify-center gap-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <span>Practice Free MCQs</span>
-              <span className="text-amber-700 group-hover:translate-x-0.5 transition-transform">→</span>
+              <span className="group-hover:translate-x-0.5 transition-transform">→</span>
             </button>
           </div>
         );
@@ -1064,7 +1082,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-10 p-1 dark:from-ink-700 dark:to-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs"
+            className="my-10 p-1 bg-slate-100 dark:bg-ink-700 dark:from-ink-700 dark:to-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-xs"
           >
             <div className="bg-white dark:bg-ink-900 rounded-[22px] p-6 sm:p-8">
               {blk.diagramType === "active_recall" && (
@@ -1175,7 +1193,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-6 sm:p-7 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4"
+            className="my-8 p-6 sm:p-7 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4"
           >
             <div className="flex items-center gap-2.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
               <div className="w-7 h-7 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-bold">
@@ -1218,7 +1236,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 p-5 sm:p-6 rounded-3xl dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-900 border border-slate-200 dark:border-ink-600 shadow-sm transition-ui hover:shadow-md"
+            className="my-8 p-5 sm:p-6 rounded-2xl bg-white dark:bg-ink-800 dark:from-ink-800 dark:via-ink-700/70 dark:to-ink-900 border border-slate-200 dark:border-ink-600 shadow-sm transition-ui hover:shadow-md"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-4">
@@ -1275,7 +1293,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         return (
           <div
             key={blk.id || idx}
-            className="my-8 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-md overflow-hidden"
+            className="my-8 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-md overflow-hidden"
           >
             <div className="flex flex-col md:flex-row">
               {/* Product / Book Cover Thumbnail */}
@@ -1376,82 +1394,81 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     }
   };
 
-  const renderRajasthanHero = () => {
-    const displayTitle = getDisplayArticleTitle(activeArticle);
-    const categoryBadge = activeArticle?.category || "Rajasthan Exam Special";
+  // Exam-specific practice destination so every CTA matches the article's exam intent
+  const getExamPracticeTarget = (art: NewsArticle | null | undefined) => {
+    const hay = `${art?.slug || ""} ${art?.category || ""} ${art?.title || ""} ${art?.focusKeyword || ""} ${(art?.tags || []).join(" ")}`.toLowerCase();
+    if (/\bras\b|rpsc|ras-/.test(hay) || hay.startsWith("ras")) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
+    if (/reet/.test(hay)) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
+    if (/cet/.test(hay)) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
+    if (/patwar/.test(hay)) return { href: "/exam/patwar", short: "Patwar", practiceLabel: "Patwar PYQs" };
+    if (/high-court|ldc/.test(hay)) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court LDC PYQs" };
+    if (/police|constable/.test(hay)) return { href: "/pyq-vault", short: "Police", practiceLabel: "Police PYQs" };
+    if (/computer|rscit/.test(hay)) return { href: "/topics", short: "Computer", practiceLabel: "Computer MCQs" };
+    return { href: "/pyq-vault", short: "Exam", practiceLabel: "PYQ Practice" };
+  };
 
+  const renderCtaCard = (key: string | number, customTitle?: string, placement: "inline" | "end" = "inline") => {
+    const target = getExamPracticeTarget(activeArticle);
+    const isEnd = placement === "end";
     return (
-      <div className="w-full aspect-[16/9] max-h-[420px] rounded-3xl overflow-hidden text-white relative shadow-xl flex flex-col justify-between p-6 sm:p-10 border border-disha-purple-light/35 bg-disha-purple">
-        <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))]" />
-
-        <div className="relative z-10 flex items-center justify-between gap-3">
-          {/* Refined, compact category badge (pill design, clearly distinct from a button) */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-disha-purple-light/40 text-white text-[11px] font-semibold shadow-xs">
-            <Compass className="w-3.5 h-3.5 text-amber-700" />
-            <span className="truncate max-w-[200px] sm:max-w-none">{categoryBadge}</span>
+      <div
+        key={key}
+        className="my-6 sm:my-8 p-5 sm:p-6 rounded-2xl bg-disha-purple text-white border border-disha-purple-deep/40 shadow-sm"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-2.5 text-left min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-extrabold text-white">
+              <span>Free Practice · Disha PYQ</span>
+            </div>
+            <h3 className="text-base sm:text-xl font-bold text-white tracking-tight leading-snug">
+              {customTitle || `${target.practiceLabel} aur Live Mock Tests`}
+            </h3>
+            <p className="text-xs sm:text-sm text-white/85 max-w-xl leading-relaxed">
+              Topic-wise previous year questions, official 5th-option OMR timer, negative marking &amp; instant Hindi/English explanations.
+            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-white/90">
+              <span className="inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Bina login shuru karein</span>
+              <span className="inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Hindi + English explanations</span>
+              <span className="inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> 5th-Option OMR timer</span>
+            </div>
+            {isEnd && !isAuthenticated && (
+              <p className="text-xs text-white/80">
+                Progress save karke rank track karne ke liye{" "}
+                <button type="button" onClick={onOpenLogin} className="font-extrabold underline underline-offset-2 cursor-pointer">
+                  login karein
+                </button>
+              </p>
+            )}
           </div>
-          {/* Balanced branding pill */}
-          <div className="px-3 py-1 rounded-full bg-black/25 border border-disha-purple-light/30 text-white font-bold flex items-center gap-1.5 text-xs shadow-xs shrink-0">
-            <span>DISHA</span>
-            <span className="text-disha-purple-light">PYQ</span>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
+            <a
+              href={target.href}
+              data-cta={isEnd ? "article-end-practice" : "article-inline-practice"}
+              onClick={(e) => {
+                e.preventDefault();
+                handleInternalLinkClick(target.href);
+              }}
+              className="min-h-[48px] px-4 sm:px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-900 font-extrabold rounded-xl text-xs sm:text-sm transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Practice {target.short} PYQs</span>
+              <span className="text-disha-purple group-hover:translate-x-0.5 transition-transform">→</span>
+            </a>
+            <a
+              href="/live-tests"
+              data-cta={isEnd ? "article-end-live-test" : "article-inline-live-test"}
+              onClick={(e) => {
+                e.preventDefault();
+                handleInternalLinkClick("/live-tests");
+              }}
+              className="min-h-[48px] px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm transition-ui border border-white/30 active:scale-95 cursor-pointer flex items-center justify-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              Live Tests
+            </a>
           </div>
-        </div>
-
-        <div className="relative z-10 space-y-2 max-w-2xl">
-          <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug drop-shadow-md">
-            {displayTitle}
-          </h2>
-          <p className="text-xs sm:text-sm text-white/80 font-medium">
-            Disha PYQ Expert Research &amp; Exam Analysis · Previous Year Questions &amp; Precision Learning
-          </p>
         </div>
       </div>
     );
   };
-
-  const renderCtaCard = (key: string | number, customTitle?: string) => (
-    <div
-      key={key}
-      className="my-6 sm:my-8 p-5 sm:p-7 rounded-2xl sm:rounded-3xl text-white border border-disha-purple-light/30 shadow-xl relative overflow-hidden bg-disha-purple"
-    >
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
-        <div className="space-y-2 text-left">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-[11px] font-extrabold text-amber-300 border border-white/15">
-            <span>★ Disha PYQ · Free Practice</span>
-          </div>
-          <h3 className="text-base sm:text-xl font-bold text-white tracking-tight leading-snug">
-            {customTitle || "High-Yield PYQs & Live Mock Tests"}
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-200/90 max-w-xl leading-relaxed">
-            Topic-wise previous year questions, official 5th-option OMR timer, negative marking &amp; instant Hindi/English explanations.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
-          <a
-            href="/pyq-vault"
-            onClick={(e) => {
-              e.preventDefault();
-              handleInternalLinkClick("/pyq-vault");
-            }}
-            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white hover:bg-amber-50 text-slate-900 font-extrabold rounded-xl text-xs sm:text-sm transition-ui shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap group"
-          >
-            <span>Practice PYQs</span>
-            <span className="text-disha-purple group-hover:translate-x-0.5 transition-transform">→</span>
-          </a>
-          <a
-            href="/live-tests"
-            onClick={(e) => {
-              e.preventDefault();
-              handleInternalLinkClick("/live-tests");
-            }}
-            className="min-h-[44px] px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm transition-ui border border-white/25 active:scale-95 flex items-center justify-center whitespace-nowrap"
-          >
-            Live Tests
-          </a>
-        </div>
-      </div>
-    </div>
-  );
 
   function ArrowRightIcon({ className }: { className?: string }) {
     return (
@@ -1514,9 +1531,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           year: "numeric",
         })
       : null;
+    const examTarget = getExamPracticeTarget(activeArticle);
 
     return (
-      <article className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 selection:bg-disha-purple selection:text-white overflow-x-hidden">
+      <article className="min-h-full bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 selection:bg-disha-purple selection:text-white overflow-x-hidden">
         {/* Institutional Sticky Top Bar + Reading Progress */}
         <header className="sticky top-0 md:top-14 z-40 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-ink-600">
           <div className="h-[3px] bg-slate-100 dark:bg-ink-700 w-full">
@@ -1533,9 +1551,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-ink-700 hover:bg-slate-200/70 dark:hover:bg-ink-600 transition-ui cursor-pointer group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light group-hover:-translate-x-0.5 transition-transform" />
-                <span>Knowledge Hub</span>
+                <span>Exam News</span>
               </button>
-              <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+              <nav aria-label="Article category" className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
                 <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                 <span className="font-semibold text-disha-purple dark:text-disha-purple-light truncate">{activeArticle.category}</span>
               </nav>
@@ -1549,7 +1567,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     key={sz}
                     type="button"
                     onClick={() => setFontScale(sz)}
-                    className={`min-h-[38px] min-w-[32px] px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] min-w-[36px] px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
  fontScale === sz
  ? "bg-white dark:bg-disha-purple text-disha-purple dark:text-white shadow-xs"
  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -1617,35 +1635,47 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
         {/* Institutional Editorial Masthead Banner */}
         <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-5">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-              <span className="px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light font-extrabold text-xs">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+              <button type="button" onClick={onNavigateHome} className="font-semibold hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer shrink-0">
+                Home
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              <button type="button" onClick={handleBackToList} className="font-semibold hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer shrink-0">
+                Exam News
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              <span className="font-bold text-disha-purple dark:text-disha-purple-light truncate">{activeArticle.category}</span>
+            </nav>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+              <span className="px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple-deep dark:text-disha-purple-light font-extrabold">
                 {activeArticle.category}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-bold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Verified Research
               </span>
-              <span className="inline-flex items-center gap-1 ml-1">
+              <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 {getReadingTime(activeArticle.content)}
               </span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span className="tabular-nums">{publishedFormatted}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi max-w-4xl break-words [overflow-wrap:anywhere]">
+            <h1 className="mt-4 text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi break-words [overflow-wrap:anywhere] [text-wrap:balance]">
               {getDisplayArticleTitle(activeArticle)}
             </h1>
 
             {activeArticle.excerpt && (
-              <p className="text-[15px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed rounded-[16px] bg-slate-100/70 dark:bg-ink-800/80 px-4 py-3 max-w-prose font-hindi break-words [overflow-wrap:anywhere]">
+              <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-prose font-hindi break-words [overflow-wrap:anywhere]">
                 {activeArticle.excerpt}
               </p>
             )}
 
-            {/* Author & Quick Share Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-ink-600">
+            {/* Author Row */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-ink-600">
               <div className="flex items-center gap-3 min-w-0">
                 {activeArticle.authorPhotoUrl ? (
                   <img
@@ -1674,15 +1704,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleShareWhatsApp(activeArticle)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-ui cursor-pointer shrink-0 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                title="Share on WhatsApp"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Share on WhatsApp</span>
-              </button>
+              <span className="hidden md:inline text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                {updatedFormatted && updatedFormatted !== publishedFormatted ? `Updated ${updatedFormatted}` : publishedFormatted}
+              </span>
             </div>
           </div>
         </section>
@@ -1698,7 +1722,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           {activeArticle.coverImageUrl &&
             !activeArticle.coverImageUrl.includes("unsplash.com/photo-1599839575945") && (
               <figure className="max-w-5xl mx-auto">
-                <div className="w-full aspect-[16/9] max-h-[420px] rounded-[20px] sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-sm">
+                <div className="w-full aspect-[16/9] max-h-[420px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-sm">
                   <img
                     src={activeArticle.coverImageUrl}
                     alt={activeArticle.title}
@@ -1719,6 +1743,44 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
               </figure>
             )}
+
+          {/* Immediate practice strip — exam-specific conversion right after the cover */}
+          <section aria-label="Start practice" className="mx-auto max-w-5xl rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-disha-purple-deep dark:text-disha-purple-light">Free Practice · Hindi + English</p>
+                <h3 className="mt-1 text-base font-extrabold text-slate-900 dark:text-slate-50 leading-snug">{examTarget.practiceLabel} abhi practice karein</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Topic-wise previous year questions, instant explanations aur 5th-Option OMR timer — bina login shuru karein.
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <a
+                  href={examTarget.href}
+                  data-cta="article-top-practice"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleInternalLinkClick(examTarget.href);
+                  }}
+                  className="inline-flex min-h-[48px] flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-disha-purple px-5 py-2.5 text-sm font-extrabold text-white hover:bg-disha-purple-deep transition-ui active:scale-95 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  Practice {examTarget.short} PYQs
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="/live-tests"
+                  data-cta="article-top-live-test"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleInternalLinkClick("/live-tests");
+                  }}
+                  className="hidden sm:inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2.5 text-sm font-bold text-disha-purple-deep dark:text-disha-purple-light hover:border-disha-purple transition-ui active:scale-95 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  Live Tests
+                </a>
+              </div>
+            </div>
+          </section>
 
           {/* Mobile Quick-Jump ToC (above article body on mobile) */}
           {tableOfContents.length > 0 && (
@@ -1769,7 +1831,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
  } w-full min-w-0 space-y-6`}
             >
               <div
-                className={`bg-white dark:bg-ink-800 rounded-[20px] sm:rounded-3xl border border-slate-200/80 dark:border-ink-600 p-4 sm:p-8 lg:p-10 shadow-xs ${
+                className={`bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 p-4 sm:p-6 lg:p-8 shadow-xs ${
  fontScale === "sm"
  ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
  : fontScale === "lg"
@@ -1778,7 +1840,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
  }`}
               >
                 {activeArticle.content && activeArticle.content.trim() && /<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
-                  <RawHtmlArticleViewer htmlContent={activeArticle.content} />
+                  <RawHtmlArticleViewer htmlContent={activeArticle.content} fontScale={fontScale} onPracticeClick={handleInternalLinkClick} />
                 ) : effectiveBlocks && effectiveBlocks.length > 0 ? (
                   <div className="space-y-4">
                     {effectiveBlocks.map((blk, idx) => {
@@ -1801,9 +1863,6 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   </div>
                 )}
               </div>
-
-              {/* Refined Editorial CTA Card (avoid duplicate if article already has a CTA block) */}
-              {!effectiveBlocks.some((b) => b.type === "cta") && renderCtaCard("end-cta")}
 
               {/* Frequently Asked Questions (FAQ) Accordion (if not already included as a block or in raw HTML) */}
               {(() => {
@@ -1853,39 +1912,105 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 );
               })()}
 
-              {/* Contextual Internal Links to Core Practice & Exam Hubs */}
+              {/* Quiet share strip */}
               <section
-                aria-label="Related Exam Practice Links"
-                className="mt-8 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3"
+                aria-label="Share this article"
+                className="mt-8 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-3"
               >
+                <p className="mr-auto text-xs font-bold text-slate-900 dark:text-slate-50">
+                  Ye guide kaam ki lagi?{" "}
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">Doston ke saath share karein</span>
+                </p>
+                <button
+                  type="button"
+                  data-cta="article-share-whatsapp"
+                  onClick={() => handleShareWhatsApp(activeArticle)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-ui hover:bg-emerald-600 hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  data-cta="article-share-copy"
+                  onClick={() => handleCopyArticleLink(activeArticle)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition-ui hover:border-disha-purple hover:text-disha-purple-deep dark:hover:text-disha-purple-light active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Tag className="w-4 h-4" />}
+                  <span>{copiedLink ? "Copied" : "Copy link"}</span>
+                </button>
+                <button
+                  type="button"
+                  data-cta="article-share-native"
+                  onClick={() => handleNativeOrModalShare(activeArticle)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple-deep dark:text-disha-purple-light text-xs font-bold transition-ui hover:bg-disha-purple/20 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>Share</span>
+                </button>
+              </section>
+
+              {/* Final conversion card */}
+              <div id="article-end-cta">
+                {renderCtaCard("end-cta", undefined, "end")}
+              </div>
+
+              {/* Practice hubs — three flat cards, exam links as a quiet text row */}
+              <section aria-label="Related Exam Practice Links" className="mt-8 space-y-3">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50">
-                  Related PYQ Papers &amp; Exam Practice Hubs
+                  Practice Hubs
                 </h3>
-                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                <div className="grid sm:grid-cols-3 gap-3">
                   {[
-                    { href: "/pyq-vault", label: "Official PYQ Vault" },
-                    { href: "/topics", label: "Topic-Wise MCQs" },
-                    { href: "/live-tests", label: "Live OMR Tests" },
-                    { href: "/test-series", label: "Exam Test Series" },
-                    { href: "/exam/ras", label: "RPSC RAS PYQs" },
-                    { href: "/exam/reet", label: "REET Level 1 & 2" },
-                    { href: "/exam/cet", label: "Rajasthan CET" },
-                    { href: "/exam/patwar", label: "Patwar Old Papers" },
-                    { href: "/exam/high-court-ldc", label: "High Court LDC" },
+                    { href: examTarget.href, title: examTarget.practiceLabel, desc: "Previous year papers with answers", Icon: BookOpen, cta: "article-hub-pyq" },
+                    { href: "/live-tests", title: "Live OMR Tests", desc: "Timed tests · 5th-Option (E) pattern", Icon: Clock, cta: "article-hub-live-test" },
+                    { href: "/test-series", title: "Exam Test Series", desc: "Full syllabus mock test series", Icon: Award, cta: "article-hub-test-series" },
                   ].map((item) => (
                     <a
-                      key={item.href}
+                      key={item.href + item.title}
                       href={item.href}
+                      data-cta={item.cta}
                       onClick={(e) => {
                         e.preventDefault();
                         handleInternalLinkClick(item.href);
                       }}
-                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="group flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 transition-ui hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
-                      {item.label}
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light">
+                        <item.Icon className="w-5 h-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-extrabold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple-deep dark:group-hover:text-disha-purple-light transition-colors">{item.title}</span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</span>
+                      </span>
+                      <ArrowRight className="mt-1 w-4 h-4 shrink-0 text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-transform" />
                     </a>
                   ))}
                 </div>
+                <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold">More exams:</span>
+                  {[
+                    { href: "/exam/ras", label: "RPSC RAS" },
+                    { href: "/exam/reet", label: "REET 1 & 2" },
+                    { href: "/exam/cet", label: "Rajasthan CET" },
+                    { href: "/exam/patwar", label: "Patwar" },
+                    { href: "/topics", label: "Topic-wise MCQs" },
+                  ].map((item, idx, arr) => (
+                    <span key={item.href} className="inline-flex items-center gap-1.5">
+                      <a
+                        href={item.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleInternalLinkClick(item.href);
+                        }}
+                        className="font-bold text-disha-purple-deep dark:text-disha-purple-light underline underline-offset-2 hover:text-disha-purple transition-colors"
+                      >
+                        {item.label}
+                      </a>
+                      {idx < arr.length - 1 && <span aria-hidden="true">·</span>}
+                    </span>
+                  ))}
+                </p>
               </section>
 
               {/* Related Articles / Related Section */}
@@ -1970,7 +2095,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               )}
 
               {/* Author Info Box Card */}
-              <div className="mt-10 p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center gap-4 shadow-xs">
+              <div className="mt-8 p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center gap-4 shadow-xs">
                 {activeArticle.authorPhotoUrl ? (
                   <img
                     src={activeArticle.authorPhotoUrl}
@@ -2001,29 +2126,22 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
               </div>
 
-              {/* Join Telegram Channel Callout Card */}
+              {/* Telegram — one quiet row, retention ke liye */}
               {SITE_CONFIG.telegramChannelUrl && (
-                <div className="mt-6 p-5 rounded-3xl bg-[#0088cc]/10 border border-[#0088cc]/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-900 dark:text-slate-50">
-                  <div className="flex items-center gap-3">
-                    <Send className="w-6 h-6 text-[#0088cc] shrink-0" />
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                        Get Real-Time Exam Updates on Telegram
-                      </h4>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                        Join our official Disha PYQ channel for daily PDFs and notifications.
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={SITE_CONFIG.telegramChannelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-4 py-2 bg-[#0088cc] hover:bg-[#0077b5] text-white rounded-xl text-xs font-bold transition-ui text-center shrink-0 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0088cc]"
-                  >
-                    Join Telegram →
-                  </a>
-                </div>
+                <a
+                  href={SITE_CONFIG.telegramChannelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta="article-telegram-join"
+                  className="group mt-6 flex min-h-[44px] items-center gap-3 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-3 transition-ui hover:border-[#0088cc]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0088cc]"
+                >
+                  <Send className="w-4 h-4 text-[#0088cc] shrink-0" />
+                  <span className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300">
+                    <strong className="font-bold text-slate-900 dark:text-slate-50">Daily exam updates</strong>
+                    {" "}— Telegram par PDFs aur notifications
+                  </span>
+                  <span className="shrink-0 text-xs font-bold text-[#0088cc] group-hover:translate-x-0.5 transition-transform">Join karein →</span>
+                </a>
               )}
             </div>
 
@@ -2068,30 +2186,85 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 </div>
 
                 {/* Institutional Practice Quick-Action Card */}
-                <div className="p-5 rounded-[20px] text-white shadow-card space-y-3 bg-disha-purple">
+                <div className="p-5 rounded-[20px] text-white shadow-sm space-y-3 bg-disha-purple border border-disha-purple-deep/40">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold">
-                    <Award className="w-3.5 h-3.5 text-amber-300" />
+                    <Award className="w-3.5 h-3.5" />
                     <span>DishaPYQ Practice</span>
                   </div>
                   <h4 className="text-base font-bold leading-snug">
-                    Practice Bilingual PYQs &amp; 5th Option OMR Tests
+                    Practice {examTarget.practiceLabel} &amp; 5th-Option OMR Tests
                   </h4>
-                  <p className="text-xs text-white/90 leading-relaxed">
-                    Attempt RPSC, REET, CET, Patwar &amp; Police previous year papers with instant explanations and state merit rank.
+                  <p className="text-xs text-white/85 leading-relaxed">
+                    {examTarget.short} previous year papers with instant Hindi/English explanations, official 5th-Option OMR timer and state merit rank.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => (onNavigateTab ? onNavigateTab("pyq_vault") : onNavigateHome())}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white text-disha-purple-deep hover:bg-slate-50 text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                  <a
+                    href={examTarget.href}
+                    data-cta="article-sidebar-practice"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleInternalLinkClick(examTarget.href);
+                    }}
+                    className="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-white text-disha-purple-deep hover:bg-slate-50 text-xs font-extrabold transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span>Start Free Practice</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
+                  <a
+                    href="/live-tests"
+                    data-cta="article-sidebar-live-test"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleInternalLinkClick("/live-tests");
+                    }}
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white/10 border border-white/30 text-white text-xs font-bold transition-ui hover:bg-white/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <span>Live Tests</span>
+                  </a>
+                  {!isAuthenticated && (
+                    <p className="text-[11px] leading-relaxed text-white/75">
+                      Bina login shuru karein · login se progress save hoga
+                    </p>
+                  )}
                 </div>
               </aside>
             )}
           </div>
         </motion.div>
+
+        {/* Mobile sticky practice bar — appears after the cover, hides at the final CTA */}
+        {!stickyBarDismissed && readingProgress >= 7 && !endCtaVisible && (
+          <div
+            className="fixed inset-x-0 z-40 md:hidden"
+            style={{ bottom: "calc(70px + env(safe-area-inset-bottom, 0px))" }}
+          >
+            <div className="mx-3 flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-2.5 shadow-lg">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-extrabold text-slate-900 dark:text-slate-50">Free {examTarget.practiceLabel} Practice</p>
+                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">Bina login shuru karein · Hindi + English</p>
+              </div>
+              <a
+                href={examTarget.href}
+                data-cta="article-sticky-practice"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleInternalLinkClick(examTarget.href);
+                }}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-disha-purple px-4 py-2 text-xs font-extrabold text-white hover:bg-disha-purple-deep transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              >
+                Practice
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                aria-label="Dismiss practice bar"
+                onClick={() => setStickyBarDismissed(true)}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Fullscreen Image Lightbox */}
         {zoomedImage && (

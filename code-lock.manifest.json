@@ -734,10 +734,10 @@
     "src/components/legal/LegalPageHeader.tsx": "00f9ec91f960dbba4119c3ccfaa1c453ff4900776f4dfd3e7c4a51c2f22704fe",
     "src/components/motion/AnimatedCount.tsx": "7cbe66126b172c2bb52199e0f012ffaab1d52fc4f1aeb81563917ac05f8bd8a7",
     "src/components/news/ArticleCallouts.tsx": "3e16c6520aaabbba716b71947378b05a7c040cffc8f939fb0907847db4df30cd",
-    "src/components/news/ArticleTable.tsx": "bd8facf70b9705cce62591cb38f55eefb2919055720fc58fdccaede3b0b0e434",
-    "src/components/news/GfmMarkdown.tsx": "67c37e2a13d889d30cf80cd0b4b3ddb5fe69969d962ac6e75234033195bd24ab",
-    "src/components/news/NewsPage.tsx": "8368c7e949097ce21d5ddb998e986710bd05b40dcd266fcf225750c949bb2418",
-    "src/components/news/RawHtmlArticleViewer.tsx": "4b16c4d5ec44bed174726193b7fe1bb21f0289ab9e2e3d6c11e8e9f15c284776",
+    "src/components/news/ArticleTable.tsx": "68b902dbd8fd7abc5cde0fc2057d0cd7960c5d2495b31697199149dce63db9e4",
+    "src/components/news/GfmMarkdown.tsx": "9770c263729a24cbee8699a41f4573ec6a919418820b410ba5a540371016ab8f",
+    "src/components/news/NewsPage.tsx": "9d610d51c8e2bfe7d86b216cd527fb50ffe180b84a565b57fb9423b8e882fce4",
+    "src/components/news/RawHtmlArticleViewer.tsx": "577ef2c5e482ac8bb60dc6a6bedb8fe44f4e349e4879fc6019067e87288cabaa",
     "src/components/notifications/DirectNotificationAlertModal.tsx": "987799a5c6e7fc49942af7e93eb60096032f7ed56c88b098e7a1f0379af41e70",
     "src/components/notifications/HomeBroadcastBanner.tsx": "daa28e59e4506422b770b25b1d8205d7e46bcadb17b7ec81c92653607c4e692d",
     "src/components/payment/CheckoutBridgeView.tsx": "6b71ee45f238ad26cbe1296cc686a01f15a60cf939128fde0be7a4f767835091",
@@ -1100,6 +1100,7 @@
     "tests/app-config-center-and-crm.test.ts": "e351f1d1fd874cbcfa02037fd44691b246ad48538561e007c1ab6731072df421",
     "tests/app-config-leaderboard.test.ts": "e2cc038508e2283636bb072866e7671fe5e1867c0ad17a692e7cc5a5a51396d2",
     "tests/app-hooks-render-safety.test.tsx": "4e4473c09a74c7b5ed1fdbae18c6c9007d30b1cf3979c446e462ed846ff0e36b",
+    "tests/article-open-redesign.test.ts": "acb015586c3d6b62c3e7e5d92a1522f315e1b45dc862ea60cbe6e269625bc5e2",
     "tests/audit-20261208-fixes.test.ts": "48a3cf83c95b3a9661631f4a82c7d11d03aa266bf230486d8ae27034850b33a4",
     "tests/back-navigation-comprehensive.test.tsx": "6c4be62ee868ba206bc79fe13f375cd8193cea5e5275760f84a846b64084d148",
     "tests/backup-restore-validation.test.ts": "cabcd111b766409294250c938e6759c909aa5690454f9e53640f29775bd5ab4b",
@@ -1258,7 +1259,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T21:13:52.511Z",
+  "lastSealedAt": "2026-12-15T21:31:49.469Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

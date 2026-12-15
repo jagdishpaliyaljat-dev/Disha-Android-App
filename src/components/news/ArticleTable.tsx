@@ -75,12 +75,12 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
 
   return (
     <div
-      className={`article-table-wrapper relative my-6 sm:my-8 overflow-hidden rounded-[14px] border border-[#E2E8F0] dark:border-[#27354F] bg-white dark:bg-[#121722] shadow-xs ${className}`}
+      className={`article-table-wrapper relative my-6 sm:my-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-900 shadow-xs ${className}`}
     >
       {caption && (
-        <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#161E2E] border-b border-[#E2E8F0] dark:border-[#27354F] text-xs font-bold text-[#102F65] dark:text-[#93C5FD] font-hindi flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-slate-50 dark:bg-ink-700 border-b border-slate-200 dark:border-ink-600 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light font-hindi flex items-center justify-between">
           <span>{caption}</span>
-          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-normal">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
             Swipe horizontally on mobile ↔
           </span>
         </div>
@@ -97,7 +97,7 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
             style={{ minWidth: `${minWidthPx}px` }}
           >
             {headers.length > 0 && (
-              <thead className="bg-[#102F65] text-white border-b-2 border-[#C8962E]">
+              <thead className="bg-disha-purple-deep text-white border-b border-disha-purple">
                 <tr>
                   {headers.map((headerText, hi) => {
                     const alignClass = getAlignmentClass(hi);
@@ -115,11 +115,11 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
               </thead>
             )}
 
-            <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#27354F] font-hindi text-[#1E293B] dark:text-[#CBD5E1]">
+            <tbody className="divide-y divide-slate-200 dark:divide-ink-600 font-hindi text-slate-800 dark:text-slate-300">
               {rows.map((row, ri) => (
                 <tr
                   key={ri}
-                  className="hover:bg-[#F1F5F9] dark:hover:bg-[#1B2434] even:bg-[#F8FAFC] dark:even:bg-[#161D2A] transition-colors"
+                  className="hover:bg-slate-100 dark:hover:bg-ink-700 even:bg-slate-50 dark:even:bg-ink-800 transition-colors"
                 >
                   {row.cells.map((cellText, ci) => {
                     const alignClass = getAlignmentClass(ci);
@@ -130,7 +130,7 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
                         key={ci}
                         className={`p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed whitespace-normal break-words ${alignClass} ${
                           isFirstCol
-                            ? "font-semibold text-[#102F65] dark:text-[#93C5FD]"
+                            ? "font-semibold text-disha-purple-deep dark:text-disha-purple-light"
                             : "font-normal"
                         }`}
                       >
@@ -147,13 +147,13 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
         {/* Right-edge subtle fade indicator to communicate more columns */}
         {canScrollRight && (
           <div
-            className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-[#102F65]/20 dark:from-black/50 to-transparent transition-opacity duration-200 z-10"
+            className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-disha-purple-deep/20 dark:from-black/50 to-transparent transition-opacity duration-200 z-10"
             aria-hidden="true"
           />
         )}
       </div>
 
-      <div className="px-3.5 py-1.5 bg-[#F8FAFC] dark:bg-[#161E2E] border-t border-[#E2E8F0] dark:border-[#27354F] flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] tabular-nums">
+      <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-700 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
         <span>{rows.length} {rows.length === 1 ? "Row" : "Rows"}</span>
         <span className="hidden sm:inline font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
       </div>
