@@ -72,9 +72,11 @@ function Segmented<T extends string>({
 export function AIVideoNotesTab({
   onNavigateTab,
   onBack,
+  personalGeminiKey,
 }: {
   onNavigateTab?: (tab: ActiveTab) => void
   onBack?: () => void
+  personalGeminiKey?: string
 }) {
   const [view, setView] = React.useState<View>('home')
   const [records, setRecords] = React.useState<NoteRecord[]>([])
@@ -170,6 +172,7 @@ export function AIVideoNotesTab({
           url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
           options,
           signal: controller.signal,
+          personalKey: personalGeminiKey,
         },
         (done, total) => {
           setChunkProgress(
@@ -363,6 +366,11 @@ export function AIVideoNotesTab({
             <p className="text-center text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
               नोट्स आपके ही फोन में सहेजे जाएंगे · हर छात्र के लिए मुफ़्त · लंबे वीडियो में कुछ मिनट लग सकते हैं
             </p>
+            {personalGeminiKey && (
+              <p className="text-center text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                आपकी अपनी Gemini key लगी है — लंबे वीडियो भी इसी से बनेंगे
+              </p>
+            )}
           </section>
 
           <div className="grid grid-cols-3 gap-2.5">

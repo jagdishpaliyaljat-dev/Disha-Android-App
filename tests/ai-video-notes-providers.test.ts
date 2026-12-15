@@ -64,15 +64,20 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain("timeoutMs: 120_000");
   });
 
-  it("native segment mode walks 12-minute slices via video_metadata (captions are bot-blocked live)", () => {
-    expect(gatewaySrc).toContain('vnMode === "native_chunk"');
-    expect(gatewaySrc).toContain("video_metadata");
-    expect(gatewaySrc).toContain("start_offset");
-    expect(gatewaySrc).toContain("endReached");
-    expect(gatewaySrc).toContain("AbortSignal.timeout(135_000)");
+  it("segment trimming was live-disproven (v1beta+v1alpha reject video_metadata) and removed", () => {
+    expect(gatewaySrc).not.toContain("video_metadata");
+    expect(gatewaySrc).not.toContain("videoMetadata");
+    expect(gatewaySrc).not.toContain("native_chunk");
+  });
+
+  it("student personal key goes browser-direct to Gemini (long-lecture route, NoteTube pattern)", () => {
     const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
-    expect(engineSrc).toContain("mode: 'native_chunk'");
-    expect(engineSrc).toContain("chunkStartSec");
+    expect(engineSrc).toContain("generateDirectWithUserKey");
+    expect(engineSrc).toContain("generativelanguage.googleapis.com/v1beta");
+    expect(engineSrc).toContain("x-goog-api-key");
+    expect(engineSrc).toContain("540_000");
+    expect(engineSrc).toContain("personalKey");
+    expect(engineSrc).not.toContain("native_chunk");
   });
 
   it("client orchestrates plan -> chunks -> merge and maps the 546 timeout", () => {
