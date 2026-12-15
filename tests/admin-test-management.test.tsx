@@ -123,9 +123,21 @@ vi.mock("../src/utils/questionsStorage", () => ({
   loadUserQuestionsStore: () => ({ customQuestions: [], customChapters: [], customTopics: [], cloudCacheQuestions: [] }),
 }));
 
+const importModalProps = vi.hoisted(() => ({ html: null as any, ai: null as any }));
+
 vi.mock("../src/components/AddQuestionsModal", () => ({ AddQuestionsModal: () => null }));
-vi.mock("../src/components/AIImportModal", () => ({ AIImportModal: () => null }));
-vi.mock("../src/components/admin/HTMLImportMCQModal", () => ({ HTMLImportMCQModal: () => null }));
+vi.mock("../src/components/AIImportModal", () => ({
+  AIImportModal: (p: any) => {
+    importModalProps.ai = p;
+    return null;
+  },
+}));
+vi.mock("../src/components/admin/HTMLImportMCQModal", () => ({
+  HTMLImportMCQModal: (p: any) => {
+    importModalProps.html = p;
+    return null;
+  },
+}));
 vi.mock("../src/components/admin/ExcelCsvQuestionImporter", () => ({ ExcelCsvQuestionImporter: () => null }));
 
 function setInputValue(input: HTMLInputElement | HTMLTextAreaElement, value: string) {
@@ -240,6 +252,9 @@ describe("AdminTestManagementSection", () => {
     await renderHub();
     await clickByLabel("Edit RAS Pre Mock 1");
     expect(container.textContent).toContain("Edit Live Test");
+    // Upload options visible inside the test editor question manager.
+    expect(container.textContent).toContain("Excel/CSV");
+    expect(container.textContent).toContain("AI Import");
 
     await clickByText("Single");
     const textArea = container.querySelector('textarea[aria-label="Question text"]') as HTMLTextAreaElement;
@@ -313,6 +328,45 @@ describe("AdminTestManagementSection", () => {
     const selects = Array.from(container.querySelectorAll("select"));
     const preset = selects.some((s) => s.value === "series-1");
     expect(preset, "series select preset").toBe(true);
+  });
+
+  it("coaching test editor opens HTML/AI importers preset to the coaching series", async () => {
+    await renderHub();
+    await clickByText("Coaching Institute");
+    await flush();
+    await flush();
+    await clickByText("New Test");
+    await flush();
+    expect(container.textContent).toContain("Create Live Test");
+
+    await clickByText("HTML");
+    await flush();
+    expect(importModalProps.html, "html modal props").toBeTruthy();
+    expect(importModalProps.html.initialTargetType).toBe("coaching_series");
+    expect(importModalProps.html.initialCoachingId).toBe("coaching-1");
+    expect(importModalProps.html.initialExamId).toBe("exam-1");
+    expect(importModalProps.html.initialSeriesId).toBe("series-1");
+    expect(importModalProps.html.initialCoachingTestId).toBe("current_form");
+
+    await clickByText("AI Import");
+    await flush();
+    expect(importModalProps.ai, "ai modal props").toBeTruthy();
+    expect(importModalProps.ai.initialDestination).toBe("coaching");
+    expect(importModalProps.ai.initialSeriesId).toBe("series-1");
+    expect(importModalProps.ai.initialCoachingTestId).toBe("current_form");
+  });
+
+  it("standalone live test editor opens importers on live destination (not coaching)", async () => {
+    await renderHub();
+    await clickByLabel("Edit RAS Pre Mock 1");
+    await flush();
+    await clickByText("HTML");
+    await flush();
+    expect(importModalProps.html.initialTargetType).toBe("live_test");
+    expect(importModalProps.html.initialSeriesId).toBeUndefined();
+    await clickByText("AI Import");
+    await flush();
+    expect(importModalProps.ai.initialDestination).toBe("live");
   });
 
   it("hides create/edit/delete actions without tests permission (student role)", async () => {

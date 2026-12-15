@@ -350,6 +350,15 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
               chapters={chapters}
               subjects={subjects}
               htmlImportTestId={initial?.id}
+              presetTags={
+                isLive
+                  ? {
+                      coachingId: coachingId || undefined,
+                      examId: examId || undefined,
+                      seriesId: seriesId || undefined,
+                    }
+                  : undefined
+              }
             />
           </div>
         </div>
