@@ -32,7 +32,9 @@
 /terms /terms-of-service 301
 
 # --- Rewrites to static HTML files / API functions (200) ---
-/sitemap.xml /api/sitemap 200
+# No /sitemap.xml rule: sitemap.xml is now a build-time static asset
+# (scripts/generate_sitemap.mjs -> dist/sitemap.xml) because Pages
+# Functions are not registering routes on this project (2026-12-15).
 /manifest.json /manifest.webmanifest 200
 # NOTE: /auth-callback, /checkout, /payment-return, /payment-callback and
 # /delete-account rewrites to .html files must NOT live here. Combined with

@@ -78,6 +78,16 @@ jobs:
           VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
         run: pnpm run build
 
+      # Static sitemap: Pages Functions are not registering routes on
+      # this project (live-verified 2026-12-15), so /sitemap.xml is
+      # generated at build time from the same handler logic and served
+      # as a plain static asset (dist/sitemap.xml).
+      - name: Generate static sitemap.xml
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0' }}
+        run: node scripts/generate_sitemap.mjs
+
       # wrangler-action expects a local wrangler; in this pnpm-workspace repo
       # its auto-install (`pnpm add wrangler@3.90.0`) fails the workspace-root
       # check (run 49119431673). Install at the workspace root on the runner
