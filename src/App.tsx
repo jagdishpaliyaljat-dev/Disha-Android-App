@@ -222,6 +222,7 @@ const AdminTab = safeLazy<typeof import('./components/AdminTab').AdminTab>(() =>
 const PYQVaultTab = safeLazy<typeof import('./components/PYQVaultTab').PYQVaultTab>(() => import('./components/PYQVaultTab'), 'PYQVaultTab');
 const CurrentAffairsTab = safeLazy<typeof import('./components/currentAffairs/CurrentAffairsTab').CurrentAffairsTab>(() => import('./components/currentAffairs/CurrentAffairsTab'), 'CurrentAffairsTab');
 const LiveTestsTab = safeLazy<typeof import('./components/LiveTestsTab').LiveTestsTab>(() => import('./components/LiveTestsTab'), 'LiveTestsTab');
+const AIVideoNotesTab = safeLazy<typeof import('./features/aiVideoNotes/components/AIVideoNotesTab').AIVideoNotesTab>(() => import('./features/aiVideoNotes/components/AIVideoNotesTab'), 'AIVideoNotesTab');
 const WrongTab = safeLazy<typeof import('./components/WrongTab').WrongTab>(() => import('./components/WrongTab'), 'WrongTab');
 const NotificationsPage = safeLazy<typeof import('./components/NotificationsPage').NotificationsPage>(() => import('./components/NotificationsPage'), 'NotificationsPage');
 const AnalyticsTab = safeLazy<typeof import('./components/AnalyticsTab').AnalyticsTab>(() => import('./components/AnalyticsTab'), 'AnalyticsTab');
@@ -4506,6 +4507,13 @@ function AppContent({
             questions={combinedQuestions}
             userProfile={userProfile}
             onStartSession={handleStartSession}
+            onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
+          />
+        )}
+
+        {activeTab === 'ai_notes' && (
+          <AIVideoNotesTab
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}
           />

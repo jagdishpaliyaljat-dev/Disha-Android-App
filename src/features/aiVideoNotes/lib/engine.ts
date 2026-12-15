@@ -1,0 +1,313 @@
+/**
+ * AI Video Notes engine (DISHA integration of NoteTube-AI).
+ *
+ * - Notes/attempts/usage live ONLY on the user's device (IndexedDB via localdb).
+ * - Generation goes through the existing DISHA `ai-gateway` Supabase Edge
+ *   Function (action "video_notes"): the server picks a key from the Admin
+ *   AI key pool, so no API key ever reaches the student app.
+ * - Demo mode produces a small built-in sample so every screen can be tried
+ *   before the gateway action is deployed.
+ */
+
+import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../lib/supabase'
+import { buildNotesPrompt, NOTES_RESPONSE_SCHEMA, NOTES_SYSTEM } from './ai/prompts'
+import { assertNotes, normalizeGeneratedNotes } from './ai/schema'
+import { kvGet, kvSet } from './localdb'
+import { youtubeThumb, uid } from './format'
+import { AppError, type Attempt, type GenerateOptions, type NoteRecord, type NotesData } from './types'
+
+const NOTES_KEY = 'notes'
+const ATTEMPTS_KEY = 'attempts'
+
+export interface VideoMetaLite {
+  videoId: string
+  title: string
+  channel: string
+  thumbnail: string
+}
+
+export async function fetchVideoMeta(videoId: string): Promise<VideoMetaLite> {
+  const fallback: VideoMetaLite = { videoId, title: '', channel: '', thumbnail: youtubeThumb(videoId) }
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`
+    )
+    if (!res.ok) return fallback
+    const data = (await res.json().catch(() => null)) as { title?: string; author_name?: string } | null
+    return {
+      videoId,
+      title: typeof data?.title === 'string' ? data.title : '',
+      channel: typeof data?.author_name === 'string' ? data.author_name : '',
+      thumbnail: youtubeThumb(videoId)
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function extractJson(text: string): string {
+  const cleaned = text.replace(/```(?:json)?/gi, '').trim()
+  const start = cleaned.indexOf('{')
+  const end = cleaned.lastIndexOf('}')
+  if (start >= 0 && end > start) return cleaned.slice(start, end + 1)
+  return cleaned
+}
+
+export interface GenerateInput {
+  videoId: string
+  url: string
+  options: GenerateOptions
+  signal?: AbortSignal
+}
+
+/** One gateway call: server pool key -> Gemini(file_data YouTube URL) -> notes JSON text. */
+export async function generateNotesViaGateway(input: GenerateInput): Promise<NotesData> {
+  const meta = await fetchVideoMeta(input.videoId)
+  const { language, style, mcqCount } = input.options
+  const prompt = buildNotesPrompt({
+    language,
+    style,
+    mcqCount,
+    videoTitle: meta.title,
+    channel: meta.channel,
+    durationSec: 0
+  })
+
+  let authToken = SUPABASE_ANON_KEY
+  try {
+    const { data } = await supabase.auth.getSession()
+    if (data?.session?.access_token) authToken = data.session.access_token
+  } catch {
+    /* guest mode: anon key is enough for the gateway */
+  }
+
+  let res: Response
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/ai-gateway`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${authToken}`
+      },
+      signal: input.signal,
+      body: JSON.stringify({
+        action: 'video_notes',
+        videoUrl: input.url,
+        videoId: input.videoId,
+        prompt,
+        systemPrompt: NOTES_SYSTEM,
+        responseSchema: NOTES_RESPONSE_SCHEMA,
+        maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
+      })
+    })
+  } catch (err) {
+    if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+    throw new AppError('NETWORK', err instanceof Error ? err.message : 'Network request failed')
+  }
+
+  const payload = (await res.json().catch(() => null)) as { text?: string; error?: string; code?: string } | null
+  if (!res.ok || !payload?.text) {
+    const msg = payload?.error || `Notes service error (HTTP ${res.status})`
+    if (res.status === 429) throw new AppError('RATE_LIMITED', msg)
+    if (payload?.code === 'SERVER_AI_NOT_CONFIGURED') throw new AppError('API_KEY_INVALID', msg)
+    throw new AppError('AI_FAILED', msg)
+  }
+
+  let raw: unknown
+  try {
+    raw = JSON.parse(extractJson(payload.text))
+  } catch {
+    throw new AppError('AI_FAILED', 'AI ne sahi notes nahi diye. Dobara try karo.')
+  }
+
+  const notes = normalizeGeneratedNotes(raw, {
+    videoId: input.videoId,
+    title: meta.title || 'YouTube video',
+    channel: meta.channel,
+    thumbnail: meta.thumbnail,
+    durationSec: 0,
+    language,
+    style,
+    mcqCount
+  })
+  assertNotes(notes)
+  return notes
+}
+
+// ---------------------------------------------------------------------------
+// Device-only store (notes/attempts live on the student's phone, never cloud)
+// ---------------------------------------------------------------------------
+
+export async function listNotes(): Promise<NoteRecord[]> {
+  const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
+  return [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+export async function getNote(id: string): Promise<NoteRecord | null> {
+  const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
+  return notes.find((n) => n.id === id) ?? null
+}
+
+export async function findCachedNote(
+  videoId: string,
+  language: NotesData['language'],
+  style: NotesData['style'],
+  mcqCount: GenerateOptions['mcqCount']
+): Promise<NoteRecord | null> {
+  const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
+  return (
+    notes.find(
+      (n) =>
+        n.videoId === videoId &&
+        n.data.language === language &&
+        n.data.style === style &&
+        (mcqCount === 'auto' ? true : n.data.mcqs.length <= Number(mcqCount) + 2)
+    ) ?? null
+  )
+}
+
+export async function saveNote(data: NotesData): Promise<NoteRecord> {
+  const now = new Date().toISOString()
+  const record: NoteRecord = {
+    id: uid('note'),
+    videoId: data.videoId,
+    data,
+    createdAt: now,
+    updatedAt: now,
+    origin: 'local'
+  }
+  const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
+  notes.unshift(record)
+  await kvSet(NOTES_KEY, notes.slice(0, 200))
+  return record
+}
+
+export async function deleteNote(id: string): Promise<void> {
+  const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
+  await kvSet(NOTES_KEY, notes.filter((n) => n.id !== id))
+  const attempts = await kvGet<Attempt[]>(ATTEMPTS_KEY, [])
+  await kvSet(ATTEMPTS_KEY, attempts.filter((a) => a.notesId !== id))
+}
+
+export async function saveAttempt(attempt: Attempt): Promise<void> {
+  const attempts = await kvGet<Attempt[]>(ATTEMPTS_KEY, [])
+  attempts.unshift({ ...attempt, id: attempt.id || uid('att') })
+  await kvSet(ATTEMPTS_KEY, attempts.slice(0, 200))
+}
+
+export async function listAttempts(notesId?: string): Promise<Attempt[]> {
+  const attempts = await kvGet<Attempt[]>(ATTEMPTS_KEY, [])
+  return notesId ? attempts.filter((a) => a.notesId === notesId) : attempts
+}
+
+// ---------------------------------------------------------------------------
+// Demo sample (no gateway/key needed) — keeps every screen tryable.
+// ---------------------------------------------------------------------------
+
+export function buildDemoNotes(language: NotesData['language']): NotesData {
+  const hi = language !== 'en'
+  return {
+    schemaVersion: 1,
+    videoId: 'disha_demo01',
+    title: hi ? 'राजस्थान के प्रमुख लोक नृत्य — REET स्पेशल' : 'Folk Dances of Rajasthan — REET Special',
+    channel: 'Disha Demo Class',
+    thumbnail: '',
+    durationSec: 1800,
+    language,
+    style: 'detailed',
+    overview: hi
+      ? 'इस लेक्चर में राजस्थान के प्रमुख लोक नृत्यों के नाम, क्षेत्र, वेशभूषा और उनसे जुड़े परीक्षा तथ्य समझाए गए हैं। यह विषय REET और CET दोनों में बार-बार पूछा जाता है।'
+      : 'This lecture explains the major folk dances of Rajasthan — their regions, costumes and exam facts. This topic is asked repeatedly in REET and CET.',
+    sections: [
+      {
+        heading: hi ? 'घूमर नृत्य' : 'Ghoomar Dance',
+        startTime: 45,
+        points: hi
+          ? [
+              'घूमर राजस्थान का सबसे प्रसिद्ध लोक नृत्य है और राज्य नृत्य के रूप में भी जाना जाता है।',
+              'यह मुख्यतः महिलाओं द्वारा तीज, गणगौर और नवरात्रि जैसे त्योहारों पर किया जाता है।',
+              'घूमर की नृत्यांगनाएँ रंग-बिरंगी लंबी घेरदार लहंगा-चोली और ओढ़नी पहनती हैं।',
+              'घुमाव के साथ किया जाने वाला यह नृत्य सामूहिक रूप से किया जाता है।'
+            ]
+          : [
+              'Ghoomar is the most famous folk dance of Rajasthan and is also known as the state dance.',
+              'It is mainly performed by women during festivals like Teej, Gangaur and Navratri.',
+              'Dancers wear colourful wide-flared lehangas with odhni.',
+              'It is a group dance performed with graceful spinning movements.'
+            ],
+        definitions: [
+          {
+            term: hi ? 'घूमर' : 'Ghoomar',
+            meaning: hi ? 'महिलाओं का घेरदार नृत्य, जिसमें नर्तकियाँ गोल घूमती हुई नाचती हैं।' : 'A swirling group dance performed by women in wide-flared dresses.'
+          }
+        ],
+        yaadRakho: [hi ? 'घूमर = राज्य नृत्य, त्योहार = तीज-गणगौर' : 'Ghoomar = State dance, festivals = Teej-Gangaur'],
+        examTip: hi
+          ? 'REET में घूमर का राज्य नृत्य होना सीधे पूछा गया है — इसे ज़रूर याद रखो।'
+          : 'REET has directly asked that Ghoomar is the state dance — remember this.'
+      },
+      {
+        heading: hi ? 'कालबेलिया नृत्य' : 'Kalbeliya Dance',
+        startTime: 420,
+        points: hi
+          ? [
+              'कालबेलिया नृत्य सपेरों के समुदाय द्वारा किया जाता है और सफेद-काले वस्त्रों के लिए प्रसिद्ध है।',
+              'इस नृत्य को वर्ष 2010 में UNESCO की अमूर्त सांस्कृतिक विरासत सूची में शामिल किया गया।',
+              'लोक गायिका गुलाबो सपेरा को कालबेलिया नृत्य को विश्व स्तर पर पहचान दिलाने का श्रेय दिया जाता है।'
+            ]
+          : [
+              'Kalbeliya is performed by the snake-charmer community and is famous for black-and-white costumes.',
+              'It was inscribed in UNESCO\'s Representative List of Intangible Cultural Heritage in 2010.',
+              'Folk singer Gulabo Sapera is credited with taking Kalbeliya to the world stage.'
+            ],
+        yaadRakho: [hi ? 'कालबेलिया = 2010 में UNESCO सूची में शामिल' : 'Kalbeliya = UNESCO list in 2010']
+      }
+    ],
+    summary: hi
+      ? [
+          'घूमर राजस्थान का राज्य नृत्य है और महिलाओं द्वारा तीज-गणगौर पर किया जाता है।',
+          'कालबेलिया नृत्य सपेरा समुदाय का है और 2010 में UNESCO सूची में शामिल हुआ।',
+          'गुलाबो सपेरा ने कालबेलिया को विश्व पहचान दिलाई।'
+        ]
+      : [
+          'Ghoomar is the state dance of Rajasthan, performed by women on Teej-Gangaur.',
+          'Kalbeliya belongs to the snake-charmer community and joined the UNESCO list in 2010.',
+          'Gulabo Sapera took Kalbeliya to the world stage.'
+        ],
+    mcqs: [
+      {
+        question: hi ? 'राजस्थान का राज्य नृत्य कौन सा है?' : 'Which is the state dance of Rajasthan?',
+        options: hi ? ['घूमर', 'कालबेलिया', 'चांग', 'तेरहताली'] : ['Ghoomar', 'Kalbeliya', 'Chang', 'Terah Taali'],
+        correctIndex: 0,
+        explanation: hi
+          ? 'घूमर को राजस्थान का राज्य नृत्य माना जाता है। यह मुख्यतः महिलाओं द्वारा त्योहारों पर किया जाता है।'
+          : 'Ghoomar is regarded as the state dance of Rajasthan. It is mainly performed by women during festivals.',
+        timestamp: 45,
+        difficulty: 'easy'
+      },
+      {
+        question: hi ? 'कालबेलिया नृत्य किस वर्ष UNESCO की अमूर्त विरासत सूची में शामिल हुआ?' : 'In which year was Kalbeliya added to the UNESCO heritage list?',
+        options: ['2008', '2010', '2012', '2014'],
+        correctIndex: 1,
+        explanation: hi
+          ? 'कालबेलिया नृत्य वर्ष 2010 में UNESCO की प्रतिनिधि सूची में शामिल किया गया था।'
+          : 'Kalbeliya dance was inscribed on the UNESCO Representative List in 2010.',
+        timestamp: 420,
+        difficulty: 'medium'
+      },
+      {
+        question: hi ? 'कालबेलिया नृत्य को विश्व स्तर पर पहचान दिलाने का श्रेय किसे दिया जाता है?' : 'Who is credited with taking Kalbeliya to the world stage?',
+        options: hi ? ['गुलाबो सपेरा', 'मांगी बाई', 'गवरी देवी', 'बन्नो बेगम'] : ['Gulabo Sapera', 'Mangi Bai', 'Gavri Devi', 'Banno Begum'],
+        correctIndex: 0,
+        explanation: hi
+          ? 'लोक गायिका गुलाबो सपेरा ने कालबेलिया नृत्य और संगीत को अंतरराष्ट्रीय पहचान दिलाई।'
+          : 'Folk singer Gulabo Sapera brought Kalbeliya dance and music international recognition.',
+        timestamp: 540,
+        difficulty: 'medium'
+      }
+    ],
+    transcriptSource: 'mock',
+    createdAt: new Date().toISOString()
+  }
+}

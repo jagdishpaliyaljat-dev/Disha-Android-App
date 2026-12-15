@@ -34,6 +34,7 @@ export const KNOWN_TABS: readonly ActiveTab[] = [
   "disclaimer",
   "checkout",
   "payment_return",
+  "ai_notes",
   "not_found",
 ] as const;
 
@@ -205,6 +206,17 @@ export function resolvePathToNavigationState(
   ) {
     tab = "payment_return";
   }
+  // 13c. AI Video Notes (private tool; YouTube link -> notes/MCQ/PDF)
+  else if (
+    cleanPath === "/ai-notes" ||
+    cleanPath === "/ai_notes" ||
+    cleanPath === "/video-notes" ||
+    isSubPathOf("/ai-notes") ||
+    isSubPathOf("/ai_notes") ||
+    isSubPathOf("/video-notes")
+  ) {
+    tab = "ai_notes";
+  }
   // 14. Unknown Path -> 404
   else {
     tab = "not_found";
@@ -305,6 +317,7 @@ export function buildCanonicalPath(
     test_series: "test-series",
     payment_return: "payment-return",
     admin_news: "admin/news",
+    ai_notes: "ai-notes",
   };
   const canonicalName = TAB_TO_CLEAN_SLUG[tab] || tab;
   const params = new URLSearchParams();
