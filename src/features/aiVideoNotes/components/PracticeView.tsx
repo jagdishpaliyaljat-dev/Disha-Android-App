@@ -94,25 +94,39 @@ export function PracticeView({
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-slate-900 dark:text-white">MCQ अभ्यास</p>
+          <p className="font-hindi text-sm font-bold text-slate-900 dark:text-white">MCQ अभ्यास</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             प्रश्न {pos + 1} / {mcqs.length} · {formatDuration(Math.round((Date.now() - startedAt.current) / 1000), 'hi')}
           </p>
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700">
-        <div
-          className="h-full w-full origin-left rounded-full bg-disha-purple transition-ui"
-          style={{ transform: `scaleX(${(pos + (selected !== null ? 1 : 0)) / mcqs.length})` }}
-        />
+      <div className="flex gap-1.5" aria-hidden>
+        {mcqs.map((_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full transition-ui ${
+              i < pos || (i === pos && selected !== null)
+                ? 'bg-gradient-to-r from-disha-purple to-disha-purple-deep'
+                : i === pos
+                  ? 'bg-disha-purple/50 dark:bg-disha-purple-light/50'
+                  : 'bg-slate-200 dark:bg-ink-700'
+            }`}
+          />
+        ))}
       </div>
 
-      <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
+      <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[15px] font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
+          <p className="font-hindi text-[15px] font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
           {mcq.difficulty && (
-            <span className="shrink-0 rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-300">
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              mcq.difficulty === 'easy'
+                ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                : mcq.difficulty === 'hard'
+                  ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                  : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+            }`}>
               {mcq.difficulty === 'easy' ? 'आसान' : mcq.difficulty === 'hard' ? 'कठिन' : 'मध्यम'}
             </span>
           )}
@@ -134,8 +148,14 @@ export function PracticeView({
                 onClick={() => choose(i)}
                 className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left text-sm font-medium transition-ui ${cls}`}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-ink-700 text-xs font-bold text-slate-600 dark:text-slate-300">
-                  {selected !== null && isCorrect ? <Check className="h-4 w-4 text-emerald-600" /> : selected !== null && isPicked && !isCorrect ? <X className="h-4 w-4 text-rose-600" /> : letters[i]}
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-xs font-black transition-ui ${
+                  selected !== null && isCorrect
+                    ? 'bg-emerald-500 text-white'
+                    : selected !== null && isPicked && !isCorrect
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light'
+                }`}>
+                  {selected !== null && isCorrect ? <Check className="h-4 w-4" /> : selected !== null && isPicked && !isCorrect ? <X className="h-4 w-4" /> : letters[i]}
                 </span>
                 <span className="min-w-0">{option}</span>
               </button>
@@ -167,7 +187,7 @@ export function PracticeView({
         type="button"
         disabled={selected === null}
         onClick={next}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-disha-purple text-sm font-bold text-white disabled:opacity-40 active:scale-[0.99]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep font-hindi text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui disabled:opacity-40 active:scale-[0.99]"
       >
         {isLast ? (
           <>

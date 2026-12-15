@@ -29,12 +29,17 @@ const VISUAL_LABEL: Record<string, string> = {
   points: 'मुख्य बिंदु',
 }
 
-function SectionCard({ section, videoId }: { section: Section; videoId: string }) {
+function SectionCard({ section, videoId, index }: { section: Section; videoId: string; index: number }) {
   const visual = section.visual && section.visual.steps.length > 1 ? section.visual : null
   return (
-    <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
+    <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="min-w-0 text-base font-bold text-slate-900 dark:text-white">{section.heading}</h3>
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span aria-hidden className="pt-0.5 text-[22px] font-black leading-none text-disha-purple/20 dark:text-disha-purple-light/25">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <h3 className="min-w-0 pt-0.5 font-hindi text-base font-bold leading-snug text-slate-900 dark:text-white">{section.heading}</h3>
+        </div>
         <TimestampPill videoId={videoId} sec={section.startTime} />
       </div>
 
@@ -193,8 +198,12 @@ export function NotesView({
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-bold text-slate-900 dark:text-white">{data.title}</h2>
-          {data.channel && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{data.channel}</p>}
+          <h2 className="line-clamp-2 font-hindi text-base font-bold leading-snug text-slate-900 dark:text-white">{data.title}</h2>
+          {(data.channel || data.durationSec) && (
+            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+              {[data.channel, data.durationSec ? `${Math.floor(data.durationSec / 60)} मिनट` : ''].filter(Boolean).join(' · ')}
+            </p>
+          )}
         </div>
       </div>
 
@@ -202,33 +211,35 @@ export function NotesView({
         <button
           type="button"
           onClick={onPractice}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-disha-purple px-3 text-sm font-bold text-white active:scale-[0.98]"
+          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep px-3 font-hindi text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.98]"
         >
           <Play className="h-4.5 w-4.5" /> MCQ अभ्यास करो
         </button>
         <button
           type="button"
           onClick={onPrint}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-[0.98]"
+          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3 font-hindi text-sm font-bold text-slate-800 dark:text-slate-100 shadow-card transition-ui active:scale-[0.98]"
         >
           <FileDown className="h-4.5 w-4.5" /> PDF / प्रिंट
         </button>
       </div>
 
-      <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
-        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{data.overview}</p>
-      </section>
+      <p className="border-l-4 border-disha-purple pl-4 font-hindi text-[15px] leading-[1.75] text-slate-700 dark:text-slate-200">
+        {data.overview}
+      </p>
 
       {data.summary.length > 0 && (
-        <section className="rounded-[20px] border-2 border-dashed border-disha-purple/40 bg-disha-purple/5 dark:bg-disha-purple-light/5 p-4 sm:p-5">
-          <h3 className="flex items-center gap-1.5 text-sm font-bold text-disha-purple dark:text-disha-purple-light">
+        <section className="rounded-[24px] border border-disha-purple/25 bg-gradient-to-br from-disha-purple/10 via-disha-purple/5 to-transparent dark:from-disha-purple-light/10 dark:via-disha-purple-light/5 p-4 sm:p-5">
+          <h3 className="flex items-center gap-1.5 font-hindi text-sm font-bold text-disha-purple dark:text-disha-purple-light">
             <Sparkles className="h-4 w-4" /> त्वरित दोहराव (Quick Revision)
           </h3>
-          <ol className="mt-2.5 space-y-1.5">
+          <ol className="mt-3 space-y-2.5">
             {data.summary.map((line, i) => (
-              <li key={i} className="flex gap-2 text-sm leading-relaxed text-slate-800 dark:text-slate-100">
-                <span className="font-bold text-disha-purple dark:text-disha-purple-light">{i + 1}.</span>
-                <span>{line}</span>
+              <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-100">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-disha-purple to-disha-purple-deep text-[11px] font-black text-white">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{line}</span>
               </li>
             ))}
           </ol>
@@ -236,7 +247,7 @@ export function NotesView({
       )}
 
       {data.sections.map((section, i) => (
-        <SectionCard key={i} section={section} videoId={data.videoId} />
+        <SectionCard key={i} section={section} videoId={data.videoId} index={i} />
       ))}
 
       <p className="px-1 text-center text-[11px] text-slate-400 dark:text-slate-500">
@@ -251,8 +262,12 @@ export function NotesPrintSheet({ record }: { record: NoteRecord }) {
   const letters = ['A', 'B', 'C', 'D']
   return (
     <div className="ai-notes-print-sheet mx-auto w-full max-w-[820px] bg-white p-6 text-slate-900 sm:p-10">
-      <p className="text-xs font-bold tracking-wide text-disha-purple">DISHA PYQ · AI VIDEO NOTES</p>
-      <h1 className="mt-1 text-2xl font-bold leading-snug">{data.title}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-black tracking-[0.18em] text-disha-purple">DISHA PYQ · AI VIDEO NOTES</p>
+        <p className="text-[11px] font-semibold text-slate-400">dishapyq.online</p>
+      </div>
+      <div aria-hidden className="mt-2 h-[3px] rounded-full bg-gradient-to-r from-disha-purple via-disha-purple-deep to-disha-purple-light" />
+      <h1 className="mt-4 font-hindi text-2xl font-black leading-snug">{data.title}</h1>
       {data.channel && <p className="mt-1 text-sm text-slate-500">{data.channel}</p>}
       <p className="mt-4 text-sm leading-relaxed">{data.overview}</p>
 
