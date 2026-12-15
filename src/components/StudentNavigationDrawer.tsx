@@ -10,6 +10,7 @@ import {
   Scan,
   Newspaper,
   Info,
+  Youtube,
   HelpCircle,
   ShieldCheck,
   Flame,
@@ -141,6 +142,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
       label: "Tools & Info",
       items: [
         { label: "Paper Scanner / OMR", icon: Scan, action: onOpenExamAnalyzer },
+        { label: "Video Notes AI (FREE)", icon: Youtube, tab: "ai_notes" },
         { label: "Exam News & Guides", icon: Newspaper, tab: "news" },
         { label: "About Disha PYQ", icon: Info, tab: "about" },
         { label: "Help & Support", icon: HelpCircle, tab: "contact" },

@@ -10,7 +10,8 @@ export type FeatureKey =
   | "news_articles"
   | "omr_scanner"
   | "pdf_export"
-  | "guest_mode";
+  | "guest_mode"
+  | "ai_video_notes";
 
 export type FeatureCategory = "ai" | "battle" | "exam" | "practice" | "general";
 
@@ -106,6 +107,15 @@ export const DEFAULT_APP_FEATURES: Record<FeatureKey, AppFeatureItem> = {
     category: "general",
     enabled: true,
     iconName: "UserCheck",
+  },
+  ai_video_notes: {
+    key: "ai_video_notes",
+    name: "AI Video Notes",
+    hindiName: "Video Notes AI — YouTube से Notes, MCQ aur PDF",
+    description: "Paste a YouTube lecture link to generate topper-style notes, MCQ practice and a printable PDF. Notes stay on the student device; generation uses the Admin AI key pool via ai-gateway. Default OFF until the gateway video_notes action is deployed and tested.",
+    category: "ai",
+    enabled: false,
+    iconName: "Sparkles",
   },
 };
 

@@ -1646,6 +1646,218 @@ Deno.serve(async (req: Request) => {
     }, 502);
   }
 
+  // ---- AI Video Notes (student/guest; Admin-pool Gemini keys, never exposed) ----
+  // Client sends videoUrl + notes prompt/schema; server calls Gemini with
+  // file_data.file_uri (Gemini watches the YouTube video) using an enabled
+  // Admin-panel Gemini key. Free for students, guarded by a daily cap so one
+  // user cannot burn the whole pool quota.
+  if (action === "video_notes") {
+    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const apiKeyHeader = (req.headers.get("apikey") || "").trim();
+    if (!token && !apiKeyHeader) {
+      return json({ error: "Authentication required for video notes" }, 401);
+    }
+
+    let vnUser: any = null;
+    if (token && token.split(".").length === 3) {
+      try {
+        const { data: vnAuthData, error: vnAuthErr } = await withSoftTimeout(
+          adminClient.auth.getUser(token),
+          3_500,
+          { data: { user: null }, error: new Error("Auth check timed out") } as any
+        );
+        if (!vnAuthErr && vnAuthData?.user && !vnAuthData.user.is_anonymous) vnUser = vnAuthData.user;
+      } catch {}
+    }
+
+    const clientIp = String(
+      req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "guest"
+    ).split(",")[0].trim() || "guest";
+    const vnRateKey = vnUser ? `user:${vnUser.id}` : `guest:${clientIp}`;
+
+    // Burst guard: one (multi-minute) generation per minute per student.
+    if (isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
+      return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
+    }
+
+    const dailyLimitRaw = parseInt(Deno.env.get("VIDEO_NOTES_DAILY_LIMIT") || "", 10);
+    const DAILY_LIMIT = Number.isFinite(dailyLimitRaw) && dailyLimitRaw > 0 ? dailyLimitRaw : 3;
+
+    // Daily cap: telemetry count is authoritative for signed-in students;
+    // isolated in-memory counter covers guests / telemetry hiccups.
+    const vnStore: Map<string, { day: string; count: number }> =
+      ((globalThis as any).__videoNotesDaily ||= new Map<string, { day: string; count: number }>());
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let usedToday = vnStore.get(vnRateKey)?.day === todayKey ? vnStore.get(vnRateKey)!.count : 0;
+    if (vnUser) {
+      try {
+        const dayStart = new Date();
+        dayStart.setUTCHours(0, 0, 0, 0);
+        const { count, error: cntErr } = await adminClient
+          .from("ai_telemetry")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", vnUser.id)
+          .eq("query_type", "video_notes")
+          .eq("status", "success")
+          .gte("created_at", dayStart.toISOString());
+        if (!cntErr && typeof count === "number") usedToday = Math.max(usedToday, count);
+      } catch {}
+    }
+    if (usedToday >= DAILY_LIMIT) {
+      return json({
+        code: "VIDEO_NOTES_DAILY_LIMIT",
+        error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
+      }, 429);
+    }
+
+    const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim().slice(0, 300) : "";
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : "";
+    const responseSchema = body.responseSchema && typeof body.responseSchema === "object" ? body.responseSchema : null;
+    const maxOutputTokens = typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
+      ? Math.min(65_536, Math.max(4_096, Math.round(body.maxOutputTokens)))
+      : 32_768;
+
+    let urlOk = false;
+    try {
+      const u = new URL(videoUrl);
+      const host = u.hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
+      urlOk = ["youtube.com", "youtu.be", "music.youtube.com", "youtube-nocookie.com"].includes(host) && u.protocol === "https:";
+    } catch {}
+    if (!urlOk) return json({ error: "Valid YouTube video link bhejo." }, 400);
+    if (!prompt || prompt.length > 20_000) return json({ error: "Notes prompt missing ya bahut bada hai." }, 400);
+    if (systemPrompt.length > 8_000) return json({ error: "System prompt bahut bada hai." }, 400);
+    if (!responseSchema || JSON.stringify(responseSchema).length > 30_000) {
+      return json({ error: "Notes format (schema) missing hai." }, 400);
+    }
+
+    // Gemini-only pool: only Gemini can watch a YouTube URL via file_data.
+    const { data: keyRows } = await adminClient
+      .from("admin_ai_keys")
+      .select("*")
+      .eq("enabled", true)
+      .eq("provider", "gemini")
+      .order("priority", { ascending: true });
+    const nowMs = Date.now();
+    let pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed");
+    let activePool = pool.filter((k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs);
+    if (activePool.length === 0 && pool.length > 0) {
+      activePool = [...pool].sort((a: any, b: any) => new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime());
+    }
+    const envGemini = (Deno.env.get("GEMINI_API_KEY") || "").trim();
+    if (activePool.length === 0 && envGemini) {
+      activePool.push({ id: "env-gemini-fallback", provider: "gemini", api_key: envGemini, model: "gemini-flash-latest", _ephemeral: true });
+    }
+    if (activePool.length === 0) {
+      return json({ code: "SERVER_AI_NOT_CONFIGURED", error: "Admin AI pool me koi active Gemini key nahi hai." }, 503);
+    }
+
+    const telemetryUserId = vnUser?.id || "anonymous";
+    const telemetryUserName = String(vnUser?.user_metadata?.full_name || vnUser?.user_metadata?.name || vnUser?.email?.split("@")?.[0] || "Student").slice(0, 60);
+    const t0 = Date.now();
+    const vnPromptLabel = `video_notes:${videoUrl}`;
+    let lastErrorMsg = "All Gemini keys are currently unavailable.";
+
+    const markVnSuccess = (candidate: any) => {
+      if (candidate._ephemeral) return;
+      void adminClient.from("admin_ai_keys").update({
+        status: "available", cooldown_until: null, last_error: null,
+        request_count: (candidate.request_count || 0) + 1, updated_at: new Date().toISOString(),
+      }).eq("id", candidate.id).then(() => {}, () => {});
+    };
+    const markVnFailure = (candidate: any, statusCode: number, message: string) => {
+      if (candidate._ephemeral) return;
+      const isAuth = statusCode === 401 || statusCode === 403;
+      const isRate = statusCode === 429;
+      void adminClient.from("admin_ai_keys").update({
+        status: isAuth ? "auth_failed" : isRate ? "rate_limited" : "temporarily_unavailable",
+        cooldown_until: new Date(Date.now() + (isAuth ? 3_600_000 : 120_000)).toISOString(),
+        last_error: String(message || "Video notes request failed").slice(0, 240),
+        updated_at: new Date().toISOString(),
+      }).eq("id", candidate.id).then(() => {}, () => {});
+    };
+
+    for (const candidate of activePool) {
+      const preferred = String(candidate.model || "").trim();
+      const modelAttempts = Array.from(new Set([
+        preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-flash-latest",
+        "gemini-flash-latest",
+        "gemini-3.5-flash-lite",
+      ]));
+      let candidateBlocked = false;
+      for (let mi = 0; mi < modelAttempts.length; mi++) {
+        const mName = modelAttempts[mi];
+        let res: Response;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+            signal: AbortSignal.timeout(240_000),
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ file_data: { file_uri: videoUrl } }, { text: prompt }] }],
+              generationConfig: {
+                temperature: 0.35, topP: 0.95, maxOutputTokens,
+                responseMimeType: "application/json", responseSchema,
+              },
+            }),
+          });
+        } catch (fetchErr: any) {
+          lastErrorMsg = String(fetchErr?.message || "Video notes request timed out");
+          continue;
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          lastErrorMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+          if (res.status === 401 || res.status === 403 || res.status === 429) {
+            markVnFailure(candidate, res.status, lastErrorMsg);
+            break; // next key
+          }
+          if (res.status === 404 || res.status === 503) continue; // next model
+          markVnFailure(candidate, res.status, lastErrorMsg);
+          break;
+        }
+        if (data?.promptFeedback?.blockReason) {
+          lastErrorMsg = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
+          candidateBlocked = true;
+          break;
+        }
+        const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
+        if (!text.trim()) {
+          lastErrorMsg = "Gemini ne khali jawab diya. Dobara try karo.";
+          continue;
+        }
+        const meta = data?.usageMetadata;
+        const usage = normalizeUsage(
+          meta ? {
+            inputTokens: Number(meta.promptTokenCount || 0) || undefined,
+            outputTokens: Number(meta.candidatesTokenCount || 0) || undefined,
+            totalTokens: Number(meta.totalTokenCount || 0) || undefined,
+          } : undefined,
+          vnPromptLabel, systemPrompt, text
+        );
+        markVnSuccess(candidate);
+        vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
+        const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+          userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
+          queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
+          latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+        });
+        return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged }, 200);
+      }
+      if (candidateBlocked) break;
+    }
+
+    await recordServerTelemetry(adminClient, {
+      userId: telemetryUserId, userName: telemetryUserName, provider: "gemini",
+      model: String(activePool[0]?.model || "gemini-flash-latest"), queryType: "video_notes",
+      prompt: vnPromptLabel, responseText: "", usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
+      latencyMs: Date.now() - t0, status: "error", errorMessage: lastErrorMsg, firstTokenMs: null, attempts: 1,
+    });
+    return json({ error: lastErrorMsg }, 502);
+  }
+
   // ---- All remaining actions are strictly ADMIN-ONLY ----
   const authCheck = await isAuthorizedAdmin(adminClient, req);
   if (!authCheck.ok) {

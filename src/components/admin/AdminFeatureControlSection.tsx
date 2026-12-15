@@ -9,6 +9,7 @@ import {
   Scan,
   Download,
   UserCheck,
+  Youtube,
   CheckCircle2,
   XCircle,
   AlertTriangle,
@@ -72,6 +73,7 @@ const FEATURE_ICONS: Record<FeatureKey, any> = {
   omr_scanner: Scan,
   pdf_export: Download,
   guest_mode: UserCheck,
+  ai_video_notes: Youtube,
 };
 
 export const AdminFeatureControlSection: React.FC<AdminFeatureControlSectionProps> = ({

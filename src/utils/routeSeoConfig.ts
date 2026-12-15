@@ -32,6 +32,7 @@ export const PRIVATE_NOINDEX_TABS: ReadonlySet<ActiveTab> = new Set([
   "analytics",
   "notifications",
   "analyzer",
+  "ai_notes",
   "not_found",
 ]);
 
@@ -302,6 +303,11 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
         title: "Exam Paper Analyzer — DishaPYQ",
         path: "/analyzer",
         desc: "Analyze question papers and extract practice MCQs.",
+      },
+      ai_notes: {
+        title: "AI Video Notes — DishaPYQ",
+        path: "/ai-notes",
+        desc: "Turn a YouTube lecture into topper-style notes, MCQ practice and a printable PDF.",
       },
       not_found: {
         title: "404 Page Not Found — DishaPYQ",

@@ -63,6 +63,7 @@ import {
   Crown,
   Sparkles,
   Play,
+  Youtube,
   type LucideIcon,
 } from "lucide-react";
 import { BannerSlides } from "./BannerSlides";
@@ -778,6 +779,23 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 onOpenExamAnalyzer?.();
               }}
+            />
+            )}
+
+            {/* AI Video Notes (YouTube -> topper notes, MCQ practice aur PDF) */}
+            {isEnabled("ai_video_notes") && (
+            <HomeActionCard
+              variant="list"
+              icon={Youtube}
+              iconClassName="border bg-rose-500/10 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+              title="Video Notes AI"
+              titleBadge={
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  FREE
+                </span>
+              }
+              description="YouTube link se topper notes, MCQ aur PDF"
+              onClick={() => onNavigateTab?.("ai_notes")}
             />
             )}
           </div>
