@@ -615,7 +615,7 @@
     "src/components/admin/AdminThemeToggle.tsx": "3d60577b2846b2575a3a6fee0f02e58a6fb9bdfe0e80b4a20a3fb6352db45247",
     "src/components/admin/AdminUserActivitySection.tsx": "b9fc8dceefaf517c9613da6dc7f69141be4c7e0ec9f45dfd2faaf9c75db560da",
     "src/components/admin/AdminUserDetailDrawer.tsx": "e3cc48acdc805df4381ede4a781df38a5c8a2be13eea33d2ede1f5bdaa6dbcdd",
-    "src/components/admin/ApiSettingsModal.tsx": "14f120d11241d06e6809787fe2b85b46366f03bfe0756b2dc042f0211d164a42",
+    "src/components/admin/ApiSettingsModal.tsx": "0c0b486dc488fcec4edb73066762154f8686b45f5816b503c40cf395fd9a777a",
     "src/components/admin/AppConfigMaintenanceSection.tsx": "e28113145718874e5aad612bd4906390b8c6b8dc3e9b16d48c0816c59a57ef15",
     "src/components/admin/ArticleBlockEditorModal.tsx": "b65a2f63e896d57dba8d0e1202e1b81dda52d0d76faa7d9414bc19b2dcb46c3e",
     "src/components/admin/ArticleSEOControlPanel.tsx": "beb0740d24dd102b512966d1f48996bccc1e99d4a2e718be846b566925f367a4",
@@ -958,7 +958,7 @@
     "supabase/functions/admin-crm-config/index.ts": "9617596935f686174548da100247dcd30d2a8f6c897de86c5d95b38795195c22",
     "supabase/functions/admin-manage-orders/index.ts": "a265a60000ea9e8bc496b66b89b62db3e6b1e96eaae8230233cddc3b949daf95",
     "supabase/functions/admob-reporting-sync/index.ts": "53b3673da6d3ed847ac4dd009d44bddedd6dee819c6982460897971f5d624021",
-    "supabase/functions/ai-gateway/index.ts": "ebd94bc4691559d7f9879c07399234dff6b0d2ce2495dfd56b2f71095cc8da06",
+    "supabase/functions/ai-gateway/index.ts": "630704eeace64269b6078fd619b89deeb2130cae30f1ae8163a630425be9196b",
     "supabase/functions/cashfree-activate-premium/index.ts": "c69970529f2852870815faa0b3b729caffc148496d32225560a6636f59950082",
     "supabase/functions/cashfree-reconcile/index.ts": "b053ee6cda60c65f249b60202e5c978e6870d8555b32074b9d88a61f011ae661",
     "supabase/functions/cashfree-subscription/index.ts": "466c840dcc638d61debb789696d4ba86eb47e2535927f70957919d18b6a2c88d",
@@ -1081,6 +1081,7 @@
     "tests/ai-message-renderer.test.tsx": "c66d0c257b3c1a0b9891716e77767fe7a5263722300dafe516a714cc5f780553",
     "tests/ai-proxy-user-quota.test.ts": "331f48a260cfaad39416cd9abd572ba9988ac940414f97d698d179d6311da4e6",
     "tests/ai-text-format-import.test.ts": "21c46e998b47dca2e8bdd6ff162b175f3b58b3b50ea856e823c973e889d6ef01",
+    "tests/ai-video-notes-providers.test.ts": "522bc4d2c8ebef8d70dacb7ad9de5d35d5a49ed1d32430c7cfc709c0b820b285",
     "tests/ai-weakness-prescription.test.ts": "6a4410397bf34ae28def6718488feb23f05a2a97a3155e962ad424d29ed447db",
     "tests/analysis-report-summary-ui.test.tsx": "708b2242ad39617d57c93183d8a3d2a1cd00d620ddeaf34f360581cb0e3b492e",
     "tests/analyzer-partial-warning.test.tsx": "dc51c144e5019e0689c08f4eae171753be6633d5c9bc9e7d4a5962e64c2bbd92",
@@ -1244,7 +1245,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T07:27:39.019Z",
+  "lastSealedAt": "2026-12-15T07:40:28.994Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

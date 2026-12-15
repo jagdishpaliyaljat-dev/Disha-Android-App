@@ -134,7 +134,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
     setTestResult(null);
 
     // Fetch live models via secure ai-gateway admin action when supported
-    if (provider === "gemini" || provider === "groq") {
+    // (all cloud providers; cliproxy is local-only and keeps recommended list)
+    if (provider !== "cliproxy") {
       try {
         const headers = await getAdminHeaders();
         const gatewayUrl = await getAiGatewayUrl();

@@ -297,9 +297,13 @@ export async function callProviderChat(params: {
   temperature?: number;
   jsonMode?: boolean;
   timeoutMs?: number;
+  maxOutputTokens?: number;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, timeoutMs } = params;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, timeoutMs, maxOutputTokens: maxOutOverride } = params;
   const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 30_000);
+  // Video-notes (transcript path) needs a much larger output budget than a
+  // chat reply; chat callers keep the historical 3072/8192 defaults.
+  const jsonMaxOut = maxOutOverride ?? 3072;
 
   if (provider === "gemini") {
     // Flash-Lite first: it is the fastest Gemini alias and historically the
@@ -314,7 +318,7 @@ export async function callProviderChat(params: {
 
     const baseGenerationConfig: Record<string, unknown> = {
       temperature,
-      maxOutputTokens: jsonMode ? 3072 : 8192,
+      maxOutputTokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
     };
 
@@ -423,7 +427,7 @@ export async function callProviderChat(params: {
       signal: AbortSignal.timeout(reqTimeoutMs),
       body: JSON.stringify({
         model: model || "claude-3-5-haiku-20241022",
-        max_tokens: jsonMode ? 3072 : 8192,
+        max_tokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
         temperature,
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
@@ -489,7 +493,7 @@ export async function callProviderChat(params: {
       model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
       messages,
       temperature,
-      max_tokens: jsonMode ? 3072 : 8192,
+      max_tokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });
@@ -914,6 +918,95 @@ export async function callProviderChatStream(params: {
     throw err;
   }
   return { text: fullText, model: resolvedModel, usage };
+}
+
+/**
+ * YouTube timedtext captions -> timestamped transcript lines.
+ * Used by video_notes for non-Gemini providers (OpenAI/Claude/Groq/OpenRouter
+ * cannot watch a YouTube URL directly, so they read the transcript instead).
+ * Returns "" when the video has no usable caption track.
+ */
+function decodeXmlText(text: string): string {
+  return text
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/&#(\d+);/g, (_m, n) => {
+      const code = Number(n);
+      return Number.isFinite(code) ? String.fromCharCode(code) : "";
+    });
+}
+
+function pickCaptionTrack(xml: string): { baseUrl: string; lang: string } | null {
+  const tagRe = /<captionTrack[^>]*>/g;
+  const tracks: { baseUrl: string; lang: string; isAsr: boolean }[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = tagRe.exec(xml)) !== null) {
+    const tag = match[0];
+    const baseUrlRaw = /baseUrl="([^"]*)"/.exec(tag)?.[1] || "";
+    if (!baseUrlRaw) continue;
+    const lang = /languageCode="([^"]*)"/.exec(tag)?.[1] || "";
+    tracks.push({ baseUrl: decodeXmlText(baseUrlRaw), lang, isAsr: /kind="asr"/.test(tag) });
+  }
+  if (!tracks.length) return null;
+  const rank = (t: { lang: string; isAsr: boolean }): number => {
+    const code = t.lang.toLowerCase();
+    const base = code.startsWith("hi") ? 0 : code.startsWith("en") ? 2 : 4;
+    return base + (t.isAsr ? 1 : 0);
+  };
+  tracks.sort((a, b) => rank(a) - rank(b));
+  return tracks[0];
+}
+
+function captionClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function json3ToTranscript(data: any): string {
+  const events = Array.isArray(data?.events) ? data.events : [];
+  const lines: string[] = [];
+  let prevText = "";
+  for (const ev of events) {
+    const segs = Array.isArray(ev?.segs) ? ev.segs : [];
+    const text = segs.map((s: any) => (typeof s?.utf8 === "string" ? s.utf8 : "")).join(" ").replace(/\s+/g, " ").trim();
+    if (!text || text === prevText) continue;
+    prevText = text;
+    const startSec = Number(ev?.tStartMs || 0) / 1000;
+    lines.push(`[${captionClock(startSec)}] ${text}`);
+  }
+  return lines.join("\n");
+}
+
+async function fetchVideoTranscript(videoId: string): Promise<string> {
+  try {
+    const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
+      headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!listRes.ok) return "";
+    const xml = await listRes.text();
+    const track = pickCaptionTrack(xml);
+    if (!track?.baseUrl) return "";
+    const trackUrl = `${track.baseUrl}${track.baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
+    const trackRes = await fetch(trackUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!trackRes.ok) return "";
+    const json = await trackRes.json().catch(() => null);
+    const transcript = json3ToTranscript(json);
+    if (transcript.length <= 120_000) return transcript;
+    return `${transcript.slice(0, 120_000)}\n[...transcript ka baaki hissa lamba hone ki wajah se cut hai...]`;
+  } catch {
+    return "";
+  }
+}
+
+function videoIdFromAnyUrl(raw: string): string {
+  const vParam = /[?&]v=([A-Za-z0-9_-]{11})/.exec(raw)?.[1];
+  if (vParam) return vParam;
+  return /youtu\.be\/([A-Za-z0-9_-]{11})/.exec(raw)?.[1] || "";
 }
 
 Deno.serve(async (req: Request) => {
@@ -1732,25 +1825,37 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Notes format (schema) missing hai." }, 400);
     }
 
-    // Gemini-only pool: only Gemini can watch a YouTube URL via file_data.
+    // All-provider pool: Gemini keys watch the video natively via file_data;
+    // every other enabled provider (openai/claude/groq/openrouter) works from
+    // the YouTube caption transcript (fallback below). cliproxy is skipped:
+    // it is a local-only proxy and cannot be reached from the cloud gateway.
     const { data: keyRows } = await adminClient
       .from("admin_ai_keys")
       .select("*")
       .eq("enabled", true)
-      .eq("provider", "gemini")
       .order("priority", { ascending: true });
     const nowMs = Date.now();
-    let pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed");
+    let pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed" && k.provider !== "cliproxy");
     let activePool = pool.filter((k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs);
     if (activePool.length === 0 && pool.length > 0) {
       activePool = [...pool].sort((a: any, b: any) => new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime());
     }
+    const geminiPool = activePool.filter((k: any) => k.provider === "gemini");
+    const otherPool = activePool
+      .filter((k: any) => k.provider !== "gemini")
+      .sort((a: any, b: any) =>
+        ((PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9)) ||
+        (Number(a.priority ?? 99) - Number(b.priority ?? 99))
+      );
     const envGemini = (Deno.env.get("GEMINI_API_KEY") || "").trim();
-    if (activePool.length === 0 && envGemini) {
-      activePool.push({ id: "env-gemini-fallback", provider: "gemini", api_key: envGemini, model: "gemini-flash-latest", _ephemeral: true });
+    if (geminiPool.length === 0 && envGemini) {
+      geminiPool.push({ id: "env-gemini-fallback", provider: "gemini", api_key: envGemini, model: "gemini-flash-latest", _ephemeral: true });
     }
-    if (activePool.length === 0) {
-      return json({ code: "SERVER_AI_NOT_CONFIGURED", error: "Admin AI pool me koi active Gemini key nahi hai." }, 503);
+    if (geminiPool.length === 0 && otherPool.length === 0) {
+      return json({
+        code: "SERVER_AI_NOT_CONFIGURED",
+        error: "Admin AI pool me koi active key nahi hai. Admin panel -> AI API Management me pehle ek Gemini/OpenAI/Claude/Groq/OpenRouter key ON karo.",
+      }, 503);
     }
 
     const telemetryUserId = vnUser?.id || "anonymous";
@@ -1778,7 +1883,7 @@ Deno.serve(async (req: Request) => {
       }).eq("id", candidate.id).then(() => {}, () => {});
     };
 
-    for (const candidate of activePool) {
+    for (const candidate of geminiPool) {
       const preferred = String(candidate.model || "").trim();
       const modelAttempts = Array.from(new Set([
         preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-flash-latest",
@@ -1789,20 +1894,38 @@ Deno.serve(async (req: Request) => {
       for (let mi = 0; mi < modelAttempts.length; mi++) {
         const mName = modelAttempts[mi];
         let res: Response;
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
+        const geminiBody = JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ file_data: { file_uri: videoUrl } }, { text: prompt }] }],
+          generationConfig: {
+            temperature: 0.35, topP: 0.95, maxOutputTokens,
+            responseMimeType: "application/json", responseSchema,
+          },
+        });
         try {
-          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
+          res = await fetch(geminiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
             signal: AbortSignal.timeout(240_000),
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ file_data: { file_uri: videoUrl } }, { text: prompt }] }],
-              generationConfig: {
-                temperature: 0.35, topP: 0.95, maxOutputTokens,
-                responseMimeType: "application/json", responseSchema,
-              },
-            }),
+            body: geminiBody,
           });
+          // Newer "AQ." auth keys and OAuth tokens are rejected in the
+          // x-goog-api-key header but accepted as a Bearer token — retry once
+          // with that scheme before giving up on this key (NoteTube pattern).
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            const peek = await res.clone().json().catch(() => null) as any;
+            const peekMsg = String(peek?.error?.message || "");
+            const keyRejected = res.status !== 400 || /api key not valid|api_key_invalid|api key expired/i.test(peekMsg);
+            if (keyRejected) {
+              res = await fetch(geminiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${candidate.api_key}` },
+                signal: AbortSignal.timeout(240_000),
+                body: geminiBody,
+              });
+            }
+          }
         } catch (fetchErr: any) {
           lastErrorMsg = String(fetchErr?.message || "Video notes request timed out");
           continue;
@@ -1849,9 +1972,54 @@ Deno.serve(async (req: Request) => {
       if (candidateBlocked) break;
     }
 
+    // ---- Fallback: non-Gemini Admin keys read the caption transcript ----
+    // Reached when the pool has no Gemini key, or every Gemini key failed.
+    // OpenAI/Claude/Groq/OpenRouter cannot watch YouTube directly, so they
+    // receive the timestamped transcript in the prompt instead.
+    if (otherPool.length > 0) {
+      const vnVideoId = /^[A-Za-z0-9_-]{11}$/.test(String(body.videoId || ""))
+        ? String(body.videoId)
+        : videoIdFromAnyUrl(videoUrl);
+      const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
+      if (transcript) {
+        const transcriptPrompt = `${prompt}\n\nVIDEO TRANSCRIPT (har line ke shuru me [m:ss] timestamp hai — sections aur MCQ timestamps ke liye vahi istemal karo):\n${transcript}`;
+        for (const candidate of otherPool) {
+          try {
+            const result = await callProviderChat({
+              provider: candidate.provider,
+              apiKey: candidate.api_key,
+              model: candidate.model || "",
+              prompt: transcriptPrompt,
+              systemPrompt,
+              temperature: 0.35,
+              jsonMode: true,
+              timeoutMs: 150_000,
+              maxOutputTokens: Math.min(maxOutputTokens, 16384),
+            });
+            if (!result.text?.trim()) continue;
+            const usage = normalizeUsage(result.usage, transcriptPrompt, systemPrompt, result.text);
+            markVnSuccess(candidate);
+            vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
+            const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+              userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
+              queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
+              latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+            });
+            return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
+          } catch (err: any) {
+            lastErrorMsg = String(err?.message || lastErrorMsg);
+            markVnFailure(candidate, Number(err?.status || 500), lastErrorMsg);
+            continue;
+          }
+        }
+      } else {
+        lastErrorMsg = "Is video ke captions nahi mile aur Gemini pool se notes nahi ban paye. Admin panel me Gemini key ON karke dobara try karo, ya captions wala dusra video bhejo.";
+      }
+    }
+
     await recordServerTelemetry(adminClient, {
       userId: telemetryUserId, userName: telemetryUserName, provider: "gemini",
-      model: String(activePool[0]?.model || "gemini-flash-latest"), queryType: "video_notes",
+      model: String((geminiPool[0] || otherPool[0])?.model || "gemini-flash-latest"), queryType: "video_notes",
       prompt: vnPromptLabel, responseText: "", usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
       latencyMs: Date.now() - t0, status: "error", errorMessage: lastErrorMsg, firstTokenMs: null, attempts: 1,
     });
@@ -1915,6 +2083,27 @@ Deno.serve(async (req: Request) => {
     const finalKey = !isMaskedInput ? rawKey : existing?.api_key;
     if (!finalKey) {
       return json({ error: "API key is required" }, 400);
+    }
+
+    // Double verification: prove key+model works live BEFORE saving, so a
+    // dead/wrong key can never enter the pool and fail students later.
+    // cliproxy is the single exception — it is a local-only proxy that the
+    // cloud gateway cannot reach, so it is saved without a live check.
+    if (provider !== "cliproxy") {
+      try {
+        await callProviderChat({
+          provider,
+          apiKey: finalKey,
+          model,
+          prompt: "Reply with OK in one word.",
+          temperature: 0,
+          timeoutMs: 10_000,
+        });
+      } catch (verifyErr: any) {
+        return json({
+          error: `Key verify nahi hui (${provider}/${model}): ${String(verifyErr?.message || "request failed").slice(0, 180)} — key ya model check karke dobara save karo.`,
+        }, 400);
+      }
     }
 
     const { error } = await adminClient
@@ -2120,6 +2309,56 @@ Deno.serve(async (req: Request) => {
                 };
               })
               .filter((m: any) => m.id)
+          : [];
+        return json({ models }, 200);
+      }
+
+      if (provider === "openai") {
+        const res = await fetch("https://api.openai.com/v1/models", {
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => null);
+        const models = Array.isArray(data?.data)
+          ? data.data
+              .filter((m: any) => m?.id && !/(embedding|whisper|tts|dall-e|moderation)/i.test(String(m.id)))
+              .map((m: any) => ({ id: m.id, name: m.id, displayName: m.id, provider: "openai", description: "" }))
+          : [];
+        return json({ models }, 200);
+      }
+
+      if (provider === "claude") {
+        const res = await fetch("https://api.anthropic.com/v1/models", {
+          headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => null);
+        const models = Array.isArray(data?.data)
+          ? data.data.map((m: any) => ({
+              id: m.id,
+              name: m.display_name || m.id,
+              displayName: m.display_name || m.id,
+              provider: "claude",
+              description: "",
+            })).filter((m: any) => m.id)
+          : [];
+        return json({ models }, 200);
+      }
+
+      if (provider === "openrouter") {
+        const res = await fetch("https://openrouter.ai/api/v1/models", {
+          headers: { Authorization: `Bearer ${apiKey}`, "HTTP-Referer": "https://dishapyq.online", "X-Title": "Disha PYQ" },
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => null);
+        const models = Array.isArray(data?.data)
+          ? data.data.map((m: any) => ({
+              id: m.id,
+              name: m.name || m.id,
+              displayName: m.name || m.id,
+              provider: "openrouter",
+              description: Array.isArray(m.context_length) ? "" : (m.context_length ? `${m.context_length} ctx` : ""),
+            })).filter((m: any) => m.id)
           : [];
         return json({ models }, 200);
       }
