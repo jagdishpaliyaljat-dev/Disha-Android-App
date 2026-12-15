@@ -79,6 +79,21 @@ describe("release audit 2026-12-15 fixes", () => {
     expect(read("api/ai-proxy.js")).toContain("8192");
   });
 
+  it("custom test builder preloads the full topic bank", () => {
+    expect(read("src/utils/questionsStorage.ts")).toContain("preloadAllTopicQuestions");
+    expect(read("src/components/HomeTab.tsx")).toContain("preloadAllTopicQuestions");
+    const modal = read("src/components/CreateTestModal.tsx");
+    expect(modal).toContain("expectedTotalQuestions");
+    expect(modal).toContain("Loading full question bank");
+  });
+
+  it("staff directory surfaces load errors instead of silent empty state", () => {
+    expect(read("src/utils/staffManagementService.ts")).toContain("withTimeout");
+    const section = read("src/components/admin/StaffManagementSection.tsx");
+    expect(section).toContain("loadError");
+    expect(section).toContain("Retry");
+  });
+
   it("migration records the is_user_blocked grant and velocity indexes", () => {
     const mig = read(
       "supabase/migrations/20261215_guest_grant_and_velocity_indexes.sql"

@@ -78,6 +78,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
   const [invitations, setInvitations] = React.useState<StaffInvitation[]>(() => getCachedStaffInvitations());
   const [auditLogs, setAuditLogs] = React.useState<StaffAuditLog[]>(() => getCachedStaffAuditLogs());
   const [isLoading, setIsLoading] = React.useState(false);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [actionLoadingId, setActionLoadingId] = React.useState<string | null>(null);
 
   // Filters
@@ -105,6 +106,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
   // Load staff data
   const loadData = React.useCallback(async (notify = false) => {
     setIsLoading(true);
+    setLoadError(null);
     try {
       const res = await fetchStaffMembers();
       setStaffList(res.staff);
@@ -116,6 +118,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       }
     } catch (err: any) {
       console.warn("Staff data load error:", err);
+      setLoadError(err?.message || "Failed to load staff records.");
       if (notify) {
         showToast(err?.message || "Failed to refresh staff records.", "error");
       }
@@ -315,6 +318,20 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
           )}
         </div>
       </div>
+
+      {loadError && staffList.length === 0 && (
+        <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50">
+          <span className="text-xs font-bold text-rose-700 dark:text-rose-300">{loadError}</span>
+          <button
+            type="button"
+            onClick={() => loadData(true)}
+            disabled={isLoading}
+            className="shrink-0 px-3 py-2 rounded-xl bg-disha-purple text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* KPI Statistic Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

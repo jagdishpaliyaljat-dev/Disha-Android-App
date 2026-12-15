@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
 import { 
   StaffMember, 
   StaffInvitation, 
@@ -183,10 +184,25 @@ export async function fetchStaffMembers(): Promise<{
 
   try {
     // 1. Fetch profiles having a staff role or admin role
-    const { data: profilesData, error: profError } = await supabase
-      .from("profiles")
-      .select("id, email, display_name, photo_url, role, staff_role, staff_status, staff_permissions, assigned_subjects, invited_by, invited_at, last_active_at, created_at, updated_at")
-      .or("staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent),role.eq.admin");
+    const profResult: any = await withTimeout(
+      supabase
+        .from("profiles")
+        .select("id, email, display_name, photo_url, role, staff_role, staff_status, staff_permissions, assigned_subjects, invited_by, invited_at, last_active_at, created_at, updated_at")
+        .or("staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent),role.eq.admin"),
+      ADMIN_FETCH_TIMEOUT_MS
+    );
+    if (!profResult) {
+      // Hung network: surface a retryable error instead of silently
+      // showing an empty directory when there is no cache to fall back on.
+      if (cachedStaff.length === 0) {
+        throw new Error("Staff directory timed out. Please check your connection and try again.");
+      }
+      console.warn("fetchStaffMembers timed out; using cached staff list.");
+    }
+    const { data: profilesData, error: profError } = profResult ?? { data: null, error: null };
+    if (profError && cachedStaff.length === 0) {
+      throw new Error(profError.message || "Failed to load staff directory.");
+    }
 
     let liveStaff: StaffMember[] = [];
     if (!profError && profilesData && profilesData.length > 0) {
@@ -230,10 +246,14 @@ export async function fetchStaffMembers(): Promise<{
 
     // 2. Fetch active invitations
     let liveInvites: StaffInvitation[] = cachedInvites;
-    const { data: invitesData, error: invError } = await supabase
-      .from("staff_invitations")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const invitesResult: any = await withTimeout(
+      supabase
+        .from("staff_invitations")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      ADMIN_FETCH_TIMEOUT_MS
+    );
+    const { data: invitesData, error: invError } = invitesResult ?? { data: null, error: null };
 
     if (!invError && invitesData) {
       liveInvites = invitesData.map((row: any) => ({
@@ -254,6 +274,9 @@ export async function fetchStaffMembers(): Promise<{
     return { staff: finalStaff, invitations: liveInvites };
   } catch (err) {
     console.warn("fetchStaffMembers error:", err);
+    // With no cache to fall back on, surface the failure so the UI can
+    // show a retryable error instead of a misleading empty directory.
+    if (cachedStaff.length === 0) throw err;
     return { staff: cachedStaff, invitations: cachedInvites };
   }
 }
