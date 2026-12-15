@@ -169,6 +169,7 @@
     "functions/api/payment-fn.js": "46f4aef7f5a8f29ae6bf670d16c4c55633f62cf57881d596b7d728d66a0bcefb",
     "functions/api/question-seo.js": "452fdb584b7a035bdcdb4c31ad708cf9d961cfe4849da4e4f5455e97af34b4b8",
     "functions/api/sitemap.js": "36ef1519b3ae6258156c390ebd972e03e3d50c928540f9d35595e309f139923d",
+    "functions/probe.js": "aab391d47360c75239b1872226ea4ba8758e525412cab991a2debbf6ee946a2c",
     "functions/sb/[[path]].js": "c2a1ed2fc052233a8a7274ec58902b0d53ab08382c8ff3f8f213158f4aaf31ce",
     "index.html": "d5c7fde69d0cdb86d6cf488f24f87a2d3146e914109693aae39383e3f92f312b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
@@ -1245,7 +1246,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T10:16:08.843Z",
+  "lastSealedAt": "2026-12-15T10:23:49.741Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
