@@ -510,6 +510,11 @@ export interface LiveTest {
   createdAt: string;
   updatedAt?: string;
   participantCount?: number;
+  // Optional coaching-institute tags (set when the test belongs to a
+  // Coaching -> Exam -> Test Series hierarchy; null for standalone tests).
+  coachingId?: string;
+  examId?: string;
+  seriesId?: string;
 }
 
 export interface LiveTestSubmission {

@@ -3,7 +3,7 @@ import {
   BookOpen, LayoutDashboard, Users, Terminal, X, 
   PlusCircle, Database, Settings, ShieldCheck, 
   Upload, Sparkles, Menu, Activity, Cpu, RefreshCw, Newspaper,
-  Trophy, ChevronDown, Trash2, Building2,
+  Trophy, ChevronDown, Trash2,
   FileCode, Archive, LogOut, Timer, FileSpreadsheet, Home, Bot, Swords, ShieldAlert,
   ArchiveRestore, FileCheck, CalendarClock,
   Search, Stethoscope, BarChart3, Layers, Wrench,
@@ -108,6 +108,7 @@ const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub
 const AdminFeatureAccessSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureAccessSection").then(m => ({ default: m.AdminFeatureAccessSection })), "AdminFeatureAccessSection");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
+const AdminTestManagementSection = adminSafeLazy<any>(() => import("./admin/tests/AdminTestManagementSection"), "AdminTestManagementSection");
 
 interface AdminTabProps {
   /** Master theme from App settings (single source of truth). Optional for tests/standalone mounts. */
@@ -1754,94 +1755,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <LiveBattleDashboard />
                   </React.Suspense>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between">
-                          <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                            <Timer className="w-5.5 h-5.5" />
-                          </div>
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
-                            {testsStats.liveActiveCount} Active
-                          </span>
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Live Mock Tests</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Timed full-length exams with state ranking &amp; RPSC negative marking.
-                          </p>
-                        </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
-                          <span className="text-slate-500 dark:text-slate-400">Total Series:</span>
-                          <span className="font-bold text-slate-900 dark:text-white">{testsStats.liveTestsTotal} Tests</span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={props.onShowManageLiveTests}
-                        className="mt-5 w-full py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
-                      >
-                        Manage Live Tests
-                      </button>
-                    </div>
-
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between">
-                          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                            <Archive className="w-5.5 h-5.5" />
-                          </div>
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                            {testsStats.pyqTotal} Papers
-                          </span>
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">PYQ Paper Vault</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Official RPSC RAS, REET, Patwar &amp; Grade papers with answer keys.
-                          </p>
-                        </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
-                          <span className="text-slate-500 dark:text-slate-400">Total MCQs:</span>
-                          <span className="font-bold text-slate-900 dark:text-white">{testsStats.pyqQuestionsTotal} MCQs</span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={props.onShowManagePYQVault}
-                        className="mt-5 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
-                      >
-                        Manage PYQ Vault
-                      </button>
-                    </div>
-
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between">
-                          <div className="w-11 h-11 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
-                            <Building2 className="w-5.5 h-5.5" />
-                          </div>
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                            Multi-Tenant
-                          </span>
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Coaching Hierarchy</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Manage coaching institutes, student batches &amp; private test series.
-                          </p>
-                        </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-ink-600 text-xs flex justify-between">
-                          <span className="text-slate-500 dark:text-slate-400">Status:</span>
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400">Active</span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setShowCoachingHierarchyModal(true)}
-                        className="mt-5 w-full py-2.5 rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer min-h-[40px]"
-                      >
-                        Manage Institutes
-                      </button>
-                    </div>
-                  </div>
+                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Test Management..." />}>
+                    <AdminTestManagementSection
+                      chapters={combinedChaptersList}
+                      subjects={combinedSubjectsList}
+                      userProfile={props.userProfile}
+                    />
+                  </React.Suspense>
                 )}
               </div>
             )}

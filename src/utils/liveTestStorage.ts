@@ -143,6 +143,9 @@ export async function fetchLiveTests(): Promise<LiveTest[]> {
           questions: Array.isArray(row.questions) ? row.questions : [],
           instructions: row.instructions || "",
           participantCount: Number(row.participant_count) || 0,
+          coachingId: row.coaching_id || undefined,
+          examId: row.exam_id || undefined,
+          seriesId: row.series_id || undefined,
           createdAt: row.created_at || new Date().toISOString(),
           updatedAt: row.updated_at || new Date().toISOString(),
         }));
@@ -220,10 +223,23 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
       questions: updatedTest.questions,
       instructions: updatedTest.instructions || "",
       participant_count: Number(updatedTest.participantCount) || 0,
+      coaching_id: updatedTest.coachingId || null,
+      exam_id: updatedTest.examId || null,
+      series_id: updatedTest.seriesId || null,
       updated_at: updatedTest.updatedAt,
     };
     try {
       let { error } = await supabase.from("live_tests").upsert(upsertRow);
+      // Pre-migration databases lack coaching_id/exam_id/series_id columns:
+      // retry without the tags instead of silently losing the whole save.
+      if (error && /coach(ing_id)|exam_id|series_id/i.test(error.message || "")) {
+        const { coaching_id: _c, exam_id: _e, series_id: _s, ...rowWithoutTags } = upsertRow as any;
+        const retryRes = await supabase.from("live_tests").upsert(rowWithoutTags);
+        error = retryRes.error;
+        if (!error) {
+          console.warn("[LiveTestStorage] Saved without coaching tags (run 20261215_coaching_hierarchy_cloud migration).");
+        }
+      }
       const isTransientError = (err: any) =>
         /abort|timed?\s*out|fetch|network|429|502|503|504/i.test(`${err?.code || ""} ${err?.message || ""}`);
       if (error && isTransientError(error)) {
