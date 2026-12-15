@@ -562,8 +562,8 @@ async function fetchStreamWithIdleTimeout(
   options: { connectMs?: number; idleMs?: number; maxTotalMs?: number } = {}
 ): Promise<{ response: Response; touch: () => void; cleanup: () => void }> {
   const connectMs = options.connectMs ?? 8_000;
-  const idleMs = options.idleMs ?? 6_000;
-  const maxTotalMs = options.maxTotalMs ?? 24_000;
+  const idleMs = options.idleMs ?? 15_000;
+  const maxTotalMs = options.maxTotalMs ?? 90_000;
 
   const controller = new AbortController();
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
