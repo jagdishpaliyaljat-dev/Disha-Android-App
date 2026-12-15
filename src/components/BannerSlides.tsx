@@ -39,6 +39,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
 export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateTab }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = useReducedMotion();
   const bannerPaused = isHovered || !!prefersReducedMotion;
 
@@ -91,6 +92,14 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   }
                 }}
                 onClick={() => banner.actionTab && onNavigateTab?.(banner.actionTab)}
+                role={banner.actionTab ? "link" : undefined}
+                tabIndex={banner.actionTab ? 0 : undefined}
+                onKeyDown={(e) => {
+                  if (banner.actionTab && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onNavigateTab?.(banner.actionTab);
+                  }
+                }}
                 initial={{ opacity: 0, scale: 1.01 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.99 }}
@@ -98,9 +107,9 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   duration: 0.3,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className="absolute inset-0 w-full h-full bg-disha-purple cursor-pointer overflow-hidden"
+                className="absolute inset-0 w-full h-full bg-disha-purple cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
               >
-                {banner.imageUrl ? (
+                {banner.imageUrl && !failedImageIds[banner.id] ? (
                   <img
                     src={banner.imageUrl}
                     alt={banner.title ? `${banner.title} — DishaPYQ Exam Banner` : "DishaPYQ Exam Practice Banner"}
@@ -110,16 +119,16 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     loading="eager"
                     decoding="async"
                     fetchPriority={index === 0 ? "high" : "auto"}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    onError={() => {
+                      setFailedImageIds((prev) => ({ ...prev, [banner.id]: true }));
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col justify-center px-4 sm:px-8 pt-3 pb-12 sm:py-5 text-white select-none relative z-10 overflow-hidden">
+                  <div className="w-full h-full flex flex-col justify-center px-4 sm:px-8 pt-2.5 pb-7 sm:py-5 text-white select-none relative z-10 overflow-hidden">
                     {/* Subtle geometric compass arch motif in corner */}
                     <svg
                       viewBox="0 0 120 120"
-                      className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-28 sm:h-28 opacity-10 pointer-events-none"
+                      className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-28 sm:h-28 opacity-15 pointer-events-none"
                       aria-hidden="true"
                     >
                       <path
@@ -132,15 +141,15 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     </svg>
 
                     {banner.badge && (
-                      <span className="inline-flex items-center self-start text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-white/20 text-white border border-white/25 mb-1.5 shadow-xs shrink-0">
+                      <span className="inline-flex items-center self-start text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-base sm:text-xl font-semibold leading-snug max-w-[95%] line-clamp-2">
+                    <h2 className="text-base sm:text-xl font-semibold leading-tight max-w-[95%] line-clamp-2 shrink-0">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
-                      <p className="text-xs sm:text-sm font-medium text-white/90 mt-1 max-w-[95%] leading-snug line-clamp-2">
+                      <p className="text-xs sm:text-sm font-medium text-white/95 mt-1 max-w-[95%] leading-snug line-clamp-2 shrink-0">
                         {banner.subtitle}
                       </p>
                     )}
@@ -151,7 +160,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                           e.stopPropagation();
                           if (banner.actionTab) onNavigateTab?.(banner.actionTab);
                         }}
-                        className="mt-2.5 inline-flex items-center gap-1.5 self-start min-h-[44px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="mt-2 inline-flex items-center gap-1.5 self-start min-h-[44px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {banner.actionLabel}
                       </button>
@@ -166,18 +175,19 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
       </AnimatePresence>
 
       {/* Progress Indicators (expanded 44px touch target around visual pill) */}
-      <div className="absolute bottom-1 sm:bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20">
+      <div className="absolute bottom-0.5 sm:bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20">
         {displayBanners.map((_, i) => (
           <button
             key={i}
             type="button"
             aria-label={`Banner slide ${i + 1}`}
+            aria-current={i === safeCurrentIndex ? "true" : undefined}
             onClick={() => setCurrentIndex(i)}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
           >
             <span
               className={`h-1.5 rounded-full transition-ui duration-300 overflow-hidden relative block ${
- i === safeCurrentIndex ? "w-9 bg-white/35" : "w-2.5 bg-white/55"
+ i === safeCurrentIndex ? (bannerPaused ? "w-9 bg-white" : "w-9 bg-white/35") : "w-2.5 bg-white/55"
  }`}
             >
               {i === safeCurrentIndex && (

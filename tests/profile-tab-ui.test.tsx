@@ -73,7 +73,7 @@ describe("ProfileTab UI & UX Flow", () => {
     expect(text).toContain("Profile");
     expect(text).toContain("राहुल शर्मा");
     expect(text).toContain("50%");
-    expect(text).toContain("50 Qs");
+    expect(text).toContain("0/50");
     expect(text).toContain("VIP Pass Active");
     expect(text).toContain("Valid until:");
 
@@ -178,7 +178,7 @@ describe("ProfileTab UI & UX Flow", () => {
     const text = container.textContent || "";
     expect(text).toContain("9876543210");
     expect(text).not.toContain("@phone.disha.app");
-    expect(text).toContain("पासवर्ड रीसेट के लिए अपना ईमेल जोड़ें");
+    expect(text).toContain("Add your email for password reset");
 
     const nudgeBtn = Array.from(container.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Add Email")

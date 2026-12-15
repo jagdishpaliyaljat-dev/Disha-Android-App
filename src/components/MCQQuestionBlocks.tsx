@@ -27,13 +27,13 @@ export const StatementBlock: React.FC<{ statements: string[] | Statement[] }> = 
           return (
             <div
               key={idx}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-[0.7875rem] sm:p-[0.9rem] rounded-xl sm:rounded-2xl shadow-sm transition-colors flex flex-col gap-2.5"
+              className="bg-slate-100/70 dark:bg-ink-900/70 p-3 sm:p-3.5 rounded-xl flex flex-col gap-2"
             >
               <div className="flex items-center gap-2.5">
-                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-bold text-[11px] sm:text-[11px] shadow-sm">
+                <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-disha-purple-deep text-white font-bold text-xs">
                   {label}
                 </span>
-                <div className="h-[1px] flex-grow bg-slate-100 dark:bg-slate-800/80" />
+                <div className="h-[1px] flex-grow bg-slate-200 dark:bg-ink-600" />
               </div>
               <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 leading-[1.6] sm:leading-relaxed font-bold">
                 <RichText text={body} enablePronunciation={true} />
@@ -191,12 +191,12 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
           return (
             <div
               key={idx}
-              className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-[0.5625rem] sm:p-[0.7875rem] rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3"
+              className="bg-slate-100/70 dark:bg-ink-900/70 p-2.5 sm:p-3 rounded-xl flex items-start gap-2.5 sm:gap-3"
             >
-              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-[11px] sm:text-xs font-bold text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
+              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-xs font-bold text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
                 {displayNumber}.
               </span>
-              <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-850 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
+              <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
                 <RichText text={cleanText || rawText} enablePronunciation={true} />
               </div>
             </div>
@@ -234,7 +234,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
             {rows.map((row, ri) => (
               <tr key={ri} className="group hover:bg-slate-50/60 dark:hover:bg-slate-900/30 transition-colors">
                 {row.cells.map((cell, ci) => (
-                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12.8px] sm:text-[15px] font-bold text-slate-850 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
+                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12.8px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
                     <RichText text={cell} inline />
                   </td>
                 ))}
@@ -288,16 +288,18 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
         )}
 
         {hasError ? (
-          <div className="flex flex-col items-center justify-center p-8 text-slate-400 bg-slate-50 dark:bg-slate-900/50 w-full h-full">
+          <div className="flex flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 w-full h-full">
             <X className="w-8 h-8 mb-2 opacity-20" />
-            <p className="text-[11px] font-bold text-center">Diagram Unavailable</p>
-            <p className="text-[11px] mt-1 opacity-60 text-center">Failed to load visual resource.</p>
+            <p className="text-xs font-bold text-center">Diagram Unavailable</p>
+            <p className="text-xs mt-1 opacity-75 text-center">Failed to load visual resource.</p>
           </div>
         ) : (
           <div className="w-full h-full flex items-center justify-center relative">
             {sanitizedSvg ? (
-              <div 
-                className="w-full h-auto max-h-[380px] flex items-center justify-center p-4 sm:p-6 cursor-zoom-in hover:brightness-95 transition-ui svg-container overflow-visible [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[350px] [&>svg]:w-auto [&>svg]:mx-auto [&>svg]:overflow-visible"
+              <button
+                type="button"
+                aria-label="Zoom question diagram"
+                className="w-full h-auto max-h-[380px] flex items-center justify-center p-4 sm:p-6 cursor-zoom-in hover:brightness-95 transition-ui svg-container overflow-visible [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[350px] [&>svg]:w-auto [&>svg]:mx-auto [&>svg]:overflow-visible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 onClick={() => setIsZoomed(true)}
                 dangerouslySetInnerHTML={{ __html: sanitizedSvg }}
               />
@@ -322,12 +324,14 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             
             {!isLoading && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsZoomed(true);
                 }}
-                className="absolute bottom-3 right-3 p-2 rounded-xl bg-white/90 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm cursor-pointer z-10 hover:scale-110 active:scale-95"
+                className="absolute bottom-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/90 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-ui shadow-xs cursor-pointer z-10 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 title="View Full Size"
+                aria-label="View Full Size"
               >
                 <Maximize2 className="w-4 h-4" />
               </button>
@@ -337,7 +341,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
       </div>
       
       {caption && (
-        <p className="text-center text-[11px] font-bold text-slate-500 italic px-4">
+        <p className="text-center text-xs font-bold text-slate-500 dark:text-slate-400 italic px-4">
           {caption}
         </p>
       )}
@@ -349,8 +353,10 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
           onClick={() => setIsZoomed(false)}
         >
           <div className="relative max-w-5xl max-h-[90vh] w-full flex flex-col items-center">
-            <button 
-              className="absolute -top-12 right-0 p-2 text-white hover:text-slate-300"
+            <button
+              type="button"
+              aria-label="Close diagram zoom"
+              className="absolute -top-12 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-white hover:text-slate-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               onClick={() => setIsZoomed(false)}
             >
               <X className="w-6 h-6" />

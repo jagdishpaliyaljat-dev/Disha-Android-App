@@ -123,7 +123,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   };
 
   const rowClassName =
-    "w-full min-h-[52px] px-3.5 py-3 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "w-full min-h-[52px] px-3.5 py-3 rounded-2xl bg-slate-100/70 dark:bg-ink-900/70 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
     "w-10 h-10 rounded-[10px] bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
   const shellClassName =
@@ -131,9 +131,9 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   const headerClassName =
     "px-4 py-3 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 sticky top-0 bg-white/95 dark:bg-ink-800/95 backdrop-blur-xs z-10";
   const backBtnClassName =
-    "w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-colors cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const countChipClassName =
-    "px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold shrink-0";
+    "px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-xs font-bold shrink-0";
 
   const renderHeader = (opts: {
     onBack: () => void;
@@ -149,11 +149,11 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
         </button>
         <div className="min-w-0">
           {opts.eyebrow && (
-            <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
+            <span className="block text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
               {opts.eyebrow}
             </span>
           )}
-          <h2 className="text-[15px] font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
             {opts.title}
           </h2>
         </div>
@@ -208,19 +208,19 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
               return (
                 <div
                   key={test.id}
-                  className="px-3.5 py-3 rounded-2xl bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center gap-3"
+                  className="px-3.5 py-3 rounded-2xl bg-slate-100/70 dark:bg-ink-900/70 flex items-center gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
-                      <span className="text-slate-400 font-mono text-xs mr-1.5">{index + 1}.</span>
+                      <span className="text-slate-600 dark:text-slate-300 font-mono text-xs mr-1.5">{index + 1}.</span>
                       {test.title}
                     </h3>
-                    <div className="flex items-center gap-2 flex-wrap mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 font-mono tabular-nums">
+                    <div className="flex items-center gap-2 flex-wrap mt-1 text-xs font-medium text-slate-600 dark:text-slate-300 font-mono tabular-nums">
                       <span>
                         {qCount} Q • {duration} Mins • {marks} Marks • Neg {negMark}
                       </span>
                       {sub && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                           {sub.score}/{sub.totalMarks} ({sub.accuracy.toFixed(0)}%)
                         </span>
                       )}
@@ -228,7 +228,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   </div>
                   <button
                     onClick={() => onStartLiveTest(test)}
-                    className="h-11 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="h-11 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <Play size={13} fill="currentColor" />
                     <span>{sub ? "Re-attempt Test" : "Start Test"}</span>
@@ -278,7 +278,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     {series.seriesName}
                   </h3>
                   {series.description && (
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
                       {series.description}
                     </p>
                   )}
@@ -341,7 +341,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   return (
     <div className={shellClassName}>
       <header className="px-4 py-3 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-bold text-slate-900 dark:text-slate-50 leading-tight truncate">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-50 leading-tight truncate">
           Premier Coaching Test Series
         </h2>
         {orderedCoachings.length > 0 && (
@@ -373,7 +373,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   {coaching.name}
                 </h3>
                 {coaching.description && (
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
                     {coaching.description}
                   </p>
                 )}
