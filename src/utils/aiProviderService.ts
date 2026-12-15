@@ -996,6 +996,44 @@ export async function executeAICompletion({
                   let streamErr: string | null = null;
                   let streamErrorMeta: AICompletionMetadata | null = null;
 
+                  const processStreamLine = (line: string) => {
+                    const trimmed = line.trim();
+                    if (!trimmed || !trimmed.startsWith("data:")) return;
+                    const dataStr = trimmed.slice(5).trim();
+                    if (!dataStr || dataStr === "[DONE]") return;
+                    try {
+                      const evt = JSON.parse(dataStr);
+                      if (evt?.type === "delta" && typeof evt.text === "string") {
+                        emittedAny = true;
+                        accumulated += evt.text;
+                        onChunk?.(evt.text, accumulated);
+                      } else if (evt?.type === "done") {
+                        if (!accumulated && typeof evt.text === "string") {
+                          emittedAny = true;
+                          accumulated = evt.text;
+                          onChunk?.(evt.text, evt.text);
+                        }
+                        doneMeta = {
+                          provider: evt.provider,
+                          model: evt.model,
+                          usage: evt.usage,
+                          serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
+                          firstTokenMs: typeof evt.firstTokenMs === "number" ? evt.firstTokenMs : null,
+                          attempts: typeof evt.attempts === "number" ? evt.attempts : null,
+                        };
+                      } else if (evt?.type === "error") {
+                        streamErr = String(evt.error || "AI stream failed");
+                        if (evt.serverTelemetryLogged) {
+                          streamErrorMeta = {
+                            provider: evt.provider,
+                            model: evt.model,
+                            serverTelemetryLogged: true,
+                          };
+                        }
+                      }
+                    } catch {}
+                  };
+
                   try {
                     while (true) {
                       const { value, done } = await reader.read();
@@ -1007,43 +1045,18 @@ export async function executeAICompletion({
                       const lines = buffer.split(/\r?\n/);
                       buffer = lines.pop() ?? "";
                       for (const line of lines) {
-                        const trimmed = line.trim();
-                        if (!trimmed || !trimmed.startsWith("data:")) continue;
-                        const dataStr = trimmed.slice(5).trim();
-                        if (!dataStr || dataStr === "[DONE]") continue;
-                        try {
-                          const evt = JSON.parse(dataStr);
-                          if (evt?.type === "delta" && typeof evt.text === "string") {
-                            emittedAny = true;
-                            accumulated += evt.text;
-                            onChunk?.(evt.text, accumulated);
-                          } else if (evt?.type === "done") {
-                            if (!accumulated && typeof evt.text === "string") {
-                              emittedAny = true;
-                              accumulated = evt.text;
-                              onChunk?.(evt.text, evt.text);
-                            }
-                            doneMeta = {
-                              provider: evt.provider,
-                              model: evt.model,
-                              usage: evt.usage,
-                              serverTelemetryLogged: Boolean(evt.serverTelemetryLogged),
-                              firstTokenMs: typeof evt.firstTokenMs === "number" ? evt.firstTokenMs : null,
-                              attempts: typeof evt.attempts === "number" ? evt.attempts : null,
-                            };
-                          } else if (evt?.type === "error") {
-                            streamErr = String(evt.error || "AI stream failed");
-                            if (evt.serverTelemetryLogged) {
-                              streamErrorMeta = {
-                                provider: evt.provider,
-                                model: evt.model,
-                                serverTelemetryLogged: true,
-                              };
-                            }
-                          }
-                        } catch {}
+                        processStreamLine(line);
                       }
                     }
+                    // Flush any final line that arrived without a trailing
+                    // newline (previously dropped, truncating the reply).
+                    buffer += decoder.decode();
+                    if (buffer.trim()) {
+                      for (const line of buffer.split(/\r?\n/)) {
+                        processStreamLine(line);
+                      }
+                    }
+                    buffer = "";
                   } finally {
                     try {
                       reader.releaseLock();

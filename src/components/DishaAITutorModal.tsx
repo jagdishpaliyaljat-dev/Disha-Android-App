@@ -98,6 +98,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const recognitionRef = useRef<any>(null);
   const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeAbortRef = useRef<AbortController | null>(null);
+  const streamErrNoteShownRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -582,6 +583,7 @@ ${stepsMarkdown}
     setIsLoading(true);
 
     const aiMsgId = `ai_${Date.now()}`;
+    streamErrNoteShownRef.current = false;
     let isAppended = false;
     let targetText = "";
     let displayedLen = 0;
@@ -666,6 +668,19 @@ ${stepsMarkdown}
       const canOfferRemedial = isDataQuery && liveSummary.totalWrong > 0 && Boolean(onStartSession);
 
       targetText = response || targetText;
+      // If the reply ends mid-sentence (stream cut / output limit), tell the
+      // student instead of silently leaving a half-finished answer.
+      const trimmedTarget = targetText.trim();
+      if (
+        trimmedTarget.length > 120 &&
+        !/[।.?!"'”’)\]}…]$/.test(trimmedTarget) &&
+        !streamErrNoteShownRef.current
+      ) {
+        streamErrNoteShownRef.current = true;
+        targetText =
+          trimmedTarget +
+          "\n\n—\n*(जवाब लंबा था और बीच में कट गया लग रहा है — \"continue\" लिखकर फिर पूछें, बाकी हिस्सा मिल जाएगा।)*";
+      }
       streamDone = true;
       if (canOfferRemedial) {
         pendingSuggestedAction = {

@@ -1,4 +1,13 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "../utils/timeoutRace";
+
+async function awaitWithTimeout<T>(query: PromiseLike<T>, label: string): Promise<T> {
+  const result = await withTimeout(query, ADMIN_FETCH_TIMEOUT_MS);
+  if (result === null) {
+    throw new Error(`Timed out loading ${label}. Please check your internet and try again.`);
+  }
+  return result;
+}
 import { Question } from "../types";
 
 export interface CAChapter {
@@ -107,7 +116,7 @@ export async function fetchCAChapters(includeUnpublished = false): Promise<CACha
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await q;
+  const { data, error } = await awaitWithTimeout(q, "Current Affairs chapters");
   if (error) throw error;
   return (data || []) as CAChapter[];
 }
@@ -148,7 +157,7 @@ export async function fetchCATopics(chapterId: string, includeUnpublished = fals
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: true });
   if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await q;
+  const { data, error } = await awaitWithTimeout(q, "Current Affairs topics");
   if (error) throw error;
   return (data || []) as CATopic[];
 }
@@ -189,7 +198,7 @@ export async function fetchCASubTopics(topicId: string, includeUnpublished = fal
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: true });
   if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await q;
+  const { data, error } = await awaitWithTimeout(q, "Current Affairs sub-topics");
   if (error) throw error;
   return (data || []) as CASubTopic[];
 }
@@ -225,12 +234,15 @@ export async function deleteCASubTopic(id: string): Promise<void> {
 
 export async function fetchCAMcqs(subtopicId: string): Promise<CAMcq[]> {
   if (!isSupabaseConfigured()) return [];
-  const { data, error } = await supabase
-    .from("current_affairs_mcqs")
-    .select("*")
-    .eq("subtopic_id", subtopicId)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  const { data, error } = await awaitWithTimeout(
+    supabase
+      .from("current_affairs_mcqs")
+      .select("*")
+      .eq("subtopic_id", subtopicId)
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+    "Current Affairs MCQs"
+  );
   if (error) throw error;
   return (data || []) as CAMcq[];
 }

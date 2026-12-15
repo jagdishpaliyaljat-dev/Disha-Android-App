@@ -373,7 +373,9 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                   : "Topic-wise Test"}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                {questions.length} Total MCQs Available
+                {questions.length > 0
+                  ? `${questions.length} Total MCQs Available`
+                  : "Loading question bank…"}
               </p>
             </div>
           </div>
@@ -412,7 +414,9 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                       All Chapters Test
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                      Full coverage ({questions.length} total questions)
+                      {questions.length > 0
+                        ? `Full coverage (${questions.length} total questions)`
+                        : "Loading questions…"}
                     </p>
                   </div>
                 </div>

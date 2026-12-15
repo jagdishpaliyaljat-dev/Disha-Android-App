@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
 import { UserProfile } from "../types";
 import { loadUserProfile, saveUserProfile } from "../utils/userProfileStorage";
 import { syncEntitlementSnapshotFromServer } from "../services/payment/featureAccessService";
@@ -81,7 +81,10 @@ export const SubscriptionProvider: React.FC<{
   userProfile?: UserProfile | null;
   children: React.ReactNode;
 }> = ({ userProfile, children }) => {
-  const profileId = userProfile?.id || (userProfile as any)?.uid || null;
+  const rawProfileId = userProfile?.id || (userProfile as any)?.uid || null;
+  // Guests carry the sentinel id "guest" — never query Supabase with it
+  // (user_id=eq.guest returns 400, the summary RPC 401s as anon).
+  const profileId = isRealUserId(rawProfileId) ? rawProfileId : null;
   const isMounted = useRef(true);
   const skipSelfDispatchRef = useRef(false);
   const expiresAtRef = useRef<string | null>(null);

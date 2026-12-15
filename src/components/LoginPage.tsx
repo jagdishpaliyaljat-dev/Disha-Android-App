@@ -521,7 +521,13 @@ export function LoginPage({
       });
 
       if (error) {
-        setConfigNotice(error.message || "Unable to send password reset link.");
+        const rawMsg = String(error.message || "");
+        const isTimeout = /abort|timed?\s*out/i.test(rawMsg);
+        setConfigNotice(
+          isTimeout
+            ? "Connection timed out. Please check your internet and try again."
+            : rawMsg || "Unable to send password reset link."
+        );
       } else {
         setSuccessNotice("Password reset link sent. Please check your email inbox.");
       }

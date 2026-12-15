@@ -89,19 +89,57 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     });
   };
 
+  const [loadError, setLoadError] = React.useState(false);
+
+  const handleRetryPapers = React.useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(false);
+    try {
+      const fresh = await fetchPYQPapers();
+      const published = fresh.filter((p) => p.isPublished !== false);
+      setPapers(published);
+      if (published.length === 0) setLoadError(true);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   // Load Papers and Attempts with real-time onSnapshot sync
   React.useEffect(() => {
     setIsLoading(true);
+    setLoadError(false);
+    let callbackCount = 0;
+    let settled = false;
 
     const unsubscribe = subscribeToPublishedPYQPapers((data) => {
-      setPapers(data.filter((p) => p.isPublished !== false));
-      setIsLoading(false);
+      callbackCount += 1;
+      const published = data.filter((p) => p.isPublished !== false);
+      setPapers(published);
+      // First callback is the local cache — keep the spinner up until the
+      // cloud fetch settles (second callback) when there is nothing local,
+      // instead of flashing a misleading "No Papers Found" empty state.
+      if (callbackCount > 1 || published.length > 0) {
+        settled = true;
+        setIsLoading(false);
+      }
     });
 
     const localAttempts = loadLocalPYQAttempts();
     setAttempts(localAttempts);
 
+    // If the cloud fetch never settles (hung network), surface a retryable
+    // error instead of spinning forever.
+    const loadTimeout = setTimeout(() => {
+      if (!settled) {
+        setIsLoading(false);
+        setLoadError(true);
+      }
+    }, 10000);
+
     return () => {
+      clearTimeout(loadTimeout);
       unsubscribe();
     };
   }, []);
@@ -416,17 +454,32 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               No Papers Found for this Filter
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs mb-4 max-w-xs">
-              No question papers available for &quot;{selectedExamBoard === "all" ? "All Exams" : selectedExamBoard}&quot;.
+              {loadError && papers.length === 0
+                ? "Papers couldn't be loaded right now (slow connection). Please try again."
+                : <>No question papers available for &quot;{selectedExamBoard === "all" ? "All Exams" : selectedExamBoard}&quot;.</>}
             </p>
-            <button
-              onClick={() => {
-                triggerHaptic("light");
-                setSelectedExamBoard("all");
-              }}
-              className="px-4 py-2 rounded-xl bg-disha-purple dark:bg-disha-purple text-white text-xs font-bold active:scale-95 transition-ui shadow-sm cursor-pointer"
-            >
-              Show All Exams
-            </button>
+            {loadError && papers.length === 0 ? (
+              <button
+                onClick={() => {
+                  triggerHaptic("light");
+                  void handleRetryPapers();
+                }}
+                className="px-4 py-2 rounded-xl bg-disha-purple dark:bg-disha-purple text-white text-xs font-bold active:scale-95 transition-ui shadow-sm cursor-pointer"
+              >
+                Retry Loading Papers
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  triggerHaptic("light");
+                  setSelectedExamBoard("all");
+                  setSelectedYear("all");
+                }}
+                className="px-4 py-2 rounded-xl bg-disha-purple dark:bg-disha-purple text-white text-xs font-bold active:scale-95 transition-ui shadow-sm cursor-pointer"
+              >
+                Show All Exams
+              </button>
+            )}
           </div>
         ) : (
           <motion.div

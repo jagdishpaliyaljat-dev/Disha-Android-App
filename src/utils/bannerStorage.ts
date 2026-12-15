@@ -1,5 +1,6 @@
 import { AppBanner } from "../types";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
 import { compressImageToWebP } from "./imageOptimizer";
 
 const LOCAL_BANNERS_KEY = "disha2020_banners_v2";
@@ -134,11 +135,15 @@ export async function fetchActiveBanners(): Promise<AppBanner[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("banners")
-        .select("*")
-        .eq("is_active", true)
-        .order("display_order", { ascending: true });
+      const result: any = await withTimeout(
+        supabase
+          .from("banners")
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      const { data, error } = result ?? { data: null, error: null };
 
       if (!error && Array.isArray(data)) {
         const cloudBanners = data.map(mapRowToBanner).filter((b) => !deleted.has(b.id));
@@ -163,10 +168,14 @@ export async function fetchAllBanners(): Promise<AppBanner[]> {
 
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
-        .from("banners")
-        .select("*")
-        .order("display_order", { ascending: true });
+      const result: any = await withTimeout(
+        supabase
+          .from("banners")
+          .select("*")
+          .order("display_order", { ascending: true }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      const { data, error } = result ?? { data: null, error: null };
 
       if (!error && Array.isArray(data)) {
         const cloudBanners = data.map(mapRowToBanner).filter((b) => !deleted.has(b.id));

@@ -355,10 +355,17 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 <h1 className="text-[17px] sm:text-xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate tracking-tight">
                   Live Tests &amp; Test Series
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 dark:bg-red-500/15 border border-red-500/30 text-[11px] font-bold text-red-700 dark:text-red-400 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                  LIVE
-                </span>
+                {liveAndUpcoming.some((t) => getLiveTestStartState(t, nowTick) === "open") ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 dark:bg-red-500/15 border border-red-500/30 text-[11px] font-bold text-red-700 dark:text-red-400 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                    LIVE
+                  </span>
+                ) : liveAndUpcoming.length > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/30 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light" />
+                    UPCOMING
+                  </span>
+                ) : null}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-none mt-1 truncate ">
                 Official RPSC &amp; RSMSSB Simulation · All-Rajasthan Merit

@@ -6,6 +6,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from '../../utils/timeoutRace';
 import { buildIlikeOrFilter } from '../../utils/postgrestFilter';
 import { UserProfile } from '../../types';
 import { getStaffRole, isSuperAdminRole } from '../../utils/rbac';
@@ -152,16 +153,32 @@ export async function searchStudentDirectory(
   if (!isTestEnv() && isSupabaseConfigured()) {
     let rpcErrorMsg: string | undefined;
     try {
-      const { data, error } = await supabase.rpc('crm_search_students', {
-        p_search: query.search || '',
-        p_status: query.status || 'all',
-        p_membership: query.membership || 'all',
-        p_exam: query.exam || 'all',
-        p_sort_by: query.sortBy || 'created_at',
-        p_sort_dir: query.sortDir || 'desc',
-        p_page: query.page || 1,
-        p_page_size: query.pageSize || 25,
-      });
+      const rpcResult: any = await withTimeout(
+        supabase.rpc('crm_search_students', {
+          p_search: query.search || '',
+          p_status: query.status || 'all',
+          p_membership: query.membership || 'all',
+          p_exam: query.exam || 'all',
+          p_sort_by: query.sortBy || 'created_at',
+          p_sort_dir: query.sortDir || 'desc',
+          p_page: query.page || 1,
+          p_page_size: query.pageSize || 25,
+        }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      if (!rpcResult) {
+        rpcErrorMsg = 'Student search timed out. Please check your connection and try again.';
+        console.warn('[CRM] crm_search_students RPC timed out');
+        return {
+          students: [],
+          total: 0,
+          page: query.page,
+          pageSize: query.pageSize,
+          piiMasked: !canViewPii,
+          error: rpcErrorMsg,
+        };
+      }
+      const { data, error } = rpcResult;
 
       if (!error && data && Array.isArray((data as any).students)) {
         const rows: StudentDirectoryRow[] = (data as any).students.map((r: any) => ({
@@ -238,7 +255,18 @@ export async function searchStudentDirectory(
         q = q.eq('is_premium', false);
       }
 
-      const { data, count, error } = await q;
+      const fallbackResult: any = await withTimeout(q, ADMIN_FETCH_TIMEOUT_MS);
+      if (!fallbackResult) {
+        return {
+          students: [],
+          total: 0,
+          page: query.page,
+          pageSize: query.pageSize,
+          piiMasked: !canViewPii,
+          error: rpcErrorMsg || 'Student search timed out. Please check your connection and try again.',
+        };
+      }
+      const { data, count, error } = fallbackResult;
       if (error) {
         console.warn('[CRM] profiles fallback error:', error.message);
         return {
