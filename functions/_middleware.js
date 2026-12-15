@@ -57,6 +57,7 @@ const SPA_EXACT = new Set([
   "/analyzer",
   "/paper-scan",
   "/scan",
+  "/ai-notes",
 ]);
 const SPA_PREFIXES = [
   "/news/",
@@ -71,6 +72,7 @@ const SPA_PREFIXES = [
   "/mock-tests/",
   "/live-test/",
   "/admin/",
+  "/ai-notes/",
 ];
 
 // Extensionsless pretty routes -> concrete standalone HTML assets.
