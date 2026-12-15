@@ -104,7 +104,7 @@
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
     "api/question-seo.js": "7775b80085a68ec33b727d5d132ee8beec35f7698e1b4342592f2805194044ba",
     "api/sb.js": "5f8a8b7f9c30e4fcbe87c624173d0566685bf7a76356d5f25ec6967bcbd93581",
-    "api/sitemap.js": "cabcd5255b6403707a2326b4871e28dad6c652b7823914136fdccbf44346561d",
+    "api/sitemap.js": "b4a7a893cdd1c02c945356d6c815ee2f87f958ef762c6d9508806c622faf5a9f",
     "app/applet/.data/ai_api_configs.json": "de8a184539e4619ed013157b944a43abcd4f21bcca1bf76b43b41c6bcc87560b",
     "app/applet/backup_576.ts": "c7bdad1579c28144fbbd5e13967888491aab2cbd545a01a5e914ba23acc723a9",
     "app/applet/check_final_counts.ts": "7deb5cf7548d00feb91b9126533526d13c2f5a79f1daecbed69ea661d6c4029b",
@@ -349,7 +349,7 @@
     "scripts/generate_playstore_feature_graphic.py": "267a97e425756a7ea383174f9bf96c5c979e0e62ab58ca864c404b900843eacf",
     "scripts/generate_playstore_screenshots.py": "273dba4a2757f9830b023e8dc9d85365444caa5397c5c07a9a110ebb9f028cee",
     "scripts/generate_recovery_report.ts": "bb3b1cd492fd2dd421ecf4d62e5191a6361259ef94b92ad8a396314d0369b661",
-    "scripts/generate_sitemap.mjs": "5beb64e9f1a3dae13e6bd214e39816b848917410362f6ee47e0776d6e4c5c047",
+    "scripts/generate_sitemap.mjs": "1aabc72b4b4e5c39b71d3af1db1b239d35d914b3a33e2326a018f19808921a10",
     "scripts/generate_splash_assets.py": "53bfc35338b7b9132d10416acdcbf030c5f225bdc66e6011fbad9cfcfec59e98",
     "scripts/globalTopicAudit.ts": "b8935f80d62d946f97091627687448f817a453656a340045a3fa24d3edd63854",
     "scripts/independent_audit_phase2.ts": "6616d35391f87d105ce7fb6a870f7f2dbc1fbdd9817c9f62029ac386f25a86ec",
@@ -1260,7 +1260,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T21:43:33.628Z",
+  "lastSealedAt": "2026-12-15T21:52:25.498Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
