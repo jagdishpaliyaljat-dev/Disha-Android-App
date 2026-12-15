@@ -85,6 +85,19 @@ jobs:
       - name: Install Wrangler (runner-only)
         run: pnpm add -w -D wrangler@3.90.0
 
+      # Populate functions/_handlers from the repo-root api/ handlers.
+      # The functions/api/* wrappers import from ../_handlers/* so the
+      # Pages bundle is self-contained inside functions/. Verified live
+      # 2026-12-15: wrappers importing ../../api/* produced a compiled
+      # bundle with NO registered routes (/api/* 404, SPA routes 308->/,
+      # sitemap 404 on production AND preview) because wrangler's
+      # staging cannot resolve imports that escape the functions tree.
+      - name: Copy api handlers into functions/_handlers
+        run: |
+          rm -rf functions/_handlers
+          cp -r api functions/_handlers
+          ls functions/_handlers
+
       # `wrangler pages deploy` does not auto-create the project in
       # non-interactive mode (run 49119651113: code 8000007 Project not
       # found). Create it once; on later runs this errors with

@@ -1,5 +1,6 @@
 node_modules
 dist
+functions/_handlers/
 .vercel
 .env*
 !.env.example
