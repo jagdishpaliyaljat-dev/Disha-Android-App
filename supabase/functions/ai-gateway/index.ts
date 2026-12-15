@@ -2029,7 +2029,7 @@ Deno.serve(async (req: Request) => {
           const ncBody = JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: "user", parts: [
-              { file_data: { file_uri: videoUrl, video_metadata: { start_offset: `${startSec}s`, end_offset: `${endSec}s` } } },
+              { file_data: { file_uri: videoUrl, videoMetadata: { startOffset: `${startSec}s`, endOffset: `${endSec}s` } } },
               { text: nativeChunkPrompt },
             ] }],
             generationConfig: {
