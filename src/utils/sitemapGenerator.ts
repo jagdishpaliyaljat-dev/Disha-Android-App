@@ -161,6 +161,48 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       priority: 0.9,
     },
     {
+      loc: `${CANONICAL_SITE_URL}/exam/reet/level-1`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.85,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/reet/level-2`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.85,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/cet/graduate`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.85,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/cet/12th`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.85,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/vdo`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.8,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/ssc`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.7,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/exam/upsc`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.7,
+    },
+    {
       loc: `${CANONICAL_SITE_URL}/exam/patwar`,
       lastmod: today,
       changefreq: "weekly",
@@ -256,6 +298,18 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       lastmod: today,
       changefreq: "yearly",
       priority: 0.3,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/compare/dishapyq-vs-tayari24`,
+      lastmod: today,
+      changefreq: "monthly",
+      priority: 0.6,
+    },
+    {
+      loc: `${CANONICAL_SITE_URL}/compare/dishapyq-vs-testline`,
+      lastmod: today,
+      changefreq: "monthly",
+      priority: 0.6,
     },
   ];
 }

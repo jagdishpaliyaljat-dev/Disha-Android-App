@@ -96,43 +96,43 @@ const STATIC_ROUTE_SEO = {
     title: "REET Level 1 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
     image: "/og/reet-level-1.jpg",
     description:
-      "Practice REET Level 1 (Classes 1-5) previous year papers with Child Development & Pedagogy, Hindi, English, Mathematics and EVS MCQs (व्याख्या सहित हल) and official answer keys.",
+      "REET Level 1 (Classes 1-5) PYQ papers with Child Development & Pedagogy, Hindi, English, Maths & EVS MCQs (व्याख्या सहित) with official answer keys.",
   },
   "/exam/reet/level-2": {
     title: "REET Level 2 पिछले वर्ष प्रश्न पत्र | DishaPYQ",
     image: "/og/reet-level-2.jpg",
     description:
-      "Practice REET Level 2 (Classes 6-8) subject-wise previous year papers — Hindi, English, Sanskrit, Mathematics-Science and Social Studies — with official answer keys and Hindi explanations.",
+      "REET Level 2 (Classes 6-8) subject-wise PYQs — Hindi, English, Sanskrit, Maths-Science & Social Studies — with official answer keys and Hindi explanations.",
   },
   "/exam/cet/graduate": {
     title: "Rajasthan CET Graduate पिछले वर्ष प्रश्न पत्र | DishaPYQ",
     image: "/og/cet-graduate.jpg",
     description:
-      "Attempt RSSB Rajasthan CET Graduate Level previous year question papers with official answer keys, Rajasthan GK and timed mock tests (हिंदी व्याख्या सहित) on DishaPYQ.",
+      "RSSB Rajasthan CET Graduate Level previous year papers with official answer keys, Rajasthan GK and timed mock tests (हिंदी व्याख्या सहित) on DishaPYQ.",
   },
   "/exam/cet/12th": {
     title: "Rajasthan CET 12th Level पिछले वर्ष प्रश्न पत्र | DishaPYQ",
     image: "/og/cet-12th.jpg",
     description:
-      "Attempt RSSB Rajasthan CET 12th (Senior Secondary) Level previous year question papers with official answer keys, GK, Hindi and Maths sections (हिंदी व्याख्या सहित) on DishaPYQ.",
+      "RSSB Rajasthan CET 12th (Senior Secondary) Level previous year papers with answer keys, GK, Hindi & Maths (हिंदी व्याख्या सहित) on DishaPYQ.",
   },
   "/exam/ssc": {
     title: "SSC पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
     image: "/og/ssc.jpg",
     description:
-      "Practice SSC CGL, CHSL and GD previous year papers — General Awareness, Reasoning, Quant and English MCQs (हिंदी व्याख्या सहित) with official answer keys on DishaPYQ.",
+      "SSC CGL, CHSL & GD previous year papers — General Awareness, Reasoning, Quant and English MCQs (हिंदी व्याख्या सहित) with answer keys on DishaPYQ.",
   },
   "/exam/upsc": {
     title: "UPSC Prelims पिछले वर्ष प्रश्न पत्र | DishaPYQ",
     image: "/og/upsc.jpg",
     description:
-      "Practice UPSC Prelims General Studies previous year questions — polity, geography, economy, science and current affairs MCQs (हिंदी व्याख्या सहित) with verified answers on DishaPYQ.",
+      "UPSC Prelims GS previous year questions — polity, geography, economy, science and current affairs MCQs (हिंदी व्याख्या सहित) with verified answers on DishaPYQ.",
   },
   "/exam/vdo": {
     title: "RSSB VDO पिछले वर्ष प्रश्न पत्र व Mock Test | DishaPYQ",
     image: "/og/vdo.jpg",
     description:
-      "Practice RSSB VDO (Gram Vikas Adhikari) previous year papers, Rajasthan GK, Hindi, Maths & Reasoning MCQs (व्याख्या सहित हल) with official answer keys on DishaPYQ.",
+      "RSSB VDO (Gram Vikas Adhikari) previous year papers, Rajasthan GK, Hindi, Maths & Reasoning MCQs (व्याख्या सहित हल) with answer keys on DishaPYQ.",
   },
   "/exam/rajasthan-police": {
     title: "Rajasthan Police SI & Constable PYQ & Tests | DishaPYQ",
@@ -1016,17 +1016,18 @@ export default async function handler(req, res) {
                   publisher: { "@id": `${SITE_URL}/#organization` },
                 },
               ]),
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement:
-              cleanRoute === "/"
-                ? [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }]
-                : [
+          ...(cleanRoute === "/"
+            ? []
+            : [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
                     { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
                     { "@type": "ListItem", position: 2, name: seo.title, item: canonicalUrl },
                   ],
-          },
+                },
+              ]),
         ]
       : [];
     const html = renderSeoHtml({
