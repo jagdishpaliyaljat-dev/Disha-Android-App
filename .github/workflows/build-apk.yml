@@ -76,8 +76,22 @@ jobs:
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Disha-PYQ-App-Debug-APK
           path: "android/app/build/outputs/apk/debug/Disha PYQ.apk"
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload Debug APK to Prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-debug-apk"
+          APK_PATH="android/app/build/outputs/apk/debug/Disha PYQ.apk"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --title "Latest Debug APK (${GITHUB_REF_NAME})" --notes "Automated debug APK build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
+          else
+            gh release edit "$TAG" --prerelease --title "Latest Debug APK (${GITHUB_REF_NAME})" --notes "Automated debug APK build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
+          fi
+          gh release upload "$TAG" "$APK_PATH" --clobber
