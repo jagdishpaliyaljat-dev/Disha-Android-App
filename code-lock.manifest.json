@@ -635,7 +635,7 @@
     "src/components/admin/DuplicateQuestionsHubModal.tsx": "b3fd18d3ddcb9f202f111588b4a2248857529dbf1d1a05bbebeda82c46f04717",
     "src/components/admin/ExcelCsvQuestionImporter.tsx": "b96fe4b67762308e13f9fff025f3c9e3c50e3e21077d225d74d5b4a011dfbffe",
     "src/components/admin/ExportDataWidget.tsx": "22c807f8ffb7a80a2067ea133f5fd75396ce0d2976578136b473092a6a6f5a91",
-    "src/components/admin/HTMLImportMCQModal.tsx": "fe40fcfd9168b6d7250b865996bf2beda87525b6145e1ce18d4c846f9963cbc9",
+    "src/components/admin/HTMLImportMCQModal.tsx": "ec784e7aa2fb82a84cd94d84b20cde1b01190b57e82da2bd9cff1dbda7fdd22b",
     "src/components/admin/ImportTemplatesModal.tsx": "af2789c65ea64237a7960dc3469f518217c91adddeafc7f585ebfdb7a6ce7ca3",
     "src/components/admin/LeaderboardManagerSection.tsx": "06a4f174761ac515e5298496fb9a225dc64cbc26d350d186bc58186da6c11173",
     "src/components/admin/LiveBattleDashboard.tsx": "5876983b9f7e7f048424acc39b4c53587ac9d35303f9951b4c02eb776a4fd65e",
@@ -1250,7 +1250,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T18:56:16.646Z",
+  "lastSealedAt": "2026-12-15T19:08:50.343Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
