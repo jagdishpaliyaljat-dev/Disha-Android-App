@@ -71,7 +71,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
       />
 
       {/* Main Content Article */}
-      <main className="max-w-4xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
+      <div className="max-w-4xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
         {/* Page Hero Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider border border-disha-purple/20 dark:border-disha-purple-light/30">
@@ -722,7 +722,7 @@ export const DisclaimerPage: React.FC<DisclaimerPageProps> = ({
             © 2026 Disha PYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 };

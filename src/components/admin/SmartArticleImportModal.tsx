@@ -782,7 +782,7 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                   </div>
                   <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-disha-purple/10">
                     <motion.div 
-                      className="h-full bg-disha-purple shadow-[0_0_8px_rgba(37,99,235,0.4)]"
+                      className="h-full bg-disha-purple"
                       initial={{ width: 0 }}
                       animate={{ width: `${saveProgress.percent}%` }}
                     />
@@ -974,9 +974,9 @@ export const SmartArticleImportModal: React.FC<SmartArticleImportModalProps> = (
                           )}
 
                           {block.type === "intro" && (
-                            <div className="p-3.5 rounded-xl bg-[#F5F0FF]/50 dark:bg-[#2E1065]/20 border-l-4 border-l-blue-600 border-y border-r border-[#DDD6FE]/60 dark:border-[#4C1D95]/40 space-y-2">
+                            <div className="p-3.5 rounded-xl bg-disha-purple/5 dark:bg-disha-purple/10 border border-disha-purple/25 dark:border-disha-purple-light/25 space-y-2">
                               <div className="flex items-center gap-2 text-xs font-black text-disha-purple-deep dark:text-disha-purple-light">
-                                <span className="w-2 h-2 rounded-full bg-disha-purple animate-pulse" />
+                                <span className="w-2 h-2 rounded-full bg-disha-purple" />
                                 <span>Article Introduction / Hook</span>
                               </div>
                               <textarea

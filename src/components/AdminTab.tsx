@@ -1175,7 +1175,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     {currentSubItemLabel}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden md:block">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate hidden md:block">
                   {currentPillarMeta.subtitle}
                 </p>
               </div>
@@ -1187,7 +1187,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <button
                   type="button"
                   onClick={handleSyncInit}
-                  className={`relative flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-medium transition-colors active:scale-95 cursor-pointer ${
+                  className={`relative flex items-center gap-1.5 min-h-[44px] h-11 px-2.5 sm:px-3 rounded-xl text-sm font-medium transition-colors active:scale-95 cursor-pointer ${
                     pendingSyncCount > 0
                       ? "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800"
@@ -1211,7 +1211,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
-                  className="flex items-center gap-1 h-10 pl-1 pr-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="flex items-center gap-1 min-h-[44px] h-11 pl-1.5 pr-2 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Admin Account Menu"
                   aria-expanded={isAdminMenuOpen}
                 >
@@ -1235,7 +1235,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {props.userProfile?.name || "Administrator"}
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {props.userProfile?.email || "admin@dishapyq.com"}
                       </p>
                     </div>
@@ -1247,7 +1247,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           setIsAdminMenuOpen(false);
                           props.onExitAdmin?.();
                         }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl flex items-center gap-2 cursor-pointer"
+                        className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl flex items-center gap-2 cursor-pointer"
                       >
                         <Home className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                         <span>Student App</span>
@@ -1257,7 +1257,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <button
                       type="button"
                       onClick={handleAdminSignOut}
-                      className="w-full text-left px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl flex items-center gap-2 cursor-pointer"
+                      className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl flex items-center gap-2 cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>
@@ -1273,7 +1273,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         <AdminQuotaAlert />
 
         {/* MAIN SCROLLABLE CONTENT */}
-        <main
+        <div
           className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10"
           onScroll={(e) => setIsHeaderScrolled(e.currentTarget.scrollTop > 8)}
         >
@@ -2104,7 +2104,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               </motion.div>
             </AnimatePresence>
           </div>
-        </main>
+        </div>
       </div>
 
       {/* ===================================================================== */}
@@ -2338,7 +2338,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     aria-hidden="true"
                   />
                   <Icon className="w-[20px] h-[20px] relative z-10" strokeWidth={isActive ? 2 : 1.7} />
-                  <span className={`relative z-10 text-[10px] leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
+                  <span className={`relative z-10 text-xs leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
                     {pillar.shortTitle}
                   </span>
                 </button>
@@ -2377,7 +2377,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <span className="h-[1.75px] w-[11px] rounded-full bg-current/75" />
                 <span className="h-[1.75px] w-[14px] rounded-full bg-current/55" />
               </span>
-              <span className={`relative z-10 text-[10px] leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
+              <span className={`relative z-10 text-xs leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
             </button>
           </div>
         </div>

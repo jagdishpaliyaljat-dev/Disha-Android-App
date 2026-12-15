@@ -184,7 +184,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
           return (
             <section key={category} className="space-y-1.5">
               {!compactMode && (
-                <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
+                <p className="px-3 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {category}
                 </p>
               )}
@@ -225,7 +225,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                                 {pillar.title}
                               </span>
                               {pillar.badge && (
-                                <span className="text-[11px] font-medium tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
+                                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
                                   {pillar.badge}
                                 </span>
                               )}
@@ -400,13 +400,13 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                   <button
                     type="button"
                     onClick={onCloseMobile}
-                    className="w-10 h-10 -mr-1 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="w-11 h-11 -mr-1 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     aria-label="Close navigation menu"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <p className="mt-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 capitalize">{roleLabel}</p>
+                <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400 capitalize">{roleLabel}</p>
               </div>
 
               <div className="px-4 pt-3 pb-2 shrink-0">

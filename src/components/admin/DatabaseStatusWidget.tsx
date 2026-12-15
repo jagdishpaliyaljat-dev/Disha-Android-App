@@ -135,8 +135,8 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
   }, [fetchCounts, refreshTrigger]);
 
   const stats = [
-    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
-    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-[#F5F0FF] dark:bg-[#2E1065]/50" },
+    { label: "Subjects", value: counts.subjects, icon: BookOpen, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-disha-purple/10 dark:bg-disha-purple/20" },
+    { label: "Chapters", value: counts.chapters, icon: Layers, color: "text-disha-purple dark:text-disha-purple-light", bg: "bg-disha-purple/10 dark:bg-disha-purple/20" },
     { label: "Topics", value: counts.topics, icon: Target, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/50" },
     { label: "All MCQs", value: counts.mcqs, icon: HelpCircle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/50" },
     { label: "PYQs", value: counts.pyqs, icon: FileText, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/50", colSpan: "col-span-2 sm:col-span-1" },
@@ -147,20 +147,20 @@ export const DatabaseStatusWidget: React.FC<DatabaseStatusWidgetProps> = ({
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-3">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-emerald-500" />
-          <h3 className="text-xs font-semibold tracking-wider text-slate-400">Database Inventory Counts</h3>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-600 dark:text-slate-300">Database Inventory Counts</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => fetchCounts()}
             disabled={loading}
             aria-label="Refresh database inventory counts"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center justify-center"
             title="Refresh database counts"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-500" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-500" : ""}`} />
           </button>
           <span
-            className={`text-[10px] font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
+            className={`text-xs font-medium px-2.5 py-1 rounded-full inline-flex items-center gap-1 ${
               source === "live"
                 ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50"
                 : source === "cached"

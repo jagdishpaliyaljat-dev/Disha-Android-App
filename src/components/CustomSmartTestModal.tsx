@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Flame,
   ChevronRight,
+  ChevronDown,
   RotateCcw,
 } from "lucide-react";
 import { Chapter, Question, MCQSession, PerformanceStore, Subject } from "../types";
@@ -43,6 +44,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
 }) => {
   // Config state
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const [selectedChapterId, setSelectedChapterId] = useState<string>("all");
   const [selectedTopicId, setSelectedTopicId] = useState<string>("all");
   const [questionCountType, setQuestionCountType] = useState<number | "custom">(20);
@@ -157,7 +159,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
                   <span>Custom Smart Test</span>
-                  <span className="text-[11px] font-mono font-bold bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light px-2 py-0.5 rounded-md border border-disha-purple/30">
+                  <span className="text-xs font-mono font-bold bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light px-2 py-0.5 rounded-md border border-disha-purple/30">
                     SMART PRIORITY
                   </span>
                 </h2>
@@ -257,7 +259,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 <Sliders className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                 <span>Number of Questions</span>
               </label>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold tabular-nums">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold tabular-nums">
                 {allQuestions.length === 0 ? "Loading question bank…" : `Pool Available: ${totalAvailable}`}
               </span>
             </div>
@@ -269,7 +271,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   type="button"
                   id={`btn-count-${count}`}
                   onClick={() => setQuestionCountType(count)}
-                  className={`py-2 sm:py-2.5 rounded-xl font-bold font-mono text-xs sm:text-sm transition-ui cursor-pointer tabular-nums ${
+                  className={`min-h-[44px] py-2 sm:py-2.5 rounded-xl font-bold font-mono text-xs sm:text-sm transition-ui cursor-pointer tabular-nums ${
                     questionCountType === count
                       ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
                       : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple/40"
@@ -283,7 +285,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 type="button"
                 id="btn-count-custom"
                 onClick={() => setQuestionCountType("custom")}
-                className={`py-2 sm:py-2.5 rounded-xl font-bold text-xs transition-ui cursor-pointer ${
+                className={`min-h-[44px] py-2 sm:py-2.5 rounded-xl font-bold text-xs transition-ui cursor-pointer ${
                   questionCountType === "custom"
                     ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
                     : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple/40"
@@ -308,71 +310,98 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   onChange={(e) => setCustomCount(Math.max(5, parseInt(e.target.value) || 5))}
                   className="w-20 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-center text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 focus:outline-none tabular-nums"
                 />
-                <span className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">(5 - {totalAvailable} MCQs)</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">(5 - {totalAvailable} MCQs)</span>
               </div>
             )}
           </div>
 
-          {/* 5. Difficulty Selection */}
-          <div className="space-y-2" id="section-difficulty">
-            <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-disha-purple" />
-              <span>Difficulty</span>
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {[
-                { id: "mixed", label: "Mixed" },
-                { id: "easy", label: "Easy" },
-                { id: "medium", label: "Medium" },
-                { id: "hard", label: "Hard" },
-              ].map((diff) => (
-                <button
-                  key={diff.id}
-                  type="button"
-                  id={`btn-diff-${diff.id}`}
-                  onClick={() => setDifficulty(diff.id as any)}
-                  className={`py-2 px-1 rounded-xl text-xs font-bold transition-ui cursor-pointer capitalize ${
-                    difficulty === diff.id
-                      ? "bg-ink-900 dark:bg-[#F8FAFC] text-white dark:text-slate-900 shadow-xs"
-                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
-                  }`}
-                >
-                  {diff.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {/* 5 & 6. Progressive Disclosure: Advanced Filters (Difficulty & Question Source) */}
+          <div className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-slate-50/70 dark:bg-ink-900/50 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((v) => !v)}
+              aria-expanded={showAdvanced}
+              className="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-ink-800/70 transition-ui cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Sliders className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                <span>Advanced Filters</span>
+                <span className="font-normal text-slate-500 dark:text-slate-400">
+                  ({difficulty} • {questionSource})
+                </span>
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-slate-500 transition-transform duration-150 ${
+                  showAdvanced ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          {/* 6. Question Source */}
-          <div className="space-y-2" id="section-question-source">
-            <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <BarChart2 className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" />
-              <span>Question Source</span>
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: "both", label: "Both (Smart Mix)", desc: "New + Attempted" },
-                { id: "attempted", label: "Attempted", desc: "For Revision" },
-                { id: "new", label: "New Questions", desc: "Never Seen" },
-              ].map((src) => (
-                <button
-                  key={src.id}
-                  type="button"
-                  id={`btn-source-${src.id}`}
-                  onClick={() => setQuestionSource(src.id as any)}
-                  className={`p-2.5 rounded-[14px] border text-left transition-[border-color,background-color,box-shadow] cursor-pointer ${
-                    questionSource === src.id
-                      ? "bg-disha-purple/10 dark:bg-disha-purple/15 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-slate-50 shadow-xs"
-                      : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple-light"
-                  }`}
-                >
-                  <div className="text-xs font-bold leading-tight">{src.label}</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    {src.desc}
+            {showAdvanced && (
+              <div className="p-3.5 pt-1 space-y-4 border-t border-slate-200/80 dark:border-ink-600">
+                {/* 5. Difficulty Selection */}
+                <div className="space-y-2" id="section-difficulty">
+                  <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-disha-purple" />
+                    <span>Difficulty</span>
+                  </label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[
+                      { id: "mixed", label: "Mixed" },
+                      { id: "easy", label: "Easy" },
+                      { id: "medium", label: "Medium" },
+                      { id: "hard", label: "Hard" },
+                    ].map((diff) => (
+                      <button
+                        key={diff.id}
+                        type="button"
+                        id={`btn-diff-${diff.id}`}
+                        onClick={() => setDifficulty(diff.id as any)}
+                        className={`min-h-[44px] py-2 px-1 rounded-xl text-xs font-bold transition-ui cursor-pointer capitalize ${
+                          difficulty === diff.id
+                            ? "bg-ink-900 dark:bg-[#F8FAFC] text-white dark:text-slate-900 shadow-xs"
+                            : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        {diff.label}
+                      </button>
+                    ))}
                   </div>
-                </button>
-              ))}
-            </div>
+                </div>
+
+                {/* 6. Question Source */}
+                <div className="space-y-2" id="section-question-source">
+                  <label className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+                    <BarChart2 className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" />
+                    <span>Question Source</span>
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "both", label: "Both (Smart Mix)", desc: "New + Attempted" },
+                      { id: "attempted", label: "Attempted", desc: "For Revision" },
+                      { id: "new", label: "New Questions", desc: "Never Seen" },
+                    ].map((src) => (
+                      <button
+                        key={src.id}
+                        type="button"
+                        id={`btn-source-${src.id}`}
+                        onClick={() => setQuestionSource(src.id as any)}
+                        className={`min-h-[44px] p-2.5 rounded-[14px] border text-left transition-[border-color,background-color,box-shadow] cursor-pointer ${
+                          questionSource === src.id
+                            ? "bg-disha-purple/10 dark:bg-disha-purple/15 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-slate-50 shadow-xs"
+                            : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-300 hover:border-disha-purple-light"
+                        }`}
+                      >
+                        <div className="text-xs font-bold leading-tight">{src.label}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          {src.desc}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 7. Smart Priority Card & Switch */}
@@ -392,7 +421,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                     </span>
                     <span
                       id="badge-smart-priority-status"
-                      className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                      className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                         smartPriorityEnabled
                           ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                           : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -401,8 +430,8 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                       {smartPriorityEnabled ? "ENABLED" : "OFF"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
-                    Prioritizes weak or slow questions automatically.
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
+                    Ranks unattempted, previously wrong, and slow-response questions higher in your test pool.
                   </p>
                 </div>
               </div>

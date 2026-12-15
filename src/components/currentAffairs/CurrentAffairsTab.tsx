@@ -167,23 +167,23 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
       : "Current Affairs";
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 pb-28">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleBack}
               aria-label="Back"
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-800 dark:text-slate-100 cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 flex items-center justify-center text-slate-800 dark:text-slate-100 cursor-pointer shrink-0 transition-ui"
             >
               <ArrowLeft size={18} />
             </button>
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-bold truncate">{headerTitle}</h1>
               {(selectedChapter || selectedTopic) && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {selectedTopic ? `${selectedChapter?.title} • Sub-Topics` : "Select Topic"}
                 </p>
               )}
@@ -194,7 +194,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
             <button
               type="button"
               onClick={onOpenAdminManage}
-              className="px-3 py-1.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold hover:bg-disha-purple/20 cursor-pointer shrink-0"
+              className="min-h-[44px] px-3.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold hover:bg-disha-purple/20 cursor-pointer shrink-0 transition-ui"
             >
               Manage
             </button>
@@ -202,7 +202,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-3">
+      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-3">
         {isLoading ? (
           <div className="space-y-2.5">
             {[1, 2, 3].map((i) => (
@@ -357,7 +357,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
             })}
           </div>
         )}
-      </main>
+      </div>
 
       <DrivePdfViewerModal
         isOpen={pdfModal.open}

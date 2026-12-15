@@ -72,7 +72,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
       />
 
       {/* Main Content Area */}
-      <main className="max-w-3xl mx-auto w-full px-4 pt-6 space-y-6">
+      <div className="max-w-3xl mx-auto w-full px-4 pt-6 space-y-6">
         {/* Hero & Document Metadata Card */}
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider">
@@ -737,7 +737,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 };

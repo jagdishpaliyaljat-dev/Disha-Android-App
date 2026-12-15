@@ -822,7 +822,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
               DishaPYQ क्या है? (Direct Answer &amp; Exam Overview)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
+            <p className="max-w-prose text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
               <strong>DishaPYQ</strong> राजस्थान व राष्ट्रीय प्रतियोगी परीक्षाओं (<strong>RPSC RAS, REET Level 1 &amp; 2, RSSB CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC और SSC</strong>) के पिछले वर्षों के प्रश्नों (PYQs) व लाइव मॉक टेस्ट के अभ्यास का द्विभाषी ऐप है। यहाँ आधिकारिक उत्तर कुंजी, हिंदी व अंग्रेजी व्याख्या, Mistake Bank रिविज़न और RPSC के <strong>5th Option (E) OMR नियम व 1/3rd नेगेटिव मार्किंग</strong> के साथ ऑफलाइन अभ्यास मिलता है। फ्री प्लान ₹0 में है, और Disha VIP ₹1 (7-दिन ट्रायल), ₹10/माह व ₹149/वर्ष में उपलब्ध है।
             </p>
           </div>
@@ -845,7 +845,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               ))}
             </div>
             {/* sm+: comparison table */}
-            <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 dark:border-ink-600">
+            <div className="hidden sm:block overflow-x-auto rounded-xl bg-slate-50/70 dark:bg-ink-900/50">
               <table className="w-full text-left border-collapse text-xs">
                 <caption className="sr-only">DishaPYQ Plans and Features Comparison Table</caption>
                 <thead>

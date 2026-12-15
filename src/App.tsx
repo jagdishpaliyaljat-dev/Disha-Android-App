@@ -4043,7 +4043,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('wrong')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`min-w-[44px] h-11 px-2.5 xl:px-3 rounded-[14px] border flex items-center justify-center gap-1.5 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   activeTab === 'wrong'
                     ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
                     : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
@@ -4051,13 +4051,14 @@ function AppContent({
                 aria-label="Mistake Bank"
                 title="Mistake Bank"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span className="hidden xl:inline text-xs font-semibold">Mistakes</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analyzer')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`min-w-[44px] h-11 px-2.5 xl:px-3 rounded-[14px] border flex items-center justify-center gap-1.5 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   isExamAnalyzerOpen || activeTab === 'analyzer'
                     ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
                     : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
@@ -4065,13 +4066,14 @@ function AppContent({
                 aria-label="Paper & OMR Scanner"
                 title="Paper & OMR Scanner"
               >
-                <Scan className="w-4 h-4" />
+                <Scan className="w-4 h-4 shrink-0" />
+                <span className="hidden xl:inline text-xs font-semibold">Scanner</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleDesktopNavigateTab('analytics')}
-                className={`w-11 h-11 rounded-[14px] border flex items-center justify-center active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`min-w-[44px] h-11 px-2.5 xl:px-3 rounded-[14px] border flex items-center justify-center gap-1.5 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   activeTab === 'analytics'
                     ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
                     : 'bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100'
@@ -4079,7 +4081,8 @@ function AppContent({
                 aria-label="Analytics"
                 title="Performance Analytics"
               >
-                <BarChart2 className="w-4 h-4" />
+                <BarChart2 className="w-4 h-4 shrink-0" />
+                <span className="hidden xl:inline text-xs font-semibold">Analytics</span>
               </button>
 
               {isAdmin && (
@@ -4117,7 +4120,7 @@ function AppContent({
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-[#171329]" />
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
                 )}
               </button>
 
@@ -4201,7 +4204,7 @@ function AppContent({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-ui cursor-pointer inline-flex items-center gap-2 shadow-md"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-ui cursor-pointer inline-flex items-center gap-2 shadow-md"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -4212,9 +4215,9 @@ function AppContent({
         <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
         <motion.div
           key={activeTab}
-          initial={activeTab === 'home' ? false : { opacity: 0, y: 8 }}
+          initial={activeTab === 'home' ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         {activeTab === 'home' && (
@@ -5185,7 +5188,7 @@ function AppContent({
                   href={appConfig.maintenance.contactSupportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold"
+                  className="inline-flex min-h-[44px] items-center justify-center px-4 py-2 rounded-xl bg-disha-purple text-white text-xs font-bold"
                 >
                   Contact Support
                 </a>

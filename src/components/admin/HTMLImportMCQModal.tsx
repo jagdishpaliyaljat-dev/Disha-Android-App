@@ -1643,7 +1643,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       type="button"
                       disabled={isParsing || !htmlContent.trim()}
                       onClick={() => handleRunParse(htmlContent)}
-                      className="px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 border border-disha-purple-light/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-1.5 transition-ui cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-1.5 transition-ui cursor-pointer"
                     >
                       {isParsing ? <InlineSpinner size="xs" /> : <FileCode className="w-3.5 h-3.5" />}
                       <span>{isParsing ? "Analyzing HTML..." : "Parse HTML Questions"}</span>
@@ -2000,7 +2000,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 disabled={selectedTempIds.size === 0 || isCommitting}
                 onClick={() => setShowConfirmModal(true)}
-                className="px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 border border-disha-purple-light/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-2 transition-ui cursor-pointer"
+                className="min-h-[44px] px-5 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-2 transition-ui cursor-pointer"
               >
                 {isCommitting ? (
                   <>

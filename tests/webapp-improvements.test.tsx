@@ -241,7 +241,8 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(drawer).not.toContain('"Dashboard"');
       expect(drawer).not.toContain("My Profile");
       expect(drawer).not.toContain("Subjects & Syllabus");
-      expect(drawer).not.toContain("Sign Out");
+      // User explicitly requested Sign Out in the mobile drawer footer as well as Profile.
+      expect(drawer).toContain("Sign Out");
       // Profile keeps account actions and core legal pages, not menu shortcuts.
       expect(profile).not.toContain("Quick access");
       expect(profile).not.toContain("Administrator Portal");

@@ -51,7 +51,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                 <h3 className="text-sm font-black text-[var(--disha-text-primary)]">
                   Past Exam Paper Analyses
                 </h3>
-                <p className="text-[11px] font-medium text-[var(--disha-text-muted)]">
+                <p className="text-xs font-medium text-[var(--disha-text-muted)]">
                   Revisit your previously matched examination papers
                 </p>
               </div>
@@ -69,7 +69,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
           <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="text-[10.5px] font-semibold">
+              <span className="text-xs font-semibold">
                 Stored strictly on your local device (IndexedDB/LocalStorage) • Zero cloud sync
               </span>
             </div>
@@ -77,7 +77,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(true)}
-                className="text-[11px] font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 hover:underline shrink-0 cursor-pointer"
+                className="min-h-[44px] px-2 text-xs font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 hover:underline shrink-0 cursor-pointer"
               >
                 Clear All
               </button>
@@ -92,7 +92,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                 <p className="text-xs font-bold text-[var(--disha-text-primary)]">
                   No previous analyses found
                 </p>
-                <p className="text-[11px] text-[var(--disha-text-muted)]">
+                <p className="text-xs text-[var(--disha-text-muted)]">
                   Scan or upload an exam paper to view coverage matches here.
                 </p>
               </div>
@@ -122,7 +122,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                         <h4 className="text-xs sm:text-sm font-black text-[var(--disha-text-primary)] leading-tight">
                           {a.examName} ({a.paperYear})
                         </h4>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] tabular-nums text-[var(--disha-text-muted)]">
+                        <div className="flex items-center gap-2 mt-1 text-xs tabular-nums text-[var(--disha-text-muted)]">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-disha-purple" />
                             {new Date(a.createdAt).toLocaleDateString()}
@@ -170,11 +170,11 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                       }}
                       className="cursor-pointer grid grid-cols-2 gap-2 pt-1 border-t border-[var(--disha-border-subtle)] tabular-nums"
                     >
-                      <div className="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">
+                      <div className="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                         Exact Matches: {a.exactMatchCount}
                       </div>
 
-                      <div className="px-2.5 py-1.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold">
+                      <div className="px-2.5 py-1.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-bold">
                         Related Coverage: {relatedPct}%
                       </div>
                     </div>

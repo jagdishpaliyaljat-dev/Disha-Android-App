@@ -106,7 +106,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       />
 
       {/* Main Content Area */}
-      <main className="max-w-2xl mx-auto w-full px-4 pt-6 space-y-6">
+      <div className="max-w-2xl mx-auto w-full px-4 pt-6 space-y-6">
         {/* 1. Hero & Welcome Section */}
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider">
@@ -427,7 +427,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             © 2026 Disha PYQ. All rights reserved. Competitive Exam Preparation Platform.
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 };

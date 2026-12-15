@@ -56,7 +56,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           type="button"
           onClick={handleClose}
           disabled={isDeleting}
-          className="flex-1 min-h-[40px] py-2 text-xs font-bold admin-text-2 hover:text-[var(--disha-text-primary)] transition-colors cursor-pointer disabled:opacity-50 admin-focus rounded-xl"
+          className="flex-1 min-h-[44px] py-2 text-xs font-bold admin-text-2 hover:text-[var(--disha-text-primary)] transition-colors cursor-pointer disabled:opacity-50 admin-focus rounded-xl"
         >
           {cancelText}
         </button>
@@ -65,7 +65,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           onClick={onConfirm}
           disabled={isDeleting}
           aria-busy={isDeleting}
-          className="flex-1 min-h-[40px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)] transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
+          className="flex-1 min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
         >
           {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
           <span>{confirmText}</span>

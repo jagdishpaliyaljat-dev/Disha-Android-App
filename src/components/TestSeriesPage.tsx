@@ -337,7 +337,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none pb-28"
+      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none"
       id="test-series-portal-view"
     >
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
@@ -351,7 +351,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: seriesTests.length > 0 ? `${seriesTests.length} Tests` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {seriesTests.length === 0 ? (
               renderEmpty("No tests in this series yet")
             ) : (
@@ -398,7 +398,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 );
               })
             )}
-          </main>
+          </section>
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
@@ -411,7 +411,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: orderedSeriesList.length > 0 ? `${orderedSeriesList.length} Series` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedSeriesList.length === 0 ? (
               renderEmpty(
                 "No test series for this exam yet",
@@ -447,7 +447,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       {series.seriesName}
                     </h3>
                     {series.description && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {series.description}
                       </p>
                     )}
@@ -456,7 +456,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
@@ -469,7 +469,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: orderedExams.length > 0 ? `${orderedExams.length} Exams` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedExams.length === 0 ? (
               renderEmpty("No exams for this institute yet")
             ) : (
@@ -493,7 +493,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
@@ -510,7 +510,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: orderedCoachings.length > 0 ? `${orderedCoachings.length} Institutes` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedCoachings.length === 0 ? (
               renderEmpty(
                 "No coaching institutes yet",
@@ -560,7 +560,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       {coaching.name}
                     </h3>
                     {coaching.description && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {coaching.description}
                       </p>
                     )}
@@ -569,7 +569,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       )}
     </div>

@@ -83,7 +83,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
       />
 
       {/* Main Content Container */}
-      <main className="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+      <div className="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6">
         {/* Hero Section */}
         <div className="bg-white dark:bg-ink-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -741,7 +741,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
             © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 };

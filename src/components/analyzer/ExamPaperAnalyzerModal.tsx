@@ -448,7 +448,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
                 <ArrowLeft className="w-5 h-5" />
               </button>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light">
                   Disha PYQ
                 </p>
                 <h1 className="text-base sm:text-lg font-black text-[var(--disha-text-primary)] tracking-tight truncate">
@@ -510,7 +510,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
       {/* Content */}
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto px-4 py-4 pb-28 sm:pb-10 space-y-3">
+        <div className="max-w-3xl mx-auto px-4 py-4 pb-8 sm:pb-10 space-y-3">
           {isExtracting && extractionProgress && (
             <div className="p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 shadow-xs flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
@@ -518,7 +518,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--disha-text-primary)]">{extractionProgress}</p>
-                <p className="text-[11px] text-[var(--disha-text-muted)]">Hindi + English questions auto-detect ho rahe hain</p>
+                <p className="text-xs text-[var(--disha-text-muted)]">Hindi + English questions auto-detect ho rahe hain</p>
               </div>
             </div>
           )}
@@ -528,7 +528,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
               <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">{extractionError}</p>
-                <p className="text-[11px] text-rose-600/80 dark:text-rose-300/80 mt-1">Clear, seedhi, achhi light wali photo sabse behtar result deti hai.</p>
+                <p className="text-xs text-rose-600/80 dark:text-rose-300/80 mt-1">Clear, seedhi, achhi light wali photo sabse behtar result deti hai.</p>
               </div>
               <button onClick={() => setExtractionError(null)} className="p-1.5 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/40" aria-label="Dismiss">
                 <X className="w-4 h-4" />

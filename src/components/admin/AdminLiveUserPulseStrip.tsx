@@ -150,12 +150,12 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
                 Live Student Pulse &amp; Velocity
               </h3>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border border-emerald-500/20">
-                <Radio size={10} className="animate-pulse" />
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-1 border border-emerald-500/20">
+                <Radio size={12} />
                 <span>Realtime Active</span>
               </span>
             </div>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Today vs Yesterday Live Students & Practice Metrics • Last updated: {lastUpdated}
             </p>
           </div>
@@ -168,11 +168,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               triggerHaptic("light");
               setShowLiveBreakdown((prev) => !prev);
             }}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer active:scale-95"
           >
             <span>{showLiveBreakdown ? "Hide Live Pages" : "View Live Pages"}</span>
             <ChevronDown
-              size={13}
+              size={14}
               className={`transition-transform duration-200 ${showLiveBreakdown ? "rotate-180" : ""}`}
             />
           </button>
@@ -181,27 +181,28 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             type="button"
             onClick={handleManualRefresh}
             disabled={refreshing}
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer active:scale-95 disabled:opacity-50"
+            aria-label="Refresh Pulse Metrics"
             title="Refresh Pulse Metrics"
           >
-            <RefreshCw size={13} className={refreshing ? "animate-spin text-disha-purple" : ""} />
+            <RefreshCw size={15} className={refreshing ? "animate-spin text-disha-purple" : ""} />
           </button>
         </div>
       </div>
 
       {/* ── 4 Main Pulse & Velocity KPI Cards ──────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Card 1: 🟢 Live Users (Right Now) */}
+        {/* Card 1: Live Users (Right Now) */}
         <div
           onClick={() => onNavigateSection?.("analytics")}
-          className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-950/20 dark:via-ink-800 dark:to-ink-800 border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
+          className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-emerald-500/30 dark:border-emerald-500/20 shadow-xs hover:border-emerald-500/60 transition-ui cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black shrink-0">
-              <Radio className="w-5 h-5 animate-pulse" />
+              <Radio className="w-5 h-5" />
             </div>
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping inline-block" />
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-500/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
               <span>Right Now</span>
             </div>
           </div>

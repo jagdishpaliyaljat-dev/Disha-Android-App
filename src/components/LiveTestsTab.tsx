@@ -1,5 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { staggerItemCapped } from "../utils/motionPresets";
 import { LiveTest, LiveTestSubmission, MCQSession, ActiveTab, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
@@ -529,9 +530,9 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 <div className="w-14 h-14 rounded-[18px] bg-disha-purple/10 dark:bg-disha-purple/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3 border border-disha-purple/20 dark:border-disha-purple-light/30">
                   <Radio size={24} />
                 </div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-50 mb-1">
+                <h2 className="font-extrabold text-base text-slate-900 dark:text-slate-50 mb-1">
                   No Active Live Tests Scheduled
-                </h3>
+                </h2>
                 <p className="text-slate-600 dark:text-slate-300 text-sm mb-3.5 max-w-sm leading-relaxed">
                   No live test is currently scheduled. Prepare with comprehensive Test Series or check back shortly for upcoming official sessions.
                 </p>
@@ -600,8 +601,12 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 const isUpcomingTest = getLiveTestStartState(test, nowTick) === "upcoming";
 
                 return (
-                  <article
+                  <motion.article
                     key={test.id}
+                    variants={staggerItemCapped}
+                    initial="hidden"
+                    animate="show"
+                    custom={index}
                     className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 shadow-card hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2.5">
@@ -811,7 +816,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                         </div>
                       )}
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
               </>

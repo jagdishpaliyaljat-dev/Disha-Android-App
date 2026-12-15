@@ -9,9 +9,12 @@ interface CheckoutBridgeViewProps {
 export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNavigateHome }) => {
   const [status, setStatus] = useState<"loading" | "redirecting" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let isCancelled = false;
+    setErrorMessage("");
+    setStatus("loading");
     const params = new URLSearchParams(window.location.search);
     const isAutoPay = params.get("autopay") === "1" || !!params.get("subscription_id");
     const sessionId =
@@ -74,33 +77,33 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [retryCount]);
 
   const handleRetry = () => {
-    window.location.reload();
+    setRetryCount((c) => c + 1);
   };
 
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto">
-      <div className="w-full p-8 rounded-3xl bg-[#171329] border border-purple-500/20 shadow-2xl shadow-purple-950/50 flex flex-col items-center">
+      <div className="w-full p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
         {/* Security badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/25 text-purple-300 text-xs font-semibold mb-6">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple dark:text-disha-purple-light text-xs font-semibold mb-6">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>256-Bit बैंक एन्क्रिप्टेड पेमेंट</span>
         </div>
 
         {status === "error" ? (
           <>
-            <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-slate-100 mb-2">पेमेंट शुरू नहीं हो सका</h2>
-            <p className="text-sm text-slate-400 mb-6 leading-relaxed">{errorMessage}</p>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">पेमेंट शुरू नहीं हो सका</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">{errorMessage}</p>
             <div className="flex flex-col gap-3 w-full">
               <button
                 type="button"
                 onClick={handleRetry}
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-disha-purple to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-900/40"
+                className="w-full min-h-[44px] py-3 px-6 rounded-full bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>पुनः प्रयास करें</span>
@@ -108,7 +111,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="w-full py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+                className="w-full min-h-[44px] py-3 px-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 active:scale-95 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-ink-600"
               >
                 <Home className="w-4 h-4" />
                 <span>होम पेज पर जाएं</span>

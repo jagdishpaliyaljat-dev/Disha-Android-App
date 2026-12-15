@@ -331,7 +331,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             <p className="text-sm text-[var(--disha-text-secondary)] mt-1 leading-relaxed">
               Exam paper upload karo — Disha PYQ question bank se exact aur related questions ka match milega.
             </p>
-            <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/8 px-2.5 py-1.5 rounded-full">
+            <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/8 px-2.5 py-1.5 rounded-full">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Paper aapke device par hi rehta hai</span>
             </div>
@@ -351,7 +351,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                 <button
                   key={opt.id}
                   onClick={() => setUploadMode(opt.id)}
-                  className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-[11px] sm:text-xs font-bold transition-ui border ${
+                  className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-xs font-bold transition-ui border ${
                     active
                       ? "bg-disha-purple text-white border-disha-purple shadow-sm"
                       : "bg-[var(--disha-bg-subtle)] text-[var(--disha-text-secondary)] border-transparent hover:border-disha-purple/25 hover:text-disha-purple"
@@ -459,7 +459,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                 placeholder={"Yahan exam questions paste karein...\n\nQ1. Rajasthan Solar Energy Policy kab ghoshit hui?\n(A) 2018 (B) 2019 (C) 2021 (D) 2022"}
                 className="w-full p-3.5 rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-sm text-[var(--disha-text-primary)] focus:outline-hidden focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple leading-relaxed placeholder:text-[var(--disha-text-muted)]"
               />
-              <p className="text-[11px] text-[var(--disha-text-muted)] flex justify-between">
+              <p className="text-xs text-[var(--disha-text-muted)] flex justify-between">
                 <span>Hindi / English dono supported</span>
                 <span className="tabular-nums">{pastedText.length} chars</span>
               </p>
@@ -494,18 +494,18 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   {file.type === "image" ? (
                     <div className="relative aspect-[4/3] bg-[var(--disha-bg-subtle)]">
                       <img src={file.previewUrl} alt={`Page ${file.pageNumber}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                      <span className="absolute top-2 left-2 bg-[var(--disha-bg-surface)]/95 text-[var(--disha-text-primary)] text-[10px] font-black px-2 py-1 rounded-lg border border-[var(--disha-border-subtle)] tabular-nums">
+                      <span className="absolute top-2 left-2 bg-[var(--disha-bg-surface)]/95 text-[var(--disha-text-primary)] text-xs font-black px-2 py-1 rounded-lg border border-[var(--disha-border-subtle)] tabular-nums">
                         {file.pageNumber}
                       </span>
                     </div>
                   ) : (
                     <div className="aspect-[4/3] flex flex-col items-center justify-center gap-2 p-3 text-center">
                       {file.type === "json" ? <Layers className="w-7 h-7 text-disha-purple" /> : <FileText className="w-7 h-7 text-rose-500" />}
-                      <span className="text-[11px] font-semibold text-[var(--disha-text-primary)] line-clamp-2 break-all">{file.name}</span>
+                      <span className="text-xs font-semibold text-[var(--disha-text-primary)] line-clamp-2 break-all">{file.name}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-1 px-2 py-2 border-t border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)]">
-                    <span className="text-[10px] font-medium text-[var(--disha-text-muted)] truncate">{file.name}</span>
+                    <span className="text-xs font-medium text-[var(--disha-text-muted)] truncate">{file.name}</span>
                     <div className="flex items-center gap-0.5 shrink-0">
                       {idx > 0 && (
                         <button onClick={() => handleMoveFile(idx, "up")} className="p-1.5 rounded-lg text-[var(--disha-text-muted)] hover:text-disha-purple hover:bg-disha-purple/8" title="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
@@ -534,14 +534,14 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold text-[var(--disha-text-muted)]">Quick select</p>
+          <p className="text-xs font-semibold text-[var(--disha-text-muted)]">Quick select</p>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_EXAM_PRESETS.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 onClick={() => handlePresetSelect(preset)}
-                className="px-3 py-1.5 rounded-full bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[11px] font-semibold text-[var(--disha-text-secondary)] hover:border-disha-purple/40 hover:text-disha-purple active:scale-[0.98] transition-ui"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-xs font-semibold text-[var(--disha-text-secondary)] hover:border-disha-purple/40 hover:text-disha-purple active:scale-[0.98] transition-ui"
               >
                 {preset}
               </button>
@@ -647,7 +647,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
         )}
       </button>
 
-      <p className="text-center text-[11px] text-[var(--disha-text-muted)]">
+      <p className="text-center text-xs text-[var(--disha-text-muted)]">
         Tip: Clear photo + seedha page = behtar result.
       </p>
     </div>

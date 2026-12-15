@@ -368,12 +368,12 @@ export const ArticleSEOControlPanel: React.FC<ArticleSEOControlPanelProps> = ({
               type="button"
               onClick={onAiOptimize}
               disabled={aiLoading}
-              className="px-4 py-2.5 bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 border border-disha-purple-light/40 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-[0_4px_14px_rgba(244,123,32,0.35)] active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black flex items-center gap-2 transition-ui active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {aiLoading ? (
                 <InlineSpinner size="xs" />
               ) : (
-                <Sparkles className="w-4 h-4 text-[#F8FAFC] animate-pulse" />
+                <Sparkles className="w-4 h-4 text-[#F8FAFC]" />
               )}
               <span>{aiLoading ? "AI Optimizing..." : "AI Auto-Optimize"}</span>
             </button>
