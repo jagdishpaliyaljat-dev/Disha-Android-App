@@ -65,7 +65,9 @@ interface GatewayPayload {
   error?: string
   code?: string
   hasCaptions?: boolean
+  geminiAvailable?: boolean
   chunkCount?: number
+  endReached?: boolean
   provider?: string
   model?: string
 }
@@ -220,7 +222,38 @@ export async function generateNotesViaGateway(
     return notes
   }
 
-  // No captions (or plan unavailable): one-shot native Gemini watch.
+  // No usable captions: walk the video in 12-minute native segments.
+  // (Live-verified: caption endpoints are bot-blocked from servers, and a
+  // whole-video call exceeds the Edge ~150s limit — segments fit.)
+  if (plan?.geminiAvailable) {
+    const SEGMENT_SEC = 720
+    const nativeRaws: Record<string, unknown>[] = []
+    for (let startSec = 0; startSec < SEGMENT_SEC * 12; startSec += SEGMENT_SEC) {
+      if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+      onProgress?.(nativeRaws.length + 1, 0)
+      const chunkPayload = await gatewayPost(
+        { ...baseBody, mode: 'native_chunk', chunkStartSec: startSec },
+        input.signal
+      )
+      if (!chunkPayload.text?.trim()) break
+      let raw: Record<string, unknown>
+      try {
+        raw = parseGatewayJson(chunkPayload.text)
+      } catch {
+        break
+      }
+      const sections = Array.isArray(raw.sections) ? raw.sections : []
+      if (chunkPayload.endReached || raw.endReached === true || sections.length === 0) break
+      nativeRaws.push(raw)
+    }
+    if (nativeRaws.length > 0) {
+      const notes = normalizeGeneratedNotes(mergeChunkRaws(nativeRaws), normalizeOpts)
+      assertNotes(notes)
+      return notes
+    }
+  }
+
+  // No captions and no segmented result: one-shot native Gemini watch.
   const payload = await gatewayPost(baseBody, input.signal)
   const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)

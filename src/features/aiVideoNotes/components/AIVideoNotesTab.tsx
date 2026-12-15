@@ -173,7 +173,11 @@ export function AIVideoNotesTab({
         },
         (done, total) => {
           setChunkProgress(
-            total > 1 ? `AI वीडियो का हिस्सा ${done}/${total} पढ़ रहा है…` : 'AI वीडियो पढ़ रहा है…'
+            total > 1
+              ? `AI वीडियो का हिस्सा ${done}/${total} पढ़ रहा है…`
+              : total === 0
+                ? `AI वीडियो का हिस्सा ${done} पढ़ रहा है…`
+                : 'AI वीडियो पढ़ रहा है…'
           )
         }
       )
