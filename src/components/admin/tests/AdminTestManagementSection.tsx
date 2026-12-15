@@ -1,0 +1,592 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Search, RefreshCw, Plus, Edit2, Trash2, Trophy, Copy, Clock, AlertTriangle,
+  Radio, FileText, Building2, Download, X,
+} from "lucide-react";
+import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQPaper, Subject, UserProfile } from "../../../types";
+import {
+  fetchLiveTests, saveLiveTest, deleteLiveTest, fetchLiveTestSubmissions, hydrateLiveTestForAdmin,
+} from "../../../utils/liveTestStorage";
+import { fetchPYQPapers, savePYQPaper, deletePYQPaper } from "../../../utils/pyqStorage";
+import { fetchCoachings, fetchCoachingExams, fetchCoachingTestSeries } from "../../../utils/coachingHierarchyStorage";
+import { triggerAdminToast } from "../../../utils/adminToast";
+import { hasPermission } from "../../../utils/rbac";
+import { AdminSegmentedControl } from "../AdminSegmentedControl";
+import { ConfirmDialog } from "../ConfirmDialog";
+import { TestEditorModal, TestEditorPreset } from "./TestEditorModal";
+import { CoachingManagerPanel } from "./CoachingManagerPanel";
+import { cloneLiveTest, clonePYQPaper, filterLiveTests } from "./testManagementUtils";
+
+interface AdminTestManagementSectionProps {
+  chapters?: Chapter[];
+  subjects?: Subject[];
+  userProfile?: UserProfile | null;
+}
+
+type HubTab = "live" | "pyq" | "coaching";
+type StatusFilter = "all" | LiveTest["status"];
+
+interface EditorState {
+  kind: "live" | "pyq";
+  initial: LiveTest | PYQPaper | null;
+  presetTags?: TestEditorPreset;
+}
+
+interface PendingDelete {
+  kind: "live" | "pyq";
+  ids: string[];
+}
+
+const statusBadge = (st: LiveTest["status"]) => {
+  switch (st) {
+    case "live": return "bg-rose-500/15 text-rose-600 dark:text-rose-400";
+    case "upcoming": return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
+    case "ended": return "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300";
+    default: return "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400";
+  }
+};
+
+export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProps> = ({
+  chapters = [],
+  subjects = [],
+  userProfile = null,
+}) => {
+  const [tab, setTab] = useState<HubTab>("live");
+  const [liveTests, setLiveTests] = useState<LiveTest[]>([]);
+  const [pyqPapers, setPyqPapers] = useState<PYQPaper[]>([]);
+  const [coachings, setCoachings] = useState<Coaching[]>([]);
+  const [exams, setExams] = useState<CoachingExam[]>([]);
+  const [seriesList, setSeriesList] = useState<CoachingTestSeries[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [pyqFilter, setPyqFilter] = useState<"all" | "published" | "draft">("all");
+
+  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [selectedLiveIds, setSelectedLiveIds] = useState<Set<string>>(new Set());
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [resultsTest, setResultsTest] = useState<LiveTest | null>(null);
+  const [submissions, setSubmissions] = useState<LiveTestSubmission[]>([]);
+  const [loadingSubmissions, setLoadingSubmissions] = useState(false);
+
+  const canCreate = hasPermission(userProfile, "tests", "create");
+  const canEdit = hasPermission(userProfile, "tests", "edit");
+  const canDelete = hasPermission(userProfile, "tests", "delete");
+
+  const loadLive = useCallback(async () => {
+    const data = await fetchLiveTests();
+    setLiveTests(data);
+    return data;
+  }, []);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [live, pyq, c, e, s] = await Promise.all([
+        fetchLiveTests(),
+        fetchPYQPapers(),
+        fetchCoachings(),
+        fetchCoachingExams(),
+        fetchCoachingTestSeries(),
+      ]);
+      setLiveTests(live);
+      setPyqPapers(pyq);
+      setCoachings(c);
+      setExams(e);
+      setSeriesList(s);
+    } catch (err: any) {
+      setLoadError(err?.message || "Failed to load tests.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const filteredLive = useMemo(
+    () => filterLiveTests(liveTests, { query: searchQuery, status: statusFilter }),
+    [liveTests, searchQuery, statusFilter]
+  );
+
+  const filteredPyq = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return pyqPapers.filter((p) => {
+      if (pyqFilter === "published" && p.isPublished === false) return false;
+      if (pyqFilter === "draft" && p.isPublished !== false) return false;
+      if (!q) return true;
+      return (
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.examBoard || "").toLowerCase().includes(q) ||
+        (p.paperYear || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q)
+      );
+    });
+  }, [pyqPapers, searchQuery, pyqFilter]);
+
+  const liveCount = liveTests.filter((t) => t.status === "live").length;
+  const totalAttempts = liveTests.reduce((acc, t) => acc + (t.participantCount || 0), 0);
+
+  const openEditLive = async (test: LiveTest) => {
+    const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
+    setEditor({ kind: "live", initial: hydrated || test });
+  };
+
+  const handleDuplicateLive = async (test: LiveTest) => {
+    const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
+    const copy = cloneLiveTest(hydrated || test, `live-test-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
+    await saveLiveTest(copy);
+    await loadLive();
+    triggerAdminToast("add", "Test duplicated", copy.title);
+  };
+
+  const handleStatusChange = async (test: LiveTest, status: LiveTest["status"]) => {
+    const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
+    await saveLiveTest({ ...(hydrated || test), status });
+    await loadLive();
+    triggerAdminToast("update", "Status updated", `"${test.title}" is now ${status}`);
+  };
+
+  const handleDuplicatePyq = async (paper: PYQPaper) => {
+    const copy = clonePYQPaper(paper, `pyq-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
+    await savePYQPaper(copy);
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("add", "PYQ duplicated", copy.title);
+  };
+
+  const handleTogglePyqPublished = async (paper: PYQPaper) => {
+    await savePYQPaper({ ...paper, isPublished: paper.isPublished === false });
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("update", "PYQ updated", paper.title);
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      if (pendingDelete.kind === "live") {
+        for (const id of pendingDelete.ids) {
+          await deleteLiveTest(id);
+        }
+        setLiveTests(await loadLive());
+        setSelectedLiveIds(new Set());
+      } else {
+        for (const id of pendingDelete.ids) {
+          await deletePYQPaper(id);
+        }
+        setPyqPapers(await fetchPYQPapers());
+      }
+      triggerAdminToast("delete", pendingDelete.kind === "live" ? "Live test deleted" : "PYQ paper deleted", `${pendingDelete.ids.length} item(s) removed`);
+    } finally {
+      setDeleting(false);
+      setPendingDelete(null);
+    }
+  };
+
+  const openResults = async (test: LiveTest) => {
+    setResultsTest(test);
+    setLoadingSubmissions(true);
+    try {
+      setSubmissions(await fetchLiveTestSubmissions(test.id));
+    } finally {
+      setLoadingSubmissions(false);
+    }
+  };
+
+  const exportResultsCsv = () => {
+    if (!resultsTest || submissions.length === 0) return;
+    const header = "Rank,Student,Score,Total,Accuracy,Correct,Wrong,Time (sec),Submitted\n";
+    const rows = submissions
+      .map((s) =>
+        [
+          s.rank ?? "",
+          `"${(s.userName || "Student").replace(/"/g, '""')}"`,
+          s.score,
+          s.totalMarks,
+          `${s.accuracy}%`,
+          s.correctCount,
+          s.wrongCount,
+          s.timeSpentSeconds,
+          s.submittedAt,
+        ].join(",")
+      )
+      .join("\n");
+    try {
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${resultsTest.title.replace(/[^a-z0-9]+/gi, "-")}-results.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Download API unavailable (e.g. SSR/tests) — results remain visible on screen.
+    }
+  };
+
+  const seriesNameFor = (test: LiveTest) =>
+    test.seriesId ? seriesList.find((s) => s.id === test.seriesId)?.seriesName : undefined;
+
+  return (
+    <div className="space-y-4">
+      {/* Stats + tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <AdminSegmentedControl
+          ariaLabel="Test management tabs"
+          options={[
+            { id: "live", label: "Live Tests", icon: Radio, badge: liveCount > 0 ? <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black">{liveCount} Live</span> : undefined },
+            { id: "pyq", label: "PYQ Papers", icon: FileText },
+            { id: "coaching", label: "Coaching Institute", icon: Building2 },
+          ]}
+          value={tab}
+          onChange={(id) => setTab(id as HubTab)}
+        />
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center cursor-pointer">
+            <RefreshCw className={`w-4 h-4 text-slate-600 dark:text-slate-300 ${loading ? "animate-spin" : ""}`} />
+          </button>
+          {tab !== "coaching" && canCreate && (
+            <button
+              type="button"
+              onClick={() => setEditor({ kind: tab === "live" ? "live" : "pyq", initial: null })}
+              className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> New {tab === "live" ? "Test" : "PYQ Paper"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {tab !== "coaching" && (
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
+            <p className="text-[11px] font-bold text-slate-400">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
+            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
+          </div>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
+            <p className="text-[11px] font-bold text-slate-400">{tab === "live" ? "Currently Live" : "Published"}</p>
+            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
+          </div>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
+            <p className="text-[11px] font-bold text-slate-400">Total Attempts</p>
+            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
+          </div>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="p-4 text-center bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800 space-y-2">
+          <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
+          <p className="text-xs font-bold text-rose-700 dark:text-rose-300">{loadError}</p>
+          <button type="button" onClick={loadAll} className="px-3.5 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold cursor-pointer">Retry</button>
+        </div>
+      )}
+
+      {tab === "coaching" ? (
+        <CoachingManagerPanel
+          liveTests={liveTests}
+          canManage={canCreate || canEdit}
+          onTestsChanged={loadLive}
+          onCreateTestInSeries={(series) => {
+            setTab("live");
+            setEditor({
+              kind: "live",
+              initial: null,
+              presetTags: { coachingId: series.coachingId, examId: series.examId, seriesId: series.id },
+            });
+          }}
+        />
+      ) : (
+        <>
+          {/* Search + filters */}
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={tab === "live" ? "Search live tests or category…" : "Search PYQ papers, board, year…"}
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+              />
+            </div>
+            {tab === "live" ? (
+              <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
+                {([
+                  { id: "all", label: "All" },
+                  { id: "live", label: "Live" },
+                  { id: "upcoming", label: "Soon" },
+                  { id: "ended", label: "Ended" },
+                  { id: "draft", label: "Draft" },
+                ] as const).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStatusFilter(st.id)}
+                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer truncate ${statusFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
+                {([
+                  { id: "all", label: "All" },
+                  { id: "published", label: "Published" },
+                  { id: "draft", label: "Draft" },
+                ] as const).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setPyqFilter(st.id)}
+                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer ${pyqFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {tab === "live" && selectedLiveIds.size > 0 && canDelete && (
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-disha-purple/10 border border-disha-purple/30">
+              <span className="text-xs font-bold text-disha-purple">{selectedLiveIds.size} test(s) selected</span>
+              <button
+                type="button"
+                onClick={() => setPendingDelete({ kind: "live", ids: Array.from(selectedLiveIds) })}
+                className="h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete selected
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+              <RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /> Loading tests…
+            </div>
+          ) : tab === "live" ? (
+            filteredLive.length === 0 ? (
+              <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl">
+                <Radio className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                  {liveTests.length === 0 ? "No live tests created yet." : "No tests match your filter."}
+                </p>
+                {canCreate && (
+                  <button type="button" onClick={() => setEditor({ kind: "live", initial: null })} className="mt-3 h-9 px-3.5 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer">
+                    Create your first test
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {filteredLive.map((test) => (
+                  <div key={test.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      {canDelete && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${test.title}`}
+                          checked={selectedLiveIds.has(test.id)}
+                          onChange={(e) =>
+                            setSelectedLiveIds((prev) => {
+                              const next = new Set(prev);
+                              if (e.target.checked) next.add(test.id);
+                              else next.delete(test.id);
+                              return next;
+                            })
+                          }
+                          className="mt-1 rounded accent-disha-purple shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${statusBadge(test.status)}`}>{test.status}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">{test.examCategory}</span>
+                          {seriesNameFor(test) && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">{seriesNameFor(test)}</span>
+                          )}
+                        </div>
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{test.title}</h3>
+                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                          <span>{test.questionCount} Qs</span>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {test.durationMinutes}m</span>
+                          <span>·</span>
+                          <span>{test.totalMarks} Marks</span>
+                          <span>·</span>
+                          <span>{test.participantCount || 0} Attempts</span>
+                          {test.startTime && (<><span>·</span><span>{new Date(test.startTime).toLocaleString()}</span></>)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5 shrink-0 flex-wrap">
+                      <button type="button" onClick={() => openResults(test)} className="h-8 px-2.5 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center gap-1">
+                        <Trophy className="w-3.5 h-3.5" /> Results
+                      </button>
+                      {canEdit && (
+                        <>
+                          <select
+                            aria-label={`Change status of ${test.title}`}
+                            value={test.status}
+                            onChange={(e) => handleStatusChange(test, e.target.value as LiveTest["status"])}
+                            className="h-8 px-1.5 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                          >
+                            <option value="live">Live</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="ended">Ended</option>
+                            <option value="draft">Draft</option>
+                          </select>
+                          <button type="button" aria-label={`Duplicate ${test.title}`} onClick={() => handleDuplicateLive(test)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+                          <button type="button" aria-label={`Edit ${test.title}`} onClick={() => openEditLive(test)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                      {canDelete && (
+                        <button type="button" aria-label={`Delete ${test.title}`} onClick={() => setPendingDelete({ kind: "live", ids: [test.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : filteredPyq.length === 0 ? (
+            <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl">
+              <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+              <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                {pyqPapers.length === 0 ? "No PYQ papers yet." : "No papers match your filter."}
+              </p>
+              {canCreate && (
+                <button type="button" onClick={() => setEditor({ kind: "pyq", initial: null })} className="mt-3 h-9 px-3.5 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer">
+                  Add your first PYQ paper
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {filteredPyq.map((paper) => (
+                <div key={paper.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${paper.isPublished === false ? "bg-slate-100 dark:bg-ink-900 text-slate-500" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"}`}>
+                        {paper.isPublished === false ? "Draft" : "Published"}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">{paper.examBoard} {paper.paperYear}</span>
+                    </div>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{paper.title}</h3>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <span>{paper.questionCount} Qs</span><span>·</span>
+                      <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {paper.durationMinutes}m</span><span>·</span>
+                      <span>{paper.totalMarks} Marks</span><span>·</span>
+                      <span>{paper.attemptStats?.totalAttempts || 0} Attempts</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-1.5 shrink-0">
+                    {canEdit && (
+                      <>
+                        <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer">
+                          {paper.isPublished === false ? "Publish" : "Unpublish"}
+                        </button>
+                        <button type="button" aria-label={`Duplicate ${paper.title}`} onClick={() => handleDuplicatePyq(paper)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+                        <button type="button" aria-label={`Edit ${paper.title}`} onClick={() => setEditor({ kind: "pyq", initial: paper })} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Edit2 className="w-3.5 h-3.5" /></button>
+                      </>
+                    )}
+                    {canDelete && (
+                      <button type="button" aria-label={`Delete ${paper.title}`} onClick={() => setPendingDelete({ kind: "pyq", ids: [paper.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Results drawer */}
+      {resultsTest && (
+        <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-ink-800 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[88dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
+              <div className="min-w-0">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">Leaderboard &amp; Results</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{resultsTest.title}</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button type="button" onClick={exportResultsCsv} disabled={submissions.length === 0} className="h-8 px-2.5 bg-disha-purple text-white rounded-xl text-[11px] font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1">
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+                <button type="button" onClick={() => setResultsTest(null)} aria-label="Close results" className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto space-y-2">
+              {loadingSubmissions ? (
+                <div className="py-8 flex justify-center"><RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /></div>
+              ) : submissions.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-8 font-semibold">No submissions yet for this test.</p>
+              ) : (
+                submissions.map((sub, idx) => (
+                  <div key={sub.submissionId} className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-6 text-center font-mono font-black text-disha-purple dark:text-disha-purple-light">#{idx + 1}</span>
+                      <span className="font-bold text-slate-900 dark:text-white truncate">{sub.userName || "Student"}</span>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-black text-emerald-600 dark:text-emerald-400 block tabular-nums">{sub.score} / {sub.totalMarks}</span>
+                      <span className="text-[10px] text-slate-400 tabular-nums">{sub.accuracy.toFixed(0)}% Acc</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editor && (
+        <TestEditorModal
+          kind={editor.kind}
+          initial={editor.initial}
+          presetTags={editor.presetTags}
+          chapters={chapters}
+          subjects={subjects}
+          coachings={coachings}
+          exams={exams}
+          seriesList={seriesList}
+          onClose={() => setEditor(null)}
+          onSaved={() => {
+            if (editor.kind === "live") loadLive();
+            else fetchPYQPapers().then(setPyqPapers);
+            // Refresh hierarchy in case a test was linked from a series.
+            fetchCoachingTestSeries().then(setSeriesList);
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDelete)}
+        title={pendingDelete && pendingDelete.ids.length > 1 ? "Delete Selected Tests" : "Delete Test"}
+        message={
+          pendingDelete && pendingDelete.ids.length > 1
+            ? `Are you sure you want to delete ${pendingDelete.ids.length} tests? Students will no longer see them.`
+            : "Are you sure you want to delete this test? Students will no longer see it."
+        }
+        isDeleting={deleting}
+        onConfirm={confirmDelete}
+        onClose={() => setPendingDelete(null)}
+      />
+    </div>
+  );
+};
