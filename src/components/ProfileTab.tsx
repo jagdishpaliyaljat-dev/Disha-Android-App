@@ -756,11 +756,32 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
           </div>
 
-          {/* Profile Completion Indicator */}
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
-              Profile {profileCompletion.done}/{profileCompletion.total} complete
-            </span>
+          {/* Level & XP Progress Bar (restored from prod main — P0 reconcile) */}
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+              <span className="flex items-center gap-1.5">
+                <Zap size={14} className="text-amber-700 dark:text-amber-400" />
+                Level {currentLevel} Aspirant
+              </span>
+              <span className="font-semibold text-slate-600 dark:text-slate-300">
+                {remainingForNextLevel} Qs to next level
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
+              <div
+                className="h-full w-full rounded-full bg-disha-purple origin-left transition-ui"
+                style={{ transform: `scaleX(${levelProgressPercent / 100})` }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                <Flame size={13} className="text-amber-600 dark:text-amber-400" />
+                {streakDays} day streak
+              </span>
+              <span className="font-semibold text-slate-600 dark:text-slate-300">
+                Profile {profileCompletion.done}/{profileCompletion.total} complete
+              </span>
+            </div>
           </div>
 
           {/* Guest Mode Sign-In Banner */}
@@ -875,6 +896,46 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <ChevronRight size={16} className="text-amber-600 dark:text-amber-400 group-hover:text-amber-500 transition-ui shrink-0" />
             </button>
 
+            {/* Share App (restored from prod main — P0 reconcile) */}
+            <button
+              type="button"
+              onClick={handleShareInvite}
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <Share2 size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Share with Friends
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
+            </button>
+
+            {/* Telegram Channel (restored from prod main — P0 reconcile) */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
+              }}
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  <Send size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Join Telegram Channel
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-sky-500 transition-ui shrink-0" />
+            </button>
           </div>
         </section>
 

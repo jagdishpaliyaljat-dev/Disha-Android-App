@@ -573,7 +573,7 @@
     "src/components/ParsedQuestion.tsx": "1683f03fbf16ed307e96488bf885cab48842bbec83a8ecca63f9fcb711373002",
     "src/components/PlayStoreReviewPromptModal.tsx": "51f23518516b79ada3aa13e1fb7687758fd373154f1d42741ff0af5f4126da3d",
     "src/components/PrivacyPolicyPage.tsx": "7856c2ad66a17efc87d52cc382e0ba2554ab1e919c036efbbb057951029e940f",
-    "src/components/ProfileTab.tsx": "1c4ff36a8bcb5fc63535713d71fac18794fa98aee775c3fbd7c8c3c5a446ad6f",
+    "src/components/ProfileTab.tsx": "f22e345ae0fb2c2ffc87553368725bb8424609ffd5d28697ad331d7c91589275",
     "src/components/QATestRunnerModal.tsx": "85ecbe13db59ff924923015f7f5815c5a36d57357de3b1763f8fc1efd535ac1f",
     "src/components/QuestionLandingModal.tsx": "2c49bcdbc715a2dc461434a773929ff1e9afd1b63b787ab544ff166e54164a1d",
     "src/components/QuestionReportModal.tsx": "ab8aec82d5caa05b54239743510d1f3ab36f9b8e2c16ab3e366da157ee50296c",
@@ -1190,7 +1190,7 @@
     "tests/premium-plans-config.test.ts": "20ca7adde62c7c6ad5060d0c290e551cf31a9bf2d00ad6ed6705978d2d851df7",
     "tests/premium-plans-user-e2e.test.tsx": "f5e17f2f124d6fe312e6a6750ba315b3fb72116d23ac03779ff78471e520d5b9",
     "tests/profile-delete-account.test.tsx": "23a8d51b352fd32b316cb98b3dedfe3ef652480628cf9071f119175b7a83a0ae",
-    "tests/profile-tab-ui.test.tsx": "951bb0c354d83bcacb7006acf8d6f003f4b1b342eb197569acf3ea69cff07e49",
+    "tests/profile-tab-ui.test.tsx": "2c3703ec439ed2419aad119eaa0858a834e88a8f5dfd1a5afc6e6be285e2f2bf",
     "tests/profiles-rls-migration.test.ts": "e77a115a742185c0d8b2c57c5d195067c4451901b9a79710a248cfdb258f686d",
     "tests/pyq-full-regression.test.ts": "2078accd0324f94b42bea395e93ab75d838a7cd6d9e53f6994c47b6daa009d1f",
     "tests/pyq-metadata-assignment.test.ts": "e07883cd9aead08aa0d6d749f903669a4b82d4df01bfde1fa7673fcdfcaf6dad",
@@ -1250,7 +1250,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T19:53:09.195Z",
+  "lastSealedAt": "2026-12-15T19:56:18.811Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

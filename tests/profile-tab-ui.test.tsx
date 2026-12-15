@@ -193,4 +193,61 @@ describe("ProfileTab UI & UX Flow", () => {
     expect((container.querySelector("#profile-edit-email") as HTMLInputElement)?.value).toBe("");
     expect((container.querySelector("#profile-edit-phone") as HTMLInputElement)?.value).toBe("9876543210");
   });
+
+  it("restores prod Level/Streak strip and Share/Telegram rows (P0 main-vs-branch reconcile)", async () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null as any);
+    await act(async () => {
+      root.render(
+        <ProfileTab
+          user={{
+            ...DEFAULT_USER_PROFILE,
+            id: "u_student_p0",
+            name: "Reconcile Student",
+            email: "reconcile@example.com",
+            streakDays: 5,
+          }}
+          isAuthenticated={true}
+          progressStore={
+            {
+              q1: { status: "correct" },
+              q2: { status: "wrong" },
+            } as any
+          }
+          settings={baseSettings}
+          onUpdateSettings={vi.fn()}
+          onResetProgress={vi.fn()}
+        />
+      );
+    });
+
+    const text = container.textContent || "";
+    // Level & XP strip (2 attempted -> Level 1, 23 Qs to next level)
+    expect(text).toContain("Level 1 Aspirant");
+    expect(text).toContain("23 Qs to next level");
+    expect(text).toContain("5 day streak");
+    expect(text).toContain("Profile 3/4 complete");
+
+    // Community rows present on prod — order WhatsApp -> Rate -> Share -> Telegram
+    const idxWhatsApp = text.indexOf("Share on WhatsApp");
+    const idxRate = text.indexOf("Rate the App");
+    const idxShare = text.indexOf("Share with Friends");
+    const idxTelegram = text.indexOf("Join Telegram Channel");
+    expect(idxWhatsApp).toBeGreaterThan(-1);
+    expect(idxRate).toBeGreaterThan(idxWhatsApp);
+    expect(idxShare).toBeGreaterThan(idxRate);
+    expect(idxTelegram).toBeGreaterThan(idxShare);
+
+    const telegramBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Join Telegram Channel")
+    ) as HTMLButtonElement;
+    expect(telegramBtn).toBeTruthy();
+    await act(async () => {
+      telegramBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://t.me/disha2020_official",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
 });
