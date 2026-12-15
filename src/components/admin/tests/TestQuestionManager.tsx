@@ -24,6 +24,12 @@ interface TestQuestionManagerProps {
   subjects?: Subject[];
   /** Used by the HTML importer to attach questions to the test being edited. */
   htmlImportTestId?: string;
+  /**
+   * Coaching institute tags of the test being edited. When a seriesId is
+   * present, the HTML/AI importers open directly on the
+   * "Coaching Institute Test Series" destination with these preselected.
+   */
+  presetTags?: { coachingId?: string; examId?: string; seriesId?: string };
   onImportQuestions?: (newQuestions: Question[]) => void;
 }
 
@@ -47,8 +53,10 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
   chapters = [],
   subjects = [],
   htmlImportTestId,
+  presetTags,
   onImportQuestions,
 }) => {
+  const isCoachingTest = Boolean(presetTags?.seriesId);
   const [showManualAdd, setShowManualAdd] = useState(false);
   const [manualDraft, setManualDraft] = useState<QuestionDraft>(emptyDraft());
   const [manualError, setManualError] = useState<string | null>(null);
@@ -514,7 +522,14 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           onClose={() => setShowAIImport(false)}
           questionsStore={loadUserQuestionsStore()}
           chapters={chapters}
+          subjects={subjects}
           onImportQuestions={(newQs) => appendQuestions(newQs)}
+          initialDestination={isCoachingTest ? "coaching" : "live"}
+          initialCoachingId={presetTags?.coachingId}
+          initialExamId={presetTags?.examId}
+          initialSeriesId={presetTags?.seriesId}
+          initialCoachingTestId={htmlImportTestId || "current_form"}
+          onImportToCoachingSeries={(newQs) => appendQuestions(newQs)}
         />
       )}
       {showHTMLImport && (
@@ -524,10 +539,15 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           questionsStore={loadUserQuestionsStore()}
           chapters={chapters}
           subjects={subjects}
-          initialTargetType="live_test"
+          initialTargetType={isCoachingTest ? "coaching_series" : "live_test"}
           initialLiveTestId={htmlImportTestId || "current_form"}
+          initialCoachingId={presetTags?.coachingId}
+          initialExamId={presetTags?.examId}
+          initialSeriesId={presetTags?.seriesId}
+          initialCoachingTestId={htmlImportTestId || "current_form"}
           onImportQuestions={(newQs) => appendQuestions(newQs)}
           onImportToLiveTest={(newQs) => appendQuestions(newQs)}
+          onImportToCoachingSeries={(newQs) => appendQuestions(newQs)}
         />
       )}
       {showExcelImport && (
