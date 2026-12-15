@@ -1003,6 +1003,45 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
   }
 }
 
+/**
+ * Splits a timestamped transcript into fixed-size time chunks (default
+ * 12 minutes). Live-verified 2026-12-15: a single synchronous generation
+ * for a whole lecture exceeds the Edge Function wall-clock limit
+ * (HTTP 546 WORKER_RESOURCE_LIMIT at ~150s), so the client orchestrates
+ * one gateway call per chunk and merges the pieces. Segmentation is
+ * deterministic (absolute time boundaries), so every chunk call of a
+ * generation re-derives the identical split from the same captions.
+ */
+function splitTranscriptChunks(transcript: string, chunkMinutes = 12): string[] {
+  if (!transcript.trim()) return [];
+  const chunkSec = Math.max(60, chunkMinutes * 60);
+  const buckets = new Map<number, string[]>();
+  let fallbackBucket: string[] = [];
+  for (const line of transcript.split("\n")) {
+    const m = /^\[(\d+):(\d{2})\]/.exec(line);
+    if (!m) {
+      fallbackBucket.push(line);
+      continue;
+    }
+    if (fallbackBucket.length) {
+      const b = -1;
+      if (!buckets.has(b)) buckets.set(b, []);
+      buckets.get(b)!.push(...fallbackBucket);
+      fallbackBucket = [];
+    }
+    const sec = Number(m[1]) * 60 + Number(m[2]);
+    const idx = Math.floor(sec / chunkSec);
+    if (!buckets.has(idx)) buckets.set(idx, []);
+    buckets.get(idx)!.push(line);
+  }
+  if (fallbackBucket.length) {
+    const b = -1;
+    if (!buckets.has(b)) buckets.set(b, []);
+    buckets.get(b)!.push(...fallbackBucket);
+  }
+  return [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, lines]) => lines.join("\n")).filter((c) => c.trim());
+}
+
 function videoIdFromAnyUrl(raw: string): string {
   const vParam = /[?&]v=([A-Za-z0-9_-]{11})/.exec(raw)?.[1];
   if (vParam) return vParam;
@@ -1769,8 +1808,15 @@ Deno.serve(async (req: Request) => {
     ).split(",")[0].trim() || "guest";
     const vnRateKey = vnUser ? `user:${vnUser.id}` : `guest:${clientIp}`;
 
+    // Modes: "full" = one-shot (native Gemini or transcript fallback),
+    // "plan" = report caption chunks, "chunk" = generate one chunk.
+    // Chunk calls belong to an already-planned generation, so they skip
+    // the burst guard and the daily-cap gate (the completed generation
+    // is counted once, on its final chunk — see chunk handler below).
+    const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
+
     // Burst guard: one (multi-minute) generation per minute per student.
-    if (isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
+    if (vnMode !== "chunk" && isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
       return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
     }
 
@@ -1797,7 +1843,7 @@ Deno.serve(async (req: Request) => {
         if (!cntErr && typeof count === "number") usedToday = Math.max(usedToday, count);
       } catch {}
     }
-    if (usedToday >= DAILY_LIMIT) {
+    if (vnMode !== "chunk" && usedToday >= DAILY_LIMIT) {
       return json({
         code: "VIDEO_NOTES_DAILY_LIMIT",
         error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
@@ -1882,6 +1928,78 @@ Deno.serve(async (req: Request) => {
         updated_at: new Date().toISOString(),
       }).eq("id", candidate.id).then(() => {}, () => {});
     };
+
+    // ---- Chunked mode (live-proven necessary: one-shot generation for a
+    // whole lecture exceeds the ~150s Edge wall-clock limit, HTTP 546).
+    // "plan" reports how many caption chunks the video splits into;
+    // "chunk" generates notes for exactly one chunk with any pool provider
+    // (text in, JSON out — fits comfortably inside the time limit).
+    const vnVideoId = /^[A-Za-z0-9_-]{11}$/.test(String(body.videoId || ""))
+      ? String(body.videoId)
+      : videoIdFromAnyUrl(videoUrl);
+    if (vnMode === "plan") {
+      const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
+      const chunks = splitTranscriptChunks(transcript);
+      return json({
+        hasCaptions: chunks.length > 0,
+        chunkCount: chunks.length,
+        chunkMinutes: 12,
+        geminiAvailable: geminiPool.length > 0,
+      }, 200);
+    }
+    if (vnMode === "chunk") {
+      const chunkIndex = typeof body.chunkIndex === "number" && Number.isFinite(body.chunkIndex)
+        ? Math.floor(body.chunkIndex) : -1;
+      const expectedTotal = typeof body.chunkCount === "number" && Number.isFinite(body.chunkCount)
+        ? Math.floor(body.chunkCount) : 0;
+      const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
+      const chunks = splitTranscriptChunks(transcript);
+      if (!chunks.length) {
+        return json({ error: "Is video ke captions nahi mile — chunk notes ke liye captions zaroori hain." }, 400);
+      }
+      if (chunkIndex < 0 || chunkIndex >= chunks.length) {
+        return json({ error: `Galat chunk index (${chunkIndex}/${chunks.length}).` }, 400);
+      }
+      const chunkPrompt = `${prompt}\n\nVIDEO TRANSCRIPT — HISSAY ${chunkIndex + 1} (sirf isi hisse ke notes banao; har line ke shuru me [m:ss] timestamp hai, use seconds me badal kar sections/MCQ timestamps me istemal karo):\n${chunks[chunkIndex]}`;
+      const orderedPool = [...geminiPool, ...otherPool];
+      let chunkLastError = "Koi bhi Admin API key is hisse ke liye jawab nahi de payi.";
+      for (const candidate of orderedPool) {
+        try {
+          const result = await callProviderChat({
+            provider: candidate.provider,
+            apiKey: candidate.api_key,
+            model: candidate.model || "",
+            prompt: chunkPrompt,
+            systemPrompt,
+            temperature: 0.35,
+            jsonMode: true,
+            timeoutMs: 120_000,
+            maxOutputTokens: 8192,
+          });
+          if (!result.text?.trim()) continue;
+          const usage = normalizeUsage(result.usage, chunkPrompt, systemPrompt, result.text);
+          markVnSuccess(candidate);
+          const isFinalChunk = expectedTotal > 0 ? chunkIndex >= expectedTotal - 1 : chunkIndex >= chunks.length - 1;
+          if (isFinalChunk) {
+            vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
+          }
+          const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+            userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
+            queryType: isFinalChunk ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: result.text, usage,
+            latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+          });
+          return json({
+            text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged,
+            chunkIndex, chunkCount: chunks.length,
+          }, 200);
+        } catch (err: any) {
+          chunkLastError = String(err?.message || chunkLastError);
+          markVnFailure(candidate, Number(err?.status || 500), chunkLastError);
+          continue;
+        }
+      }
+      return json({ error: chunkLastError }, 502);
+    }
 
     for (const candidate of geminiPool) {
       const preferred = String(candidate.model || "").trim();

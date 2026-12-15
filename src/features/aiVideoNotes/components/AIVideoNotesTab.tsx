@@ -86,6 +86,7 @@ export function AIVideoNotesTab({
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [step, setStep] = React.useState(0)
+  const [chunkProgress, setChunkProgress] = React.useState<string | null>(null)
   const [search, setSearch] = React.useState('')
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null)
   const [practiceIndices, setPracticeIndices] = React.useState<number[]>([])
@@ -119,6 +120,7 @@ export function AIVideoNotesTab({
   const startProcessing = () => {
     setView('processing')
     setStep(0)
+    setChunkProgress(null)
     setError(null)
     setNotice(null)
   }
@@ -162,12 +164,19 @@ export function AIVideoNotesTab({
     const controller = new AbortController()
     abortRef.current = controller
     await runWithSteps(async () => {
-      const notes = await generateNotesViaGateway({
-        videoId: parsed.videoId,
-        url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
-        options,
-        signal: controller.signal,
-      })
+      const notes = await generateNotesViaGateway(
+        {
+          videoId: parsed.videoId,
+          url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
+          options,
+          signal: controller.signal,
+        },
+        (done, total) => {
+          setChunkProgress(
+            total > 1 ? `AI वीडियो का हिस्सा ${done}/${total} पढ़ रहा है…` : 'AI वीडियो पढ़ रहा है…'
+          )
+        }
+      )
       return saveNote(notes)
     })
   }
@@ -486,7 +495,7 @@ export function AIVideoNotesTab({
         <div className="mt-6 space-y-4">
           <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-xs">
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-disha-purple" />
-            <p className="mt-3 text-base font-bold text-slate-900 dark:text-white">{PROCESSING_STEPS[step]}</p>
+            <p className="mt-3 text-base font-bold text-slate-900 dark:text-white">{chunkProgress || PROCESSING_STEPS[step]}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               ऐप खुला रखो — AI वीडियो देखकर नोट्स बना रहा है। लंबे वीडियो में 2–5 मिनट लग सकते हैं।
             </p>
