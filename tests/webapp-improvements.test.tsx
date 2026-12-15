@@ -160,10 +160,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(toast).toContain("bottom-20 md:bottom-6");
     });
 
-    it("stacks LiveTestsTab 4-column stat micro-cards to 2 columns on mobile and enforces global overflow/wrap safety", () => {
+    it("keeps LiveTestsTab meta on wrapping one-line rows (no fixed stat grid) and enforces global overflow/wrap safety", () => {
       const liveTests = fs.readFileSync(path.join(ROOT, "src/components/LiveTestsTab.tsx"), "utf8");
       const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
-      expect(liveTests).toContain("grid-cols-2 sm:grid-cols-4");
+      expect(liveTests).not.toContain("grid-cols-2 sm:grid-cols-4");
+      expect(liveTests).toContain("tabular-nums");
       expect(css).toContain("overflow-wrap: break-word;");
       expect(css).toContain("overflow-x: hidden;");
     });
