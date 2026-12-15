@@ -64,6 +64,17 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain("timeoutMs: 120_000");
   });
 
+  it("native segment mode walks 12-minute slices via video_metadata (captions are bot-blocked live)", () => {
+    expect(gatewaySrc).toContain('vnMode === "native_chunk"');
+    expect(gatewaySrc).toContain("video_metadata");
+    expect(gatewaySrc).toContain("start_offset");
+    expect(gatewaySrc).toContain("endReached");
+    expect(gatewaySrc).toContain("AbortSignal.timeout(135_000)");
+    const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
+    expect(engineSrc).toContain("mode: 'native_chunk'");
+    expect(engineSrc).toContain("chunkStartSec");
+  });
+
   it("client orchestrates plan -> chunks -> merge and maps the 546 timeout", () => {
     const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
     expect(engineSrc).toContain("mode: 'plan'");
