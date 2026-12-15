@@ -1983,7 +1983,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         <span className="block text-sm font-extrabold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple-deep dark:group-hover:text-disha-purple-light transition-colors">{item.title}</span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</span>
                       </span>
-                      <ArrowRight className="mt-1 w-4 h-4 shrink-0 text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-all" />
+                      <ArrowRight className="mt-1 w-4 h-4 shrink-0 text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-transform" />
                     </a>
                   ))}
                 </div>

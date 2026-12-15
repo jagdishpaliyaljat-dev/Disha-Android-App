@@ -736,7 +736,7 @@
     "src/components/news/ArticleCallouts.tsx": "3e16c6520aaabbba716b71947378b05a7c040cffc8f939fb0907847db4df30cd",
     "src/components/news/ArticleTable.tsx": "68b902dbd8fd7abc5cde0fc2057d0cd7960c5d2495b31697199149dce63db9e4",
     "src/components/news/GfmMarkdown.tsx": "9770c263729a24cbee8699a41f4573ec6a919418820b410ba5a540371016ab8f",
-    "src/components/news/NewsPage.tsx": "0f94a88e663242c09aaa5944ec7ef9370b743145041fa294a3bfa029162db3a1",
+    "src/components/news/NewsPage.tsx": "9d610d51c8e2bfe7d86b216cd527fb50ffe180b84a565b57fb9423b8e882fce4",
     "src/components/news/RawHtmlArticleViewer.tsx": "577ef2c5e482ac8bb60dc6a6bedb8fe44f4e349e4879fc6019067e87288cabaa",
     "src/components/notifications/DirectNotificationAlertModal.tsx": "987799a5c6e7fc49942af7e93eb60096032f7ed56c88b098e7a1f0379af41e70",
     "src/components/notifications/HomeBroadcastBanner.tsx": "daa28e59e4506422b770b25b1d8205d7e46bcadb17b7ec81c92653607c4e692d",
@@ -1259,7 +1259,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T21:26:24.658Z",
+  "lastSealedAt": "2026-12-15T21:31:49.469Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
