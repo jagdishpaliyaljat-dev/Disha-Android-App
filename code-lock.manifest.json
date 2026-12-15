@@ -707,7 +707,7 @@
     "src/components/ads/NativeInFeedAdCard.tsx": "00b24d546e1dcc6081bef0fcd6f7132529abf01f535bc8d6a0781745c82aaf28",
     "src/components/analyzer/AnalysesHistoryModal.tsx": "89dacb47026d994b4dc2f450b0587d262e700189afa50ed67a722c23422b9ead",
     "src/components/analyzer/AnalysisReportView.tsx": "41a42f31f37ffe91075fca7a38ceff26ea2a36589bbf1df6a0079830dcb795db",
-    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "2ff69dbdba837954bebc101d3b84fdaef0befaecb25ea49ed967e6b627eb87bb",
+    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "5286646ddc2d5f0da4b247df5c7794a01ddb6afc577a20430ffeeeb45563cb6c",
     "src/components/analyzer/ExtractionReviewSection.tsx": "37b34dd9077c84aa4edeea9eecfa008e009a4a6e94559f1f2ea9ad23a3a60cf4",
     "src/components/analyzer/PaperUploadSection.tsx": "c38f1910a9342a257de44c05fef355ec8d7fbed11b38428d3c34a3b6f6b1f49f",
     "src/components/analyzer/QuestionComparisonModal.tsx": "1b60ac4a7b9dc0f420aefd5518a8f6b0534f59196880a4e23b525185ae180f83",
@@ -944,7 +944,7 @@
     "supabase/functions/admin-crm-config/index.ts": "9617596935f686174548da100247dcd30d2a8f6c897de86c5d95b38795195c22",
     "supabase/functions/admin-manage-orders/index.ts": "a265a60000ea9e8bc496b66b89b62db3e6b1e96eaae8230233cddc3b949daf95",
     "supabase/functions/admob-reporting-sync/index.ts": "53b3673da6d3ed847ac4dd009d44bddedd6dee819c6982460897971f5d624021",
-    "supabase/functions/ai-gateway/index.ts": "8e9889752fe69c72da0754f1bcc3bf5142b862b5e092da6b4aea6d8b802004b1",
+    "supabase/functions/ai-gateway/index.ts": "0956f241eae2dc059667e3427f0de1a8d68fc836c68991605227d5521c173257",
     "supabase/functions/cashfree-activate-premium/index.ts": "c69970529f2852870815faa0b3b729caffc148496d32225560a6636f59950082",
     "supabase/functions/cashfree-reconcile/index.ts": "b053ee6cda60c65f249b60202e5c978e6870d8555b32074b9d88a61f011ae661",
     "supabase/functions/cashfree-subscription/index.ts": "466c840dcc638d61debb789696d4ba86eb47e2535927f70957919d18b6a2c88d",
@@ -1104,7 +1104,7 @@
     "tests/disha-ai-android10-and-ui.test.tsx": "03f688c58b9d4fcf46af523920955ec077f153363cceaca2e00ee32f5e77e4d8",
     "tests/disha-ai-hindi-default.test.ts": "019284cc0e49c7c4ad57db69cc34cb6f3b1b8f4e157141eddf0b394547c19772",
     "tests/disha-ai-latency-metrics.test.ts": "8e5e0afb65965bd7e98eafdb8096c29cee47fc809c1043c296663783fb3b2091",
-    "tests/disha-ai-timeout-budget.test.ts": "dff19b86df8c24201d31e4a010295ef05ab089098afa73b53dec4ef402020677",
+    "tests/disha-ai-timeout-budget.test.ts": "007d3f4905129dae76fdf6b3b82e0ba68b48ebd53c339a087ef3301b1a1fd0b0",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
     "tests/e2e-comprehensive-audit-fixes.test.ts": "46e46685535b4401994b37104677f4bef33f52d14fe40461cf7e003c25972937",
@@ -1230,7 +1230,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T00:08:05.151Z",
+  "lastSealedAt": "2026-12-15T00:50:09.909Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
