@@ -4516,6 +4516,12 @@ function AppContent({
           <AIVideoNotesTab
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}
+            personalGeminiKey={
+              settings.aiMode === 'personal_keys'
+                ? (settings.geminiApiKey?.trim() ||
+                  settings.personalAiKeys?.find((k) => k.enabled && k.provider === 'gemini')?.apiKey)
+                : undefined
+            }
           />
         )}
 

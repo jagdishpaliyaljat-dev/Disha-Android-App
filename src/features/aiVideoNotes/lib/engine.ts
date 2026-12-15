@@ -58,6 +58,11 @@ export interface GenerateInput {
   url: string
   options: GenerateOptions
   signal?: AbortSignal
+  /** Student's own Gemini key (ApiSettings personal_keys). When present,
+   *  generation goes browser-direct (NoteTube design, 9-min timeout) so
+   *  long lectures work; the Admin pool path is time-limited by the
+   *  Edge Function wall clock and suits shorter videos. */
+  personalKey?: string
 }
 
 interface GatewayPayload {
@@ -118,6 +123,105 @@ function parseGatewayJson(text: string | undefined): Record<string, unknown> {
   }
 }
 
+/**
+ * Direct browser -> Gemini call with the student's OWN key (NoteTube design).
+ * No server in the middle, so the 9-minute browser timeout applies instead
+ * of the Edge Function's ~150s wall clock — this is the path that works
+ * for long lectures. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
+ */
+async function generateDirectWithUserKey(
+  input: GenerateInput,
+  prompt: string,
+  meta: VideoMetaLite
+): Promise<NotesData> {
+  const apiKey = (input.personalKey || '').trim()
+  const { language, style, mcqCount } = input.options
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: NOTES_SYSTEM }] },
+    contents: [
+      { role: 'user', parts: [{ file_data: { file_uri: input.url } }, { text: prompt }] }
+    ],
+    generationConfig: {
+      temperature: 0.35,
+      topP: 0.95,
+      maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768,
+      responseMimeType: 'application/json',
+      responseSchema: NOTES_RESPONSE_SCHEMA
+    }
+  })
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 540_000)
+  const onAbort = () => controller.abort()
+  input.signal?.addEventListener('abort', onAbort, { once: true })
+  let lastMsg = 'AI ne jawab nahi diya. Dobara try karo.'
+  try {
+    for (const model of ['gemini-flash-latest', 'gemini-3.5-flash-lite']) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+      let res: Response
+      try {
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          signal: controller.signal,
+          body
+        })
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
+          const peekMsg = peek?.error?.message || ''
+          const keyRejected = res.status !== 400 || /api key not valid|api_key_invalid|api key expired/i.test(peekMsg)
+          if (keyRejected) {
+            res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+              signal: controller.signal,
+              body
+            })
+          }
+        }
+      } catch (err) {
+        if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+        if (controller.signal.aborted) {
+          throw new AppError('AI_FAILED', 'AI ko bahut samay laga — chhota video try karo ya dobara try karo.')
+        }
+        throw new AppError('NETWORK', err instanceof Error ? err.message : 'Network request failed')
+      }
+      const data = (await res.json().catch(() => null)) as {
+        error?: { message?: string }
+        promptFeedback?: { blockReason?: string }
+        candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[]
+      } | null
+      if (!res.ok) {
+        lastMsg = data?.error?.message || `Gemini HTTP ${res.status}`
+        if (res.status === 404 || res.status === 503) continue
+        if (res.status === 401 || res.status === 403) throw new AppError('API_KEY_INVALID', lastMsg)
+        if (res.status === 429) throw new AppError('RATE_LIMITED', lastMsg)
+        throw new AppError('AI_FAILED', lastMsg)
+      }
+      if (data?.promptFeedback?.blockReason) {
+        throw new AppError('AI_FAILED', `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`)
+      }
+      const text = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join('')
+      if (!text.trim()) throw new AppError('AI_FAILED', 'AI ne khali jawab diya. Dobara try karo.')
+      const notes = normalizeGeneratedNotes(parseGatewayJson(text), {
+        videoId: input.videoId,
+        title: meta.title || 'YouTube video',
+        channel: meta.channel,
+        thumbnail: meta.thumbnail,
+        durationSec: 0,
+        language,
+        style,
+        mcqCount
+      })
+      assertNotes(notes)
+      return notes
+    }
+    throw new AppError('AI_FAILED', lastMsg)
+  } finally {
+    window.clearTimeout(timer)
+    input.signal?.removeEventListener('abort', onAbort)
+  }
+}
+
 /** Merges per-chunk raw JSON pieces into one raw notes object for the sanitizer. */
 function mergeChunkRaws(raws: Record<string, unknown>[]): Record<string, unknown> {
   let title = ''
@@ -174,6 +278,14 @@ export async function generateNotesViaGateway(
     channel: meta.channel,
     durationSec: 0
   })
+  // Student's own key present: go direct (long videos work; no Edge limit).
+  if (input.personalKey?.trim()) {
+    onProgress?.(0, 1)
+    const notes = await generateDirectWithUserKey(input, prompt, meta)
+    onProgress?.(1, 1)
+    return notes
+  }
+
   const baseBody: Record<string, unknown> = {
     action: 'video_notes',
     videoUrl: input.url,
@@ -222,38 +334,9 @@ export async function generateNotesViaGateway(
     return notes
   }
 
-  // No usable captions: walk the video in 12-minute native segments.
-  // (Live-verified: caption endpoints are bot-blocked from servers, and a
-  // whole-video call exceeds the Edge ~150s limit — segments fit.)
-  if (plan?.geminiAvailable) {
-    const SEGMENT_SEC = 720
-    const nativeRaws: Record<string, unknown>[] = []
-    for (let startSec = 0; startSec < SEGMENT_SEC * 12; startSec += SEGMENT_SEC) {
-      if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
-      onProgress?.(nativeRaws.length + 1, 0)
-      const chunkPayload = await gatewayPost(
-        { ...baseBody, mode: 'native_chunk', chunkStartSec: startSec },
-        input.signal
-      )
-      if (!chunkPayload.text?.trim()) break
-      let raw: Record<string, unknown>
-      try {
-        raw = parseGatewayJson(chunkPayload.text)
-      } catch {
-        break
-      }
-      const sections = Array.isArray(raw.sections) ? raw.sections : []
-      if (chunkPayload.endReached || raw.endReached === true || sections.length === 0) break
-      nativeRaws.push(raw)
-    }
-    if (nativeRaws.length > 0) {
-      const notes = normalizeGeneratedNotes(mergeChunkRaws(nativeRaws), normalizeOpts)
-      assertNotes(notes)
-      return notes
-    }
-  }
-
-  // No captions and no segmented result: one-shot native Gemini watch.
+  // No usable captions: one-shot native Gemini watch via the Admin pool
+  // (best for shorter videos; long ones hit the Edge time limit — the
+  // student's own key path above is the long-lecture route).
   const payload = await gatewayPost(baseBody, input.signal)
   const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)

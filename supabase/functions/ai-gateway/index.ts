@@ -1813,8 +1813,8 @@ Deno.serve(async (req: Request) => {
     // Chunk calls belong to an already-planned generation, so they skip
     // the burst guard and the daily-cap gate (the completed generation
     // is counted once, on its final chunk — see chunk handler below).
-    const vnMode = body.mode === "plan" || body.mode === "chunk" || body.mode === "native_chunk" ? String(body.mode) : "full";
-    const vnIsChunkCall = vnMode === "chunk" || vnMode === "native_chunk";
+    const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
+    const vnIsChunkCall = vnMode === "chunk";
 
     // Burst guard: one (multi-minute) generation per minute per student.
     if (!vnIsChunkCall && isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
@@ -2000,114 +2000,6 @@ Deno.serve(async (req: Request) => {
         }
       }
       return json({ error: chunkLastError }, 502);
-    }
-
-    // ---- Native segment mode: Gemini watches only a 12-min slice of the
-    // video (file_data video_metadata start/end offsets). Live-verified
-    // 2026-12-15: caption endpoints are bot-blocked from datacenter IPs,
-    // and a whole-video call exceeds the ~150s Edge limit — a 12-minute
-    // segment (ingest + notes) fits comfortably. The client walks
-    // 0, 720, 1440... until the server reports endReached, so no video
-    // duration discovery is needed. Gemini pool only (others cannot
-    // consume file_data video).
-    if (vnMode === "native_chunk") {
-      const startSec = Math.min(14400, Math.max(0,
-        typeof body.chunkStartSec === "number" && Number.isFinite(body.chunkStartSec) ? Math.floor(body.chunkStartSec) : 0));
-      const endSec = startSec + 720;
-      const nativeChunkPrompt = `${prompt}\n\nIMPORTANT (SEGMENT MODE): Video ka sirf ${startSec}s se ${endSec}s wala hissa dekho. Saare timestamps ABSOLUTE seconds me do (segment ke andar ke time me ${startSec} jodo). Agar ye hissa video ke anth ke baad hai ya isme padhai ka content nahi hai, to {"title":"","overview":"","sections":[],"summary":[],"mcqs":[],"endReached":true} return karo.`;
-      let ncLastError = "Koi Gemini key is hisse ke liye jawab nahi de payi.";
-      let ncBlocked = false;
-      for (const candidate of geminiPool) {
-        const preferred = String(candidate.model || "").trim();
-        const modelAttempts = Array.from(new Set([
-          preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-flash-latest",
-          "gemini-flash-latest",
-          "gemini-3.5-flash-lite",
-        ]));
-        for (const mName of modelAttempts) {
-          const ncUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
-          const ncBody = JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [
-              { file_data: { file_uri: videoUrl, video_metadata: { start_offset: `${startSec}s`, end_offset: `${endSec}s` } } },
-              { text: nativeChunkPrompt },
-            ] }],
-            generationConfig: {
-              temperature: 0.35, topP: 0.95, maxOutputTokens: Math.min(maxOutputTokens, 8192),
-              responseMimeType: "application/json", responseSchema,
-            },
-          });
-          let res: Response;
-          try {
-            res = await fetch(ncUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
-              signal: AbortSignal.timeout(135_000),
-              body: ncBody,
-            });
-            if (res.status === 400 || res.status === 401 || res.status === 403) {
-              const peek = await res.clone().json().catch(() => null) as any;
-              const peekMsg = String(peek?.error?.message || "");
-              const keyRejected = res.status !== 400 || /api key not valid|api_key_invalid|api key expired/i.test(peekMsg);
-              if (keyRejected) {
-                res = await fetch(ncUrl, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${candidate.api_key}` },
-                  signal: AbortSignal.timeout(135_000),
-                  body: ncBody,
-                });
-              }
-            }
-          } catch (fetchErr: any) {
-            ncLastError = String(fetchErr?.message || "Segment request timed out");
-            continue;
-          }
-          const data = await res.json().catch(() => null);
-          if (!res.ok) {
-            ncLastError = data?.error?.message || `Gemini HTTP ${res.status}`;
-            if (res.status === 401 || res.status === 403 || res.status === 429) { markVnFailure(candidate, res.status, ncLastError); break; }
-            if (res.status === 404 || res.status === 503) continue;
-            markVnFailure(candidate, res.status, ncLastError);
-            break;
-          }
-          if (data?.promptFeedback?.blockReason) {
-            ncLastError = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
-            ncBlocked = true;
-            break;
-          }
-          const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
-          if (!text.trim()) { ncLastError = "Gemini ne khali jawab diya."; continue; }
-          let parsed: any = null;
-          try {
-            const cleaned = text.replace(/```(?:json)?/gi, "").trim();
-            parsed = JSON.parse(cleaned.slice(cleaned.indexOf("{"), cleaned.lastIndexOf("}") + 1));
-          } catch { parsed = null; }
-          const sectionCount = Array.isArray(parsed?.sections) ? parsed.sections.length : 0;
-          const endReached = parsed?.endReached === true || sectionCount === 0;
-          const meta = data?.usageMetadata;
-          const usage = normalizeUsage(
-            meta ? {
-              inputTokens: Number(meta.promptTokenCount || 0) || undefined,
-              outputTokens: Number(meta.candidatesTokenCount || 0) || undefined,
-              totalTokens: Number(meta.totalTokenCount || 0) || undefined,
-            } : undefined,
-            vnPromptLabel, systemPrompt, text
-          );
-          markVnSuccess(candidate);
-          const isFirstSubstantive = startSec === 0 && !endReached;
-          if (isFirstSubstantive) {
-            vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
-          }
-          const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
-            userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
-            queryType: isFirstSubstantive ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: text, usage,
-            latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
-          });
-          return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged, endReached, chunkStartSec: startSec }, 200);
-        }
-        if (ncBlocked) break;
-      }
-      return json({ error: ncLastError }, 502);
     }
 
     for (const candidate of geminiPool) {
