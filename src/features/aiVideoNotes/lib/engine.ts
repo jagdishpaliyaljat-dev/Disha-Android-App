@@ -60,8 +60,108 @@ export interface GenerateInput {
   signal?: AbortSignal
 }
 
-/** One gateway call: server pool key -> Gemini(file_data YouTube URL) -> notes JSON text. */
-export async function generateNotesViaGateway(input: GenerateInput): Promise<NotesData> {
+interface GatewayPayload {
+  text?: string
+  error?: string
+  code?: string
+  hasCaptions?: boolean
+  chunkCount?: number
+  provider?: string
+  model?: string
+}
+
+async function gatewayPost(body: Record<string, unknown>, signal?: AbortSignal): Promise<GatewayPayload> {
+  let authToken = SUPABASE_ANON_KEY
+  try {
+    const { data } = await supabase.auth.getSession()
+    if (data?.session?.access_token) authToken = data.session.access_token
+  } catch {
+    /* guest mode: anon key is enough for the gateway */
+  }
+  let res: Response
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/ai-gateway`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${authToken}`
+      },
+      signal,
+      body: JSON.stringify(body)
+    })
+  } catch (err) {
+    if (signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+    throw new AppError('NETWORK', err instanceof Error ? err.message : 'Network request failed')
+  }
+  const payload = (await res.json().catch(() => null)) as GatewayPayload | null
+  if (!res.ok) {
+    if (res.status === 546 || res.status === 408) {
+      throw new AppError('AI_FAILED', 'Video bahut lamba hai — server time limit aa gaya. Captions wala ya chhota video try karo.')
+    }
+    const msg = payload?.error || `Notes service error (HTTP ${res.status})`
+    if (res.status === 429) throw new AppError('RATE_LIMITED', msg)
+    if (payload?.code === 'SERVER_AI_NOT_CONFIGURED') throw new AppError('API_KEY_INVALID', msg)
+    throw new AppError('AI_FAILED', msg)
+  }
+  return payload ?? {}
+}
+
+function parseGatewayJson(text: string | undefined): Record<string, unknown> {
+  if (!text?.trim()) throw new AppError('AI_FAILED', 'AI ne khali jawab diya. Dobara try karo.')
+  try {
+    return JSON.parse(extractJson(text)) as Record<string, unknown>
+  } catch {
+    throw new AppError('AI_FAILED', 'AI ne sahi notes nahi diye. Dobara try karo.')
+  }
+}
+
+/** Merges per-chunk raw JSON pieces into one raw notes object for the sanitizer. */
+function mergeChunkRaws(raws: Record<string, unknown>[]): Record<string, unknown> {
+  let title = ''
+  let overview = ''
+  const sections: unknown[] = []
+  const summary: string[] = []
+  const seenSummary = new Set<string>()
+  const mcqs: unknown[] = []
+  const seenMcq = new Set<string>()
+  for (const raw of raws) {
+    if (!title && typeof raw.title === 'string') title = raw.title
+    if (!overview && typeof raw.overview === 'string') overview = raw.overview
+    if (Array.isArray(raw.sections)) sections.push(...raw.sections)
+    if (Array.isArray(raw.summary)) {
+      for (const line of raw.summary) {
+        if (typeof line !== 'string') continue
+        const key = line.trim().toLowerCase()
+        if (!key || seenSummary.has(key)) continue
+        seenSummary.add(key)
+        summary.push(line)
+      }
+    }
+    if (Array.isArray(raw.mcqs)) {
+      for (const mcq of raw.mcqs) {
+        const q = (mcq as { question?: unknown })?.question
+        if (typeof q !== 'string') continue
+        const key = q.trim().toLowerCase()
+        if (seenMcq.has(key)) continue
+        seenMcq.add(key)
+        mcqs.push(mcq)
+      }
+    }
+  }
+  return { title, overview, sections, summary: summary.slice(0, 15), mcqs }
+}
+
+/**
+ * One generation, orchestrated in chunks when captions exist:
+ * plan -> per-chunk calls (each well inside the Edge time limit, any
+ * Admin-pool provider) -> merge -> sanitize. Videos without captions
+ * fall back to the one-shot native Gemini watch (best for short videos).
+ */
+export async function generateNotesViaGateway(
+  input: GenerateInput,
+  onProgress?: (doneChunks: number, totalChunks: number) => void
+): Promise<NotesData> {
   const meta = await fetchVideoMeta(input.videoId)
   const { language, style, mcqCount } = input.options
   const prompt = buildNotesPrompt({
@@ -72,56 +172,16 @@ export async function generateNotesViaGateway(input: GenerateInput): Promise<Not
     channel: meta.channel,
     durationSec: 0
   })
-
-  let authToken = SUPABASE_ANON_KEY
-  try {
-    const { data } = await supabase.auth.getSession()
-    if (data?.session?.access_token) authToken = data.session.access_token
-  } catch {
-    /* guest mode: anon key is enough for the gateway */
+  const baseBody: Record<string, unknown> = {
+    action: 'video_notes',
+    videoUrl: input.url,
+    videoId: input.videoId,
+    prompt,
+    systemPrompt: NOTES_SYSTEM,
+    responseSchema: NOTES_RESPONSE_SCHEMA,
+    maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
   }
-
-  let res: Response
-  try {
-    res = await fetch(`${SUPABASE_URL}/functions/v1/ai-gateway`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${authToken}`
-      },
-      signal: input.signal,
-      body: JSON.stringify({
-        action: 'video_notes',
-        videoUrl: input.url,
-        videoId: input.videoId,
-        prompt,
-        systemPrompt: NOTES_SYSTEM,
-        responseSchema: NOTES_RESPONSE_SCHEMA,
-        maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
-      })
-    })
-  } catch (err) {
-    if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
-    throw new AppError('NETWORK', err instanceof Error ? err.message : 'Network request failed')
-  }
-
-  const payload = (await res.json().catch(() => null)) as { text?: string; error?: string; code?: string } | null
-  if (!res.ok || !payload?.text) {
-    const msg = payload?.error || `Notes service error (HTTP ${res.status})`
-    if (res.status === 429) throw new AppError('RATE_LIMITED', msg)
-    if (payload?.code === 'SERVER_AI_NOT_CONFIGURED') throw new AppError('API_KEY_INVALID', msg)
-    throw new AppError('AI_FAILED', msg)
-  }
-
-  let raw: unknown
-  try {
-    raw = JSON.parse(extractJson(payload.text))
-  } catch {
-    throw new AppError('AI_FAILED', 'AI ne sahi notes nahi diye. Dobara try karo.')
-  }
-
-  const notes = normalizeGeneratedNotes(raw, {
+  const normalizeOpts = {
     videoId: input.videoId,
     title: meta.title || 'YouTube video',
     channel: meta.channel,
@@ -130,7 +190,39 @@ export async function generateNotesViaGateway(input: GenerateInput): Promise<Not
     language,
     style,
     mcqCount
-  })
+  }
+
+  // Plan first (light call). If planning itself fails, fall through to the
+  // one-shot path in the catch below via the native call.
+  let plan: GatewayPayload | null = null
+  try {
+    plan = await gatewayPost({ ...baseBody, mode: 'plan' }, input.signal)
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'RATE_LIMITED') throw err
+    plan = null
+  }
+
+  if (plan?.hasCaptions && typeof plan.chunkCount === 'number' && plan.chunkCount > 0) {
+    const total = plan.chunkCount
+    onProgress?.(0, total)
+    const raws: Record<string, unknown>[] = []
+    for (let i = 0; i < total; i++) {
+      if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+      const chunkPayload = await gatewayPost(
+        { ...baseBody, mode: 'chunk', chunkIndex: i, chunkCount: total },
+        input.signal
+      )
+      raws.push(parseGatewayJson(chunkPayload.text))
+      onProgress?.(i + 1, total)
+    }
+    const notes = normalizeGeneratedNotes(mergeChunkRaws(raws), normalizeOpts)
+    assertNotes(notes)
+    return notes
+  }
+
+  // No captions (or plan unavailable): one-shot native Gemini watch.
+  const payload = await gatewayPost(baseBody, input.signal)
+  const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)
   return notes
 }

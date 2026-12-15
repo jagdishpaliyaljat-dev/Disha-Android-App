@@ -54,4 +54,21 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
   it("pool-empty error tells the admin exactly which key types to add", () => {
     expect(gatewaySrc).toContain("Gemini/OpenAI/Claude/Groq/OpenRouter key ON karo");
   });
+
+  it("chunked generation exists so long lectures fit the Edge time limit (live-verified 546)", () => {
+    expect(gatewaySrc).toContain("splitTranscriptChunks");
+    expect(gatewaySrc).toContain('vnMode === "plan"');
+    expect(gatewaySrc).toContain('vnMode === "chunk"');
+    expect(gatewaySrc).toContain("hasCaptions: chunks.length > 0");
+    expect(gatewaySrc).toContain("video_notes_chunk");
+    expect(gatewaySrc).toContain("timeoutMs: 120_000");
+  });
+
+  it("client orchestrates plan -> chunks -> merge and maps the 546 timeout", () => {
+    const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
+    expect(engineSrc).toContain("mode: 'plan'");
+    expect(engineSrc).toContain("mode: 'chunk'");
+    expect(engineSrc).toContain("mergeChunkRaws");
+    expect(engineSrc).toContain("res.status === 546");
+  });
 });
