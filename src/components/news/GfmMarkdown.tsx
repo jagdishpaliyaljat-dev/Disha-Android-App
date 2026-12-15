@@ -100,7 +100,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                   {children}
                 </table>
               </div>
-              <div className="px-3.5 py-1.5 bg-[#F8FAFC] dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+              <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                 <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
                 <span className="hidden sm:inline">Swipe horizontally on mobile ↔</span>
               </div>
@@ -124,7 +124,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           tr: ({ children, ...props }) => (
             <tr
-              className="hover:bg-slate-100/70 dark:hover:bg-ink-700/70 even:bg-[#F8FAFC]/70 dark:even:bg-ink-700/35 transition-colors"
+              className="hover:bg-slate-100/70 dark:hover:bg-ink-700/70 even:bg-slate-50/70 dark:even:bg-ink-700/35 transition-colors"
               {...props}
             >
               {children}
@@ -149,7 +149,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           h1: ({ children, ...props }) => (
             <h2
-              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5"
+              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5"
               {...props}
             >
               <span className="w-1.5 h-6 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
@@ -158,7 +158,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           h2: ({ children, ...props }) => (
             <h2
-              className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-[#2C2252] flex items-center gap-2.5 scroll-mt-24"
+              className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5 scroll-mt-24"
               {...props}
             >
               <span className="w-1.5 h-5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
@@ -203,7 +203,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
             </blockquote>
           ),
           hr: ({ ...props }) => (
-            <hr className="my-7 border-slate-200/80 dark:border-[#2C2252]" {...props} />
+            <hr className="my-7 border-slate-200/80 dark:border-ink-600" {...props} />
           ),
           img: ({ src, alt, ...props }) => (
             <figure className="my-6">
@@ -215,7 +215,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200/80 dark:border-[#2C2252] shadow-xs"
+                className="w-full max-h-[420px] object-cover rounded-2xl border border-slate-200/80 dark:border-ink-600 shadow-xs"
                 {...props}
               />
             </figure>
