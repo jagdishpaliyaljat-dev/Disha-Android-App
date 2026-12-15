@@ -40,7 +40,13 @@ describe("Disha AI timeout budget (30s error cascade fix)", () => {
     expect(gatewaySrc).toContain("const maxTotalMs = options.maxTotalMs ?? 90_000;");
     // The heavier flash-latest alias must not burn a third sequential attempt
     // per candidate in either the streaming or the non-streaming Gemini path.
-    expect(gatewaySrc.match(/"gemini-flash-latest",/g) || []).toHaveLength(0);
+    // Scoped to the chat paths: the separate video_notes action (long-form
+    // generation, 240s budget, no 30s client idle cap) legitimately uses
+    // flash-latest as a fallback model, so only the pre-video_notes chat
+    // section must stay flash-latest-free.
+    const chatSrc = gatewaySrc.split('if (action === "video_notes")')[0];
+    expect(chatSrc.match(/"gemini-flash-latest",/g) || []).toHaveLength(0);
+    expect(gatewaySrc).toContain('if (action === "video_notes")');
   });
 
   it("hedges streaming on a slow first token instead of waiting out the full connect budget", () => {

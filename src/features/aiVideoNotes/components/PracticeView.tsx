@@ -103,8 +103,8 @@ export function PracticeView({
 
       <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700">
         <div
-          className="h-full rounded-full bg-disha-purple transition-all"
-          style={{ width: `${((pos + (selected !== null ? 1 : 0)) / mcqs.length) * 100}%` }}
+          className="h-full w-full origin-left rounded-full bg-disha-purple transition-ui"
+          style={{ transform: `scaleX(${(pos + (selected !== null ? 1 : 0)) / mcqs.length})` }}
         />
       </div>
 

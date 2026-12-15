@@ -759,7 +759,7 @@
     "src/data/questions.ts": "f4d189fb43f5ac1a53d44a444e13cef91ab91129410096072907f016a66af5dd",
     "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "e1f85973ef204a9654824a4831f5eddbed934f42fff10080d653a451efc4e35e",
     "src/features/aiVideoNotes/components/NotesView.tsx": "3fbdafbee3e567e0f2f812fd86635c169a1884982a3cd7e914b34bafefdab78b",
-    "src/features/aiVideoNotes/components/PracticeView.tsx": "cefa1a9184e15f4f4193a84d2745bf1951ce389074976dd1c752d879b6658aea",
+    "src/features/aiVideoNotes/components/PracticeView.tsx": "8565667d36faa32baa7af4ae28a14516498cf064c28a084cb90b3cbdf98620f1",
     "src/features/aiVideoNotes/lib/ai/prompts.ts": "b9d2cdd74df90a6a189c513294697aca0bf356f39e894d0e3bb94ce17e620722",
     "src/features/aiVideoNotes/lib/ai/schema.test.ts": "14c65681777887210088c331703353f7dc6976a13d32545acd921a665ac3fa27",
     "src/features/aiVideoNotes/lib/ai/schema.ts": "ba669f4b8d1434a5cafdca8c5ce4f876853cdeec6a2e3fc918be9580bf1c605f",
@@ -1118,7 +1118,7 @@
     "tests/disha-ai-android10-and-ui.test.tsx": "03f688c58b9d4fcf46af523920955ec077f153363cceaca2e00ee32f5e77e4d8",
     "tests/disha-ai-hindi-default.test.ts": "019284cc0e49c7c4ad57db69cc34cb6f3b1b8f4e157141eddf0b394547c19772",
     "tests/disha-ai-latency-metrics.test.ts": "8e5e0afb65965bd7e98eafdb8096c29cee47fc809c1043c296663783fb3b2091",
-    "tests/disha-ai-timeout-budget.test.ts": "007d3f4905129dae76fdf6b3b82e0ba68b48ebd53c339a087ef3301b1a1fd0b0",
+    "tests/disha-ai-timeout-budget.test.ts": "01e1854fce018346b1d803c9bf9db7109d4da3c7c01b44b3a29e3efb766ea78b",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
     "tests/e2e-comprehensive-audit-fixes.test.ts": "46e46685535b4401994b37104677f4bef33f52d14fe40461cf7e003c25972937",
@@ -1244,7 +1244,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T06:53:31.881Z",
+  "lastSealedAt": "2026-12-15T06:56:53.117Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
