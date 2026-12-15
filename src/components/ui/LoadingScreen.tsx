@@ -15,7 +15,7 @@ export interface BootSplashScreenProps {
  * visually matching index.html #initial-app-splash for zero-flash hydration.
  */
 export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
-  message = "आपका स्टडी स्पेस तैयार हो रहा है...",
+  message = "Preparing your study workspace...",
   onContinue,
   showContinueAfterMs = 1500,
   exiting = false,
@@ -35,13 +35,13 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
       role={exiting ? undefined : "status"}
       aria-live={exiting ? undefined : "polite"}
       aria-hidden={exiting || undefined}
-      className={`fixed inset-0 z-[999] bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
+      className={`fixed inset-0 z-[999] bg-ink-900 dark:bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
       <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
         {/* Unified splash (P0): fixed deep-navy screen + one white card with the
             wordmark logo — identical to index.html #initial-app-splash and the
             native Android splash, so boot has zero visual jumps on any layer. */}
-        <div className="relative rounded-[28px] bg-white px-6 py-5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.55),0_0_32px_-4px_rgba(167,139,250,0.28)] flex items-center justify-center mb-5 border border-white/15 disha-splash-float">
+        <div className="relative rounded-[28px] bg-white px-6 py-5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.55)] flex items-center justify-center mb-5 border border-white/15 disha-splash-float">
           <picture className="flex items-center justify-center">
             <source srcSet="/brand-logo-transparent.webp" type="image/webp" />
             <img
@@ -128,13 +128,13 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           </div>
         </div>
 
-        <span className="text-[11px] font-extrabold text-disha-purple dark:text-disha-purple-light mb-1">
+        <span className="text-xs font-extrabold text-disha-purple dark:text-disha-purple-light mb-1">
           DishaPYQ
         </span>
 
-        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug">
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug">
           {message}
-        </h3>
+        </p>
 
         {submessage && (
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
@@ -197,7 +197,7 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
       </p>
 
       {submessage && (
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
           {submessage}
         </p>
       )}

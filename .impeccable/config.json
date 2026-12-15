@@ -1,0 +1,27 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "createdAt": "2026-12-15T15:55:40.352Z",
+        "reason": "Pre-existing fallback font in index.html"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-15T15:55:40.474Z",
+        "reason": "Committed primary UI font in DESIGN.md"
+      }
+    ]
+  }
+}

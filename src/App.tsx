@@ -4508,6 +4508,11 @@ function AppContent({
             userProfile={userProfile}
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onSelectSubject={(subId: string) => {
+              setSelectedSubjectId(subId);
+              setSelectedChapterId(null);
+              setActiveTab('topics');
+            }}
             onBack={handleNavigateBackTab}
           />
         )}

@@ -124,7 +124,7 @@ const ResultQuestionRow: React.FC<{
   return (
     <div
       id={`result-q-${item.id}`}
-      className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl overflow-hidden"
+      className="bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] overflow-hidden"
     >
       <div className="flex items-stretch gap-1 px-2 sm:px-3">
         <button
@@ -133,22 +133,22 @@ const ResultQuestionRow: React.FC<{
           aria-expanded={expanded}
           className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5 py-2.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg"
         >
-          <span className="w-8 h-8 rounded-lg bg-disha-purple text-white font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-lg bg-disha-purple text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
             #{item.number}
           </span>
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-1.5 flex-wrap">
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${meta.chip}`}>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${meta.chip}`}>
                 {meta.label}
               </span>
               {item.timeSeconds !== undefined && item.status !== "skipped" && (
-                <span className="text-[10px] font-mono font-bold text-slate-400 inline-flex items-center gap-0.5">
-                  <Clock size={10} /> {item.timeSeconds}s
+                <span className="text-xs font-mono font-bold text-[var(--disha-text-muted)] inline-flex items-center gap-0.5">
+                  <Clock size={11} aria-hidden="true" /> {item.timeSeconds}s
                 </span>
               )}
             </span>
             <span
-              className={`block text-[13px] font-semibold text-slate-800 dark:text-slate-100 leading-snug mt-1 ${
+              className={`block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug mt-1 ${
                 expanded ? "font-hindi" : "line-clamp-2"
               }`}
             >
@@ -157,7 +157,8 @@ const ResultQuestionRow: React.FC<{
           </span>
           <ChevronDown
             size={16}
-            className={`shrink-0 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`}
+            className={`shrink-0 text-[var(--disha-text-muted)] transition-ui ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
           />
         </button>
         {onToggleBookmark && (
@@ -168,10 +169,10 @@ const ResultQuestionRow: React.FC<{
               currentTag={item.bookmarkTag}
               onToggleBookmark={onToggleBookmark}
               size="sm"
-              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-ui cursor-pointer ${
                 item.isBookmarked
                   ? "bg-disha-purple border-disha-purple text-white"
-                  : "bg-white dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-500"
+                  : "bg-[var(--disha-bg-surface)] border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)]"
               }`}
             />
           </div>
@@ -207,7 +208,7 @@ const ResultQuestionRow: React.FC<{
                   className={`px-2.5 py-2 rounded-xl border flex items-start gap-2.5 ${cardClass}`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-[11px] font-bold shrink-0 mt-px ${badgeClass}`}
+                    className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-px ${badgeClass}`}
                   >
                     {OPTION_LABELS[displayIdx] || displayIdx + 1}
                   </span>
@@ -226,10 +227,10 @@ const ResultQuestionRow: React.FC<{
           </div>
 
           {item.explanation && (
-            <div className="bg-slate-50 dark:bg-ink-700/60 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple rounded-xl p-3.5">
+            <div className="bg-[var(--disha-bg-subtle)] rounded-xl p-3.5">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <FileText size={13} className="text-disha-purple dark:text-disha-purple-light" />
-                <h4 className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+                <FileText size={13} className="text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
+                <h4 className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                   Explanation
                 </h4>
               </div>
@@ -240,12 +241,12 @@ const ResultQuestionRow: React.FC<{
           )}
 
           {item.importantFact && (
-            <div className="flex gap-2.5 rounded-xl border border-disha-purple/20 dark:border-ink-600 bg-disha-purple/5 dark:bg-ink-700/50 p-3">
+            <div className="flex gap-2.5 rounded-xl bg-disha-purple/5 dark:bg-ink-700/50 p-3">
               <div className="w-7 h-7 rounded-lg bg-disha-purple text-white flex items-center justify-center shrink-0">
-                <Lightbulb size={14} />
+                <Lightbulb size={14} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light block">
+                <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light block">
                   Expert Tip
                 </span>
                 <p className="font-hindi text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-semibold">
@@ -263,9 +264,9 @@ const ResultQuestionRow: React.FC<{
                   playClickSound();
                   onReportQuestion(item);
                 }}
-                className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg"
+                className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg"
               >
-                <Flag size={12} />
+                <Flag size={12} aria-hidden="true" />
                 <span>Report question</span>
               </button>
             </div>
@@ -356,24 +357,24 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
       id={id}
-      className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full"
+      className="fixed inset-0 z-[100] bg-[var(--disha-bg-canvas)] flex flex-col w-full"
     >
-      <header className="sticky top-0 z-20 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 shrink-0 pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-20 bg-[var(--disha-bg-surface)] border-b border-[var(--disha-border-subtle)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-2xl mx-auto px-4 py-2 flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}
             aria-label="Exit results"
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple shrink-0"
+            className="w-11 h-11 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-primary)] flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1 text-center min-w-0">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate">
+            <h2 className="text-sm font-bold text-[var(--disha-text-primary)] tracking-tight truncate">
               {headerTitle}
             </h2>
             {headerSubtitle && (
-              <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light leading-none mt-0.5 truncate">
+              <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light leading-none mt-0.5 truncate">
                 {headerSubtitle}
               </p>
             )}
@@ -383,7 +384,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
               type="button"
               onClick={onShare}
               aria-label="Share result"
-              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-ink-700 border border-disha-purple/20 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple shrink-0"
+              className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-ink-700 border border-disha-purple/20 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple shrink-0"
             >
               <Share2 className="w-5 h-5" />
             </button>
@@ -398,24 +399,24 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           {alerts}
 
           {/* Hero score card */}
-          <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 shadow-none relative overflow-hidden">
+          <section className="bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] p-4 shadow-none relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-disha-purple" />
             <div className="flex items-start justify-between gap-3 pt-1">
               <div className="flex-1 min-w-0">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                   {statusLabel}
                 </span>
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-tight tracking-tight mt-2">
+                <h1 className="text-lg sm:text-xl font-bold text-[var(--disha-text-primary)] leading-tight tracking-tight mt-2">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  <p className="text-xs font-medium text-[var(--disha-text-muted)] truncate mt-0.5">
                     {subtitle}
                   </p>
                 )}
                 {isPerfect && (
-                  <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                    <Sparkles size={11} /> Perfect score
+                  <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs font-bold text-amber-800 dark:text-amber-300">
+                    <Sparkles size={11} aria-hidden="true" /> Perfect score
                   </span>
                 )}
               </div>
@@ -437,10 +438,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-lg font-bold font-mono text-slate-900 dark:text-white leading-none">
+                  <span className="text-lg font-bold font-mono text-[var(--disha-text-primary)] leading-none">
                     {Math.round(accuracyPercent)}%
                   </span>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                  <span className="text-xs font-bold text-[var(--disha-text-muted)] mt-0.5">
                     Accuracy
                   </span>
                 </div>
@@ -448,21 +449,21 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             </div>
 
             <div className="flex items-end flex-wrap gap-x-2 gap-y-1 mt-3">
-              <span className="text-2xl font-bold font-mono text-slate-900 dark:text-slate-50 leading-none">
+              <span className="text-2xl font-bold font-mono text-[var(--disha-text-primary)] leading-none">
                 {scoreValue}
-                <span className="text-sm font-bold text-slate-400"> / {scoreMax}</span>
+                <span className="text-sm font-bold text-[var(--disha-text-muted)]"> / {scoreMax}</span>
               </span>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 pb-0.5">{scoreLabel}</span>
+              <span className="text-xs font-bold text-[var(--disha-text-muted)] pb-0.5">{scoreLabel}</span>
               {scorePercentLabel && (
-                <span className="ml-auto px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold font-mono">
+                <span className="ml-auto px-2 py-0.5 rounded-md bg-[var(--disha-bg-subtle)] text-disha-purple dark:text-disha-purple-light text-xs font-bold font-mono">
                   {scorePercentLabel}
                 </span>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs font-bold text-[var(--disha-text-muted)]">
               <span className="inline-flex items-center gap-1">
-                <Clock size={12} className="text-disha-purple dark:text-disha-purple-light" />
+                <Clock size={12} className="text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
                 <span className="font-mono">{elapsedLabel}</span>
               </span>
               {avgPerQuestionLabel && <span>Avg {avgPerQuestionLabel}/Q</span>}
@@ -475,7 +476,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
 
             {total > 0 && (
               <>
-                <div className="h-2 w-full bg-slate-100 dark:bg-ink-700 rounded-full overflow-hidden flex mt-3">
+                <div className="h-2 w-full bg-[var(--disha-bg-subtle)] rounded-full overflow-hidden flex mt-3">
                   {correct > 0 && (
                     <div style={{ width: `${(correct / total) * 100}%` }} className="h-full bg-emerald-600" />
                   )}
@@ -486,22 +487,22 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     <div style={{ width: `${(skipped / total) * 100}%` }} className="h-full bg-slate-300 dark:bg-slate-500" />
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-bold mt-1.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-bold mt-1.5">
                   <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" /> Correct {correct}
+                    <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" /> Correct {correct}
                   </span>
                   <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" /> Wrong {wrong}
+                    <span className="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" /> Wrong {wrong}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                    <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500" /> Skipped {skipped}
+                  <span className="inline-flex items-center gap-1 text-[var(--disha-text-muted)]">
+                    <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500" aria-hidden="true" /> Skipped {skipped}
                   </span>
                 </div>
               </>
             )}
 
             {(gainedLabel || lostLabel || blankPenaltyLabel) && (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[11px] font-bold font-mono">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold font-mono">
                 {gainedLabel && <span className="text-emerald-700 dark:text-emerald-400">+{gainedLabel} gained</span>}
                 {lostLabel && <span className="text-rose-600 dark:text-rose-400">−{lostLabel} wrong</span>}
                 {blankPenaltyLabel && <span className="text-amber-700 dark:text-amber-300">−{blankPenaltyLabel} blank</span>}
@@ -509,25 +510,25 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             )}
 
             {insight && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 dark:bg-ink-700/50 border-l-[3px] border-disha-purple p-3">
-                <TrendingUp size={15} className="text-disha-purple dark:text-disha-purple-light shrink-0 mt-px" />
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">{insight}</p>
+              <div className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--disha-bg-subtle)] p-3">
+                <TrendingUp size={15} className="text-disha-purple dark:text-disha-purple-light shrink-0 mt-px" aria-hidden="true" />
+                <p className="text-xs font-semibold text-[var(--disha-text-secondary)] leading-snug">{insight}</p>
               </div>
             )}
 
             {subjectRows && subjectRows.length > 0 && (
-              <div className="mt-3 pt-2 border-t border-slate-100 dark:border-ink-600">
-                <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+              <div className="mt-3 pt-2 border-t border-[var(--disha-border-subtle)]">
+                <h3 className="text-xs font-bold text-[var(--disha-text-muted)] mb-1">
                   Subject-wise
                 </h3>
-                <div className="divide-y divide-slate-100 dark:divide-ink-700">
+                <div className="divide-y divide-[var(--disha-border-subtle)]">
                   {subjectRows.map((row) => (
                     <div key={row.name} className="py-1.5 flex items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <span className="block text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                        <span className="block text-xs font-bold text-[var(--disha-text-primary)] truncate">
                           {row.name}
                         </span>
-                        <span className="block text-[11px] text-slate-400">{row.detail}</span>
+                        <span className="block text-xs text-[var(--disha-text-muted)]">{row.detail}</span>
                       </div>
                       <span className="shrink-0 text-xs font-mono font-bold text-disha-purple dark:text-disha-purple-light">
                         {row.marks}
@@ -540,11 +541,11 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           </section>
 
           {guestSignIn && (
-            <div className="flex items-center gap-2.5 rounded-xl border border-disha-purple/25 bg-disha-purple/5 dark:bg-ink-800 px-3 py-1.5">
-              <Sparkles size={16} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
-              <p className="flex-1 min-w-0 text-[11px] leading-snug text-slate-700 dark:text-slate-200">
+            <div className="flex items-center gap-2.5 rounded-xl border border-disha-purple/25 bg-disha-purple/5 dark:bg-[var(--disha-bg-surface)] px-3 py-1.5">
+              <Sparkles size={16} className="text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
+              <p className="flex-1 min-w-0 text-xs leading-snug text-[var(--disha-text-primary)]">
                 <span className="font-bold">Guest Mode: Save your score &amp; rank</span>{" "}
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-[var(--disha-text-muted)]">
                   — sign in to sync mistakes to your revision.
                 </span>
               </p>
@@ -561,14 +562,14 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           {/* Solutions */}
           <section id="solutions-audit-section" className="space-y-2.5 pb-2">
             <div className="flex items-center gap-2 px-1 pt-1">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-                <FileText size={15} className="text-disha-purple dark:text-disha-purple-light" />
+              <h3 className="text-xs sm:text-sm font-bold text-[var(--disha-text-primary)] flex items-center gap-1.5">
+                <FileText size={15} className="text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
                 Solutions
               </h3>
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-xs font-medium text-[var(--disha-text-muted)] font-mono tabular-nums">
                 {filteredQuestions.length} of {questions.length} Qs
               </span>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-ink-600" />
+              <div className="h-px flex-1 bg-[var(--disha-border-subtle)]" />
             </div>
 
             <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5" role="tablist" aria-label="Filter solutions">
@@ -579,10 +580,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                   role="tab"
                   aria-selected={filter === tab.id}
                   onClick={() => setFilter(tab.id)}
-                  className={`min-h-[44px] px-3.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                  className={`min-h-[44px] px-3.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     filter === tab.id
                       ? "bg-disha-purple text-white"
-                      : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
+                      : "bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)]"
                   }`}
                 >
                   {tab.label} {counts[tab.id]}
@@ -591,9 +592,18 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             </div>
 
             {filteredQuestions.length === 0 ? (
-              <p className="text-center text-xs font-medium text-slate-400 py-6">
-                No questions in this filter.
-              </p>
+              <div className="bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] p-6 text-center space-y-3">
+                <p className="text-xs font-medium text-[var(--disha-text-muted)]">
+                  No questions in this filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilter("all")}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold transition-ui cursor-pointer"
+                >
+                  Show All Questions
+                </button>
+              </div>
             ) : (
               <div className="space-y-2.5">
                 {filteredQuestions.map((item) => (
@@ -614,13 +624,13 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
         </div>
       </div>
 
-      <footer className="shrink-0 bg-white dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 px-3.5 pt-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]">
+      <footer className="shrink-0 bg-[var(--disha-bg-surface)] border-t border-[var(--disha-border-subtle)] px-3.5 pt-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]">
         <div className="max-w-2xl mx-auto flex items-center gap-2">
           {primaryAction && (
             <button
               type="button"
               onClick={primaryAction.onClick}
-              className="flex-1 h-12 px-3 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="flex-1 h-12 px-3 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               {primaryAction.label}
             </button>
@@ -628,13 +638,13 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`h-12 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+            className={`h-12 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
               primaryAction
-                ? "w-[38%] bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200"
+                ? "w-[38%] bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-primary)]"
                 : "flex-1 bg-disha-purple hover:bg-disha-purple-deep text-white shadow-sm"
             }`}
           >
-            <Home className="w-4 h-4" />
+            <Home className="w-4 h-4" aria-hidden="true" />
             <span>Home</span>
           </button>
         </div>

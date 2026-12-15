@@ -697,8 +697,8 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       });
 
       await act(async () => {
-        findButton(container, 'Terms of Service')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        findButton(container, 'Privacy Policy')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        container.querySelector('a[href="/terms-of-service"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        container.querySelector('a[href="/privacy-policy"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       });
 
       expect(onCloseMock).not.toHaveBeenCalled();
