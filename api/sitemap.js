@@ -1,5 +1,9 @@
 const SITE_URL = "https://dishapyq.online";
 
+// Stable lastmod for hand-maintained core routes. Using `today` on every
+// request teaches Google to ignore the lastmod hint (SEO audit 2026-12-15).
+const CORE_LASTMOD = "2026-12-15";
+
 const CORE_ROUTES = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/news", changefreq: "daily", priority: "0.9" },
@@ -35,8 +39,8 @@ const CORE_ROUTES = [
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
   { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
-  { path: "/compare/dishapyq-vs-tayari24.html", changefreq: "monthly", priority: "0.6" },
-  { path: "/compare/dishapyq-vs-testline.html", changefreq: "monthly", priority: "0.6" },
+  { path: "/compare/dishapyq-vs-tayari24", changefreq: "monthly", priority: "0.6" },
+  { path: "/compare/dishapyq-vs-testline", changefreq: "monthly", priority: "0.6" },
 ];
 
 // Bundled fallbacks mirror BUNDLED_NEWS_FALLBACKS in api/og-crawler.js so
@@ -77,7 +81,7 @@ export default async function handler(req, res) {
 
   const entries = CORE_ROUTES.map((r) => ({
     loc: `${SITE_URL}${r.path}`,
-    lastmod: today,
+    lastmod: CORE_LASTMOD,
     changefreq: r.changefreq,
     priority: r.priority,
   }));
