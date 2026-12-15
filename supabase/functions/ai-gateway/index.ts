@@ -2025,11 +2025,14 @@ Deno.serve(async (req: Request) => {
           "gemini-3.5-flash-lite",
         ]));
         for (const mName of modelAttempts) {
-          const ncUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
+          // Video trimming (video_metadata offsets) exists only on the
+          // v1alpha surface — v1beta FileData rejects the field entirely
+          // ("Cannot find field", live-verified 2026-12-15).
+          const ncUrl = `https://generativelanguage.googleapis.com/v1alpha/models/${encodeURIComponent(mName)}:generateContent`;
           const ncBody = JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: "user", parts: [
-              { file_data: { file_uri: videoUrl, videoMetadata: { startOffset: `${startSec}s`, endOffset: `${endSec}s` } } },
+              { file_data: { file_uri: videoUrl, video_metadata: { start_offset: `${startSec}s`, end_offset: `${endSec}s` } } },
               { text: nativeChunkPrompt },
             ] }],
             generationConfig: {
