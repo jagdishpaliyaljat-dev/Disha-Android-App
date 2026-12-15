@@ -70,6 +70,26 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
     return perfStore || loadPerformanceStore(progressStore);
   }, [perfStore, progressStore]);
 
+  // Full-bank expectation from hierarchy counts (R2-resolved). While the
+  // lazily-loaded pool is well below it, show progress instead of a
+  // misleading partial total.
+  const expectedTotalQuestions = useMemo(() => {
+    let sum = 0;
+    for (const ch of chapters || []) {
+      if (typeof (ch as any).questionCount === "number") {
+        sum += (ch as any).questionCount;
+        continue;
+      }
+      for (const t of (ch as any).topics || []) {
+        if (typeof t.questionCount === "number") sum += t.questionCount;
+        else sum += (t.questions || []).length;
+      }
+    }
+    return sum;
+  }, [chapters]);
+  const bankLoading =
+    expectedTotalQuestions > 0 && questions.length < expectedTotalQuestions * 0.95;
+
   // Reset internal state
   const handleClose = () => {
     setScope("options");
@@ -373,9 +393,9 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                   : "Topic-wise Test"}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                {questions.length > 0
-                  ? `${questions.length} Total MCQs Available`
-                  : "Loading question bank…"}
+                {bankLoading
+                  ? `Loading full question bank… (${questions.length} loaded)`
+                  : `${questions.length} Total MCQs Available`}
               </p>
             </div>
           </div>
@@ -414,9 +434,9 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                       All Chapters Test
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                      {questions.length > 0
-                        ? `Full coverage (${questions.length} total questions)`
-                        : "Loading questions…"}
+                      {bankLoading
+                        ? "Loading full question bank…"
+                        : `Full coverage (${questions.length} total questions)`}
                     </p>
                   </div>
                 </div>

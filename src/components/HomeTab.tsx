@@ -624,6 +624,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   }
                 }
                 setShowCreateTestModal(true);
+                // Warm the full question bank into the store so the builder
+                // pool reflects all topics, not only previously visited ones.
+                void import("../utils/questionsStorage")
+                  .then(({ preloadAllTopicQuestions }) =>
+                    preloadAllTopicQuestions(
+                      (chapters || []).flatMap((c) => (c.topics || []).map((t) => t.id))
+                    )
+                  )
+                  .catch(() => {});
               }}
             />
             )}

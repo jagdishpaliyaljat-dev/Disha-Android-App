@@ -3317,6 +3317,38 @@ export async function fetchTopicQuestionsOnDemand(topicId: string): Promise<Ques
   return [];
 }
 
+let allTopicPreloadPromise: Promise<number> | null = null;
+
+/**
+ * Loads questions for every topic into the store (cache -> R2 -> Supabase
+ * per topic, merged into cloudCache as they arrive). Used when the Custom
+ * Test builder opens so its pool reflects the full bank instead of only
+ * topics the student happened to visit. Singleton: concurrent calls share
+ * one in-flight pass; resolves with the total number of questions loaded.
+ */
+export function preloadAllTopicQuestions(topicIds: string[]): Promise<number> {
+  if (allTopicPreloadPromise) return allTopicPreloadPromise;
+  const ids = Array.from(new Set((topicIds || []).filter(Boolean)));
+  if (ids.length === 0) return Promise.resolve(0);
+  allTopicPreloadPromise = (async () => {
+    const collected: Question[] = [];
+    const BATCH = 6;
+    for (let i = 0; i < ids.length; i += BATCH) {
+      const batch = ids.slice(i, i + BATCH);
+      const results = await Promise.allSettled(batch.map((id) => fetchTopicQuestionsOnDemand(id)));
+      for (const r of results) {
+        if (r.status === "fulfilled" && Array.isArray(r.value)) {
+          collected.push(...r.value);
+        }
+      }
+    }
+    return deduplicateQuestions(collected).length;
+  })().finally(() => {
+    allTopicPreloadPromise = null;
+  });
+  return allTopicPreloadPromise;
+}
+
 /**
  * Normalizes a raw Cloudflare R2 / Supabase question row (snake_case) into the app Question shape.
  */
