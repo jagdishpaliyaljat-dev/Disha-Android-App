@@ -129,8 +129,8 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: "Opening lead paragraph and user hook",
           badge: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20",
           icon: <BookOpen className="w-4 h-4 text-disha-purple" />,
-          border: "border-l-4 border-l-blue-600",
-          cardBg: "bg-[#F5F0FF]/20 dark:bg-[#2E1065]/10",
+          border: "border-slate-200 dark:border-ink-600",
+          cardBg: "bg-disha-purple/5 dark:bg-disha-purple/10",
         };
       case "key_points":
         return {
@@ -138,7 +138,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: `${block.listItems?.length || 0} Key Takeaways with Checkmarks`,
           badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
           icon: <Sparkles className="w-4 h-4 text-amber-600" />,
-          border: "border-l-4 border-l-amber-500",
+          border: "border-amber-200 dark:border-amber-800/60",
           cardBg: "bg-amber-50/20 dark:bg-amber-950/10",
         };
       case "heading":
@@ -147,8 +147,8 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: block.text || "Heading Title",
           badge: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border-disha-purple/20",
           icon: <Layers className="w-4 h-4 text-disha-purple" />,
-          border: "border-l-4 border-l-indigo-600",
-          cardBg: "bg-[#F5F0FF]/20 dark:bg-[#2E1065]/10",
+          border: "border-disha-purple/25 dark:border-disha-purple-light/25",
+          cardBg: "bg-disha-purple/5 dark:bg-disha-purple/10",
         };
       case "table":
         return {
@@ -156,7 +156,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: `${block.tableHeaders?.length || 0} Columns × ${block.tableRows?.length || 0} Rows`,
           badge: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
           icon: <TableIcon className="w-4 h-4 text-cyan-600" />,
-          border: "border-l-4 border-l-cyan-600",
+          border: "border-cyan-200 dark:border-cyan-800/60",
           cardBg: "bg-cyan-50/20 dark:bg-cyan-950/10",
         };
       case "conclusion":
@@ -165,7 +165,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: "Article conclusion and summary takeaway",
           badge: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
           icon: <CheckCircle2 className="w-4 h-4 text-purple-600" />,
-          border: "border-l-4 border-l-purple-600",
+          border: "border-purple-200 dark:border-purple-800/60",
           cardBg: "bg-purple-50/20 dark:bg-purple-950/10",
         };
       case "faq":
@@ -174,7 +174,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: `${block.faqs?.length || 0} Questions & Answers extracted`,
           badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
           icon: <HelpCircle className="w-4 h-4 text-emerald-600" />,
-          border: "border-l-4 border-l-emerald-600",
+          border: "border-emerald-200 dark:border-emerald-800/60",
           cardBg: "bg-emerald-50/20 dark:bg-emerald-950/10",
         };
       case "cta":
@@ -183,7 +183,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: block.ctaText || "Disha PYQ Test Series & Practice Quiz",
           badge: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
           icon: <Send className="w-4 h-4 text-rose-600" />,
-          border: "border-l-4 border-l-rose-600",
+          border: "border-rose-200 dark:border-rose-800/60",
           cardBg: "bg-rose-50/20 dark:bg-rose-950/10",
         };
       case "callout":
@@ -192,7 +192,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: block.text?.substring(0, 60) || "Notice box",
           badge: "bg-amber-500/10 text-amber-600 border-amber-500/20",
           icon: <AlertCircle className="w-4 h-4 text-amber-600" />,
-          border: "border-l-4 border-l-amber-500",
+          border: "border-amber-200 dark:border-amber-800/60",
           cardBg: "bg-amber-50/10 dark:bg-amber-950/5",
         };
       case "paragraph":
@@ -201,7 +201,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: block.text?.substring(0, 80) || "Explanatory text...",
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200",
           icon: <FileText className="w-4 h-4 text-slate-500" />,
-          border: "border-l-4 border-l-slate-400",
+          border: "border-slate-200 dark:border-ink-600",
           cardBg: "bg-white dark:bg-ink-800",
         };
       default:
@@ -210,7 +210,7 @@ export const ArticleSectionReorderDnd: React.FC<ArticleSectionReorderDndProps> =
           sub: block.text?.substring(0, 60) || "",
           badge: "bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200",
           icon: <Sliders className="w-4 h-4 text-slate-500" />,
-          border: "border-l-4 border-l-slate-400",
+          border: "border-slate-200 dark:border-ink-600",
           cardBg: "bg-white dark:bg-ink-800",
         };
     }

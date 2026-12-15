@@ -100,15 +100,15 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           >
             DISHA
           </span>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-disha-purple to-disha-purple-light text-white font-black tracking-wide text-sm sm:text-base shadow-xs shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-disha-purple-deep to-disha-purple text-white font-black tracking-wide text-sm sm:text-base shadow-xs shrink-0 whitespace-nowrap">
             PYQ
           </span>
         </div>
-        <div className={`mt-1.5 text-[11px] font-extrabold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
+        <div className={`mt-1.5 text-xs font-extrabold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
           PREVIOUS YEAR QUESTIONS
         </div>
         {showTagline && (
-          <p className={`text-[11px] font-medium mt-1 truncate ${subClasses}`}>
+          <p className={`text-xs font-medium mt-1 truncate ${subClasses}`}>
             Previous Year Questions • Precision Learning
           </p>
         )}
@@ -139,12 +139,12 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           >
             DISHA
           </span>
-          <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md bg-gradient-to-r from-disha-purple to-disha-purple-light text-white font-black text-[11px] sm:text-xs tracking-wide shadow-2xs shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md bg-disha-purple text-white font-black text-xs tracking-wide shadow-2xs shrink-0 whitespace-nowrap">
             PYQ
           </span>
         </div>
         {showTagline && (
-          <span className={`text-[11px] font-semibold tracking-wide truncate mt-0.5 ${subClasses}`}>
+          <span className={`text-xs font-semibold tracking-wide truncate mt-0.5 ${subClasses}`}>
             Previous Year Questions • Precision Learning
           </span>
         )}

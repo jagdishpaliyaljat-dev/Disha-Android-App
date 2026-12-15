@@ -79,6 +79,30 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   const safeOptions = Array.isArray(question?.options) ? question.options : [];
   const safeQuestionText = String(question?.text || (question as any)?.question || "");
 
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (showAllRanks) {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          setShowAllRanks(false);
+        }
+        return;
+      }
+      if (hasLockedAnswer || isRevealing) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const key = e.key.toUpperCase();
+      const idxMap: Record<string, number> = { "1": 0, "2": 1, "3": 2, "4": 3, A: 0, B: 1, C: 2, D: 3 };
+      if (key in idxMap && idxMap[key] < safeOptions.length) {
+        e.preventDefault();
+        playClickSound();
+        triggerHaptic("light");
+        onSelectOption(idxMap[key]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showAllRanks, hasLockedAnswer, isRevealing, safeOptions.length, onSelectOption]);
+
   // Sorted players by score for live ranking
   const sortedPlayers = [...safePlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
   const myRank = Math.max(1, sortedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
@@ -93,7 +117,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
       : "#7045D8";
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
+    <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
       {/* 1. FLAT HEADER — back · question/meta · timer + rank */}
       <header className="shrink-0 border-b border-slate-200/70 dark:border-ink-600">
         <div className="flex items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-4">
@@ -104,7 +128,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 triggerHaptic("light");
                 onLeaveRoom();
               }}
-              className="w-11 h-11 -ml-1.5 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
+              className="w-11 h-11 -ml-1.5 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
               title="Leave Battle"
               aria-label="Leave Battle"
             >
@@ -114,9 +138,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
           <div className="flex-1 min-w-0 px-1">
             <p className="text-sm font-bold tabular-nums leading-tight">
-              Q {questionIndex + 1} <span className="text-slate-400 font-medium">/ {totalQuestions}</span>
+              Q {questionIndex + 1} <span className="text-slate-600 dark:text-slate-400 font-medium">/ {totalQuestions}</span>
             </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-hindi truncate leading-tight">
+            <p className="text-xs text-slate-600 dark:text-slate-400 font-hindi truncate leading-tight">
               {formatCategoryLabel(question.category)}
             </p>
           </div>
@@ -127,7 +151,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             }`}
             aria-label={`${timeRemainingSec} seconds remaining`}
           >
-            <Timer className={`w-4 h-4 ${isUrgent ? "text-rose-500" : "text-slate-400"}`} />
+            <Timer className={`w-4 h-4 ${isUrgent ? "text-rose-500" : "text-slate-600 dark:text-slate-400"}`} aria-hidden="true" />
             <span className="font-mono text-base font-bold">{timeRemainingSec}</span>
           </span>
 
@@ -144,9 +168,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             title="View Live Leaderboard"
             aria-label={`View live leaderboard, your rank ${myRank} of ${players.length}`}
           >
-            <Trophy className="w-3.5 h-3.5 shrink-0" />
+            <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Rank #{myRank}</span>
-            <span className="opacity-60 font-mono text-[11px]">({players.length})</span>
+            <span className="opacity-75 font-mono text-xs">({players.length})</span>
           </motion.button>
         </div>
 
@@ -163,8 +187,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
         {/* Compact live strip — top players at a glance, tap Rank for all */}
         <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 scrollbar-none no-scrollbar">
-          <span className="flex items-center gap-1.5 shrink-0 text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-500 uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+          <span className="flex items-center gap-1.5 shrink-0 text-xs font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Live
           </span>
           {sortedPlayers.slice(0, 8).map((player, idx) => {
@@ -182,7 +206,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     : "bg-slate-50 dark:bg-ink-800 border-slate-200/70 dark:border-ink-600 text-slate-600 dark:text-slate-300"
                 }`}
               >
-                <span className={`text-[11px] font-mono tabular-nums ${isMe ? "text-white/70" : "text-slate-400"}`}>
+                <span className={`text-xs font-mono tabular-nums ${isMe ? "text-white/80" : "text-slate-600 dark:text-slate-400"}`}>
                   {idx + 1}
                 </span>
                 <span className="relative inline-flex">
@@ -199,8 +223,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   {player.score}
                 </span>
                 {player.streak >= 2 && (
-                  <span className={`flex items-center text-[11px] font-bold ${isMe ? "text-amber-300" : "text-orange-500"}`}>
-                    <Flame className="w-3 h-3 fill-current inline" />
+                  <span className={`flex items-center text-xs font-bold ${isMe ? "text-amber-300" : "text-orange-600 dark:text-orange-400"}`}>
+                    <Flame className="w-3 h-3 fill-current inline" aria-hidden="true" />
                     {player.streak}
                   </span>
                 )}
@@ -211,7 +235,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllRanks(true)}
-              className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light px-2 py-1 whitespace-nowrap cursor-pointer shrink-0"
+              className="min-h-[44px] text-xs font-semibold text-disha-purple dark:text-disha-purple-light px-3 py-2 whitespace-nowrap cursor-pointer shrink-0 transition-ui"
             >
               +{sortedPlayers.length - 8} more
             </button>
@@ -226,7 +250,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             const structured = formatStructuredQuestion(safeQuestionText);
             if (!structured.isStructured) {
               return (
-                <h3 className="text-[17px] sm:text-lg font-semibold font-hindi text-slate-900 dark:text-slate-50 leading-relaxed break-words [overflow-wrap:anywhere]">
+                <h3 className="text-lg font-semibold font-hindi text-slate-900 dark:text-slate-50 leading-relaxed break-words [overflow-wrap:anywhere]">
                   {safeQuestionText}
                 </h3>
               );
@@ -234,7 +258,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             return (
               <div className="space-y-2.5 font-hindi break-words [overflow-wrap:anywhere]">
                 {structured.intro && (
-                  <p className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-slate-50 leading-relaxed">
+                  <p className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-relaxed">
                     {structured.intro}
                   </p>
                 )}
@@ -242,7 +266,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   {structured.items.map((item, sIdx) => (
                     <div
                       key={sIdx}
-                      className="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600"
+                      className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900/70"
                     >
                       <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-full shrink-0 mt-0.5">
                         {item.label}
@@ -345,7 +369,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-mono font-bold text-sm ${badgeStyles}`}>
                     {OPTION_LETTERS[idx]}
                   </span>
-                  <span className="font-hindi text-[15px] leading-snug break-words [overflow-wrap:anywhere] flex-1">
+                  <span className="font-hindi text-base leading-snug break-words [overflow-wrap:anywhere] flex-1">
                     {cleanOption}
                   </span>
                 </div>
@@ -358,7 +382,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                       <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                     ) : null
                   ) : isSelected ? (
-                    <span className="text-[11px] font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
+                    <span className="text-xs font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
                       Locked ✓
                     </span>
                   ) : null}
@@ -398,22 +422,27 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             {selectedOption !== null && Number(selectedOption) === Number(question.correctIndex) ? (
               <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>Great Job! Correct (+{myPlayer?.lastAnswer?.pointsEarned || 100} pts)</span>
+              </span>
+            ) : selectedOption === null ? (
+              <span className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-ink-700 px-3 py-1.5 rounded-full">
+                <Timer className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <span>Time&apos;s Up (+0 pts)</span>
               </span>
             ) : (
               <span className="flex items-center gap-1.5 text-xs font-bold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 rounded-full">
-                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                 <span>Incorrect (+0 pts)</span>
               </span>
             )}
-            <span className="text-[11px] text-slate-400 dark:text-slate-500 font-hindi shrink-0">
-              अगला प्रश्न आ रहा है…
+            <span className="text-xs text-slate-600 dark:text-slate-400 shrink-0">
+              Next question coming up…
             </span>
           </div>
 
           {question.explanation && (
-            <p className="mt-2.5 bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600 p-3 rounded-2xl text-xs font-hindi text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2.5 bg-slate-100/70 dark:bg-ink-900/70 p-3 rounded-xl text-xs font-hindi text-slate-600 dark:text-slate-300 leading-relaxed">
               {question.explanation}
             </p>
           )}
@@ -422,12 +451,16 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
       {/* 4. FLAT BOTTOM SHEET — all players' live ranking */}
       {showAllRanks && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex flex-col justify-end animate-in fade-in duration-200"
+          onClick={() => setShowAllRanks(false)}
+        >
           <motion.div
             initial={{ y: 48, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="bg-white dark:bg-ink-800 rounded-t-[28px] max-h-[82%] flex flex-col overflow-hidden border-t border-slate-200/70 dark:border-ink-600 max-w-2xl mx-auto w-full"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--disha-bg-surface)] rounded-t-[20px] max-h-[82%] flex flex-col overflow-hidden border-t border-slate-200/70 dark:border-ink-600 max-w-2xl mx-auto w-full"
             role="dialog"
             aria-modal="true"
             aria-label="Live leaderboard"
@@ -435,14 +468,14 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200/70 dark:border-ink-600 shrink-0">
               <div>
                 <h3 className="text-sm font-bold">Live Leaderboard</h3>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {sortedPlayers.length} Aspirants Competing
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAllRanks(false)}
-                className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
+                className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
                 aria-label="Close leaderboard"
               >
                 <X className="w-5 h-5" />
@@ -461,26 +494,26 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     className={`relative flex items-center gap-3 px-5 py-3 border-b border-slate-100 dark:border-ink-600/50 last:border-0 ${isMe ? "bg-disha-purple/5 dark:bg-disha-purple/15" : ""}`}
                   >
                     {isMe && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-disha-purple" />}
-                    <span className="w-7 text-center font-mono tabular-nums text-xs text-slate-400 shrink-0">
+                    <span className="w-7 text-center font-mono tabular-nums text-xs text-slate-600 dark:text-slate-400 shrink-0">
                       #{idx + 1}
                     </span>
                     <BattleAvatar avatar={p.avatar} name={p.name} size="md" />
                     <span className="flex-1 min-w-0 flex items-center gap-1.5">
                       <span className="text-sm font-semibold truncate">{p.name}</span>
                       {isMe && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
                           You
                         </span>
                       )}
                     </span>
                     {p.streak >= 2 && (
-                      <span className="text-[11px] text-orange-500 font-bold flex items-center gap-0.5 shrink-0">
-                        <Flame className="w-3.5 h-3.5 fill-current" />
+                      <span className="text-xs text-orange-600 dark:text-orange-400 font-bold flex items-center gap-0.5 shrink-0">
+                        <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                         {p.streak}
                       </span>
                     )}
                     <span className="text-sm font-bold font-mono tabular-nums shrink-0">
-                      {p.score} <span className="text-slate-400 font-sans font-medium text-[11px]">pts</span>
+                      {p.score} <span className="text-slate-600 dark:text-slate-400 font-sans font-medium text-xs">pts</span>
                     </span>
                   </motion.div>
                 );

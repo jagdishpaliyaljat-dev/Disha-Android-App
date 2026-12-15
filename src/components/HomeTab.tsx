@@ -454,12 +454,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </div>
       </header>
 
-      {/* MAIN CONTENT CANVAS */}
-      <main className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 space-y-3.5 sm:space-y-4 pb-32 md:pb-10 select-none">
+      {/* MAIN CONTENT CANVAS (outer App.tsx owns the single <main> landmark and bottom nav clearance) */}
+      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 space-y-2.5 sm:space-y-4 pb-2">
         {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
         {!isNativePlatform() && (
           <div className="px-0.5">
-            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug text-balance">
+            <h1 className="text-base sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug text-balance">
               DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
             </h1>
           </div>
@@ -473,15 +473,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
           {/* Performance Summary Card */}
-          <section className="lg:col-span-5 bg-white dark:bg-ink-800 rounded-[20px] p-3.5 sm:p-4 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
+          <section className="lg:col-span-5 bg-white dark:bg-ink-800 rounded-[20px] p-3 sm:p-4 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between mb-2 sm:mb-3">
+                <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                    <BarChart2 className="w-4 h-4" />
+                    <BarChart2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                    <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                       Preparation Overview
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -495,11 +495,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               </div>
 
               {!isAuthenticated ? (
-                <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    Sign in karke apni progress save karo — attempted questions, accuracy aur streak har device par milega.
+                    Sign in karke apni progress save karo — attempted questions, accuracy aur practice history har device par milegi.
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={onOpenLogin}
@@ -518,39 +518,39 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </div>
                 </div>
               ) : attemptedCount === 0 ? (
-                <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-3">
+                <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     Abhi tak koi question attempt nahi kiya. Pehla test aaj hi shuru karo — progress yahan dikhegi.
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigateTab?.("topics")}
-                    className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
-                    Apna pehla test shuru karo
+                    Pehla PYQ practice shuru karo
                     <ChevronRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Attempted
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
                       {attemptedCount}
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Accuracy
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums">
                       {accuracy}%
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Correct
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
@@ -566,17 +566,17 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <section
             className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3 [&>*:last-child:nth-child(odd)]:col-span-2"
           >
-            {/* Live Mock Tests */}
-            {isEnabled("live_tests") && (
+            {/* Official PYQ Vault */}
+            {isEnabled("pyq_vault") && (
             <HomeActionCard
               variant="grid"
-              icon={Flame}
+              icon={FileText}
               iconClassName="bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
-              tag="Live"
-              tagClassName="text-emerald-700 dark:text-emerald-400"
-              title="Live Tests"
-              description="Real-time tests & rankings"
-              onClick={() => onNavigateTab?.("live_tests")}
+              tag="2013–2025"
+              tagClassName="text-disha-purple dark:text-disha-purple-light"
+              title="Official PYQ Vault"
+              description="RAS, REET, CET & Patwar papers"
+              onClick={() => onNavigateTab?.("pyq_vault")}
             />
             )}
 
@@ -612,8 +612,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               variant="grid"
               icon={Compass}
               iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light"
-              tag="20-20"
-              tagClassName="text-disha-purple dark:text-disha-purple-light"
+              tag={vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed ? "VIP" : "20-20"}
+              tagClassName={
+                vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed
+                  ? "px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  : "text-disha-purple dark:text-disha-purple-light"
+              }
               title="Custom Test"
               description="Select subjects & count"
               onClick={() => {
@@ -698,8 +702,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             className="w-full text-left relative overflow-hidden rounded-[20px] px-3 py-2.5 sm:px-3.5 bg-white dark:bg-ink-800 border border-disha-purple/25 dark:border-disha-purple-light/25 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-[border-color,box-shadow,transform] cursor-pointer group"
           >
             <div className="relative flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-md bg-disha-purple/12 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                <Crown className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                <Crown className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -741,7 +745,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               title="1v1 Live Quiz Battle"
               titleBadge={
                 vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold">
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
                     VIP
                   </span>
                 ) : undefined
@@ -768,6 +772,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               icon={Scan}
               iconClassName="border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25"
               title="Paper & OMR Scanner"
+              titleBadge={
+                vipEnabled && !isAdmin && !canAccess("omr_scanner", currentUserProfile).allowed ? (
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    VIP
+                  </span>
+                ) : undefined
+              }
               description="Scan question paper or OMR sheet"
               onClick={() => {
                 if (!isAdmin) {
@@ -790,7 +801,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               iconClassName="border bg-rose-500/10 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
               title="Video Notes AI"
               titleBadge={
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   FREE
                 </span>
               }
@@ -811,7 +822,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
               DishaPYQ क्या है? (Direct Answer &amp; Exam Overview)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
+            <p className="max-w-prose text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
               <strong>DishaPYQ</strong> राजस्थान व राष्ट्रीय प्रतियोगी परीक्षाओं (<strong>RPSC RAS, REET Level 1 &amp; 2, RSSB CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC और SSC</strong>) के पिछले वर्षों के प्रश्नों (PYQs) व लाइव मॉक टेस्ट के अभ्यास का द्विभाषी ऐप है। यहाँ आधिकारिक उत्तर कुंजी, हिंदी व अंग्रेजी व्याख्या, Mistake Bank रिविज़न और RPSC के <strong>5th Option (E) OMR नियम व 1/3rd नेगेटिव मार्किंग</strong> के साथ ऑफलाइन अभ्यास मिलता है। फ्री प्लान ₹0 में है, और Disha VIP ₹1 (7-दिन ट्रायल), ₹10/माह व ₹149/वर्ष में उपलब्ध है।
             </p>
           </div>
@@ -825,16 +836,16 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {SEO_PLANS.map((plan) => (
                 <div
                   key={plan.name}
-                  className="rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
+                  className="rounded-2xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5 space-y-1 min-w-0"
                 >
                   <p className="text-xs font-medium text-slate-900 dark:text-white truncate">{plan.name}</p>
                   <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums">{plan.price}</p>
-                  <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300">{plan.benefits}</p>
+                  <p className="text-xs leading-snug text-slate-600 dark:text-slate-300">{plan.benefits}</p>
                 </div>
               ))}
             </div>
             {/* sm+: comparison table */}
-            <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 dark:border-ink-600">
+            <div className="hidden sm:block overflow-x-auto rounded-xl bg-slate-50/70 dark:bg-ink-900/50">
               <table className="w-full text-left border-collapse text-xs">
                 <caption className="sr-only">DishaPYQ Plans and Features Comparison Table</caption>
                 <thead>
@@ -866,7 +877,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {HOME_FAQS.map((faq) => (
                 <div
                   key={faq.question}
-                  className="rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 px-3 py-2.5 space-y-1 min-w-0"
+                  className="rounded-2xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5 space-y-1 min-w-0"
                 >
                   <dt className="font-medium text-slate-900 dark:text-slate-100 leading-snug">{faq.question}</dt>
                   <dd className="leading-relaxed">{faq.answer}</dd>
@@ -882,7 +893,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <div className="grid sm:grid-cols-3 gap-x-4 gap-y-3">
               {SEO_LINK_GROUPS.map((group) => (
                 <div key={group.label} className="space-y-1.5 min-w-0">
-                  <h3 className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     {group.label}
                   </h3>
                   <div className="flex flex-wrap gap-2 text-xs font-medium">
@@ -902,7 +913,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
           </div>
 
-          <footer aria-label="Platform Information" className="pt-2 border-t border-slate-100 dark:border-ink-600 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <footer aria-label="Platform Information" className="pt-2 border-t border-slate-100 dark:border-ink-600 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
             {[
               { href: "/about", label: "About Us" },
               { href: "/contact", label: "Contact" },
@@ -922,7 +933,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </footer>
         </section>
         )}
-      </main>
+      </div>
 
       <React.Suspense fallback={null}>
         {showCreateTestModal && (

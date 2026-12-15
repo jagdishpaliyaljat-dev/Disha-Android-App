@@ -27,6 +27,7 @@ import {
   getAvailableTopicsList,
 } from "../../utils/realtimeBattleService";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
+import { showAppToast } from "../../utils/adminToast";
 import { CustomQuestionPickerModal } from "./CustomQuestionPickerModal";
 import { BattleAvatar } from "./BattleAvatar";
 
@@ -113,7 +114,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
       playClickSound();
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
+      showAppToast("Could not copy room code automatically — please select and copy.", "info");
     }
   };
 

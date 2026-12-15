@@ -62,7 +62,7 @@ export const AdminCard: React.FC<AdminCardProps> = ({
         <div className="px-5 py-4 sm:px-6 sm:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b admin-border">
           <div className="flex items-center gap-3.5 min-w-0 flex-1">
             {Icon && (
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-disha-purple/15 to-disha-purple/5 dark:from-disha-purple-light/20 dark:to-disha-purple-light/5 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 dark:ring-disha-purple-light/20 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 dark:ring-disha-purple-light/20 flex items-center justify-center shrink-0">
                 <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </div>
             )}
@@ -73,7 +73,7 @@ export const AdminCard: React.FC<AdminCardProps> = ({
                 </h3>
               )}
               {subtitle && (
-                <p className="text-[10px] sm:text-xs admin-text-2 font-medium mt-0.5 line-clamp-2 sm:line-clamp-none">
+                <p className="text-xs admin-text-2 font-medium mt-0.5 line-clamp-2 sm:line-clamp-none">
                   {subtitle}
                 </p>
               )}

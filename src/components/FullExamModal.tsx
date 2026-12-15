@@ -1248,7 +1248,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         {showTimeUpAlert && (
           <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 animate-in fade-in duration-200">
             <div className="w-full max-w-sm bg-white dark:bg-ink-800 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
-              <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto animate-bounce">
+              <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
                 <Clock className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">

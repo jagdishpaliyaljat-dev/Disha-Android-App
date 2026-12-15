@@ -24,7 +24,7 @@ export const SyncConfirmationModal: React.FC<{
         <button
           type="button"
           onClick={onConfirm}
-          className="w-full min-h-[44px] py-3 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-2xl font-black text-sm transition-ui cursor-pointer admin-focus shadow-[0_2px_10px_-2px_rgba(112,69,216,0.5)]"
+          className="w-full min-h-[44px] py-3 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-2xl font-black text-sm transition-ui cursor-pointer admin-focus shadow-xs"
         >
           Proceed with Sync
         </button>

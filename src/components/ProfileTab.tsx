@@ -53,6 +53,7 @@ import {
   ShieldCheck,
   Flame,
   MessageCircle,
+  Info,
   TrendingUp,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -113,10 +114,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [isPurgingCache, setIsPurgingCache] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  const [initialEditFocus, setInitialEditFocus] = useState<"name" | "exam" | "email">("name");
   const [shareData, setShareData] = useState<ShareData | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const activeDialogRef = useRef<HTMLDivElement | null>(null);
 
   useBackHandler(showEditProfileModal, () => setShowEditProfileModal(false));
   useBackHandler(showSettingsModal, () => setShowSettingsModal(false));
@@ -129,6 +135,92 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     setResetConfirmText("");
   });
   useBackHandler(Boolean(shareData), () => setShareData(null));
+
+  const isAnyInlineModalOpen =
+    showEditProfileModal ||
+    showResetConfirm ||
+    showCacheResetConfirm ||
+    showAboutModal ||
+    showDeleteAccountModal;
+
+  useEffect(() => {
+    if (!isAnyInlineModalOpen) {
+      const prev = lastFocusedRef.current;
+      if (prev && prev.isConnected) {
+        prev.focus();
+      }
+      lastFocusedRef.current = null;
+      return;
+    }
+
+    if (!lastFocusedRef.current && document.activeElement instanceof HTMLElement) {
+      lastFocusedRef.current = document.activeElement;
+    }
+
+    const dialog = activeDialogRef.current;
+    if (!dialog) return;
+
+    let target: HTMLElement | null = null;
+    if (showEditProfileModal) {
+      const focusId =
+        initialEditFocus === "exam"
+          ? "profile-edit-exam"
+          : initialEditFocus === "email"
+          ? "profile-edit-email"
+          : "profile-edit-name";
+      target = dialog.querySelector<HTMLElement>(`#${focusId}`);
+    } else if (showResetConfirm) {
+      target = dialog.querySelector<HTMLElement>("#profile-reset-confirm");
+    } else if (showDeleteAccountModal) {
+      target = dialog.querySelector<HTMLElement>("#profile-delete-confirm");
+    }
+
+    if (!target) {
+      target = dialog.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+    }
+    target?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowEditProfileModal(false);
+        setShowResetConfirm(false);
+        setResetConfirmText("");
+        setShowCacheResetConfirm(false);
+        setShowAboutModal(false);
+        setShowDeleteAccountModal(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [
+    isAnyInlineModalOpen,
+    showEditProfileModal,
+    showResetConfirm,
+    showCacheResetConfirm,
+    showAboutModal,
+    showDeleteAccountModal,
+    initialEditFocus,
+  ]);
   const [isLegalExpanded, setIsLegalExpanded] = useState(false);
   const [isDataControlsExpanded, setIsDataControlsExpanded] = useState(false);
 
@@ -449,13 +541,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-ink-900 pb-28 md:pb-12 selection:bg-disha-purple selection:text-white"
+      className="flex flex-col w-full min-h-full bg-slate-50 dark:bg-ink-900 pb-2 selection:bg-disha-purple selection:text-white"
       id="profile-tab"
     >
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-card transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-card transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="min-h-[56px] sm:min-h-[60px] px-4 sm:px-6 lg:px-8 py-2.5 max-w-5xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -503,7 +595,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT CONTAINER (PRIORITIZED ARCHITECTURE)
       ───────────────────────────────────────────────────────────── */}
-      <main className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full">
+      <div className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full">
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
@@ -515,7 +607,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <div
                 className={`w-12 h-12 rounded-full transition-ui ${
  isVipActive
- ? "p-[2px] ring-2 ring-amber-400/40 shadow-md shadow-amber-500/20"
+ ? "p-[2px] ring-2 ring-amber-400/50"
  : "p-0.5 shadow-xs"
  }`}
               >
@@ -545,16 +637,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     {userName}
                   </h2>
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
-                      <Crown size={9} className="text-amber-700" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20">
+                      <Crown size={11} className="text-amber-700" />
                       Admin
                     </span>
                   ) : !isAuthenticated ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px] font-bold border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-500/20">
                       Guest
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20">
                       Aspirant
                     </span>
                   )}
@@ -566,38 +658,49 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   onClick={() => {
                     triggerHaptic("light");
                     setEditProfileError(null);
+                    setInitialEditFocus("name");
                     setShowEditProfileModal(true);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0"
                 >
-                  <Edit2 size={12} />
+                  <Edit2 size={14} />
                   <span>Edit</span>
                 </button>
               </div>
 
               {activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email) && (
-                <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  <Mail size={12} className="shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                  <Mail size={13} className="shrink-0" />
                   <span className="truncate">{activeProfile.email}</span>
-                  <CheckCircle2 size={12} className="text-emerald-700 shrink-0" />
+                  <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                 </div>
               )}
 
               {(activeProfile?.phone || isSyntheticPhoneEmail(activeProfile?.email)) && (
-                <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  <Phone size={12} className="shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                  <Phone size={13} className="shrink-0" />
                   <span className="truncate">
                     {activeProfile?.phone || formatIdentifierForDisplay(activeProfile?.email)}
                   </span>
-                  <CheckCircle2 size={12} className="text-emerald-700 shrink-0" />
+                  <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                 </div>
               )}
 
-              {/* Target Exam Chip */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full">
-                <Target size={12} className="text-disha-purple shrink-0" />
+              {/* Target Exam Chip (interactive) */}
+              <button
+                type="button"
+                aria-label="Change Target Exam"
+                onClick={() => {
+                  triggerHaptic("light");
+                  setEditProfileError(null);
+                  setInitialEditFocus("exam");
+                  setShowEditProfileModal(true);
+                }}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 hover:bg-disha-purple/10 text-xs font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+              >
+                <Target size={14} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -608,79 +711,56 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               onClick={() => {
                 triggerHaptic("light");
                 setEditProfileError(null);
+                setInitialEditFocus("email");
                 setShowEditProfileModal(true);
-                setTimeout(() => {
-                  document.getElementById("profile-edit-email")?.focus();
-                }, 40);
               }}
-              className="mt-2.5 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-left hover:bg-amber-100/70 dark:hover:bg-amber-950/50 transition-colors cursor-pointer"
+              className="mt-2.5 min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 text-left hover:bg-amber-100/70 dark:hover:bg-amber-950/50 transition-ui cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Mail size={14} className="text-amber-700 dark:text-amber-400 shrink-0" />
-                <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 truncate">
-                  पासवर्ड रीसेट के लिए अपना ईमेल जोड़ें
+                <Mail size={15} className="text-amber-700 dark:text-amber-400 shrink-0" />
+                <span className="text-xs font-semibold text-amber-900 dark:text-amber-200 truncate">
+                  Add your email for password reset
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
+              <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
                 Add Email →
               </span>
             </button>
           )}
 
-          {/* 3-Pill Study Stats Summary Strip */}
+          {/* 3-Pill Study Stats Summary Strip (Flat Tonal Insets) */}
           <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
-              <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+              <div className="text-sm font-bold text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
-              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
                 Solved
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
-              <div className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+              <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
-              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
                 Accuracy
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/60 dark:border-ink-600/70 px-2 py-1.5 text-center">
-              <div className="text-xs sm:text-sm font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+              <div className="text-sm font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                 {todayAttempted}/{dailyGoal}
               </div>
-              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
                 Today Goal
               </div>
             </div>
           </div>
 
-          {/* Level & XP Progress Bar */}
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">
-              <span className="flex items-center gap-1.5">
-                <Zap size={14} className="text-amber-700" />
-                Level {currentLevel} Aspirant
-              </span>
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {remainingForNextLevel} Qs to next level
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
-              <div
-                className="h-full w-full rounded-full bg-disha-purple origin-left transition-transform duration-500"
-                style={{ transform: `scaleX(${levelProgressPercent / 100})` }}
-              />
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-3 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
-                <Flame size={13} className="text-amber-600" />
-                {streakDays} day streak
-              </span>
-              <span className="font-semibold text-slate-500 dark:text-slate-400">
-                Profile {profileCompletion.done}/{profileCompletion.total} complete
-              </span>
-            </div>
+          {/* Profile Completion Indicator */}
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-xs">
+            <span className="font-semibold text-slate-600 dark:text-slate-300">
+              Profile {profileCompletion.done}/{profileCompletion.total} complete
+            </span>
           </div>
 
           {/* Guest Mode Sign-In Banner */}
@@ -723,7 +803,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   {isVipActive ? "VIP Pass Active" : "Unlock Disha VIP Pass"}
                   {isVipActive && <CheckCircle2 size={14} className="text-emerald-200 shrink-0" />}
                 </h3>
-                <p className="text-[11px] font-medium text-white/90 truncate mt-0.5">
+                <p className="text-xs font-medium text-white/90 truncate mt-0.5">
                   {isVipActive
                     ? vipValidTill
                       ? `Valid until: ${vipValidTill}`
@@ -738,7 +818,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("medium");
                 onOpenPremium?.();
               }}
-              className="min-h-[44px] px-3.5 py-2 bg-white text-[#4C1D95] hover:bg-slate-100 rounded-xl text-xs font-bold active:scale-95 transition-ui shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
+              className="min-h-[44px] px-3.5 py-2 bg-white text-disha-purple-deep hover:bg-slate-100 rounded-xl text-xs font-bold active:scale-95 transition-ui shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
             >
               <span>{isVipActive ? "Details" : "Upgrade"}</span>
               <ChevronRight size={14} />
@@ -752,25 +832,25 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             4. GROUP 1: COMMUNITY & FEEDBACK
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold text-slate-500 dark:text-slate-400 px-1">
+          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <MessageCircle size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">Share on WhatsApp</span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">Invite friends to practice together</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-300 block mt-0.5">Invite friends to practice together</span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 transition-ui shrink-0" />
             </button>
 
             {/* Rate on Google Play */}
@@ -780,10 +860,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowReviewModal(true);
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Star size={18} className="fill-amber-500" />
                 </div>
                 <div className="min-w-0">
@@ -792,49 +872,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-amber-400 group-hover:text-amber-500 transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-amber-600 dark:text-amber-400 group-hover:text-amber-500 transition-ui shrink-0" />
             </button>
 
-            {/* Share App */}
-            <button
-              type="button"
-              onClick={handleShareInvite}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                  <Share2 size={18} />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
-                    Share with Friends
-                  </span>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
-            </button>
-
-            {/* Telegram Channel */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("light");
-                window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
-              }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
-                  <Send size={18} />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
-                    Join Telegram Channel
-                  </span>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
-            </button>
           </div>
         </section>
 
@@ -842,10 +882,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             5. GROUP 2: LEGAL & TRANSPARENCY (With Section Header)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold text-slate-500 dark:text-slate-400 px-1">
+          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-ui">
             <button
               type="button"
               onClick={() => {
@@ -853,7 +893,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsLegalExpanded((prev) => !prev);
               }}
               aria-expanded={isLegalExpanded}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -865,7 +905,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-disha-purple transition-colors ml-2">
+              <div className="flex items-center gap-1.5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui ml-2">
                 <ChevronDown
                   size={18}
                   className={`transition-transform duration-200 ${
@@ -878,11 +918,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <AnimatePresence>
               {isLegalExpanded && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: "easeInOut" }}
-                  className="overflow-hidden border-t border-slate-100 dark:border-ink-600/60 bg-slate-50/50 dark:bg-ink-900/60 divide-y divide-slate-100 dark:divide-ink-600/40"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="border-t border-slate-100 dark:border-ink-600/60 bg-slate-50/50 dark:bg-ink-900/60 divide-y divide-slate-100 dark:divide-ink-600/40"
                 >
                   <button
                     type="button"
@@ -890,7 +930,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("privacy-policy");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -900,7 +940,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                         Privacy Policy
                       </span>
                     </div>
-                    <ChevronRight size={16} className="text-slate-400 group-hover:text-emerald-500 transition-colors shrink-0" />
+                    <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 transition-ui shrink-0" />
                   </button>
 
                   <button
@@ -909,7 +949,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("terms-of-service");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
@@ -919,7 +959,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                         Terms of Service
                       </span>
                     </div>
-                    <ChevronRight size={16} className="text-slate-400 group-hover:text-slate-600 transition-colors shrink-0" />
+                    <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-slate-600 transition-ui shrink-0" />
                   </button>
 
                   <button
@@ -928,7 +968,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       onNavigateTab?.("disclaimer");
                     }}
-                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -938,7 +978,26 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                         Government Disclaimer
                       </span>
                     </div>
-                    <ChevronRight size={16} className="text-slate-400 group-hover:text-amber-500 transition-colors shrink-0" />
+                    <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-amber-500 transition-ui shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic("light");
+                      setShowAboutModal(true);
+                    }}
+                    className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                        <Info size={16} />
+                      </div>
+                      <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                        About Disha PYQ
+                      </span>
+                    </div>
+                    <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
                   </button>
 
                 </motion.div>
@@ -951,7 +1010,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             6. GROUP 3: ACCOUNT & DATA (Safe Controls Separated from Danger Zone)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-2.5">
-          <h3 className="text-xs font-extrabold text-slate-500 dark:text-slate-400 px-1">
+          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
             Account &amp; Data
           </h3>
 
@@ -963,7 +1022,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowCacheResetConfirm(true);
               }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
@@ -975,7 +1034,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
             </button>
 
             {isAuthenticated && (
@@ -985,7 +1044,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("light");
                   onLogout?.();
                 }}
-                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-colors cursor-pointer text-left group"
+                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
@@ -997,13 +1056,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-slate-400 group-hover:text-disha-purple transition-colors shrink-0" />
+                <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
               </button>
             )}
           </div>
 
           {/* Collapsible Danger Zone */}
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-[border-color,box-shadow] duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-ui">
             <button
               type="button"
               onClick={() => {
@@ -1011,7 +1070,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsDataControlsExpanded((prev) => !prev);
               }}
               aria-expanded={isDataControlsExpanded}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-colors cursor-pointer text-left group"
+              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -1025,7 +1084,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
               <ChevronDown
                 size={18}
-                className={`text-rose-400 transition-transform duration-200 shrink-0 ${
+                className={`text-rose-500 dark:text-rose-400 transition-transform duration-200 shrink-0 ${
  isDataControlsExpanded ? "rotate-180 text-rose-600" : ""
  }`}
               />
@@ -1034,11 +1093,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <AnimatePresence>
               {isDataControlsExpanded && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: "easeInOut" }}
-                  className="overflow-hidden border-t border-rose-100 dark:border-rose-900/40 bg-rose-50/20 dark:bg-ink-900/60 divide-y divide-rose-100 dark:divide-rose-900/30"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="border-t border-rose-100 dark:border-rose-900/40 bg-rose-50/20 dark:bg-ink-900/60 divide-y divide-rose-100 dark:divide-rose-900/30"
                 >
                   <button
                     type="button"
@@ -1046,7 +1105,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       triggerHaptic("light");
                       setShowResetConfirm(true);
                     }}
-                    className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-left group"
+                    className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -1056,7 +1115,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                         Reset Progress
                       </span>
                     </div>
-                    <ChevronRight size={16} className="text-rose-400/80 shrink-0" />
+                    <ChevronRight size={16} className="text-rose-500/80 shrink-0" />
                   </button>
 
                   {isAuthenticated && (
@@ -1064,10 +1123,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       type="button"
                       onClick={() => {
                         triggerHaptic("medium");
+                        setDeleteAccountError(null);
                         setShowDeleteAccountModal(true);
                         setDeleteConfirmText("");
                       }}
-                      className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-left group"
+                      className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-ui cursor-pointer text-left group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -1077,7 +1137,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                           Permanently Delete Account
                         </span>
                       </div>
-                      <ChevronRight size={16} className="text-rose-400 shrink-0" />
+                      <ChevronRight size={16} className="text-rose-500 shrink-0" />
                     </button>
                   )}
                 </motion.div>
@@ -1088,14 +1148,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
         {/* Minimal Footer */}
         <div className="text-center pt-2 pb-6 space-y-1 select-none">
-          <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light ">
+          <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
             Disha PYQ • Rajasthan Exam Specialist
           </p>
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             RPSC • RSMSSB • REET • CET • Patwar • SI
           </p>
         </div>
-      </main>
+      </div>
 
       {/* ─────────────────────────────────────────────────────────────
           4. POPUPS & ACTION MODALS
@@ -1109,12 +1169,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             onClick={() => setShowEditProfileModal(false)}
           />
           <motion.div
+            ref={activeDialogRef}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             role="dialog"
             aria-modal="true"
             aria-label="Edit Profile"
-            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-4"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-pop space-y-4"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-2.5">
@@ -1129,7 +1190,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowEditProfileModal(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-ui cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1164,21 +1225,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 />
 
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  {[
-                    { label: "RAS", value: "RPSC RAS (Prelims & Mains)" },
-                    { label: "SI", value: "RPSC Sub Inspector (SI)" },
-                    { label: "CET", value: "RSMSSB CET (Graduate / 12th)" },
-                    { label: "REET", value: "REET (Level 1 & 2)" },
-                    { label: "Patwar", value: "Rajasthan Patwar" },
-                    { label: "Police", value: "Rajasthan Police Constable" },
-                  ].map((exam) => (
+                  {POPULAR_TARGET_EXAMS.map((exam) => (
                     <button
-                      key={exam.value}
+                      key={exam}
                       type="button"
-                      onClick={() => setEditTargetExam(exam.value)}
-                      className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition-ui cursor-pointer ${editTargetExam === exam.value ? "bg-disha-purple text-white border-disha-purple" : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple"}`}
+                      onClick={() => setEditTargetExam(exam)}
+                      className={`min-h-[44px] text-xs font-semibold px-3 py-2 rounded-xl border transition-ui cursor-pointer ${editTargetExam === exam ? "bg-disha-purple text-white border-disha-purple" : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple"}`}
                     >
-                      {exam.label}
+                      {exam}
                     </button>
                   ))}
                 </div>
@@ -1198,7 +1252,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   onChange={(e) => setEditDailyGoal(Number(e.target.value))}
                   className="w-full accent-disha-purple"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   <span>10 Qs</span>
                   <span>50 Qs</span>
                   <span>100 Qs</span>
@@ -1243,7 +1297,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               {editProfileError && (
                 <div
                   role="alert"
-                  className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-[11px] font-medium text-rose-700 dark:text-rose-300"
+                  className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs font-medium text-rose-700 dark:text-rose-300"
                 >
                   {editProfileError}
                 </div>
@@ -1254,14 +1308,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   type="button"
                   disabled={isSavingProfile}
                   onClick={() => setShowEditProfileModal(false)}
-                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors disabled:opacity-60"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui disabled:opacity-60 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingProfile}
-                  className="flex-1 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-xs active:scale-95 transition-ui disabled:opacity-60"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-xs active:scale-95 transition-ui disabled:opacity-60 cursor-pointer"
                 >
                   {isSavingProfile ? "Saving..." : "Save Profile"}
                 </button>
@@ -1279,12 +1333,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             onClick={() => setShowResetConfirm(false)}
           />
           <motion.div
+            ref={activeDialogRef}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             role="dialog"
             aria-modal="true"
             aria-label="Reset Study Progress"
-            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-rose-200 dark:border-rose-900/40 shadow-pop space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
               <AlertCircle size={24} />
@@ -1293,13 +1348,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
                 Reset Study Progress?
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                 This will reset your question attempts, streaks, and analytics. This cannot be undone.
               </p>
             </div>
 
             <div>
-              <label htmlFor="profile-reset-confirm" className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+              <label htmlFor="profile-reset-confirm" className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
                 Type <span className="text-rose-600 font-bold">RESET</span> to confirm:
               </label>
               <input
@@ -1319,7 +1374,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setShowResetConfirm(false);
                   setResetConfirmText("");
                 }}
-                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui cursor-pointer"
               >
                 Cancel
               </button>
@@ -1334,7 +1389,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     showToast("Study progress reset successfully");
                   }
                 }}
-                className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-xs active:scale-95 transition-ui"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-xs active:scale-95 transition-ui cursor-pointer"
               >
                 Confirm Reset
               </button>
@@ -1351,46 +1406,54 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             onClick={() => setShowCacheResetConfirm(false)}
           />
           <motion.div
+            ref={activeDialogRef}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             role="dialog"
             aria-modal="true"
             aria-label="Clear Offline Cache"
-            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-3.5 text-center"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-pop space-y-3.5 text-center"
           >
             <div className="w-12 h-12 rounded-xl bg-disha-purple/10 text-disha-purple flex items-center justify-center mx-auto">
-              <RefreshCw size={24} />
+              <RefreshCw size={24} className={isPurgingCache ? "animate-spin" : ""} />
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
                 Clear Offline Cache?
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                 Local cached questions will be refreshed from the server.
               </p>
             </div>
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
+                disabled={isPurgingCache}
                 onClick={() => setShowCacheResetConfirm(false)}
-                className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui disabled:opacity-60 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={isPurgingCache}
                 onClick={async () => {
+                  setIsPurgingCache(true);
                   triggerHaptic("light");
-                  safeClearLocalStorage();
-                  safeClearSessionStorage();
-                  await clearIndexedDB().catch(() => {});
-                  setShowCacheResetConfirm(false);
-                  showToast("Cache purged. Refreshing...");
-                  setTimeout(() => window.location.reload(), 1000);
+                  try {
+                    safeClearLocalStorage();
+                    safeClearSessionStorage();
+                    await clearIndexedDB().catch(() => {});
+                    setShowCacheResetConfirm(false);
+                    showToast("Cache purged. Refreshing...");
+                    setTimeout(() => window.location.reload(), 1000);
+                  } finally {
+                    setIsPurgingCache(false);
+                  }
                 }}
-                className="flex-1 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-xs active:scale-95 transition-ui"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-60 text-white text-xs font-bold shadow-xs active:scale-95 transition-ui cursor-pointer"
               >
-                Purge &amp; Refresh
+                {isPurgingCache ? "Purging..." : "Purge & Refresh"}
               </button>
             </div>
           </motion.div>
@@ -1405,12 +1468,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             onClick={() => setShowAboutModal(false)}
           />
           <motion.div
+            ref={activeDialogRef}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             role="dialog"
             aria-modal="true"
             aria-label="About Disha PYQ"
-            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-2xl space-y-3.5"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-pop space-y-3.5"
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-ink-600">
               <AppLogo size="sm" variant="horizontal" showTagline={true} />
@@ -1418,7 +1482,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowAboutModal(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-ui cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1430,22 +1494,22 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </p>
 
               {/* Mandatory Non-Government Disclaimer */}
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-400 font-medium flex items-start gap-1.5">
+              <div className="p-2.5 rounded-xl bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300 font-medium flex items-start gap-1.5">
                 <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <span><strong>Disclaimer:</strong> Disha PYQ is an independent educational app and is not affiliated with or endorsed by RPSC, RSMSSB, or any Rajasthan government agency.</span>
               </div>
 
-              <div className="space-y-1.5 pt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1.5 pt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <div className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-700 shrink-0" />
+                  <Check size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                   <span>RPSC 5th Option (Option E) Standard Compliance</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-700 shrink-0" />
+                  <Check size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                   <span>25+ Years Verified Question Bank &amp; Explanations</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check size={14} className="text-emerald-700 shrink-0" />
+                  <Check size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                   <span>AI Weakness Analysis &amp; Topic Radar</span>
                 </div>
               </div>
@@ -1454,7 +1518,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={() => setShowAboutModal(false)}
-              className="w-full py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold active:scale-95 transition-ui"
+              className="w-full min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold active:scale-95 transition-ui cursor-pointer"
             >
               Close
             </button>
@@ -1474,13 +1538,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               onClick={() => setShowDeleteAccountModal(false)}
             />
             <motion.div
+              ref={activeDialogRef}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               role="dialog"
               aria-modal="true"
               aria-label="Delete Account and Data"
-              className="relative w-full max-w-sm bg-white dark:bg-ink-800 rounded-[20px] p-5 shadow-2xl border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
+              className="relative w-full max-w-sm bg-white dark:bg-ink-800 rounded-[20px] p-5 shadow-pop border border-rose-200 dark:border-rose-900/40 z-10 space-y-3.5"
             >
               <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
                 <Trash2 size={24} />
@@ -1490,13 +1555,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
                   Delete Account &amp; Data?
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                   This action is permanent and irreversible. All test attempts, bookmarked questions, and account data will be permanently wiped.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="profile-delete-confirm" className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                <label htmlFor="profile-delete-confirm" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
                   Type <span className="text-rose-600 font-bold">DELETE</span> to confirm:
                 </label>
                 <input
@@ -1509,11 +1574,20 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 />
               </div>
 
+              {deleteAccountError && (
+                <div
+                  role="alert"
+                  className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs font-medium text-rose-700 dark:text-rose-300"
+                >
+                  {deleteAccountError}
+                </div>
+              )}
+
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowDeleteAccountModal(false)}
-                  className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1522,6 +1596,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   disabled={deleteConfirmText !== "DELETE" || isDeletingAccount}
                   onClick={async () => {
                     setIsDeletingAccount(true);
+                    setDeleteAccountError(null);
                     triggerHaptic("medium");
                     try {
                       // Audit P1-12: previously the delete-account result was
@@ -1563,12 +1638,17 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                         window.location.reload();
                       }, 800);
                     } catch (err) {
-                      showAppToast("Failed to delete all data", "error");
+                      const message =
+                        err instanceof Error && err.message
+                          ? err.message
+                          : "Failed to delete all data";
+                      setDeleteAccountError(message);
+                      showAppToast(message, "error");
                     } finally {
                       setIsDeletingAccount(false);
                     }
                   }}
-                  className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-xs active:scale-95 transition-ui"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-xs active:scale-95 transition-ui cursor-pointer"
                 >
                   {isDeletingAccount ? "Deleting..." : "Permanently Delete"}
                 </button>

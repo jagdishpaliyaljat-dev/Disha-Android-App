@@ -821,7 +821,7 @@ ${stepsMarkdown}
               <h3 className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-50 truncate">
                 Disha AI Tutor
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
                 24×7 Rajasthan Exam AI Mentor
               </p>
             </div>
@@ -886,26 +886,26 @@ ${stepsMarkdown}
                     <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
                     <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">
                     Personalized AI
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
                     <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light mt-0.5">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Last Test</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Last Test</p>
                     <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
@@ -913,7 +913,7 @@ ${stepsMarkdown}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
                     <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5 truncate">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
@@ -925,7 +925,7 @@ ${stepsMarkdown}
 
               {/* 2-Column Smart Personal Action Grid */}
               <div className="space-y-2">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block px-1">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block px-1">
                   Smart Suggestions Based on Your Data
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -941,7 +941,7 @@ ${stepsMarkdown}
                       <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         AI Weakness Diagnosis
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.weakest
                           ? `Analyze ${liveSummary.weakest.name} & key gaps`
                           : "Full breakdown of your practice data"}
@@ -968,7 +968,7 @@ ${stepsMarkdown}
                       <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         Review Last Test
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.lastTest
                           ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% accuracy`
                           : "Test score & accuracy improvement tips"}
@@ -993,7 +993,7 @@ ${stepsMarkdown}
                       <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         Wrong Questions Fix Plan
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         {liveSummary.totalWrong > 0
                           ? `Strategy for ${liveSummary.totalWrong} wrong questions`
                           : "1/3 Negative Marking & Option E Strategy"}
@@ -1018,7 +1018,7 @@ ${stepsMarkdown}
                       <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
                         My 7-Day Revision Plan
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                         Daily study schedule for {liveSummary.targetExam}
                       </p>
                     </div>
@@ -1030,7 +1030,7 @@ ${stepsMarkdown}
               {/* Dynamic Weak Topic Chips */}
               {liveSummary.weakTopics.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block px-1">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block px-1">
                     Instant Help on Weak Topics
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1150,7 +1150,7 @@ ${stepsMarkdown}
                   ) : (
                     <div>
                       <p className="whitespace-pre-wrap text-[13.5px] sm:text-[15.5px] leading-relaxed font-medium">{msg.content}</p>
-                      <span className="text-[11px] text-slate-200 block text-right mt-1.5">
+                      <span className="text-xs text-slate-200 block text-right mt-1.5">
                         {msg.timestamp}
                       </span>
                     </div>
@@ -1223,7 +1223,7 @@ ${stepsMarkdown}
               title={isListening ? "Stop Microphone" : "Voice Input"}
               className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  isListening
- ? "bg-rose-600 text-white border-rose-700 animate-pulse"
+ ? "bg-rose-600 text-white border-rose-700"
  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700"
  }`}
             >

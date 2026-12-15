@@ -375,12 +375,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   Notifications
                 </h1>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-[11px] font-black rounded-full bg-disha-purple text-white leading-tight shadow-sm shrink-0">
+                  <span className="px-2 py-0.5 text-xs font-black rounded-full bg-disha-purple text-white leading-tight shadow-sm shrink-0">
                     {unreadCount}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
                 Exam alerts, mock reminders &amp; updates
               </p>
             </div>
@@ -440,7 +440,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               }`}
             >
               <span>All</span>
-              <span className="text-[11px] px-1.5 py-0.2 rounded-md bg-black/10 dark:bg-white/10 font-extrabold">
+              <span className="text-xs px-1.5 py-0.2 rounded-md bg-black/10 dark:bg-white/10 font-extrabold">
                 {notifications.length}
               </span>
             </button>
@@ -493,11 +493,11 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         </div>
       </header>
 
-      {/* MAIN FEED: Generous padding for mobile bottom bar */}
-      <main className="flex-1 px-3.5 sm:px-4 py-3 max-w-2xl mx-auto w-full space-y-3 pb-28 sm:pb-24">
+      {/* MAIN FEED: outer App.tsx owns <main> and bottom-nav clearance */}
+      <div className="flex-1 px-3.5 sm:px-4 py-3 max-w-2xl mx-auto w-full space-y-3">
         {/* MOBILE UTILITY BAR */}
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 pt-1">
-          <span className="font-semibold text-[11px]">
+          <span className="font-semibold text-xs">
             {filteredNotifications.length} {filteredNotifications.length === 1 ? "notification" : "notifications"}
           </span>
           <div className="flex items-center gap-3">
@@ -563,7 +563,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 onClick={() => handleMarkAsRead(item.id)}
                 className={`relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
-                    ? "bg-white dark:bg-ink-800 border-disha-purple/35 dark:border-disha-purple-light/40 shadow-[0_4px_16px_-4px_rgba(112,69,216,0.12)] ring-1 ring-disha-purple/15"
+                    ? "bg-white dark:bg-ink-800 border-disha-purple/35 dark:border-disha-purple-light/40 shadow-xs ring-1 ring-disha-purple/15"
                     : "bg-white/85 dark:bg-ink-800/75 border-slate-200 dark:border-ink-600 hover:bg-white dark:hover:bg-ink-800"
                 }`}
               >
@@ -584,16 +584,16 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <div className="flex-1 min-w-0 pr-2">
                     {/* Category tag & relative timestamp */}
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
+                      <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
                         {meta.tag}
                       </span>
                       {item.id.startsWith("direct_") && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-md bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20 dark:border-disha-purple-light/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold rounded-md bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20 dark:border-disha-purple-light/30">
                           <BadgeCheck className="w-3 h-3" />
                           Disha Admin
                         </span>
                       )}
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1 font-medium">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium">
                         <Clock className="w-3 h-3" />
                         {formatTime(item.timestamp)}
                       </span>
@@ -659,7 +659,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
           })}
           </motion.div>
         )}
-      </main>
+      </div>
 
       {/* MOBILE-FIRST BOTTOM SHEET FOR SETTINGS */}
       {showSettingsModal && (
@@ -680,7 +680,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50">
                     Notification Settings
                   </h3>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Preferences &amp; Reminder Schedule
                   </p>
                 </div>
@@ -706,7 +706,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                       Daily Study Reminder
                     </h5>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Spaced repetition and daily goal alerts
                     </p>
                   </div>
@@ -744,7 +744,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                       Exam &amp; Syllabus Alerts
                     </h5>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Latest syllabus updates and question bank additions
                     </p>
                   </div>
@@ -763,7 +763,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Revision Reminders (रिवीज़न अलर्ट)
                   </h5>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Due-today &amp; Mistake Bank revision reminders
                   </p>
                 </div>
@@ -781,7 +781,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Mock Test &amp; Live Challenge Alerts
                   </h5>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Daily challenge &amp; incomplete mock test alerts
                   </p>
                 </div>
@@ -799,7 +799,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Promotional Offers &amp; Discounts
                   </h5>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     VIP coupon campaigns (essential payment alerts stay active)
                   </p>
                 </div>
@@ -821,7 +821,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                       Sound Effects
                     </h5>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Play audio chime when alerts arrive
                     </p>
                   </div>
@@ -844,7 +844,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <div>
                       <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
                         System Push Notifications
-                        <span className={`text-[11px] px-1.5 py-0.2 rounded font-bold uppercase ${
+                        <span className={`text-xs px-1.5 py-0.2 rounded font-bold uppercase ${
                           pushPermission === "granted"
                             ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
                             : pushPermission === "denied"
@@ -854,7 +854,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                           {pushPermission === "granted" ? "Active" : pushPermission === "denied" ? "Blocked" : "Disabled"}
                         </span>
                       </h5>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Receive exam alerts &amp; mock test reminders when app is closed
                       </p>
                     </div>
@@ -878,7 +878,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                       type="button"
                       onClick={handleTestPush}
                       disabled={isTestingPush}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-50"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                       {isTestingPush ? "Sending Test..." : "Send Test Notification"}

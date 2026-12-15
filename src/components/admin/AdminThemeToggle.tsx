@@ -46,7 +46,7 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
         onClick={onCycle}
         title={`${meta.label} — ${meta.nextLabel}`}
         aria-label={meta.nextLabel}
-        className={`relative w-10 h-10 rounded-xl flex items-center justify-center admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10 cursor-pointer admin-focus overflow-hidden ${className}`}
+        className={`relative w-11 h-11 rounded-xl flex items-center justify-center admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10 cursor-pointer admin-focus overflow-hidden ${className}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -86,7 +86,7 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
             aria-label={MODE_META[m].label}
             title={MODE_META[m].label}
             onClick={() => (onSelect ? onSelect(m) : onCycle())}
-            className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 rounded-xl text-[10px] font-bold cursor-pointer admin-focus transition-colors duration-150 ${
+            className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 rounded-xl text-xs font-bold cursor-pointer admin-focus transition-colors duration-150 ${
               active
                 ? "text-white"
                 : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10"
@@ -96,7 +96,7 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
               <motion.span
                 layoutId={`admin-theme-${pillId}`}
                 transition={springs.snappy}
-                className="absolute inset-0 rounded-xl bg-disha-purple shadow-[0_2px_10px_-2px_rgba(112,69,216,0.55)]"
+                className="absolute inset-0 rounded-xl bg-disha-purple shadow-xs"
                 aria-hidden="true"
               />
             )}

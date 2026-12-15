@@ -586,7 +586,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* Explanation when Revealed */}
         {isRevealed && q.explanation && (
           <div className="border-l-2 border-disha-purple/30 dark:border-disha-purple-light/30 pl-3 space-y-1 font-hindi">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Explanation
             </p>
             <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
@@ -631,7 +631,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   };
 
   return (
-    <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto pb-28 md:pb-8 select-none">
+    <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto select-none">
       {/* Header */}
       <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
@@ -666,7 +666,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         </div>
       </header>
 
-      <main className="p-4 lg:px-8 space-y-4 max-w-6xl mx-auto w-full">
+      <div className="p-4 lg:px-8 space-y-4 max-w-6xl mx-auto w-full">
         {/* Segmented Filter Tabs */}
         <div className="sticky top-16 md:top-[7.25rem] z-20 -mx-4 px-4 lg:-mx-8 lg:px-8 py-2 bg-[#F8FAFC] dark:bg-ink-900">
           <div role="tablist" aria-label="Mistake Bank views" className="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-200/60 dark:bg-ink-700 border border-slate-200/70 dark:border-ink-600 max-w-xl">
@@ -736,7 +736,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                     triggerHaptic("light");
                     setBookmarkTagFilter("all");
                   }}
-                  className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                  className={`px-3 min-h-[44px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                     bookmarkTagFilter === "all"
                       ? "bg-disha-purple text-white border-disha-purple shadow-xs"
                       : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
@@ -755,7 +755,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         triggerHaptic("light");
                         setBookmarkTagFilter(tag.id);
                       }}
-                      className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                      className={`px-3 min-h-[44px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                         isActive
                           ? "bg-disha-purple text-white border-disha-purple shadow-xs"
                           : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
@@ -772,7 +772,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                       triggerHaptic("light");
                       setBookmarkTagFilter("untagged");
                     }}
-                    className={`px-3 min-h-[40px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    className={`px-3 min-h-[44px] inline-flex items-center rounded-full text-xs font-semibold border whitespace-nowrap transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                       bookmarkTagFilter === "untagged"
                         ? "bg-disha-purple text-white border-disha-purple shadow-xs"
                         : "bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-ink-600"
@@ -915,7 +915,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             )}
           </section>
         )}
-      </main>
+      </div>
 
       {/* Spaced Repetition Logic Modal */}
       <AnimatePresence>

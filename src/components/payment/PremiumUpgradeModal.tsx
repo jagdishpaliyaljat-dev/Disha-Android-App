@@ -23,6 +23,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { UserProfile } from "../../types";
 import { supabase } from "../../lib/supabase";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
+import { showAppToast } from "../../utils/adminToast";
 import { validateCouponCode } from "../../services/payment/couponService";
 import { CouponValidationResult } from "../../types/monetization";
 import {
@@ -771,7 +772,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       await navigator.clipboard.writeText(gateway.upi.upiId);
       setCopiedUpi(true);
       setTimeout(() => setCopiedUpi(false), 2000);
-    } catch {}
+    } catch {
+      showAppToast("Could not copy UPI ID automatically — please select and copy.", "info");
+    }
   };
 
   const handleSubmitUtr = async () => {
@@ -804,17 +807,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div data-testid="premium-upgrade-modal" className="fixed inset-0 z-50 bg-white dark:bg-[#0D091F] flex flex-col w-full h-full">
+      <div data-testid="premium-upgrade-modal" className="fixed inset-0 z-50 bg-white dark:bg-ink-900 flex flex-col w-full h-full">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="relative w-full h-full bg-white dark:bg-[#0D091F] text-slate-900 dark:text-white flex flex-col select-none overflow-hidden transition-colors"
+          className="relative w-full h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-white flex flex-col select-none overflow-hidden transition-colors"
         >
-          {/* Ambient Background Glow */}
-          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-72 bg-gradient-to-b from-disha-purple/20 to-transparent dark:from-disha-purple/30 rounded-full blur-[90px] pointer-events-none" />
-          <div className="absolute top-1/3 -right-24 w-60 h-60 bg-amber-400/15 dark:bg-amber-500/10 rounded-full blur-[80px] pointer-events-none" />
 
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 1. TOP APP BAR */}
@@ -1372,7 +1372,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-xl z-30 p-6 flex flex-col justify-between"
+              className="absolute inset-0 bg-white/98 dark:bg-ink-900/98 border border-slate-200 dark:border-ink-600 backdrop-blur-xl z-30 p-6 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -1456,7 +1456,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-[#0D091F]/98 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-xl z-30 p-6 flex flex-col"
+              className="absolute inset-0 bg-white/98 dark:bg-ink-900/98 border border-slate-200 dark:border-ink-600 backdrop-blur-xl z-30 p-6 flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tracking-wide uppercase">

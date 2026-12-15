@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T16:30:00+05:30",
+  "title": "Design System: DishaPYQ",
+  "extensions": {
+    "colorMeta": {
+      "royal-purple": {
+        "role": "primary",
+        "displayName": "Royal Purple",
+        "canonical": "#7045d8",
+        "tonalRamp": ["#1e1042", "#311a6b", "#462696", "#5b32bf", "#7045d8", "#8d6ae0", "#a78bfa", "#ede9fe"]
+      },
+      "royal-purple-deep": {
+        "role": "primary",
+        "displayName": "Royal Purple Deep",
+        "canonical": "#5b32bf",
+        "tonalRamp": ["#190d38", "#2a165e", "#3d2087", "#4c26a6", "#5b32bf", "#7045d8", "#a78bfa", "#ede9fe"]
+      },
+      "lavender-tint": {
+        "role": "primary",
+        "displayName": "Lavender Tint",
+        "canonical": "#a78bfa",
+        "tonalRamp": ["#24184a", "#3a2875", "#5138a1", "#6b4ccc", "#886ae6", "#a78bfa", "#c4b5fd", "#f3f0ff"]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Soft Slate Canvas",
+        "canonical": "#f8fafc",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Pure Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9", "#ffffff"]
+      },
+      "subtle-light": {
+        "role": "neutral",
+        "displayName": "Subtle Inset",
+        "canonical": "#f1f5f9",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9"]
+      },
+      "border-light": {
+        "role": "neutral",
+        "displayName": "Hairline Border",
+        "canonical": "#e2e8f0",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      },
+      "text-primary-light": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f8fafc"]
+      },
+      "text-secondary-light": {
+        "role": "neutral",
+        "displayName": "Secondary Slate",
+        "canonical": "#475569",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f8fafc"]
+      },
+      "text-muted-light": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#64748b",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f8fafc"]
+      },
+      "ink-canvas": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink Canvas",
+        "canonical": "#130e26",
+        "tonalRamp": ["#0b0817", "#130e26", "#1b1536", "#241d48", "#31275e", "#4b3f82", "#7568ad", "#cbd5e1"]
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink Surface",
+        "canonical": "#1b1536",
+        "tonalRamp": ["#0b0817", "#130e26", "#1b1536", "#241d48", "#31275e", "#4b3f82", "#7568ad", "#cbd5e1"]
+      },
+      "ink-elevated": {
+        "role": "neutral",
+        "displayName": "Elevated Ink",
+        "canonical": "#241d48",
+        "tonalRamp": ["#0b0817", "#130e26", "#1b1536", "#241d48", "#31275e", "#4b3f82", "#7568ad", "#cbd5e1"]
+      },
+      "ink-border": {
+        "role": "neutral",
+        "displayName": "Ink Border",
+        "canonical": "#31275e",
+        "tonalRamp": ["#0b0817", "#130e26", "#1b1536", "#241d48", "#31275e", "#4b3f82", "#7568ad", "#cbd5e1"]
+      },
+      "amoled-canvas": {
+        "role": "neutral",
+        "displayName": "AMOLED Pitch Black",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#070709", "#0f0f14", "#171720", "#272733", "#525266", "#94a3b8", "#f8fafc"]
+      },
+      "amoled-surface": {
+        "role": "neutral",
+        "displayName": "AMOLED Obsidian Surface",
+        "canonical": "#070709",
+        "tonalRamp": ["#000000", "#070709", "#0f0f14", "#171720", "#272733", "#525266", "#94a3b8", "#f8fafc"]
+      },
+      "amoled-border": {
+        "role": "neutral",
+        "displayName": "AMOLED Hairline Border",
+        "canonical": "#171720",
+        "tonalRamp": ["#000000", "#070709", "#0f0f14", "#171720", "#272733", "#525266", "#94a3b8", "#f8fafc"]
+      },
+      "emerald-reward": {
+        "role": "secondary",
+        "displayName": "Emerald Reward",
+        "canonical": "#10b981",
+        "tonalRamp": ["#062e22", "#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#ecfdf5"]
+      },
+      "amber-vip": {
+        "role": "tertiary",
+        "displayName": "Amber VIP",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fffbeb"]
+      },
+      "crimson-alert": {
+        "role": "tertiary",
+        "displayName": "Crimson Alert",
+        "canonical": "#ef4444",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#f87171", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Primary page H1 title above the hero band."
+      },
+      "title": {
+        "displayName": "Card & Section Title",
+        "purpose": "Section headers and HomeActionCard titles."
+      },
+      "body": {
+        "displayName": "Body & Description",
+        "purpose": "Card descriptions, guest guidance, and readable copy (12px minimum)."
+      },
+      "label": {
+        "displayName": "Label & Badge",
+        "purpose": "Status tags, VIP/FREE pills, and navigation labels."
+      },
+      "numeric": {
+        "displayName": "Tabular Numeric",
+        "purpose": "Attempted counts, accuracy percentages, and pricing."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12)",
+        "purpose": "Subtle ambient card lift on light surfaces."
+      },
+      {
+        "name": "xs",
+        "value": "0 1px 2px rgb(15 23 42 / 0.05), 0 4px 14px -6px rgb(15 23 42 / 0.08)",
+        "purpose": "Header, primary button, and hero carousel grounding."
+      },
+      {
+        "name": "pop",
+        "value": "0 4px 12px -2px rgb(15 23 42 / 0.08), 0 16px 40px -12px rgb(15 23 42 / 0.20)",
+        "purpose": "Modals, drawers, and elevated popovers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-ui",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Compositor-only transforms, opacity, color, and border transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary Royal Purple action button with 44px minimum touch target.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Sign In</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 12px; border: none; background: #7045d8; color: #ffffff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #5b32bf; } .ds-btn-primary:active { transform: scale(0.95); } .ds-btn-primary:focus-visible { outline: 2px solid #7045d8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline-bordered surface button for secondary actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Pehle practice karo</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #ffffff; color: #0f172a; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { border-color: #7045d8; } .ds-btn-secondary:active { transform: scale(0.95); } .ds-btn-secondary:focus-visible { outline: 2px solid #7045d8; outline-offset: 2px; }"
+    },
+    {
+      "name": "HomeActionCard (Grid)",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Primary 2x2 action tile with 40x40 icon box, tag, title, and description.",
+      "html": "<button type=\"button\" class=\"ds-action-card\"><div class=\"ds-action-head\"><span class=\"ds-icon-box\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/></svg></span><span class=\"ds-tag\">2013–2025</span></div><div><div class=\"ds-card-title\">Official PYQ Vault</div><div class=\"ds-card-desc\">RAS, REET, CET &amp; Patwar papers</div></div></button>",
+      "css": ".ds-action-card { width: 100%; min-height: 108px; padding: 14px; border-radius: 20px; border: 1px solid #e2e8f0; background: #ffffff; text-align: left; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12); transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-action-card:hover { border-color: #7045d8; } .ds-action-card:active { transform: scale(0.98); } .ds-action-card:focus-visible { outline: 2px solid #7045d8; outline-offset: 2px; } .ds-action-head { display: flex; align-items: center; justify-content: space-between; width: 100%; } .ds-icon-box { width: 40px; height: 40px; border-radius: 12px; background: rgba(112, 69, 216, 0.1); color: #7045d8; display: inline-flex; align-items: center; justify-content: center; } .ds-tag { font-size: 12px; font-weight: 600; color: #7045d8; } .ds-card-title { margin-top: 8px; font-size: 16px; font-weight: 600; color: #0f172a; line-height: 1.25; } .ds-card-desc { margin-top: 2px; font-size: 12px; font-weight: 500; color: #475569; }"
+    },
+    {
+      "name": "VIP & FREE Status Pills",
+      "kind": "chip",
+      "refersTo": "badge-vip",
+      "description": "High-contrast pill badges for gated VIP features and free tools.",
+      "html": "<div class=\"ds-pill-row\"><span class=\"ds-pill-vip\">VIP</span><span class=\"ds-pill-free\">FREE</span></div>",
+      "css": ".ds-pill-row { display: inline-flex; gap: 8px; } .ds-pill-vip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: #b45309; font-size: 12px; font-weight: 600; } .ds-pill-free { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: #047857; font-size: 12px; font-weight: 600; }"
+    },
+    {
+      "name": "Hero Banner Card",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Fixed-height Royal Purple hero slide with high-contrast scrim badge and white CTA.",
+      "html": "<div class=\"ds-hero\"><span class=\"ds-hero-badge\">Live Arena</span><div class=\"ds-hero-title\">Disha PYQ Live Test Series</div><div class=\"ds-hero-sub\">Right Direction, Accurate Preparation · Real-time All-India ranking</div><button type=\"button\" class=\"ds-hero-cta\">Attempt Live Test</button></div>",
+      "css": ".ds-hero { position: relative; min-height: 188px; padding: 12px 16px 28px; border-radius: 16px; background: #7045d8; color: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border: 1px solid #5b32bf; } .ds-hero-badge { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 8px; background: rgba(19, 14, 38, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; margin-bottom: 4px; } .ds-hero-title { font-size: 16px; font-weight: 600; line-height: 1.25; } .ds-hero-sub { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.95); margin-top: 4px; line-height: 1.375; } .ds-hero-cta { margin-top: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; border: none; background: #ffffff; color: #5b32bf; font-size: 12px; font-weight: 600; cursor: pointer; }"
+    },
+    {
+      "name": "Flat Inset Panel",
+      "kind": "card",
+      "refersTo": "card-inset",
+      "description": "Borderless tonal inset container used inside cards for guest prompts or metric tiles.",
+      "html": "<div class=\"ds-inset\">Sign in karke apni progress save karo — attempted questions, accuracy aur practice history har device par milegi.</div>",
+      "css": ".ds-inset { padding: 10px 12px; border-radius: 12px; background: rgba(241, 245, 249, 0.85); color: #475569; font-size: 12px; line-height: 1.5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Focused Study Desk",
+    "overview": "DishaPYQ is a high-trust, mobile-first preparation workspace built for aspirants taking Rajasthan and national competitive exams. Every screen should feel like a well-organized study desk: quiet, legible under long reading sessions, and free of decorative noise. Surfaces stay flat with crisp hairline borders and gentle tonal layering so question text, official PYQ entry points, and accuracy metrics always command attention first.\n\nThe system adapts cleanly across three calibrated lighting modes—Daylight Slate, Charcoal Ink, and pure AMOLED Black—while keeping interactive rhythm fast and predictable on budget Android devices. Decorative glows, unrequested gradients, and nested bordered boxes are explicitly rejected in favor of clear hierarchy, tabular numerals, and generous thumb targets.",
+    "keyCharacteristics": [
+      "60/30/10 Visual Budget: 60% calm neutral canvas and card surfaces, 30% Royal Purple institutional brand actions, and 10% Emerald/Amber semantic rewards and status.",
+      "Flat Hairline Layering: Depth comes from crisp 1px borders and subtle tonal inset panels rather than heavy drop shadows.",
+      "Mobile-First Ergonomics: Every interactive button and link enforces a minimum 44px touch target with compositor-only transitions (150ms cubic-bezier).",
+      "Bilingual Clarity: Plus Jakarta Sans pairs with Hind for Devanagari legibility and JetBrains Mono for tabular scores and timers."
+    ],
+    "rules": [
+      {
+        "name": "The 60/30/10 Authority Rule",
+        "body": "Keep 60% of every screen on neutral canvas/surface tokens, 30% on Royal Purple brand anchors, and reserve Emerald, Amber, and Crimson strictly for the 10% of elements communicating status, accuracy, or VIP gating.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast-Safe Badge Rule",
+        "body": "White text on small pill badges (PYQ, Live Arena) must use Royal Purple Deep (#5b32bf) or darkened ink scrims (rgba(19, 14, 38, 0.45)) rather than light lavender gradients, ensuring >= 4.5:1 contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Inset Rule",
+        "body": "Group secondary stats or guidance inside a card using a borderless tonal inset surface (12px radius) rather than drawing a second bordered card inside a card.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do enforce min-h-[44px] (or 44x44px) on every button, link, and dismiss icon.",
+      "Do use .transition-ui (compositor-friendly properties at 150ms) instead of transition-all.",
+      "Do keep body, description, and footer text at 12px (text-xs) or larger.",
+      "Do mark gated features (Custom Test, Paper & OMR Scanner, 1v1 Live Quiz Battle) with a visible VIP pill so users never hit an unexpected paywall.",
+      "Do preserve shrink-0 on hero headings/subtitles inside fixed-height banners so flexbox never clips text on 384px-390px viewports."
+    ],
+    "donts": [
+      "Don't add decorative glow, neon drop-shadows, or unrequested multi-stop gradients to cards or buttons.",
+      "Don't nest bordered cards inside cards or nest <button> elements inside clickable <div> containers.",
+      "Don't nest <main> landmarks or duplicate bottom-nav clearance padding inside tab views.",
+      "Don't use <= 11px body/footer text or light-purple gradient badges behind white text (< 4.5:1 contrast)."
+    ]
+  }
+}

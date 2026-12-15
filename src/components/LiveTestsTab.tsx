@@ -1,5 +1,6 @@
 import React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
+import { staggerItemCapped } from "../utils/motionPresets";
 import { LiveTest, LiveTestSubmission, MCQSession, ActiveTab, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
@@ -13,26 +14,23 @@ import { navigateInApp } from "../utils/routeNavigation";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   Play,
-  Clock,
   Award,
   CheckCircle2,
   ShieldCheck,
   Radio,
   Trophy,
   ArrowLeft,
-  HelpCircle,
   RefreshCw,
   Layers,
   Calendar,
   AlertCircle,
-  Check,
   Edit2,
   Trash2,
   Share2,
-  Medal,
-  Zap,
   Crown,
   Lock,
+  Plus,
+  ChevronDown,
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildLiveTestShareData } from "../utils/shareService";
@@ -51,6 +49,24 @@ interface LiveTestsTabProps {
   onOpenAdminManage?: () => void;
   userProfile?: UserProfile | null;
 }
+
+const EmptyState: React.FC<{
+  icon: React.ElementType;
+  title: string;
+  desc: string;
+  children?: React.ReactNode;
+}> = ({ icon: Icon, title, desc, children }) => (
+  <div className="flex flex-col items-center px-4 py-10 text-center">
+    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+      <Icon size={22} />
+    </div>
+    <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">{title}</h2>
+    <p className="mt-1 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">{desc}</p>
+    {children && (
+      <div className="mt-4 flex w-full max-w-sm flex-col gap-2 sm:flex-row sm:justify-center">{children}</div>
+    )}
+  </div>
+);
 
 export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   onStartSession,
@@ -80,6 +96,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   const [leaderboardFilterTestId, setLeaderboardFilterTestId] = React.useState<string>("all");
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
   const [pendingDeleteLiveTestId, setPendingDeleteLiveTestId] = React.useState<string | null>(null);
+  const [examFilter, setExamFilter] = React.useState<string>("all");
 
   React.useEffect(() => {
     const sync = () => setVipEnabled(isVipProgramEnabled());
@@ -173,6 +190,31 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     });
   }, [tests, nowTick, getLiveTestStartState]);
 
+  // Exam filter chips + open-first ordering (UI only; start logic unchanged)
+  const examCategories = React.useMemo(() => {
+    const cats = new Set<string>();
+    liveAndUpcoming.forEach((t) => {
+      const c = t.examCategory?.trim();
+      if (c) cats.add(c);
+    });
+    return Array.from(cats);
+  }, [liveAndUpcoming]);
+
+  const visibleTests = React.useMemo(() => {
+    const filtered =
+      examFilter === "all"
+        ? [...liveAndUpcoming]
+        : liveAndUpcoming.filter((t) => (t.examCategory || "") === examFilter);
+    const rank = (t: LiveTest) => (getLiveTestStartState(t, nowTick) === "open" ? 0 : 1);
+    return filtered.sort((a, b) => {
+      const byState = rank(a) - rank(b);
+      if (byState !== 0) return byState;
+      const at = a.startTime ? new Date(a.startTime).getTime() : 0;
+      const bt = b.startTime ? new Date(b.startTime).getTime() : 0;
+      return at - bt;
+    });
+  }, [liveAndUpcoming, examFilter, nowTick, getLiveTestStartState]);
+
   // Check if test was attempted
   const getTestSubmission = (testId: string) => {
     return submissions.find((s) => s.testId === testId);
@@ -201,7 +243,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     }));
   }, [submissions, leaderboardFilterTestId, userProfile?.id]);
 
-  // Premium summary strip (real counts only, derived from the same window logic)
+  // Summary line (real counts only, derived from the same window logic)
   const openTestCount = React.useMemo(
     () => liveAndUpcoming.filter((t) => getLiveTestStartState(t, nowTick) === "open").length,
     [liveAndUpcoming, nowTick, getLiveTestStartState]
@@ -327,53 +369,52 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     }
   };
 
+  const goToSeries = () => {
+    triggerHaptic("light");
+    playClickSound();
+    if (onNavigateTab) {
+      onNavigateTab("test_series");
+    } else {
+      setActiveSubTab("series");
+    }
+  };
+
+  const subTabs = [
+    { id: "live" as const, label: "Live Tests", icon: Radio, count: liveAndUpcoming.length },
+    { id: "series" as const, label: "Test Series", icon: Layers, count: 0 },
+    { id: "results" as const, label: "Scores", icon: Award, count: submissions.length },
+    { id: "leaderboard" as const, label: "Ranks", icon: Trophy, count: 0 },
+  ];
+
   return (
     <div
-      className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-32"
+      className="flex flex-col w-full min-h-full bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
-      <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 shadow-card transition-colors pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
-          {/* Back & Title */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            {(onBack || onNavigateTab) && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  if (onBack) onBack();
-                  else onNavigateTab?.("home");
-                }}
-                className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-ink-600 shadow-xs active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label="Back to home"
-              >
-                <ArrowLeft size={18} />
-              </button>
-            )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-[17px] sm:text-xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight truncate tracking-tight">
-                  Live Tests &amp; Test Series
-                </h1>
-                {liveAndUpcoming.some((t) => getLiveTestStartState(t, nowTick) === "open") ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 dark:bg-red-500/15 border border-red-500/30 text-[11px] font-bold text-red-700 dark:text-red-400 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                    LIVE
-                  </span>
-                ) : liveAndUpcoming.length > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/30 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light" />
-                    UPCOMING
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-none mt-1 truncate ">
-                Official RPSC &amp; RSMSSB Simulation · All-Rajasthan Merit
-              </p>
-            </div>
+      <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-2.5 max-w-6xl mx-auto w-full">
+          {(onBack || onNavigateTab) && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                if (onBack) onBack();
+                else onNavigateTab?.("home");
+              }}
+              className="md:hidden w-11 h-11 rounded-xl bg-white dark:bg-ink-800 hover:border-disha-purple/50 flex items-center justify-center text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ink-600 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              aria-label="Back to home"
+            >
+              <ArrowLeft size={18} />
+            </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[17px] sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+              Live Tests &amp; Test Series
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+              Timed mock tests · All-Rajasthan merit
+            </p>
           </div>
-
-          {/* Admin Create Action */}
           {isAdmin && onOpenAdminManage && (
             <button
               type="button"
@@ -381,181 +422,90 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 triggerHaptic("light");
                 onOpenAdminManage();
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-xs shadow-sm active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-xs active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <Zap size={14} className="fill-current" />
-              <span>+ Create</span>
+              <Plus size={15} />
+              <span>Create</span>
             </button>
           )}
         </div>
-        <div aria-hidden="true" className="h-[3px] bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-gold" />
       </header>
 
-      {/* ── MAIN CONTENT CONTAINER ────────────────────────────────────────── */}
-      <main className="p-3.5 sm:p-4 lg:px-8 space-y-3.5 max-w-6xl mx-auto w-full">
-        {/* ── 2. NAVIGATION TABS (PILL BAR) ─────────────────────────────────── */}
+      <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 lg:px-8 py-3 space-y-3">
+        {/* ── SECTION TABS ───────────────────────────────────────────────── */}
         <nav
           aria-label="Exam Portal Sections"
           role="tablist"
-          className="p-1 bg-slate-100 dark:bg-ink-700 rounded-2xl flex items-center border border-slate-200 dark:border-ink-600 shadow-card"
+          className="p-1 bg-white dark:bg-ink-800 rounded-2xl flex items-center border border-slate-200 dark:border-ink-600"
         >
-          {/* Tab 1: Live Tests */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSubTab === "live"}
-            onClick={() => {
-              triggerHaptic("light");
-              playClickSound();
-              setActiveSubTab("live");
-            }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[12px] font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- activeSubTab === "live"
- ? "bg-disha-purple text-white shadow-sm border border-disha-purple-light/40"
- : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
- }`}
-          >
-            <Radio size={15} className={activeSubTab === "live" ? "text-amber-300" : "text-slate-400 dark:text-slate-500"} />
-            <span>Live Tests</span>
-            {liveAndUpcoming.length > 0 && (
-              <span
-                className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-extrabold tabular-nums ${
- activeSubTab === "live"
- ? "bg-white/20 text-white"
- : "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light"
- }`}
+          {subTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  triggerHaptic("light");
+                  playClickSound();
+                  if (tab.id === "series") {
+                    goToSeries();
+                  } else {
+                    setActiveSubTab(tab.id);
+                  }
+                }}
+                className={`flex-1 min-w-0 py-2 px-1 rounded-xl text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                  isActive
+                    ? "bg-disha-purple text-white"
+                    : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
+                }`}
               >
-                {liveAndUpcoming.length}
-              </span>
-            )}
-          </button>
-
-          {/* Tab 2: Test Series */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSubTab === "series"}
-            onClick={() => {
-              triggerHaptic("light");
-              playClickSound();
-              if (onNavigateTab) {
-                onNavigateTab("test_series");
-              } else {
-                setActiveSubTab("series");
-              }
-            }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[12px] font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- activeSubTab === "series"
- ? "bg-disha-purple text-white shadow-sm border border-disha-purple-light/40"
- : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
- }`}
-          >
-            <Layers size={15} className={activeSubTab === "series" ? "text-amber-300" : "text-slate-400 dark:text-slate-500"} />
-            <span>Test Series</span>
-          </button>
-
-          {/* Tab 3: Scores */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSubTab === "results"}
-            onClick={() => {
-              triggerHaptic("light");
-              playClickSound();
-              setActiveSubTab("results");
-            }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[12px] font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- activeSubTab === "results"
- ? "bg-disha-purple text-white shadow-sm border border-disha-purple-light/40"
- : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
- }`}
-          >
-            <Award size={15} className={activeSubTab === "results" ? "text-amber-300" : "text-slate-400 dark:text-slate-500"} />
-            <span>Scores</span>
-            {submissions.length > 0 && (
-              <span
-                className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-extrabold tabular-nums ${
- activeSubTab === "results"
- ? "bg-white/20 text-white"
- : "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light"
- }`}
-              >
-                {submissions.length}
-              </span>
-            )}
-          </button>
-
-          {/* Tab 4: Ranks */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSubTab === "leaderboard"}
-            onClick={() => {
-              triggerHaptic("light");
-              playClickSound();
-              setActiveSubTab("leaderboard");
-            }}
-            className={`flex-1 py-2 sm:py-2.5 rounded-xl text-[12px] font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- activeSubTab === "leaderboard"
- ? "bg-disha-purple text-white shadow-sm border border-disha-purple-light/40"
- : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
- }`}
-          >
-            <Trophy size={15} className={activeSubTab === "leaderboard" ? "text-amber-300" : "text-slate-400 dark:text-slate-500"} />
-            <span>Ranks</span>
-          </button>
+                <Icon size={15} className="shrink-0" />
+                <span className="truncate">{tab.label}</span>
+                {tab.count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* ── 3. LIVE TESTS TAB CONTENT ───────────────────────────────────── */}
+        {/* ── LIVE TESTS ─────────────────────────────────────────────────── */}
         {activeSubTab === "live" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <div className="space-y-3">
             {isLoading ? (
-              <div className="md:col-span-2 xl:col-span-3 p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-card">
-                <RefreshCw size={24} className="text-disha-purple animate-spin mb-2.5" />
-                <p className="font-bold text-sm text-slate-900 dark:text-slate-50">
-                  Syncing Live Tests...
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Fetching official examination schedules
-                </p>
-                <div aria-hidden="true" className="mt-4 flex w-full max-w-xs flex-col gap-2">
-                  <div className="disha-shimmer h-3 rounded-full bg-slate-100 dark:bg-ink-700" />
-                  <div className="disha-shimmer h-3 w-2/3 rounded-full bg-slate-100 dark:bg-ink-700 mx-auto" />
+              <div className="space-y-3" aria-busy="true">
+                <div className="flex items-center gap-2 px-1 py-1 text-sm text-slate-500 dark:text-slate-400">
+                  <RefreshCw size={16} className="text-disha-purple dark:text-disha-purple-light animate-spin" />
+                  <span>Loading live tests…</span>
                 </div>
+                {[0, 1].map((i) => (
+                  <div
+                    key={i}
+                    aria-hidden="true"
+                    className="disha-shimmer h-[132px] rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800"
+                  />
+                ))}
               </div>
             ) : liveAndUpcoming.length === 0 ? (
-              <div className="md:col-span-2 xl:col-span-3 relative overflow-hidden px-5 py-8 sm:p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-card">
-                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-gold" />
-                <div className="w-14 h-14 rounded-[18px] bg-disha-purple/10 dark:bg-disha-purple/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3 border border-disha-purple/20 dark:border-disha-purple-light/30">
-                  <Radio size={24} />
-                </div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-50 mb-1">
-                  No Active Live Tests Scheduled
-                </h3>
-                <p className="text-slate-500 dark:text-slate-400 text-[13px] mb-3.5 max-w-sm leading-relaxed">
-                  No live test is currently scheduled. Prepare with comprehensive Test Series or check back shortly for upcoming official sessions.
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-1.5 mb-4">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                    <Clock size={12} className="text-disha-purple dark:text-disha-purple-light" /> Timed Sessions
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                    <AlertCircle size={12} className="text-red-600 dark:text-red-400" /> 1/3 Negative Marking
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                    <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400" /> 5th Option (E)
-                  </span>
-                </div>
-                <div className="flex w-full max-w-sm flex-col gap-2 sm:flex-row sm:justify-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      setActiveSubTab("series");
-                    }}
-                    className="disha-btn-primary flex-1 justify-center cursor-pointer"
-                  >
-                    <Layers size={15} className="text-amber-300" />
+              <div>
+                <EmptyState
+                  icon={Radio}
+                  title="No live tests right now"
+                  desc="Timed mock tests will appear here before your exam. Meanwhile, try a coaching test series or official PYQ papers."
+                >
+                  <button type="button" onClick={goToSeries} className="disha-btn-primary flex-1 justify-center cursor-pointer">
+                    <Layers size={15} />
                     <span>Explore Test Series</span>
                   </button>
                   <button
@@ -568,327 +518,326 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   >
                     PYQ Vault Practice
                   </button>
-                </div>
+                </EmptyState>
                 {isAdmin && (
-                  <p className="mt-3.5 text-[11px] font-medium text-disha-gold-deep dark:text-disha-gold bg-disha-gold/10 dark:bg-disha-gold/10 border border-disha-gold/30 rounded-xl px-3 py-2 max-w-xs leading-relaxed">
-                    Admin: कोई Live Test scheduled नहीं है। ऊपर Manage बटन से नया test बनाकर Live स्थिति में publish करें — cloud save सफल होने पर ही students को दिखेगा।
+                  <p className="mx-auto max-w-sm rounded-xl bg-disha-gold/10 px-3 py-2 text-center text-xs font-medium leading-relaxed text-disha-gold-deep dark:text-disha-gold">
+                    Admin: no live test is scheduled. Use Create above to publish one when ready.
                   </p>
                 )}
               </div>
             ) : (
               <>
-                <div className="md:col-span-2 xl:col-span-3 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 py-2.5 shadow-card">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {openTestCount} Open Now
+                {/* Summary line */}
+                <div className="flex items-center gap-3 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span className="tabular-nums">{openTestCount}</span> open now
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-disha-purple/10 border border-disha-purple/25 dark:border-disha-purple-light/30 px-2.5 py-1 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
-                    <Calendar size={12} />
-                    {upcomingTestCount} Upcoming
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light" />
+                    <span className="tabular-nums">{upcomingTestCount}</span> upcoming
                   </span>
-                  <span className="ml-auto text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
-                    {liveAndUpcoming.length} Live Tests
-                  </span>
+                  <span className="ml-auto tabular-nums">{liveAndUpcoming.length} tests</span>
                 </div>
-              {liveAndUpcoming.map((test, index) => {
-                const existingSub = getTestSubmission(test.id);
-                const questionCount = test.questionCount || (test.questions ? test.questions.length : 0);
-                const durationMinutes = test.durationMinutes || 120;
-                const totalMarks = test.totalMarks || 200;
-                const negMark = test.negativeMarking ? `-${test.negativeMarking}` : "-0.33";
-                const isTestLocked = !mockTestsAccess.allowed;
-                const isUpcomingTest = getLiveTestStartState(test, nowTick) === "upcoming";
 
-                return (
-                  <article
-                    key={test.id}
-                    className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 shadow-card hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex flex-col justify-between space-y-3"
-                  >
-                    <div className="space-y-2.5">
-                      {/* Top Badges Row */}
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light text-[11px] font-bold px-2.5 py-1 rounded-lg border border-disha-purple/25 dark:border-disha-purple-light/35 truncate max-w-[55%]">
-                          {test.examCategory || "General Exam"}
-                        </span>
+                {/* Exam filter chips */}
+                {examCategories.length > 1 && (
+                  <div className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 sm:-mx-4 sm:px-4" aria-label="Filter by exam">
+                    {["all", ...examCategories].map((cat) => {
+                      const isActive = examFilter === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => {
+                            triggerHaptic("light");
+                            setExamFilter(cat);
+                          }}
+                          className={`min-h-[44px] shrink-0 px-4 rounded-full border text-xs font-bold transition-ui cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                            isActive
+                              ? "border-transparent bg-disha-purple text-white"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-disha-purple/50 hover:text-disha-purple dark:border-ink-600 dark:bg-ink-800 dark:text-slate-300 dark:hover:text-disha-purple-light"
+                          }`}
+                        >
+                          {cat === "all" ? "All exams" : cat}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <div
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${
+                <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+                  {visibleTests.map((test, index) => {
+                    const existingSub = getTestSubmission(test.id);
+                    const questionCount = test.questionCount || (test.questions ? test.questions.length : 0);
+                    const durationMinutes = test.durationMinutes || 120;
+                    const totalMarks = test.totalMarks || 200;
+                    const negValue = test.negativeMarking ?? 0.66;
+                    const negLabel = negValue === 0 ? "0" : `-${negValue}`;
+                    const isTestLocked = !mockTestsAccess.allowed;
+                    const isUpcomingTest = getLiveTestStartState(test, nowTick) === "upcoming";
+                    const startsLabel = formatTestStartTime(test);
+
+                    return (
+                      <motion.article
+                        key={test.id}
+                        variants={staggerItemCapped}
+                        initial="hidden"
+                        animate="show"
+                        custom={index}
+                        className="rounded-2xl border border-slate-200 bg-white p-4 transition-ui flex flex-col gap-3 hover:border-disha-purple/40 dark:border-ink-600 dark:bg-ink-800 dark:hover:border-disha-purple-light/40"
+                      >
+                        {/* Status + share */}
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
                               isUpcomingTest
-                                ? "bg-disha-purple/10 dark:bg-disha-purple/15 border-disha-purple/30 dark:border-disha-purple-light/35 text-disha-purple dark:text-disha-purple-light"
-                                : "bg-red-500/10 dark:bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400"
+                                ? "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light"
+                                : "bg-red-500/10 text-red-700 dark:text-red-400"
                             }`}
                           >
-                            <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isUpcomingTest ? "bg-disha-purple dark:bg-disha-purple-light" : "bg-red-500"}`} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${isUpcomingTest ? "bg-disha-purple dark:bg-disha-purple-light" : "bg-red-500"}`} />
                             {isUpcomingTest ? "UPCOMING" : "LIVE"}
-                          </div>
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+                            {test.examCategory || "General Exam"}
+                          </span>
                           <button
                             type="button"
                             onClick={() => handleShareLiveTest(test)}
-                            className="w-10 h-10 -my-1 rounded-xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white transition-ui cursor-pointer border border-slate-200 dark:border-ink-600 active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                            className="flex h-11 w-11 -my-1 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-ui hover:border-disha-purple/50 hover:text-disha-purple active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:border-ink-600 dark:text-slate-300 dark:hover:text-disha-purple-light"
                             title="Share Test"
                             aria-label="Share test"
                           >
                             <Share2 size={16} />
                           </button>
                         </div>
-                      </div>
 
-                      {/* Access + Option E Meta Row */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 bg-disha-purple/[0.07] dark:bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold px-2 py-0.5 rounded-md border border-disha-purple/20 dark:border-disha-purple-light/25">
-                          <ShieldCheck size={12} className="text-disha-gold-deep dark:text-disha-gold" />
-                          Option E
-                        </span>
-                        {isTestLocked ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-gold/15 dark:bg-disha-gold/15 border border-disha-gold/40 text-disha-gold-deep dark:text-disha-gold text-[11px] font-extrabold">
-                            <Lock size={11} />
-                            VIP PASS
-                          </span>
-                        ) : isVipUser ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-gold/15 dark:bg-disha-gold/15 border border-disha-gold/40 text-disha-gold-deep dark:text-disha-gold text-[11px] font-extrabold">
-                            VIP UNLOCKED
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">
-                            FREE DEMO
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Title & Instructions */}
-                      <div>
-                        <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-slate-50 leading-snug font-hindi">
-                          {test.title}
-                        </h3>
-                        {test.hindiTitle && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 font-hindi mt-0.5 line-clamp-1">
-                            {test.hindiTitle}
-                          </p>
-                        )}
-                        {test.instructions && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1 line-clamp-2 leading-relaxed">
-                            {test.instructions}
-                          </p>
-                        )}
-
-                        {/* RPSC 5th Option Rule Notice */}
-                        <div className="mt-2 p-2.5 rounded-xl bg-disha-purple/[0.06] dark:bg-disha-purple/10 border border-disha-purple/15 dark:border-disha-purple-light/20 text-[11px] leading-relaxed text-slate-700 dark:text-slate-200 flex items-start gap-1.5">
-                          <AlertCircle size={14} className="shrink-0 text-disha-purple dark:text-disha-purple-light mt-0.5" />
-                          <div>
-                            <strong className="text-disha-purple dark:text-disha-purple-light">RPSC Option E Rule:</strong> If you do not wish to attempt a question, select Option E ('Unattempted'). Leaving it blank deducts {negMark} marks, and leaving &gt;10% blank results in disqualification.
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Stats Micro-Cards */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-center pt-1">
-                        <div className="bg-slate-100/60 dark:bg-ink-900 p-2 rounded-xl border border-slate-200 dark:border-ink-600 flex flex-col items-center justify-center">
-                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">
-                            Questions
-                          </span>
-                          <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 tabular-nums mt-0.5">
-                            {questionCount}
-                          </span>
-                        </div>
-
-                        <div className="bg-slate-100/60 dark:bg-ink-900 p-2 rounded-xl border border-slate-200 dark:border-ink-600 flex flex-col items-center justify-center">
-                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">
-                            Duration
-                          </span>
-                          <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50 tabular-nums mt-0.5">
-                            {durationMinutes}m
-                          </span>
-                        </div>
-
-                        <div className="bg-slate-100/60 dark:bg-ink-900 p-2 rounded-xl border border-slate-200 dark:border-ink-600 flex flex-col items-center justify-center">
-                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">
-                            Marks
-                          </span>
-                          <span className="text-xs sm:text-sm font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums mt-0.5">
-                            {totalMarks}
-                          </span>
-                        </div>
-
-                        <div className="bg-slate-100/60 dark:bg-ink-900 p-2 rounded-xl border border-slate-200 dark:border-ink-600 flex flex-col items-center justify-center">
-                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">
-                            Negative
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-red-700 dark:text-red-400 tabular-nums mt-0.5">
-                            {negMark}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action Area */}
-                    <div className="space-y-2 pt-1 border-t border-slate-200/70 dark:border-ink-600/70">
-                      {isUpcomingTest ? (
-                        <button
-                          type="button"
-                          disabled
-                          className="w-full bg-slate-200 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300 py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border border-slate-300/60 dark:border-slate-600/40 cursor-not-allowed min-h-[44px]"
-                        >
-                          <span>{formatTestStartTime(test) ? `Starts ${formatTestStartTime(test)}` : "Not Started Yet"}</span>
-                        </button>
-                      ) : existingSub ? (
-                        <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 rounded-xl flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block">
-                              ALREADY ATTEMPTED
-                            </span>
-                            <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 mt-0.5 tabular-nums">
-                              Score: {existingSub.score}/{existingSub.totalMarks} ({existingSub.accuracy.toFixed(0)}%)
+                        {/* Title */}
+                        <div className="min-w-0">
+                          <h3 className="font-hindi text-[15px] font-bold leading-snug text-slate-900 dark:text-slate-50">
+                            {test.title}
+                          </h3>
+                          {test.hindiTitle && (
+                            <p className="font-hindi mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                              {test.hindiTitle}
                             </p>
-                          </div>
-                          <button
-                            onClick={() => handleStartLiveTest(test)}
-                            className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-xs active:scale-95 transition-ui cursor-pointer shrink-0"
-                          >
-                            Re-attempt
-                          </button>
-                        </div>
-                      ) : isTestLocked && vipEnabled ? (
-                        <button
-                          onClick={() => {
-                            triggerHaptic("medium");
-                            if (typeof window !== "undefined") {
-                              window.dispatchEvent(
-                                new CustomEvent("disha_open_premium_modal", {
-                                  detail: {
-                                    trigger: "mock_tests",
-                                    title: "VIP Mock Test Locked",
-                                    message: "This test is reserved for VIP Pass members. Upgrade now to unlock all full-length tests!",
-                                  },
-                                })
-                              );
-                            }
-                          }}
-                          className="w-full bg-disha-gold hover:bg-disha-gold-deep active:scale-[0.99] text-ink-900 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 border border-disha-gold-deep/40 shadow-md shadow-disha-gold/25 transition-ui duration-150 cursor-pointer min-h-[48px]"
-                        >
-                          <Lock size={16} />
-                          <span>Unlock with VIP Pass</span>
-                          <Crown size={14} className="text-ink-900/70" />
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleStartLiveTest(test)}
-                          className="w-full bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 border border-disha-purple-light/40 shadow-md shadow-disha-purple/25 transition-ui duration-150 cursor-pointer min-h-[48px] group"
-                        >
-                          {fetchingTestId === test.id ? (
-                            <RefreshCw size={16} className="animate-spin text-amber-300" />
-                          ) : (
-                            <Play size={16} fill="currentColor" className="text-amber-300 group-hover:scale-110 transition-transform" />
                           )}
-                          <span>{fetchingTestId === test.id ? "Preparing Exam Simulation..." : "Start Live Test"}</span>
-                        </button>
-                      )}
-
-                      {/* Admin Tools */}
-                      {isAdmin && (
-                        <div className="flex items-center gap-2 pt-1">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenAdminManage?.();
-                            }}
-                            className="flex-1 py-1.5 bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200 dark:border-ink-600"
-                          >
-                            <Edit2 size={12} />
-                            <span>Manage Test</span>
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPendingDeleteLiveTestId(test.id);
-                            }}
-                            className="px-2.5 py-1.5 bg-red-500/10 dark:bg-red-500/15 hover:bg-red-500/20 text-red-700 dark:text-red-400 font-bold rounded-lg text-xs flex items-center justify-center gap-1 cursor-pointer border border-red-500/30"
-                            title="Delete Live Test"
-                          >
-                            <Trash2 size={12} />
-                            <span>Delete</span>
-                          </button>
+                          {test.instructions && (
+                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                              {test.instructions}
+                            </p>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
+
+                        {/* Meta line + access pill */}
+                        <div className="flex items-center gap-2">
+                          <p className="min-w-0 flex-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                            <span className="font-semibold text-slate-700 dark:text-slate-200">{questionCount} Q</span>
+                            <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                            {durationMinutes} min
+                            <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                            {totalMarks} marks
+                            <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                            {negLabel} negative
+                            <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                            <span className="inline-flex items-center gap-1 align-middle">
+                              <ShieldCheck size={12} className="text-disha-purple dark:text-disha-purple-light" />
+                              Option E
+                            </span>
+                          </p>
+                          {isTestLocked ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-1 text-[11px] font-extrabold text-disha-gold-deep dark:text-disha-gold">
+                              <Lock size={11} />
+                              VIP
+                            </span>
+                          ) : isVipUser ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-1 text-[11px] font-extrabold text-disha-gold-deep dark:text-disha-gold">
+                              <Crown size={11} />
+                              VIP
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/10 px-2 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                              FREE
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Action */}
+                        {isUpcomingTest ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 text-xs font-bold text-slate-500 dark:border-ink-600 dark:bg-ink-900 dark:text-slate-400"
+                          >
+                            <Calendar size={15} className="shrink-0" />
+                            <span>{startsLabel ? `Starts ${startsLabel}` : "Not started yet"}</span>
+                          </button>
+                        ) : existingSub ? (
+                          <div className="flex items-center gap-2">
+                            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                              <CheckCircle2 size={15} className="shrink-0" />
+                              <span className="truncate tabular-nums">
+                                {existingSub.score}/{existingSub.totalMarks} · {existingSub.accuracy.toFixed(0)}%
+                              </span>
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleStartLiveTest(test)}
+                              className="min-h-[44px] shrink-0 rounded-xl border border-disha-purple px-4 py-2 text-xs font-bold text-disha-purple transition-ui hover:bg-disha-purple hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:border-disha-purple-light dark:text-disha-purple-light dark:hover:bg-disha-purple dark:hover:text-white"
+                            >
+                              Re-attempt
+                            </button>
+                          </div>
+                        ) : isTestLocked && vipEnabled ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic("medium");
+                              if (typeof window !== "undefined") {
+                                window.dispatchEvent(
+                                  new CustomEvent("disha_open_premium_modal", {
+                                    detail: {
+                                      trigger: "mock_tests",
+                                      title: "VIP Mock Test Locked",
+                                      message: "This test is reserved for VIP Pass members. Upgrade now to unlock all full-length tests!",
+                                    },
+                                  })
+                                );
+                              }
+                            }}
+                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-disha-gold px-4 text-sm font-extrabold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                          >
+                            <Lock size={16} />
+                            <span>Unlock with VIP Pass</span>
+                            <Crown size={14} className="opacity-70" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStartLiveTest(test)}
+                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-disha-purple px-4 text-sm font-extrabold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple group"
+                          >
+                            {fetchingTestId === test.id ? (
+                              <RefreshCw size={16} className="animate-spin" />
+                            ) : (
+                              <Play size={16} fill="currentColor" className="transition-transform group-hover:scale-110" />
+                            )}
+                            <span>{fetchingTestId === test.id ? "Preparing test…" : "Start Live Test"}</span>
+                          </button>
+                        )}
+
+                        {/* Admin tools */}
+                        {isAdmin && (
+                          <div className="flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-ink-600/60">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenAdminManage?.();
+                              }}
+                              className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-disha-purple transition-ui hover:border-disha-purple/50 active:scale-[0.99] dark:border-ink-600 dark:text-disha-purple-light"
+                            >
+                              <Edit2 size={12} />
+                              <span>Manage Test</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPendingDeleteLiveTestId(test.id);
+                              }}
+                              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-700 transition-ui hover:bg-red-500/20 active:scale-[0.99] dark:text-red-400"
+                              title="Delete Live Test"
+                            >
+                              <Trash2 size={12} />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
+                      </motion.article>
+                    );
+                  })}
+                </div>
+                {visibleTests.length === 0 && (
+                  <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">No tests in this exam yet.</p>
+                )}
               </>
             )}
 
-            {/* Official RPSC / RSSB Marking & 5th Option (E) Rules Table (webapp only) */}
+            {/* Marking rules — web only, collapsed to keep the app view clean */}
             {!isNativePlatform() && (
-            <section
-              aria-label="Live Test Marking & 5th Option Rules"
-              className="md:col-span-2 xl:col-span-3 relative overflow-hidden bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 pt-5 shadow-card space-y-3 select-text"
-            >
-              <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-gold" />
-              <div className="space-y-1.5">
-                <h2 className="text-[15px] font-extrabold text-slate-900 dark:text-slate-50">
-                  Live Mock Test &amp; RPSC 5th Option (E) Rules — Quick Guide
-                </h2>
-                <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  DishaPYQ Live Mock Tests follow official RPSC &amp; RSSB OMR/CBT exam guidelines with timed sessions, 1/3rd negative marking, All-Rajasthan merit ranking, and the mandatory 5th Option (E) rule for skipped questions so students build real exam accuracy before test day.
-                </p>
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-ink-600">
-                <table className="w-full text-left border-collapse text-xs">
-                  <caption className="sr-only">RPSC 5th Option E and Negative Marking Rules</caption>
-                  <thead>
-                    <tr className="bg-disha-purple/[0.07] dark:bg-disha-purple/15 border-b border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple-deep dark:text-disha-purple-light">
-                      <th scope="col" className="py-2 px-3 font-semibold">Response Type</th>
-                      <th scope="col" className="py-2 px-3 font-semibold">Marks Impact</th>
-                      <th scope="col" className="py-2 px-3 font-semibold">Exam Rule</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600 text-slate-700 dark:text-slate-200">
-                    <tr>
-                      <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">Correct Answer</th>
-                      <td className="py-2 px-3"><span className="inline-flex rounded-md bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-400 font-bold">+Full Marks</span></td>
-                      <td className="py-2 px-3">Verified against official board key</td>
-                    </tr>
-                    <tr>
-                      <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">Wrong / Blank Answer</th>
-                      <td className="py-2 px-3"><span className="inline-flex rounded-md bg-red-500/10 border border-red-500/30 px-1.5 py-0.5 text-red-700 dark:text-red-400 font-bold">-1/3rd Deduction</span></td>
-                      <td className="py-2 px-3">Applied when option is wrong or left empty</td>
-                    </tr>
-                    <tr>
-                      <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">5th Option (E)</th>
-                      <td className="py-2 px-3"><span className="inline-flex rounded-md bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 px-1.5 py-0.5 font-bold text-slate-700 dark:text-slate-200">0 Marks</span></td>
-                      <td className="py-2 px-3">Required to safely skip a question</td>
-                    </tr>
-                    <tr>
-                      <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">&gt;10% Unmarked</th>
-                      <td className="py-2 px-3"><span className="inline-flex rounded-md bg-red-500/10 border border-red-500/30 px-1.5 py-0.5 text-red-700 dark:text-red-400 font-bold">Disqualified</span></td>
-                      <td className="py-2 px-3">Strict RPSC OMR compliance check</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="pt-1 flex flex-wrap gap-2 text-xs font-medium">
-                {[
-                  { href: "/pyq-vault", label: "Official PYQ Papers" },
-                  { href: "/test-series", label: "Coaching Test Series" },
-                  { href: "/topics", label: "Subject-Wise Practice" },
-                  { href: "/news", label: "Exam Notifications" },
-                ].map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={(e) => navigateInApp(item.href, e)}
-                    className="inline-flex min-h-[36px] items-center px-3 py-1.5 rounded-full bg-disha-purple/[0.07] dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple dark:text-disha-purple-light font-bold hover:bg-disha-purple hover:text-white transition-ui"
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </section>
+              <details className="group rounded-2xl border border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-2 px-4 text-sm font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-2xl dark:text-slate-50 [&::-webkit-details-marker]:hidden">
+                  <AlertCircle size={16} className="shrink-0 text-disha-purple dark:text-disha-purple-light" />
+                  <span className="flex-1">Marking scheme &amp; Option E rules</span>
+                  <ChevronDown size={16} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="space-y-3 px-4 pb-4 select-text">
+                  <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    DishaPYQ live mock tests follow official RPSC &amp; RSSB OMR/CBT guidelines — timed sessions, 1/3rd negative
+                    marking, All-Rajasthan merit ranking, and the 5th Option (E) rule: select Option E to skip a question safely
+                    instead of leaving it blank (blank rows deduct 1/3rd, and &gt;10% blank can disqualify).
+                  </p>
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-ink-600">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <caption className="sr-only">RPSC 5th Option E and Negative Marking Rules</caption>
+                      <thead>
+                        <tr className="bg-slate-50 dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200">
+                          <th scope="col" className="py-2 px-3 font-semibold">Response Type</th>
+                          <th scope="col" className="py-2 px-3 font-semibold">Marks Impact</th>
+                          <th scope="col" className="py-2 px-3 font-semibold">Exam Rule</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600 text-slate-600 dark:text-slate-300">
+                        <tr>
+                          <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">Correct Answer</th>
+                          <td className="py-2 px-3"><span className="inline-flex rounded-md bg-emerald-500/10 px-1.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-400">+Full Marks</span></td>
+                          <td className="py-2 px-3">Verified against official board key</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">Wrong / Blank Answer</th>
+                          <td className="py-2 px-3"><span className="inline-flex rounded-md bg-red-500/10 px-1.5 py-0.5 font-bold text-red-700 dark:text-red-400">-1/3rd Deduction</span></td>
+                          <td className="py-2 px-3">Applied when option is wrong or left empty</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">5th Option (E)</th>
+                          <td className="py-2 px-3"><span className="inline-flex rounded-md bg-slate-100 dark:bg-ink-700 px-1.5 py-0.5 font-bold text-slate-700 dark:text-slate-200">0 Marks</span></td>
+                          <td className="py-2 px-3">Required to safely skip a question</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" className="py-2 px-3 font-medium text-slate-900 dark:text-white">&gt;10% Unmarked</th>
+                          <td className="py-2 px-3"><span className="inline-flex rounded-md bg-red-500/10 px-1.5 py-0.5 font-bold text-red-700 dark:text-red-400">Disqualified</span></td>
+                          <td className="py-2 px-3">Strict RPSC OMR compliance check</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs font-medium">
+                    {[
+                      { href: "/pyq-vault", label: "Official PYQ Papers" },
+                      { href: "/test-series", label: "Coaching Test Series" },
+                      { href: "/topics", label: "Subject-Wise Practice" },
+                      { href: "/news", label: "Exam Notifications" },
+                    ].map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        onClick={(e) => navigateInApp(item.href, e)}
+                        className="inline-flex min-h-[44px] items-center px-3.5 py-2 rounded-full border border-slate-200 text-disha-purple font-bold transition-ui hover:border-disha-purple/50 dark:border-ink-600 dark:text-disha-purple-light dark:hover:border-disha-purple-light/50"
+                      >
+                        {item.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </details>
             )}
           </div>
         )}
 
-        {/* ── 4. TEST SERIES TAB CONTENT ──────────────────────────────────── */}
+        {/* ── TEST SERIES ────────────────────────────────────────────────── */}
         {activeSubTab === "series" && (
           <CoachingHierarchySection
             liveTests={tests}
@@ -900,45 +849,37 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
           />
         )}
 
-        {/* ── 5. SCORES TAB CONTENT ───────────────────────────────────────── */}
+        {/* ── SCORES ─────────────────────────────────────────────────────── */}
         {activeSubTab === "results" && (
           <div className="space-y-3">
             {submissions.length === 0 ? (
-              <div className="relative overflow-hidden px-5 py-8 sm:p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-card">
-                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-gold" />
-                <div className="w-14 h-14 rounded-[18px] bg-disha-purple/10 dark:bg-disha-purple/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3 border border-disha-purple/20 dark:border-disha-purple-light/30">
-                  <Trophy size={24} />
-                </div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-50 mb-1">
-                  No Exam Records Found
-                </h3>
-                <p className="text-slate-500 dark:text-slate-400 text-[13px] mb-4 max-w-sm leading-relaxed">
-                  Your detailed scorecards, RPSC accuracy analysis, and percentiles will appear here as soon as you submit a test.
-                </p>
-                <div className="flex w-full max-w-sm flex-col gap-2 sm:flex-row sm:justify-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      setActiveSubTab("live");
-                    }}
-                    className="disha-btn-primary flex-1 justify-center cursor-pointer"
-                  >
-                    <Play size={15} fill="currentColor" className="text-amber-300" />
-                    <span>Attempt a Live Test Now</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      setActiveSubTab("leaderboard");
-                    }}
-                    className="disha-btn-secondary flex-1 justify-center cursor-pointer"
-                  >
-                    View Merit Ranks
-                  </button>
-                </div>
-              </div>
+              <EmptyState
+                icon={Trophy}
+                title="No attempts yet"
+                desc="Your scorecards, accuracy and percentiles will appear here as soon as you submit a test."
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setActiveSubTab("live");
+                  }}
+                  className="disha-btn-primary flex-1 justify-center cursor-pointer"
+                >
+                  <Play size={15} fill="currentColor" />
+                  <span>Attempt a Live Test</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setActiveSubTab("leaderboard");
+                  }}
+                  className="disha-btn-secondary flex-1 justify-center cursor-pointer"
+                >
+                  View Merit Ranks
+                </button>
+              </EmptyState>
             ) : (() => {
               const historyGate = applyTestHistoryRetentionFilter(submissions, userProfile);
               if (!historyGate.allowed) {
@@ -950,121 +891,88 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   />
                 );
               }
+              const items = historyGate.items;
               return (
                 <>
-                  <div className="grid grid-cols-3 gap-2 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card text-center">
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Attempts</p>
-                      <p className="mt-0.5 text-base font-extrabold tabular-nums text-slate-900 dark:text-slate-50">{historyGate.items.length}</p>
+                  <div className="grid grid-cols-3 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-white text-center dark:divide-ink-600 dark:border-ink-600 dark:bg-ink-800">
+                    <div className="px-2 py-3">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Attempts</p>
+                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-900 dark:text-slate-50">{items.length}</p>
                     </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Best Accuracy</p>
-                      <p className="mt-0.5 text-base font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
-                        {historyGate.items.length > 0 ? `${Math.max(...historyGate.items.map((s) => s.accuracy)).toFixed(0)}%` : "—"}
+                    <div className="px-2 py-3">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best Accuracy</p>
+                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {items.length > 0 ? `${Math.max(...items.map((s) => s.accuracy)).toFixed(0)}%` : "—"}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Avg Accuracy</p>
-                      <p className="mt-0.5 text-base font-extrabold tabular-nums text-disha-purple dark:text-disha-purple-light">
-                        {historyGate.items.length > 0 ? `${(historyGate.items.reduce((sum, s) => sum + s.accuracy, 0) / historyGate.items.length).toFixed(0)}%` : "—"}
+                    <div className="px-2 py-3">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Avg Accuracy</p>
+                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-disha-purple dark:text-disha-purple-light">
+                        {items.length > 0 ? `${(items.reduce((sum, s) => sum + s.accuracy, 0) / items.length).toFixed(0)}%` : "—"}
                       </p>
                     </div>
                   </div>
                   {historyGate.hiddenCount > 0 && (
-                    <div className="p-3 rounded-xl bg-disha-gold/10 border border-disha-gold/30 text-xs text-disha-gold-deep dark:text-disha-gold font-bold">
-                      Free Plan shows last {historyGate.retentionDays} days of history ({historyGate.hiddenCount} older records preserved safely — upgrade to VIP to view full lifetime history).
+                    <div className="rounded-xl bg-disha-gold/10 p-3 text-xs font-medium leading-relaxed text-disha-gold-deep dark:text-disha-gold">
+                      Free Plan shows last {historyGate.retentionDays} days of history ({historyGate.hiddenCount} older records
+                      preserved safely — upgrade to VIP to view full lifetime history).
                     </div>
                   )}
-                  {historyGate.items.map((sub) => (
-                <article
-                  key={sub.submissionId}
-                  className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 shadow-card space-y-2.5"
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      <Calendar size={12} />
-                      {new Date(sub.submittedAt).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                    <span className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg border border-emerald-200/50 dark:border-emerald-800/40 tabular-nums">
-                      {sub.accuracy.toFixed(0)}% Accuracy
-                    </span>
+                  <div className="space-y-2.5">
+                    {items.map((sub) => (
+                      <article
+                        key={sub.submissionId}
+                        className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-ink-600 dark:bg-ink-800"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="min-w-0 flex-1 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
+                            {sub.testTitle}
+                          </h3>
+                          <p className="shrink-0 text-right tabular-nums">
+                            <span className="text-base font-extrabold text-slate-900 dark:text-slate-50">{sub.score}</span>
+                            <span className="text-xs font-semibold text-slate-400">/{sub.totalMarks}</span>
+                          </p>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          {new Date(sub.submittedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{sub.accuracy.toFixed(0)}% accuracy</span>
+                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                          <span className="text-emerald-600 dark:text-emerald-400">{sub.correctCount} correct</span>
+                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                          <span className="text-red-600 dark:text-red-400">{sub.wrongCount} wrong</span>
+                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>E {sub.unattemptedECount ?? 0}
+                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                          {Math.floor(sub.timeSpentSeconds / 60)}m
+                        </p>
+                        {sub.isRpscDisqualified && (
+                          <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-500/10 px-2.5 py-2 text-xs font-bold text-red-700 dark:text-red-400">
+                            <AlertCircle size={14} className="shrink-0" />
+                            <span>RPSC disqualified — more than 10% questions left blank</span>
+                          </p>
+                        )}
+                      </article>
+                    ))}
                   </div>
-
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
-                    {sub.testTitle}
-                  </h3>
-
-                  {sub.isRpscDisqualified && (
-                    <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 text-[11px] font-bold flex items-center gap-1.5">
-                      <AlertCircle size={14} className="shrink-0" />
-                      <span>RPSC Disqualified: More than 10% questions left blank</span>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#F8FAFC] dark:bg-ink-900 p-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-center">
-                    <div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                        Score
-                      </p>
-                      <p className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums mt-0.5">
-                        {sub.score}/{sub.totalMarks}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                        Correct / Wrong
-                      </p>
-                      <p className="text-xs font-semibold tabular-nums mt-0.5">
-                        <span className="text-emerald-700 dark:text-emerald-400">{sub.correctCount}</span>
-                        <span className="text-slate-400 mx-0.5">/</span>
-                        <span className="text-red-700 dark:text-red-400">{sub.wrongCount}</span>
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                        Option E
-                      </p>
-                      <p className="text-xs font-bold text-disha-gold-deep dark:text-disha-gold tabular-nums mt-0.5">
-                        {sub.unattemptedECount ?? 0}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                        Time
-                      </p>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 tabular-nums mt-0.5">
-                        {Math.floor(sub.timeSpentSeconds / 60)}m
-                      </p>
-                    </div>
-                  </div>
-                </article>
-                  ))}
                 </>
               );
             })()}
           </div>
         )}
 
-        {/* ── 6. GLOBAL LEADERBOARD & RANKS ────────────────────────────────── */}
+        {/* ── RANKS ──────────────────────────────────────────────────────── */}
         {activeSubTab === "leaderboard" && (
-          <div className="space-y-3.5">
-            {/* Filter Selector Header */}
-            <div className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <Trophy size={16} className="text-disha-gold-deep dark:text-disha-gold shrink-0" />
-                <span className="text-sm font-extrabold text-slate-900 dark:text-slate-50 truncate">
-                  State Merit Ranks
-                </span>
+          <div className="space-y-3">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center dark:border-ink-600 dark:bg-ink-800">
+              <div className="flex min-w-0 items-center gap-2">
+                <Trophy size={16} className="shrink-0 text-disha-gold-deep dark:text-disha-gold" />
+                <span className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">State Merit Ranks</span>
               </div>
               <select
                 value={leaderboardFilterTestId}
                 onChange={(e) => setLeaderboardFilterTestId(e.target.value)}
                 aria-label="Filter leaderboard by live test"
-                className="min-h-[44px] bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl px-3 py-1.5 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple max-w-[200px] truncate cursor-pointer"
+                className="min-h-[44px] w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-disha-purple sm:ml-auto sm:w-auto sm:max-w-[260px] dark:border-ink-600 dark:bg-ink-900 dark:text-slate-50"
               >
                 <option value="all">All Live Tests (Cumulative)</option>
                 {tests.map((t) => (
@@ -1075,193 +983,106 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               </select>
             </div>
 
-            {/* Empty State vs Standings */}
             {leaderboardEntries.length === 0 ? (
-              <div className="relative overflow-hidden px-5 py-8 sm:p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-card">
-                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-disha-purple via-disha-purple-light to-disha-gold" />
-                <div className="w-14 h-14 rounded-[18px] bg-disha-purple/10 dark:bg-disha-purple/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3 border border-disha-purple/20 dark:border-disha-purple-light/30">
-                  <Trophy size={24} />
-                </div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-50 mb-1">
-                  No Test Attempts Yet
-                </h3>
-                <p className="text-slate-500 dark:text-slate-400 text-[13px] mb-4 max-w-sm leading-relaxed">
-                  Attempt a live test to establish your verified score and view official state-wide merit rankings.
-                </p>
+              <EmptyState
+                icon={Trophy}
+                title="No ranks yet"
+                desc="Attempt a live test to establish your verified score and appear in state-wide merit rankings."
+              >
                 <button
                   type="button"
                   onClick={() => {
                     triggerHaptic("light");
                     setActiveSubTab("live");
                   }}
-                  className="disha-btn-primary w-full max-w-sm justify-center cursor-pointer sm:w-auto"
+                  className="disha-btn-primary flex-1 justify-center cursor-pointer"
                 >
-                  <Play size={15} fill="currentColor" className="text-amber-300" />
+                  <Play size={15} fill="currentColor" />
                   <span>Attempt a Live Test</span>
                 </button>
+              </EmptyState>
+            ) : !canAccess("state_merit_rank", userProfile).allowed ? (
+              <div className="rounded-2xl border border-disha-gold/40 bg-disha-gold/10 px-4 py-6 text-center">
+                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-disha-gold/20 text-disha-gold-deep dark:text-disha-gold">
+                  <Lock size={18} />
+                </div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">All-Rajasthan Merit Rank</h3>
+                <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Your exact state-level rank and percentile among thousands of aspirants is available with VIP Pass.
+                </p>
+                {vipEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic("medium");
+                      if (typeof window !== "undefined") {
+                        window.dispatchEvent(
+                          new CustomEvent("disha_open_premium_modal", {
+                            detail: {
+                              trigger: "state_merit_rank",
+                              title: "Unlock Rajasthan Merit Rank",
+                              message: "See your exact position, percentile and performance breakdown with Disha VIP Pass!",
+                            },
+                          })
+                        );
+                      }
+                    }}
+                    className="mt-4 inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-xl bg-disha-gold px-5 py-2.5 text-xs font-extrabold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <Lock size={14} />
+                    <span>Unlock Merit Ranks</span>
+                    <Crown size={14} className="opacity-70" />
+                  </button>
+                )}
               </div>
             ) : (
-              <>
-                {/* Podium for Top 3 */}
-                {leaderboardEntries.length >= 3 && (
-                  <div className="bg-disha-purple/[0.07] dark:bg-disha-purple/15 p-4 rounded-[20px] border border-disha-purple/20 dark:border-disha-purple-light/30 shadow-card">
-                    <div className="flex items-end justify-center gap-2 pt-2 pb-1">
-                      {/* Rank 2 - Silver */}
-                      <div className="flex-1 max-w-[95px] flex flex-col items-center">
-                        <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-slate-300 dark:border-slate-500 flex items-center justify-center font-semibold text-slate-700 dark:text-slate-200 text-xs shadow-md relative">
-                          <Medal size={16} className="text-slate-500 absolute -top-2 -left-1" />
-                          {leaderboardEntries[1].userName.charAt(0)}
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-50 mt-1 truncate max-w-full text-center">
-                          {leaderboardEntries[1].userName}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-                          {leaderboardEntries[1].score} pts
-                        </span>
-                        <div className="w-full bg-slate-200 dark:bg-slate-700/80 rounded-t-xl h-11 mt-1.5 flex items-center justify-center font-semibold text-slate-700 dark:text-slate-200 text-xs tabular-nums">
-                          #2
-                        </div>
-                      </div>
-
-                      {/* Rank 1 - Gold (Elevated) */}
-                      <div className="flex-1 max-w-[105px] flex flex-col items-center -mt-3">
-                        <div className="w-12 h-12 rounded-full bg-disha-purple-light/25 border-2 border-disha-purple-light flex items-center justify-center font-semibold text-disha-purple dark:text-disha-purple-light text-sm shadow-lg relative">
-                          <Trophy size={18} className="text-disha-gold-deep absolute -top-2.5 left-1/2 -translate-x-1/2" />
-                          {leaderboardEntries[0].userName.charAt(0)}
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-50 mt-1 truncate max-w-full text-center">
-                          {leaderboardEntries[0].userName}
-                        </span>
-                        <span className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums">
-                          {leaderboardEntries[0].score} pts
-                        </span>
-                        <div className="w-full bg-disha-gold rounded-t-2xl h-16 mt-1.5 flex flex-col items-center justify-center font-extrabold text-ink-900 text-xs shadow-md tabular-nums">
-                          <span>#1</span>
-                          <span className="text-[11px] font-semibold ">Topper</span>
-                        </div>
-                      </div>
-
-                      {/* Rank 3 - Bronze */}
-                      <div className="flex-1 max-w-[95px] flex flex-col items-center">
-                        <div className="w-10 h-10 rounded-full bg-amber-700/20 border-2 border-amber-600/60 flex items-center justify-center font-semibold text-amber-700 dark:text-amber-400 text-xs shadow-md relative">
-                          <Award size={16} className="text-amber-700 absolute -top-2 -right-1" />
-                          {leaderboardEntries[2].userName.charAt(0)}
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-50 mt-1 truncate max-w-full text-center">
-                          {leaderboardEntries[2].userName}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-                          {leaderboardEntries[2].score} pts
-                        </span>
-                        <div className="w-full bg-amber-700/20 dark:bg-amber-700/25 rounded-t-xl h-9 mt-1.5 flex items-center justify-center font-extrabold text-amber-800 dark:text-amber-300 text-xs tabular-nums">
-                          #3
-                        </div>
-                      </div>
+              <div className="space-y-2.5">
+                {leaderboardEntries.map((entry) => (
+                  <article
+                    key={entry.id}
+                    className={`flex items-center gap-3 rounded-2xl border p-3 ${
+                      entry.isCurrentUser
+                        ? "border-disha-purple/40 bg-disha-purple/[0.06] dark:border-disha-purple-light/40 dark:bg-disha-purple/15"
+                        : "border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800"
+                    }`}
+                  >
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold tabular-nums ${
+                        entry.rank === 1
+                          ? "bg-disha-gold text-ink-900"
+                          : entry.rank === 2
+                            ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"
+                            : entry.rank === 3
+                              ? "bg-amber-700/20 text-amber-800 dark:text-amber-300"
+                              : "bg-slate-100 text-slate-500 dark:bg-ink-700 dark:text-slate-300"
+                      }`}
+                    >
+                      {entry.rank}
                     </div>
-                  </div>
-                )}
-
-                {/* Standings List */}
-                <div className="space-y-1.5">
-                  <h3 className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-1">
-                    Full Merit Standings
-                  </h3>
-
-                  {!canAccess("state_merit_rank", userProfile).allowed ? (
-                    <div className="p-4 sm:p-5 rounded-[20px] bg-amber-500/10 border border-amber-500/30 text-center space-y-3">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-400 mx-auto flex items-center justify-center">
-                        <Lock size={18} />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                          All-Rajasthan Realtime Merit Rank
-                        </h4>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                          Your exact state-level rank and percentile among thousands of aspirants is available with VIP Pass.
-                        </p>
-                      </div>
-                      {vipEnabled && (
-                        <button
-                          onClick={() => {
-                            triggerHaptic("medium");
-                            if (typeof window !== "undefined") {
-                              window.dispatchEvent(
-                                new CustomEvent("disha_open_premium_modal", {
-                                  detail: {
-                                    trigger: "state_merit_rank",
-                                    title: "Unlock Rajasthan Merit Rank",
-                                    message: "See your exact position, percentile and performance breakdown with Disha VIP Pass!",
-                                  },
-                                })
-                              );
-                            }
-                          }}
-                          className="px-5 py-2.5 min-h-[48px] rounded-xl bg-disha-gold hover:bg-disha-gold-deep text-ink-900 font-extrabold text-xs shadow-md shadow-disha-gold/25 active:scale-95 transition-ui inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Lock size={14} />
-                          <span>Unlock Complete Merit Standings</span>
-                          <Crown size={14} className="text-ink-900/70" />
-                        </button>
-                      )}
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                        <span className="truncate">{entry.userName}</span>
+                        {entry.isCurrentUser && (
+                          <span className="shrink-0 rounded bg-disha-purple px-1.5 py-0.5 text-[10px] font-bold text-white">YOU</span>
+                        )}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {entry.testTitle}
+                        <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                        <span className="tabular-nums">{entry.accuracy}% accuracy</span>
+                      </p>
                     </div>
-                  ) : (
-                    leaderboardEntries.map((entry) => (
-                      <article
-                        key={entry.id}
-                        className={`p-2.5 sm:p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow] flex items-center justify-between gap-3 ${
- entry.isCurrentUser
- ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple/50 dark:border-disha-purple-light/50 shadow-card"
- : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 shadow-card"
- }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={`w-7 h-7 rounded-xl flex items-center justify-center font-semibold text-xs shrink-0 tabular-nums ${
- entry.rank === 1
- ? "bg-disha-gold text-ink-900"
- : entry.rank === 2
- ? "bg-disha-purple-light text-ink-900"
- : entry.rank === 3
- ? "bg-amber-700/25 text-amber-900 dark:text-amber-200"
- : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300"
- }`}
-                          >
-                            #{entry.rank}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 truncate">
-                                {entry.userName}
-                              </p>
-                              {entry.isCurrentUser && (
-                                <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-disha-purple text-white border border-disha-purple-light/30">
-                                  YOU
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                              {entry.testTitle}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 tabular-nums">
-                            {entry.score} pts
-                          </p>
-                          <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
-                            {entry.accuracy}% Acc
-                          </p>
-                        </div>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </>
+                    <p className="shrink-0 text-right tabular-nums">
+                      <span className="text-sm font-extrabold text-slate-900 dark:text-slate-50">{entry.score}</span>
+                      <span className="text-xs font-semibold text-slate-400"> pts</span>
+                    </p>
+                  </article>
+                ))}
+              </div>
             )}
           </div>
         )}
-      </main>
+      </div>
 
       {/* Share Modal Integration */}
       <ShareModal

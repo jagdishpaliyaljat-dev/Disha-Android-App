@@ -19,6 +19,9 @@ import {
   Sun,
   Sparkles,
   ArrowRight,
+  Globe,
+  Layers,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import { ActiveTab, AppSettings, UserProfile } from "../types";
@@ -71,6 +74,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenExamAnalyzer,
   onOpenLogin,
   onSetThemeMode,
+  onLogout,
 }) => {
   const userName = !isAuthenticated ? "Guest Aspirant" : userProfile?.name || "Aspirant";
   const themeMode: "light" | "dark" | "amoled" = settings?.amoledBlack ? "amoled" : settings?.darkMode ? "dark" : "light";
@@ -127,12 +131,14 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
       label: "Practice",
       items: [
         { label: "PYQ Vault", icon: FileText, tab: "pyq_vault" },
+        { label: "Current Affairs", icon: Globe, tab: "current_affairs" },
         { label: "Mistake Bank", icon: RotateCcw, tab: "wrong" },
       ],
     },
     {
       label: "Compete & Progress",
       items: [
+        { label: "Test Series", icon: Layers, tab: "test_series" },
         { label: "Live Quiz Battle", icon: Target, action: onOpenLiveBattle },
         { label: "Weekly Leaderboard", icon: Trophy, action: onOpenLeaderboard },
         { label: "Performance Reports", icon: BarChart3, tab: "analytics" },
@@ -245,7 +251,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <span className="block text-[15px] font-semibold text-slate-900 dark:text-slate-50 truncate leading-tight">
                       Guest Aspirant
                     </span>
-                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1 leading-tight">
                       Progress save karne ke liye sign in karo
                     </span>
                   </span>
@@ -258,7 +264,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 truncate leading-tight">
                         {userName}
                       </h3>
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 leading-tight">
                         <span>{isAdmin ? "Admin" : "Aspirant"}</span>
                         {(userProfile?.streakDays ?? 0) > 0 && (
                           <>
@@ -288,7 +294,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-1">
+                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                           Solved
                         </p>
                       </div>
@@ -296,7 +302,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[15px] font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums leading-tight">
                           {accuracy}%
                         </p>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-1">
+                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                           Accuracy
                         </p>
                       </div>
@@ -304,7 +310,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[15px] font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums leading-tight">
                           {correctCount}
                         </p>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-1">
+                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                           Correct
                         </p>
                       </div>
@@ -331,11 +337,11 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <span className="block text-sm font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-tight truncate">
                       Install Web App
                     </span>
-                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 leading-tight truncate">
                       Offline practice on home screen
                     </span>
                   </span>
-                  <span className="text-[11px] font-semibold bg-disha-purple/15 dark:bg-disha-purple-light/20 text-disha-purple-deep dark:text-disha-purple-light px-2 py-0.5 rounded-full shrink-0">
+                  <span className="text-xs font-semibold bg-disha-purple/15 dark:bg-disha-purple-light/20 text-disha-purple-deep dark:text-disha-purple-light px-2 py-0.5 rounded-full shrink-0">
                     Install
                   </span>
                 </button>
@@ -343,7 +349,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
               {groups.map((group) => (
                 <div key={group.label} className="mt-4 first:mt-1">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500 px-3 pb-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 px-3 pb-1.5">
                     {group.label}
                   </h4>
                   <div className="space-y-0.5">{group.items.map(renderItem)}</div>
@@ -352,7 +358,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
               {isAdmin && (
                 <div className="mt-4">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500 px-3 pb-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 px-3 pb-1.5">
                     Admin
                   </h4>
                   <div className="space-y-0.5">
@@ -388,6 +394,17 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       </button>
                     ))}
                   </div>
+                )}
+
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    onClick={() => navigateAndClose(onLogout)}
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/20 hover:bg-rose-100/80 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" />
+                    <span>Sign Out</span>
+                  </button>
                 )}
               </div>
             </div>

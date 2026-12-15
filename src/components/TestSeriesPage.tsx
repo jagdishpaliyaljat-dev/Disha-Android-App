@@ -28,6 +28,8 @@ import {
   Layers,
   ChevronRight,
   Award,
+  Building2,
+  FileText,
 } from "lucide-react";
 
 interface TestSeriesPageProps {
@@ -290,9 +292,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   };
 
   const rowClassName =
-    "w-full min-h-[56px] px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "w-full min-h-[60px] px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
-    "w-10 h-10 rounded-[10px] bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
+    "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
 
   const renderHeader = (opts: {
     onBack: () => void;
@@ -306,86 +308,104 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         type="button"
         onClick={opts.onBack}
         aria-label={opts.backLabel}
-        className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+        className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-ui cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
       >
         <ArrowLeft size={18} />
       </button>
       <div className="flex-1 min-w-0">
         {opts.eyebrow && (
-          <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
+          <span className="block truncate text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
             {opts.eyebrow}
           </span>
         )}
-        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight truncate">
+        <h1 className="truncate text-[19px] font-extrabold leading-tight text-slate-900 dark:text-slate-50">
           {opts.title}
         </h1>
       </div>
       {opts.countLabel && (
-        <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold shrink-0">
+        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[11px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
           {opts.countLabel}
         </span>
       )}
     </header>
   );
 
-  const renderEmpty = (title: string, children?: React.ReactNode) => (
-    <div className="py-10 px-4 text-center">
-      <p className="text-sm font-bold text-slate-900 dark:text-slate-50">{title}</p>
-      {children}
-    </div>
-  );
+  const renderEmpty = (opts: { icon: React.ElementType; title: string; desc?: string; children?: React.ReactNode }) => {
+    const Icon = opts.icon;
+    return (
+      <div className="flex flex-col items-center px-4 py-10 text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+          <Icon size={22} />
+        </div>
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-50">{opts.title}</p>
+        {opts.desc && (
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">{opts.desc}</p>
+        )}
+        {opts.children && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{opts.children}</div>
+        )}
+      </div>
+    );
+  };
+
+  const testMeta = (test: LiveTest) => {
+    const qCount = test.questionCount || (test.questions ? test.questions.length : 25);
+    const duration = test.durationMinutes || 120;
+    const marks = test.totalMarks || 200;
+    const negValue = test.negativeMarking ?? 0.66;
+    const negLabel = negValue === 0 ? "0" : `-${negValue}`;
+    return `${qCount} Q · ${duration} min · ${marks} marks · ${negLabel}`;
+  };
 
   return (
     <div
-      className="flex flex-col w-full min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none pb-28"
+      className="flex flex-col w-full min-h-full bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none"
       id="test-series-portal-view"
     >
       {/* ── LEVEL 4: TESTS VIEW ────────────────────────────────────────── */}
       {coachingId && examId && seriesId ? (
-        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
           {renderHeader({
             onBack: handleGoPage3,
             backLabel: "Back to Test Series list",
-            eyebrow: `${activeCoaching?.name || ""} • ${activeExam?.examName || ""}`,
+            eyebrow: `${activeCoaching?.name || ""} · ${activeExam?.examName || ""}`,
             title: activeSeries?.seriesName || "Tests",
             countLabel: seriesTests.length > 0 ? `${seriesTests.length} Tests` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {seriesTests.length === 0 ? (
-              renderEmpty("No tests in this series yet")
+              renderEmpty({
+                icon: FileText,
+                title: "No tests in this series yet",
+                desc: "Tests will appear here once they are added to this series.",
+              })
             ) : (
               seriesTests.map((test, index) => {
                 const sub = getTestSubmission(test.id);
-                const qCount = test.questionCount || (test.questions ? test.questions.length : 25);
-                const duration = test.durationMinutes || 120;
-                const marks = test.totalMarks || 200;
-                const negMark = test.negativeMarking ? `-${test.negativeMarking}` : "-0.33";
-
                 return (
                   <div
                     key={test.id}
-                    className="px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center gap-3"
+                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 dark:border-ink-600 dark:bg-ink-800"
                   >
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-snug">
-                        <span className="text-slate-400 font-mono text-xs mr-1.5">{index + 1}.</span>
+                      <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
+                        <span className="mr-1.5 font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
                         {test.title}
                       </h3>
-                      <div className="flex items-center gap-2 flex-wrap mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 font-mono tabular-nums">
-                        <span>
-                          {qCount} Q • {duration} Mins • {marks} Marks • Neg {negMark}
-                        </span>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                        <span>{testMeta(test)}</span>
                         {sub && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
-                            {sub.score}/{sub.totalMarks} ({sub.accuracy.toFixed(0)}%)
+                          <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                            {sub.score}/{sub.totalMarks} · {sub.accuracy.toFixed(0)}%
                           </span>
                         )}
-                      </div>
+                      </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => handleStartLiveTest(test)}
-                      className="h-11 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-disha-purple px-4 text-xs font-bold text-white transition-ui hover:bg-disha-purple-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       {fetchingTestId === test.id ? (
                         <RefreshCw size={14} className="animate-spin" />
@@ -398,11 +418,11 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 );
               })
             )}
-          </main>
+          </section>
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES PACKAGES ─────────────────────────────── */
-        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
           {renderHeader({
             onBack: handleGoPage2,
             backLabel: "Back to Exam list",
@@ -411,27 +431,30 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: orderedSeriesList.length > 0 ? `${orderedSeriesList.length} Series` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedSeriesList.length === 0 ? (
-              renderEmpty(
-                "No test series for this exam yet",
-                onNavigateTab && (
+              renderEmpty({
+                icon: Layers,
+                title: "No test series for this exam yet",
+                desc: "Series for this exam will appear here once published.",
+                children: onNavigateTab && (
                   <button
                     type="button"
                     onClick={() => {
                       triggerHaptic("light");
                       onNavigateTab("pyq_vault");
                     }}
-                    className="h-11 px-5 mt-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="flex h-11 cursor-pointer items-center rounded-xl bg-disha-purple px-5 text-xs font-bold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     Open PYQ Vault
                   </button>
-                )
-              )
+                ),
+              })
             ) : (
               orderedSeriesList.map((series) => (
                 <button
                   key={series.id}
+                  type="button"
                   onClick={() => {
                     triggerHaptic("light");
                     playClickSound();
@@ -443,24 +466,24 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                     <Layers size={18} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                    <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                       {series.seriesName}
                     </h3>
                     {series.description && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
                         {series.description}
                       </p>
                     )}
                   </div>
-                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       ) : coachingId ? (
         /* ── LEVEL 2: EXAMS DIRECTORY ──────────────────────────────────── */
-        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
           {renderHeader({
             onBack: handleGoPage1,
             backLabel: "Back to Coaching list",
@@ -469,13 +492,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             countLabel: orderedExams.length > 0 ? `${orderedExams.length} Exams` : null,
           })}
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedExams.length === 0 ? (
-              renderEmpty("No exams for this institute yet")
+              renderEmpty({
+                icon: Award,
+                title: "No exams for this institute yet",
+                desc: "Exams will appear here once they are added.",
+              })
             ) : (
               orderedExams.map((exam) => (
                 <button
                   key={exam.id}
+                  type="button"
                   onClick={() => {
                     triggerHaptic("light");
                     playClickSound();
@@ -486,18 +514,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   <div className={iconClassName}>
                     <Award size={18} />
                   </div>
-                  <h3 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                  <h3 className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                     {exam.examName}
                   </h3>
-                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       ) : (
         /* ── LEVEL 1: COACHING INSTITUTES DIRECTORY ────────────────────── */
-        <div className="w-full max-w-2xl mx-auto px-3.5 py-3 space-y-2.5">
+        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
           {renderHeader({
             onBack: () => {
               triggerHaptic("light");
@@ -509,20 +537,25 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             title: "Premier Coaching Test Series",
             countLabel: orderedCoachings.length > 0 ? `${orderedCoachings.length} Institutes` : null,
           })}
+          <p className="-mt-1.5 px-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Institute-wise full-length mock tests
+          </p>
 
-          <main className="space-y-2.5">
+          <section className="space-y-2.5">
             {orderedCoachings.length === 0 ? (
-              renderEmpty(
-                "No coaching institutes yet",
-                onNavigateTab && (
-                  <div className="mt-4 flex items-center justify-center gap-2">
+              renderEmpty({
+                icon: Building2,
+                title: "No coaching institutes yet",
+                desc: "Institute test series will appear here once added. You can practice subject-wise or with official PYQ papers meanwhile.",
+                children: onNavigateTab && (
+                  <>
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic("light");
                         onNavigateTab("topics");
                       }}
-                      className="h-11 px-5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="flex h-11 cursor-pointer items-center rounded-xl bg-disha-purple px-5 text-xs font-bold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       Subject Practice
                     </button>
@@ -532,17 +565,18 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                         triggerHaptic("light");
                         onNavigateTab("pyq_vault");
                       }}
-                      className="h-11 px-5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="flex h-11 cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-700 transition-ui hover:border-disha-purple/50 hover:text-disha-purple active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200 dark:hover:text-disha-purple-light"
                     >
                       PYQ Vault
                     </button>
-                  </div>
-                )
-              )
+                  </>
+                ),
+              })
             ) : (
               orderedCoachings.map((coaching) => (
                 <button
                   key={coaching.id}
+                  type="button"
                   onClick={() => {
                     triggerHaptic("light");
                     playClickSound();
@@ -551,25 +585,25 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   className={rowClassName}
                 >
                   <div className={iconClassName}>
-                    <span className="text-base font-bold text-disha-purple dark:text-disha-purple-light">
+                    <span className="text-base font-extrabold text-disha-purple dark:text-disha-purple-light">
                       {coaching.name.charAt(0)}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                    <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                       {coaching.name}
                     </h3>
                     {coaching.description && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
                         {coaching.description}
                       </p>
                     )}
                   </div>
-                  <ChevronRight size={18} className="text-slate-300 dark:text-slate-500 shrink-0" />
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
                 </button>
               ))
             )}
-          </main>
+          </section>
         </div>
       )}
     </div>

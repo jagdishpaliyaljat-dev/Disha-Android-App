@@ -24,6 +24,7 @@ import {
   CheckSquare,
   Square,
   Sparkles,
+  ArrowLeft,
   ArrowRight,
   RotateCcw,
   BookOpen,
@@ -1017,47 +1018,59 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
+      className="fixed inset-0 z-50 flex flex-col w-full h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-hidden"
+      role="region"
+      aria-label="HTML Import MCQ"
     >
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.985 }}
-        transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col admin-elevated rounded-[24px] overflow-hidden"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full h-full flex flex-col overflow-hidden"
       >
-        {/* Header */}
-        <div className="px-5 py-4 border-b admin-border flex items-center justify-between admin-subtle">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-disha-purple to-disha-purple-light text-white flex items-center justify-center shadow-xs">
-              <FileCode className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                  HTML Import MCQ
-                </h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400">
-                  Native HTML / Web Parser
-                </span>
+        {/* Full-Page Sticky Header */}
+        <header className="shrink-0 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
+          <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isCommitting}
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer shrink-0 disabled:opacity-40"
+                aria-label="Back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="w-10 h-10 rounded-xl bg-disha-purple text-white hidden sm:flex items-center justify-center shrink-0">
+                <FileCode className="w-5 h-5" />
               </div>
-              <p className="text-xs text-slate-500 font-medium">
-                Upload or paste HTML test papers with automatic MCQ & answer extraction
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                    HTML Import MCQ
+                  </h1>
+                  <span className="hidden xs:inline-flex text-xs font-bold px-2.5 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light shrink-0">
+                    Web Parser
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                  Upload or paste HTML test papers with automatic MCQ &amp; answer extraction
+                </p>
+              </div>
             </div>
-          </div>
 
-          <button
-            onClick={onClose}
-            disabled={isCommitting}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close HTML Import Modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isCommitting}
+              className="w-11 h-11 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-40"
+              aria-label="Close HTML Import Page"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </header>
 
         {/* Success / Local Pending Screen */}
         {commitSuccessInfo ? (
@@ -1122,10 +1135,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
-            
-            {/* Top Toolbar: Destination Switcher & Options */}
-            <div className="p-4 bg-slate-50/70 dark:bg-ink-800/30 space-y-3.5">
+          <div className="flex-1 overflow-y-auto">
+            <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+              {/* Top Toolbar: Destination Switcher & Options */}
+              <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
                   <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -1643,7 +1656,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       type="button"
                       disabled={isParsing || !htmlContent.trim()}
                       onClick={() => handleRunParse(htmlContent)}
-                      className="px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 border border-disha-purple-light/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-1.5 transition-ui cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-1.5 transition-ui cursor-pointer"
                     >
                       {isParsing ? <InlineSpinner size="xs" /> : <FileCode className="w-3.5 h-3.5" />}
                       <span>{isParsing ? "Analyzing HTML..." : "Parse HTML Questions"}</span>
@@ -1964,12 +1977,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
 
-        {/* Footer with Selection Summary & Commit Action */}
+        {/* Sticky Full-Page Footer with Selection Summary & Commit Action */}
         {!commitSuccessInfo && (
-          <div className="px-5 py-3.5 border-t border-slate-200 dark:border-ink-600 bg-slate-50/80 dark:bg-ink-800/60 space-y-2.5">
+          <div className="shrink-0 px-3 sm:px-6 py-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-900">
+            <div className="max-w-5xl mx-auto w-full space-y-2.5">
             {commitError && (
               <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2 text-rose-700 dark:text-rose-300 text-xs">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1991,7 +2006,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isCommitting}
-                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-ui cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800 rounded-xl transition-ui cursor-pointer"
               >
                 Cancel
               </button>
@@ -2000,7 +2015,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 disabled={selectedTempIds.size === 0 || isCommitting}
                 onClick={() => setShowConfirmModal(true)}
-                className="px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-disha-purple-light to-[#D97706] hover:brightness-105 border border-disha-purple-light/40 disabled:opacity-50 rounded-xl shadow-[0_3px_12px_rgba(244,123,32,0.3)] flex items-center gap-2 transition-ui cursor-pointer"
+                className="min-h-[44px] px-5 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-2 transition-ui cursor-pointer"
               >
                 {isCommitting ? (
                   <>
@@ -2014,6 +2029,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   </>
                 )}
               </button>
+            </div>
             </div>
             </div>
           </div>

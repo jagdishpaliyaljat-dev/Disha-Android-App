@@ -47,7 +47,7 @@ function Segmented<T extends string>({
 }) {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
       <div className="mt-2 flex gap-1 rounded-full bg-slate-100 dark:bg-ink-900 p-1">
         {options.map((opt) => (
           <button
@@ -55,9 +55,9 @@ function Segmented<T extends string>({
             type="button"
             onClick={() => onChange(opt.value)}
             aria-pressed={value === opt.value}
-            className={`min-h-[38px] flex-1 rounded-full px-1 text-xs font-bold transition-ui ${
+            className={`min-h-[44px] flex-1 rounded-full px-1 text-xs font-bold transition-ui ${
               value === opt.value
-                ? 'bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-[0_6px_16px_-6px_rgba(112,69,216,0.7)]'
+                ? 'bg-disha-purple text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
             }`}
           >
@@ -247,10 +247,10 @@ export function AIVideoNotesTab({
   const RING_C = 2 * Math.PI * 52
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-32 md:pb-10">
-      {/* Premium hero — home view only (sub-views carry their own headers) */}
+    <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4">
+      {/* Flat Disha Hero — home view only (sub-views carry their own headers) */}
       {view === 'home' && (
-        <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-disha-purple via-disha-purple-deep to-[#341873] p-5 text-white shadow-[0_18px_40px_-14px_rgba(112,69,216,0.65)]">
+        <section className="relative overflow-hidden rounded-[20px] bg-disha-purple p-5 text-white shadow-card">
           <div aria-hidden className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-white/10" />
           <div aria-hidden className="absolute -bottom-24 right-20 h-44 w-44 rounded-full bg-white/5" />
           <div className="relative flex items-start gap-3">
@@ -258,7 +258,7 @@ export function AIVideoNotesTab({
               type="button"
               onClick={goHomeTab}
               aria-label="पीछे"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/25 text-white transition-ui active:scale-95"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/25 text-white transition-ui active:scale-95"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -268,7 +268,7 @@ export function AIVideoNotesTab({
                   <Youtube className="h-5 w-5" />
                 </span>
                 Video Notes AI
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-black tracking-wide text-disha-purple-deep">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-black tracking-wide text-disha-purple-deep">
                   FREE
                 </span>
               </h1>
@@ -277,7 +277,7 @@ export function AIVideoNotesTab({
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {['हिंदी · English · Hinglish', 'समय के साथ नोट्स', 'MCQ अभ्यास', 'A4 PDF'].map((chip) => (
-                  <span key={chip} className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/90">
+                  <span key={chip} className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/90">
                     {chip}
                   </span>
                 ))}
@@ -299,8 +299,8 @@ export function AIVideoNotesTab({
 
       {view === 'home' && (
         <div className="mt-4 space-y-4">
-          <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card space-y-4">
-            <label htmlFor="ai-videonotes-link" className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card space-y-4">
+            <label htmlFor="ai-videonotes-link" className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               YouTube video link
             </label>
             <div className="flex gap-2">
@@ -363,14 +363,14 @@ export function AIVideoNotesTab({
                   <button
                     type="button"
                     onClick={() => void handleDemo()}
-                    className="min-h-[40px] rounded-xl bg-disha-purple px-3.5 text-xs font-bold text-white"
+                    className="min-h-[44px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui"
                   >
                     डेमो नोट्स देखकर आज़माओ
                   </button>
                   <button
                     type="button"
                     onClick={() => setError(null)}
-                    className="min-h-[40px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3.5 text-xs font-bold text-slate-700 dark:text-slate-200"
+                    className="min-h-[44px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 transition-ui"
                   >
                     बंद करो
                   </button>
@@ -381,15 +381,15 @@ export function AIVideoNotesTab({
             <button
               type="button"
               onClick={() => void handleGenerate()}
-              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep font-hindi text-base font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.99]"
+              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep font-hindi text-base font-bold text-white transition-ui active:scale-[0.99]"
             >
               <Sparkles className="h-5 w-5" /> नोट्स बनाओ
             </button>
-            <p className="text-center text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+            <p className="text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               नोट्स आपके ही फोन में सहेजे जाएंगे · हर छात्र के लिए मुफ़्त · लंबे वीडियो में कुछ मिनट लग सकते हैं
             </p>
             {personalGeminiKey && (
-              <p className="text-center text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <p className="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 आपकी अपनी Gemini key लगी है — लंबे वीडियो भी इसी से बनेंगे
               </p>
             )}
@@ -408,7 +408,7 @@ export function AIVideoNotesTab({
                 <p className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                   <span className="text-disha-purple dark:text-disha-purple-light">{i + 1}.</span> {s.title}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{s.desc}</p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -448,7 +448,7 @@ export function AIVideoNotesTab({
                 <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
                   {records.length === 0 ? 'अभी कोई नोट्स नहीं हैं' : 'कोई नोट्स नहीं मिला'}
                 </p>
-                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {records.length === 0 ? 'ऊपर वीडियो का लिंक डालकर पहला नोट्स बनाओ — या डेमो आज़माओ।' : 'दूसरा शब्द खोजकर देखो।'}
                 </p>
               </div>
@@ -459,7 +459,7 @@ export function AIVideoNotesTab({
                 return (
                   <article
                     key={record.id}
-                    className="flex gap-3 rounded-[22px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui active:scale-[0.995]"
+                    className="flex gap-3 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui active:scale-[0.995]"
                   >
                     <div className="relative h-[76px] w-[120px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-ink-700">
                       {validThumb ? (
@@ -480,7 +480,7 @@ export function AIVideoNotesTab({
                         </span>
                       </span>
                       {record.data.durationSec > 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">
                           {formatDuration(record.data.durationSec, 'hi')}
                         </span>
                       )}
@@ -488,16 +488,16 @@ export function AIVideoNotesTab({
                     <div className="min-w-0 flex-1">
                       <h3 className="line-clamp-2 font-hindi text-sm font-bold leading-snug text-slate-900 dark:text-white">{record.data.title}</h3>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                        <span className="rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 px-2 py-0.5 text-[10px] font-bold text-disha-purple dark:text-disha-purple-light">
+                        <span className="rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 px-2 py-0.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                           {langLabel(record.data.language)}
                         </span>
-                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300">
+                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-300">
                           {record.data.sections.length} अध्याय
                         </span>
-                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300">
+                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-300">
                           {record.data.mcqs.length} MCQ
                         </span>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500">{relativeDate(record.createdAt, 'hi')}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{relativeDate(record.createdAt, 'hi')}</span>
                       </div>
                       {confirming ? (
                         <div className="mt-2 flex items-center gap-2">
@@ -526,7 +526,7 @@ export function AIVideoNotesTab({
                               setNotice(null)
                               setView('notes')
                             }}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep px-3.5 text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(112,69,216,0.7)] transition-ui active:scale-95"
+                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui active:scale-95"
                           >
                             खोलो <ChevronRight className="h-3.5 w-3.5" />
                           </button>
@@ -551,8 +551,8 @@ export function AIVideoNotesTab({
 
       {view === 'processing' && (
         <div className="mt-6 space-y-4">
-          <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] bg-gradient-to-br from-disha-purple to-disha-purple-deep shadow-[0_14px_30px_-10px_rgba(112,69,216,0.7)]">
+          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] bg-disha-purple">
               <Loader2 className="h-8 w-8 animate-spin text-white" />
             </span>
             <p className="mt-4 font-hindi text-base font-bold text-slate-900 dark:text-white">{chunkProgress || PROCESSING_STEPS[step]}</p>
@@ -570,11 +570,11 @@ export function AIVideoNotesTab({
                       ? 'bg-emerald-500 text-white'
                       : i === step
                         ? 'bg-disha-purple text-white'
-                        : 'border border-slate-300 dark:border-ink-600 text-slate-400 dark:text-slate-500'
+                        : 'border border-slate-300 dark:border-ink-600 text-slate-500 dark:text-slate-400'
                   }`}>
                     {i < step ? <Check className="h-3.5 w-3.5" /> : i === step ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
                   </span>
-                  <p className={`pt-0.5 text-sm ${i < step ? 'text-emerald-600 dark:text-emerald-400' : i === step ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
+                  <p className={`pt-0.5 text-sm ${i < step ? 'text-emerald-600 dark:text-emerald-400' : i === step ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
                     {label}
                   </p>
                 </div>
@@ -619,7 +619,7 @@ export function AIVideoNotesTab({
 
       {view === 'result' && active && lastResult && (
         <div className="mt-4 space-y-3.5">
-          <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
+          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
             <div className="relative mx-auto h-[132px] w-[132px]">
               <svg width="132" height="132" viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
                 <defs>
@@ -641,17 +641,17 @@ export function AIVideoNotesTab({
                 <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
                   {resultCorrect}<span className="text-base text-slate-400">/{resultTotal}</span>
                 </p>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">सही उत्तर</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">सही उत्तर</p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                 {resultCorrect} सही
               </span>
-              <span className="rounded-full bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+              <span className="rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                 {lastResult.wrongPositions.length} गलत
               </span>
-              <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-1 text-[11px] font-bold text-slate-500 dark:text-slate-300">
+              <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-300">
                 समय: {formatDuration(lastResult.durationSec, 'hi')}
               </span>
             </div>
@@ -708,19 +708,19 @@ export function AIVideoNotesTab({
               type="button"
               onClick={() => setView('notes')}
               aria-label="वापस नोट्स पर"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 transition-ui"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <button
               type="button"
               onClick={() => void printNotes(active)}
-              className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.99]"
+              className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-sm font-bold text-white transition-ui active:scale-[0.99]"
             >
               <Printer className="h-4.5 w-4.5" /> PDF बनाओ / प्रिंट करो
             </button>
           </div>
-          <p className="text-center text-xs text-slate-400 dark:text-slate-500 print:hidden">
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
             प्रिंट डायलॉग में "Save as PDF" चुनो — A4 हैंडआउट तैयार हो जाएगा।
           </p>
           <NotesPrintSheet record={active} />

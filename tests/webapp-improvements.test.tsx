@@ -160,10 +160,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(toast).toContain("bottom-20 md:bottom-6");
     });
 
-    it("stacks LiveTestsTab 4-column stat micro-cards to 2 columns on mobile and enforces global overflow/wrap safety", () => {
+    it("keeps LiveTestsTab meta on wrapping one-line rows (no fixed stat grid) and enforces global overflow/wrap safety", () => {
       const liveTests = fs.readFileSync(path.join(ROOT, "src/components/LiveTestsTab.tsx"), "utf8");
       const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
-      expect(liveTests).toContain("grid-cols-2 sm:grid-cols-4");
+      expect(liveTests).not.toContain("grid-cols-2 sm:grid-cols-4");
+      expect(liveTests).toContain("tabular-nums");
       expect(css).toContain("overflow-wrap: break-word;");
       expect(css).toContain("overflow-x: hidden;");
     });
@@ -241,7 +242,8 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(drawer).not.toContain('"Dashboard"');
       expect(drawer).not.toContain("My Profile");
       expect(drawer).not.toContain("Subjects & Syllabus");
-      expect(drawer).not.toContain("Sign Out");
+      // User explicitly requested Sign Out in the mobile drawer footer as well as Profile.
+      expect(drawer).toContain("Sign Out");
       // Profile keeps account actions and core legal pages, not menu shortcuts.
       expect(profile).not.toContain("Quick access");
       expect(profile).not.toContain("Administrator Portal");
