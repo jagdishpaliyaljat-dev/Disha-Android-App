@@ -1,0 +1,57 @@
+import { describe, it, expect } from "vitest";
+import fs from "fs";
+import path from "path";
+
+const ROOT = path.resolve(__dirname, "..");
+const gatewaySrc = fs.readFileSync(path.join(ROOT, "supabase/functions/ai-gateway/index.ts"), "utf8");
+const adminModalSrc = fs.readFileSync(path.join(ROOT, "src/components/admin/ApiSettingsModal.tsx"), "utf8");
+
+describe("AI Video Notes: all-provider Admin API pool", () => {
+  it("admin pool accepts every provider type (gemini/openai/claude/groq/openrouter/cliproxy)", () => {
+    for (const p of ['"gemini"', '"openai"', '"claude"', '"groq"', '"openrouter"', '"cliproxy"']) {
+      expect(gatewaySrc).toContain(p);
+    }
+    expect(gatewaySrc).toContain("ALLOWED_PROVIDERS");
+  });
+
+  it("save_config double-verifies the key live before saving (cliproxy exempt)", () => {
+    const verifyIdx = gatewaySrc.indexOf("Double verification:");
+    const upsertIdx = gatewaySrc.indexOf('.upsert({', gatewaySrc.indexOf('action === "save_config"'));
+    expect(verifyIdx).toBeGreaterThan(-1);
+    expect(upsertIdx).toBeGreaterThan(verifyIdx);
+    expect(gatewaySrc).toContain('if (provider !== "cliproxy")');
+    expect(gatewaySrc).toContain("Key verify nahi hui");
+  });
+
+  it("video_notes tries Gemini natively first, then every other provider via transcript", () => {
+    expect(gatewaySrc).toContain("const geminiPool =");
+    expect(gatewaySrc).toContain("const otherPool =");
+    expect(gatewaySrc).toContain('k.provider !== "cliproxy"');
+    expect(gatewaySrc).toContain("fetchVideoTranscript");
+    expect(gatewaySrc).toContain("pickCaptionTrack");
+    expect(gatewaySrc).toContain("json3ToTranscript");
+    expect(gatewaySrc).toContain("VIDEO TRANSCRIPT");
+    expect(gatewaySrc).toContain("timeoutMs: 150_000");
+  });
+
+  it("Gemini video call retries AQ/OAuth keys as Bearer on key rejection", () => {
+    expect(gatewaySrc).toContain("Authorization: `Bearer ${candidate.api_key}`");
+    expect(gatewaySrc).toContain("api key not valid|api_key_invalid|api key expired");
+  });
+
+  it("list_provider_models serves live lists for openai, claude and openrouter too", () => {
+    expect(gatewaySrc).toContain("https://api.openai.com/v1/models");
+    expect(gatewaySrc).toContain("https://api.anthropic.com/v1/models");
+    expect(gatewaySrc).toContain("https://openrouter.ai/api/v1/models");
+    expect(gatewaySrc).toContain("https://generativelanguage.googleapis.com/v1beta/models");
+    expect(gatewaySrc).toContain("https://api.groq.com/openai/v1/models");
+  });
+
+  it("admin modal fetches live models for every cloud provider", () => {
+    expect(adminModalSrc).toContain('if (provider !== "cliproxy")');
+  });
+
+  it("pool-empty error tells the admin exactly which key types to add", () => {
+    expect(gatewaySrc).toContain("Gemini/OpenAI/Claude/Groq/OpenRouter key ON karo");
+  });
+});
