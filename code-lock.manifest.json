@@ -707,7 +707,7 @@
     "src/components/ads/NativeInFeedAdCard.tsx": "00b24d546e1dcc6081bef0fcd6f7132529abf01f535bc8d6a0781745c82aaf28",
     "src/components/analyzer/AnalysesHistoryModal.tsx": "89dacb47026d994b4dc2f450b0587d262e700189afa50ed67a722c23422b9ead",
     "src/components/analyzer/AnalysisReportView.tsx": "41a42f31f37ffe91075fca7a38ceff26ea2a36589bbf1df6a0079830dcb795db",
-    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "2ff69dbdba837954bebc101d3b84fdaef0befaecb25ea49ed967e6b627eb87bb",
+    "src/components/analyzer/ExamPaperAnalyzerModal.tsx": "5286646ddc2d5f0da4b247df5c7794a01ddb6afc577a20430ffeeeb45563cb6c",
     "src/components/analyzer/ExtractionReviewSection.tsx": "37b34dd9077c84aa4edeea9eecfa008e009a4a6e94559f1f2ea9ad23a3a60cf4",
     "src/components/analyzer/PaperUploadSection.tsx": "c38f1910a9342a257de44c05fef355ec8d7fbed11b38428d3c34a3b6f6b1f49f",
     "src/components/analyzer/QuestionComparisonModal.tsx": "1b60ac4a7b9dc0f420aefd5518a8f6b0534f59196880a4e23b525185ae180f83",
@@ -1230,7 +1230,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T00:08:05.151Z",
+  "lastSealedAt": "2026-12-15T00:43:59.884Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

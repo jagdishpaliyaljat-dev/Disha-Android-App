@@ -430,7 +430,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   const stepIndex = STEPS.findIndex((s) => s.id === currentStep);
 
   return (
-    <div className="fixed inset-0 z-40 bg-[var(--disha-bg-canvas)] flex flex-col">
+    <div className="fixed inset-0 z-[60] bg-[var(--disha-bg-canvas)] flex flex-col">
       {/* Header */}
       <header className="shrink-0 bg-[var(--disha-bg-surface)]/95 backdrop-blur-md border-b border-[var(--disha-border-subtle)] pt-[calc(0.5rem+env(safe-area-inset-top,0px))]">
         <div className="max-w-3xl mx-auto px-4 pb-3">
