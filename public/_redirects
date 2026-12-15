@@ -41,6 +41,9 @@
 # serves those HTML assets directly instead.
 
 # --- SPA fallback: exact routes ---
+/ai-notes /index.html 200
+/ai_notes /index.html 200
+/video-notes /index.html 200
 /topics /index.html 200
 /pyq-vault /index.html 200
 /live-tests /index.html 200
@@ -83,3 +86,4 @@
 /mock-tests/* /index.html 200
 /live-test/* /index.html 200
 /admin/* /index.html 200
+/ai-notes/* /index.html 200
