@@ -160,7 +160,7 @@
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
-    "functions/_middleware.js": "f0c89bea4d57abda9fdca7d8cbab562c857b3b67c432e12b471f70adbd691bd5",
+    "functions/_middleware.js": "81408ab0f157021905293ca2fa497f43a9fba3dca8ee2729479a5019c23796d8",
     "functions/_shared/vercel-adapter.js": "193768957336d8f0bc0d29e9444ee974751c97b96c612f65032c97601b0d30bc",
     "functions/api/ai-proxy.js": "18ea66e7f4c0ee35c96deba79c63388768568d48fcc0d7caed9da64e8331a29e",
     "functions/api/curriculum-sync.js": "63dcbdd78700431cf08d3bb30487adb51092d63447288f1ea637110b71e66635",
@@ -1245,7 +1245,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T09:30:31.104Z",
+  "lastSealedAt": "2026-12-15T09:35:08.046Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
