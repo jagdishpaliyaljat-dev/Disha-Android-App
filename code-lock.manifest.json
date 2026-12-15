@@ -211,8 +211,8 @@
     "public/brand-logo.png": "d91dfbef4fd514fe7a47202298c6a8a4ec50dbc557b935d3f5250869017c0b4d",
     "public/brand-logo.webp": "9e2942073e035b9d052260e80c7244df4bc4d2c1bd40fbb61b3dea6d5e44b08c",
     "public/checkout.html": "353edf3fa141cfac779b462ffd7c92bc0fc00af1bffffc771cbefc0d2f428b48",
-    "public/compare/dishapyq-vs-tayari24.html": "a86022770b822ad05ce4fde1688cba6b0b2fdec7c2052d3d965c6089cf89fa8a",
-    "public/compare/dishapyq-vs-testline.html": "ed19f20205a474e2a46caa30883fab764be8f26decd9345779d709f5a9ff4439",
+    "public/compare/dishapyq-vs-tayari24.html": "a5c8cde4b37e47c31d190d302ebcf1f1af1193d334a6de6ffc3f5f3d73f67140",
+    "public/compare/dishapyq-vs-testline.html": "9899bec1d240d474b5eb7082e0c56dd1110319b5b021ae4ea229f0bf0b165384",
     "public/delete-account.html": "f8f3af59c848a0469c70e2495a9a3aec48a2581c9d48b27cda21542ec4d55a66",
     "public/dishapyq-indexnow-2026.txt": "4e6d8163694df0aa3d83f4ab508db01d98976071036d8ca08df915b74544a61f",
     "public/favicon-16x16.png": "3b402fea710d26d65d09975a5cf905799872977142a5b8d50caa2e6bda42cc6a",
@@ -1244,7 +1244,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T07:15:13.807Z",
+  "lastSealedAt": "2026-12-15T07:27:39.019Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
