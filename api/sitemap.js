@@ -92,7 +92,7 @@ export default async function handler(req, res) {
     const resp = await fetch(
       `${supabaseUrl}/rest/v1/news_articles?select=slug,updated_at,published_at,status&status=eq.published&order=published_at.desc&limit=500`,
       {
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(15000),
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
@@ -168,7 +168,7 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${supabaseKey}`,
           Accept: "application/json",
         },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(15000),
       }
     );
     if (yResp.ok) {
