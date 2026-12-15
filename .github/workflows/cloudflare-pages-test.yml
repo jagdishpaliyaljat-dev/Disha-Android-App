@@ -92,11 +92,16 @@ jobs:
       # bundle with NO registered routes (/api/* 404, SPA routes 308->/,
       # sitemap 404 on production AND preview) because wrangler's
       # staging cannot resolve imports that escape the functions tree.
+      # Also copy functions/ INTO dist/: with pages_build_output_dir=dist
+      # wrangler resolves the functions directory relative to the output
+      # dir, so a root-only functions/ tree compiles to an empty worker
+      # (same live symptoms: bundle uploads, no routes registered).
       - name: Copy api handlers into functions/_handlers
         run: |
-          rm -rf functions/_handlers
+          rm -rf functions/_handlers dist/functions
           cp -r api functions/_handlers
-          ls functions/_handlers
+          cp -r functions dist/functions
+          ls functions/_handlers dist/functions
 
       # `wrangler pages deploy` does not auto-create the project in
       # non-interactive mode (run 49119651113: code 8000007 Project not

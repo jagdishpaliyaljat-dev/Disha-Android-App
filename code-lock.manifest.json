@@ -17,7 +17,7 @@
     ".github/workflows/build-check.yml": "363bc11ff31c3ff923673d253bc7df4e05cac7f9326bbe0ee0726439f6ec505f",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
-    ".github/workflows/cloudflare-pages-test.yml": "0b02d168c6c710d7936e47b01ec5ac3a71d5d34a187286fc5e68ff3fb77a06f0",
+    ".github/workflows/cloudflare-pages-test.yml": "b6b8e40a57c639e70cc91ba2b873812b74d17d60f650c02e10aa18fbf010a2b2",
     ".github/workflows/lighthouse.yml": "b7af4c2511437afa0a9233f62de854a182ee303ae11fd75f031abc6cb527f4b7",
     ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
     ".github/workflows/supabase-deploy.yml": "d43e9ea20470c633d9c425d8df4e13ec898c7b49a2474275d882d5d157174344",
@@ -1245,7 +1245,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-15T09:56:23.191Z",
+  "lastSealedAt": "2026-12-15T09:58:59.823Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
