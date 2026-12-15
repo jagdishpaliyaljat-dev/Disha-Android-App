@@ -80,4 +80,4 @@ jobs:
           name: Disha-PYQ-App-Debug-APK
           path: "android/app/build/outputs/apk/debug/Disha PYQ.apk"
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
