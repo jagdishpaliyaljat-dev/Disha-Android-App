@@ -31,9 +31,13 @@ describe("Disha AI timeout budget (30s error cascade fix)", () => {
     expect(gatewaySrc).not.toContain("const timeoutOverride = hasMoreCandidates ? (jsonMode ? 14_000 : 12_000) : undefined;");
   });
 
-  it("caps upstream streams so a stalled stream cannot run to the old 48s ceiling", () => {
-    expect(gatewaySrc).toContain("const idleMs = options.idleMs ?? 6_000;");
-    expect(gatewaySrc).toContain("const maxTotalMs = options.maxTotalMs ?? 24_000;");
+  it("caps upstream streams so a stalled stream cannot run forever, while active long answers finish", () => {
+    // 2026-12-15: raised from 6s/24s — long Hindi answers legitimately
+    // stream for 30-60s and were being truncated mid-sentence at 24s.
+    // The client still bounds the whole attempt at ~85s, and the 15s
+    // idle cap fails genuinely stalled streams fast.
+    expect(gatewaySrc).toContain("const idleMs = options.idleMs ?? 15_000;");
+    expect(gatewaySrc).toContain("const maxTotalMs = options.maxTotalMs ?? 90_000;");
     // The heavier flash-latest alias must not burn a third sequential attempt
     // per candidate in either the streaming or the non-streaming Gemini path.
     expect(gatewaySrc.match(/"gemini-flash-latest",/g) || []).toHaveLength(0);
