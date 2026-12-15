@@ -789,7 +789,7 @@
     "src/services/payment/adOptimizationService.ts": "d744dfe07b85842d442dbacc04dea879527e434dc975adc46a694038c2277da0",
     "src/services/payment/cashfreeService.ts": "daccfe5ac399819125c6bce9aa5560627a744b15c787b9aafbd7054234a66a6b",
     "src/services/payment/couponService.ts": "f40210c86719f15a3ef31958110616edd6ccee8bf7ed50177bbb1e27a11b8fb4",
-    "src/services/payment/entitlementEngine.ts": "0f498e5259fc5ad1bfa97b11ce5f14ffa991eadd5b7c798fd1dbd380d68b5f6a",
+    "src/services/payment/entitlementEngine.ts": "1c349ef3501f3837d9f887a89c29f7cefc865fcbd6a8adf76c21049f7d2dafb5",
     "src/services/payment/featureAccessService.ts": "5665116d58285409f7ea027b03b29a367351b3acf28c54afb3e5ab93bb001bb4",
     "src/services/payment/invoiceService.ts": "ba1e1b4815089981a7367d85d2c9dab2caf33d36d1a9294a6b91665321b7d30a",
     "src/services/payment/monetizationIntelligenceService.ts": "2b454e3effef0e2b6ccc71d35229e26f04a9c93bc9ca9f073f82252ac830747a",
@@ -1230,7 +1230,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-14T23:59:06.875Z",
+  "lastSealedAt": "2026-12-15T00:08:05.151Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
