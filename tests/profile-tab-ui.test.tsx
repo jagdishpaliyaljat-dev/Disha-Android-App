@@ -193,4 +193,73 @@ describe("ProfileTab UI & UX Flow", () => {
     expect((container.querySelector("#profile-edit-email") as HTMLInputElement)?.value).toBe("");
     expect((container.querySelector("#profile-edit-phone") as HTMLInputElement)?.value).toBe("9876543210");
   });
+
+  it("premium hierarchy: Level/Streak strip, deduped Invite/Telegram/Rate rows (P0 reconcile + P3)", async () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null as any);
+    await act(async () => {
+      root.render(
+        <ProfileTab
+          user={{
+            ...DEFAULT_USER_PROFILE,
+            id: "u_student_p0",
+            name: "Reconcile Student",
+            email: "reconcile@example.com",
+            streakDays: 5,
+          }}
+          isAuthenticated={true}
+          progressStore={
+            {
+              q1: { status: "correct" },
+              q2: { status: "wrong" },
+            } as any
+          }
+          settings={baseSettings}
+          onUpdateSettings={vi.fn()}
+          onResetProgress={vi.fn()}
+        />
+      );
+    });
+
+    const text = container.textContent || "";
+    // Level & XP strip (2 attempted -> Level 1, 23 Qs to next level)
+    expect(text).toContain("Level 1 Aspirant");
+    expect(text).toContain("23 Qs to next level");
+    expect(text).toContain("5 day streak");
+    expect(text).toContain("Profile 3/4 complete");
+
+    // Community deduped (P3): Invite Friends (ShareModal w/ WhatsApp+Telegram
+    // channels inside) -> Join Telegram Channel -> Rate the App. No separate
+    // duplicate "Share on WhatsApp" / "Share with Friends" rows.
+    expect(text).not.toContain("Share on WhatsApp");
+    expect(text).not.toContain("Share with Friends");
+    const idxInvite = text.indexOf("Invite Friends");
+    const idxTelegram = text.indexOf("Join Telegram Channel");
+    const idxRate = text.indexOf("Rate the App");
+    expect(idxInvite).toBeGreaterThan(-1);
+    expect(idxTelegram).toBeGreaterThan(idxInvite);
+    expect(idxRate).toBeGreaterThan(idxTelegram);
+
+    // Invite Friends opens ShareModal (WhatsApp/Telegram channel buttons inside)
+    const inviteBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Invite Friends")
+    ) as HTMLButtonElement;
+    expect(inviteBtn).toBeTruthy();
+    await act(async () => {
+      inviteBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.querySelector('[aria-label="Direct share URL"]')).not.toBeNull();
+
+    const telegramBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Join Telegram Channel")
+    ) as HTMLButtonElement;
+    expect(telegramBtn).toBeTruthy();
+    await act(async () => {
+      telegramBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://t.me/disha2020_official",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
 });

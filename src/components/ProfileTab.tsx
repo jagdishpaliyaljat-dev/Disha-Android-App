@@ -52,7 +52,6 @@ import {
   ChevronDown,
   ShieldCheck,
   Flame,
-  MessageCircle,
   Info,
   TrendingUp,
 } from "lucide-react";
@@ -397,13 +396,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     });
   };
 
-  const handleWhatsAppShare = () => {
-    triggerHaptic("light");
-    const url = typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online";
-    const text = `Disha PYQ par ${activeProfile?.targetExam || "Rajasthan exams"} ki PYQ practice kar raha/rahi hoon. Free + authentic PYQs, mock tests aur analysis. Join karo: ${url}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-  };
-
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingProfile) return;
@@ -582,11 +574,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowSettingsModal(true);
               }}
-              className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
               aria-label="App & Practice Settings"
               title="Settings"
             >
               <Settings className="w-4 h-4" />
+              <span className="text-xs font-bold">Settings</span>
             </button>
           </div>
         </div>
@@ -599,13 +592,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
+          className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3.5">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
             <div className="relative shrink-0">
               <div
-                className={`w-12 h-12 rounded-full transition-ui ${
+                className={`w-14 h-14 rounded-full transition-ui ${
  isVipActive
  ? "p-[2px] ring-2 ring-amber-400/50"
  : "p-0.5 shadow-xs"
@@ -622,23 +615,23 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               {isVipActive && (
                 <span
                   title="VIP Member"
-                  className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-ink-800 bg-disha-purple"
+                  className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-ink-800 bg-disha-purple"
                 >
-                  <Crown size={9} />
+                  <Crown size={10} />
                 </span>
               )}
             </div>
 
             {/* Profile Info */}
-            <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex-1 min-w-0 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
                     {userName}
                   </h2>
                   {isAdmin ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20">
-                      <Crown size={11} className="text-amber-700" />
+                      <Crown size={11} className="text-amber-700 dark:text-amber-400" />
                       Admin
                     </span>
                   ) : !isAuthenticated ? (
@@ -661,7 +654,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     setInitialEditFocus("name");
                     setShowEditProfileModal(true);
                   }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-transparent border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0"
                 >
                   <Edit2 size={14} />
                   <span>Edit</span>
@@ -696,7 +689,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setInitialEditFocus("exam");
                   setShowEditProfileModal(true);
                 }}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 hover:bg-disha-purple/10 text-xs font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-xs font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
               >
                 <Target size={14} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
@@ -729,8 +722,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           )}
 
           {/* 3-Pill Study Stats Summary Strip (Flat Tonal Insets) */}
-          <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+          <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2.5 text-center">
               <div className="text-sm font-bold text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
@@ -738,7 +731,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 Solved
               </div>
             </div>
-            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2.5 text-center">
               <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
@@ -746,21 +739,48 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 Accuracy
               </div>
             </div>
-            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2 text-center">
+            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2.5 text-center">
               <div className="text-sm font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                 {todayAttempted}/{dailyGoal}
               </div>
               <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
                 Today Goal
               </div>
+              <div className="mt-1.5 h-1 rounded-full bg-slate-200 dark:bg-ink-700 overflow-hidden" aria-hidden="true">
+                <div
+                  className="h-full w-full bg-disha-purple origin-left transition-ui"
+                  style={{ transform: `scaleX(${todayGoalPercent / 100})` }}
+                />
+              </div>
             </div>
           </div>
 
-          {/* Profile Completion Indicator */}
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
-              Profile {profileCompletion.done}/{profileCompletion.total} complete
-            </span>
+          {/* Level & XP Progress Bar (restored from prod main — P0 reconcile) */}
+          <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-ink-600/60">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+              <span className="flex items-center gap-1.5">
+                <Zap size={14} className="text-amber-700 dark:text-amber-400" />
+                Level {currentLevel} Aspirant
+              </span>
+              <span className="font-semibold text-slate-600 dark:text-slate-300">
+                {remainingForNextLevel} Qs to next level
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
+              <div
+                className="h-full w-full rounded-full bg-gradient-to-r from-disha-purple to-disha-purple-deep origin-left transition-ui"
+                style={{ transform: `scaleX(${levelProgressPercent / 100})` }}
+              />
+            </div>
+            <div className="mt-2.5 flex items-center justify-between gap-3 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                <Flame size={13} className="text-amber-600 dark:text-amber-400" />
+                {streakDays} day streak
+              </span>
+              <span className="font-semibold text-slate-500 dark:text-slate-400">
+                Profile {profileCompletion.done}/{profileCompletion.total} complete
+              </span>
+            </div>
           </div>
 
           {/* Guest Mode Sign-In Banner */}
@@ -788,10 +808,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {vipEnabled && (
           <section
             aria-label="VIP Pass Status"
-            className={`relative overflow-hidden p-4 rounded-[20px] border shadow-xs flex items-center justify-between gap-3 ${
+            className={`relative overflow-hidden p-4 rounded-[20px] border shadow-card flex items-center justify-between gap-3 ${
  isVipActive
- ? "bg-emerald-700 border-emerald-500/40 text-white"
- : "bg-ink-800 border-disha-purple/40 text-white"
+ ? "bg-gradient-to-r from-emerald-700 to-emerald-800 border-emerald-500/40 text-white"
+ : "bg-gradient-to-r from-disha-purple-deep to-ink-800 border-disha-purple/40 text-white"
  }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -832,25 +852,48 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             4. GROUP 1: COMMUNITY & FEEDBACK
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
             <button
               type="button"
-              onClick={handleWhatsAppShare}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-ui cursor-pointer text-left group"
+              onClick={handleShareInvite}
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <MessageCircle size={18} />
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <Share2 size={18} />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">Share on WhatsApp</span>
-                  <span className="text-xs text-slate-600 dark:text-slate-300 block mt-0.5">Invite friends to practice together</span>
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">Invite Friends</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-300 block mt-0.5">WhatsApp, Telegram & more invite options</span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 transition-ui shrink-0" />
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
+            </button>
+
+            {/* Telegram Channel (restored from prod main — P0 reconcile) */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
+              }}
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  <Send size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Join Telegram Channel
+                  </span>
+                  <span className="text-xs text-slate-600 dark:text-slate-300 block mt-0.5">Exam alerts & new PYQ updates</span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
             </button>
 
             {/* Rate on Google Play */}
@@ -860,21 +903,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowReviewModal(true);
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-ui cursor-pointer text-left group"
+              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-amber-500 flex items-center justify-center shrink-0">
                   <Star size={18} className="fill-amber-500" />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
                     Rate the App
                   </span>
+                  <span className="text-xs text-slate-600 dark:text-slate-300 block mt-0.5">Rate us on Google Play</span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-amber-600 dark:text-amber-400 group-hover:text-amber-500 transition-ui shrink-0" />
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
             </button>
-
           </div>
         </section>
 
@@ -882,7 +925,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             5. GROUP 2: LEGAL & TRANSPARENCY (With Section Header)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-ui">
@@ -896,7 +939,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                   <ShieldCheck size={18} />
                 </div>
                 <div className="min-w-0">
@@ -1010,7 +1053,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             6. GROUP 3: ACCOUNT & DATA (Safe Controls Separated from Danger Zone)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-2.5">
-          <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Account &amp; Data
           </h3>
 
@@ -1037,29 +1080,31 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
             </button>
 
-            {isAuthenticated && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  onLogout?.();
-                }}
-                className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                    <LogOut size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
-                      Sign Out
-                    </span>
-                  </div>
-                </div>
-                <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
-              </button>
-            )}
           </div>
+
+          {/* Sign Out — standalone, separated from data actions */}
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                onLogout?.();
+              }}
+              className="w-full min-h-[50px] flex items-center justify-between p-3 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <LogOut size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Sign Out
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
+            </button>
+          )}
 
           {/* Collapsible Danger Zone */}
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-ui">

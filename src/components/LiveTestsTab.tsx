@@ -14,11 +14,9 @@ import { navigateInApp } from "../utils/routeNavigation";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   Play,
-  Award,
   CheckCircle2,
   ShieldCheck,
   Radio,
-  Trophy,
   ArrowLeft,
   RefreshCw,
   Layers,
@@ -36,8 +34,7 @@ import ShareModal, { ShareData } from "./ShareModal";
 import { buildLiveTestShareData } from "../utils/shareService";
 import { CoachingHierarchySection } from "./CoachingHierarchySection";
 import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
-import { canAccess, consumeFeatureQuota, applyTestHistoryRetentionFilter, isUserActivePremium } from "../services/payment/featureAccessService";
-import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
+import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
 
@@ -83,7 +80,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   const [isLoading, setIsLoading] = React.useState(true);
 
   // Subtabs & State
-  const [activeSubTab, setActiveSubTab] = React.useState<"live" | "series" | "results" | "leaderboard">(() => {
+  const [activeSubTab, setActiveSubTab] = React.useState<"live" | "series">(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("coaching") || params.get("coachingId") || params.get("subtab") === "series") {
@@ -93,7 +90,6 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     return "live";
   });
   const [fetchingTestId, setFetchingTestId] = React.useState<string | null>(null);
-  const [leaderboardFilterTestId, setLeaderboardFilterTestId] = React.useState<string>("all");
   const [vipEnabled, setVipEnabled] = React.useState<boolean>(() => isVipProgramEnabled());
   const [pendingDeleteLiveTestId, setPendingDeleteLiveTestId] = React.useState<string | null>(null);
   const [examFilter, setExamFilter] = React.useState<string>("all");
@@ -220,28 +216,6 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
     return submissions.find((s) => s.testId === testId);
   };
 
-  // Derive Global Leaderboard Entries (Purely authentic submissions, zero mock benchmarks)
-  const leaderboardEntries = React.useMemo(() => {
-    const realEntries = submissions
-      .filter((s) => leaderboardFilterTestId === "all" || s.testId === leaderboardFilterTestId)
-      .map((s) => ({
-        id: s.submissionId,
-        userName: s.userName || "Aspirant",
-        testTitle: s.testTitle,
-        score: s.score,
-        totalMarks: s.totalMarks,
-        accuracy: s.accuracy,
-        timeSpentSeconds: s.timeSpentSeconds,
-        isCurrentUser: userProfile?.id ? s.userId === userProfile.id : false,
-      }));
-
-    realEntries.sort((a, b) => b.score - a.score || a.timeSpentSeconds - b.timeSpentSeconds);
-
-    return realEntries.map((entry, index) => ({
-      ...entry,
-      rank: index + 1,
-    }));
-  }, [submissions, leaderboardFilterTestId, userProfile?.id]);
 
   // Summary line (real counts only, derived from the same window logic)
   const openTestCount = React.useMemo(
@@ -382,8 +356,6 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   const subTabs = [
     { id: "live" as const, label: "Live Tests", icon: Radio, count: liveAndUpcoming.length },
     { id: "series" as const, label: "Test Series", icon: Layers, count: 0 },
-    { id: "results" as const, label: "Scores", icon: Award, count: submissions.length },
-    { id: "leaderboard" as const, label: "Ranks", icon: Trophy, count: 0 },
   ];
 
   return (
@@ -412,7 +384,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
               Live Tests &amp; Test Series
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-              Timed mock tests · All-Rajasthan merit
+              Timed mock tests · Exam-pattern practice
             </p>
           </div>
           {isAdmin && onOpenAdminManage && (
@@ -849,239 +821,6 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
           />
         )}
 
-        {/* ── SCORES ─────────────────────────────────────────────────────── */}
-        {activeSubTab === "results" && (
-          <div className="space-y-3">
-            {submissions.length === 0 ? (
-              <EmptyState
-                icon={Trophy}
-                title="No attempts yet"
-                desc="Your scorecards, accuracy and percentiles will appear here as soon as you submit a test."
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setActiveSubTab("live");
-                  }}
-                  className="disha-btn-primary flex-1 justify-center cursor-pointer"
-                >
-                  <Play size={15} fill="currentColor" />
-                  <span>Attempt a Live Test</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setActiveSubTab("leaderboard");
-                  }}
-                  className="disha-btn-secondary flex-1 justify-center cursor-pointer"
-                >
-                  View Merit Ranks
-                </button>
-              </EmptyState>
-            ) : (() => {
-              const historyGate = applyTestHistoryRetentionFilter(submissions, userProfile);
-              if (!historyGate.allowed) {
-                return (
-                  <FeatureAccessDeniedCard
-                    title="Test History Locked on Free Plan"
-                    access={historyGate.access}
-                    featureKey="test_history"
-                  />
-                );
-              }
-              const items = historyGate.items;
-              return (
-                <>
-                  <div className="grid grid-cols-3 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-white text-center dark:divide-ink-600 dark:border-ink-600 dark:bg-ink-800">
-                    <div className="px-2 py-3">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Attempts</p>
-                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-900 dark:text-slate-50">{items.length}</p>
-                    </div>
-                    <div className="px-2 py-3">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best Accuracy</p>
-                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {items.length > 0 ? `${Math.max(...items.map((s) => s.accuracy)).toFixed(0)}%` : "—"}
-                      </p>
-                    </div>
-                    <div className="px-2 py-3">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Avg Accuracy</p>
-                      <p className="mt-0.5 text-lg font-extrabold tabular-nums text-disha-purple dark:text-disha-purple-light">
-                        {items.length > 0 ? `${(items.reduce((sum, s) => sum + s.accuracy, 0) / items.length).toFixed(0)}%` : "—"}
-                      </p>
-                    </div>
-                  </div>
-                  {historyGate.hiddenCount > 0 && (
-                    <div className="rounded-xl bg-disha-gold/10 p-3 text-xs font-medium leading-relaxed text-disha-gold-deep dark:text-disha-gold">
-                      Free Plan shows last {historyGate.retentionDays} days of history ({historyGate.hiddenCount} older records
-                      preserved safely — upgrade to VIP to view full lifetime history).
-                    </div>
-                  )}
-                  <div className="space-y-2.5">
-                    {items.map((sub) => (
-                      <article
-                        key={sub.submissionId}
-                        className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-ink-600 dark:bg-ink-800"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <h3 className="min-w-0 flex-1 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                            {sub.testTitle}
-                          </h3>
-                          <p className="shrink-0 text-right tabular-nums">
-                            <span className="text-base font-extrabold text-slate-900 dark:text-slate-50">{sub.score}</span>
-                            <span className="text-xs font-semibold text-slate-400">/{sub.totalMarks}</span>
-                          </p>
-                        </div>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {new Date(sub.submittedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{sub.accuracy.toFixed(0)}% accuracy</span>
-                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-                          <span className="text-emerald-600 dark:text-emerald-400">{sub.correctCount} correct</span>
-                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-                          <span className="text-red-600 dark:text-red-400">{sub.wrongCount} wrong</span>
-                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>E {sub.unattemptedECount ?? 0}
-                          <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-                          {Math.floor(sub.timeSpentSeconds / 60)}m
-                        </p>
-                        {sub.isRpscDisqualified && (
-                          <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-500/10 px-2.5 py-2 text-xs font-bold text-red-700 dark:text-red-400">
-                            <AlertCircle size={14} className="shrink-0" />
-                            <span>RPSC disqualified — more than 10% questions left blank</span>
-                          </p>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                </>
-              );
-            })()}
-          </div>
-        )}
-
-        {/* ── RANKS ──────────────────────────────────────────────────────── */}
-        {activeSubTab === "leaderboard" && (
-          <div className="space-y-3">
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center dark:border-ink-600 dark:bg-ink-800">
-              <div className="flex min-w-0 items-center gap-2">
-                <Trophy size={16} className="shrink-0 text-disha-gold-deep dark:text-disha-gold" />
-                <span className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">State Merit Ranks</span>
-              </div>
-              <select
-                value={leaderboardFilterTestId}
-                onChange={(e) => setLeaderboardFilterTestId(e.target.value)}
-                aria-label="Filter leaderboard by live test"
-                className="min-h-[44px] w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-disha-purple sm:ml-auto sm:w-auto sm:max-w-[260px] dark:border-ink-600 dark:bg-ink-900 dark:text-slate-50"
-              >
-                <option value="all">All Live Tests (Cumulative)</option>
-                {tests.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {leaderboardEntries.length === 0 ? (
-              <EmptyState
-                icon={Trophy}
-                title="No ranks yet"
-                desc="Attempt a live test to establish your verified score and appear in state-wide merit rankings."
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setActiveSubTab("live");
-                  }}
-                  className="disha-btn-primary flex-1 justify-center cursor-pointer"
-                >
-                  <Play size={15} fill="currentColor" />
-                  <span>Attempt a Live Test</span>
-                </button>
-              </EmptyState>
-            ) : !canAccess("state_merit_rank", userProfile).allowed ? (
-              <div className="rounded-2xl border border-disha-gold/40 bg-disha-gold/10 px-4 py-6 text-center">
-                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-disha-gold/20 text-disha-gold-deep dark:text-disha-gold">
-                  <Lock size={18} />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">All-Rajasthan Merit Rank</h3>
-                <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Your exact state-level rank and percentile among thousands of aspirants is available with VIP Pass.
-                </p>
-                {vipEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("medium");
-                      if (typeof window !== "undefined") {
-                        window.dispatchEvent(
-                          new CustomEvent("disha_open_premium_modal", {
-                            detail: {
-                              trigger: "state_merit_rank",
-                              title: "Unlock Rajasthan Merit Rank",
-                              message: "See your exact position, percentile and performance breakdown with Disha VIP Pass!",
-                            },
-                          })
-                        );
-                      }
-                    }}
-                    className="mt-4 inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-xl bg-disha-gold px-5 py-2.5 text-xs font-extrabold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  >
-                    <Lock size={14} />
-                    <span>Unlock Merit Ranks</span>
-                    <Crown size={14} className="opacity-70" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {leaderboardEntries.map((entry) => (
-                  <article
-                    key={entry.id}
-                    className={`flex items-center gap-3 rounded-2xl border p-3 ${
-                      entry.isCurrentUser
-                        ? "border-disha-purple/40 bg-disha-purple/[0.06] dark:border-disha-purple-light/40 dark:bg-disha-purple/15"
-                        : "border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold tabular-nums ${
-                        entry.rank === 1
-                          ? "bg-disha-gold text-ink-900"
-                          : entry.rank === 2
-                            ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"
-                            : entry.rank === 3
-                              ? "bg-amber-700/20 text-amber-800 dark:text-amber-300"
-                              : "bg-slate-100 text-slate-500 dark:bg-ink-700 dark:text-slate-300"
-                      }`}
-                    >
-                      {entry.rank}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
-                        <span className="truncate">{entry.userName}</span>
-                        {entry.isCurrentUser && (
-                          <span className="shrink-0 rounded bg-disha-purple px-1.5 py-0.5 text-[10px] font-bold text-white">YOU</span>
-                        )}
-                      </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                        {entry.testTitle}
-                        <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-                        <span className="tabular-nums">{entry.accuracy}% accuracy</span>
-                      </p>
-                    </div>
-                    <p className="shrink-0 text-right tabular-nums">
-                      <span className="text-sm font-extrabold text-slate-900 dark:text-slate-50">{entry.score}</span>
-                      <span className="text-xs font-semibold text-slate-400"> pts</span>
-                    </p>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Share Modal Integration */}
