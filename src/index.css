@@ -5,6 +5,7 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
   --font-hindi: 'Hind', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-handwriting: 'Kalam', 'Hind', cursive, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Loaded families cap at 800 (Jakarta) / 700 (Hind): map font-black to the real
@@ -320,6 +321,10 @@
 
   .font-hindi {
     font-family: var(--font-hindi);
+  }
+
+  .font-handwriting {
+    font-family: var(--font-handwriting);
   }
 
   .tabular-nums {
@@ -774,8 +779,15 @@
   }
 }
 
-/* AI Video Notes print sheet (A4 handout via Android PrintManager / browser print) */
+/* AI Video Notes white handwritten notebook paper & A4 print sheet */
+.ai-notebook-paper {
+  background-color: #FFFFFF;
+}
+.dark .ai-notebook-paper {
+  background-color: #111622;
+}
 .ai-notes-print-sheet {
+  background-color: #FFFFFF;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
@@ -785,9 +797,17 @@
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .ai-notes-print-sheet section,
+  .ai-notes-print-sheet article {
+    border-color: inherit !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   @page {
     size: A4;
-    margin: 12mm;
+    margin: 10mm 12mm;
   }
 }

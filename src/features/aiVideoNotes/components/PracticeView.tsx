@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock3, RotateCcw, X } from 'lucide-react'
-import { formatDuration, formatTime, youtubeShortUrlAt } from '../lib/format'
+import { formatDuration, formatTime } from '../lib/format'
 import type { NoteRecord } from '../lib/types'
+import { InAppVideoModal, isRealYouTubeId } from './InAppVideoModal'
 
 export interface PracticeResultData {
   indices: number[]
@@ -25,6 +26,7 @@ export function PracticeView({
   const [pos, setPos] = React.useState(0)
   const [selected, setSelected] = React.useState<number | null>(null)
   const [answers, setAnswers] = React.useState<(number | null)[]>([])
+  const [videoAt, setVideoAt] = React.useState<number | null>(null)
   const startedAt = React.useRef(Date.now())
 
   React.useEffect(() => {
@@ -169,15 +171,14 @@ export function PracticeView({
               {selected === mcq.correctIndex ? 'सही उत्तर!' : `गलत — सही उत्तर (${letters[mcq.correctIndex]}) ${mcq.options[mcq.correctIndex]}`}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mcq.explanation}</p>
-            {!record.data.videoId.startsWith('disha_') && (
-              <a
-                href={youtubeShortUrlAt(record.data.videoId, mcq.timestamp)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-disha-purple dark:text-disha-purple-light"
+            {!record.data.videoId.startsWith('disha_') && isRealYouTubeId(record.data.videoId) && (
+              <button
+                type="button"
+                onClick={() => setVideoAt(mcq.timestamp)}
+                className="mt-2 inline-flex items-center gap-1 rounded-lg bg-disha-purple/10 px-2.5 py-1 text-xs font-semibold text-disha-purple hover:bg-disha-purple/15 dark:bg-disha-purple-light/15 dark:text-disha-purple-light"
               >
                 <Clock3 className="h-3.5 w-3.5" /> वीडियो में {formatTime(mcq.timestamp)} पर देखो
-              </a>
+              </button>
             )}
           </div>
         )}
@@ -199,6 +200,15 @@ export function PracticeView({
           </>
         )}
       </button>
+
+      {videoAt !== null && (
+        <InAppVideoModal
+          videoId={record.data.videoId}
+          startSec={videoAt}
+          title={record.data.title}
+          onClose={() => setVideoAt(null)}
+        />
+      )}
     </div>
   )
 }
