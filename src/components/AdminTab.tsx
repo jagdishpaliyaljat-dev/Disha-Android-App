@@ -1776,7 +1776,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   compact
                   options={[
                     ...(rbacPermissions.canViewContent ? [{ id: "news", label: "Articles", icon: Newspaper }] : []),
-                    ...(rbacPermissions.canViewContent ? [{ id: "current_affairs", label: "Current Affairs", icon: CalendarClock }] : []),
                     ...(rbacPermissions.canViewContent ? [{ id: "banners", label: "Banners", icon: ImageIcon }] : []),
                     ...(rbacPermissions.canViewUsers ? [{ id: "directory", label: "Students", icon: Users }] : []),
                     ...(rbacPermissions.canViewSupport ? [{ id: "doubts", label: "Doubts", icon: HelpCircle }] : []),
