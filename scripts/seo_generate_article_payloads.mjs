@@ -330,6 +330,7 @@ function convertBody(body) {
   const out = [];
   const faqs = [];
   let h1 = "";
+  let imagesSeen = 0;
   let i = 0;
 
   // Extract H1 (first non-empty line starting with "# ").
@@ -414,6 +415,9 @@ function convertBody(body) {
       if (m) {
         const alt = m[1];
         const src = m[2].replace("/seo/articles/images/", "/images/news/");
+        // Convention: the FIRST image in an article is its cover (rendered as the
+        // page hero from cover_image_url), so it is not repeated in the body.
+        imagesSeen++;
         let caption = "";
         let j = i + 1;
         while (j < lines.length && !lines[j].trim()) j++;
@@ -429,13 +433,15 @@ function convertBody(body) {
             .replace(/^Image Caption:\s*/i, "");
           i = j;
         }
-        out.push(
-          `<figure class="seo-figure"><img src="${SITE}${src}" alt="${esc(
-            alt
-          )}" width="1200" height="675" loading="lazy" />${
-            caption ? `<figcaption>${inline(caption)}</figcaption>` : ""
-          }</figure>`
-        );
+        if (imagesSeen > 1) {
+          out.push(
+            `<figure class="seo-figure"><img src="${SITE}${src}" alt="${esc(
+              alt
+            )}" width="1200" height="675" loading="lazy" />${
+              caption ? `<figcaption>${inline(caption)}</figcaption>` : ""
+            }</figure>`
+          );
+        }
         i++;
         continue;
       }
@@ -530,7 +536,9 @@ function convertBody(body) {
     if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`);
   }
 
-  return { h1, html: out.join("\n"), faqs };
+  // Skipping the cover figure can leave two dividers back-to-back — collapse them.
+  const html = out.join("\n").replace(/(<hr class="seo-divider" \/>\n){2,}/g, '<hr class="seo-divider" />\n');
+  return { h1, html, faqs };
 }
 
 function wordCount(html) {
