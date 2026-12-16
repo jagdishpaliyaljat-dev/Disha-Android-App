@@ -198,56 +198,6 @@ export const DishaAIDashboard: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* 1. Minimalist Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-              Disha AI
-            </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              Usage, tokens, cost &amp; latency telemetry
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic("light");
-              refreshData();
-            }}
-            aria-label="Refresh Telemetry"
-            className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLiveTestInference}
-            disabled={isTestingLive}
-            className="h-9 px-3.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer disabled:opacity-50"
-          >
-            <Zap className={`w-3.5 h-3.5 ${isTestingLive ? "animate-spin" : ""}`} />
-            <span>{isTestingLive ? "Testing..." : "Ping AI"}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Responsive Timeframe Pills */}
       <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 max-w-md">
         {[

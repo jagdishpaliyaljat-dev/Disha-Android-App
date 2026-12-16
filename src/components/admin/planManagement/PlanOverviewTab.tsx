@@ -72,6 +72,7 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
   };
 
   const filteredPlans = plans.filter((p) => {
+    if (p.id === "half_yearly" || p.id === "quarterly" || p.id === "custom") return false;
     if (filter === "active") return p.isActive && !p.isArchived;
     if (filter === "archived") return p.isArchived;
     if (filter === "free") return p.type === "free";

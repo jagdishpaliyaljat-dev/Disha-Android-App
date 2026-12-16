@@ -1232,12 +1232,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               </button>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <h1 className="font-semibold text-[15px] sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <h1 className="font-bold text-[15px] sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
                     {currentPillarMeta.title}
                   </h1>
-                  <span className="text-slate-300 dark:text-slate-600 text-xs shrink-0">/</span>
-                  <span className="text-[12px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <span className="text-slate-300 dark:text-slate-600 text-xs shrink-0" aria-hidden="true">/</span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                     {currentSubItemLabel}
                   </span>
                 </div>

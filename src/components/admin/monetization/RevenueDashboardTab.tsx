@@ -95,43 +95,16 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-            Revenue
-          </h2>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black shrink-0">
-            Verified Ledger
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => exportReportToCsv("SUMMARY", timeframe, orders)}
-            className="h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isLoading}
-            aria-label="Refresh revenue"
-            className="h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${
-                isLoading ? "animate-spin text-disha-purple" : ""
-              }`}
-            />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-        </div>
+      {/* CSV Export */}
+      <div className="flex items-center justify-end px-1">
+        <button
+          type="button"
+          onClick={() => exportReportToCsv("SUMMARY", timeframe, orders)}
+          className="h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>CSV</span>
+        </button>
       </div>
 
       {/* Responsive Timeframe Pills */}
