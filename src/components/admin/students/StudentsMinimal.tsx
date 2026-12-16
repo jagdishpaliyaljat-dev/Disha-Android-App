@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { Search, CheckCircle, AlertCircle, TrendingUp, User } from "lucide-react";
+import { UserProfile } from "../types";
 
 interface Student {
   id: string;
@@ -16,7 +17,7 @@ interface StudentsMinimalProps {
   students?: Student[];
   onSelectStudent?: (studentId: string) => void;
   role?: "admin" | "content_manager" | "finance_manager";
-  userProfile?: import("../types").UserProfile;
+  userProfile?: UserProfile;
   adminEmail?: string;
   initialStudentId?: string;
   onStudentCleared: () => void;
