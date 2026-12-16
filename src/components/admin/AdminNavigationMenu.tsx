@@ -20,9 +20,7 @@ export interface AdminMenuSubItem {
   subTab: string;
   badge?: string;
   isLive?: boolean;
-  featureOrConfig?: "features" | "ads" | "pdf" | "config_center";
-  staffOrLeaderboard?: "staff" | "leaderboard";
-  activeQATool?: "health" | "outdated";
+  featureOrConfig?: "features" | "ads" | "config_center";
 }
 
 export interface AdminMenuPillarItem {
@@ -32,16 +30,20 @@ export interface AdminMenuPillarItem {
   subtitle: string;
   icon: LucideIcon;
   badge?: string;
-  category: "Workspace" | "Exams & Community" | "AI & System";
+  category:
+    | "Command"
+    | "Content & Exams"
+    | "Users & Growth"
+    | "AI & System"
+    | "Workspace"
+    | "Exams & Community";
   subItems: AdminMenuSubItem[];
 }
 
 export interface AdminNavigationDestination {
   pillar: AdminPillar;
   subTab?: string;
-  featureOrConfig?: "features" | "ads" | "pdf" | "config_center";
-  staffOrLeaderboard?: "staff" | "leaderboard";
-  activeQATool?: "health" | "outdated";
+  featureOrConfig?: "features" | "ads" | "config_center";
 }
 
 export interface AdminNavigationMenuProps {
@@ -70,6 +72,9 @@ export interface AdminNavigationMenuProps {
 }
 
 const MENU_CATEGORIES: ReadonlyArray<AdminMenuPillarItem["category"]> = [
+  "Command",
+  "Content & Exams",
+  "Users & Growth",
   "Workspace",
   "Exams & Community",
   "AI & System",
@@ -192,12 +197,15 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 {items.map((pillar) => {
                   const Icon = pillar.icon;
                   const isActive = activePillar === pillar.id;
+                  const showSubItems = !compactMode && pillar.subItems.length > 0 && (isActive || isSearching);
 
                   return (
-                    <div key={pillar.id}>
+                    <div key={pillar.id} className="space-y-1">
                       <div
-                        className={`flex items-center rounded-[20px] transition-colors ${
-                          isActive ? "bg-disha-purple/10 dark:bg-disha-purple/16" : "hover:bg-slate-100 dark:hover:bg-ink-800"
+                        className={`flex items-center rounded-2xl transition-colors duration-150 ${
+                          isActive
+                            ? "bg-disha-purple/10 dark:bg-disha-purple/18 ring-1 ring-inset ring-disha-purple/20 dark:ring-disha-purple-light/25 shadow-xs"
+                            : "hover:bg-slate-100/90 dark:hover:bg-ink-800/90"
                         }`}
                       >
                         <button
@@ -205,27 +213,36 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                           onClick={() => handleSelect({ pillar: pillar.id }, mobileMode)}
                           title={compactMode ? pillar.title : undefined}
                           aria-current={isActive ? "page" : undefined}
-                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-[20px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                            compactMode ? "justify-center h-11 px-0" : "px-3 min-h-[48px] py-2.5"
+                          className={`flex-1 min-w-0 flex items-center gap-3 text-left rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                            compactMode ? "justify-center h-11 px-0" : "px-2.5 min-h-[48px] py-2"
                           }`}
                         >
-                          <Icon
-                            className={`w-5 h-5 shrink-0 ${
-                              isActive ? "text-disha-purple dark:text-disha-purple-light" : "text-slate-500 dark:text-slate-400"
+                          <span
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              isActive
+                                ? "bg-disha-purple text-white shadow-xs"
+                                : "bg-slate-100 dark:bg-ink-800 text-slate-500 dark:text-slate-400"
                             }`}
-                            strokeWidth={1.8}
-                          />
+                          >
+                            <Icon className="w-4 h-4" strokeWidth={2} />
+                          </span>
                           {!compactMode && (
                             <>
                               <span
-                                className={`flex-1 truncate text-[15px] ${
-                                  isActive ? "font-semibold text-slate-900 dark:text-white" : "font-medium text-slate-700 dark:text-slate-200"
+                                className={`flex-1 truncate text-[14px] ${
+                                  isActive ? "font-bold text-slate-900 dark:text-white" : "font-semibold text-slate-700 dark:text-slate-200"
                                 }`}
                               >
                                 {pillar.title}
                               </span>
                               {pillar.badge && (
-                                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${
+                                    isActive
+                                      ? "bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light"
+                                      : "bg-slate-100 dark:bg-ink-800 text-slate-500 dark:text-slate-400"
+                                  }`}
+                                >
                                   {pillar.badge}
                                 </span>
                               )}
@@ -233,6 +250,48 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                           )}
                         </button>
                       </div>
+
+                      {showSubItems && (
+                        <div className="ml-5 pl-2.5 border-l-2 border-disha-purple/20 dark:border-disha-purple-light/20 space-y-0.5 py-0.5">
+                          {pillar.subItems.map((sub) => {
+                            const subActive = activeSubItemId === sub.id;
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() =>
+                                  handleSelect(
+                                    {
+                                      pillar: pillar.id,
+                                      subTab: sub.subTab,
+                                      featureOrConfig: sub.featureOrConfig,
+                                    },
+                                    mobileMode
+                                  )
+                                }
+                                className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl text-left text-[12.5px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                  subActive
+                                    ? "bg-disha-purple text-white font-bold shadow-xs"
+                                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800 font-medium"
+                                }`}
+                              >
+                                <span className="truncate">{sub.label}</span>
+                                {sub.badge && (
+                                  <span
+                                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${
+                                      subActive
+                                        ? "bg-white/20 text-white"
+                                        : "bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
+                                    }`}
+                                  >
+                                    {sub.badge}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

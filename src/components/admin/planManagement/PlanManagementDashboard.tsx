@@ -39,7 +39,6 @@ import { PlanEditorModal } from "./PlanEditorModal";
 import { FreePlanEditorTab } from "./FreePlanEditorTab";
 import { FeaturePermissionMatrixTab } from "./FeaturePermissionMatrixTab";
 import { UsageLimitConfigTab } from "./UsageLimitConfigTab";
-import { StudentPlanAssignmentTab } from "./StudentPlanAssignmentTab";
 import { triggerHaptic, playClickSound } from "../../../utils/audioFeedback";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import {
@@ -217,7 +216,6 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
     { id: "free", label: "Free Plan", icon: Shield },
     { id: "matrix", label: "Matrix", icon: Sliders },
     { id: "limits", label: "Limits", icon: Clock },
-    { id: "assignment", label: "Assign", icon: UserCheck },
   ];
 
   return (
@@ -273,8 +271,8 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
         </div>
       </div>
 
-      {/* Responsive Navigation: 5-col clean row */}
-      <div className="grid grid-cols-5 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+      {/* Responsive Navigation: 4-col clean row */}
+      <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -330,13 +328,6 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
 
       {activeTab === "limits" && (
         <UsageLimitConfigTab
-          adminEmail={adminEmail}
-        />
-      )}
-
-      {activeTab === "assignment" && (
-        <StudentPlanAssignmentTab
-          plans={plans}
           adminEmail={adminEmail}
         />
       )}
