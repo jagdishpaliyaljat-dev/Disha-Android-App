@@ -4334,7 +4334,7 @@ function AppContent({
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
-            onOpenAdminManage={() => setIsManagePYQVaultOpen(true)}
+            onOpenAdminManage={() => setActiveTab('admin')}
           />
         )}
 
@@ -4353,7 +4353,7 @@ function AppContent({
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
-            onOpenAdminManage={() => setIsManageLiveTestsOpen(true)}
+            onOpenAdminManage={() => setActiveTab('admin')}
             userProfile={userProfile}
           />
         )}
@@ -4372,7 +4372,7 @@ function AppContent({
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
-            onOpenAdminManage={() => setIsManageLiveTestsOpen(true)}
+            onOpenAdminManage={() => setActiveTab('admin')}
             userProfile={userProfile}
           />
         )}

@@ -517,7 +517,7 @@
     "seo/publish/rssb-vdo-previous-year-papers-hindi.json": "7897798bd3de2840dbf8e58cae5ab922735884aa40ca08b4cbd34ce5eb2485e5",
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
-    "src/App.tsx": "822c0bc9b4e38cd18264acf309660d63b09b7a1e4d2a4b65871e529f52080fd8",
+    "src/App.tsx": "bb064dec346040bfd3fe098c4aa5a2f5c9f0b900a53d0ca67daf52ffef89918f",
     "src/components/AIImportModal.tsx": "5a47deda15e06f324588fc66ce4965b5e49eb746af0b6e0419c25d0f547e779f",
     "src/components/AIMessageRenderer.tsx": "529b10f6d62176993bfd944288f5b799230b13f574c33b54ef08cdf00d9cbba4",
     "src/components/AboutPage.tsx": "6848238fed99bdd5d3cc6c68707af44ff8a064a9a0e9853fc5b073ad0cc75511",
@@ -1258,7 +1258,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-16T06:43:25.058Z",
+  "lastSealedAt": "2026-12-16T06:45:29.825Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
