@@ -90,7 +90,6 @@ const AdminAdMobControlSection = adminSafeLazy<any>(() => import("./admin/AdminA
 const AdminPDFControlSection = adminSafeLazy<any>(() => import("./admin/AdminPDFControlSection"), "AdminPDFControlSection");
 const SyncProgressModal = adminSafeLazy<any>(() => import("./admin/SyncProgressModal"), "SyncProgressModal");
 const SyncConfirmationModal = adminSafeLazy<any>(() => import("./admin/SyncConfirmationModal"), "SyncConfirmationModal");
-const ManageCoachingHierarchyModal = adminSafeLazy<any>(() => import("./admin/ManageCoachingHierarchyModal"), "ManageCoachingHierarchyModal");
 const ExcelCsvQuestionImporter = adminSafeLazy<any>(() => import("./admin/ExcelCsvQuestionImporter"), "ExcelCsvQuestionImporter");
 const BulkQuestionDeleteModal = adminSafeLazy<any>(() => import("./admin/BulkQuestionDeleteModal"), "BulkQuestionDeleteModal");
 const QuestionReportDesk = adminSafeLazy<any>(() => import("./admin/QuestionReportDesk"), "QuestionReportDesk");
@@ -101,10 +100,8 @@ const StaffManagementSection = adminSafeLazy<any>(() => import("./admin/StaffMan
 const QuestionHealthAuditor = adminSafeLazy<any>(() => import("./admin/QuestionHealthAuditor"), "QuestionHealthAuditor");
 const OutdatedQuestionArchiver = adminSafeLazy<any>(() => import("./admin/OutdatedQuestionArchiver"), "OutdatedQuestionArchiver");
 const LeaderboardManagerSection = adminSafeLazy<any>(() => import("./admin/LeaderboardManagerSection"), "LeaderboardManagerSection");
-const AppConfigMaintenanceSection = adminSafeLazy<any>(() => import("./admin/AppConfigMaintenanceSection"), "AppConfigMaintenanceSection");
 const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCenter/AppConfigurationHub"), "AppConfigurationHub");
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
-const AdminFeatureAccessSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureAccessSection").then(m => ({ default: m.AdminFeatureAccessSection })), "AdminFeatureAccessSection");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
 const AdminTestManagementSection = adminSafeLazy<any>(() => import("./admin/tests/AdminTestManagementSection"), "AdminTestManagementSection");
@@ -290,7 +287,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as any) : "features"
   );
   const [staffOrLeaderboard, setStaffOrLeaderboard] = React.useState<"staff" | "leaderboard">("staff");
-  const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "pdf" | "config" | "config_center">("config_center");
+  const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "pdf" | "config_center">("config_center");
 
   // Layout & Theme State
   // App settings are the single source of truth (darkMode + amoledBlack).
@@ -335,7 +332,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   };
 
   // Modals
-  const [showCoachingHierarchyModal, setShowCoachingHierarchyModal] = React.useState(false);
   const [showExcelCsvImporter, setShowExcelCsvImporter] = React.useState(false);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = React.useState(false);
   const [showRecycleBinModal, setShowRecycleBinModal] = React.useState(false);
@@ -347,7 +343,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   useBackHandler(activePillar !== "dashboard", () => handleSelectPillar("dashboard"));
   useBackHandler(isSidebarOpen, () => setIsSidebarOpen(false));
   useBackHandler(isAdminMenuOpen, () => setIsAdminMenuOpen(false));
-  useBackHandler(showCoachingHierarchyModal, () => setShowCoachingHierarchyModal(false));
   useBackHandler(showExcelCsvImporter, () => setShowExcelCsvImporter(false));
   useBackHandler(showBulkDeleteModal, () => setShowBulkDeleteModal(false));
   useBackHandler(showRecycleBinModal, () => setShowRecycleBinModal(false));
@@ -959,13 +954,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   keywords: "export watermark",
                   subTab: "features",
                   featureOrConfig: "pdf" as const,
-                },
-                {
-                  id: "system:features:config",
-                  label: "App Version",
-                  keywords: "maintenance update",
-                  subTab: "features",
-                  featureOrConfig: "config" as const,
                 },
               ]
             : []),
@@ -1908,7 +1896,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                                 { id: "features", label: "Features" },
                                 { id: "ads", label: "AdMob" },
                                 { id: "pdf", label: "PDF" },
-                                { id: "config", label: "Version" },
                               ]
                             : []),
                         ]}
@@ -1930,9 +1917,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       )}
                       {featureOrConfig === "pdf" && rbacPermissions.canEditAppSettings && (
                         <AdminPDFControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
-                      )}
-                      {featureOrConfig === "config" && rbacPermissions.canEditAppSettings && (
-                        <AppConfigMaintenanceSection />
                       )}
                     </div>
                   )}
@@ -1985,15 +1969,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* ===================================================================== */}
       {/* 4. MODALS & DIALOGS                                                   */}
       {/* ===================================================================== */}
-      {showCoachingHierarchyModal && (
-        <React.Suspense fallback={null}>
-          <ManageCoachingHierarchyModal
-            isOpen={showCoachingHierarchyModal}
-            onClose={() => setShowCoachingHierarchyModal(false)}
-          />
-        </React.Suspense>
-      )}
-
       {showExcelCsvImporter && (
         <React.Suspense fallback={null}>
           <ExcelCsvQuestionImporter

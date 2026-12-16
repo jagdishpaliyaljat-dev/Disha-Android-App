@@ -5,22 +5,6 @@ import path from 'path';
 describe('PHASE 3: Medium & Low Severity Audit Bugs Verification (SUPA-08 to SUPA-12)', () => {
 
   // --------------------------------------------------------------------------
-  // SUPA-08: Admin Diagnostics Minimal Projection
-  // --------------------------------------------------------------------------
-  describe('SUPA-08: Admin Diagnostics Lightweight Querying', () => {
-    it('AdminDiagnosticsSection.tsx queries only minimal fields to protect browser memory', () => {
-      const diagPath = path.resolve(__dirname, '../src/components/admin/AdminDiagnosticsSection.tsx');
-      const content = fs.readFileSync(diagPath, 'utf8');
-
-      // Verifies questions query projects only minimal diagnostic fields and excludes soft-deleted rows
-      expect(content).toContain('.from("questions").select("id, subject_id, chapter_id, topic_id, question, options, correct_answer").is("deleted_at", null)');
-      // Must not query heavy content fields like full explanations or large JSON
-      expect(content).not.toContain('.from("questions").select("*")');
-      expect(content).not.toMatch(/\.from\("questions"\)\.select\([^)]*explanation/);
-    });
-  });
-
-  // --------------------------------------------------------------------------
   // SUPA-09: Storage Buckets Definition and Size/MIME Limits
   // --------------------------------------------------------------------------
   describe('SUPA-09: Storage Buckets Architecture & Quota Enforcement', () => {

@@ -28,9 +28,6 @@ import { triggerHaptic } from '../../../utils/audioFeedback';
 import { NotificationDashboardTab } from './NotificationDashboardTab';
 import { CampaignManagerTab } from './CampaignManagerTab';
 import { StudentSegmentationTab } from './StudentSegmentationTab';
-import { AutomationRulesTab } from './AutomationRulesTab';
-import { NotificationAITab } from './NotificationAITab';
-import { TemplateLibraryTab } from './TemplateLibraryTab';
 import { DeliveryMonitorTab } from './DeliveryMonitorTab';
 import { NotificationGovernanceTab } from './NotificationGovernanceTab';
 
@@ -43,9 +40,6 @@ type HubTab =
   | 'dashboard'
   | 'campaigns'
   | 'segmentation'
-  | 'automation'
-  | 'ai_advisor'
-  | 'templates'
   | 'delivery'
   | 'governance';
 
@@ -58,17 +52,14 @@ const NAV_GROUPS: Array<{
     items: [
       { id: 'campaigns', label: 'Campaigns', icon: Send },
       { id: 'segmentation', label: 'Segments', icon: Users },
-      { id: 'templates', label: 'Templates', icon: FileText },
-      { id: 'ai_advisor', label: 'AI Assist', icon: Brain },
     ],
   },
   {
     title: 'Track & Settings',
     items: [
       { id: 'dashboard', label: 'Overview', icon: BarChart3 },
-      { id: 'automation', label: 'Automations', icon: Zap },
       { id: 'delivery', label: 'Logs', icon: Activity },
-      { id: 'governance', label: 'Access', icon: Sliders },
+      { id: 'governance', label: 'Settings', icon: Sliders },
     ],
   },
 ];
@@ -226,8 +217,6 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
       {activeTab === 'dashboard' && (
         <NotificationDashboardTab
           onNewCampaign={handleNewCampaign}
-          onOpenTemplates={() => setActiveTab('templates')}
-          onOpenAI={() => setActiveTab('ai_advisor')}
           onViewLogs={() => setActiveTab('delivery')}
         />
       )}
@@ -248,37 +237,12 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
         <StudentSegmentationTab onCreateCampaignWithSegment={handleMoveToCampaign} />
       )}
 
-      {activeTab === 'automation' && (
-        <AutomationRulesTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-          readOnly={!perms.canManageAutomation}
-        />
-      )}
-
-      {activeTab === 'ai_advisor' && (
-        <NotificationAITab
-          canApprove={perms.canApproveAI}
-          onDraftSuggestedCampaign={handleMoveToCampaign}
-        />
-      )}
-
-      {activeTab === 'templates' && (
-        <TemplateLibraryTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-          readOnly={!perms.canManageTemplates}
-          onUseTemplate={handleMoveToCampaign}
-        />
-      )}
-
       {activeTab === 'delivery' && <DeliveryMonitorTab />}
 
       {activeTab === 'governance' && (
         <NotificationGovernanceTab
           adminEmail={adminEmail}
           adminRole={adminRole}
-          onRoleChange={setAdminRole}
         />
       )}
     </div>

@@ -193,10 +193,6 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
       // plus its 4 wired tabs.
       const admobFiles = [
         "src/components/admin/AdminAdMobControlSection.tsx",
-        "src/components/admin/admob/AdMobOverviewTab.tsx",
-        "src/components/admin/admob/AdMobUnitIdsTab.tsx",
-        "src/components/admin/admob/AdMobScreenPlacementsTab.tsx",
-        "src/components/admin/admob/AdMobFrequencyLimitsTab.tsx",
       ];
       for (const file of admobFiles) {
         expect(readProjectFile(file)).not.toContain("triggerHaptic('heavy')");

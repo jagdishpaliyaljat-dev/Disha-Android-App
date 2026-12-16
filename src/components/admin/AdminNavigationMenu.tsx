@@ -20,7 +20,7 @@ export interface AdminMenuSubItem {
   subTab: string;
   badge?: string;
   isLive?: boolean;
-  featureOrConfig?: "features" | "ads" | "pdf" | "config" | "config_center";
+  featureOrConfig?: "features" | "ads" | "pdf" | "config_center";
   staffOrLeaderboard?: "staff" | "leaderboard";
   activeQATool?: "health" | "outdated";
 }
@@ -39,7 +39,7 @@ export interface AdminMenuPillarItem {
 export interface AdminNavigationDestination {
   pillar: AdminPillar;
   subTab?: string;
-  featureOrConfig?: "features" | "ads" | "pdf" | "config" | "config_center";
+  featureOrConfig?: "features" | "ads" | "pdf" | "config_center";
   staffOrLeaderboard?: "staff" | "leaderboard";
   activeQATool?: "health" | "outdated";
 }

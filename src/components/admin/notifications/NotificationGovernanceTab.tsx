@@ -4,9 +4,6 @@ import {
   Moon,
   Clock,
   Save,
-  UserCog,
-  CheckCircle2,
-  XCircle,
 } from 'lucide-react';
 import {
   GlobalNotificationConfig,
@@ -23,13 +20,11 @@ import { triggerAdminToast } from '../../../utils/adminToast';
 interface NotificationGovernanceTabProps {
   adminEmail?: string;
   adminRole: NotificationAdminRole;
-  onRoleChange: (role: NotificationAdminRole) => void;
 }
 
 export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps> = ({
   adminEmail = 'admin',
   adminRole,
-  onRoleChange,
 }) => {
   const [cfg, setCfg] = useState<GlobalNotificationConfig | null>(null);
   const [saving, setSaving] = useState(false);
@@ -172,76 +167,6 @@ export const NotificationGovernanceTab: React.FC<NotificationGovernanceTabProps>
           >
             {cfg.quietHoursEnabled ? 'Quiet Hours: ON' : 'Quiet Hours: OFF'}
           </button>
-        </div>
-      </div>
-
-      {/* 2. RBAC ROLE PERMISSIONS MATRIX */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
-        <div>
-          <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <UserCog className="w-4 h-4 text-disha-purple" />
-            भूमिका-आधारित सुरक्षा व अनुमतियां (RBAC Preview)
-          </h4>
-          <p className="text-xs text-slate-500">
-            बैकएंड RPC व RLS के साथ समन्वित एडमिन अनुमतियाँ।
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {(['super_admin', 'admin', 'content_manager', 'support'] as NotificationAdminRole[]).map(
-            (r) => (
-              <button
-                key={r}
-                onClick={() => {
-                  triggerHaptic('light');
-                  onRoleChange(r);
-                }}
-                className={`p-3 rounded-[20px] border text-left transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
-                  adminRole === r
-                    ? 'bg-disha-purple/10 border-disha-purple'
-                    : 'bg-slate-50 dark:bg-ink-800/50 border-slate-200 dark:border-ink-600'
-                }`}
-              >
-                <div className="text-xs font-black uppercase text-slate-900 dark:text-white">
-                  {r.replace('_', ' ')}
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">
-                  {r === 'super_admin'
-                    ? 'Complete Control'
-                    : r === 'admin'
-                    ? 'Campaigns & Automation'
-                    : r === 'content_manager'
-                    ? 'Templates & Drafts'
-                    : 'Read-Only Delivery Logs'}
-                </div>
-              </button>
-            )
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-          {[
-            { label: 'View Analytics', ok: perms.canViewAnalytics },
-            { label: 'Create/Edit Drafts', ok: perms.canCreateEditCampaign },
-            { label: 'Dispatch Live Blasts', ok: perms.canDispatchCampaign },
-            { label: 'Manage Templates', ok: perms.canManageTemplates },
-            { label: 'Toggle Automations', ok: perms.canManageAutomation },
-            { label: 'Approve AI Suggestions', ok: perms.canApproveAI },
-            { label: 'Modify Quiet Hours', ok: perms.canModifyGlobalSettings },
-            { label: 'Delete Campaigns', ok: perms.canDeleteCampaign },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className={`px-3 py-2 rounded-xl border flex items-center justify-between ${
-                item.ok
-                  ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
-                  : 'bg-rose-500/5 border-rose-500/20 text-rose-700 dark:text-rose-400'
-              }`}
-            >
-              <span className="font-bold">{item.label}</span>
-              {item.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
-            </div>
-          ))}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, Sliders, Layout, Rocket, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Settings, Layout, Rocket, RefreshCw, ShieldCheck } from 'lucide-react';
 import { UserProfile } from '../../../types';
 import { AppConfigurationPayload, AppConfigurationVersionRecord, EmergencyKillSwitches } from '../../../types/appConfigCenter';
 import {
@@ -15,7 +15,6 @@ import {
 import { resolveCrmRole, hasCrmPermission } from '../../../services/admin/studentCrmService';
 import { triggerAdminToast } from '../../../utils/adminToast';
 import { GlobalSettingsTab } from './GlobalSettingsTab';
-import { FeatureControlManagerTab } from './FeatureControlManagerTab';
 import { HomeScreenManagerTab } from './HomeScreenManagerTab';
 import { VersionPublishingTab } from './VersionPublishingTab';
 
@@ -30,7 +29,7 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
   const canPublish = hasCrmPermission(role, 'publish_global_changes');
   const canKillSwitch = hasCrmPermission(role, 'emergency_kill_switch');
 
-  const [activeTab, setActiveTab] = useState<'global' | 'features' | 'home' | 'publishing'>('global');
+  const [activeTab, setActiveTab] = useState<'global' | 'home' | 'publishing'>('global');
   const [live, setLive] = useState<AppConfigurationPayload>(DEFAULT_APP_CONFIGURATION);
   const [draft, setDraft] = useState<AppConfigurationPayload>(DEFAULT_APP_CONFIGURATION);
   const [versions, setVersions] = useState<AppConfigurationVersionRecord[]>([]);
@@ -149,7 +148,6 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
       <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 overflow-x-auto no-scrollbar">
         {[
           { id: 'global', label: 'Global Settings', icon: Settings },
-          { id: 'features', label: 'Feature Control Matrix', icon: Sliders },
           { id: 'home', label: 'Home Screen Manager', icon: Layout },
           { id: 'publishing', label: 'Versions, Kill Switch & Rollback', icon: Rocket },
         ].map((tab) => {
@@ -178,9 +176,6 @@ export const AppConfigurationHub: React.FC<Props> = ({ userProfile, adminEmail =
         <>
           {activeTab === 'global' && (
             <GlobalSettingsTab draft={draft} onChange={setDraft} canEdit={canManage} />
-          )}
-          {activeTab === 'features' && (
-            <FeatureControlManagerTab canEdit={canManage} adminEmail={adminEmail} />
           )}
           {activeTab === 'home' && (
             <HomeScreenManagerTab draft={draft} onChange={setDraft} canEdit={canManage} />

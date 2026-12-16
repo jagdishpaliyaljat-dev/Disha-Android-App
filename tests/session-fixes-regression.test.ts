@@ -31,8 +31,6 @@ describe('DishaPYQ Session Regression Suite (AdMob, Dialogs, SEO, Android)', () 
       'src/components/admin/AdminNewsSectionV2.tsx',
       'src/components/admin/AutoLinkRulesManagerModal.tsx',
       'src/components/admin/QuestionReportDesk.tsx',
-      'src/components/admin/ManageCoachingHierarchyModal.tsx',
-      'src/components/admin/McqDuplicateScannerWidget.tsx',
       'src/components/admin/AIApiManagementSection.tsx',
       'src/components/admin/ApiSettingsModal.tsx',
       'src/components/admin/ArticleSEOControlPanel.tsx',

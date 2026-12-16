@@ -8,20 +8,6 @@ import { scanMcqCollectionDuplicates } from "../src/utils/scanMcqDuplicates";
 describe("Admin Panel Question Bank UI — Firebase / Firestore Decoupling Verification", () => {
   const rootDir = path.resolve(__dirname, "..");
 
-  it("1. verifies McqDuplicateScannerWidget has zero Firestore/Firebase references and targets Supabase", () => {
-    const filePath = path.join(rootDir, "src/components/admin/McqDuplicateScannerWidget.tsx");
-    const content = fs.readFileSync(filePath, "utf-8");
-
-    // Must not contain Firestore or Firebase text
-    expect(content).not.toMatch(/firestore/i);
-    expect(content).not.toMatch(/firebase/i);
-
-    // Must target questions table and Supabase
-    expect(content).toContain("questions table (Supabase)");
-    expect(content).toContain("Scan Database");
-    expect(content).toContain("Scanned Database MCQs");
-  });
-
   it("2. verifies ManageQuestionsDialogs has zero Firestore/Firebase references", () => {
     const filePath = path.join(rootDir, "src/components/ManageQuestionsDialogs.tsx");
     const content = fs.readFileSync(filePath, "utf-8");
@@ -56,15 +42,6 @@ describe("Admin Panel Question Bank UI — Firebase / Firestore Decoupling Verif
     expect(content).not.toMatch(/firestore/i);
     expect(content).not.toMatch(/firebase/i);
     expect(content).toContain("Supabase Cloud Database");
-  });
-
-  it("6. verifies SyncHealthMonitorPanel has zero Firestore references", () => {
-    const filePath = path.join(rootDir, "src/components/admin/SyncHealthMonitorPanel.tsx");
-    const content = fs.readFileSync(filePath, "utf-8");
-
-    expect(content).not.toMatch(/firestore/i);
-    expect(content).not.toMatch(/firebase/i);
-    expect(content).toContain("Supabase");
   });
 
   it("7. verifies BackupRestoreSection has zero Firestore references", () => {
