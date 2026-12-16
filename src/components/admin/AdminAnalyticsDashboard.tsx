@@ -742,15 +742,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             />
           )}
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <AnalyticsKpiCard
-              label="Registered Students"
-              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_students) || 0}
-              value={telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_students)}
-              hint="Student profiles"
-              icon={Users}
-              tone="purple"
-            />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <AnalyticsKpiCard
               label="Active (24h)"
               numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.active_24h) || 0}
@@ -777,18 +769,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               hint="Practice and test submissions"
               icon={TrendingUp}
               tone="blue"
-            />
-            <AnalyticsKpiCard
-              label="Question Bank"
-              numericValue={telemetryLoading && !telemetry ? null : Number(telemetry?.total_questions) || 0}
-              value={
-                telemetryLoading && !telemetry ? "—" : formatCount(telemetry?.total_questions)
-              }
-              hint={`${formatCount(telemetry?.total_subjects)} subjects · ${formatCount(
-                telemetry?.total_chapters
-              )} chapters`}
-              icon={Database}
-              tone="purple"
             />
             <AnalyticsKpiCard
               label="Pending Reports"
@@ -834,39 +814,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 <p className="text-xs font-bold">All caught up — no pending question reports.</p>
               </div>
             )}
-          </AnalyticsCard>
-
-          <AnalyticsCard
-            icon={Zap}
-            title="Quick actions"
-            subtitle="Jump straight to the tools you use most"
-          >
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => {
-                const Icon = action.icon;
-                return (
-                  <button
-                    key={action.label}
-                    type="button"
-                    onClick={() => onNavigateSection?.(action.section)}
-                    className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-left transition-ui hover:border-disha-purple/50 hover:bg-white active:scale-[0.99] dark:border-ink-600 dark:bg-ink-900 dark:hover:bg-ink-700"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-black text-slate-900 dark:text-white">
-                        {action.label}
-                      </p>
-                      <p className="truncate text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                        {action.description}
-                      </p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-disha-purple" />
-                  </button>
-                );
-              })}
-            </div>
           </AnalyticsCard>
         </div>
       )}

@@ -40,9 +40,6 @@ import { FreePlanEditorTab } from "./FreePlanEditorTab";
 import { FeaturePermissionMatrixTab } from "./FeaturePermissionMatrixTab";
 import { UsageLimitConfigTab } from "./UsageLimitConfigTab";
 import { StudentPlanAssignmentTab } from "./StudentPlanAssignmentTab";
-import { SubscriptionAnalyticsTab } from "./SubscriptionAnalyticsTab";
-import { PlanChangeHistoryTab } from "./PlanChangeHistoryTab";
-import { PreviewStudentExperienceTab } from "./PreviewStudentExperienceTab";
 import { triggerHaptic, playClickSound } from "../../../utils/audioFeedback";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import {
@@ -221,9 +218,6 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
     { id: "matrix", label: "Matrix", icon: Sliders },
     { id: "limits", label: "Limits", icon: Clock },
     { id: "assignment", label: "Assign", icon: UserCheck },
-    { id: "analytics", label: "Revenue", icon: TrendingUp },
-    { id: "history", label: "History", icon: History },
-    { id: "preview", label: "Preview", icon: Eye },
   ];
 
   return (
@@ -279,8 +273,8 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
         </div>
       </div>
 
-      {/* Responsive Navigation: 4x2 grid on mobile, 8-col single row on desktop */}
-      <div className="grid grid-cols-4 lg:grid-cols-8 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+      {/* Responsive Navigation: 5-col clean row */}
+      <div className="grid grid-cols-5 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -345,21 +339,6 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
           plans={plans}
           adminEmail={adminEmail}
         />
-      )}
-
-      {activeTab === "analytics" && (
-        <SubscriptionAnalyticsTab
-          plans={plans}
-          adminEmail={adminEmail}
-        />
-      )}
-
-      {activeTab === "history" && (
-        <PlanChangeHistoryTab />
-      )}
-
-      {activeTab === "preview" && (
-        <PreviewStudentExperienceTab />
       )}
 
       {/* Plan Create / Edit Modal */}
