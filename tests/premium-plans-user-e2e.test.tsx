@@ -35,6 +35,7 @@ vi.mock("../src/lib/supabase", () => {
   };
   return {
     isSupabaseConfigured: () => true,
+    isRealUserId: (id: unknown) => typeof id === "string" && id.length >= 8 && id !== "guest",
     supabase: {
       from: () => chain,
       channel: () => ({
@@ -46,7 +47,10 @@ vi.mock("../src/lib/supabase", () => {
         invoke: async () => ({ data: null, error: null }),
       },
       auth: {
-        getSession: async () => ({ data: { session: null }, error: null }),
+        getSession: async () => ({
+          data: { session: { access_token: "test-jwt-token", user: { id: "user_test_student_101" } } },
+          error: null,
+        }),
       },
     },
   };

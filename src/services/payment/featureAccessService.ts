@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
+import { hasSupabaseSession, sameTimestamp } from "../../lib/supabaseGuards";
 import { UserProfile } from "../../types";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import {
@@ -306,6 +307,11 @@ export async function syncEntitlementSnapshotFromServer(): Promise<{
     return { synced: false };
   }
   try {
+    // Snapshot is per-user; without a session it can only return anonymous
+    // data, so skip the round-trip entirely (startup/expired-token races).
+    if (!(await hasSupabaseSession())) {
+      return { synced: false };
+    }
     const { data, error } = await supabase.rpc("get_my_entitlement_snapshot");
     if (error || !data) return { synced: false };
 
@@ -319,8 +325,8 @@ export async function syncEntitlementSnapshotFromServer(): Promise<{
           const nextUntil = snap.premium_until ?? undefined;
           if (
             Boolean(currentProfile.isPremium) !== nextIsPremium ||
-            currentProfile.premiumPlan !== nextPlanId ||
-            currentProfile.premiumUntil !== nextUntil
+            (currentProfile.premiumPlan || undefined) !== nextPlanId ||
+            !sameTimestamp(currentProfile.premiumUntil, nextUntil)
           ) {
             const { saveUserProfile } = await import("../../utils/userProfileStorage");
             saveUserProfile({

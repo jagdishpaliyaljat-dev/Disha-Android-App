@@ -30,6 +30,8 @@ vi.mock("capacitor-plugin-cashfree-pg", () => ({
 vi.mock("../src/lib/supabase", () => ({
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_ANON_KEY: "test-anon-key",
+  isSupabaseConfigured: () => true,
+  isRealUserId: (id: unknown) => typeof id === "string" && id.length >= 8 && id !== "guest",
   supabase: {
     auth: {
       getSession: vi.fn(async () => ({
